@@ -1,0 +1,126 @@
+import { Routes } from '@angular/router';
+import { MENU } from './config/menu';
+import { exigePermissao, exigeSessao, somenteVisitante } from './core/guards';
+
+const pendentes: Routes = MENU.flatMap((g) => g.itens)
+  .filter((i) => !i.disponivel)
+  .map((i) => ({
+    path: i.id,
+    canActivate: [exigePermissao(`${i.id}:ver`)],
+    data: { modulo: i },
+    loadComponent: () =>
+      import('./features/modulo-pendente/modulo-pendente').then((m) => m.ModuloPendente),
+  }));
+
+const mensagem = (tipo: string) => ({
+  data: { tipo },
+  loadComponent: () => import('./shared/estado').then((m) => m.PaginaEstado),
+});
+
+type ComSaida = { podeSair: () => boolean | Promise<boolean> };
+const confirmaSaida = [(c: ComSaida) => c.podeSair()];
+
+const equipe = (tipo: 'professores' | 'funcionarios') => ({
+  path: tipo,
+  canActivate: [exigePermissao(`${tipo}:ver`)],
+  data: { tipo },
+  children: [
+    {
+      path: '',
+      data: { tipo },
+      loadComponent: () => import('./features/equipe/equipe').then((m) => m.Equipe),
+    },
+    ...['novo', ':id/editar'].map((path) => ({
+      path,
+      data: { tipo },
+      canActivate: [exigePermissao(`${tipo}:editar`)],
+      canDeactivate: confirmaSaida,
+      loadComponent: () =>
+        import('./features/equipe/colaborador-form').then((m) => m.ColaboradorForm),
+    })),
+    {
+      path: ':id',
+      data: { tipo },
+      loadComponent: () => import('./features/equipe/colaborador').then((m) => m.FichaColaborador),
+    },
+  ],
+});
+
+export const routes: Routes = [
+  {
+    path: 'entrar',
+    canActivate: [somenteVisitante],
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
+  {
+    path: '',
+    canActivate: [exigeSessao],
+    loadComponent: () => import('./layouts/aplicacao').then((m) => m.Aplicacao),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+      },
+      { path: 'conta', loadComponent: () => import('./features/conta/conta').then((m) => m.Conta) },
+      {
+        path: 'materiais',
+        canActivate: [exigePermissao('materiais:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/materiais/livros').then((m) => m.Livros),
+          },
+          {
+            path: ':id',
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/materiais/livro').then((m) => m.PaginaLivro),
+          },
+        ],
+      },
+      {
+        path: 'alunos',
+        canActivate: [exigePermissao('alunos:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/alunos/alunos').then((m) => m.Alunos),
+          },
+          {
+            path: 'importacao',
+            canActivate: [exigePermissao('alunos:editar')],
+            loadComponent: () => import('./features/alunos/importacao').then((m) => m.Importacao),
+          },
+          {
+            path: 'responsaveis',
+            canActivate: [exigePermissao('alunos:ver', true)],
+            loadComponent: () =>
+              import('./features/alunos/responsaveis').then((m) => m.Responsaveis),
+          },
+          {
+            path: 'responsaveis/:id',
+            canActivate: [exigePermissao('alunos:editar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/alunos/responsavel').then((m) => m.PaginaResponsavel),
+          },
+          ...['novo', ':id/editar'].map((path) => ({
+            path,
+            canActivate: [exigePermissao('alunos:editar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/alunos/aluno-form').then((m) => m.AlunoForm),
+          })),
+          {
+            path: ':id',
+            loadComponent: () => import('./features/alunos/aluno').then((m) => m.FichaAluno),
+          },
+        ],
+      },
+      equipe('professores'),
+      equipe('funcionarios'),
+      ...pendentes,
+      { path: 'sem-permissao', ...mensagem('sem_permissao') },
+      { path: '**', ...mensagem('nao_encontrado') },
+    ],
+  },
+];

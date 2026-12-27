@@ -1,0 +1,193 @@
+import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/modelos';
+import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/modelos';
+import { Colaborador } from '../app/features/equipe/modelos';
+import { pessoasIniciais } from './pessoas-iniciais';
+import { Avaliacao, Criterio, IdiomaEnsino, Livro } from '../app/features/materiais/modelos';
+
+/** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
+export const MARCADOR = 'CCA_API_SIMULADA';
+
+/** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
+export interface AlunoGravado extends Omit<Aluno, 'responsaveis'> {
+  responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
+    responsavelId: number;
+  })[];
+}
+
+export interface UsuarioSimulado {
+  nome: string;
+  email: string;
+  senha: string;
+  cargo: Cargo;
+  tentativas: number;
+  bloqueado: boolean;
+  preferencias: Preferencias;
+}
+export interface Banco {
+  versao: number;
+  usuarios: UsuarioSimulado[];
+  livros: Livro[];
+  alunos: AlunoGravado[];
+  proximoAluno: number;
+  responsaveis: Responsavel[];
+  equipe: Colaborador[];
+  sessao: string | null;
+}
+
+export const VERSAO_BANCO = 3;
+const SENHA = 'demo-cca-2027';
+const usuario = (nome: string, conta: string, cargo: Cargo): UsuarioSimulado => ({
+  nome,
+  email: `${conta}@demo.example`,
+  senha: SENHA,
+  cargo,
+  tentativas: 0,
+  bloqueado: false,
+  preferencias: PREFERENCIAS_PADRAO,
+});
+
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const IDIOMAS_ENSINO: IdiomaEnsino[] = [
+  { nome: 'Inglês', niveis: CEFR },
+  { nome: 'Espanhol', niveis: CEFR },
+];
+
+const criterio = (nome: string, pontos: number, minimo: number | null = null): Criterio => ({
+  nome,
+  pontos,
+  minimo,
+});
+const avaliacao = (
+  unidades: number | null,
+  unidadesPorProva: number | null,
+  criterios: Criterio[],
+): Avaliacao => ({
+  versao: 1,
+  unidades,
+  unidadesPorProva,
+  mediaMinima: 60,
+  criterios,
+});
+// Regras informadas pela escola em 27/12/2026. O nível CEFR de cada livro é sugestão, a conferir por ela.
+const interchange = () =>
+  avaliacao(16, 2, [
+    criterio('Prova escrita', 25, 16),
+    criterio('Prova oral', 25),
+    criterio('Thematic Class', 20),
+    criterio('Workbook', 15),
+    criterio('Participação', 15),
+  ]);
+const passages = () =>
+  avaliacao(12, 1, [
+    criterio('Prova escrita', 50, 20),
+    criterio('Prova oral', 25),
+    criterio('Thematic Class', 10),
+    criterio('Workbook', 10),
+    criterio('Participação', 5),
+  ]);
+
+function livrosIniciais(): Livro[] {
+  const livro = (id: number, nome: string, colecao: string, resto: Partial<Livro>): Livro => ({
+    id,
+    nome,
+    colecao,
+    idioma: 'Inglês',
+    nivel: null,
+    publico: 'GERAL',
+    editora: '',
+    descricao: '',
+    proximoId: null,
+    disponivel: true,
+    ativo: null,
+    rascunho: null,
+    ...resto,
+  });
+  return [
+    livro(1, 'Interchange Intro', 'Interchange', {
+      nivel: 'A1',
+      proximoId: 2,
+      ativo: interchange(),
+    }),
+    livro(2, 'Interchange 1', 'Interchange', { nivel: 'A2', proximoId: 3, ativo: interchange() }),
+    livro(3, 'Interchange 2', 'Interchange', { nivel: 'B1', proximoId: 4, ativo: interchange() }),
+    livro(4, 'Interchange 3', 'Interchange', { nivel: 'B1', proximoId: 5, ativo: interchange() }),
+    livro(5, 'Passages 1', 'Passages', { nivel: 'B2', proximoId: 6, ativo: passages() }),
+    livro(6, 'Passages 2', 'Passages', { nivel: 'C1', ativo: passages() }),
+    livro(7, 'Guess What', 'Guess What', {
+      publico: 'INFANTIL',
+      rascunho: avaliacao(null, null, [criterio('Prova escrita', 20)]),
+    }),
+    livro(8, 'Game Changer', 'Game Changer', {
+      publico: 'INFANTIL',
+      rascunho: avaliacao(null, null, [criterio('Prova escrita', 60)]),
+    }),
+    livro(9, 'Espacio Joven', 'Espacio Joven', { idioma: 'Espanhol' }),
+  ];
+}
+
+export const bancoInicial = (): Banco => ({
+  versao: VERSAO_BANCO,
+  sessao: null,
+  usuarios: [
+    usuario('Helena Prado', 'direcao', 'DIRECAO'),
+    usuario('Marcos Teles', 'coordenacao', 'COORDENACAO'),
+    usuario('Lívia Rocha', 'secretaria', 'SECRETARIA'),
+    usuario('Daniel Nunes', 'professor', 'PROFESSOR'),
+  ],
+  livros: livrosIniciais(),
+  ...pessoasIniciais(),
+});
+
+const modulos = (escopo: Escopo, ...ids: string[]) =>
+  Object.fromEntries(ids.map((i) => [`${i}:ver`, escopo]));
+const GERAIS = ['dashboard', 'materiais', 'calendario', 'comunicados', 'champions'];
+const ACADEMICO = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
+
+const EDITA_PESSOAS: Record<string, Escopo> = {
+  'alunos:editar': 'TODOS',
+  'professores:editar': 'TODOS',
+  'funcionarios:editar': 'TODOS',
+  'ausencias:registrar': 'TODOS',
+};
+
+export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
+  DIRECAO: {
+    ...EDITA_PESSOAS,
+    ...modulos(
+      'TODOS',
+      ...GERAIS,
+      ...ACADEMICO,
+      'professores',
+      'funcionarios',
+      'planejamento',
+      'documentos',
+      'relatorios',
+      'usuarios',
+      'configuracoes',
+      'seguranca',
+    ),
+    'materiais:editar': 'TODOS',
+  },
+  COORDENACAO: {
+    'ausencias:registrar': 'TODOS',
+    ...modulos('TODOS', ...GERAIS, ...ACADEMICO, 'professores', 'planejamento', 'relatorios'),
+    'materiais:editar': 'TODOS',
+  },
+  SECRETARIA: {
+    ...EDITA_PESSOAS,
+    ...modulos(
+      'TODOS',
+      ...GERAIS,
+      ...ACADEMICO,
+      'professores',
+      'funcionarios',
+      'documentos',
+      'relatorios',
+    ),
+    'materiais:editar': 'TODOS',
+  },
+  PROFESSOR: {
+    ...modulos('TODOS', ...GERAIS),
+    ...modulos('PROPRIAS_TURMAS', ...ACADEMICO, 'planejamento'),
+  },
+};
