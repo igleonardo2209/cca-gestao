@@ -1,0 +1,33 @@
+{% extends "escola/base.html" %}
+{% block titulo %}{{ turma }}{% endblock %}
+{% block conteudo %}
+<div class="cabeca"><h1>{{ turma }}{% if not turma.ativa %} <span class="etiqueta">Encerrada</span>{% endif %}</h1>
+  {% if user.eh_administrativo %}<a class="botao claro" href="{% url 'turma_editar' turma.pk %}">Editar</a>{% endif %}
+  {% if turma.ativa %}{% if user.eh_administrativo %}<a class="botao claro" href="{% url 'matricula_nova' %}?turma={{ turma.pk }}">Matricular aluno</a>{% endif %}
+  <a class="botao" href="{% url 'chamada' turma.pk %}">Fazer chamada</a>{% endif %}</div>
+<dl class="ficha">
+  <div><dt>Horário</dt><dd>{{ turma.dias_texto }}<br>{{ turma.hora_inicio|time:"H:i" }}–{{ turma.hora_fim|time:"H:i" }}</dd></div>
+  <div><dt>Professor(a)</dt><dd>{{ turma.professor }}</dd></div>
+  <div><dt>Sala</dt><dd>{{ turma.sala|default:"Não informada" }}</dd></div>
+  <div><dt>Período</dt><dd>{{ turma.data_inicio|date:"d/m/Y" }}{% if turma.data_fim %} a {{ turma.data_fim|date:"d/m/Y" }}{% else %}, sem data final{% endif %}</dd></div>
+  <div><dt>Vagas</dt><dd>{{ vagas_livres }} livre{{ vagas_livres|pluralize }} de {{ turma.vagas }}</dd></div>
+</dl>
+<section><h2>Alunos</h2>
+{% if ativas %}<div class="rolagem"><table>
+  <thead><tr><th>Aluno</th><th class="n">Presenças</th><th class="n">Faltas</th><th class="n">Justif.</th><th class="n">Frequência</th>{% if user.eh_administrativo %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for m in ativas %}<tr><td>{% if user.eh_administrativo %}<a href="{% url 'aluno' m.aluno_id %}">{{ m.aluno }}</a>{% else %}{{ m.aluno }}{% endif %}</td>
+    <td class="n">{{ m.p }}</td><td class="n">{{ m.f }}</td><td class="n">{{ m.j }}</td><td class="n">{% include "escola/_freq.html" %}</td>
+    {% if user.eh_administrativo %}<td class="n"><a href="{% url 'matricula_encerrar' m.pk %}" aria-label="Encerrar matrícula de {{ m.aluno }}">Encerrar matrícula</a></td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vazio">Nenhum aluno com matrícula ativa.</p>{% endif %}
+{% if encerradas %}<details><summary>Matrículas encerradas ({{ encerradas|length }})</summary>
+  <ul>{% for m in encerradas %}<li>{{ m.aluno }}: {{ m.get_status_display|lower }} em {{ m.data_encerramento|date:"d/m/Y" }}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+<section><h2>Últimas chamadas</h2>
+{% if aulas %}<div class="rolagem"><table>
+  <thead><tr><th>Data</th><th>Conteúdo</th><th class="n">Presentes</th></tr></thead>
+  <tbody>{% for a in aulas %}<tr><td><a href="{% url 'chamada' turma.pk %}?data={{ a.data|date:'Y-m-d' }}">{{ a.data|date:"d/m/Y" }}</a></td><td>{{ a.conteudo|truncatechars:90 }}</td><td class="n">{{ a.presentes }} de {{ a.total }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vazio">Nenhuma chamada registrada.</p>{% endif %}</section>
+{% if user.eh_administrativo and turma.ativa %}
+<form method="post" action="{% url 'turma_encerrar' turma.pk %}" class="perigo" onsubmit="return confirm('Encerrar a turma e concluir todas as matrículas ativas?')">{% csrf_token %}
+  <p>Quando o curso terminar, encerre a turma. As matrículas ativas passam para concluídas.</p><button class="botao claro">Encerrar turma</button></form>{% endif %}
+{% endblock %}

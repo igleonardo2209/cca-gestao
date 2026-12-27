@@ -1,0 +1,9 @@
+{% extends "escola/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formulario">{% csrf_token %}
+  {% include "escola/_campos.html" %}
+  <div class="acoes"><button class="botao">{{ botao }}</button><a href="{{ voltar }}">Cancelar</a></div>
+</form>
+{% endblock %}

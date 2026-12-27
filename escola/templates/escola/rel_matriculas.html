@@ -1,0 +1,11 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Matrículas e vagas{% endblock %}
+{% block conteudo %}
+{% include "escola/_rel_nav.html" %}
+<h1>Matrículas e vagas</h1>
+<p class="resumo">{{ ocupadas }} matrículas ativas para {{ vagas }} vagas, em {{ turmas|length }} turmas. A planilha traz a lista de alunos com contatos.</p>
+{% if turmas %}<div class="rolagem"><table>
+  <thead><tr><th>Turma</th><th>Horário</th><th>Professor(a)</th><th class="n">Alunos</th><th class="n">Vagas</th></tr></thead>
+  <tbody>{% for t in turmas %}<tr><td><a href="{% url 'turma' t.pk %}">{{ t }}</a></td><td>{{ t.dias_texto }}, {{ t.hora_inicio|time:"H:i" }}</td><td>{{ t.professor }}</td><td class="n">{{ t.ocupadas }}</td><td class="n">{{ t.vagas }}</td></tr>{% endfor %}</tbody>
+</table></div>{% include "escola/_exportar.html" %}{% else %}<p class="vazio">Nenhuma turma ativa.</p>{% endif %}
+{% endblock %}

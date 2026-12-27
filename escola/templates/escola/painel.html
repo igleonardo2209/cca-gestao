@@ -1,0 +1,37 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Hoje{% endblock %}
+{% block conteudo %}
+<h1 class="data">{{ hoje|date:"l, j \d\e F"|lower }}</h1>
+<p class="resumo">{{ total_alunos }} aluno{{ total_alunos|pluralize }} em {{ total_turmas }} turma{{ total_turmas|pluralize }} ativa{{ total_turmas|pluralize }}.
+{% if pendentes %}<strong>{{ pendentes }} chamada{{ pendentes|pluralize }} por fazer hoje.</strong>{% endif %}</p>
+
+<section>
+  <h2>Aulas de hoje</h2>
+  {% if de_hoje %}
+  <ul class="agenda">
+    {% for t in de_hoje %}
+    <li>
+      <span class="hora">{{ t.hora_inicio|time:"H:i" }}<small>{{ t.hora_fim|time:"H:i" }}</small></span>
+      <span class="quem"><a href="{% url 'turma' t.pk %}">{{ t }}</a>
+        <small>{{ t.professor }}{% if t.sala %} · {{ t.sala }}{% endif %}</small></span>
+      {% if t.chamada_feita %}<a class="feita" href="{% url 'chamada' t.pk %}">Chamada feita</a>
+      {% else %}<a class="botao" href="{% url 'chamada' t.pk %}">Fazer chamada</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="vazio">Nenhuma turma tem aula hoje. Para registrar uma reposição, abra a <a href="{% url 'turmas' %}">turma</a>.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Frequência abaixo de {{ limite }}%</h2>
+  {% if alertas %}
+  <div class="rolagem"><table>
+    <thead><tr><th>Aluno</th><th>Turma</th><th class="n">Faltas</th><th class="n">Frequência</th></tr></thead>
+    <tbody>{% for m in alertas %}<tr>
+      <td>{% if user.eh_administrativo %}<a href="{% url 'aluno' m.aluno_id %}">{{ m.aluno }}</a>{% else %}{{ m.aluno }}{% endif %}</td>
+      <td>{{ m.turma }}</td><td class="n">{{ m.f }}</td><td class="n">{% include "escola/_freq.html" %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if total_alertas > alertas|length %}<p><a href="{% url 'relatorio_baixa' %}">Ver os {{ total_alertas }} alunos</a></p>{% endif %}
+  {% else %}<p class="vazio">Nenhum aluno abaixo do limite.</p>{% endif %}
+</section>
+{% endblock %}

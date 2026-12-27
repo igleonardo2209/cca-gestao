@@ -1,0 +1,24 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Alunos{% endblock %}
+{% block conteudo %}
+<div class="cabeca"><h1>Alunos</h1><a class="botao" href="{% url 'aluno_novo' %}">Novo aluno</a></div>
+<form class="filtro">
+  <div class="campo"><label for="q">Nome ou CPF</label><input type="search" id="q" name="q" value="{{ busca }}"></div>
+  <div class="campo"><label for="s">Situação</label><select id="s" name="situacao">
+    <option value="ativos" {% if situacao == "ativos" %}selected{% endif %}>Ativos</option>
+    <option value="inativos" {% if situacao == "inativos" %}selected{% endif %}>Inativos</option>
+    <option value="todos" {% if situacao == "todos" %}selected{% endif %}>Todos</option></select></div>
+  <button class="botao claro">Buscar</button>
+</form>
+{% if pagina.object_list %}
+<div class="rolagem"><table>
+  <thead><tr><th>Nome</th><th class="n">Idade</th><th>Contato</th><th class="n">Turmas</th></tr></thead>
+  <tbody>{% for a in pagina %}<tr><td><a href="{% url 'aluno' a.pk %}">{{ a }}</a>{% if not a.ativo %} <span class="etiqueta">Inativo</span>{% endif %}</td>
+    <td class="n">{{ a.idade }}</td><td>{{ a.responsavel_telefone|default:a.telefone }}{% if a.responsavel_nome %} <small>{{ a.responsavel_nome }}</small>{% endif %}</td><td class="n">{{ a.n_turmas }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if pagina.has_other_pages %}<nav class="paginas" aria-label="Páginas">
+  {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}">Próxima</a>{% endif %}</nav>{% endif %}
+{% else %}<p class="vazio">Nenhum aluno encontrado.</p>{% endif %}
+{% endblock %}

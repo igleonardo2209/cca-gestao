@@ -1,0 +1,10 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Equipe{% endblock %}
+{% block conteudo %}
+<div class="cabeca"><h1>Equipe</h1><a class="botao" href="{% url 'usuario_novo' %}">Nova pessoa</a></div>
+<p class="resumo">Gestão acessa tudo. Secretaria acessa tudo menos a equipe. Professores acessam só as próprias turmas, sem dados de contato dos alunos.</p>
+<div class="rolagem"><table>
+  <thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th></tr></thead>
+  <tbody>{% for p in pessoas %}<tr><td><a href="{% url 'usuario_editar' p.pk %}">{{ p }}</a>{% if not p.is_active %} <span class="etiqueta">Bloqueado</span>{% endif %}</td><td>{{ p.username }}</td><td>{% if p.is_superuser %}Superusuário{% else %}{{ p.get_papel_display }}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

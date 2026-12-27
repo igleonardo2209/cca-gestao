@@ -1,0 +1,24 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Chamada{% endblock %}
+{% block conteudo %}
+<h1>Chamada</h1>
+<p class="resumo"><a href="{% url 'turma' turma.pk %}">{{ turma }}</a> · {{ turma.hora_inicio|time:"H:i" }}–{{ turma.hora_fim|time:"H:i" }}</p>
+<form class="filtro"><div class="campo"><label for="d">Data da aula</label>
+  <input type="date" id="d" name="data" value="{{ data|date:'Y-m-d' }}" max="{{ hoje|date:'Y-m-d' }}"></div><button class="botao claro">Abrir data</button></form>
+{% if erro %}<p class="aviso error" role="alert">{{ erro }}</p>{% endif %}
+{% if fora_do_dia %}<p class="aviso">{{ data|date:"d/m/Y" }} não é dia normal desta turma ({{ turma.dias_texto }}). Salve só se houve reposição ou aula extra.</p>{% endif %}
+{% if matriculas %}
+<form method="post">{% csrf_token %}<input type="hidden" name="data" value="{{ data|date:'Y-m-d' }}">
+  <fieldset class="lista" {% if erro %}disabled{% endif %}>
+    <legend>{{ data|date:"l, d/m/Y" }}{% if aula %} · já registrada{% endif %}</legend>
+    {% for m in matriculas %}
+    <div class="aluno" role="radiogroup" aria-label="{{ m.aluno }}"><span>{{ m.aluno }}</span>
+      <span class="marcas">{% for valor, nome in opcoes %}<label class="marca-{{ valor }}"><input type="radio" name="m{{ m.pk }}" value="{{ valor }}" {% if m.marcado == valor %}checked{% endif %}><span>{{ nome }}</span></label>{% endfor %}</span></div>
+    {% endfor %}
+    <div class="campo"><label for="c">Conteúdo da aula <small>opcional</small></label><textarea id="c" name="conteudo" rows="2">{{ aula.conteudo }}</textarea></div>
+    {% if not erro %}<div class="acoes fixa"><button class="botao">Salvar chamada</button></div>{% endif %}
+  </fieldset>
+</form>
+{% if aula and turma.ativa %}<form method="post" action="{% url 'chamada_excluir' aula.pk %}" class="perigo" onsubmit="return confirm('Excluir esta chamada e todas as presenças dela?')">{% csrf_token %}<p>Registrou na data errada?</p><button class="botao claro">Excluir chamada</button></form>{% endif %}
+{% else %}<p class="vazio">Não há alunos matriculados nesta data.</p>{% endif %}
+{% endblock %}

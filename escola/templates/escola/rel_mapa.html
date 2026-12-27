@@ -1,0 +1,18 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Mapa de frequência{% endblock %}
+{% block conteudo %}
+{% include "escola/_rel_nav.html" %}
+<form class="filtro">{% include "escola/_campos.html" %}<button class="botao claro">Gerar</button></form>
+{% if turma %}
+<div class="cabeca"><h1>{{ turma }}</h1></div>
+<p class="resumo">Frequência de {{ inicio|date:"F \d\e Y"|lower }} · {{ turma.professor }} · {{ aulas|length }} aula{{ aulas|length|pluralize }}{% if media is not None %} · média da turma {{ media }}%{% endif %}</p>
+{% if aulas %}
+<div class="rolagem"><table class="mapa">
+  <thead><tr><th>Aluno</th>{% for a in aulas %}<th class="dia">{{ a.data|date:"d" }}<small>{{ a.data|date:"D" }}</small></th>{% endfor %}<th class="n">P</th><th class="n">F</th><th class="n">J</th><th class="n">%</th></tr></thead>
+  <tbody>{% for m in linhas %}<tr><td>{{ m.aluno }}</td>{% for s in m.marcas %}<td class="dia s{{ s }}">{{ s|default:"–" }}</td>{% endfor %}<td class="n">{{ m.p }}</td><td class="n">{{ m.f }}</td><td class="n">{{ m.j }}</td><td class="n">{% include "escola/_freq.html" %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="nota">P presente, F falta, J falta justificada, – sem registro. A justificada não entra no cálculo da frequência.</p>
+{% include "escola/_exportar.html" %}
+{% else %}<p class="vazio">Nenhuma chamada registrada neste mês.</p>{% endif %}
+{% elif not form.errors %}<p class="vazio">Escolha a turma e o mês para montar o mapa.</p>{% endif %}
+{% endblock %}

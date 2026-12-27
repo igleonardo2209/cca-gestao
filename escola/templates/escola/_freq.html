@@ -1,0 +1,1 @@
+{% if m.percentual is None %}<span class="nota">sem aulas</span>{% else %}<span class="freq {% if m.baixa %}baixa{% endif %}">{{ m.percentual }}%</span>{% endif %}

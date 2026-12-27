@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}CCA{% endblock %} · CCA Gestão</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'escola/estilo.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header class="topo">
+  <a class="marca" href="{% url 'painel' %}">CCA <span>Gestão</span></a>
+  {% with u=request.resolver_match.url_name|default:"" %}
+  <nav aria-label="Principal">
+    <a href="{% url 'painel' %}" {% if u == 'painel' %}aria-current="page"{% endif %}>Hoje</a>
+    <a href="{% url 'turmas' %}" {% if 'turma' in u and 'relatorio' not in u or u == 'chamada' %}aria-current="page"{% endif %}>Turmas</a>
+    {% if user.eh_administrativo %}
+    <a href="{% url 'alunos' %}" {% if 'aluno' in u %}aria-current="page"{% endif %}>Alunos</a>
+    <a href="{% url 'cursos' %}" {% if 'curso' in u %}aria-current="page"{% endif %}>Cursos</a>
+    {% endif %}
+    <a href="{% url 'relatorio_mapa' %}" {% if 'relatorio' in u %}aria-current="page"{% endif %}>Relatórios</a>
+    {% if user.eh_gestao %}
+    <a href="{% url 'equipe' %}" {% if u == 'equipe' or 'usuario' in u %}aria-current="page"{% endif %}>Equipe</a>
+    {% endif %}
+  </nav>
+  {% endwith %}
+  <div class="conta">
+    <a href="{% url 'senha' %}" title="Trocar minha senha">{{ user }}</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair</button></form>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% for m in messages %}<p class="aviso {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<div class="entrada">
+  <p class="marca">CCA <span>Gestão</span></p>
+  <h1>Entrar</h1>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "escola/_campos.html" %}
+    <button class="botao">Entrar</button>
+  </form>
+  <p class="nota">Esqueceu a senha? Peça uma nova para a gestão.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% for erro in form.non_field_errors %}<p class="aviso error" role="alert">{{ erro }}</p>{% endfor %}
+{% for campo in form %}
+<div class="campo {{ campo.widget_type }} {% if campo.errors %}com-erro{% endif %}">
+  {% if campo.use_fieldset %}<fieldset><legend>{{ campo.label }}</legend>{{ campo }}</fieldset>
+  {% else %}<label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required and campo.widget_type != "checkbox" %} <small>opcional</small>{% endif %}</label>{{ campo }}{% endif %}
+  {% if campo.help_text %}<div class="ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text|safe }}</div>{% endif %}
+  {% for erro in campo.errors %}<p class="erro" id="{{ campo.auto_id }}_error">{{ erro }}</p>{% endfor %}
+</div>
+{% endfor %}

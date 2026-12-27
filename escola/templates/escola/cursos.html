@@ -1,0 +1,10 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Cursos{% endblock %}
+{% block conteudo %}
+<div class="cabeca"><h1>Cursos</h1><a class="botao" href="{% url 'curso_novo' %}">Novo curso</a></div>
+{% if cursos %}<div class="rolagem"><table>
+  <thead><tr><th>Curso</th><th class="n">Carga horária</th><th class="n">Turmas ativas</th></tr></thead>
+  <tbody>{% for c in cursos %}<tr><td><a href="{% url 'curso_editar' c.pk %}">{{ c }}</a>{% if not c.ativo %} <span class="etiqueta">Inativo</span>{% endif %}</td>
+    <td class="n">{% if c.carga_horaria %}{{ c.carga_horaria }} h{% endif %}</td><td class="n">{{ c.n_turmas }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vazio">Cadastre o primeiro curso para depois abrir turmas.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% with u=request.resolver_match.url_name %}<nav class="abas" aria-label="Relatórios">
+<a href="{% url 'relatorio_mapa' %}" {% if u == 'relatorio_mapa' %}aria-current="page"{% endif %}>Mapa mensal</a>
+<a href="{% url 'relatorio_baixa' %}" {% if u == 'relatorio_baixa' %}aria-current="page"{% endif %}>Baixa frequência</a>
+{% if user.eh_administrativo %}<a href="{% url 'relatorio_matriculas' %}" {% if u == 'relatorio_matriculas' %}aria-current="page"{% endif %}>Matrículas e vagas</a>{% endif %}
+</nav>{% endwith %}

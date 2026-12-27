@@ -1,0 +1,14 @@
+{% extends "escola/base.html" %}
+{% block titulo %}Baixa frequência{% endblock %}
+{% block conteudo %}
+{% include "escola/_rel_nav.html" %}
+<form class="filtro">{% include "escola/_campos.html" %}<button class="botao claro">Gerar</button></form>
+<h1>Alunos com baixa frequência</h1>
+{% if linhas %}<div class="rolagem"><table>
+  <thead><tr><th>Aluno</th><th>Turma</th>{% if user.eh_administrativo %}<th>Contato</th>{% endif %}<th class="n">Presenças</th><th class="n">Faltas</th><th class="n">Justif.</th><th class="n">Frequência</th></tr></thead>
+  <tbody>{% for m in linhas %}<tr><td>{% if user.eh_administrativo %}<a href="{% url 'aluno' m.aluno_id %}">{{ m.aluno }}</a>{% else %}{{ m.aluno }}{% endif %}</td><td>{{ m.turma }}</td>
+    {% if user.eh_administrativo %}<td>{{ m.aluno.responsavel_telefone|default:m.aluno.telefone }}</td>{% endif %}
+    <td class="n">{{ m.p }}</td><td class="n">{{ m.f }}</td><td class="n">{{ m.j }}</td><td class="n">{% include "escola/_freq.html" %}</td></tr>{% endfor %}</tbody>
+</table></div>{% include "escola/_exportar.html" %}
+{% elif not form.errors %}<p class="vazio">Nenhum aluno abaixo do limite neste período.</p>{% endif %}
+{% endblock %}
