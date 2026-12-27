@@ -6,7 +6,7 @@ import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
-import { MateriaisService } from '../materiais/materiais.service';
+import { LivrosService } from '../materiais/livros.service';
 
 /** Página inicial da Fase 2. O dashboard com indicadores e gráficos entra na Fase 3. */
 @Component({
@@ -18,20 +18,20 @@ import { MateriaisService } from '../materiais/materiais.service';
         [descricao]="t('inicio.descricao')"
       />
 
-      @if (sessao.pode('criterios:editar')) {
+      @if (sessao.pode('materiais:editar')) {
         <section class="cartao pilha">
           <h2>{{ t('inicio.pendentes') }}</h2>
-          @if (materiais.isLoading()) {
+          @if (livros.isLoading()) {
             <cca-estado tipo="carregando" />
-          } @else if (materiais.error()) {
+          } @else if (livros.error()) {
             <cca-estado tipo="erro"
-              ><button mat-stroked-button (click)="materiais.reload()">
+              ><button mat-stroked-button (click)="livros.reload()">
                 {{ t('acoes.tentar_de_novo') }}
               </button></cca-estado
             >
           } @else {
             <ul class="lista">
-              @for (m of semCriterios(); track m.id) {
+              @for (m of semAvaliacao(); track m.id) {
                 <li>
                   <span
                     ><strong>{{ m.nome }}</strong
@@ -39,9 +39,9 @@ import { MateriaisService } from '../materiais/materiais.service';
                   >
                   <a
                     mat-stroked-button
-                    [routerLink]="['/materiais', m.id, 'criterios']"
-                    [attr.aria-label]="t('materiais.definir') + ': ' + m.nome"
-                    >{{ t('materiais.definir') }}</a
+                    [routerLink]="['/materiais', m.id]"
+                    [attr.aria-label]="t('inicio.definir') + ': ' + m.nome"
+                    >{{ t('inicio.definir') }}</a
                   >
                 </li>
               } @empty {
@@ -114,7 +114,7 @@ import { MateriaisService } from '../materiais/materiais.service';
   `,
 })
 export class Inicio {
-  private readonly servico = inject(MateriaisService);
+  private readonly servico = inject(LivrosService);
   protected readonly sessao = inject(SessaoService);
   protected readonly primeiroNome = computed(() => this.sessao.atual()?.nome.split(' ')[0] ?? '');
   protected readonly modulos = computed(() =>
@@ -123,8 +123,8 @@ export class Inicio {
       .flatMap((g) => g.itens)
       .filter((i) => i.id !== 'dashboard'),
   );
-  protected readonly materiais = resource({ loader: () => this.servico.listar() });
-  protected readonly semCriterios = computed(() =>
-    this.materiais.hasValue() ? this.materiais.value().filter((m) => !m.ativo) : [],
+  protected readonly livros = resource({ loader: () => this.servico.listar() });
+  protected readonly semAvaliacao = computed(() =>
+    this.livros.hasValue() ? this.livros.value().filter((m) => !m.ativo) : [],
   );
 }

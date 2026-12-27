@@ -40,12 +40,12 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./features/materiais/materiais').then((m) => m.Materiais),
+            loadComponent: () => import('./features/materiais/livros').then((m) => m.Livros),
           },
           {
-            path: ':id/criterios',
+            path: ':id',
             canDeactivate: [(c: { podeSair: () => boolean | Promise<boolean> }) => c.podeSair()],
-            loadComponent: () => import('./features/materiais/criterios').then((m) => m.Criterios),
+            loadComponent: () => import('./features/materiais/livro').then((m) => m.PaginaLivro),
           },
         ],
       },

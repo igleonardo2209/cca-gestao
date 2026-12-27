@@ -1,12 +1,19 @@
 # Progresso
 
-**Fase atual:** 2 pronta com dados simulados. Atualizado em 27/12/2026.
+**Fase atual:** 3 em andamento. Atualizado em 27/12/2026.
 
 | Fase | Situação |
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
-| 3 a 10 | Não iniciadas |
+| 3. Frontend acadêmico | Em andamento: livros prontos com dados simulados |
+| 4 a 10 | Não iniciadas |
+
+## Fase 3 em andamento
+
+Pronto com dados simulados: livros (cadastro, unidades, provas, critérios, prévia do boletim, sequência, ativação).
+
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: pessoas, turmas e horários, frequência, avaliações, ano letivo, planejamento e dashboard.
 
 ## Relatório da Fase 2
 
@@ -29,8 +36,8 @@ A v1 em Django segue intacta.
 
 ## Próximas atividades
 
-1. Confirmar Q1 a Q5 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Fase 3, na ordem do plano: catálogo, pessoas, turmas e horários, frequência, avaliações, ano letivo, planejamento, dashboard.
+1. Confirmar R1 a R4 da [análise](docs/ANALISE_REQUISITOS.md).
+2. Pessoas: alunos e responsáveis, professores, funcionários.
 
 ## Problemas encontrados
 

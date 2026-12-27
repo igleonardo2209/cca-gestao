@@ -1,5 +1,5 @@
 import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/modelos';
-import { Material } from '../app/features/materiais/modelos';
+import { Avaliacao, Criterio, IdiomaEnsino, Livro } from '../app/features/materiais/modelos';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
 export const MARCADOR = 'CCA_API_SIMULADA';
@@ -16,11 +16,11 @@ export interface UsuarioSimulado {
 export interface Banco {
   versao: number;
   usuarios: UsuarioSimulado[];
-  materiais: Material[];
+  livros: Livro[];
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 1;
+export const VERSAO_BANCO = 2;
 const SENHA = 'demo-cca-2027';
 const usuario = (nome: string, conta: string, cargo: Cargo): UsuarioSimulado => ({
   nome,
@@ -32,6 +32,85 @@ const usuario = (nome: string, conta: string, cargo: Cargo): UsuarioSimulado => 
   preferencias: PREFERENCIAS_PADRAO,
 });
 
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const IDIOMAS_ENSINO: IdiomaEnsino[] = [
+  { nome: 'Inglês', niveis: CEFR },
+  { nome: 'Espanhol', niveis: CEFR },
+];
+
+const criterio = (nome: string, pontos: number, minimo: number | null = null): Criterio => ({
+  nome,
+  pontos,
+  minimo,
+});
+const avaliacao = (
+  unidades: number | null,
+  unidadesPorProva: number | null,
+  criterios: Criterio[],
+): Avaliacao => ({
+  versao: 1,
+  unidades,
+  unidadesPorProva,
+  mediaMinima: 60,
+  criterios,
+});
+// Regras informadas pela escola em 27/12/2026. O nível CEFR de cada livro é sugestão, a conferir por ela.
+const interchange = () =>
+  avaliacao(16, 2, [
+    criterio('Prova escrita', 25, 16),
+    criterio('Prova oral', 25),
+    criterio('Thematic Class', 20),
+    criterio('Workbook', 15),
+    criterio('Participação', 15),
+  ]);
+const passages = () =>
+  avaliacao(12, 1, [
+    criterio('Prova escrita', 50, 20),
+    criterio('Prova oral', 25),
+    criterio('Thematic Class', 10),
+    criterio('Workbook', 10),
+    criterio('Participação', 5),
+  ]);
+
+function livrosIniciais(): Livro[] {
+  const livro = (id: number, nome: string, colecao: string, resto: Partial<Livro>): Livro => ({
+    id,
+    nome,
+    colecao,
+    idioma: 'Inglês',
+    nivel: null,
+    publico: 'GERAL',
+    editora: '',
+    descricao: '',
+    proximoId: null,
+    disponivel: true,
+    ativo: null,
+    rascunho: null,
+    ...resto,
+  });
+  return [
+    livro(1, 'Interchange Intro', 'Interchange', {
+      nivel: 'A1',
+      proximoId: 2,
+      ativo: interchange(),
+    }),
+    livro(2, 'Interchange 1', 'Interchange', { nivel: 'A2', proximoId: 3, ativo: interchange() }),
+    livro(3, 'Interchange 2', 'Interchange', { nivel: 'B1', proximoId: 4, ativo: interchange() }),
+    livro(4, 'Interchange 3', 'Interchange', { nivel: 'B1', proximoId: 5, ativo: interchange() }),
+    livro(5, 'Passages 1', 'Passages', { nivel: 'B2', proximoId: 6, ativo: passages() }),
+    livro(6, 'Passages 2', 'Passages', { nivel: 'C1', ativo: passages() }),
+    livro(7, 'Guess What', 'Guess What', {
+      publico: 'INFANTIL',
+      rascunho: avaliacao(null, null, [criterio('Prova escrita', 20)]),
+    }),
+    livro(8, 'Game Changer', 'Game Changer', {
+      publico: 'INFANTIL',
+      rascunho: avaliacao(null, null, [criterio('Prova escrita', 60)]),
+    }),
+    livro(9, 'Espacio Joven', 'Espacio Joven', { idioma: 'Espanhol' }),
+  ];
+}
+
 export const bancoInicial = (): Banco => ({
   versao: VERSAO_BANCO,
   sessao: null,
@@ -41,66 +120,7 @@ export const bancoInicial = (): Banco => ({
     usuario('Lívia Rocha', 'secretaria', 'SECRETARIA'),
     usuario('Daniel Nunes', 'professor', 'PROFESSOR'),
   ],
-  // Critérios informados pela escola em 27/12/2026. Os rascunhos ainda serão definidos por ela.
-  materiais: [
-    {
-      id: 1,
-      nome: 'Interchange',
-      idioma: 'Inglês',
-      rascunho: null,
-      ativo: {
-        versao: 1,
-        mediaMinima: 60,
-        criterios: [
-          { nome: 'Prova escrita', pontos: 25, minimo: 16 },
-          { nome: 'Prova oral', pontos: 25, minimo: null },
-          { nome: 'Thematic Class', pontos: 20, minimo: null },
-          { nome: 'Workbook', pontos: 15, minimo: null },
-          { nome: 'Participação', pontos: 15, minimo: null },
-        ],
-      },
-    },
-    {
-      id: 2,
-      nome: 'Passages',
-      idioma: 'Inglês',
-      rascunho: null,
-      ativo: {
-        versao: 1,
-        mediaMinima: 60,
-        criterios: [
-          { nome: 'Prova escrita', pontos: 50, minimo: 20 },
-          { nome: 'Prova oral', pontos: 25, minimo: null },
-          { nome: 'Thematic Class', pontos: 10, minimo: null },
-          { nome: 'Workbook', pontos: 10, minimo: null },
-          { nome: 'Participação', pontos: 5, minimo: null },
-        ],
-      },
-    },
-    {
-      id: 3,
-      nome: 'Guess What',
-      idioma: 'Inglês',
-      ativo: null,
-      rascunho: {
-        versao: 1,
-        mediaMinima: 60,
-        criterios: [{ nome: 'Prova escrita', pontos: 20, minimo: null }],
-      },
-    },
-    {
-      id: 4,
-      nome: 'Game Changer',
-      idioma: 'Inglês',
-      ativo: null,
-      rascunho: {
-        versao: 1,
-        mediaMinima: 60,
-        criterios: [{ nome: 'Prova escrita', pontos: 60, minimo: null }],
-      },
-    },
-    { id: 5, nome: 'Espacio Joven', idioma: 'Espanhol', ativo: null, rascunho: null },
-  ],
+  livros: livrosIniciais(),
 });
 
 const modulos = (escopo: Escopo, ...ids: string[]) =>
@@ -123,11 +143,11 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
       'configuracoes',
       'seguranca',
     ),
-    'criterios:editar': 'TODOS',
+    'materiais:editar': 'TODOS',
   },
   COORDENACAO: {
     ...modulos('TODOS', ...GERAIS, ...ACADEMICO, 'professores', 'planejamento', 'relatorios'),
-    'criterios:editar': 'TODOS',
+    'materiais:editar': 'TODOS',
   },
   SECRETARIA: {
     ...modulos(
@@ -139,7 +159,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
       'documentos',
       'relatorios',
     ),
-    'criterios:editar': 'TODOS',
+    'materiais:editar': 'TODOS',
   },
   PROFESSOR: {
     ...modulos('TODOS', ...GERAIS),

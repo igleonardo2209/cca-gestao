@@ -59,7 +59,9 @@ erDiagram
   NIVEL ||--o{ LIVRO : ""
   LIVRO |o--o| LIVRO : "próximo"
   LIVRO ||--o{ TURMA : ""
-  MATERIAL ||--o{ ESQUEMA_AVALIACAO : "versões"
+  LIVRO ||--o{ ESQUEMA_AVALIACAO : "versões"
+  ESQUEMA_AVALIACAO ||--o{ LACUNA : "colunas do boletim"
+  LACUNA ||--o{ AVALIACAO : ""
   ESQUEMA_AVALIACAO ||--o{ CRITERIO : "soma 100"
   ANO_LETIVO ||--o{ TURMA : ""
   PROFESSOR ||--o{ TURMA : "titular"
@@ -84,7 +86,7 @@ O que o banco garante e o que fica no serviço:
 | --- | --- | --- |
 | Professor sem aulas sobrepostas | ✔ | ✔ mensagem clara |
 | Um vínculo ativo por idioma; turma do mesmo idioma | ✔ | ✔ |
-| Nota até o máximo; vale a maior; uma recuperação | ✔ | ✔ |
+| Nota até o máximo; vale a maior entre as tentativas | ✔ | ✔ |
 | Critérios ativos somam 100 | ✔ | ✔ |
 | Código CCA único, imutável e sem reuso | ✔ | |
 | Auditoria só aceita inserção | ✔ (e usuário do banco sem permissão de alterar) | |

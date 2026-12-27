@@ -21,8 +21,12 @@ export async function semProblemas(page: Page) {
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
     [],
   );
-  const sobra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  const sobra = await page.evaluate(() =>
+    Math.max(
+      ...[document.documentElement, ...document.querySelectorAll('main')].map(
+        (e) => e.scrollWidth - e.clientWidth,
+      ),
+    ),
   );
   expect(sobra, 'rolagem horizontal').toBeLessThanOrEqual(0);
 }

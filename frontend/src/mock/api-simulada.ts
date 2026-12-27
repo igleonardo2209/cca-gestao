@@ -1,8 +1,16 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { delay, dematerialize, materialize, of, throwError } from 'rxjs';
 import { Sessao } from '../app/core/modelos';
-import { CriteriosEnviados, Material } from '../app/features/materiais/modelos';
-import { Banco, bancoInicial, MARCADOR, PERMISSOES, UsuarioSimulado, VERSAO_BANCO } from './dados';
+import { Avaliacao, lacunas, Livro, LivroEnviado } from '../app/features/materiais/modelos';
+import {
+  Banco,
+  bancoInicial,
+  IDIOMAS_ENSINO,
+  MARCADOR,
+  PERMISSOES,
+  UsuarioSimulado,
+  VERSAO_BANCO,
+} from './dados';
 
 const CHAVE = MARCADOR;
 const MAX_TENTATIVAS = 5;
@@ -33,23 +41,81 @@ const paraSessao = (u: UsuarioSimulado): Sessao => ({
   preferencias: u.preferencias,
 });
 
-export function validarCriterios(c: CriteriosEnviados): void {
-  const nomes = c.criterios.map((x) => x.nome.trim().toLowerCase());
+function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
+  const { criterios, mediaMinima, unidades, unidadesPorProva } = l.avaliacao;
+  const idioma = IDIOMAS_ENSINO.find((i) => i.nome === l.idioma);
+  const nomes = criterios.map((c) => c.nome.trim().toLowerCase());
+  const proximo = b.livros.find((x) => x.id === l.proximoId);
   const valido =
-    c.mediaMinima > 0 &&
-    c.mediaMinima <= 100 &&
+    l.nome.trim() &&
+    l.colecao.trim() &&
+    idioma &&
+    (l.nivel === null || idioma.niveis.includes(l.nivel)) &&
+    (l.proximoId === null || proximo?.idioma === l.idioma) &&
+    mediaMinima > 0 &&
+    mediaMinima <= 100 &&
     new Set(nomes).size === nomes.length &&
-    c.criterios.every(
-      (x) =>
-        x.nome.trim() &&
-        x.pontos > 0 &&
-        x.pontos <= 100 &&
-        (x.minimo === null || (x.minimo > 0 && x.minimo <= x.pontos)),
+    (unidades === null || lacunas(unidades, unidadesPorProva ?? 1).length > 0) &&
+    (unidadesPorProva === null ||
+      lacunas(unidades ?? unidadesPorProva, unidadesPorProva).length > 0) &&
+    criterios.every(
+      (c) =>
+        c.nome.trim() &&
+        c.pontos > 0 &&
+        c.pontos <= 100 &&
+        (c.minimo === null || (c.minimo > 0 && c.minimo <= c.pontos)),
     );
   if (!valido) throw new Falha(400, 'dados_invalidos');
-  const total = c.criterios.reduce((s, x) => s + Math.round(x.pontos * 100), 0) / 100;
-  if (c.ativar && total !== 100) throw new Falha(409, 'total_diferente_100', { total });
+
+  const igual = (x: string) => x.trim().toLowerCase() === l.nome.trim().toLowerCase();
+  if (b.livros.some((x) => x.id !== id && x.idioma === l.idioma && igual(x.nome)))
+    throw new Falha(409, 'nome_repetido');
+  for (
+    let p = proximo, passos = 0;
+    p && passos <= b.livros.length;
+    p = b.livros.find((x) => x.id === p!.proximoId), passos++
+  )
+    if (p.id === id) throw new Falha(409, 'sequencia_circular');
+  // Outros livros apontam para este: mudar o idioma quebraria a sequência deles.
+  if (
+    b.livros.some((x) => x.id !== id && x.proximoId === id && id !== null && x.idioma !== l.idioma)
+  )
+    throw new Falha(400, 'dados_invalidos');
+
+  if (!l.ativar) return;
+  if (!lacunas(unidades, unidadesPorProva).length) throw new Falha(409, 'sem_unidades');
+  const total = criterios.reduce((s, c) => s + Math.round(c.pontos * 100), 0) / 100;
+  if (total !== 100) throw new Falha(409, 'total_diferente_100', { total });
 }
+
+function gravarLivro(b: Banco, enviado: LivroEnviado, atual: Livro | null): Livro {
+  validarLivro(b, enviado, atual?.id ?? null);
+  const { avaliacao, ativar, ...dados } = enviado;
+  const nova: Avaliacao = {
+    ...avaliacao,
+    versao: (atual?.ativo?.versao ?? 0) + 1,
+    criterios: avaliacao.criterios.map((c) => ({ ...c, nome: c.nome.trim() })),
+  };
+  const { ativo = null } = atual ?? {};
+  const mudou = !ativo || JSON.stringify(resumo(nova)) !== JSON.stringify(resumo(ativo));
+  const livro: Livro = {
+    ...dados,
+    nome: dados.nome.trim(),
+    colecao: dados.colecao.trim(),
+    id: atual?.id ?? Math.max(0, ...b.livros.map((l) => l.id)) + 1,
+    ativo: ativar && mudou ? nova : ativo,
+    rascunho: ativar || !mudou ? null : nova,
+  };
+  if (atual) b.livros[b.livros.indexOf(atual)] = livro;
+  else b.livros.push(livro);
+  return livro;
+}
+const resumo = (a: Avaliacao) => [
+  a.unidades,
+  a.unidadesPorProva,
+  a.mediaMinima,
+  a.criterios.map((c) => [c.nome, c.pontos, c.minimo]),
+];
 
 /** Regras do servidor, simuladas. Somem na Fase 7, quando a API de verdade entrar. */
 export function responder(b: Banco, metodo: string, url: string, corpo: unknown): unknown {
@@ -97,40 +163,30 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
       u.senha = nova;
       return null;
     }
-    case 'GET /api/materiais':
+    case 'GET /api/idiomas':
+      return IDIOMAS_ENSINO;
+    case 'GET /api/livros':
       exigir('materiais:ver');
-      return b.materiais;
+      return b.livros;
+    case 'POST /api/livros':
+      exigir('materiais:editar');
+      return gravarLivro(b, corpo as LivroEnviado, null);
   }
 
-  const rota = /^\/api\/materiais\/(\d+)(\/criterios(?:\/rascunho)?)?$/.exec(url);
+  const rota = /^\/api\/livros\/(\d+)(\/rascunho)?$/.exec(url);
   if (rota) {
     exigir('materiais:ver');
-    const m = b.materiais.find((x) => x.id === Number(rota[1]));
-    if (!m) throw new Falha(404, 'nao_encontrado');
-    if (metodo === 'GET' && !rota[2]) return m;
-    if (metodo === 'PUT' && rota[2] === '/criterios') {
-      exigir('criterios:editar');
-      return gravarCriterios(m, corpo as CriteriosEnviados);
-    }
-    if (metodo === 'DELETE' && rota[2] === '/criterios/rascunho') {
-      exigir('criterios:editar');
-      m.rascunho = null;
-      return m;
+    const livro = b.livros.find((x) => x.id === Number(rota[1]));
+    if (!livro) throw new Falha(404, 'nao_encontrado');
+    if (metodo === 'GET' && !rota[2]) return livro;
+    exigir('materiais:editar');
+    if (metodo === 'PUT' && !rota[2]) return gravarLivro(b, corpo as LivroEnviado, livro);
+    if (metodo === 'DELETE' && rota[2]) {
+      livro.rascunho = null;
+      return livro;
     }
   }
   throw new Falha(404, 'nao_encontrado');
-}
-
-function gravarCriterios(m: Material, c: CriteriosEnviados): Material {
-  validarCriterios(c);
-  const esquema = {
-    versao: (m.ativo?.versao ?? 0) + 1,
-    mediaMinima: c.mediaMinima,
-    criterios: c.criterios.map((x) => ({ ...x, nome: x.nome.trim() })),
-  };
-  if (c.ativar) Object.assign(m, { ativo: esquema, rascunho: null });
-  else m.rascunho = esquema;
-  return m;
 }
 
 export const apiSimulada: HttpInterceptorFn = (req, next) => {

@@ -121,8 +121,9 @@ for (const tema of ['claro', 'escuro'])
     if (tema === 'escuro') await page.getByRole('button', { name: 'Usar tema escuro' }).click();
     for (const [rota, texto] of [
       ['/dashboard', 'Espacio Joven'],
-      ['/materiais', 'Interchange'],
-      ['/materiais/1/criterios', 'Total completo'],
+      ['/materiais', 'Passages 2'],
+      ['/materiais/1', 'Total completo'],
+      ['/materiais/novo', 'Dados do livro'],
       ['/conta', 'Tamanho do texto'],
       ['/alunos', 'Fase 3'],
       ['/nada', 'não encontrada'],

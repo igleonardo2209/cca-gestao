@@ -1,5 +1,15 @@
 # Testes
 
+## Executados na Fase 3, livros (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 19 aprovados, com as lacunas e critérios informados pela escola |
+| Navegador | 54 aprovados: 18 fluxos em computador, tablet e celular, no Chromium |
+| Modelo do banco | 60 tabelas, 24 verificações aprovadas |
+
+O teste de rolagem horizontal passou a medir também a área de conteúdo: antes não via a prévia do boletim saindo do cartão no celular.
+
 ## Executados na Fase 2 (27/12/2026)
 
 | Verificação | Resultado |

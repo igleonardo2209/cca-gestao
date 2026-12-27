@@ -10,22 +10,32 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | P1 | Critérios | Interchange 25/25/20/15/15. Passages: escrita 50, oral 25, Thematic Class 10, Workbook 10, participação 5. | Ativos na demonstração. |
 | P1 | Guess What, Game Changer, Espacio Joven | A definir depois, pelo próprio sistema. | Tela de critérios pronta. Sem somar 100, o material não recebe notas. |
 | P2 | Recuperação | Total abaixo de 60, **ou** prova escrita abaixo de 16 (Interchange) ou de 20 (Passages). | Mínimo opcional por critério, editável. |
-| P3 | Períodos | Não há bimestre nem semestre: a avaliação é por unidades do livro. | Avaliação ligada às unidades; tabela de períodos removida. |
+| P3 | Períodos | Não há bimestre nem semestre: a avaliação é por unidades do livro. | Ver segunda rodada. |
 | P4 | Espanhol | Espacio Joven. | Quinto material inicial. |
 | P5 | Níveis | CEFR (QECR). | Níveis A1 a C2 por idioma; cada livro aponta para um nível. |
 | P6 | Certificado | Um por livro concluído. | O livro é a unidade de progressão e de certificado. |
-| P7 | Frequência | Falta justificada conta no percentual; alerta em 70%. | Ver Q3. |
+| P7 | Frequência | Alerta em 70%. | Ver segunda rodada. |
 | P8 | Dados oficiais | Logo recebida; o restante virá depois. | Logo com fundo transparente extraída da imagem. |
+
+### Segunda rodada (27/12/2026)
+
+| Tema | Resposta | Como ficou |
+| --- | --- | --- |
+| Mínimos | 16 no Interchange e 20 no Passages, confirmados. | Em cada prova escrita. |
+| Frequência | Falta justificada **não** conta como falta. | Presenças ÷ (presenças + faltas sem justificativa). Alerta abaixo de 70%. |
+| Unidades | Cada lacuna do boletim vale 100 pontos. Interchange: uma prova a cada 2 unidades (1-2 a 15-16). Passages: uma por unidade, 12 no total. | Quantidade de unidades e unidades por prova no cadastro do livro. |
+| Forma de avaliação | Cada livro tem a sua, e a escola precisa cadastrá-la. | Avaliação pertence ao livro, não à coleção. Pode ser copiada de outro livro. |
+| Recuperação | O aluno faz até passar. | Sem limite de tentativas; vale a maior nota. Substitui a regra 7 da seção 35 (uma por avaliação). |
+| Sequência | Interchange Intro, 1, 2, 3, Passages 1, 2. Guess What e Game Changer são exceções, para crianças. | "Próximo livro" em cada cadastro; os infantis ficam fora da sequência. |
 
 ### Ainda a confirmar
 
 | # | Pergunta | Leitura adotada até a resposta | Necessária até |
 | --- | --- | --- | --- |
-| Q1 | O mínimo de Passages é 20 de 50 (40%), enquanto o do Interchange é 16 de 25 (64%). Está certo? | Como informado: 20. Pode ser alterado na tela. | Fase 3 |
-| Q2 | Cada unidade (ou grupo de unidades) repete os 100 pontos? O mínimo da prova escrita vale em cada prova ou na média delas? | Os 100 pontos são a média do livro, e o mínimo é comparado com a média das provas escritas. | Avaliações, Fase 3 |
-| Q3 | "Alerta de 70%" é presença abaixo de 70%? E a falta justificada conta como falta? | Presença = presenças ÷ aulas dadas, justificada conta como falta, alerta abaixo de 70%. | Frequência, Fase 3 |
-| Q4 | O que o aluno refaz na recuperação? Se o total passar de 60 mas a prova escrita seguir abaixo do mínimo, ele é reprovado? | Refaz os critérios abaixo do mínimo ou, se só o total for baixo, os que ficaram abaixo de 60% do valor. A reprovação fica em aberto. | Avaliações, Fase 3 |
-| Q5 | Qual livro vem depois de qual, e em que nível CEFR está cada um? | Sem próximo livro definido, o fechamento avisa. | Catálogo, Fase 3 |
+| R1 | A média final do livro é a média simples das lacunas? | Sim. | Avaliações, Fase 3 |
+| R2 | Se a recuperação vai até passar, quando um aluno é reprovado? | Quando o ano é encerrado e ainda há lacuna não recuperada. | Ano letivo, Fase 3 |
+| R3 | O nível CEFR sugerido para cada livro está certo? Intro A1, 1 A2, 2 B1, 3 B1, Passages 1 B2, 2 C1. | Sugestão minha, editável no cadastro. | Turmas, Fase 3 |
+| R4 | Quais volumes de Guess What, Game Changer e Espacio Joven a escola usa, e em que ordem? | Um cadastro de cada, sem unidades nem sequência. | Turmas, Fase 3 |
 
 ## 2. Contradições e como foram resolvidas
 
@@ -37,7 +47,7 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | C4 | §35.15 deixa secretaria e professor justificarem faltas, mas justificar altera uma chamada salva. | Justificativa é uma operação própria, sem aprovação, que só transforma "ausente" em "justificado". | D11 |
 | C5 | §35.26 proíbe fluxo de matrícula; §22 pede declaração de matrícula. | Existe só o vínculo aluno–turma. A declaração atesta o vínculo ativo. | D08 |
 | C6 | "Peso" e "pontuação máxima" existem juntos (§15), mas os pontos já somam 100. | Critério vale pontos. Avaliação tem seu próprio máximo e é convertida. Peso só compara avaliações do mesmo critério. | D09 |
-| C7 | §15 deixa regras de recuperação configuráveis; §35.6 e §35.7 fixam duas delas. | Fixas: vale a maior nota e há uma recuperação por avaliação. Configuráveis: a média e o mínimo de cada critério. | D09 |
+| C7 | §15 deixa regras de recuperação configuráveis; §35.6 e §35.7 fixam duas delas. | Fixas: vale a maior nota e a recuperação se repete até passar. Configuráveis: a média e o mínimo de cada critério. | D09 |
 | C8 | Os pesos podem mudar (§15) com notas já lançadas. | Critérios têm versão. A turma fica presa à versão do ano; mudar cria nova versão. | D09 |
 | C9 | A direção "personaliza as permissões de cada cargo" (§11), mas há exclusividades (§35.13 e §35.21). | Algumas permissões não podem ser delegadas fora dos cargos previstos. Sempre resta ao menos uma direção ativa. | D06 |
 | C10 | Auditoria preservada "enquanto o sistema estiver em uso" (§30) contra exclusão de dados da LGPD (§32) e backups de 90 dias (§31). | Exclusão vira anonimização. A auditoria guarda dado pessoal mascarado. Backups antigos vencem em 90 dias. | D13 |

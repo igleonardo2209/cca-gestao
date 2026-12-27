@@ -51,19 +51,19 @@ mesmo idioma e aluno em turma de outro idioma, mesmo com dois cadastros simultâ
 Vagas, disponibilidade e choque de horário do aluno são verificados no serviço, com bloqueio de linha durante a gravação.
 
 ### D09 — Cálculo de notas
-1. Nota considerada = maior entre original e recuperação.
-2. Nota do critério = média das avaliações dele, cada uma como fração do seu máximo, ponderada pelo peso, vezes os pontos do critério.
-3. Média final = soma dos critérios, de 0 a 100. Comparação com o mínimo (60) usa o valor já arredondado para 2 casas (meio para cima), o mesmo que aparece no boletim.
-4. Critério sem nota não vale zero: a média aparece como **parcial** e o fechamento fica bloqueado até completar.
+A avaliação pertence ao **livro**: quantidade de unidades, unidades por prova e critérios. Isso gera as lacunas do boletim, e cada uma vale 100 pontos.
 
-Critérios têm versão por material, congelada na turma. Um esquema só fica ativo se somar 100, garantido também pelo banco.
-Tudo em `BigDecimal`/`numeric`. Não há períodos: cada avaliação é ligada às unidades do livro.
+1. Nota considerada = maior entre a original e todas as recuperações.
+2. Nota do critério na lacuna = média das avaliações dele ali, cada uma como fração do seu máximo, ponderada pelo peso, vezes os pontos do critério.
+3. Total da lacuna = soma dos critérios. Há recuperação se ficar abaixo do mínimo (60) ou se um critério ficar abaixo do seu mínimo. Repete-se até passar.
+4. Média do livro = média das lacunas (a confirmar: R1). Comparações usam o valor arredondado para 2 casas, o mesmo do boletim.
+5. Critério sem nota não vale zero: a média aparece como **parcial** e o fechamento fica bloqueado até completar.
 
-Recuperação: total abaixo da média do material (60) **ou** critério abaixo do seu mínimo (Interchange: escrita 16; Passages: escrita 20). Ambos editáveis. Pontos em aberto: Q2 e Q4 da análise.
+A avaliação tem versão, congelada na turma. Só fica ativa com unidades definidas e critérios somando 100, garantido também pelo banco. Tudo em `BigDecimal`/`numeric`.
 
 ### D10 — Frequência: uma situação por aluno e chamada
 É o mínimo que sustenta percentual, período, aprovação e auditoria. Totais são calculados, não gravados, e viram fotografia no fechamento.
-Percentual = presenças ÷ aulas dadas; falta justificada conta como falta. Alerta abaixo de 70%, configurável (a confirmar: Q3).
+Percentual = presenças ÷ (presenças + faltas sem justificativa). Alerta abaixo de 70%, configurável.
 
 ### D11 — Correção de chamada por solicitação
 O professor propõe, a coordenação aprova ou recusa, e a chamada só muda na aprovação. Há no máximo uma solicitação pendente por chamada. Justificar falta é operação separada e não passa por aprovação.

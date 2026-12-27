@@ -107,6 +107,9 @@ a {
   display: grid;
   gap: 20px;
 }
+.pilha > * {
+  min-width: 0;
+}
 .acoes {
   display: flex;
   flex-wrap: wrap;

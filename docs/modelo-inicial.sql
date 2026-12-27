@@ -127,41 +127,51 @@ CREATE TABLE nivel (
 CREATE TABLE material (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   idioma_id bigint NOT NULL REFERENCES idioma,
-  nome text NOT NULL, editora text, descricao text,
-  ativo boolean NOT NULL DEFAULT true,
+  nome text NOT NULL,                   -- coleção: Interchange, Passages...
   UNIQUE (idioma_id, nome), UNIQUE (id, idioma_id)
 );
 CREATE TABLE livro (                    -- volume de um material; concluir um livro dá certificado
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   material_id bigint NOT NULL, idioma_id bigint NOT NULL,
   nome text NOT NULL, ordem int NOT NULL,
-  nivel_id bigint NOT NULL,             -- vários livros podem estar no mesmo nível CEFR
-  proximo_livro_id bigint,              -- progressão definida pela escola, inclusive entre materiais
-  ativo boolean NOT NULL DEFAULT true,
-  UNIQUE (material_id, nome), UNIQUE (id, idioma_id), UNIQUE (id, material_id),
+  nivel_id bigint,                      -- vários livros podem estar no mesmo nível CEFR
+  proximo_livro_id bigint,              -- sequência da escola, inclusive entre coleções
+  publico text NOT NULL DEFAULT 'GERAL' CHECK (publico IN ('GERAL','INFANTIL')),
+  editora text, descricao text,
+  disponivel boolean NOT NULL DEFAULT true,
+  UNIQUE (idioma_id, nome), UNIQUE (id, idioma_id),
   FOREIGN KEY (material_id, idioma_id) REFERENCES material (id, idioma_id),
   FOREIGN KEY (nivel_id, idioma_id) REFERENCES nivel (id, idioma_id),
   FOREIGN KEY (proximo_livro_id, idioma_id) REFERENCES livro (id, idioma_id),
   CHECK (proximo_livro_id <> id)
 );
-CREATE TABLE material_unidade (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  livro_id bigint NOT NULL REFERENCES livro, titulo text NOT NULL, ordem int NOT NULL,
-  UNIQUE (id, livro_id)
+CREATE TABLE livro_unidade (            -- título opcional de cada unidade, para planejamento
+  livro_id bigint REFERENCES livro, numero int CHECK (numero > 0), titulo text NOT NULL,
+  PRIMARY KEY (livro_id, numero)
 );
-CREATE TABLE esquema_avaliacao (       -- versão dos critérios de um material
+CREATE TABLE esquema_avaliacao (       -- forma de avaliação de um livro, com versão
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  material_id bigint NOT NULL REFERENCES material, versao int NOT NULL,
+  livro_id bigint NOT NULL REFERENCES livro, versao int NOT NULL,
   situacao text NOT NULL DEFAULT 'RASCUNHO' CHECK (situacao IN ('RASCUNHO','ATIVO','SUBSTITUIDO')),
-  media_minima numeric(5,2) NOT NULL DEFAULT 60 CHECK (media_minima BETWEEN 0 AND 100),
-  UNIQUE (material_id, versao), UNIQUE (id, material_id)
+  unidades int CHECK (unidades BETWEEN 1 AND 60),
+  unidades_por_prova int CHECK (unidades_por_prova BETWEEN 1 AND unidades),
+  media_minima numeric(5,2) NOT NULL DEFAULT 60 CHECK (media_minima > 0 AND media_minima <= 100),
+  UNIQUE (livro_id, versao), UNIQUE (id, livro_id),
+  CHECK (situacao = 'RASCUNHO' OR (unidades IS NOT NULL AND unidades_por_prova IS NOT NULL))
 );
-CREATE UNIQUE INDEX um_esquema_ativo ON esquema_avaliacao (material_id) WHERE situacao = 'ATIVO';
+CREATE TABLE lacuna (                   -- coluna do boletim: unidades 1-2, 3-4... Cada uma vale 100 pontos
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  esquema_id bigint NOT NULL REFERENCES esquema_avaliacao,
+  unidade_inicial int NOT NULL CHECK (unidade_inicial > 0), unidade_final int NOT NULL,
+  CHECK (unidade_final >= unidade_inicial), UNIQUE (id, esquema_id),
+  EXCLUDE USING gist (esquema_id WITH =, int4range(unidade_inicial, unidade_final, '[]') WITH &&)
+);
+CREATE UNIQUE INDEX um_esquema_ativo ON esquema_avaliacao (livro_id) WHERE situacao = 'ATIVO';
 CREATE TABLE criterio (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   esquema_id bigint NOT NULL REFERENCES esquema_avaliacao,
   nome text NOT NULL, pontos numeric(5,2) NOT NULL CHECK (pontos > 0 AND pontos <= 100),
-  minimo numeric(5,2) CHECK (minimo > 0 AND minimo <= pontos),  -- abaixo disto: recuperação, mesmo com total >= média
+  minimo numeric(5,2) CHECK (minimo > 0 AND minimo <= pontos),  -- abaixo disto na lacuna: recuperação, mesmo com total >= média
   ordem int NOT NULL,
   UNIQUE (esquema_id, nome), UNIQUE (id, esquema_id)
 );
@@ -278,15 +288,14 @@ CREATE TABLE turma (
   codigo varchar(20) NOT NULL UNIQUE, nome text NOT NULL,
   ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
   idioma_id bigint NOT NULL REFERENCES idioma,
-  livro_id bigint NOT NULL, material_id bigint NOT NULL,
+  livro_id bigint NOT NULL,
   esquema_id bigint NOT NULL REFERENCES esquema_avaliacao,  -- versão congelada para o ano
   professor_id bigint NOT NULL REFERENCES professor,
   capacidade int NOT NULL CHECK (capacidade > 0),
   situacao text NOT NULL DEFAULT 'ATIVA' CHECK (situacao IN ('ATIVA','ENCERRADA','CANCELADA')),
   UNIQUE (id, idioma_id), UNIQUE (id, esquema_id), UNIQUE (id, professor_id),
   FOREIGN KEY (livro_id, idioma_id) REFERENCES livro (id, idioma_id),
-  FOREIGN KEY (livro_id, material_id) REFERENCES livro (id, material_id),
-  FOREIGN KEY (esquema_id, material_id) REFERENCES esquema_avaliacao (id, material_id)
+  FOREIGN KEY (esquema_id, livro_id) REFERENCES esquema_avaliacao (id, livro_id)
 );
 CREATE TABLE turma_horario (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -352,35 +361,33 @@ CREATE TABLE chamada_alteracao (
 CREATE UNIQUE INDEX uma_alteracao_pendente ON chamada_alteracao (chamada_id) WHERE situacao = 'PENDENTE';
 
 -- ───────────── Avaliações e notas ─────────────
-CREATE TABLE avaliacao (
+CREATE TABLE avaliacao (                -- um critério numa lacuna, para a turma
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  turma_id bigint NOT NULL, esquema_id bigint NOT NULL, criterio_id bigint NOT NULL,
+  turma_id bigint NOT NULL, esquema_id bigint NOT NULL,
+  lacuna_id bigint NOT NULL, criterio_id bigint NOT NULL,
   nome text NOT NULL, descricao text, data date NOT NULL,
   pontuacao_maxima numeric(6,2) NOT NULL CHECK (pontuacao_maxima > 0),
-  peso numeric(6,2) NOT NULL DEFAULT 1 CHECK (peso > 0),  -- entre avaliações do MESMO critério
+  peso numeric(6,2) NOT NULL DEFAULT 1 CHECK (peso > 0),  -- entre avaliações do mesmo critério e lacuna
   professor_id bigint NOT NULL REFERENCES professor,
   UNIQUE (id, pontuacao_maxima),
   FOREIGN KEY (turma_id, esquema_id) REFERENCES turma (id, esquema_id),
+  FOREIGN KEY (lacuna_id, esquema_id) REFERENCES lacuna (id, esquema_id),
   FOREIGN KEY (criterio_id, esquema_id) REFERENCES criterio (id, esquema_id)
-);
-CREATE TABLE avaliacao_unidade (        -- unidades do livro cobertas; não há bimestre nem semestre
-  avaliacao_id bigint REFERENCES avaliacao, unidade_id bigint REFERENCES material_unidade,
-  PRIMARY KEY (avaliacao_id, unidade_id)
 );
 CREATE TABLE nota (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   avaliacao_id bigint NOT NULL, percurso_id bigint NOT NULL REFERENCES percurso,
+  tentativa int NOT NULL DEFAULT 0 CHECK (tentativa >= 0),  -- 0 = original; 1, 2, 3... = recuperações até passar
   pontuacao_maxima numeric(6,2) NOT NULL,  -- copiada pela FK, para o banco barrar nota acima do máximo
-  valor numeric(6,2) NOT NULL,
-  recuperacao numeric(6,2), recuperacao_em date,   -- uma coluna = no máximo uma recuperação
-  considerada numeric(6,2) GENERATED ALWAYS AS (greatest(valor, recuperacao)) STORED,
-  UNIQUE (avaliacao_id, percurso_id),
+  valor numeric(6,2) NOT NULL, em date NOT NULL DEFAULT current_date,
+  UNIQUE (avaliacao_id, percurso_id, tentativa),
   FOREIGN KEY (avaliacao_id, pontuacao_maxima) REFERENCES avaliacao (id, pontuacao_maxima) ON UPDATE CASCADE,
-  CHECK (valor BETWEEN 0 AND pontuacao_maxima),
-  CHECK (recuperacao BETWEEN 0 AND pontuacao_maxima),
-  CHECK ((recuperacao IS NULL) = (recuperacao_em IS NULL))
+  CHECK (valor BETWEEN 0 AND pontuacao_maxima)
 );
 CREATE INDEX nota_percurso_ix ON nota (percurso_id);
+CREATE VIEW nota_considerada AS         -- vale a maior entre a original e as recuperações
+  SELECT avaliacao_id, percurso_id, max(valor) AS valor, max(tentativa) AS recuperacoes
+  FROM nota GROUP BY avaliacao_id, percurso_id;
 CREATE TABLE boletim_observacao (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   percurso_id bigint NOT NULL REFERENCES percurso, ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
