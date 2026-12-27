@@ -1,0 +1,148 @@
+@use '@angular/material' as mat;
+@import '@fontsource-variable/public-sans/index.css';
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Public Sans Variable',
+      density: 0,
+    )
+  );
+}
+html.escuro {
+  color-scheme: dark;
+}
+
+/* Tokens documentados em docs/DESIGN_SYSTEM.md */
+html {
+  --fundo: light-dark(#f5f7fb, #0b1226);
+  --superficie: light-dark(#ffffff, #131d38);
+  --realce: light-dark(#e9eefb, #1d2a4d);
+  --linha: light-dark(#dbe1ee, #2a3759);
+  --texto: light-dark(#14203a, #e6ecfa);
+  --suave: light-dark(#52607a, #a6b3cf);
+  --primaria: light-dark(#0a35a8, #8fb0ff);
+  --sobre-primaria: light-dark(#ffffff, #0b1226);
+  --marca: light-dark(#d0121f, #ff8a90);
+  --sucesso: light-dark(#17694a, #6fd3a6);
+  --aviso: light-dark(#8a5200, #f2be62);
+  --erro: light-dark(#b3261e, #ff8a90);
+  --contorno: light-dark(#7c8aa5, #7383a8);
+  --menu: #061a5c;
+  --menu-texto: #dce5ff;
+  --menu-marca: #ff4d57;
+
+  --mat-sys-primary: var(--primaria);
+  --mat-sys-on-primary: var(--sobre-primaria);
+  --mat-sys-surface: var(--superficie);
+  --mat-sys-surface-container: var(--superficie);
+  --mat-sys-surface-container-high: var(--superficie);
+  --mat-sys-on-surface: var(--texto);
+  --mat-sys-on-surface-variant: var(--suave);
+  --mat-sys-outline: var(--contorno);
+  --mat-sys-outline-variant: var(--linha);
+  --mat-sys-error: var(--erro);
+  --mat-sys-secondary-container: var(--realce);
+  --mat-sys-on-secondary-container: var(--texto);
+  --mat-sys-corner-extra-small: 8px;
+  --mat-sys-corner-full: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font:
+    400 1rem/1.5 'Public Sans Variable',
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+a {
+  color: var(--primaria);
+}
+:focus-visible {
+  outline: 3px solid var(--primaria);
+  outline-offset: 2px;
+}
+.suave {
+  color: var(--suave);
+}
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 20px;
+}
+.pilha {
+  display: grid;
+  gap: 20px;
+}
+.pilha > * {
+  min-width: 0;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mdc-button,
+.mat-mdc-icon-button {
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Toda página é uma pilha de blocos com o mesmo espaço entre eles. */
+main > router-outlet + * {
+  display: grid;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+main > router-outlet + * > * {
+  min-width: 0;
+}

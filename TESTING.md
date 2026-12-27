@@ -1,0 +1,55 @@
+# Testes
+
+## Executados na Fase 3, livros (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 19 aprovados, com as lacunas e critérios informados pela escola |
+| Navegador | 54 aprovados: 18 fluxos em computador, tablet e celular, no Chromium |
+| Modelo do banco | 60 tabelas, 24 verificações aprovadas |
+
+O teste de rolagem horizontal passou a medir também a área de conteúdo: antes não via a prévia do boletim saindo do cartão no celular.
+
+## Executados na Fase 2 (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 15 aprovados: traduções completas, regras simuladas, menu por cargo, tabela |
+| Navegador (`npm run e2e`) | 45 aprovados: 15 fluxos em computador, tablet e celular, no Chromium |
+| Acessibilidade (axe, WCAG 2.2 A e AA) | Sem violações em 7 telas, temas claro e escuro, nos três tamanhos |
+| Build de produção | Sem código de simulação |
+| Modelo do banco revisado | 60 tabelas, 21 verificações aprovadas |
+
+Não testado: Safari/iPhone e Firefox, leitor de tela real, aparelhos físicos. O axe cobre só parte da WCAG.
+
+## Executados na Fase 1 (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Criação do modelo em PostgreSQL 16 vazio | Aprovado, 61 tabelas |
+| 18 verificações de regra no banco (abaixo) | 18 aprovadas |
+| Angular 22.3 com Material, Transloco, ECharts, FullCalendar e Gridster importados juntos | Compila. O build acusou só o limite de tamanho (1,14 MB contra 1 MB), motivo da carga por rota |
+| Spring Boot 4.2.1 com Web, Security, JPA, Validation e Flyway em Java 21 | Compila. Não foi iniciado nem ligado ao banco |
+| Contraste das cores | Todos os pares usados atingem WCAG AA |
+
+Regras verificadas no banco:
+- **Recusou:** professor em duas turmas no mesmo horário; aula no domingo; aluno em duas turmas do mesmo idioma; percurso de espanhol em turma de inglês; nota acima do máximo; esquema ativo somando 75; mudança que levaria um esquema ativo a 99; alteração e exclusão de auditoria.
+- **Aceitou:** aulas em sequência sem sobreposição; conflito com exceção autorizada; troca de titular levando os horários; recuperação menor sem rebaixar a nota; recuperação maior substituindo; esquema em rascunho incompleto; códigos em sequência; código imutável e sem reuso; código CCA10000 após CCA9999.
+
+Foram rodadas por um script temporário, que não está no repositório. Na Fase 6 passam a ser testes de integração permanentes.
+Os testes da v1 em Django não foram executados, porque nada nela mudou.
+
+## Estratégia
+
+| Camada | Ferramenta | Cobre |
+| --- | --- | --- |
+| Unidade, frontend | Vitest | Componentes, formulários, permissões, chaves de idioma |
+| Fluxo, frontend | Playwright e axe | Rotina de cada cargo; celular, tablet e computador; acessibilidade |
+| Unidade, backend | JUnit | Notas, recuperação, frequência, progressão |
+| Integração, backend | Spring Boot Test e PostgreSQL real | API, transações, concorrência, migrations |
+| Arquitetura | ArchUnit | Limites entre módulos |
+| Autorização | Matriz cargo × endpoint | Todo endpoint, nos quatro cargos |
+| Operação | Scripts em `infra/` | Backup, restauração, reversão |
+
+Casos acadêmicos obrigatórios: média 59,99 e 60; recuperação menor e maior; critério sem nota; dois idiomas com resultados opostos;
+transferência no meio do ano; reabertura após o fechamento; último nível; retorno de aluno; duas pessoas ocupando a última vaga ao mesmo tempo.
