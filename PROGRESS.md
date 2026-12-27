@@ -6,7 +6,7 @@
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
-| 3. Frontend acadêmico | Em andamento: livros e pessoas prontos com dados simulados |
+| 3. Frontend acadêmico | Em andamento: livros, pessoas, turmas e horários prontos com dados simulados |
 | 4 a 10 | Não iniciadas |
 
 ## Fase 3 em andamento
@@ -19,12 +19,21 @@ Pessoas, também com dados simulados:
 - Professores: idiomas, disponibilidade, faltas, atrasos, férias e afastamentos.
 - Funcionários: cargo e setor, com histórico.
 
-Falta em pessoas, porque depende de outros módulos: turmas, notas e frequência na ficha do aluno; horários ocupados e substituições do professor; anexos de justificativa; aviso à direção sobre faltas; histórico de permissões.
+Turmas e horários, também com dados simulados:
+- Turmas: cadastro, vagas, inclusão, transferência e retirada de alunos, encerramento e histórico.
+- Conflitos de professor, aluno, disponibilidade, ausência e lotação impedem a ação. Só a direção autoriza exceção, que fica registrada.
+- Substituições por período, com o substituto vendo a turma só nesse período.
+- Grade semanal da escola, por idioma, professor, turma ou aluno.
+- Ficha do aluno sugere turmas do livro dele com vaga. O professor vê só as próprias turmas e alunos, sem CPF, endereço nem observação administrativa.
 
-A acertar no backend: o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco.
+Falta em turmas, porque depende de outros módulos: avisos de substituição e de mudança de horário (notificações), substituição no calendário, notas que acompanham a transferência e tela para o percentual de "quase lotada" (hoje 80%, fixo nos dados simulados).
+
+Falta em pessoas, porque depende de outros módulos: notas e frequência na ficha do aluno; anexos de justificativa; aviso à direção sobre faltas; histórico de permissões.
+
+A acertar no backend: o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco; turma de livro sem avaliação é aceita na tela, mas `turma.esquema_id` é obrigatório no banco.
 
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: turmas e horários, frequência, avaliações, ano letivo, planejamento e dashboard.
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: frequência com a "próxima aula", avaliações, ano letivo, planejamento e dashboard.
 
 ## Relatório da Fase 2
 
@@ -47,8 +56,8 @@ A v1 em Django segue intacta.
 
 ## Próximas atividades
 
-1. Confirmar R1 a R5 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Turmas e grade de horários, com vagas, transferências e conflitos.
+1. Confirmar R1 a R6 da [análise](docs/ANALISE_REQUISITOS.md).
+2. Frequência, começando pela "Sua próxima aula" na página inicial do professor (pedido da escola): abrir a aula, marcar presença, registrar o que foi ensinado e deixar a aula marcada como dada.
 
 ## Problemas encontrados
 

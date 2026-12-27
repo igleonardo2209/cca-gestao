@@ -51,6 +51,13 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
 
 function gravarLivro(b: Banco, enviado: LivroEnviado, atual: Livro | null): Livro {
   validarLivro(b, enviado, atual?.id ?? null);
+  if (
+    atual &&
+    atual.idioma !== enviado.idioma &&
+    (b.turmas.some((t) => t.livroId === atual.id) ||
+      b.alunos.some((a) => a.percursos.some((p) => p.livroId === atual.id)))
+  )
+    throw new Falha(409, 'livro_em_uso');
   const { avaliacao, ativar, ...dados } = enviado;
   const nova: Avaliacao = {
     ...avaliacao,
@@ -69,6 +76,10 @@ function gravarLivro(b: Banco, enviado: LivroEnviado, atual: Livro | null): Livr
   };
   if (atual) b.livros[b.livros.indexOf(atual)] = livro;
   else b.livros.push(livro);
+  // Turma aberta antes de o livro ter avaliação recebe a primeira que for ativada.
+  for (const t of b.turmas)
+    if (t.livroId === livro.id && t.situacao === 'ATIVA')
+      t.avaliacao ??= structuredClone(livro.ativo);
   return livro;
 }
 const resumo = (a: Avaliacao) => [

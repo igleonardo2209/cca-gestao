@@ -114,3 +114,14 @@ A pedido da escola, a tela de critérios entrou antes do restante do catálogo. 
 
 ### D24 — Planilhas
 `read-excel-file` e `write-excel-file`, carregadas só quando usadas. Quem lê e confere é a API (hoje a simulada, na Etapa 2 o backend com POI); a tela só mostra o resultado. A confirmação confere tudo de novo antes de gravar.
+
+### D25 — Turmas, conflitos e exceções
+- A API devolve todos os conflitos de uma vez (409 `conflitos`). Reenviar com `autorizar` exige `excecoes:autorizar`, só da direção, e registra cada tipo dispensado no histórico da turma.
+- Ao editar, confere só o que mudou: uma exceção já autorizada não é pedida de novo.
+- Conflitos valem dentro do mesmo ano letivo. Aulas encostadas não conflitam. Professor sem disponibilidade cadastrada não gera conflito de disponibilidade.
+- A turma guarda uma cópia da avaliação do livro ao ser criada. Se o livro ainda não tem avaliação, recebe a primeira que for ativada.
+- Transferência só entre turmas do mesmo livro. Trocar de livro exige sair da turma antes.
+- "Quase lotada" a partir de 80% das vagas. É valor nosso, a confirmar (R6).
+
+### D26 — "Sua próxima aula" (pedido da escola)
+A página inicial do professor mostrará a próxima aula, calculada dos horários das turmas e das substituições. Ao abri-la, ele faz a chamada e registra o conteúdo ministrado na mesma tela. Salvar a chamada marca a aula como dada. O conteúdo ministrado segue separado do planejamento, como pede a seção 20. Entra junto com a frequência.

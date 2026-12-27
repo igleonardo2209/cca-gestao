@@ -1,17 +1,10 @@
 import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { mdiDeleteOutline } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
@@ -26,17 +19,10 @@ import {
   paraEnvio,
   paraFormulario,
 } from '../../shared/formularios';
-import { Icone } from '../../shared/icone';
+import { grupoHorario, ListaHorarios } from '../../shared/horarios';
 import { LivrosService } from '../materiais/livros.service';
 import { EquipeService } from './equipe.service';
-import { CARGOS, Colaborador, DIAS, Disponibilidade, TipoEquipe } from './modelos';
-
-function terminaDepois(g: AbstractControl): ValidationErrors | null {
-  const [inicio, fim] = [g.get('inicio')!.value, g.get('fim')!];
-  if (inicio && fim.value && fim.value <= inicio) fim.setErrors({ ordem: true });
-  else if (fim.hasError('ordem')) fim.updateValueAndValidity({ onlySelf: true });
-  return null;
-}
+import { CARGOS, Colaborador, TipoEquipe } from './modelos';
 
 @Component({
   imports: [
@@ -44,7 +30,7 @@ function terminaDepois(g: AbstractControl): ValidationErrors | null {
     Campo,
     CamposEndereco,
     Estado,
-    Icone,
+    ListaHorarios,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -69,25 +55,8 @@ function terminaDepois(g: AbstractControl): ValidationErrors | null {
       flex-wrap: wrap;
       gap: 0 24px;
     }
-    .horario {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 48px;
-      gap: 8px 12px;
-      max-width: 640px;
-    }
-    .horario button {
-      margin-top: 4px;
-    }
     .erro {
       color: var(--erro);
-    }
-    @media (max-width: 767px) {
-      .horario {
-        grid-template-columns: 1fr 1fr 48px;
-      }
-      .horario mat-form-field {
-        grid-column: 1 / -1;
-      }
     }
   `,
 })
@@ -102,8 +71,6 @@ export class ColaboradorForm {
   readonly id = input<string>();
 
   protected readonly cargos = CARGOS;
-  protected readonly dias = DIAS;
-  protected readonly iconeRemover = mdiDeleteOutline;
   protected readonly salvando = signal(false);
   protected readonly pagina = resource({
     params: () => ({ tipo: this.tipo(), id: this.id() }),
@@ -127,7 +94,7 @@ export class ColaboradorForm {
     setor: [''],
     formacao: [''],
     idiomas: this.fb.nonNullable.control<string[]>([]),
-    disponibilidade: this.fb.array([this.linha()]),
+    disponibilidade: this.fb.array([grupoHorario(this.fb)]),
   });
 
   constructor() {
@@ -142,27 +109,11 @@ export class ColaboradorForm {
     });
   }
 
-  protected get linhas() {
-    return this.form.controls.disponibilidade.controls;
-  }
-
   protected alternarIdioma(nome: string, marcado: boolean): void {
     const c = this.form.controls.idiomas;
     c.setValue(marcado ? [...c.value, nome] : c.value.filter((i) => i !== nome));
     c.markAsDirty();
     c.markAsTouched();
-  }
-
-  protected incluir(): void {
-    this.form.controls.disponibilidade.push(this.linha());
-    this.form.markAsDirty();
-    setTimeout(() => document.getElementById(`dia-${this.linhas.length - 1}`)?.focus());
-  }
-
-  protected remover(i: number): void {
-    this.form.controls.disponibilidade.removeAt(i);
-    this.form.markAsDirty();
-    setTimeout(() => document.getElementById('incluir')?.focus());
   }
 
   protected async salvar(): Promise<void> {
@@ -190,18 +141,8 @@ export class ColaboradorForm {
     if (!c) return;
     this.form.controls.disponibilidade.clear();
     this.form.patchValue({ ...paraFormulario(c), disponibilidade: [] });
-    for (const d of c.disponibilidade) this.form.controls.disponibilidade.push(this.linha(d));
+    for (const d of c.disponibilidade)
+      this.form.controls.disponibilidade.push(grupoHorario(this.fb, d));
     this.form.markAsPristine();
-  }
-
-  private linha(d: Disponibilidade = { dia: 1, inicio: '', fim: '' }) {
-    return this.fb.nonNullable.group(
-      {
-        dia: [d.dia],
-        inicio: [d.inicio, Validators.required],
-        fim: [d.fim, Validators.required],
-      },
-      { validators: terminaDepois },
-    );
   }
 }

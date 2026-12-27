@@ -118,6 +118,31 @@ export const routes: Routes = [
       },
       equipe('professores'),
       equipe('funcionarios'),
+      {
+        path: 'turmas',
+        canActivate: [exigePermissao('turmas:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/turmas/turmas').then((m) => m.Turmas),
+          },
+          ...['nova', ':id/editar'].map((path) => ({
+            path,
+            canActivate: [exigePermissao('turmas:editar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/turmas/turma-form').then((m) => m.TurmaForm),
+          })),
+          {
+            path: ':id',
+            loadComponent: () => import('./features/turmas/turma').then((m) => m.FichaTurma),
+          },
+        ],
+      },
+      {
+        path: 'horarios',
+        canActivate: [exigePermissao('horarios:ver')],
+        loadComponent: () => import('./features/horarios/horarios').then((m) => m.Horarios),
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },

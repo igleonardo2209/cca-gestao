@@ -1,4 +1,5 @@
 import { Endereco, Movimento } from '../../shared/modelos-pessoa';
+import { TurmaDoAluno } from '../turmas/modelos';
 
 export type SituacaoAluno = 'ATIVO' | 'INATIVO' | 'DESISTENTE';
 export const PARENTESCOS = [
@@ -73,6 +74,10 @@ export interface Aluno extends DadosAluno {
   exigeNivelamento: boolean;
   percursos: Percurso[];
   nivelamentos: Nivelamento[];
+  /** Atuais primeiro, depois as anteriores. */
+  turmas: TurmaDoAluno[];
+  /** Professor recebe só o necessário: sem CPF, endereço nem observação administrativa. */
+  restrito: boolean;
   movimentos: Movimento[];
 }
 export interface IdiomaEnviado {

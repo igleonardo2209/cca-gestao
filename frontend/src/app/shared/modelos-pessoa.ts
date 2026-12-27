@@ -25,6 +25,14 @@ export function enderecoTexto(e: Endereco): string {
   return [rua, e.bairro, cidade].filter(Boolean).join(' · ');
 }
 
+/** Horário semanal. 1 = segunda … 6 = sábado. */
+export interface Horario {
+  dia: number;
+  inicio: string;
+  fim: string;
+}
+export const DIAS = [1, 2, 3, 4, 5, 6] as const;
+
 /** Um fato na linha do tempo. O texto vem de `movimentos.<tipo>`, preenchido com `dados`. */
 export interface Movimento {
   tipo: string;

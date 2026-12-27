@@ -1,0 +1,84 @@
+import { Horario, Movimento } from '../../shared/modelos-pessoa';
+
+export type Saida = 'TRANSFERENCIA' | 'INTERRUPCAO' | 'RETIRADA' | 'ENCERRAMENTO';
+export type Lotacao = 'LIVRE' | 'QUASE' | 'LOTADA';
+
+export interface DadosTurma {
+  nome: string;
+  idioma: string;
+  livroId: number;
+  professorId: number;
+  ano: number;
+  capacidade: number;
+  horarios: Horario[];
+}
+export interface TurmaResumo extends DadosTurma {
+  id: number;
+  codigo: string;
+  situacao: 'ATIVA' | 'ENCERRADA';
+  livro: string;
+  nivel: string | null;
+  professor: string;
+  /** Quem dá a aula hoje no lugar do titular. */
+  substituto: { nome: string; ate: string } | null;
+  alunoIds: number[];
+  vagas: number;
+  lotacao: Lotacao;
+  /** O livro ainda não tem avaliação em uso: a turma funciona, mas não recebe notas. */
+  semAvaliacao: boolean;
+}
+export interface AlunoDaTurma {
+  id: number;
+  codigo: string;
+  nome: string;
+  inicio: string;
+  fim: string | null;
+  saida: Saida | null;
+}
+export interface DadosSubstituicao {
+  substitutoId: number;
+  inicio: string;
+  fim: string;
+  motivo: string;
+}
+export interface Substituicao extends DadosSubstituicao {
+  id: number;
+  substituto: string;
+  titular: string;
+  por: string;
+}
+export interface Turma extends TurmaResumo {
+  alunos: AlunoDaTurma[];
+  substituicoes: Substituicao[];
+  movimentos: Movimento[];
+}
+/** A passagem de um aluno por uma turma, na ficha dele. */
+export interface TurmaDoAluno {
+  id: number;
+  nome: string;
+  idioma: string;
+  livro: string;
+  professor: string;
+  ano: number;
+  horarios: Horario[];
+  inicio: string;
+  fim: string | null;
+  saida: Saida | null;
+}
+export interface TurmaDoProfessor {
+  id: number;
+  nome: string;
+  horarios: Horario[];
+  /** Preenchido quando a turma é de outro professor. */
+  substituicao: { inicio: string; fim: string } | null;
+}
+/** Regra que só a direção pode dispensar. Texto em `conflitos.<tipo>`. */
+export interface Conflito {
+  tipo:
+    | 'PROFESSOR_OCUPADO'
+    | 'PROFESSOR_INDISPONIVEL'
+    | 'PROFESSOR_AUSENTE'
+    | 'ALUNO_OCUPADO'
+    | 'TURMA_LOTADA';
+  dados: Record<string, string | number>;
+}

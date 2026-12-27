@@ -214,7 +214,9 @@ test('coordenação consulta sem editar; professor não vê alunos de outras tur
   await page.evaluate(() => localStorage.clear());
   await entrarComo(page, 'Professor');
   await page.goto('/alunos');
-  await expect(page.getByText('Seus alunos aparecem aqui quando você tiver turmas.')).toBeVisible();
+  await expect(page.locator('tbody tr')).toHaveCount(9);
+  await page.goto('/alunos/5');
+  await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
   await page.goto('/alunos/responsaveis');
   await expect(page.locator('main h1')).toHaveText('Acesso não permitido');
 });

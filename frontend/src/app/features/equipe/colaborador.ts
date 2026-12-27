@@ -11,11 +11,12 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, MascaraPipe } from '../../shared/formatos';
+import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
-import { enderecoTexto } from '../../shared/modelos-pessoa';
+import { DIAS, enderecoTexto } from '../../shared/modelos-pessoa';
 import { EquipeService } from './equipe.service';
 import { JanelaAusencia } from './janela-ausencia';
-import { Ausencia, Colaborador, DIAS, TipoEquipe } from './modelos';
+import { Ausencia, Colaborador, TipoEquipe } from './modelos';
 
 @Component({
   imports: [
@@ -23,6 +24,7 @@ import { Ausencia, Colaborador, DIAS, TipoEquipe } from './modelos';
     DataLocalPipe,
     Estado,
     Etiqueta,
+    HorariosPipe,
     LinhaDoTempo,
     MascaraPipe,
     MatButtonModule,

@@ -2,19 +2,26 @@ import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/mo
 import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/modelos';
 import { Colaborador } from '../app/features/equipe/modelos';
 import { pessoasIniciais } from './pessoas-iniciais';
+import type { TurmaGravada } from './turmas';
+import { turmasIniciais } from './turmas-iniciais';
 import { Avaliacao, Criterio, IdiomaEnsino, Livro } from '../app/features/materiais/modelos';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
 export const MARCADOR = 'CCA_API_SIMULADA';
 
 /** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
-export interface AlunoGravado extends Omit<Aluno, 'responsaveis'> {
+export interface AlunoGravado extends Omit<Aluno, 'responsaveis' | 'turmas' | 'restrito'> {
   responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
     responsavelId: number;
   })[];
 }
 
+/** As turmas do professor vêm do módulo de turmas, não do cadastro dele. */
+export type ColaboradorGravado = Omit<Colaborador, 'turmas'>;
+
 export interface UsuarioSimulado {
+  /** Cadastro da pessoa em `equipe`. */
+  colaboradorId: number;
   nome: string;
   email: string;
   senha: string;
@@ -30,13 +37,21 @@ export interface Banco {
   alunos: AlunoGravado[];
   proximoAluno: number;
   responsaveis: Responsavel[];
-  equipe: Colaborador[];
+  equipe: ColaboradorGravado[];
+  turmas: TurmaGravada[];
+  parametros: { alertaOcupacao: number };
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 3;
+export const VERSAO_BANCO = 4;
 const SENHA = 'demo-cca-2027';
-const usuario = (nome: string, conta: string, cargo: Cargo): UsuarioSimulado => ({
+const usuario = (
+  colaboradorId: number,
+  nome: string,
+  conta: string,
+  cargo: Cargo,
+): UsuarioSimulado => ({
+  colaboradorId,
   nome,
   email: `${conta}@demo.example`,
   senha: SENHA,
@@ -125,26 +140,35 @@ function livrosIniciais(): Livro[] {
   ];
 }
 
-export const bancoInicial = (): Banco => ({
-  versao: VERSAO_BANCO,
-  sessao: null,
-  usuarios: [
-    usuario('Helena Prado', 'direcao', 'DIRECAO'),
-    usuario('Marcos Teles', 'coordenacao', 'COORDENACAO'),
-    usuario('Lívia Rocha', 'secretaria', 'SECRETARIA'),
-    usuario('Daniel Nunes', 'professor', 'PROFESSOR'),
-  ],
-  livros: livrosIniciais(),
-  ...pessoasIniciais(),
-});
+export const bancoInicial = (): Banco => {
+  const pessoas = pessoasIniciais();
+  const livros = livrosIniciais();
+  const turmas = turmasIniciais(pessoas.alunos, pessoas.equipe);
+  for (const t of turmas) t.avaliacao = livros.find((l) => l.id === t.livroId)!.ativo;
+  return {
+    versao: VERSAO_BANCO,
+    sessao: null,
+    usuarios: [
+      usuario(4, 'Helena Prado', 'direcao', 'DIRECAO'),
+      usuario(5, 'Marcos Teles', 'coordenacao', 'COORDENACAO'),
+      usuario(6, 'Lívia Rocha', 'secretaria', 'SECRETARIA'),
+      usuario(1, 'Daniel Nunes', 'professor', 'PROFESSOR'),
+    ],
+    livros,
+    ...pessoas,
+    turmas,
+    parametros: { alertaOcupacao: 80 },
+  };
+};
 
 const modulos = (escopo: Escopo, ...ids: string[]) =>
   Object.fromEntries(ids.map((i) => [`${i}:ver`, escopo]));
 const GERAIS = ['dashboard', 'materiais', 'calendario', 'comunicados', 'champions'];
 const ACADEMICO = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
 
-const EDITA_PESSOAS: Record<string, Escopo> = {
+const EDITA_CADASTROS: Record<string, Escopo> = {
   'alunos:editar': 'TODOS',
+  'turmas:editar': 'TODOS',
   'professores:editar': 'TODOS',
   'funcionarios:editar': 'TODOS',
   'ausencias:registrar': 'TODOS',
@@ -152,7 +176,8 @@ const EDITA_PESSOAS: Record<string, Escopo> = {
 
 export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   DIRECAO: {
-    ...EDITA_PESSOAS,
+    ...EDITA_CADASTROS,
+    'excecoes:autorizar': 'TODOS',
     ...modulos(
       'TODOS',
       ...GERAIS,
@@ -174,7 +199,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   SECRETARIA: {
-    ...EDITA_PESSOAS,
+    ...EDITA_CADASTROS,
     ...modulos(
       'TODOS',
       ...GERAIS,

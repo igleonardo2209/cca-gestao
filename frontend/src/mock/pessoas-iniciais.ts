@@ -1,7 +1,7 @@
 import type { Responsavel } from '../app/features/alunos/modelos';
-import type { Colaborador, TipoEquipe } from '../app/features/equipe/modelos';
+import type { TipoEquipe } from '../app/features/equipe/modelos';
 import { Endereco } from '../app/shared/modelos-pessoa';
-import type { AlunoGravado } from './dados';
+import type { AlunoGravado, ColaboradorGravado } from './dados';
 
 // Pessoas inventadas. Sem CPF de propósito: um número válido poderia ser de alguém.
 const NOMES = [
@@ -101,8 +101,8 @@ export function pessoasIniciais() {
     };
   });
 
-  const equipe: Colaborador[] = [];
-  const incluir = (tipo: TipoEquipe, nome: string, resto: Partial<Colaborador>) => {
+  const equipe: ColaboradorGravado[] = [];
+  const incluir = (tipo: TipoEquipe, nome: string, resto: Partial<ColaboradorGravado>) => {
     const n = equipe.filter((c) => c.tipo === tipo).length + 1;
     const id = equipe.length + 1;
     equipe.push({

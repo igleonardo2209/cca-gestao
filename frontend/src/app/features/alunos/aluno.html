@@ -37,6 +37,32 @@
                   · {{ n }}
                 }
               </span>
+              @if (turmaAtual(p.idioma); as x) {
+                <span class="suave"
+                  ><a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a> · {{ x.professor }} ·
+                  {{ x.horarios | horarios }}</span
+                >
+              } @else if (p.situacao === 'EM_CURSO') {
+                <span class="suave">{{
+                  t(
+                    !podeEditar || sugeridas(p).length
+                      ? 'turmas.aluno_sem_turma'
+                      : 'turmas.sem_vaga'
+                  )
+                }}</span>
+                @if (podeEditar) {
+                  @for (x of sugeridas(p); track x.id) {
+                    <button
+                      mat-stroked-button
+                      class="sugestao"
+                      [disabled]="ocupado()"
+                      (click)="incluirEm(x)"
+                    >
+                      {{ t('turmas.colocar', { nome: x.nome }) }} ({{ x.horarios | horarios }})
+                    </button>
+                  }
+                }
+              }
             </span>
             <span class="acoes">
               <cca-etiqueta [tom]="p.situacao === 'EM_CURSO' ? 'sucesso' : 'neutro'">{{
@@ -68,6 +94,29 @@
           <li class="suave">{{ t('alunos.sem_idiomas') }}</li>
         }
       </ul>
+      @if (a.turmas.length > anteriores().length) {
+        <div>
+          <a mat-stroked-button routerLink="/horarios" [queryParams]="{ aluno: a.id }">{{
+            t('horarios.ver')
+          }}</a>
+        </div>
+      }
+      @if (anteriores().length) {
+        <h3>{{ t('turmas.anteriores') }}</h3>
+        <ul class="itens">
+          @for (x of anteriores(); track $index) {
+            <li>
+              <span>
+                <strong>{{ x.nome }} ({{ x.ano }})</strong>
+                <span class="suave"
+                  >{{ x.livro }} · {{ x.professor }} · {{ x.inicio | dataLocal }} –
+                  {{ x.fim | dataLocal }} · {{ t('saidas.' + x.saida) }}</span
+                >
+              </span>
+            </li>
+          }
+        </ul>
+      }
       @if (a.nivelamentos.length) {
         <h3>{{ t('nivelamento.titulo') }}</h3>
         <ul class="itens">
@@ -97,10 +146,12 @@
             {{ a.nascimento | dataLocal }} ({{ t('pessoas.anos', { n: idade(a.nascimento) }) }})
           </dd>
         </div>
-        <div>
-          <dt>{{ t('pessoas.cpf') }}</dt>
-          <dd>{{ a.cpf | mascara: 'cpf' }}</dd>
-        </div>
+        @if (!a.restrito) {
+          <div>
+            <dt>{{ t('pessoas.cpf') }}</dt>
+            <dd>{{ a.cpf | mascara: 'cpf' }}</dd>
+          </div>
+        }
         @if (a.genero) {
           <div>
             <dt>{{ t('pessoas.genero') }}</dt>
@@ -119,10 +170,12 @@
           <dt>{{ t('alunos.entrada') }}</dt>
           <dd>{{ a.entrada | dataLocal }}</dd>
         </div>
-        <div>
-          <dt>{{ t('pessoas.endereco') }}</dt>
-          <dd>{{ enderecoTexto(a.endereco) || '–' }}</dd>
-        </div>
+        @if (!a.restrito) {
+          <div>
+            <dt>{{ t('pessoas.endereco') }}</dt>
+            <dd>{{ enderecoTexto(a.endereco) || '–' }}</dd>
+          </div>
+        }
         @if (a.observacao) {
           <div>
             <dt>{{ t('alunos.observacao') }}</dt>

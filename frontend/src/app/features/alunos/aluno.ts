@@ -11,12 +11,16 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, idade, MascaraPipe } from '../../shared/formatos';
+import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { enderecoTexto } from '../../shared/modelos-pessoa';
 import { LivrosService } from '../materiais/livros.service';
+import { ConflitosService } from '../turmas/conflitos';
+import { TurmaResumo } from '../turmas/modelos';
+import { TurmasService } from '../turmas/turmas.service';
 import { AlunosService } from './alunos.service';
 import { DadosJanelaIdioma, JanelaIdioma } from './janela-idioma';
-import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
+import { Aluno, Percurso, SituacaoAluno, TOM_SITUACAO } from './modelos';
 
 @Component({
   imports: [
@@ -24,6 +28,7 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
     DataLocalPipe,
     Estado,
     Etiqueta,
+    HorariosPipe,
     LinhaDoTempo,
     MascaraPipe,
     MatButtonModule,
@@ -31,10 +36,20 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
     TranslocoDirective,
   ],
   templateUrl: './aluno.html',
+  styles: `
+    .sugestao {
+      margin: 8px 8px 0 0;
+      height: auto;
+      padding-block: 8px;
+      text-align: left;
+    }
+  `,
 })
 export class FichaAluno {
   private readonly servico = inject(AlunosService);
   private readonly livros = inject(LivrosService);
+  private readonly turmasServico = inject(TurmasService);
+  private readonly conflitos = inject(ConflitosService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly janela = inject(MatDialog);
@@ -49,12 +64,13 @@ export class FichaAluno {
   protected readonly pagina = resource({
     params: () => Number(this.id()),
     loader: async ({ params }) => {
-      const [aluno, livros, idiomas] = await Promise.all([
+      const [aluno, livros, idiomas, turmas] = await Promise.all([
         this.servico.obter(params),
         this.livros.listar(),
         this.livros.idiomas(),
+        this.turmasServico.listar(),
       ]);
-      return { aluno, livros, idiomas };
+      return { aluno, livros, idiomas, turmas };
     },
   });
   protected readonly dados = computed(() =>
@@ -63,6 +79,31 @@ export class FichaAluno {
 
   protected livro(id: number) {
     return this.dados()?.livros.find((l) => l.id === id);
+  }
+
+  protected turmaAtual(idioma: string) {
+    return this.dados()?.aluno.turmas.find((x) => !x.fim && x.idioma === idioma);
+  }
+  protected readonly anteriores = computed(
+    () => this.dados()?.aluno.turmas.filter((x) => x.fim) ?? [],
+  );
+  /** Turmas do mesmo livro, com vaga: é o que se sugere depois do nivelamento. */
+  protected sugeridas(p: Percurso): TurmaResumo[] {
+    return (
+      this.dados()?.turmas.filter(
+        (x) => x.situacao === 'ATIVA' && x.livroId === p.livroId && x.vagas > 0,
+      ) ?? []
+    );
+  }
+
+  protected async incluirEm(turma: TurmaResumo): Promise<void> {
+    this.ocupado.set(true);
+    const id = this.dados()!.aluno.id;
+    const ok = await this.conflitos.tentar((autorizar) =>
+      this.turmasServico.incluirAluno(turma.id, id, autorizar),
+    );
+    if (ok) await this.executar(() => this.servico.obter(id));
+    this.ocupado.set(false);
   }
 
   protected async mudarSituacao(situacao: SituacaoAluno): Promise<void> {

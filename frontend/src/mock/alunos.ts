@@ -14,6 +14,7 @@ import { cpfValido, dataValida, hojeIso, idade, soDigitos } from '../app/shared/
 import { ENDERECO_VAZIO } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, IDIOMAS_ENSINO, PERMISSOES, UsuarioSimulado } from './dados';
 import { emailValido, exigirValido, Falha, semAcento } from './falha';
+import { alunosVisiveis, sairDasTurmas, turmasDoAluno } from './turmas';
 
 const telefoneValido = (v: string) => !v || [10, 11].includes(v.length);
 
@@ -58,9 +59,12 @@ const mesmaPessoa = (a: { nome: string; nascimento: string; cpf: string }, b: ty
     ? a.cpf === b.cpf
     : semAcento(a.nome) === semAcento(b.nome) && a.nascimento === b.nascimento;
 
-function expandir(b: Banco, a: AlunoGravado): Aluno {
+function expandir(b: Banco, a: AlunoGravado, restrito = false): Aluno {
   return {
     ...a,
+    ...(restrito && { cpf: '', endereco: ENDERECO_VAZIO, observacao: '' }),
+    restrito,
+    turmas: turmasDoAluno(b, a.id),
     responsaveis: a.responsaveis.map((v): VinculoResponsavel => {
       const { nome, telefone, email } = b.responsaveis.find((r) => r.id === v.responsavelId)!;
       return { ...v, nome, telefone, email };
@@ -130,12 +134,13 @@ function gravar(
 const mover = (a: AlunoGravado, por: string, tipo: string, dados: Record<string, string> = {}) =>
   a.movimentos.push({ tipo, dados, em: new Date().toISOString(), por });
 
-function mudarSituacao(a: AlunoGravado, nova: SituacaoAluno, por: string): void {
+function mudarSituacao(b: Banco, a: AlunoGravado, nova: SituacaoAluno, por: string): void {
   exigirValido(['ATIVO', 'INATIVO', 'DESISTENTE'].includes(nova));
   if (nova === a.situacao) return;
   if (nova === 'ATIVO') a.exigeNivelamento = true;
   else a.percursos.forEach((p) => (p.situacao = 'INTERROMPIDO'));
   a.situacao = nova;
+  if (nova !== 'ATIVO') sairDasTurmas(b, a, null, 'INTERRUPCAO', por);
   mover(a, por, { ATIVO: 'RETORNO', INATIVO: 'INATIVACAO', DESISTENTE: 'DESISTENCIA' }[nova]);
 }
 
@@ -145,6 +150,9 @@ function definirIdioma(b: Banco, a: AlunoGravado, e: IdiomaEnviado, por: string)
   exigirValido(idioma && livro?.idioma === e.idioma && livro.disponivel);
   if (a.situacao !== 'ATIVO') throw new Falha(409, 'aluno_inativo');
   const percurso = a.percursos.find((p) => p.idioma === e.idioma);
+  const turma = turmasDoAluno(b, a.id).find((t) => !t.fim && t.idioma === e.idioma);
+  if (turma && percurso?.livroId !== livro.id)
+    throw new Falha(409, 'aluno_em_turma', { turma: turma.nome });
   if (!e.teste) {
     if (a.exigeNivelamento || percurso?.situacao === 'INTERROMPIDO')
       throw new Falha(409, 'nivelamento_obrigatorio');
@@ -227,17 +235,18 @@ export function rotasAlunos(
 ): unknown {
   if (!/^\/api\/(alunos|responsaveis)(\/|$)/.test(url)) return undefined;
   exigir('alunos:ver');
-  // Professor só vê alunos das próprias turmas, e turmas ainda não existem.
-  const visiveis = PERMISSOES[u.cargo]['alunos:ver'] === 'TODOS' ? b.alunos : [];
-  if (url === '/api/alunos' && metodo === 'GET') return visiveis.map((a) => expandir(b, a));
+  const visiveis = alunosVisiveis(b, u);
+  const restrito = PERMISSOES[u.cargo]['alunos:ver'] !== 'TODOS';
+  if (url === '/api/alunos' && metodo === 'GET')
+    return visiveis.map((a) => expandir(b, a, restrito));
 
   const rotaAluno = /^\/api\/alunos\/(\d+)(\/\w+)?(\/\w+)?$/.exec(url);
   const aluno = rotaAluno && visiveis.find((a) => a.id === Number(rotaAluno[1]));
   if (rotaAluno && !aluno) throw new Falha(404, 'nao_encontrado');
-  if (metodo === 'GET' && aluno && !rotaAluno[2]) return expandir(b, aluno);
+  if (metodo === 'GET' && aluno && !rotaAluno[2]) return expandir(b, aluno, restrito);
 
   if (url.startsWith('/api/responsaveis') && metodo === 'GET') {
-    if (visiveis !== b.alunos) throw new Falha(403, 'sem_permissao');
+    if (restrito) throw new Falha(403, 'sem_permissao');
     if (url === '/api/responsaveis') return b.responsaveis.map((r) => comAlunos(b, r));
   }
   const rotaResponsavel = /^\/api\/responsaveis\/(\d+)$/.exec(url);
@@ -283,7 +292,7 @@ export function rotasAlunos(
       gravar(b, corpo as DadosAluno, aluno, u.nome);
       break;
     case 'POST /situacao':
-      mudarSituacao(aluno, (corpo as { situacao: SituacaoAluno }).situacao, u.nome);
+      mudarSituacao(b, aluno, (corpo as { situacao: SituacaoAluno }).situacao, u.nome);
       break;
     case 'POST /idiomas':
       definirIdioma(b, aluno, corpo as IdiomaEnviado, u.nome);
@@ -294,6 +303,7 @@ export function rotasAlunos(
       );
       if (!p) throw new Falha(404, 'nao_encontrado');
       p.situacao = 'INTERROMPIDO';
+      sairDasTurmas(b, aluno, p.idioma, 'INTERRUPCAO', u.nome);
       mover(aluno, u.nome, 'IDIOMA_INTERROMPIDO', { idioma: p.idioma });
       break;
     }

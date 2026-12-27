@@ -37,6 +37,7 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | R3 | O nível CEFR sugerido para cada livro está certo? Intro A1, 1 A2, 2 B1, 3 B1, Passages 1 B2, 2 C1. | Sugestão minha, editável no cadastro. | Turmas, Fase 3 |
 | R4 | Quais volumes de Guess What, Game Changer e Espacio Joven a escola usa, e em que ordem? | Um cadastro de cada, sem unidades nem sequência. | Turmas, Fase 3 |
 | R5 | Aluno menor de idade precisa sempre de um responsável com telefone? | Sim, obrigatório. | Já em uso, Fase 3 |
+| R6 | A partir de quanto a turma conta como "quase lotada"? | 80% das vagas. | Já em uso, Fase 3 |
 
 ## 2. Contradições e como foram resolvidas
 

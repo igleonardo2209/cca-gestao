@@ -7,6 +7,7 @@ import { rotasEquipe } from './equipe';
 import { Falha } from './falha';
 import { lerPlanilha, modeloPlanilha } from './planilha';
 import { rotasLivros } from './livros';
+import { rotasTurmas } from './turmas';
 
 const CHAVE = MARCADOR;
 const MAX_TENTATIVAS = 5;
@@ -80,7 +81,8 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
   const resposta =
     rotasLivros(b, metodo, url, corpo, exigir) ??
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??
-    rotasEquipe(b, metodo, url, corpo, exigir, u);
+    rotasEquipe(b, metodo, url, corpo, exigir, u) ??
+    rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');
   return resposta;
 }

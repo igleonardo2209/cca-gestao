@@ -88,43 +88,12 @@
       </section>
 
       @if (tipo() === 'professores') {
-        <section class="cartao pilha" formArrayName="disponibilidade">
+        <section class="cartao pilha">
           <div>
             <h2>{{ t('equipe.disponibilidade') }}</h2>
             <p class="suave">{{ t('equipe.disponibilidade_ajuda') }}</p>
           </div>
-          @for (l of linhas; track l; let i = $index) {
-            <div
-              class="horario"
-              role="group"
-              [formGroupName]="i"
-              [attr.aria-label]="t('equipe.horario', { numero: i + 1 })"
-            >
-              <mat-form-field appearance="outline">
-                <mat-label>{{ t('equipe.dia') }}</mat-label>
-                <select matNativeControl [id]="'dia-' + i" formControlName="dia">
-                  @for (dia of dias; track dia) {
-                    <option [ngValue]="dia">{{ t('dias.' + dia) }}</option>
-                  }
-                </select>
-              </mat-form-field>
-              <cca-campo rotulo="equipe.inicio" tipo="time" [controle]="l.controls.inicio" />
-              <cca-campo rotulo="equipe.fim" tipo="time" [controle]="l.controls.fim" />
-              <button
-                mat-icon-button
-                type="button"
-                (click)="remover(i)"
-                [attr.aria-label]="t('equipe.remover_horario', { numero: i + 1 })"
-              >
-                <cca-icone [desenho]="iconeRemover" />
-              </button>
-            </div>
-          }
-          <div>
-            <button mat-stroked-button type="button" id="incluir" (click)="incluir()">
-              {{ t('equipe.incluir_horario') }}
-            </button>
-          </div>
+          <cca-lista-horarios [lista]="form.controls.disponibilidade" />
         </section>
       }
 

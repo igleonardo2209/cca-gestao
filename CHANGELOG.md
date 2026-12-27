@@ -3,6 +3,7 @@
 ## Não publicado
 
 ### Adicionado
+- Fase 3, turmas e horários: vagas, transferências, conflitos com exceção da direção, substituições e grade semanal.
 - Fase 3, pessoas: alunos, responsáveis, nivelamento, importação de planilha, professores com disponibilidade e ausências, e funcionários.
 - Fase 3, catálogo: cadastro de livros com unidades, provas, critérios próprios, prévia do boletim, cópia de avaliação e sequência.
 - Fase 2: frontend Angular com login simulado, menu por cargo, temas, três idiomas, preferências por usuário, componentes e API simulada.
@@ -10,6 +11,8 @@
 - Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
 
 ### Alterado
+- Professor passa a ver os alunos das próprias turmas. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Idioma de um livro não muda depois que ele tem turmas ou alunos.
 - Aviso de erro some quando a pessoa começa a corrigir: no celular, ele cobria o botão de salvar.
 - Avaliação passa da coleção para o livro; recuperação sem limite de tentativas; falta justificada fora do percentual.
 - Modelo do banco com as respostas da escola: livro como unidade de progressão, mínimo por critério, avaliações por unidade, sem períodos.

@@ -1,0 +1,199 @@
+<ng-container *transloco="let t">
+  @if (dados()) {
+    @let x = dados()!.turma;
+    <cca-cabecalho-pagina [titulo]="x.nome" [descricao]="x.codigo + ' · ' + x.ano">
+      <a mat-stroked-button routerLink="/turmas">{{ t('turmas.voltar') }}</a>
+      @if (podeEditar()) {
+        <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
+      }
+    </cca-cabecalho-pagina>
+    <div class="situacao">
+      @if (x.situacao === 'ENCERRADA') {
+        <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
+      } @else {
+        <cca-etiqueta tom="sucesso">{{ t('turmas.ativa') }}</cca-etiqueta>
+        @if (x.lotacao !== 'LIVRE') {
+          <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
+            t('turmas.' + x.lotacao)
+          }}</cca-etiqueta>
+        }
+      }
+      @if (x.semAvaliacao) {
+        <span class="suave">{{ t('turmas.sem_avaliacao') }}</span>
+      }
+    </div>
+
+    <section class="cartao pilha">
+      <h2>{{ t('turmas.dados') }}</h2>
+      <dl class="dados">
+        <div>
+          <dt>{{ t('turmas.horario') }}</dt>
+          <dd>{{ x.horarios | horarios }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('turmas.titular') }}</dt>
+          <dd>{{ x.professor }}</dd>
+        </div>
+        @if (x.substituto) {
+          <div>
+            <dt>{{ t('substituicoes.agora') }}</dt>
+            <dd>
+              {{ x.substituto.nome }}, {{ t('substituicoes.ate') }}
+              {{ x.substituto.ate | dataLocal }}
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>{{ t('livros.nome') }}</dt>
+          <dd>{{ x.livro }}{{ x.nivel ? ' (' + x.nivel + ')' : '' }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('livros.idioma') }}</dt>
+          <dd>{{ x.idioma }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('turmas.vagas') }}</dt>
+          <dd>
+            {{ t('turmas.vagas_de', { n: x.vagas, total: x.capacidade }) }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="cartao pilha">
+      <h2>{{ t('turmas.alunos_n', { n: atuais().length }) }}</h2>
+      @if (podeEditar()) {
+        @if (dados()!.candidatos.length) {
+          <div class="incluir">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('turmas.incluir_aluno') }}</mat-label>
+              <select matNativeControl #novo>
+                <option value=""></option>
+                @for (a of dados()!.candidatos; track a.id) {
+                  <option [value]="a.id">{{ a.nome }} ({{ a.codigo }})</option>
+                }
+              </select>
+            </mat-form-field>
+            <button mat-stroked-button [disabled]="ocupado()" (click)="incluir(+novo.value)">
+              {{ t('turmas.incluir') }}
+            </button>
+          </div>
+        }
+        <p class="suave">
+          {{
+            t(dados()!.candidatos.length ? 'turmas.incluir_ajuda' : 'turmas.sem_candidatos', {
+              livro: x.livro,
+            })
+          }}
+        </p>
+      }
+      <ul class="itens">
+        @for (a of atuais(); track a.id) {
+          <li>
+            <span>
+              <a [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
+              <span class="suave"
+                >{{ a.codigo }} · {{ t('turmas.desde') }} {{ a.inicio | dataLocal }}</span
+              >
+            </span>
+            @if (podeEditar()) {
+              <span class="acoes">
+                <button
+                  mat-button
+                  [disabled]="ocupado()"
+                  (click)="transferir(a)"
+                  [attr.aria-label]="t('turmas.transferir') + ': ' + a.nome"
+                >
+                  {{ t('turmas.transferir') }}
+                </button>
+                <button
+                  mat-button
+                  [disabled]="ocupado()"
+                  (click)="retirar(a)"
+                  [attr.aria-label]="t('turmas.retirar') + ': ' + a.nome"
+                >
+                  {{ t('turmas.retirar') }}
+                </button>
+              </span>
+            }
+          </li>
+        } @empty {
+          <li class="suave">{{ t('turmas.sem_alunos') }}</li>
+        }
+      </ul>
+      @if (antigos().length) {
+        <h3>{{ t('turmas.antigos') }}</h3>
+        <ul class="itens">
+          @for (a of antigos(); track $index) {
+            <li>
+              <span>
+                <strong>{{ a.nome }}</strong>
+                <span class="suave"
+                  >{{ a.inicio | dataLocal }} – {{ a.fim | dataLocal }} ·
+                  {{ t('saidas.' + a.saida) }}</span
+                >
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="cartao pilha">
+      <div class="topo">
+        <h2>{{ t('substituicoes.titulo') }}</h2>
+        @if (podeEditar()) {
+          <button mat-stroked-button (click)="substituir()">
+            {{ t('substituicoes.registrar') }}
+          </button>
+        }
+      </div>
+      <ul class="itens">
+        @for (s of x.substituicoes; track s.id) {
+          <li>
+            <span>
+              <strong>{{ s.substituto }}</strong>
+              <span class="suave"
+                >{{ s.inicio | dataLocal }}
+                @if (s.fim !== s.inicio) {
+                  – {{ s.fim | dataLocal }}
+                }
+                · {{ t('substituicoes.no_lugar', { nome: s.titular }) }} · {{ s.motivo }}</span
+              >
+              <span class="suave">{{ t('substituicoes.por', { nome: s.por }) }}</span>
+            </span>
+            @if (podeEditar()) {
+              <button
+                mat-button
+                [disabled]="ocupado()"
+                (click)="removerSubstituicao(s)"
+                [attr.aria-label]="t('ausencias.remover') + ': ' + s.substituto"
+              >
+                {{ t('ausencias.remover') }}
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="suave">{{ t('substituicoes.nenhuma') }}</li>
+        }
+      </ul>
+    </section>
+
+    <cca-linha-do-tempo [movimentos]="x.movimentos" />
+    @if (podeEditar()) {
+      <div class="acoes">
+        <button mat-stroked-button [disabled]="ocupado()" (click)="encerrar()">
+          {{ t('turmas.encerrar') }}
+        </button>
+      </div>
+    }
+  } @else if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

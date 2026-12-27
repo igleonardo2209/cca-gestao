@@ -1,5 +1,15 @@
 # Testes
 
+## Executados na Fase 3, turmas e horários (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 49 aprovados, 16 deles das regras de turma e 2 da posição das aulas na grade |
+| Navegador | 132 aprovados: 44 fluxos em computador, tablet e celular, no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+Não testado: Safari, Firefox, aparelhos físicos e leitor de tela real.
+
 ## Executados na Fase 3, pessoas (27/12/2026)
 
 | Verificação | Resultado |

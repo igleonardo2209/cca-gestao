@@ -51,6 +51,9 @@ export class LinhaDoTempo {
   protected readonly ordem = computed(() => [...this.movimentos()].reverse());
 
   protected dados(m: Movimento): Record<string, string> {
-    return m.dados['cargo'] ? { cargo: this.t.translate(`cargos.${m.dados['cargo']}`) } : m.dados;
+    const { cargo, conflito } = m.dados;
+    if (cargo) return { cargo: this.t.translate(`cargos.${cargo}`) };
+    if (conflito) return { conflito: this.t.translate(`conflitos.curto_${conflito}`) };
+    return m.dados;
   }
 }

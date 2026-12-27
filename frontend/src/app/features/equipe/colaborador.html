@@ -88,6 +88,35 @@
 
       <section class="cartao pilha">
         <div class="topo">
+          <h2>{{ t('modulos.turmas') }}</h2>
+          @if (c.turmas.length) {
+            <a mat-stroked-button routerLink="/horarios" [queryParams]="{ professor: c.id }">{{
+              t('horarios.ver')
+            }}</a>
+          }
+        </div>
+        <ul class="itens">
+          @for (x of c.turmas; track $index) {
+            <li>
+              <span>
+                <a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
+                <span class="suave">{{ x.horarios | horarios }}</span>
+                @if (x.substituicao; as s) {
+                  <span class="suave"
+                    >{{ t('substituicoes.periodo') }} {{ s.inicio | dataLocal }} –
+                    {{ s.fim | dataLocal }}</span
+                  >
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="suave">{{ t('turmas.nenhuma') }}</li>
+          }
+        </ul>
+      </section>
+
+      <section class="cartao pilha">
+        <div class="topo">
           <h2>{{ t('ausencias.titulo') }}</h2>
           @if (sessao.pode('ausencias:registrar')) {
             <button mat-stroked-button (click)="registrar()">{{ t('ausencias.registrar') }}</button>

@@ -1,14 +1,9 @@
-import { Endereco, Movimento } from '../../shared/modelos-pessoa';
+import { Endereco, Horario, Movimento } from '../../shared/modelos-pessoa';
+import { TurmaDoProfessor } from '../turmas/modelos';
 
 export type TipoEquipe = 'professores' | 'funcionarios';
 export const CARGOS = ['DIRECAO', 'COORDENACAO', 'SECRETARIA', 'OUTRO'] as const;
-export const DIAS = [1, 2, 3, 4, 5, 6] as const;
 
-export interface Disponibilidade {
-  dia: number;
-  inicio: string;
-  fim: string;
-}
 export type TipoAusencia = 'FALTA' | 'ATRASO' | 'FERIAS' | 'AFASTAMENTO';
 export const TIPOS_AUSENCIA: TipoAusencia[] = ['FALTA', 'ATRASO', 'FERIAS', 'AFASTAMENTO'];
 export interface Ausencia {
@@ -35,12 +30,13 @@ export interface DadosColaborador {
   setor: string;
   formacao: string;
   idiomas: string[];
-  disponibilidade: Disponibilidade[];
+  disponibilidade: Horario[];
 }
 export interface Colaborador extends DadosColaborador {
   id: number;
   codigo: string;
   tipo: TipoEquipe;
   ausencias: Ausencia[];
+  turmas: TurmaDoProfessor[];
   movimentos: Movimento[];
 }

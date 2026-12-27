@@ -138,6 +138,7 @@ export class Alunos {
       ...[a, ...a.responsaveis].flatMap((x) => [x.telefone, mascarar('telefone', x.telefone)]),
       ...a.responsaveis.map((r) => r.nome),
       ...a.percursos.map((p) => p.idioma),
+      ...a.turmas.filter((x) => !x.fim).map((x) => x.nome),
     ].join(' ');
   protected readonly colunas: Coluna<Aluno>[] = [
     { id: 'codigo', rotulo: 'pessoas.codigo', valor: (a) => a.codigo },
@@ -149,6 +150,16 @@ export class Alunos {
         a.percursos
           .map((p) => this.dados.value()?.livros.get(p.livroId))
           .filter(Boolean)
+          .join(', ') || '–',
+    },
+    {
+      id: 'turma',
+      rotulo: 'modulos.turmas',
+      secundaria: true,
+      valor: (a) =>
+        a.turmas
+          .filter((x) => !x.fim)
+          .map((x) => x.nome)
           .join(', ') || '–',
     },
     {

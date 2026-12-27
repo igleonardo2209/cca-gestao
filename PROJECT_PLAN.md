@@ -38,7 +38,7 @@ catálogo → pessoas → turmas e horários → frequência → avaliações �
 | E | Turmas (12) | Cadastro, capacidade, exceção da direção, transferência | A, B, D |
 | F | Horários (13) | Grade por turma, professor e escola; conflitos; exceções | D, E |
 | G | Funcionários (10) | Cadastro, cargos, histórico | — |
-| H | Frequência (14) | Chamada, justificativas, solicitação e aprovação, indicadores | E |
+| H | Frequência (14) | "Sua próxima aula" na página inicial do professor, com chamada e conteúdo ministrado; Chamada, justificativas, solicitação e aprovação, indicadores | E |
 | I | Avaliações e notas (15) | Critérios, lançamento, recuperação, médias, pendências, boletim | A, E |
 | J | Ano letivo (16) | Anos, fechamento em 3 etapas, progressão, reabertura | H, I |
 | K | Alunos em risco (17) | Cinco alertas, nas quatro telas previstas | H, I |

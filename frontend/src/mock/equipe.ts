@@ -1,22 +1,22 @@
 import {
   Ausencia,
   CARGOS,
-  Colaborador,
   DadosColaborador,
   TipoEquipe,
   TIPOS_AUSENCIA,
 } from '../app/features/equipe/modelos';
 import { cpfValido, dataValida, hojeIso, soDigitos } from '../app/shared/formatos';
-import { Banco, IDIOMAS_ENSINO, UsuarioSimulado } from './dados';
+import { Banco, ColaboradorGravado, IDIOMAS_ENSINO, UsuarioSimulado } from './dados';
 import { emailValido, exigirValido, Falha } from './falha';
+import { turmasDoProfessor } from './turmas';
 
 function gravar(
   b: Banco,
   tipo: TipoEquipe,
   enviado: DadosColaborador,
-  atual: Colaborador | null,
+  atual: ColaboradorGravado | null,
   por: string,
-): Colaborador {
+): ColaboradorGravado {
   const d: DadosColaborador = {
     ...enviado,
     nome: enviado.nome.trim(),
@@ -55,7 +55,7 @@ function gravar(
   if (igual && igual.tipo === tipo)
     throw new Falha(409, 'cpf_repetido', { codigo: igual.codigo, nome: igual.nome });
 
-  const mover = (c: Colaborador, t: string, dados: Record<string, string> = {}) =>
+  const mover = (c: ColaboradorGravado, t: string, dados: Record<string, string> = {}) =>
     c.movimentos.push({ tipo: t, dados, em: new Date().toISOString(), por });
   if (!atual) {
     const prefixo = tipo === 'professores' ? 'PROF' : 'FUN';
@@ -64,7 +64,7 @@ function gravar(
         0,
         ...b.equipe.filter((c) => c.tipo === tipo).map((c) => Number(soDigitos(c.codigo))),
       ) + 1;
-    const novo: Colaborador = {
+    const novo: ColaboradorGravado = {
       ...d,
       tipo,
       id: Math.max(0, ...b.equipe.map((c) => c.id)) + 1,
@@ -75,6 +75,18 @@ function gravar(
     mover(novo, 'CADASTRO');
     b.equipe.push(novo);
     return novo;
+  }
+  if (tipo === 'professores') {
+    const presas = b.turmas.filter(
+      (t) =>
+        t.situacao === 'ATIVA' &&
+        t.professorId === atual.id &&
+        (!d.ativo || !d.idiomas.includes(t.idioma)),
+    );
+    if (presas.length)
+      throw new Falha(409, 'professor_com_turmas', {
+        turmas: presas.map((t) => t.nome).join(', '),
+      });
   }
   const antes = { ...atual };
   Object.assign(atual, d);
@@ -87,7 +99,7 @@ function gravar(
   return atual;
 }
 
-function registrarAusencia(c: Colaborador, a: Omit<Ausencia, 'id'>, por: string): void {
+function registrarAusencia(c: ColaboradorGravado, a: Omit<Ausencia, 'id'>, por: string): void {
   exigirValido(
     TIPOS_AUSENCIA.includes(a.tipo) &&
       dataValida(a.inicio) &&
@@ -104,7 +116,7 @@ function registrarAusencia(c: Colaborador, a: Omit<Ausencia, 'id'>, por: string)
   c.movimentos.push({ tipo: `AUSENCIA_${a.tipo}`, dados: {}, em: new Date().toISOString(), por });
 }
 
-export function rotasEquipe(
+function atender(
   b: Banco,
   metodo: string,
   url: string,
@@ -144,4 +156,10 @@ export function rotasEquipe(
   if (metodo === 'GET') return c;
   exigir(`${tipo}:editar`);
   return metodo === 'PUT' ? gravar(b, tipo, corpo as DadosColaborador, c, u.nome) : undefined;
+}
+
+export function rotasEquipe(...args: Parameters<typeof atender>): unknown {
+  const completo = (c: ColaboradorGravado) => ({ ...c, turmas: turmasDoProfessor(args[0], c.id) });
+  const r = atender(...args) as ColaboradorGravado | ColaboradorGravado[] | undefined;
+  return Array.isArray(r) ? r.map(completo) : r && completo(r);
 }

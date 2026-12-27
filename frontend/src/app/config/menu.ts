@@ -55,8 +55,8 @@ export const MENU: GrupoMenu[] = [
   {
     id: 'academico',
     itens: [
-      item('turmas', mdiGoogleClassroom, 3),
-      item('horarios', mdiClockOutline, 3),
+      item('turmas', mdiGoogleClassroom, 3, true),
+      item('horarios', mdiClockOutline, 3, true),
       item('frequencia', mdiCheckboxMarkedCirclePlusOutline, 3),
       item('avaliacoes', mdiPencilRuler, 3),
       item('planejamento', mdiClipboardTextClock, 3),

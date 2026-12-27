@@ -186,6 +186,8 @@ describe('pessoas na API simulada', () => {
     expect(a).toMatchObject({ codigo: antes.codigo, situacao: 'ATIVO', exigeNivelamento: false });
     expect(a.movimentos.map((m) => m.tipo)).toEqual([
       'CADASTRO',
+      'TURMA_SAIDA',
+      'TURMA_SAIDA',
       'DESISTENCIA',
       'RETORNO',
       'NIVELAMENTO',
@@ -220,8 +222,15 @@ describe('pessoas na API simulada', () => {
     expect(chamar<Aluno[]>('GET', 'alunos')).toHaveLength(24);
     expect(falha(() => chamar('POST', 'alunos', aluno()))).toBe('sem_permissao');
     entrar('professor');
-    expect(chamar<Aluno[]>('GET', 'alunos')).toEqual([]);
-    expect(falha(() => chamar('GET', 'alunos/1'))).toBe('nao_encontrado');
+    expect(chamar<Aluno[]>('GET', 'alunos').map((a) => a.id)).toEqual([
+      1, 2, 3, 7, 9, 13, 15, 19, 20,
+    ]);
+    expect(chamar('GET', 'alunos/1')).toMatchObject({
+      restrito: true,
+      cpf: '',
+      endereco: ENDERECO_VAZIO,
+    });
+    expect(falha(() => chamar('GET', 'alunos/5'))).toBe('nao_encontrado');
     expect(falha(() => chamar('GET', 'responsaveis'))).toBe('sem_permissao');
     expect(falha(() => chamar('GET', 'professores'))).toBe('sem_permissao');
   });
