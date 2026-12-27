@@ -112,24 +112,39 @@ test('menu funciona por teclado', async ({ page, isMobile }) => {
   }
 });
 
-for (const tema of ['claro', 'escuro'])
-  test(`acessibilidade no tema ${tema}`, async ({ page }) => {
+const PAGINAS = [
+  ['/dashboard', 'Espacio Joven'],
+  ['/materiais', 'Passages 2'],
+  ['/materiais/1', 'Total completo'],
+  ['/materiais/novo', 'Dados do livro'],
+  ['/conta', 'Tamanho do texto'],
+  ['/turmas', 'Fase 3'],
+  ['/alunos', 'CCA0001'],
+  ['/alunos/1', 'Cadastro criado'],
+  ['/alunos/2/editar', 'Paula Sales'],
+  ['/alunos/responsaveis/1', 'Bruno Sales'],
+  ['/alunos/importacao', 'Baixar planilha modelo'],
+  ['/professores/1', 'Segunda-feira'],
+  ['/professores/1/editar', 'Disponibilidade'],
+  ['/funcionarios/novo', 'Trabalho na escola'],
+  ['/nada', 'não encontrada'],
+];
+for (const tema of ['claro', 'escuro']) {
+  test(`acessibilidade do login, tema ${tema}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: tema === 'escuro' ? 'dark' : 'light' });
     await page.goto('/entrar');
     await expect(page.getByRole('heading', { name: 'Demonstração' })).toBeVisible();
     await semProblemas(page);
-    await entrarComo(page, 'Direção');
-    if (tema === 'escuro') await page.getByRole('button', { name: 'Usar tema escuro' }).click();
-    for (const [rota, texto] of [
-      ['/dashboard', 'Espacio Joven'],
-      ['/materiais', 'Passages 2'],
-      ['/materiais/1', 'Total completo'],
-      ['/materiais/novo', 'Dados do livro'],
-      ['/conta', 'Tamanho do texto'],
-      ['/alunos', 'Fase 3'],
-      ['/nada', 'não encontrada'],
-    ]) {
-      await page.goto(rota);
-      await expect(page.locator('main').getByText(texto).first()).toBeVisible();
-      await semProblemas(page);
-    }
   });
+  // Em partes, para os testes rodarem ao mesmo tempo.
+  for (let parte = 0; parte < PAGINAS.length; parte += 4)
+    test(`acessibilidade das páginas, tema ${tema}, parte ${parte / 4 + 1}`, async ({ page }) => {
+      await entrarComo(page, 'Direção');
+      if (tema === 'escuro') await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+      for (const [rota, texto] of PAGINAS.slice(parte, parte + 4)) {
+        await page.goto(rota);
+        await expect(page.locator('main').getByText(texto).first()).toBeVisible();
+        await semProblemas(page);
+      }
+    });
+}

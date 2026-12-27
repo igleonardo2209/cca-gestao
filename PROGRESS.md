@@ -6,14 +6,25 @@
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
-| 3. Frontend acadêmico | Em andamento: livros prontos com dados simulados |
+| 3. Frontend acadêmico | Em andamento: livros e pessoas prontos com dados simulados |
 | 4 a 10 | Não iniciadas |
 
 ## Fase 3 em andamento
 
 Pronto com dados simulados: livros (cadastro, unidades, provas, critérios, prévia do boletim, sequência, ativação).
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: pessoas, turmas e horários, frequência, avaliações, ano letivo, planejamento e dashboard.
+Pessoas, também com dados simulados:
+- Alunos: código CCA, busca, filtros, ficha, dois idiomas independentes, interrupção, desistência, retorno com novo nivelamento, histórico e importação de planilha.
+- Responsáveis: cadastro único, compartilhado entre irmãos.
+- Professores: idiomas, disponibilidade, faltas, atrasos, férias e afastamentos.
+- Funcionários: cargo e setor, com histórico.
+
+Falta em pessoas, porque depende de outros módulos: turmas, notas e frequência na ficha do aluno; horários ocupados e substituições do professor; anexos de justificativa; aviso à direção sobre faltas; histórico de permissões.
+
+A acertar no backend: o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco.
+
+
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: turmas e horários, frequência, avaliações, ano letivo, planejamento e dashboard.
 
 ## Relatório da Fase 2
 
@@ -36,8 +47,8 @@ A v1 em Django segue intacta.
 
 ## Próximas atividades
 
-1. Confirmar R1 a R4 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Pessoas: alunos e responsáveis, professores, funcionários.
+1. Confirmar R1 a R5 da [análise](docs/ANALISE_REQUISITOS.md).
+2. Turmas e grade de horários, com vagas, transferências e conflitos.
 
 ## Problemas encontrados
 

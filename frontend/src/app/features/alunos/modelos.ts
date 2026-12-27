@@ -1,0 +1,95 @@
+import { Endereco, Movimento } from '../../shared/modelos-pessoa';
+
+export type SituacaoAluno = 'ATIVO' | 'INATIVO' | 'DESISTENTE';
+export const PARENTESCOS = [
+  'MAE',
+  'PAI',
+  'AVO',
+  'TIO',
+  'IRMAO',
+  'CONJUGE',
+  'TUTOR',
+  'OUTRO',
+] as const;
+export type Parentesco = (typeof PARENTESCOS)[number];
+
+export const TOM_SITUACAO = {
+  ATIVO: 'sucesso',
+  INATIVO: 'neutro',
+  DESISTENTE: 'aviso',
+} as const;
+
+export interface Responsavel {
+  id: number;
+  nome: string;
+  telefone: string;
+  email: string;
+  endereco: Endereco;
+}
+export interface ResponsavelComAlunos extends Responsavel {
+  alunos: { id: number; codigo: string; nome: string; parentesco: Parentesco }[];
+}
+/** Com `responsavelId` usa um cadastro existente; sem ele, cria um novo. */
+export interface VinculoResponsavel {
+  responsavelId: number | null;
+  nome: string;
+  telefone: string;
+  email: string;
+  parentesco: Parentesco;
+  principal: boolean;
+  recebeComunicados: boolean;
+}
+export interface Nivelamento {
+  idioma: string;
+  data: string;
+  nivel: string;
+  resultado: string;
+  aplicadoPor: string;
+  observacao: string;
+}
+/** O aluno em um idioma. Cada idioma anda por conta própria. */
+export interface Percurso {
+  idioma: string;
+  livroId: number;
+  situacao: 'EM_CURSO' | 'INTERROMPIDO';
+}
+export interface DadosAluno {
+  nome: string;
+  nascimento: string;
+  cpf: string;
+  genero: string;
+  telefone: string;
+  email: string;
+  endereco: Endereco;
+  entrada: string;
+  observacao: string;
+  responsaveis: VinculoResponsavel[];
+}
+export interface Aluno extends DadosAluno {
+  id: number;
+  codigo: string;
+  situacao: SituacaoAluno;
+  /** Voltou depois de parar: precisa de teste antes de seguir em qualquer idioma. */
+  exigeNivelamento: boolean;
+  percursos: Percurso[];
+  nivelamentos: Nivelamento[];
+  movimentos: Movimento[];
+}
+export interface IdiomaEnviado {
+  idioma: string;
+  livroId: number;
+  teste: Omit<Nivelamento, 'idioma'> | null;
+}
+
+export interface LinhaImportacao {
+  /** Número da linha na planilha, para a pessoa achar e corrigir. */
+  numero: number;
+  dados: DadosAluno;
+  /** Chaves em `importacao.*`. */
+  erros: string[];
+  duplicado: string | null;
+}
+export interface ResultadoImportacao {
+  importados: { codigo: string; nome: string }[];
+  ignorados: number;
+}

@@ -29,6 +29,11 @@ export class SessaoService {
     return permissao in (this.estado()?.permissoes ?? {});
   }
 
+  /** Falso quando o cargo só alcança as próprias turmas. */
+  alcancaTodos(permissao: string): boolean {
+    return this.estado()?.permissoes[permissao] === 'TODOS';
+  }
+
   /** Pergunta à API, uma vez por carga da página, se já existe sessão. */
   carregar(): Promise<Sessao | null> {
     this.consulta ??= firstValueFrom(this.http.get<Sessao>('/api/sessao')).then(

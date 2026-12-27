@@ -115,6 +115,83 @@ a {
   flex-wrap: wrap;
   gap: 12px;
 }
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px 16px;
+}
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.opcao input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--primaria);
+}
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 260px));
+  gap: 12px;
+}
+h3 {
+  font-size: 1rem;
+}
+/* Lista de registros curtos: texto à esquerda, ações à direita. */
+.itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.itens li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--linha);
+}
+.itens li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.itens li > :first-child > .suave {
+  display: block;
+}
+.itens .acoes {
+  align-items: center;
+}
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.dados dt {
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+.dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .so-leitor {
   position: absolute;
   width: 1px;

@@ -1,0 +1,152 @@
+<ng-container *transloco="let t">
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (dados()) {
+    @let c = dados()!;
+    <cca-cabecalho-pagina [titulo]="c.nome" [descricao]="c.codigo">
+      <a mat-stroked-button [routerLink]="'/' + tipo()">{{ t('equipe.voltar_' + tipo()) }}</a>
+      @if (sessao.pode(tipo() + ':editar')) {
+        <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
+      }
+    </cca-cabecalho-pagina>
+    <div class="situacao">
+      <cca-etiqueta [tom]="c.ativo ? 'sucesso' : 'neutro'">{{
+        t(c.ativo ? 'equipe.ativo' : 'equipe.inativo')
+      }}</cca-etiqueta>
+    </div>
+
+    <section class="cartao pilha">
+      <h2>{{ t('pessoas.dados') }}</h2>
+      <dl class="dados">
+        @if (tipo() === 'professores') {
+          <div>
+            <dt>{{ t('equipe.idiomas') }}</dt>
+            <dd>{{ c.idiomas.join(', ') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('equipe.formacao') }}</dt>
+            <dd>{{ c.formacao || '–' }}</dd>
+          </div>
+        } @else {
+          <div>
+            <dt>{{ t('equipe.cargo') }}</dt>
+            <dd>{{ t('cargos.' + c.cargo) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('equipe.setor') }}</dt>
+            <dd>{{ c.setor || '–' }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ t('pessoas.telefone') }}</dt>
+          <dd>{{ c.telefone | mascara: 'telefone' }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('pessoas.email') }}</dt>
+          <dd>{{ c.email || '–' }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('pessoas.cpf') }}</dt>
+          <dd>{{ c.cpf | mascara: 'cpf' }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('pessoas.nascimento') }}</dt>
+          <dd>{{ c.nascimento | dataLocal }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('equipe.admissao') }}</dt>
+          <dd>{{ c.admissao | dataLocal }}</dd>
+        </div>
+        @if (c.desligamento) {
+          <div>
+            <dt>{{ t('equipe.desligamento') }}</dt>
+            <dd>{{ c.desligamento | dataLocal }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ t('pessoas.endereco') }}</dt>
+          <dd>{{ enderecoTexto(c.endereco) || '–' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (tipo() === 'professores') {
+      <section class="cartao pilha">
+        <h2>{{ t('equipe.disponibilidade') }}</h2>
+        <dl class="dados">
+          @for (d of semana(); track d.dia) {
+            <div>
+              <dt>{{ t('dias.' + d.dia) }}</dt>
+              <dd>{{ d.horas }}</dd>
+            </div>
+          }
+        </dl>
+        @if (!semana().length) {
+          <p class="suave">{{ t('equipe.sem_disponibilidade') }}</p>
+        }
+      </section>
+
+      <section class="cartao pilha">
+        <div class="topo">
+          <h2>{{ t('ausencias.titulo') }}</h2>
+          @if (sessao.pode('ausencias:registrar')) {
+            <button mat-stroked-button (click)="registrar()">{{ t('ausencias.registrar') }}</button>
+          }
+        </div>
+        <ul class="itens">
+          @for (a of ausencias(); track a.id) {
+            <li>
+              <span>
+                <strong
+                  >{{ t('ausencias.' + a.tipo) }}
+                  @if (a.minutos) {
+                    ({{ t('ausencias.n_minutos', { n: a.minutos }) }})
+                  }
+                </strong>
+                <span class="suave"
+                  >{{ a.inicio | dataLocal }}
+                  @if (a.fim !== a.inicio) {
+                    – {{ a.fim | dataLocal }}
+                  }
+                  @if (a.motivo) {
+                    · {{ a.motivo }}
+                  }
+                </span>
+              </span>
+              <span class="acoes">
+                @if (a.justificada) {
+                  <cca-etiqueta>{{ t('ausencias.justificada') }}</cca-etiqueta>
+                }
+                @if (sessao.pode('ausencias:registrar')) {
+                  <button
+                    mat-button
+                    (click)="remover(a)"
+                    [attr.aria-label]="
+                      t('ausencias.remover') +
+                      ': ' +
+                      t('ausencias.' + a.tipo) +
+                      ' ' +
+                      (a.inicio | dataLocal)
+                    "
+                  >
+                    {{ t('ausencias.remover') }}
+                  </button>
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="suave">{{ t('ausencias.nenhuma') }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <cca-linha-do-tempo [movimentos]="c.movimentos" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

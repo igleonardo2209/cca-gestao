@@ -1,8 +1,18 @@
 import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/modelos';
+import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/modelos';
+import { Colaborador } from '../app/features/equipe/modelos';
+import { pessoasIniciais } from './pessoas-iniciais';
 import { Avaliacao, Criterio, IdiomaEnsino, Livro } from '../app/features/materiais/modelos';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
 export const MARCADOR = 'CCA_API_SIMULADA';
+
+/** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
+export interface AlunoGravado extends Omit<Aluno, 'responsaveis'> {
+  responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
+    responsavelId: number;
+  })[];
+}
 
 export interface UsuarioSimulado {
   nome: string;
@@ -17,10 +27,14 @@ export interface Banco {
   versao: number;
   usuarios: UsuarioSimulado[];
   livros: Livro[];
+  alunos: AlunoGravado[];
+  proximoAluno: number;
+  responsaveis: Responsavel[];
+  equipe: Colaborador[];
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 2;
+export const VERSAO_BANCO = 3;
 const SENHA = 'demo-cca-2027';
 const usuario = (nome: string, conta: string, cargo: Cargo): UsuarioSimulado => ({
   nome,
@@ -121,6 +135,7 @@ export const bancoInicial = (): Banco => ({
     usuario('Daniel Nunes', 'professor', 'PROFESSOR'),
   ],
   livros: livrosIniciais(),
+  ...pessoasIniciais(),
 });
 
 const modulos = (escopo: Escopo, ...ids: string[]) =>
@@ -128,8 +143,16 @@ const modulos = (escopo: Escopo, ...ids: string[]) =>
 const GERAIS = ['dashboard', 'materiais', 'calendario', 'comunicados', 'champions'];
 const ACADEMICO = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
 
+const EDITA_PESSOAS: Record<string, Escopo> = {
+  'alunos:editar': 'TODOS',
+  'professores:editar': 'TODOS',
+  'funcionarios:editar': 'TODOS',
+  'ausencias:registrar': 'TODOS',
+};
+
 export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   DIRECAO: {
+    ...EDITA_PESSOAS,
     ...modulos(
       'TODOS',
       ...GERAIS,
@@ -146,10 +169,12 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   COORDENACAO: {
+    'ausencias:registrar': 'TODOS',
     ...modulos('TODOS', ...GERAIS, ...ACADEMICO, 'professores', 'planejamento', 'relatorios'),
     'materiais:editar': 'TODOS',
   },
   SECRETARIA: {
+    ...EDITA_PESSOAS,
     ...modulos(
       'TODOS',
       ...GERAIS,

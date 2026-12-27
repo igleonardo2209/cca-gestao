@@ -16,6 +16,7 @@ import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginato
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiArrowDown, mdiArrowUp, mdiUnfoldMoreHorizontal } from '@mdi/js';
 import { Estado } from './estado';
+import { simplificar } from './formatos';
 import { Icone } from './icone';
 import { PaginadorTraduzido } from './paginador';
 
@@ -36,12 +37,6 @@ export class Celula {
   readonly ccaCelula = input.required<string>();
   readonly modelo = inject<TemplateRef<unknown>>(TemplateRef);
 }
-
-const simplificar = (v: unknown) =>
-  String(v ?? '')
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 /** Tabela padrão: busca sem acento, ordenação, paginação e, no celular, uma ficha por linha. */
 @Component({
@@ -64,6 +59,8 @@ export class Tabela<T> {
   readonly linhas = input.required<T[]>();
   readonly titulo = input.required<string>();
   readonly buscavel = input(true);
+  /** Texto extra em que a busca procura, além das colunas. */
+  readonly termos = input<(linha: T) => string>(() => '');
 
   protected readonly celulas = contentChildren(Celula);
   protected readonly busca = signal('');
@@ -82,7 +79,9 @@ export class Tabela<T> {
     const termo = simplificar(this.busca()).trim();
     const linhas = this.linhas().filter(
       (l) =>
-        !termo || this.colunas().some((c) => c.valor && simplificar(c.valor(l)).includes(termo)),
+        !termo ||
+        simplificar(this.termos()(l)).includes(termo) ||
+        this.colunas().some((c) => c.valor && simplificar(c.valor(l)).includes(termo)),
     );
     const ordem = this.ordem();
     const valor = this.colunas().find((c) => c.id === ordem?.id)?.valor;

@@ -3,11 +3,6 @@ form.pilha,
 .cartao {
   min-width: 0;
 }
-.grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 12px 16px;
-}
 .numeros {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 260px));
@@ -15,24 +10,6 @@ form.pilha,
 }
 .copiar {
   max-width: 420px;
-}
-.opcao {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-}
-.opcao input {
-  width: 1.25rem;
-  height: 1.25rem;
-  accent-color: var(--primaria);
-}
-.situacao {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
 }
 .linhas {
   display: grid;

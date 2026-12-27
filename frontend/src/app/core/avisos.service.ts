@@ -14,9 +14,17 @@ export class AvisosService {
 
   erro(e: unknown): void {
     const { codigo, dados } = paraErroApi(e).problema;
-    this.barra.open(this.t.translate(`erros.${codigo}`, dados), this.t.translate('acoes.fechar'), {
-      duration: 10000,
-      politeness: 'assertive',
-    });
+    const aviso = this.barra.open(
+      this.t.translate(`erros.${codigo}`, dados),
+      this.t.translate('acoes.fechar'),
+      {
+        duration: 10000,
+        politeness: 'assertive',
+      },
+    );
+    // No celular o aviso cobre os botões do fim da página: some quando a pessoa começa a corrigir.
+    const fechar = () => aviso.dismiss();
+    document.addEventListener('input', fechar, { once: true });
+    aviso.afterDismissed().subscribe(() => document.removeEventListener('input', fechar));
   }
 }

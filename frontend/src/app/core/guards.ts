@@ -16,8 +16,10 @@ export const somenteVisitante: CanActivateFn = async () => {
 };
 
 export const exigePermissao =
-  (permissao: string): CanActivateFn =>
+  (permissao: string, todos = false): CanActivateFn =>
   () => {
     const router = inject(Router);
-    return inject(SessaoService).pode(permissao) || router.createUrlTree(['/sem-permissao']);
+    const sessao = inject(SessaoService);
+    const pode = todos ? sessao.alcancaTodos(permissao) : sessao.pode(permissao);
+    return pode || router.createUrlTree(['/sem-permissao']);
   };

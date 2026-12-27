@@ -1,5 +1,15 @@
 # Testes
 
+## Executados na Fase 3, pessoas (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 31 aprovados |
+| Navegador | 99 aprovados: 33 fluxos em computador, tablet e celular, no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+Não testado: Safari, Firefox, aparelhos físicos, leitor de tela real e uma planilha feita no Excel (as dos testes são geradas por biblioteca).
+
 ## Executados na Fase 3, livros (27/12/2026)
 
 | Verificação | Resultado |

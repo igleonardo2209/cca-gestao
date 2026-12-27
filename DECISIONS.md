@@ -104,3 +104,13 @@ Public Sans e ícones do Material Design (`@mdi/js`, só os usados). Nada é car
 
 ### D22 — Critérios antecipados para a Fase 2
 A pedido da escola, a tela de critérios entrou antes do restante do catálogo. Serviu também para provar tabela, formulário, confirmação e permissões num fluxo real.
+
+### D23 — Pessoas
+- Responsável tem cadastro próprio; o aluno guarda só o vínculo (parentesco, principal, recebe comunicados). Editar o contato vale para todos os alunos ligados.
+- Menor de 18 anos exige responsável principal com telefone. É leitura nossa, a confirmar com a escola (R5).
+- Aluno repetido é o de mesmo CPF ou, sem CPF, mesmo nome e data de nascimento. O sistema recusa e indica o cadastro existente.
+- Inativar ou registrar desistência interrompe todos os idiomas. Ao voltar, cada idioma é retomado separadamente, com teste.
+- Professor sem turma não vê alunos: a API filtra pelo escopo `PROPRIAS_TURMAS`.
+
+### D24 — Planilhas
+`read-excel-file` e `write-excel-file`, carregadas só quando usadas. Quem lê e confere é a API (hoje a simulada, na Etapa 2 o backend com POI); a tela só mostra o resultado. A confirmação confere tudo de novo antes de gravar.

@@ -47,9 +47,9 @@ export const MENU: GrupoMenu[] = [
   {
     id: 'pessoas',
     itens: [
-      item('alunos', mdiAccountGroup, 3),
-      item('professores', mdiHumanMaleBoard, 3),
-      item('funcionarios', mdiAccountTie, 3),
+      item('alunos', mdiAccountGroup, 3, true),
+      item('professores', mdiHumanMaleBoard, 3, true),
+      item('funcionarios', mdiAccountTie, 3, true),
     ],
   },
   {

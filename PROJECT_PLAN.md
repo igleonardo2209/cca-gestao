@@ -61,7 +61,7 @@ Transversais: tema, idiomas e acessibilidade (5), arquivos (33), erros (38), tes
 
 | Risco | Resposta |
 | --- | --- |
-| Regras acadêmicas a confirmar (R1 a R4) | Tudo configurável; respostas pedidas antes da etapa que depende delas |
+| Regras acadêmicas a confirmar (R1 a R5) | Tudo configurável; respostas pedidas antes da etapa que depende delas |
 | Simulação virar código definitivo | Camada isolada, com trava no build de produção |
 | Volume da Fase 3 | Entregas por módulo, cada uma testada |
 | Dados de menores de idade | Dados fictícios até a produção; menor privilégio; leitura sensível registrada |
