@@ -3,21 +3,29 @@
 Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra e como cada ponto foi tratado.
 `§` indica a seção da especificação. `D` indica a decisão em [DECISIONS.md](../DECISIONS.md).
 
-## 1. Perguntas para a escola
+## 1. Respostas da escola (27/12/2026)
 
-São regras acadêmicas ou institucionais que não podem ser inventadas. Nenhuma impede a Fase 2.
-A coluna "Enquanto não há resposta" diz como o sistema se comporta, sempre por configuração e nunca por valor fixo.
+| # | Tema | Resposta | Como ficou |
+| --- | --- | --- | --- |
+| P1 | Critérios | Interchange 25/25/20/15/15. Passages: escrita 50, oral 25, Thematic Class 10, Workbook 10, participação 5. | Ativos na demonstração. |
+| P1 | Guess What, Game Changer, Espacio Joven | A definir depois, pelo próprio sistema. | Tela de critérios pronta. Sem somar 100, o material não recebe notas. |
+| P2 | Recuperação | Total abaixo de 60, **ou** prova escrita abaixo de 16 (Interchange) ou de 20 (Passages). | Mínimo opcional por critério, editável. |
+| P3 | Períodos | Não há bimestre nem semestre: a avaliação é por unidades do livro. | Avaliação ligada às unidades; tabela de períodos removida. |
+| P4 | Espanhol | Espacio Joven. | Quinto material inicial. |
+| P5 | Níveis | CEFR (QECR). | Níveis A1 a C2 por idioma; cada livro aponta para um nível. |
+| P6 | Certificado | Um por livro concluído. | O livro é a unidade de progressão e de certificado. |
+| P7 | Frequência | Falta justificada conta no percentual; alerta em 70%. | Ver Q3. |
+| P8 | Dados oficiais | Logo recebida; o restante virá depois. | Logo com fundo transparente extraída da imagem. |
 
-| # | Pergunta | Por que importa | Enquanto não há resposta | Necessária até |
-| --- | --- | --- | --- | --- |
-| P1 | Quais critérios completam os 100 pontos? Faltam **25** em Passages (50 + 25), **80** em Guess What (20) e **40** em Game Changer (60). | §15 exige total de 100. | O esquema fica em rascunho e não pode ser usado em turma. Nos dados fictícios, os critérios que faltam aparecem marcados como exemplo. | Fase 3 |
-| P2 | Quando uma avaliação é "não atingida" e dá direito a recuperação? Abaixo de 60% do valor dela? | §15 e §35.7 não definem o corte. A média mínima de 60 é da nota final, não de cada avaliação. | Percentual configurável por material, com 60% como sugestão. | Fase 3 |
-| P3 | O ano tem períodos (bimestres, semestres)? Se tem, a média anual é a média dos períodos ou os 100 pontos valem para o ano todo? | §16 pede "períodos de avaliação" sem dizer como compõem a média. Muda o cálculo. | Os 100 pontos valem para o ano. O período serve só para organizar e filtrar. | Fase 3 |
-| P4 | Qual material e quais critérios são usados em **espanhol**? | Pelo que conheço dos títulos, os quatro materiais citados são de inglês. Sem material não existe turma de espanhol. | Cadastro livre. O exemplo de espanhol nos dados fictícios é marcado como fictício. | Fase 3 |
-| P5 | Qual é a sequência de níveis em cada idioma, inclusive entre materiais (por exemplo, o que vem depois do último Interchange)? | §16 pede avanço automático "conforme a estrutura configurada". | Cada nível aponta para o próximo. Sem próximo definido, o fechamento avisa em vez de adivinhar. | Fase 3 |
-| P6 | O que conta como "conclusão de curso" para o certificado: cada nível, cada material ou o último nível? | §22. | Marcação "conclui curso" no nível. O certificado só sai para quem foi aprovado em nível marcado. | Fase 4 |
-| P7 | Falta justificada entra no cálculo do percentual? O alerta de frequência é em 75%? | §14 pede percentual configurável, mas não dá valor nem fórmula. | Mesma regra da v1 em Django: presenças ÷ (presenças + faltas), justificada fora da conta, alerta abaixo de 75%. | Fase 3 |
-| P8 | Logo em SVG ou PNG transparente, CNPJ, razão social e responsável legal. | §5, §22 e §27. Só foi recebida uma imagem com a logo sobre fundo azul. | Área pronta para receber o arquivo; a imagem recebida é usada nas telas. | Fase 4 |
+### Ainda a confirmar
+
+| # | Pergunta | Leitura adotada até a resposta | Necessária até |
+| --- | --- | --- | --- |
+| Q1 | O mínimo de Passages é 20 de 50 (40%), enquanto o do Interchange é 16 de 25 (64%). Está certo? | Como informado: 20. Pode ser alterado na tela. | Fase 3 |
+| Q2 | Cada unidade (ou grupo de unidades) repete os 100 pontos? O mínimo da prova escrita vale em cada prova ou na média delas? | Os 100 pontos são a média do livro, e o mínimo é comparado com a média das provas escritas. | Avaliações, Fase 3 |
+| Q3 | "Alerta de 70%" é presença abaixo de 70%? E a falta justificada conta como falta? | Presença = presenças ÷ aulas dadas, justificada conta como falta, alerta abaixo de 70%. | Frequência, Fase 3 |
+| Q4 | O que o aluno refaz na recuperação? Se o total passar de 60 mas a prova escrita seguir abaixo do mínimo, ele é reprovado? | Refaz os critérios abaixo do mínimo ou, se só o total for baixo, os que ficaram abaixo de 60% do valor. A reprovação fica em aberto. | Avaliações, Fase 3 |
+| Q5 | Qual livro vem depois de qual, e em que nível CEFR está cada um? | Sem próximo livro definido, o fechamento avisa. | Catálogo, Fase 3 |
 
 ## 2. Contradições e como foram resolvidas
 
@@ -29,7 +37,7 @@ A coluna "Enquanto não há resposta" diz como o sistema se comporta, sempre por
 | C4 | §35.15 deixa secretaria e professor justificarem faltas, mas justificar altera uma chamada salva. | Justificativa é uma operação própria, sem aprovação, que só transforma "ausente" em "justificado". | D11 |
 | C5 | §35.26 proíbe fluxo de matrícula; §22 pede declaração de matrícula. | Existe só o vínculo aluno–turma. A declaração atesta o vínculo ativo. | D08 |
 | C6 | "Peso" e "pontuação máxima" existem juntos (§15), mas os pontos já somam 100. | Critério vale pontos. Avaliação tem seu próprio máximo e é convertida. Peso só compara avaliações do mesmo critério. | D09 |
-| C7 | §15 deixa regras de recuperação configuráveis; §35.6 e §35.7 fixam duas delas. | Fixas: vale a maior nota e há uma recuperação por avaliação. Configuráveis: quais critérios permitem e o corte. | D09 |
+| C7 | §15 deixa regras de recuperação configuráveis; §35.6 e §35.7 fixam duas delas. | Fixas: vale a maior nota e há uma recuperação por avaliação. Configuráveis: a média e o mínimo de cada critério. | D09 |
 | C8 | Os pesos podem mudar (§15) com notas já lançadas. | Critérios têm versão. A turma fica presa à versão do ano; mudar cria nova versão. | D09 |
 | C9 | A direção "personaliza as permissões de cada cargo" (§11), mas há exclusividades (§35.13 e §35.21). | Algumas permissões não podem ser delegadas fora dos cargos previstos. Sempre resta ao menos uma direção ativa. | D06 |
 | C10 | Auditoria preservada "enquanto o sistema estiver em uso" (§30) contra exclusão de dados da LGPD (§32) e backups de 90 dias (§31). | Exclusão vira anonimização. A auditoria guarda dado pessoal mascarado. Backups antigos vencem em 90 dias. | D13 |
@@ -50,7 +58,7 @@ Podem ser revistos sem custo relevante até a Fase 6.
 
 - Menor de 18 anos exige responsável principal com telefone, como na v1.
 - O avanço de nível ocorre no fechamento. A turma do ano seguinte é apenas sugerida, porque depende de vagas e horários.
-- Transferência exige mesmo idioma, nível e material. As notas acompanham o aluno porque pertencem ao percurso dele, não à turma.
+- Transferência exige o mesmo livro (e, com ele, idioma, nível e material). As notas acompanham o aluno porque pertencem ao percurso dele, não à turma.
 - O substituto enxerga a turma só durante o período da substituição.
 - "Thematic Class" existe como critério e como evento de calendário, sem ligação automática entre os dois.
 - Excluir comunicado ou evento o retira das telas; o registro continua na auditoria.

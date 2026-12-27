@@ -1,5 +1,17 @@
 # Testes
 
+## Executados na Fase 2 (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 15 aprovados: traduções completas, regras simuladas, menu por cargo, tabela |
+| Navegador (`npm run e2e`) | 45 aprovados: 15 fluxos em computador, tablet e celular, no Chromium |
+| Acessibilidade (axe, WCAG 2.2 A e AA) | Sem violações em 7 telas, temas claro e escuro, nos três tamanhos |
+| Build de produção | Sem código de simulação |
+| Modelo do banco revisado | 60 tabelas, 21 verificações aprovadas |
+
+Não testado: Safari/iPhone e Firefox, leitor de tela real, aparelhos físicos. O axe cobre só parte da WCAG.
+
 ## Executados na Fase 1 (27/12/2026)
 
 | Verificação | Resultado |

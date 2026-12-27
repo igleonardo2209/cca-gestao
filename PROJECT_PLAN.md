@@ -31,7 +31,7 @@ catálogo → pessoas → turmas e horários → frequência → avaliações �
 
 | | Módulo (seção) | Funcionalidades | Depende de |
 | --- | --- | --- | --- |
-| A | Materiais, idiomas e níveis (19, 28) | Cadastro, volumes, unidades, desativação, progressão, critérios com versão | — |
+| A | Materiais, idiomas e níveis (19, 28) | Cadastro, livros, unidades, desativação, progressão por livro, critérios com versão (tela já na Fase 2) | — |
 | B | Alunos (8) | Código CCA, ficha, responsáveis, linha do tempo, busca global, retorno, importação XLSX em 7 passos | A |
 | C | Nivelamento (18) | Registro, obrigatoriedade no retorno, sugestão de turmas | A, B, E |
 | D | Professores (9) | Cadastro, disponibilidade, faltas e atrasos, substituições | A |
@@ -40,7 +40,7 @@ catálogo → pessoas → turmas e horários → frequência → avaliações �
 | G | Funcionários (10) | Cadastro, cargos, histórico | — |
 | H | Frequência (14) | Chamada, justificativas, solicitação e aprovação, indicadores | E |
 | I | Avaliações e notas (15) | Critérios, lançamento, recuperação, médias, pendências, boletim | A, E |
-| J | Ano letivo (16) | Anos, períodos, fechamento em 3 etapas, progressão, reabertura | H, I |
+| J | Ano letivo (16) | Anos, fechamento em 3 etapas, progressão, reabertura | H, I |
 | K | Alunos em risco (17) | Cinco alertas, nas quatro telas previstas | H, I |
 | L | Planejamento (20) | Planejamento, comentários, ajustes, conteúdo ministrado, pendências | E |
 | M | Dashboard (7) | Indicadores, 8 gráficos com filtros, personalização, aniversariantes | B a L |
@@ -61,7 +61,7 @@ Transversais: tema, idiomas e acessibilidade (5), arquivos (33), erros (38), tes
 
 | Risco | Resposta |
 | --- | --- |
-| Regras acadêmicas sem definição (P1 a P7) | Tudo configurável; respostas pedidas antes da etapa que depende delas |
+| Regras acadêmicas a confirmar (Q1 a Q5) | Tudo configurável; respostas pedidas antes da etapa que depende delas |
 | Simulação virar código definitivo | Camada isolada, com trava no build de produção |
 | Volume da Fase 3 | Entregas por módulo, cada uma testada |
 | Dados de menores de idade | Dados fictícios até a produção; menor privilégio; leitura sensível registrada |

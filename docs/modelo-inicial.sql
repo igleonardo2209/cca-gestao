@@ -120,13 +120,9 @@ CREATE TABLE idioma (
 CREATE TABLE nivel (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   idioma_id bigint NOT NULL REFERENCES idioma,
-  nome text NOT NULL, ordem int NOT NULL,
-  proximo_nivel_id bigint,              -- progressão definida pela escola
-  conclui_curso boolean NOT NULL DEFAULT false,
+  nome text NOT NULL, ordem int NOT NULL,   -- escala CEFR (QECR): A1 a C2; editável
   ativo boolean NOT NULL DEFAULT true,
-  UNIQUE (idioma_id, nome), UNIQUE (id, idioma_id),
-  FOREIGN KEY (proximo_nivel_id, idioma_id) REFERENCES nivel (id, idioma_id),
-  CHECK (proximo_nivel_id <> id)
+  UNIQUE (idioma_id, nome), UNIQUE (id, idioma_id)
 );
 CREATE TABLE material (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -135,35 +131,38 @@ CREATE TABLE material (
   ativo boolean NOT NULL DEFAULT true,
   UNIQUE (idioma_id, nome), UNIQUE (id, idioma_id)
 );
-CREATE TABLE material_volume (
+CREATE TABLE livro (                    -- volume de um material; concluir um livro dá certificado
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  material_id bigint NOT NULL REFERENCES material, nome text NOT NULL, ordem int NOT NULL,
-  UNIQUE (material_id, nome)
+  material_id bigint NOT NULL, idioma_id bigint NOT NULL,
+  nome text NOT NULL, ordem int NOT NULL,
+  nivel_id bigint NOT NULL,             -- vários livros podem estar no mesmo nível CEFR
+  proximo_livro_id bigint,              -- progressão definida pela escola, inclusive entre materiais
+  ativo boolean NOT NULL DEFAULT true,
+  UNIQUE (material_id, nome), UNIQUE (id, idioma_id), UNIQUE (id, material_id),
+  FOREIGN KEY (material_id, idioma_id) REFERENCES material (id, idioma_id),
+  FOREIGN KEY (nivel_id, idioma_id) REFERENCES nivel (id, idioma_id),
+  FOREIGN KEY (proximo_livro_id, idioma_id) REFERENCES livro (id, idioma_id),
+  CHECK (proximo_livro_id <> id)
 );
 CREATE TABLE material_unidade (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  volume_id bigint NOT NULL REFERENCES material_volume, titulo text NOT NULL, ordem int NOT NULL
-);
-CREATE TABLE material_nivel (
-  material_id bigint, nivel_id bigint, idioma_id bigint NOT NULL,
-  PRIMARY KEY (material_id, nivel_id),
-  FOREIGN KEY (material_id, idioma_id) REFERENCES material (id, idioma_id),
-  FOREIGN KEY (nivel_id, idioma_id) REFERENCES nivel (id, idioma_id)
+  livro_id bigint NOT NULL REFERENCES livro, titulo text NOT NULL, ordem int NOT NULL,
+  UNIQUE (id, livro_id)
 );
 CREATE TABLE esquema_avaliacao (       -- versão dos critérios de um material
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   material_id bigint NOT NULL REFERENCES material, versao int NOT NULL,
   situacao text NOT NULL DEFAULT 'RASCUNHO' CHECK (situacao IN ('RASCUNHO','ATIVO','SUBSTITUIDO')),
   media_minima numeric(5,2) NOT NULL DEFAULT 60 CHECK (media_minima BETWEEN 0 AND 100),
-  percentual_recuperacao numeric(5,2),  -- abaixo disto a avaliação "não foi atingida" (pergunta P2)
-  UNIQUE (material_id, versao)
+  UNIQUE (material_id, versao), UNIQUE (id, material_id)
 );
 CREATE UNIQUE INDEX um_esquema_ativo ON esquema_avaliacao (material_id) WHERE situacao = 'ATIVO';
 CREATE TABLE criterio (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   esquema_id bigint NOT NULL REFERENCES esquema_avaliacao,
   nome text NOT NULL, pontos numeric(5,2) NOT NULL CHECK (pontos > 0 AND pontos <= 100),
-  permite_recuperacao boolean NOT NULL DEFAULT true, ordem int NOT NULL,
+  minimo numeric(5,2) CHECK (minimo > 0 AND minimo <= pontos),  -- abaixo disto: recuperação, mesmo com total >= média
+  ordem int NOT NULL,
   UNIQUE (esquema_id, nome), UNIQUE (id, esquema_id)
 );
 CREATE FUNCTION exigir_total_100() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -193,14 +192,6 @@ CREATE TABLE ano_letivo (
     CHECK (situacao IN ('PLANEJADO','ABERTO','EM_REVISAO','ENCERRADO')),
   CHECK (fim > inicio)
 );
-CREATE TABLE periodo_avaliacao (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
-  nome text NOT NULL, inicio date NOT NULL, fim date NOT NULL,
-  CHECK (fim >= inicio),
-  EXCLUDE USING gist (ano_letivo_id WITH =, daterange(inicio, fim, '[]') WITH &&)
-);
-
 -- ───────────── Professores ─────────────
 CREATE TABLE professor (
   id bigint PRIMARY KEY REFERENCES colaborador, formacao text
@@ -260,10 +251,10 @@ CREATE UNIQUE INDEX um_responsavel_principal ON aluno_responsavel (aluno_id) WHE
 CREATE TABLE percurso (                -- aluno num idioma: a unidade de tudo que é acadêmico
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   aluno_id bigint NOT NULL REFERENCES aluno, idioma_id bigint NOT NULL REFERENCES idioma,
-  nivel_atual_id bigint,
+  livro_atual_id bigint,                -- o nível CEFR vem do livro
   situacao text NOT NULL DEFAULT 'EM_CURSO' CHECK (situacao IN ('EM_CURSO','INTERROMPIDO','CONCLUIDO')),
   UNIQUE (aluno_id, idioma_id), UNIQUE (id, idioma_id),
-  FOREIGN KEY (nivel_atual_id, idioma_id) REFERENCES nivel (id, idioma_id)
+  FOREIGN KEY (livro_atual_id, idioma_id) REFERENCES livro (id, idioma_id)
 );
 CREATE TABLE movimentacao (            -- linha do tempo da ficha
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -287,14 +278,15 @@ CREATE TABLE turma (
   codigo varchar(20) NOT NULL UNIQUE, nome text NOT NULL,
   ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
   idioma_id bigint NOT NULL REFERENCES idioma,
-  nivel_id bigint NOT NULL, material_id bigint NOT NULL,
+  livro_id bigint NOT NULL, material_id bigint NOT NULL,
   esquema_id bigint NOT NULL REFERENCES esquema_avaliacao,  -- versão congelada para o ano
   professor_id bigint NOT NULL REFERENCES professor,
   capacidade int NOT NULL CHECK (capacidade > 0),
   situacao text NOT NULL DEFAULT 'ATIVA' CHECK (situacao IN ('ATIVA','ENCERRADA','CANCELADA')),
   UNIQUE (id, idioma_id), UNIQUE (id, esquema_id), UNIQUE (id, professor_id),
-  FOREIGN KEY (nivel_id, idioma_id) REFERENCES nivel (id, idioma_id),
-  FOREIGN KEY (material_id, nivel_id) REFERENCES material_nivel (material_id, nivel_id)
+  FOREIGN KEY (livro_id, idioma_id) REFERENCES livro (id, idioma_id),
+  FOREIGN KEY (livro_id, material_id) REFERENCES livro (id, material_id),
+  FOREIGN KEY (esquema_id, material_id) REFERENCES esquema_avaliacao (id, material_id)
 );
 CREATE TABLE turma_horario (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -363,7 +355,6 @@ CREATE UNIQUE INDEX uma_alteracao_pendente ON chamada_alteracao (chamada_id) WHE
 CREATE TABLE avaliacao (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   turma_id bigint NOT NULL, esquema_id bigint NOT NULL, criterio_id bigint NOT NULL,
-  periodo_id bigint REFERENCES periodo_avaliacao,
   nome text NOT NULL, descricao text, data date NOT NULL,
   pontuacao_maxima numeric(6,2) NOT NULL CHECK (pontuacao_maxima > 0),
   peso numeric(6,2) NOT NULL DEFAULT 1 CHECK (peso > 0),  -- entre avaliações do MESMO critério
@@ -371,6 +362,10 @@ CREATE TABLE avaliacao (
   UNIQUE (id, pontuacao_maxima),
   FOREIGN KEY (turma_id, esquema_id) REFERENCES turma (id, esquema_id),
   FOREIGN KEY (criterio_id, esquema_id) REFERENCES criterio (id, esquema_id)
+);
+CREATE TABLE avaliacao_unidade (        -- unidades do livro cobertas; não há bimestre nem semestre
+  avaliacao_id bigint REFERENCES avaliacao, unidade_id bigint REFERENCES material_unidade,
+  PRIMARY KEY (avaliacao_id, unidade_id)
 );
 CREATE TABLE nota (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -401,11 +396,11 @@ CREATE TABLE resultado_anual (         -- fotografia do ano: não muda se turma/
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   percurso_id bigint NOT NULL REFERENCES percurso, ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
   turma_id bigint NOT NULL REFERENCES turma, nivel_id bigint NOT NULL REFERENCES nivel,
-  material_id bigint NOT NULL REFERENCES material, professor_id bigint NOT NULL REFERENCES professor,
+  livro_id bigint NOT NULL REFERENCES livro, professor_id bigint NOT NULL REFERENCES professor,
   media numeric(5,2) NOT NULL CHECK (media BETWEEN 0 AND 100),
   presencas int NOT NULL, faltas int NOT NULL, justificadas int NOT NULL,
   resultado text NOT NULL CHECK (resultado IN ('APROVADO','REPROVADO')),
-  proximo_nivel_id bigint REFERENCES nivel, detalhe jsonb NOT NULL,
+  proximo_livro_id bigint REFERENCES livro, detalhe jsonb NOT NULL,
   confirmado_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
   UNIQUE (percurso_id, ano_letivo_id)
 );

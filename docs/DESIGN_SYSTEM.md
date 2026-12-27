@@ -30,7 +30,7 @@ Regras:
 
 ## Tipografia
 
-Uma família sem serifa para toda a interface e a serifada pesada da logo só na própria logo. Fonte servida pelo sistema, sem depender de terceiros.
+Uma família sem serifa para toda a interface e a serifada pesada da logo só na própria logo. Public Sans, servida pelo próprio sistema, sem depender de terceiros.
 Escala: 13, 14 (tabelas), 16 (base), 20, 26 e 32 px, em `rem`. O usuário escolhe 90, 100, 112 ou 125%. Notas e percentuais usam algarismos de largura fixa.
 
 ## Espaço e forma

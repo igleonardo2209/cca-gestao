@@ -5,7 +5,7 @@ Formato: decisão, motivo e o que se abre mão. Situação: **aceita**, salvo in
 ### D01 — Código novo ao lado da v1 em Django
 `frontend/`, `backend/` e `infra/` neste repositório. A v1 fica intacta na raiz como referência de regras.
 Removê-la é uma ação destrutiva e depende de confirmação. Os dados não migram automaticamente: a v1 usa outro modelo (SQLite, cursos e matrículas).
-**Situação: proposta.** A alternativa é um repositório novo.
+A escola respondeu às perguntas da Fase 1 sem pedir outro repositório; segue-se neste até indicação contrária.
 
 ### D02 — Monólito modular, uma aplicação
 Um backend Spring Boot com módulos internos e um PostgreSQL. São até 50 usuários e 300 alunos: microsserviços, filas e cache
@@ -29,7 +29,7 @@ Consultadas nos registros oficiais em 27/12/2026 e testadas juntas (ver [TESTING
 
 ### D04 — Simulação por HTTP falso, com contrato único
 Na Etapa 1 os serviços Angular já fazem chamadas HTTP reais para `/api`. Um interceptor responde com dados fictícios e regras simuladas,
-tudo em `frontend/src/mock/`. Na integração, o interceptor sai e os serviços ficam. O build de produção falha se o mock for incluído.
+tudo em `frontend/src/mock/`. Na integração, o interceptor sai e os serviços ficam. `npm run build` falha se a simulação for parar no build de produção.
 Custo: algumas regras são escritas duas vezes, uma delas descartável.
 
 ### D05 — Sessão em cookie, não JWT
@@ -43,7 +43,7 @@ Código como `nota:lancar`, com escopo `TODOS` ou `PROPRIAS_TURMAS`. O backend d
 Não delegáveis: reabrir notas (direção e coordenação); autorizar exceções, confirmar encerramento e gerir permissões (direção).
 
 ### D07 — "Percurso" é a unidade acadêmica
-Percurso = aluno + idioma. Nível, vínculos, notas, frequência e resultado pertencem a ele. Isso torna os idiomas independentes por construção.
+Percurso = aluno + idioma. Livro atual, vínculos, notas, frequência e resultado pertencem a ele. Isso torna os idiomas independentes por construção.
 
 ### D08 — Vínculo com turma e horários protegidos pelo banco
 Vínculo tem início e fim, então o histórico nunca é sobrescrito. O PostgreSQL impede professor em dois lugares ao mesmo tempo, dois vínculos ativos no
@@ -57,16 +57,19 @@ Vagas, disponibilidade e choque de horário do aluno são verificados no serviç
 4. Critério sem nota não vale zero: a média aparece como **parcial** e o fechamento fica bloqueado até completar.
 
 Critérios têm versão por material, congelada na turma. Um esquema só fica ativo se somar 100, garantido também pelo banco.
-Tudo em `BigDecimal`/`numeric`. O ponto 3 depende de P3.
+Tudo em `BigDecimal`/`numeric`. Não há períodos: cada avaliação é ligada às unidades do livro.
+
+Recuperação: total abaixo da média do material (60) **ou** critério abaixo do seu mínimo (Interchange: escrita 16; Passages: escrita 20). Ambos editáveis. Pontos em aberto: Q2 e Q4 da análise.
 
 ### D10 — Frequência: uma situação por aluno e chamada
 É o mínimo que sustenta percentual, período, aprovação e auditoria. Totais são calculados, não gravados, e viram fotografia no fechamento.
+Percentual = presenças ÷ aulas dadas; falta justificada conta como falta. Alerta abaixo de 70%, configurável (a confirmar: Q3).
 
 ### D11 — Correção de chamada por solicitação
 O professor propõe, a coordenação aprova ou recusa, e a chamada só muda na aprovação. Há no máximo uma solicitação pendente por chamada. Justificar falta é operação separada e não passa por aprovação.
 
 ### D12 — Fechamento por turma, confirmação do ano
-Professor finaliza → coordenação revisa → direção confirma. A confirmação grava `resultado_anual` com cópia de tudo que vai para o histórico e define o próximo nível, numa única transação. Reabrir exige motivo e desfaz as etapas daquela turma.
+Professor finaliza → coordenação revisa → direção confirma. A confirmação grava `resultado_anual` com cópia de tudo que vai para o histórico e define o próximo livro, numa única transação. Reabrir exige motivo e desfaz as etapas daquela turma.
 
 ### D13 — LGPD
 Exclusão vira anonimização, porque o registro acadêmico precisa continuar íntegro. A auditoria só aceita inserção e mascara CPF, telefone, e-mail e endereço.
@@ -92,3 +95,12 @@ PDF por HTML → PDF (openhtmltopdf) e XLSX por Apache POI, o que garante permis
 Requisitos: região no Brasil, container gerenciado, PostgreSQL gerenciado com recuperação pontual e armazenamento de objetos. **Situação: proposta.**
 Recomendo Google Cloud em São Paulo (Cloud Run, Cloud SQL, Cloud Storage), pela operação simples e reversão por revisão. O armazenamento fica atrás de uma interface, então AWS segue possível.
 Decisão e custos na Fase 9.
+
+### D20 — Livro é a unidade de progressão
+A escola certifica cada livro concluído e classifica níveis pelo CEFR. Vários livros podem estar no mesmo nível, então quem avança é o livro: `livro.proximo_livro_id`, com o nível derivado dele. Substitui a progressão por nível proposta antes.
+
+### D21 — Fonte e ícones servidos pelo próprio sistema
+Public Sans e ícones do Material Design (`@mdi/js`, só os usados). Nada é carregado de terceiros, por privacidade e para funcionar em redes restritas. Substitui a fonte do sistema operacional prevista antes.
+
+### D22 — Critérios antecipados para a Fase 2
+A pedido da escola, a tela de critérios entrou antes do restante do catálogo. Serviu também para provar tabela, formulário, confirmação e permissões num fluxo real.

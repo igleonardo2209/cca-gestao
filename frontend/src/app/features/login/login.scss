@@ -1,0 +1,100 @@
+:host {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 100dvh;
+  background: var(--superficie);
+}
+.marca {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #0a3bb0, #061a5c 72%);
+}
+.marca img {
+  position: relative;
+  width: min(70%, 520px);
+  height: auto;
+  margin-bottom: 8vh;
+}
+.marca svg {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 26%;
+}
+main {
+  display: grid;
+  align-content: center;
+  gap: 28px;
+  padding: 32px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+form {
+  display: grid;
+  gap: 12px;
+}
+h1 {
+  margin-bottom: 8px;
+}
+.erro {
+  padding: 12px 16px;
+  border: 1px solid var(--erro);
+  border-radius: 8px;
+  color: var(--erro);
+  font-weight: 600;
+}
+.ajuda {
+  font-size: 0.875rem;
+}
+.idiomas {
+  display: flex;
+  gap: 4px;
+}
+.idiomas button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--suave);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.idiomas button[aria-pressed='true'] {
+  background: var(--realce);
+  color: var(--texto);
+  font-weight: 600;
+}
+.demo {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding-top: 20px;
+  border-top: 1px solid var(--linha);
+}
+.demo h2 {
+  font-size: 1rem;
+}
+.demo p {
+  font-size: 0.875rem;
+}
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .marca {
+    height: 200px;
+  }
+  .marca img {
+    width: 220px;
+    margin-bottom: 36px;
+  }
+  main {
+    align-content: start;
+    padding: 20px 16px 40px;
+  }
+}

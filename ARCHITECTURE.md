@@ -47,16 +47,18 @@ um módulo só usa a camada `aplicacao` de outro. Regras puras, como o cálculo 
 
 ## Modelo de dados
 
-Proposta completa em [docs/modelo-inicial.sql](docs/modelo-inicial.sql): 61 tabelas, criada e testada em PostgreSQL 16. Núcleo:
+Proposta completa em [docs/modelo-inicial.sql](docs/modelo-inicial.sql): 60 tabelas, criada e testada em PostgreSQL 16. Núcleo:
 
 ```mermaid
 erDiagram
   ALUNO ||--o{ PERCURSO : "um por idioma"
   ALUNO }o--o{ RESPONSAVEL : ""
   IDIOMA ||--o{ PERCURSO : ""
-  IDIOMA ||--o{ NIVEL : ""
-  NIVEL |o--o| NIVEL : "próximo"
-  MATERIAL }o--o{ NIVEL : ""
+  IDIOMA ||--o{ NIVEL : "CEFR"
+  MATERIAL ||--o{ LIVRO : ""
+  NIVEL ||--o{ LIVRO : ""
+  LIVRO |o--o| LIVRO : "próximo"
+  LIVRO ||--o{ TURMA : ""
   MATERIAL ||--o{ ESQUEMA_AVALIACAO : "versões"
   ESQUEMA_AVALIACAO ||--o{ CRITERIO : "soma 100"
   ANO_LETIVO ||--o{ TURMA : ""
