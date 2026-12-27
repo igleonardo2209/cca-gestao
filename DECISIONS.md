@@ -1,0 +1,106 @@
+# Decisões técnicas
+
+Formato: decisão, motivo e o que se abre mão. Situação: **aceita**, salvo indicação.
+
+### D01 — Código novo ao lado da v1 em Django
+`frontend/`, `backend/` e `infra/` neste repositório. A v1 fica intacta na raiz como referência de regras.
+Removê-la é uma ação destrutiva e depende de confirmação. Os dados não migram automaticamente: a v1 usa outro modelo (SQLite, cursos e matrículas).
+A escola respondeu às perguntas da Fase 1 sem pedir outro repositório; segue-se neste até indicação contrária.
+
+### D02 — Monólito modular, uma aplicação
+Um backend Spring Boot com módulos internos e um PostgreSQL. São até 50 usuários e 300 alunos: microsserviços, filas e cache
+distribuído só trariam custo. Limites entre módulos são verificados por teste (ArchUnit), o que permite separar algo no futuro.
+
+### D03 — Versões
+Consultadas nos registros oficiais em 27/12/2026 e testadas juntas (ver [TESTING.md](TESTING.md)).
+
+| Parte | Versão |
+| --- | --- |
+| Angular, CLI e Material/CDK | 22.3 |
+| TypeScript | 6.0 (é a faixa que o Angular 22 instala; a 7 ainda não serve) |
+| Transloco (idiomas) | 8.4 |
+| ECharts / ngx-echarts | 6.1 / 22.0 |
+| FullCalendar | 7.2 |
+| angular-gridster2 (dashboard) | 22.3 |
+| Vitest / Playwright | 5 / a instalada no ambiente |
+| Java | 21 LTS |
+| Spring Boot | 4.2.1 (Spring 7.1, Security 7.2, Hibernate 7.4, Flyway 12.11) |
+| PostgreSQL | 16 ou superior |
+
+### D04 — Simulação por HTTP falso, com contrato único
+Na Etapa 1 os serviços Angular já fazem chamadas HTTP reais para `/api`. Um interceptor responde com dados fictícios e regras simuladas,
+tudo em `frontend/src/mock/`. Na integração, o interceptor sai e os serviços ficam. `npm run build` falha se a simulação for parar no build de produção.
+Custo: algumas regras são escritas duas vezes, uma delas descartável.
+
+### D05 — Sessão em cookie, não JWT
+Frontend e API na mesma origem. Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, com sessão no PostgreSQL e token CSRF.
+Permite encerrar sessões na hora (troca de senha, bloqueio, desligamento) e não deixa credencial ao alcance de scripts.
+Senhas em Argon2id. 2FA por TOTP com segredo cifrado. Bloqueio após 5 erros, com comando de emergência no servidor.
+Um portal ou app futuro poderá usar tokens, com outro filtro de segurança.
+
+### D06 — Permissão = ação + escopo
+Código como `nota:lancar`, com escopo `TODOS` ou `PROPRIAS_TURMAS`. O backend decide sempre; o frontend só esconde o que não se aplica.
+Não delegáveis: reabrir notas (direção e coordenação); autorizar exceções, confirmar encerramento e gerir permissões (direção).
+
+### D07 — "Percurso" é a unidade acadêmica
+Percurso = aluno + idioma. Livro atual, vínculos, notas, frequência e resultado pertencem a ele. Isso torna os idiomas independentes por construção.
+
+### D08 — Vínculo com turma e horários protegidos pelo banco
+Vínculo tem início e fim, então o histórico nunca é sobrescrito. O PostgreSQL impede professor em dois lugares ao mesmo tempo, dois vínculos ativos no
+mesmo idioma e aluno em turma de outro idioma, mesmo com dois cadastros simultâneos. Exceções exigem uma autorização registrada.
+Vagas, disponibilidade e choque de horário do aluno são verificados no serviço, com bloqueio de linha durante a gravação.
+
+### D09 — Cálculo de notas
+1. Nota considerada = maior entre original e recuperação.
+2. Nota do critério = média das avaliações dele, cada uma como fração do seu máximo, ponderada pelo peso, vezes os pontos do critério.
+3. Média final = soma dos critérios, de 0 a 100. Comparação com o mínimo (60) usa o valor já arredondado para 2 casas (meio para cima), o mesmo que aparece no boletim.
+4. Critério sem nota não vale zero: a média aparece como **parcial** e o fechamento fica bloqueado até completar.
+
+Critérios têm versão por material, congelada na turma. Um esquema só fica ativo se somar 100, garantido também pelo banco.
+Tudo em `BigDecimal`/`numeric`. Não há períodos: cada avaliação é ligada às unidades do livro.
+
+Recuperação: total abaixo da média do material (60) **ou** critério abaixo do seu mínimo (Interchange: escrita 16; Passages: escrita 20). Ambos editáveis. Pontos em aberto: Q2 e Q4 da análise.
+
+### D10 — Frequência: uma situação por aluno e chamada
+É o mínimo que sustenta percentual, período, aprovação e auditoria. Totais são calculados, não gravados, e viram fotografia no fechamento.
+Percentual = presenças ÷ aulas dadas; falta justificada conta como falta. Alerta abaixo de 70%, configurável (a confirmar: Q3).
+
+### D11 — Correção de chamada por solicitação
+O professor propõe, a coordenação aprova ou recusa, e a chamada só muda na aprovação. Há no máximo uma solicitação pendente por chamada. Justificar falta é operação separada e não passa por aprovação.
+
+### D12 — Fechamento por turma, confirmação do ano
+Professor finaliza → coordenação revisa → direção confirma. A confirmação grava `resultado_anual` com cópia de tudo que vai para o histórico e define o próximo livro, numa única transação. Reabrir exige motivo e desfaz as etapas daquela turma.
+
+### D13 — LGPD
+Exclusão vira anonimização, porque o registro acadêmico precisa continuar íntegro. A auditoria só aceita inserção e mascara CPF, telefone, e-mail e endereço.
+Leitura de dado sensível é registrada. Prazos de retenção precisam de validação jurídica da escola.
+
+### D14 — Backups
+Diário e semanal, retenção de 90 dias, cifrados, em conta separada da aplicação. Um backup só conta como concluído depois de conferido. Mensalmente, uma restauração automática em banco temporário comprova que ele funciona. Restaurar nunca sobrescreve o banco em uso.
+
+### D15 — Interface
+Angular Material com tema próprio. Vermelho da marca só em identidade e destaque. Cores e contrastes em [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+Gráficos, calendário e editor do dashboard são carregados por rota: juntos na carga inicial, passaram do limite de 1 MB no teste.
+
+### D16 — Notificações por SSE
+O fluxo é só servidor → navegador, então Server-Sent Events bastam e reconectam sozinhos. WebSocket seria mais do que o necessário.
+
+### D17 — PDF e Excel no backend
+PDF por HTML → PDF (openhtmltopdf) e XLSX por Apache POI, o que garante permissão e números iguais aos da tela. Na Etapa 1, a simulação usa a impressão do navegador para PDF e gera a planilha no navegador.
+
+### D18 — Filiais futuras
+`unidade` existe desde já, ligada a turmas e colaboradores, com um único registro. Não há telas de filial nesta versão.
+
+### D19 — Nuvem
+Requisitos: região no Brasil, container gerenciado, PostgreSQL gerenciado com recuperação pontual e armazenamento de objetos. **Situação: proposta.**
+Recomendo Google Cloud em São Paulo (Cloud Run, Cloud SQL, Cloud Storage), pela operação simples e reversão por revisão. O armazenamento fica atrás de uma interface, então AWS segue possível.
+Decisão e custos na Fase 9.
+
+### D20 — Livro é a unidade de progressão
+A escola certifica cada livro concluído e classifica níveis pelo CEFR. Vários livros podem estar no mesmo nível, então quem avança é o livro: `livro.proximo_livro_id`, com o nível derivado dele. Substitui a progressão por nível proposta antes.
+
+### D21 — Fonte e ícones servidos pelo próprio sistema
+Public Sans e ícones do Material Design (`@mdi/js`, só os usados). Nada é carregado de terceiros, por privacidade e para funcionar em redes restritas. Substitui a fonte do sistema operacional prevista antes.
+
+### D22 — Critérios antecipados para a Fase 2
+A pedido da escola, a tela de critérios entrou antes do restante do catálogo. Serviu também para provar tabela, formulário, confirmação e permissões num fluxo real.
