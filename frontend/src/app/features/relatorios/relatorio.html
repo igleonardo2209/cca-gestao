@@ -1,0 +1,134 @@
+<ng-container *transloco="let t">
+  @if (definicao(); as d) {
+    <div class="nao-imprime">
+      <cca-cabecalho-pagina
+        [titulo]="t('relatorios.' + d.id)"
+        [descricao]="t('relatorios.' + d.id + '_ajuda')"
+      >
+        <a mat-stroked-button routerLink="/relatorios">{{ t('relatorios.voltar') }}</a>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="!pronto() || gerando()"
+          (click)="excel()"
+        >
+          {{ t('relatorios.excel') }}
+        </button>
+        <button mat-flat-button type="button" [disabled]="!pronto()" (click)="imprimir()">
+          {{ t('relatorios.imprimir') }}
+        </button>
+      </cca-cabecalho-pagina>
+    </div>
+    <details class="nao-imprime" [open]="largo">
+      <summary>{{ t('relatorios.filtros') }}</summary>
+      <div class="filtros">
+        @for (f of selecoes(); track f.id) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('relatorios.f_' + f.id) }}</mat-label>
+            <select matNativeControl #s (change)="mudar(f.id, s.value)">
+              @if (!f.semTodos) {
+                <option value="">{{ t('painel.todos_filtro') }}</option>
+              }
+              @for (o of f.opcoes; track o.valor) {
+                <option [value]="o.valor" [selected]="o.valor === filtros()[f.id]">
+                  {{ f.id === 'situacao' ? t(o.nome) : o.nome }}
+                </option>
+              }
+            </select>
+          </mat-form-field>
+        }
+        @for (c of campos(); track c.id) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('relatorios.f_' + c.id) }}</mat-label>
+            <input
+              matInput
+              #i
+              [type]="c.tipo"
+              [attr.inputmode]="c.tipo === 'number' ? 'decimal' : null"
+              [value]="filtros()[c.id] ?? ''"
+              (change)="mudar(c.id, i.value)"
+            />
+          </mat-form-field>
+        }
+        @if (temFiltro()) {
+          <button mat-stroked-button type="button" (click)="filtros.set({})">
+            {{ t('painel.limpar') }}
+          </button>
+        }
+      </div>
+    </details>
+    @if (invertido()) {
+      <p class="erro" role="alert">{{ t('relatorios.invertido') }}</p>
+    } @else if (dados.isLoading() || opcoes.isLoading()) {
+      <cca-estado tipo="carregando" />
+    } @else if (dados.error() || opcoes.error()) {
+      <cca-estado tipo="erro"
+        ><button mat-stroked-button type="button" (click)="recarregar()">
+          {{ t('acoes.tentar_de_novo') }}
+        </button></cca-estado
+      >
+    } @else if (dados.hasValue()) {
+      @let r = dados.value()!;
+      <div class="nao-imprime tela">
+        @if (r.linhas.length) {
+          <dl class="numeros">
+            @for (x of r.resumo; track x.id) {
+              <div>
+                <dt>{{ t('relatorios.c_' + x.id) }}</dt>
+                <dd>{{ celulas.texto(x.valor, x.tipo) }}</dd>
+              </div>
+            }
+          </dl>
+          <div class="modos" role="group" [attr.aria-label]="t('relatorios.visao')">
+            @for (m of modos; track m) {
+              <button type="button" [attr.aria-pressed]="m === modo()" (click)="modo.set(m)">
+                {{ t('relatorios.' + m) }}
+              </button>
+            }
+          </div>
+          @if (modo() === 'tabela') {
+            <cca-tabela
+              [titulo]="t('relatorios.' + d.id)"
+              [colunas]="colunas()"
+              [linhas]="r.linhas"
+              [termos]="termos()"
+            >
+              @for (c of r.colunas; track c.id) {
+                <ng-template [ccaCelula]="c.id" let-l>
+                  <span>{{ celulas.texto(l[c.id], c.tipo) }}</span>
+                </ng-template>
+              }
+            </cca-tabela>
+          }
+        } @else {
+          <cca-estado tipo="vazio" [mensagem]="t('relatorios.nenhum')" />
+        }
+      </div>
+      @if (r.linhas.length && (modo() === 'folha' || noPapel())) {
+        @if (modo() === 'folha' && parcial()) {
+          <p class="suave nao-imprime">
+            {{ t('relatorios.parcial', { n: naFolha().length, total: r.linhas.length }) }}
+          </p>
+        }
+        <div
+          class="rolo"
+          [class.so-papel]="modo() === 'tabela'"
+          role="region"
+          tabindex="0"
+          [attr.aria-hidden]="modo() === 'tabela' || null"
+          [attr.aria-label]="t('relatorios.folha')"
+        >
+          <cca-folha-relatorio
+            [relatorio]="r"
+            [linhas]="naFolha()"
+            [titulo]="t('relatorios.' + d.id)"
+            [descritos]="descritos()"
+            [faixa]="faixa()"
+          />
+        </div>
+      }
+    }
+  } @else {
+    <cca-estado tipo="vazio" [mensagem]="t('erros.nao_encontrado')" />
+  }
+</ng-container>
