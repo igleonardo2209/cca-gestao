@@ -41,11 +41,10 @@ exports.fone = async function (n) {
   };
   f.ir = async (p) => {
     await d.switchTo().defaultContent();
+    // Só pede a página nova depois que a anterior saiu: antes disso, o pedido às vezes se perde.
     await d.executeScript(
-      `const f=document.getElementById('f');f.src='about:blank';setTimeout(()=>f.src=arguments[0],30)`.replace(
-        'arguments[0]',
-        JSON.stringify(p),
-      ),
+      `const f=document.getElementById('f'),p=arguments[0];f.onload=()=>{if(f.contentWindow.location.href!=='about:blank')return;f.onload=null;setTimeout(()=>f.src=p,30)};f.src='about:blank'`,
+      p,
     );
     await espera(300);
     await naMoldura();

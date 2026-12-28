@@ -1,5 +1,18 @@
 # Testes
 
+## Fase 4, comunicados e notificações (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 175 aprovados |
+| Navegador (`npm run e2e`) | 270 aprovados: 90 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 38 aprovados |
+| Build de produção | Sem código de simulação |
+| Modelo do banco em PostgreSQL 16 vazio | Criado sem erros |
+
+Na primeira rodada do Safari, um fluxo falhou com a página em branco. A causa era o próprio teste, que pedia a página nova antes de a anterior sair; corrigido, o fluxo passou 10 vezes seguidas.
+Não testado: iPhone físico, Firefox, leitor de tela real.
+
 ## Fase 4, andamento por páginas (28/12/2026)
 
 | Verificação | Resultado |
