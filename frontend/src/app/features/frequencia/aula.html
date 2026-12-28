@@ -1,0 +1,222 @@
+<ng-container *transloco="let t">
+  @if (aula()) {
+    @let a = aula()!;
+    <cca-cabecalho-pagina
+      [titulo]="a.turma"
+      [descricao]="(a.data | dataAula) + ' · ' + (a.data | dataLocal) + ' · ' + a.livro"
+    >
+      <a mat-stroked-button [routerLink]="['/frequencia', a.turmaId]">{{
+        t('frequencia.ver_aulas')
+      }}</a>
+    </cca-cabecalho-pagina>
+    <div class="situacao">
+      @if (a.registro; as r) {
+        <cca-etiqueta tom="sucesso">{{ t('frequencia.aula_dada') }}</cca-etiqueta>
+        <span class="suave">{{
+          t('frequencia.registrada_por', { nome: r.por, em: r.em | dataLocal })
+        }}</span>
+      } @else {
+        <cca-etiqueta>{{ t('frequencia.nao_registrada') }}</cca-etiqueta>
+      }
+      @if (a.foraDoDia) {
+        <span class="suave">{{ t('frequencia.fora_do_dia') }} {{ a.horarios | horarios }}.</span>
+      }
+    </div>
+
+    @if (a.planejado || a.podePlanejar) {
+      <section class="cartao pilha">
+        <div class="topo">
+          <h2>{{ t('planejamento.plano') }}</h2>
+          <a mat-button [routerLink]="['/planejamento', a.turmaId, a.data]">{{
+            t(a.planejado ? 'planejamento.abrir_plano' : 'planejamento.planejar_aula')
+          }}</a>
+        </div>
+        @if (a.planejado) {
+          <cca-campos-plano [plano]="a.planejado" />
+        } @else {
+          <p class="suave">{{ t('planejamento.nao_planejada') }}</p>
+        }
+      </section>
+    }
+
+    @if (!a.registro && (a.futura || !a.podeRegistrar || !a.alunos.length)) {
+      <section class="cartao pilha">
+        <p>
+          {{
+            t(
+              !a.alunos.length
+                ? 'frequencia.ninguem_no_dia'
+                : a.podeRegistrar
+                  ? 'frequencia.futura'
+                  : 'frequencia.so_professor'
+            )
+          }}
+        </p>
+        <ul class="itens">
+          @for (x of a.alunos; track x.id) {
+            <li>
+              <span
+                ><strong>{{ x.nome }}</strong> <span class="suave">{{ x.codigo }}</span></span
+              >
+            </li>
+          }
+        </ul>
+      </section>
+    } @else if (!a.registro) {
+      <form class="pilha" [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+        <section class="cartao pilha">
+          <h2>{{ t('frequencia.chamada') }}</h2>
+          <cca-lista-chamada [lista]="form.controls.presencas" />
+        </section>
+        <section class="cartao pilha">
+          <div>
+            <h2>{{ t('frequencia.ensinado') }}</h2>
+            <p class="suave">{{ t('frequencia.ensinado_ajuda') }}</p>
+          </div>
+          <ng-container [ngTemplateOutlet]="camposConteudo" />
+        </section>
+        <div class="acoes">
+          <button mat-flat-button [disabled]="ocupado()">{{ t('frequencia.salvar') }}</button>
+        </div>
+      </form>
+    } @else {
+      <section class="cartao pilha">
+        <div class="topo">
+          <h2>{{ t('frequencia.chamada') }}</h2>
+          @if ((a.podeRegistrar || a.podeAprovar) && !corrigindo() && !correcaoPendente()) {
+            <button mat-stroked-button (click)="corrigindo.set(true)">
+              {{ t(a.podeAprovar ? 'frequencia.corrigir' : 'frequencia.pedir_correcao') }}
+            </button>
+          }
+        </div>
+        @if (corrigindo()) {
+          <form class="pilha" [formGroup]="form" (ngSubmit)="corrigir()" novalidate>
+            @if (!a.podeAprovar) {
+              <p>{{ t('frequencia.correcao_ajuda') }}</p>
+            }
+            <cca-lista-chamada [lista]="form.controls.presencas" />
+            <cca-campo
+              rotulo="frequencia.motivo_opcional"
+              [maximo]="200"
+              [controle]="form.controls.motivo"
+            />
+            <div class="acoes">
+              <button mat-flat-button [disabled]="ocupado()">
+                {{ t(a.podeAprovar ? 'frequencia.salvar_correcao' : 'frequencia.enviar_pedido') }}
+              </button>
+              <button mat-button type="button" (click)="cancelarCorrecao()">
+                {{ t('acoes.cancelar') }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <ul class="itens">
+            @for (x of a.alunos; track x.id) {
+              <li>
+                <span>
+                  <strong>{{ x.nome }}</strong>
+                  @if (x.justificativa) {
+                    <span class="suave">{{ x.justificativa }}</span>
+                  }
+                </span>
+                <span class="acoes">
+                  @if (x.situacao === 'AUSENTE' && a.podeJustificar) {
+                    <button
+                      mat-button
+                      [disabled]="ocupado()"
+                      (click)="justificar(x)"
+                      [attr.aria-label]="t('frequencia.justificar') + ': ' + x.nome"
+                    >
+                      {{ t('frequencia.justificar') }}
+                    </button>
+                  }
+                  <cca-etiqueta [tom]="tons[x.situacao!]">{{
+                    t('presenca.' + x.situacao)
+                  }}</cca-etiqueta>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      @if (a.correcoes.length) {
+        <section class="cartao pilha">
+          <h2>{{ t('frequencia.correcoes') }}</h2>
+          <cca-lista-correcoes
+            [correcoes]="a.correcoes"
+            [podeAprovar]="a.podeAprovar"
+            (decidida)="recarregar()"
+          />
+        </section>
+      }
+
+      <section class="cartao pilha">
+        <h2>{{ t('frequencia.ensinado') }}</h2>
+        @if (a.podeRegistrar) {
+          <form class="pilha" [formGroup]="form" (ngSubmit)="gravarConteudo()" novalidate>
+            <ng-container [ngTemplateOutlet]="camposConteudo" />
+            <div class="acoes">
+              <button mat-flat-button [disabled]="ocupado() || corrigindo()">
+                {{ t('frequencia.salvar_conteudo') }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <dl class="dados">
+            <div>
+              <dt>{{ t('frequencia.conteudo') }}</dt>
+              <dd>{{ a.conteudo || t('frequencia.sem_conteudo') }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('frequencia.atividades') }}</dt>
+              <dd>{{ a.atividades || '–' }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('frequencia.observacao') }}</dt>
+              <dd>{{ a.observacao || '–' }}</dd>
+            </div>
+          </dl>
+        }
+      </section>
+      @if (a.podeAprovar) {
+        <div class="acoes">
+          <button mat-stroked-button [disabled]="ocupado()" (click)="excluir()">
+            {{ t('frequencia.excluir') }}
+          </button>
+        </div>
+      }
+    }
+
+    <ng-template #camposConteudo>
+      @let c = form.controls.conteudo.controls;
+      <cca-campo
+        rotulo="frequencia.conteudo"
+        [linhas]="3"
+        [maximo]="1000"
+        [controle]="c.conteudo"
+      />
+      <cca-campo
+        rotulo="frequencia.atividades"
+        [linhas]="2"
+        [maximo]="1000"
+        [controle]="c.atividades"
+      />
+      <cca-campo
+        rotulo="frequencia.observacao"
+        [linhas]="2"
+        [maximo]="1000"
+        ajuda="frequencia.observacao_ajuda"
+        [controle]="c.observacao"
+      />
+    </ng-template>
+  } @else if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="recarregar()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

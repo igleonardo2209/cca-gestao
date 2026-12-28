@@ -1,0 +1,74 @@
+export interface Criterio {
+  nome: string;
+  pontos: number;
+  /** Abaixo deste valor o aluno fica em recuperação naquela lacuna, mesmo com o total acima da média. */
+  minimo: number | null;
+}
+/** Forma de avaliação de um livro: define as colunas (lacunas) e as linhas (critérios) do boletim. */
+export interface Avaliacao {
+  versao: number;
+  unidades: number | null;
+  unidadesPorProva: number | null;
+  mediaMinima: number;
+  criterios: Criterio[];
+}
+export type Publico = 'GERAL' | 'INFANTIL';
+export interface DadosLivro {
+  nome: string;
+  colecao: string;
+  idioma: string;
+  nivel: string | null;
+  publico: Publico;
+  editora: string;
+  descricao: string;
+  proximoId: number | null;
+  /** Pode ser escolhido em turmas novas. */
+  disponivel: boolean;
+}
+export interface Livro extends DadosLivro {
+  id: number;
+  ativo: Avaliacao | null;
+  rascunho: Avaliacao | null;
+}
+export interface LivroEnviado extends DadosLivro {
+  avaliacao: Omit<Avaliacao, 'versao'>;
+  ativar: boolean;
+}
+export interface IdiomaEnsino {
+  nome: string;
+  niveis: string[];
+}
+
+export const MAX_UNIDADES = 60;
+
+/** Divide as unidades em provas: 16 unidades de 2 em 2 viram 1-2, 3-4 … 15-16. A última pode ficar menor. */
+export function lacunas(
+  unidades: number | null | undefined,
+  porProva: number | null | undefined,
+): string[] {
+  if (!Number.isInteger(unidades) || !Number.isInteger(porProva)) return [];
+  const [total, passo] = [unidades!, porProva!];
+  if (total < 1 || total > MAX_UNIDADES || passo < 1 || passo > total) return [];
+  return Array.from({ length: Math.ceil(total / passo) }, (_, i) => {
+    const [de, ate] = [i * passo + 1, Math.min(total, (i + 1) * passo)];
+    return de === ate ? `${de}` : `${de}-${ate}`;
+  });
+}
+
+/** Encadeia os livros pela indicação de "próximo", a partir dos que não vêm depois de nenhum outro. */
+export function sequencias(livros: Livro[]): Livro[][] {
+  const porId = new Map(livros.map((l) => [l.id, l]));
+  const seguintes = new Set(livros.map((l) => l.proximoId));
+  return livros
+    .filter((l) => l.proximoId !== null && !seguintes.has(l.id))
+    .map((inicio) => {
+      const cadeia: Livro[] = [];
+      for (
+        let l: Livro | undefined = inicio;
+        l && !cadeia.includes(l);
+        l = porId.get(l.proximoId ?? -1)
+      )
+        cadeia.push(l);
+      return cadeia;
+    });
+}
