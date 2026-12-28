@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Demonstração online, com dados fictícios, para a revisão da escola.
 - Tutorial na primeira entrada, conforme o cargo, com botão para rever quando quiser.
 - Segurança: verificação em duas etapas, aparelhos conectados, tempo de sessão, registro de acessos, alertas e auditoria com antes e depois.
 - Backups (telas) e LGPD: pedidos de titulares, cópia dos dados, anonimização, tempo de guarda e autorização de uso de imagem. Seus dados de demonstração voltam ao estado inicial nesta versão.
