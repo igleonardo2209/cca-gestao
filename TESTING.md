@@ -1,0 +1,244 @@
+# Testes
+
+## Fase 4, relatórios (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 242 aprovados |
+| Navegador (`npm run e2e`) | 354 aprovados: 118 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 44 aprovados |
+| Build de produção | Sem código de simulação |
+| Excel | Arquivo baixado e lido de volta: mesmas linhas, com números e datas |
+| PDF | Visual dos documentos, em A4 deitado. Uma página por folha, sem linha cortada. Testado também com 327 linhas, em 15 páginas |
+
+Não testado: impressão em papel, iPhone físico, Excel instalado, Firefox, leitor de tela real.
+
+## Fase 4, fotos de perfil e mural (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 212 aprovados |
+| Navegador (`npm run e2e`) | 333 aprovados: 111 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 43 aprovados |
+| Build de produção | Sem código de simulação |
+| Modelo do banco em PostgreSQL 16 vazio | Criado sem erros |
+
+A verificação de páginas procurava textos também em opções de filtros fechados, que ficam escondidas, e falhou no mural. Agora só considera o que aparece.
+
+Não testado: câmera e iPhone físico, impressão em papel, Firefox, leitor de tela real.
+
+## Fase 4, documentos acadêmicos (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 205 aprovados |
+| Navegador (`npm run e2e`) | 324 aprovados: 108 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 42 aprovados |
+| Build de produção | Sem código de simulação |
+| Modelo do banco em PostgreSQL 16 vazio | Criado sem erros |
+| PDF | Uma página A4 por documento, também com nome longo, textos no limite e histórico de 12 livros |
+
+Não testado: impressão em papel, iPhone físico, Firefox, leitor de tela real.
+
+## Fase 4, usuários, permissões e configurações (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 196 aprovados |
+| Navegador (`npm run e2e`) | 308 aprovados e 1 reprovado, no Chromium |
+| Motor do Safari, em tela de iPhone | 41 aprovados |
+| Build de produção | Sem código de simulação |
+
+O teste reprovado mostrou um defeito do dashboard: mover um cartão logo depois de arrastar outro embaralhava a ordem. Corrigido na etapa de documentos, em que a bateria completa passou.
+
+## Fase 4, comunicados e notificações (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 175 aprovados |
+| Navegador (`npm run e2e`) | 270 aprovados: 90 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 38 aprovados |
+| Build de produção | Sem código de simulação |
+| Modelo do banco em PostgreSQL 16 vazio | Criado sem erros |
+
+Na primeira rodada do Safari, um fluxo falhou com a página em branco. A causa era o próprio teste, que pedia a página nova antes de a anterior sair; corrigido, o fluxo passou 10 vezes seguidas.
+Não testado: iPhone físico, Firefox, leitor de tela real.
+
+## Fase 4, andamento por páginas (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 159 aprovados |
+| Navegador (`npm run e2e`) | 258 aprovados: 86 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 36 aprovados |
+| Build de produção | Sem código de simulação |
+
+O botão "Abrir aula", na lista de aulas da turma, não abria a data escolhida desde a etapa de frequência. Corrigido, com teste nos dois motores.
+Não testado: iPhone físico, Firefox, leitor de tela real.
+
+## Fase 4, calendário acadêmico (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 148 aprovados |
+| Chromium, computador, tablet e celular | 243 fluxos: 237 na bateria completa e 6 depois de tirar do teste a dependência da data do dia, em nova execução |
+| Motor do Safari | 34 fluxos aprovados |
+
+## Links como botões (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 128 aprovados |
+| Chromium, computador, tablet e celular | 231 fluxos: 228 na bateria completa e 3 depois de apontar o teste para a nova lista de aulas, em nova execução do arquivo |
+| Motor do Safari | 31 fluxos: 30 na bateria completa e 1 depois do mesmo ajuste |
+| Build de produção | Aprovado, sem código de simulação |
+
+## Fase 3, dashboard e alertas (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 128 aprovados |
+| Chromium, computador, tablet e celular | 231 fluxos: 228 na bateria completa e 3 depois de ajustar o texto procurado no teste, em nova execução do arquivo |
+| Motor do Safari | 31 fluxos aprovados, incluindo gráficos, personalizar e restaurar |
+| Build de produção | Aprovado, sem código de simulação |
+
+No Safari, a ordem dos cartões foi testada pelos botões; o arrastar foi testado só no Chromium, com mouse. Não testado: iPhone físico, Firefox e leitor de tela real.
+
+## Fase 3, planejamento de aulas (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 115 aprovados |
+| Chromium, computador, tablet e celular | 210 fluxos aprovados; 3 deles depois de corrigir o texto esperado no teste, em nova execução do arquivo |
+| Motor do Safari | 30 fluxos aprovados, incluindo planejar, comentar e pedir ajuste |
+| Modelo do banco | 62 tabelas criadas em PostgreSQL 16 |
+
+Não testado: iPhone físico, Firefox e leitor de tela real.
+
+## Executados na Fase 3, turma permanente (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 106 aprovados, incluindo mudança de livro, virada do ano, livro refeito, fim do curso e reabertura de livro anterior |
+| Navegador | 201 aprovados: 67 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari | 29 fluxos aprovados, incluindo mudança de livro e escolha do emoji |
+| Build de produção | Aprovado, sem código de simulação |
+| Modelo do banco | Carregado sem erro no PostgreSQL 16 |
+
+O fechamento na tela foi testado com o livro encurtado para uma prova. Um iPhone físico não foi testado.
+
+## Executados na Fase 3, ano letivo (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 101 aprovados, 15 deles de ano letivo, unidades opcionais e mínimos por livro |
+| Navegador | 198 aprovados: 66 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari | 28 fluxos aprovados, incluindo fechamento, reabertura e datas do ano |
+| Build de produção | Aprovado, sem código de simulação |
+
+O fechamento foi testado com o livro encurtado para uma prova. Um iPhone físico não foi testado.
+
+## Executados na Fase 3, avaliações e notas (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 86 aprovados, 23 deles de notas |
+| Navegador | 186 aprovados: 62 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari | 27 fluxos aprovados, incluindo lançamento, recuperação e boletim |
+| PDF do boletim | Uma página A4 com 8 e com 12 provas, conferido no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+A impressão pelo Safari não foi testada: o motor usado aqui não gera PDF.
+
+## Executados na Fase 3, frequência (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 63 aprovados, 14 deles das regras de frequência |
+| Navegador | 162 aprovados: 54 fluxos em computador, tablet e celular, no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+A verificação de telas passou a medir também se algo sai da borda dos cartões.
+Não testado: iPhone físico, Firefox e leitor de tela real.
+
+### Safari (28/12/2026)
+
+24 fluxos aprovados no WebKit 2.52, o motor do Safari, em versão Linux: todas as telas em claro e escuro, em 320, 390, 440 px e deitado, com acessibilidade, sobra lateral, campos que dariam zoom e erros do navegador. Rodar com `npm run safari` (Ubuntu, com `webkit2gtk-driver` e `xvfb`).
+
+Corrigido: nome do aluno em cima da linha na chamada; data vazia mostrando a data de hoje; campo de arquivo saindo do cartão; ajuda de duas linhas por cima do campo seguinte; aviso de "salvo" cobrindo o último botão.
+
+Não é o Safari do iPhone: teclado virtual, seletor de data do iOS, toque e barra de endereço só se confirmam no aparelho. O download da planilha foi conferido pelo arquivo gerado, não pelo salvamento.
+
+## Executados na Fase 3, turmas e horários (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 49 aprovados, 16 deles das regras de turma e 2 da posição das aulas na grade |
+| Navegador | 132 aprovados: 44 fluxos em computador, tablet e celular, no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+Não testado: Safari, Firefox, aparelhos físicos e leitor de tela real.
+
+## Executados na Fase 3, pessoas (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 31 aprovados |
+| Navegador | 99 aprovados: 33 fluxos em computador, tablet e celular, no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+Não testado: Safari, Firefox, aparelhos físicos, leitor de tela real e uma planilha feita no Excel (as dos testes são geradas por biblioteca).
+
+## Executados na Fase 3, livros (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 19 aprovados, com as lacunas e critérios informados pela escola |
+| Navegador | 54 aprovados: 18 fluxos em computador, tablet e celular, no Chromium |
+| Modelo do banco | 60 tabelas, 24 verificações aprovadas |
+
+O teste de rolagem horizontal passou a medir também a área de conteúdo: antes não via a prévia do boletim saindo do cartão no celular.
+
+## Executados na Fase 2 (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 15 aprovados: traduções completas, regras simuladas, menu por cargo, tabela |
+| Navegador (`npm run e2e`) | 45 aprovados: 15 fluxos em computador, tablet e celular, no Chromium |
+| Acessibilidade (axe, WCAG 2.2 A e AA) | Sem violações em 7 telas, temas claro e escuro, nos três tamanhos |
+| Build de produção | Sem código de simulação |
+| Modelo do banco revisado | 60 tabelas, 21 verificações aprovadas |
+
+Não testado: Safari/iPhone e Firefox, leitor de tela real, aparelhos físicos. O axe cobre só parte da WCAG.
+
+## Executados na Fase 1 (27/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Criação do modelo em PostgreSQL 16 vazio | Aprovado, 61 tabelas |
+| 18 verificações de regra no banco (abaixo) | 18 aprovadas |
+| Angular 22.3 com Material, Transloco, ECharts, FullCalendar e Gridster importados juntos | Compila. O build acusou só o limite de tamanho (1,14 MB contra 1 MB), motivo da carga por rota |
+| Spring Boot 4.2.1 com Web, Security, JPA, Validation e Flyway em Java 21 | Compila. Não foi iniciado nem ligado ao banco |
+| Contraste das cores | Todos os pares usados atingem WCAG AA |
+
+Regras verificadas no banco:
+- **Recusou:** professor em duas turmas no mesmo horário; aula no domingo; aluno em duas turmas do mesmo idioma; percurso de espanhol em turma de inglês; nota acima do máximo; esquema ativo somando 75; mudança que levaria um esquema ativo a 99; alteração e exclusão de auditoria.
+- **Aceitou:** aulas em sequência sem sobreposição; conflito com exceção autorizada; troca de titular levando os horários; recuperação menor sem rebaixar a nota; recuperação maior substituindo; esquema em rascunho incompleto; códigos em sequência; código imutável e sem reuso; código CCA10000 após CCA9999.
+
+Foram rodadas por um script temporário, que não está no repositório. Na Fase 6 passam a ser testes de integração permanentes.
+Os testes da v1 em Django não foram executados, porque nada nela mudou.
+
+## Estratégia
+
+| Camada | Ferramenta | Cobre |
+| --- | --- | --- |
+| Unidade, frontend | Vitest | Componentes, formulários, permissões, chaves de idioma |
+| Fluxo, frontend | Playwright e axe | Rotina de cada cargo; celular, tablet e computador; acessibilidade |
+| Unidade, backend | JUnit | Notas, recuperação, frequência, progressão |
+| Integração, backend | Spring Boot Test e PostgreSQL real | API, transações, concorrência, migrations |
+| Arquitetura | ArchUnit | Limites entre módulos |
+| Autorização | Matriz cargo × endpoint | Todo endpoint, nos quatro cargos |
+| Operação | Scripts em `infra/` | Backup, restauração, reversão |
+
+Casos acadêmicos obrigatórios: média 59,99 e 60; recuperação menor e maior; critério sem nota; dois idiomas com resultados opostos;
+transferência no meio do ano; reabertura após o fechamento; último nível; retorno de aluno; duas pessoas ocupando a última vaga ao mesmo tempo.

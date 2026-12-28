@@ -1,0 +1,165 @@
+<ng-container *transloco="let t">
+  @if (aula()) {
+    @let a = aula()!;
+    <cca-cabecalho-pagina
+      [titulo]="(a.emoji ? a.emoji + ' ' : '') + a.turma"
+      [descricao]="
+        (a.data | dataAula) +
+        ' · ' +
+        (a.data | dataLocal) +
+        (a.inicio ? ' · ' + a.inicio + '–' + a.fim : '') +
+        ' · ' +
+        a.livro
+      "
+    >
+      <a mat-stroked-button routerLink="/planejamento" [queryParams]="{ semana: semana() }">{{
+        t('planejamento.voltar')
+      }}</a>
+      <a mat-stroked-button [routerLink]="['/frequencia', a.turmaId, a.data]">{{
+        t('frequencia.ver_aula')
+      }}</a>
+      @if (a.proxima) {
+        <a mat-stroked-button [routerLink]="['/planejamento', a.turmaId, a.proxima]">{{
+          t('planejamento.proxima')
+        }}</a>
+      }
+    </cca-cabecalho-pagina>
+    <div class="situacao">
+      <cca-etiqueta [tom]="tons[a.situacao]">{{ t('planejamento.' + a.situacao) }}</cca-etiqueta>
+      <span class="suave">
+        @if (a.plano; as p) {
+          {{ t('planejamento.por', { nome: p.por, em: p.em | dataLocal }) }}
+        } @else {
+          {{ a.professor }}
+        }
+      </span>
+      @if (a.dada) {
+        <cca-etiqueta>{{ t('frequencia.aula_dada') }}</cca-etiqueta>
+      }
+      @if (!a.inicio) {
+        <span class="suave">{{ t('planejamento.fora_do_dia') }}</span>
+      }
+    </div>
+
+    @if (a.plano?.comentarios?.length || (a.plano && a.podeComentar)) {
+      <section class="cartao pilha">
+        <h2>{{ t('planejamento.comentarios') }}</h2>
+        <ul class="itens">
+          @for (c of a.plano!.comentarios; track $index) {
+            <li>
+              <span>
+                <span class="texto">{{ c.texto }}</span>
+                <span class="suave">{{ c.por }} · {{ c.em | dataLocal }}</span>
+              </span>
+              @if (c.pedeAjuste) {
+                <cca-etiqueta tom="aviso">{{ t('planejamento.pede_ajuste') }}</cca-etiqueta>
+              }
+            </li>
+          } @empty {
+            <li class="suave">{{ t('planejamento.sem_comentarios') }}</li>
+          }
+        </ul>
+        @if (a.podeComentar) {
+          <form
+            #envioComentario
+            class="pilha comentar"
+            [formGroup]="comentario"
+            (ngSubmit)="comentar(false)"
+            novalidate
+          >
+            <cca-campo
+              rotulo="planejamento.comentario"
+              [linhas]="2"
+              [maximo]="1000"
+              [controle]="comentario.controls.texto"
+            />
+            <div class="acoes">
+              <button mat-stroked-button [disabled]="ocupado()">
+                {{ t('planejamento.comentar') }}
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="ocupado()"
+                (click)="comentar(true)"
+              >
+                {{ t('planejamento.pedir_ajuste') }}
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    }
+
+    <section class="cartao pilha">
+      <h2>{{ t('planejamento.plano') }}</h2>
+      @if (a.podePlanejar) {
+        <form class="pilha" [formGroup]="plano" (ngSubmit)="salvar()" novalidate>
+          @let c = plano.controls;
+          <cca-campo
+            rotulo="planejamento.conteudo"
+            [linhas]="3"
+            [maximo]="1000"
+            [controle]="c.conteudo"
+          />
+          <cca-campo
+            rotulo="planejamento.objetivos"
+            [linhas]="2"
+            [maximo]="1000"
+            [controle]="c.objetivos"
+          />
+          <cca-campo
+            rotulo="planejamento.atividades"
+            [linhas]="3"
+            [maximo]="1000"
+            [controle]="c.atividades"
+          />
+          <cca-campo
+            rotulo="planejamento.material"
+            [linhas]="2"
+            [maximo]="1000"
+            [controle]="c.material"
+          />
+          <div class="acoes">
+            <button mat-flat-button [disabled]="ocupado()">{{ t('planejamento.salvar') }}</button>
+          </div>
+        </form>
+      } @else if (a.plano) {
+        <cca-campos-plano [plano]="a.plano" />
+      } @else {
+        <p>{{ t('planejamento.nao_planejada') }}</p>
+      }
+    </section>
+
+    @if (a.plano?.edicoes?.length) {
+      <section class="cartao">
+        <details>
+          <summary>{{ t('planejamento.alteracoes', { n: a.plano!.edicoes.length }) }}</summary>
+          <ul class="itens">
+            @for (e of a.plano!.edicoes; track $index) {
+              <li>
+                <span>
+                  <strong>{{ e.por }}</strong> <span class="suave">{{ e.em | dataLocal }}</span>
+                  @for (x of e.antes; track x.campo) {
+                    <span class="suave texto"
+                      >{{ t('planejamento.antes', { campo: t('planejamento.' + x.campo) }) }}
+                      {{ x.texto || '–' }}</span
+                    >
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </details>
+      </section>
+    }
+  } @else if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>
