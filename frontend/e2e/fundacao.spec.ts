@@ -157,7 +157,11 @@ const PAGINAS = [
   ['/configuracoes/documentos', 'Como fica'],
   ['/configuracoes/regras', 'Frequência mínima'],
   ['/configuracoes/idiomas', 'Espanhol'],
-  ['/configuracoes/seguranca', 'Troca periódica'],
+  ['/configuracoes/seguranca', 'Tempo sem uso'],
+  ['/seguranca', 'Nenhum alerta para tratar.'],
+  ['/seguranca/auditoria', 'O que mudou'],
+  ['/seguranca/acessos', 'E-mail sem cadastro'],
+  ['/seguranca/sessoes', 'Marcos Teles'],
   ['/nada', 'não encontrada'],
 ];
 for (const tema of ['claro', 'escuro']) {

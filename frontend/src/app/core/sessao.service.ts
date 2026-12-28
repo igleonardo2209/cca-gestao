@@ -43,8 +43,17 @@ export class SessaoService {
     return this.estado() ? Promise.resolve(this.estado()) : this.consulta;
   }
 
-  async entrar(email: string, senha: string): Promise<void> {
-    this.iniciar(await firstValueFrom(this.http.post<Sessao>('/api/sessao', { email, senha })));
+  /** Falso quando ainda falta o código da segunda etapa. */
+  async entrar(email: string, senha: string): Promise<boolean> {
+    const r = await firstValueFrom(
+      this.http.post<Sessao | { etapa: 'CODIGO' }>('/api/sessao', { email, senha }),
+    );
+    if ('etapa' in r) return false;
+    this.iniciar(r);
+    return true;
+  }
+  async entrarComCodigo(codigo: string): Promise<void> {
+    this.iniciar(await firstValueFrom(this.http.post<Sessao>('/api/sessao/codigo', { codigo })));
   }
 
   /** Depois de mudar algo que a sessão carrega: senha, permissões ou valores da escola. */

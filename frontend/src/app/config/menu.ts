@@ -80,7 +80,7 @@ export const MENU: GrupoMenu[] = [
     itens: [
       item('usuarios', mdiAccountKey, 4, true),
       item('configuracoes', mdiCog, 4, true),
-      item('seguranca', mdiShieldCheck, 4),
+      item('seguranca', mdiShieldCheck, 4, true),
     ],
   },
 ];

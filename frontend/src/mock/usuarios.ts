@@ -14,6 +14,7 @@ import {
   Usuario,
   UsuarioResumo,
 } from '../app/features/usuarios/modelos';
+import { desligarDoisFatores, encerrarSessoes } from './acessos';
 import { avisar, comPermissao, darBaixa, liberado } from './avisar';
 import { Banco, CARGOS_PADRAO, UsuarioSimulado } from './dados';
 import { exigirOutraDirecao } from './equipe';
@@ -72,6 +73,7 @@ const completo = (b: Banco, x: UsuarioSimulado, u: UsuarioSimulado): Usuario => 
   ...resumo(b, x),
   tipo: b.equipe.find((c) => c.id === x.colaboradorId)!.tipo,
   proprio: x === u,
+  doisFatores: !!x.doisFatores?.ativo,
   movimentos: x.movimentos,
 });
 
@@ -167,9 +169,10 @@ export function rotasUsuarios(
   u: UsuarioSimulado,
 ): unknown {
   const permissoes = /^\/api\/permissoes\/(\w+)$/.exec(url);
-  const rota = /^\/api\/usuarios(?:\/(\d+|disponiveis)(?:\/(desbloqueio|senha|situacao))?)?$/.exec(
-    url,
-  );
+  const rota =
+    /^\/api\/usuarios(?:\/(\d+|disponiveis)(?:\/(desbloqueio|senha|situacao|dois-fatores))?)?$/.exec(
+      url,
+    );
   if (!permissoes && !rota) return undefined;
   exigir('usuarios:ver');
 
@@ -211,6 +214,7 @@ export function rotasUsuarios(
       preferencias: { idioma: 'pt-BR', tema: 'claro', tamanhoTexto: 100, menuRecolhido: false },
       painel: undefined,
       avisosDesligados: undefined,
+      doisFatores: undefined,
     };
     definirSenha(novo, senha, true);
     anotar(novo, 'ACESSO_CRIADO', { cargo: d.cargo });
@@ -236,6 +240,7 @@ export function rotasUsuarios(
       x.cargo = d.cargo;
       // O dashboard guardado era o do cargo antigo.
       x.painel = undefined;
+      encerrarSessoes(b, x);
     }
     if (email !== x.email) {
       anotar(x, 'ACESSO_EMAIL', { de: x.email, para: email });
@@ -251,10 +256,19 @@ export function rotasUsuarios(
     darBaixa(b, `conta-${x.colaboradorId}`);
     return completo(b, x, u);
   }
+  if (chamada === 'DELETE dois-fatores') {
+    // A própria pessoa desliga em Minha conta, com a senha.
+    proprio();
+    desligarDoisFatores(b, x);
+    encerrarSessoes(b, x);
+    anotar(x, 'ACESSO_DOIS_FATORES');
+    return completo(b, x, u);
+  }
   if (chamada === 'POST senha') {
     proprio();
     const senha = gerarSenha();
     definirSenha(x, senha, true);
+    encerrarSessoes(b, x);
     if (x.bloqueado) darBaixa(b, `conta-${x.colaboradorId}`);
     Object.assign(x, { bloqueado: false, tentativas: 0 });
     anotar(x, 'ACESSO_SENHA');
@@ -269,6 +283,7 @@ export function rotasUsuarios(
       throw new Falha(409, 'pessoa_desligada');
     if (x.ativo !== ativo) anotar(x, ativo ? 'ACESSO_REATIVADO' : 'ACESSO_DESATIVADO');
     x.ativo = ativo;
+    if (!ativo) encerrarSessoes(b, x);
     return completo(b, x, u);
   }
   return undefined;

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -52,6 +52,12 @@ export class Login {
     senha: ['', Validators.required],
   });
 
+  protected readonly etapa = signal<'senha' | 'codigo'>('senha');
+  protected readonly codigo = new FormControl('', {
+    nonNullable: true,
+    validators: Validators.required,
+  });
+
   constructor() {
     inject(Title).setTitle('CCA Gestão');
     effect(() => {
@@ -71,10 +77,38 @@ export class Login {
     this.erro.set('');
     try {
       const { email, senha } = this.form.getRawValue();
-      await this.sessao.entrar(email, senha);
-      await this.router.navigateByUrl(this.destino());
+      if (await this.sessao.entrar(email, senha)) await this.router.navigateByUrl(this.destino());
+      else this.pedirCodigo();
     } catch (e) {
       this.erro.set(paraErroApi(e).problema.codigo);
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  private pedirCodigo(): void {
+    this.form.controls.senha.reset();
+    this.codigo.reset();
+    this.etapa.set('codigo');
+    setTimeout(() => document.getElementById('codigo')?.focus());
+  }
+  protected voltarSenha(): void {
+    this.erro.set('');
+    this.etapa.set('senha');
+  }
+  protected async confirmarCodigo(): Promise<void> {
+    this.codigo.markAsTouched();
+    if (this.codigo.invalid || this.enviando()) return;
+    this.enviando.set(true);
+    this.erro.set('');
+    try {
+      await this.sessao.entrarComCodigo(this.codigo.value);
+      await this.router.navigateByUrl(this.destino());
+    } catch (e) {
+      const { codigo } = paraErroApi(e).problema;
+      // Só o código errado deixa tentar de novo aqui.
+      if (codigo !== 'codigo_incorreto') this.voltarSenha();
+      this.erro.set(codigo);
     } finally {
       this.enviando.set(false);
     }

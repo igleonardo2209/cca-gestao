@@ -1,3 +1,7 @@
+import type { AlertaSeguranca } from '../app/features/seguranca/modelos';
+import type { AcessoGravado, DoisFatores, SessaoGravada } from './acessos';
+import type { AuditoriaGravada } from './auditoria';
+import { segurancaInicial } from './seguranca-inicial';
 import type { FotoGravada } from './fotos';
 import type { DocumentoGravado } from './documentos';
 import { resultadosIniciais } from './resultados-iniciais';
@@ -76,6 +80,8 @@ export interface UsuarioSimulado {
   painel?: PreferenciasPainel;
   /** Tipos de notificação que a pessoa não quer receber. */
   avisosDesligados?: TipoAviso[];
+  /** Verificação em duas etapas. */
+  doisFatores?: DoisFatores;
 }
 export interface Banco {
   versao: number;
@@ -109,9 +115,17 @@ export interface Banco {
   /** Quem mudou o quê nas permissões (`cargo:X`) e em cada seção das configurações. */
   mudancas: (RegistroMudanca & { onde: string })[];
   sessao: string | null;
+  /** Qual das `sessoes` é a deste navegador. */
+  sessaoId: number | null;
+  sessoes: SessaoGravada[];
+  /** Senha certa, à espera do código da segunda etapa. */
+  codigoPendente: { email: string; em: string } | null;
+  acessos: AcessoGravado[];
+  alertas: AlertaSeguranca[];
+  auditoria: AuditoriaGravada[];
 }
 
-export const VERSAO_BANCO = 17;
+export const VERSAO_BANCO = 18;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -234,6 +248,7 @@ export const bancoInicial = (): Banco => {
   return {
     versao: VERSAO_BANCO,
     sessao: null,
+    ...segurancaInicial(),
     usuarios: [
       usuario(4, 'Helena Prado', 'direcao', 'DIRECAO'),
       usuario(5, 'Marcos Teles', 'coordenacao', 'COORDENACAO'),

@@ -63,6 +63,10 @@ import { UsuariosService } from './usuarios.service';
               <dt>{{ t('usuarios.ultimo_acesso') }}</dt>
               <dd>{{ x.ultimoAcesso ? (x.ultimoAcesso | dataLocal) : t('usuarios.nunca') }}</dd>
             </div>
+            <div>
+              <dt>{{ t('usuarios.dois_fatores') }}</dt>
+              <dd>{{ t(x.doisFatores ? 'conta.dois_ligada' : 'conta.dois_desligada') }}</dd>
+            </div>
           </dl>
           @if (x.situacao === 'BLOQUEADO') {
             <p class="erro">{{ t('usuarios.bloqueado_texto') }}</p>
@@ -92,6 +96,16 @@ import { UsuariosService } from './usuarios.service';
                 <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="gerar(x)">
                   {{ t('usuarios.nova_senha') }}
                 </button>
+                @if (x.doisFatores) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="ocupado()"
+                    (click)="desligarDois(x)"
+                  >
+                    {{ t('usuarios.desligar_dois') }}
+                  </button>
+                }
                 <button
                   mat-stroked-button
                   type="button"
@@ -202,6 +216,16 @@ export class PaginaUsuario {
       dados: { nome: x.nome },
     });
     if (ok) await this.ativar(false);
+  }
+  protected async desligarDois(x: Usuario): Promise<void> {
+    const ok = await this.confirmacao.perguntar({
+      titulo: 'usuarios.desligar_dois_titulo',
+      texto: 'usuarios.desligar_dois_texto',
+      confirmar: 'usuarios.desligar_dois',
+      dados: { nome: x.nome },
+    });
+    if (ok)
+      await this.executar('usuarios.dois_desligado', () => this.servico.desligarDoisFatores(x.id));
   }
   protected ativar(ativo: boolean): Promise<void> {
     return this.executar(ativo ? 'usuarios.reativado' : 'usuarios.desativado', () =>

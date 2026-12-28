@@ -126,7 +126,8 @@ describe('usuários', () => {
     chamar('PUT', 'usuarios/1/situacao', { ativo: false });
     expect(falha(() => entrar('professor', 'errada'))).toBe('credenciais');
     expect(falha(() => entrar('professor'))).toBe('conta_desativada');
-    b.sessao = 'professor@demo.example';
+    b.sessoes.push({ id: 99, colaboradorId: 1, aparelho: '', inicio: '', ultimo: '' });
+    Object.assign(b, { sessao: 'professor@demo.example', sessaoId: 99 });
     expect(falha(() => chamar('GET', 'painel'))).toBe('sessao_expirada');
   });
 
@@ -253,6 +254,7 @@ describe('senhas', () => {
       senhaMinimo: 16,
       senhaValidade: 0,
       senhasLembradas: 5,
+      sessaoMinutos: 60,
     });
     expect(chamar<Sessao>('GET', 'sessao').parametros.senhaMinimo).toBe(16);
     expect(trocar(SENHA, 'quinze letras!!')).toBe('dados_invalidos');

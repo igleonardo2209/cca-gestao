@@ -26,6 +26,7 @@ export interface Usuario extends UsuarioResumo {
   tipo: TipoEquipe;
   /** A própria pessoa não muda o cargo nem desativa o acesso dela. */
   proprio: boolean;
+  doisFatores: boolean;
   movimentos: Movimento[];
 }
 export interface PessoaSemAcesso {

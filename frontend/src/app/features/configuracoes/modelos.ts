@@ -58,12 +58,15 @@ export const LIMITES_SEGURANCA = {
   /** 0 desliga a troca periódica. */
   senhaValidade: [0, 365],
   senhasLembradas: [0, 20],
+  /** Sem uso por este tempo, a pessoa precisa entrar de novo. */
+  sessaoMinutos: [10, 480],
 } as const;
 export type Seguranca = Record<keyof typeof LIMITES_SEGURANCA, number>;
 export const SEGURANCA_PADRAO: Seguranca = {
   senhaMinimo: 12,
   senhaValidade: 90,
   senhasLembradas: 5,
+  sessaoMinutos: 60,
 };
 
 export interface Configuracao {

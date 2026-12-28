@@ -79,6 +79,7 @@ describe('frequência na API simulada', () => {
     ];
     expect(minhas().proxima!.turmaId).toBe(3);
     b.usuarios.find((u) => u.cargo === 'PROFESSOR')!.colaboradorId = 3;
+    b.sessoes.find((s) => s.id === b.sessaoId)!.colaboradorId = 3;
     expect(minhas().proxima).toMatchObject({ turmaId: 1, substituindo: true });
     // O substituto não lança aula de fora do período.
     expect(falha(() => chamar('POST', 'turmas/1/aulas/2027-03-08', envio()))).toBe('sem_permissao');

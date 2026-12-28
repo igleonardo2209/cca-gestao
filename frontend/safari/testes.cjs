@@ -40,6 +40,10 @@ const PAG = [
   '/avaliacoes/1/boletim/7',
   '/planejamento',
   '/planejamento/1/2027-03-10',
+  '/seguranca',
+  '/seguranca/auditoria',
+  '/seguranca/acessos',
+  '/seguranca/sessoes',
   '/nada',
 ];
 for (const tema of ['claro', 'escuro'])
@@ -726,4 +730,28 @@ T['relatórios: lista, filtros e planilha'] = async (f) => {
   await f.foto('relatorio-folha');
   await f.tocar('botao', 'Baixar Excel');
   await f.ok('planilha');
+};
+
+T['segurança: duas etapas, sessões e auditoria'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/conta');
+  await f.tocar('botao', 'Ligar duas etapas');
+  await f.escrever('Confirme sua senha', 'demo-cca-2027');
+  await f.tocar('botao', 'Continuar');
+  await f.achar('texto', /3\. Digite o código/);
+  await f.ok('QR code');
+  await f.foto('seguranca-qr');
+  await f.escrever('Código de 6 números', '000000');
+  await f.tocar('botao', 'Confirmar código');
+  await f.achar('texto', /Código incorreto/);
+  await f.ir('/alunos/2');
+  await f.ir('/seguranca/auditoria');
+  await f.achar('texto', 'Consultou');
+  await f.ok('auditoria');
+  await f.foto('seguranca-auditoria');
+  await f.ir('/seguranca/sessoes');
+  await f.tocar('botao', /^Encerrar: Marcos/);
+  await conf(f)('Encerrar');
+  await f.achar('texto', /Sessão encerrada/);
+  await f.ok('sessões');
 };

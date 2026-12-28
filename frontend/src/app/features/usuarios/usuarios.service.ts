@@ -26,6 +26,8 @@ export class UsuariosService {
     firstValueFrom(this.http.post<Usuario>(`/api/usuarios/${id}/desbloqueio`, {}));
   novaSenha = (id: number) =>
     firstValueFrom(this.http.post<ComSenha>(`/api/usuarios/${id}/senha`, {}));
+  desligarDoisFatores = (id: number) =>
+    firstValueFrom(this.http.delete<Usuario>(`/api/usuarios/${id}/dois-fatores`));
   ativar = (id: number, ativo: boolean) =>
     firstValueFrom(this.http.put<Usuario>(`/api/usuarios/${id}/situacao`, { ativo }));
 

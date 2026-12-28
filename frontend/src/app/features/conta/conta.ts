@@ -7,9 +7,10 @@ import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { FotoPerfil } from '../../shared/foto-perfil';
 import { FormSenha } from './form-senha';
+import { SegurancaConta } from './seguranca-conta';
 
 @Component({
-  imports: [CabecalhoPagina, FormSenha, FotoPerfil, TranslocoDirective],
+  imports: [CabecalhoPagina, FormSenha, FotoPerfil, SegurancaConta, TranslocoDirective],
   templateUrl: './conta.html',
   styleUrl: './conta.scss',
 })

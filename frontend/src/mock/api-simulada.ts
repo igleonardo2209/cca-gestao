@@ -27,13 +27,24 @@ import { lerPlanilha, modeloPlanilha } from './planilha';
 import { rotasLivros } from './livros';
 import { rotasPainel } from './painel';
 import { rotasPlanejamento } from './planejamento';
+import {
+  anotarNegado,
+  conferirSessoes,
+  encerrarSessoes,
+  entrar,
+  entrarComCodigo,
+  rotasConta,
+  rotasSeguranca,
+  sair,
+  usuarioDaSessao,
+} from './acessos';
+import { auditar, auditarConsulta, fotografar } from './auditoria';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
 import { rotasConfiguracoes } from './configuracoes';
 import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
-const MAX_TENTATIVAS = 5;
 
 export function lerBanco(): Banco {
   try {
@@ -72,31 +83,33 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
 
   if (chamada === 'POST /api/sessao') {
     const { email, senha } = corpo as { email: string; senha: string };
-    const u = b.usuarios.find((x) => x.email === email.trim().toLowerCase());
-    if (!u) throw new Falha(401, 'credenciais');
-    if (u.bloqueado) throw new Falha(401, 'conta_bloqueada');
-    if (u.senha !== senha) {
-      u.tentativas += 1;
-      u.bloqueado = u.tentativas >= MAX_TENTATIVAS;
-      if (u.bloqueado)
-        avisar(b, comPermissao('usuarios:ver'), {
-          tipo: 'REGISTRO',
-          texto: 'CONTA_BLOQUEADA',
-          dados: { nome: u.nome },
-          rota: `/usuarios/${u.colaboradorId}`,
-          chaves: [`conta-${u.colaboradorId}`],
-        });
-      throw new Falha(401, u.bloqueado ? 'conta_bloqueada' : 'credenciais');
-    }
-    if (!liberado(b, u)) throw new Falha(401, 'conta_desativada');
-    u.tentativas = 0;
-    u.ultimoAcesso = new Date().toISOString();
-    b.sessao = u.email;
-    return paraSessao(b, u);
+    const u = entrar(b, email, senha);
+    return u ? paraSessao(b, u) : { etapa: 'CODIGO' };
   }
+  if (chamada === 'POST /api/sessao/codigo')
+    return paraSessao(b, entrarComCodigo(b, (corpo as { codigo: string }).codigo));
 
-  const u = b.usuarios.find((x) => x.email === b.sessao);
-  if (!u || !liberado(b, u)) throw new Falha(401, 'sessao_expirada');
+  const u = usuarioDaSessao(b);
+  const antes = metodo === 'GET' ? null : fotografar(b);
+  try {
+    const resposta = atenderPessoa(b, metodo, url, corpo, u);
+    if (antes) auditar(b, antes, u);
+    auditarConsulta(b, chamada, u);
+    return resposta;
+  } catch (e) {
+    if (e instanceof Falha && e.status === 403 && e.codigo === 'sem_permissao') anotarNegado(b, u);
+    throw e;
+  }
+}
+
+function atenderPessoa(
+  b: Banco,
+  metodo: string,
+  url: string,
+  corpo: unknown,
+  u: UsuarioSimulado,
+): unknown {
+  const chamada = `${metodo} ${url}`;
   const exigir = (p: string) => {
     if (!(p in permissoesDe(b, u))) throw new Falha(403, 'sem_permissao');
   };
@@ -105,7 +118,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     case 'GET /api/sessao':
       return paraSessao(b, u);
     case 'DELETE /api/sessao':
-      b.sessao = null;
+      sair(b, u);
       return null;
     case 'PUT /api/conta/preferencias':
       u.preferencias = corpo as UsuarioSimulado['preferencias'];
@@ -119,12 +132,15 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
       if (senhasLembradas && u.senhasAnteriores.slice(-senhasLembradas).includes(nova))
         throw new Falha(400, 'senha_usada');
       definirSenha(u, nova, false);
+      encerrarSessoes(b, u, b.sessaoId);
       return null;
     }
   }
 
   if (trocaPendente(b, u)) throw new Falha(403, 'trocar_senha');
 
+  const daConta = rotasConta(b, metodo, url, corpo, u);
+  if (daConta !== undefined) return daConta;
   if (chamada === 'POST /api/arquivos') return enviarArquivo(b, corpo, u);
   const arquivo = /^GET \/api\/arquivos\/(\d+)$/.exec(chamada);
   if (arquivo)
@@ -146,6 +162,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
+    rotasSeguranca(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
@@ -184,6 +201,7 @@ async function atender(
   if (metodo === 'GET' && url === '/api/alunos/importacao/modelo')
     return new HttpResponse({ status: 200, body: await modeloPlanilha() });
   const banco = lerBanco();
+  conferirSessoes(banco, url !== '/api/notificacoes');
   try {
     const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
     gravarBanco(banco);

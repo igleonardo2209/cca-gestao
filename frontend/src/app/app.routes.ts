@@ -385,6 +385,28 @@ export const routes: Routes = [
           })),
         ],
       },
+      {
+        path: 'seguranca',
+        canActivate: [exigePermissao('seguranca:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/seguranca/seguranca').then((m) => m.Seguranca),
+          },
+          {
+            path: 'auditoria',
+            loadComponent: () => import('./features/seguranca/auditoria').then((m) => m.Auditoria),
+          },
+          {
+            path: 'acessos',
+            loadComponent: () => import('./features/seguranca/acessos').then((m) => m.Acessos),
+          },
+          {
+            path: 'sessoes',
+            loadComponent: () => import('./features/seguranca/sessoes').then((m) => m.Sessoes),
+          },
+        ],
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },
