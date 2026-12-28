@@ -292,12 +292,18 @@ T['próxima aula, chamada e correção'] = async (f) => {
   await f.tocar('botao', 'Salvar aula');
   await f.conta('texto', 'Marque a presença deste aluno.', 4);
   await f.tocar('botao', 'Marcar todos como presentes');
+  // Espera o aluno: ao pedir correção, a lista só aparece na atualização seguinte da tela.
   const marca = (aluno, s) =>
     f.d
-      .executeScript(
-        `return [...document.querySelectorAll('.aluno')].find(x=>x.querySelector('strong').textContent.trim()===arguments[0]).querySelectorAll('input[type=radio]')[arguments[1]]`,
-        aluno,
-        ['PRESENTE', 'AUSENTE'].indexOf(s),
+      .wait(
+        () =>
+          f.d.executeScript(
+            `return [...document.querySelectorAll('.aluno')].find(x=>x.querySelector('strong').textContent.trim()===arguments[0])?.querySelectorAll('input[type=radio]')[arguments[1]] ?? null`,
+            aluno,
+            ['PRESENTE', 'AUSENTE'].indexOf(s),
+          ),
+        5000,
+        `aluno na chamada: ${aluno}`,
       )
       .then(async (e) => {
         await f.d.executeScript(`arguments[0].scrollIntoView({block:'center'})`, e);
