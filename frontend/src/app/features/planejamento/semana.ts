@@ -52,7 +52,7 @@ import { SeloTurma } from './selo-turma';
               {{ t('planejamento.semana_seguinte') }}
             </button>
             @if (inicio() !== atual) {
-              <button mat-button type="button" (click)="filtrar({ semana: null })">
+              <button mat-stroked-button type="button" (click)="filtrar({ semana: null })">
                 {{ t('planejamento.esta_semana') }}
               </button>
             }

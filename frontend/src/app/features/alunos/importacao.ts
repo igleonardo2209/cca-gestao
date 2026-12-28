@@ -96,7 +96,7 @@ const pronta = (l: LinhaImportacao) => !l.erros.length && !l.duplicado;
             <button mat-flat-button [disabled]="!prontas()" (click)="importar()">
               {{ t('importacao.importar', { n: prontas() }) }}
             </button>
-            <button mat-button (click)="recomecar()">{{ t('acoes.cancelar') }}</button>
+            <button mat-stroked-button (click)="recomecar()">{{ t('acoes.cancelar') }}</button>
           </div>
         }
       }

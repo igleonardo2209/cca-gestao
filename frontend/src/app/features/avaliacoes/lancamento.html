@@ -101,7 +101,7 @@
                 @for (x of d.avaliacoes; track $index; let j = $index) {
                   @if (x.id && a.celulas[j].recuperacoes.length) {
                     <button
-                      mat-button
+                      mat-stroked-button
                       type="button"
                       (click)="desfazer(a, x)"
                       [attr.aria-label]="t('notas.desfazer') + ': ' + a.nome + ', ' + x.nome"
@@ -153,7 +153,7 @@
             @if (d.podeLancar) {
               <span class="acoes">
                 <button
-                  mat-button
+                  mat-stroked-button
                   type="button"
                   (click)="avaliacao(x)"
                   [attr.aria-label]="t('livros.editar') + ': ' + x.nome"
@@ -162,7 +162,7 @@
                 </button>
                 @if (x.id && !x.comNotas) {
                   <button
-                    mat-button
+                    mat-stroked-button
                     type="button"
                     (click)="excluir(x)"
                     [attr.aria-label]="t('notas.excluir') + ': ' + x.nome"

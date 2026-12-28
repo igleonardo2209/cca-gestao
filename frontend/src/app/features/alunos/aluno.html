@@ -52,19 +52,19 @@
                 @if (notas(x.chave); as n) {
                   <span class="suave"
                     >{{ t(n.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}:
-                    {{ n.media | nota }} ·
-                    <a [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
-                      t('boletim.titulo')
-                    }}</a></span
+                    {{ n.media | nota }}</span
                   >
-                  @if (n.situacao === 'EM_RECUPERACAO') {
-                    <cca-etiqueta tom="erro">{{ t('notas.EM_RECUPERACAO') }}</cca-etiqueta>
-                  }
+                  <span class="situacao">
+                    <a class="ir" [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
+                      t('boletim.titulo')
+                    }}</a>
+                    @if (n.situacao === 'EM_RECUPERACAO') {
+                      <cca-etiqueta tom="erro">{{ t('notas.EM_RECUPERACAO') }}</cca-etiqueta>
+                    }
+                  </span>
                 }
-                <span class="suave"
-                  ><a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a> · {{ x.professor }} ·
-                  {{ x.horarios | horarios }}</span
-                >
+                <a class="ir" [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
+                <span class="suave">{{ x.professor }} · {{ x.horarios | horarios }}</span>
               } @else if (p.situacao === 'EM_CURSO') {
                 <span class="suave">{{
                   t(
@@ -94,7 +94,7 @@
               @if (podeEditar && a.situacao === 'ATIVO') {
                 @if (p.situacao === 'EM_CURSO') {
                   <button
-                    mat-button
+                    mat-stroked-button
                     [disabled]="ocupado()"
                     (click)="interromper(p.idioma)"
                     [attr.aria-label]="t('alunos.interromper') + ': ' + p.idioma"
@@ -103,7 +103,7 @@
                   </button>
                 } @else {
                   <button
-                    mat-button
+                    mat-stroked-button
                     (click)="abrirIdioma(p.idioma)"
                     [attr.aria-label]="
                       t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') +
@@ -136,11 +136,11 @@
               <span>
                 <strong>{{ n.livro }}</strong>
                 <span class="suave"
-                  >{{ n.turma }} · {{ t('notas.media') }}: {{ n.media | nota }} ·
-                  <a [routerLink]="['/avaliacoes', n.chave, 'boletim', a.id]">{{
-                    t('boletim.titulo')
-                  }}</a></span
+                  >{{ n.turma }} · {{ t('notas.media') }}: {{ n.media | nota }}</span
                 >
+                <a class="ir" [routerLink]="['/avaliacoes', n.chave, 'boletim', a.id]">{{
+                  t('boletim.titulo')
+                }}</a>
               </span>
               @if (n.resultado) {
                 <cca-etiqueta [tom]="tomResultado[n.resultado]">{{
@@ -164,7 +164,7 @@
                 >
                 @if (x.saida !== 'TRANSFERENCIA' && notas(x.chave); as n) {
                   @if (!n.fechado) {
-                    <a [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
+                    <a class="ir" [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
                       t('boletim.titulo')
                     }}</a>
                   }
@@ -265,7 +265,7 @@
               }
               @if (podeEditar) {
                 <a
-                  mat-button
+                  mat-stroked-button
                   [routerLink]="['/alunos/responsaveis', r.responsavelId]"
                   [attr.aria-label]="t('livros.editar') + ': ' + r.nome"
                   >{{ t('livros.editar') }}</a

@@ -27,7 +27,12 @@ import { ItemPainel, PreferenciasPainel, Tamanho } from './modelos';
             <p class="suave">{{ t('painel.personalizar_ajuda') }}</p>
           </div>
           <div class="acoes">
-            <button mat-button type="button" [disabled]="ocupado()" (click)="restaurar.emit()">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="ocupado()"
+              (click)="restaurar.emit()"
+            >
               {{ t('painel.restaurar') }}
             </button>
             <button mat-stroked-button type="button" (click)="cancelar.emit()">
@@ -52,7 +57,7 @@ import { ItemPainel, PreferenciasPainel, Tamanho } from './modelos';
               <span class="botoes">
                 @if (tamanhos(i.id).length > 1) {
                   <button
-                    mat-button
+                    mat-stroked-button
                     type="button"
                     [attr.aria-label]="
                       t('painel.tamanho_' + i.tamanho) +

@@ -97,7 +97,7 @@
                 <strong>{{
                   l.controls.nome.value || t('responsaveis.item', { numero: i + 1 })
                 }}</strong>
-                <button mat-button type="button" (click)="remover(i)">
+                <button mat-stroked-button type="button" (click)="remover(i)">
                   {{ t('responsaveis.remover') }}
                 </button>
               </div>
@@ -159,7 +159,7 @@
 
       <div class="acoes">
         <button mat-flat-button [disabled]="salvando()">{{ t('alunos.salvar') }}</button>
-        <a mat-button [routerLink]="d.aluno ? ['/alunos', d.aluno.id] : '/alunos'">{{
+        <a mat-stroked-button [routerLink]="d.aluno ? ['/alunos', d.aluno.id] : '/alunos'">{{
           t('acoes.cancelar')
         }}</a>
       </div>

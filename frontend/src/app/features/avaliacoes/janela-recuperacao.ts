@@ -46,7 +46,7 @@ import { lerNota, NotaPipe, validaNota } from './nota';
         <cca-campo rotulo="notas.data" tipo="date" [controle]="form.controls.data" />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button>{{ t('notas.salvar_recuperacao') }}</button>
       </mat-dialog-actions>
     </form>

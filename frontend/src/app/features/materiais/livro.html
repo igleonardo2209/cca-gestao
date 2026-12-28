@@ -261,7 +261,7 @@
             {{ t('livros.ativar') }}
           </button>
           @if (livro()?.rascunho) {
-            <button mat-button type="button" [disabled]="salvando()" (click)="descartar()">
+            <button mat-stroked-button type="button" [disabled]="salvando()" (click)="descartar()">
               {{ t('livros.descartar') }}
             </button>
           }

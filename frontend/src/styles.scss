@@ -222,6 +222,14 @@ h3 {
 .itens .acoes {
   align-items: center;
 }
+@media (max-width: 767px) {
+  .itens .acoes {
+    gap: 8px;
+  }
+  .itens .acoes .mat-mdc-outlined-button {
+    padding: 0 10px;
+  }
+}
 /* Lista em que a linha inteira é um link. */
 .linhas {
   margin: 0;
@@ -254,6 +262,60 @@ h3 {
 }
 .linhas cca-icone {
   color: var(--suave);
+}
+/* A mesma lista, com um bloco separado por registro. */
+.quadros {
+  display: grid;
+  gap: 8px;
+}
+.quadros li + li {
+  border-top: 0;
+}
+.quadros a {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.quadros a:hover {
+  border-color: var(--primaria);
+}
+/* Nome ou documento que abre outra página: botão com seta, no lugar do texto azul. */
+.ir {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  margin: 2px 0;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--realce);
+  color: var(--texto);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+.ir::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px;
+  border: solid var(--primaria);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.ir:hover {
+  border-color: var(--primaria);
+}
+@media (pointer: coarse) {
+  .ir {
+    min-height: 44px;
+  }
 }
 /* Cartões do dashboard: pequeno, médio (metade) e grande (linha inteira). */
 .painel-grade {

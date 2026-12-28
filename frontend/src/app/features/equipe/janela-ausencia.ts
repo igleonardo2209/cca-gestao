@@ -78,7 +78,7 @@ function periodo(g: AbstractControl): ValidationErrors | null {
         >
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [disabled]="salvando()">{{ t('ausencias.registrar') }}</button>
       </mat-dialog-actions>
     </form>

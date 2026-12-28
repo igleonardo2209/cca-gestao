@@ -27,7 +27,7 @@ const COMUNS = [Campo, MatButtonModule, MatDialogModule, ReactiveFormsModule, Tr
         />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [disabled]="salvando()">{{ t('fechamento.reabrir') }}</button>
       </mat-dialog-actions>
     </form>
@@ -72,7 +72,7 @@ export class JanelaMotivo {
         <p class="suave">{{ t('anos.ajuda') }}</p>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [disabled]="salvando()">{{ t('anos.salvar') }}</button>
       </mat-dialog-actions>
     </form>

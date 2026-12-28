@@ -86,7 +86,7 @@
                 }
                 @if (!l.semAvaliacao) {
                   <a
-                    mat-button
+                    mat-stroked-button
                     [routerLink]="['/avaliacoes', l.chave]"
                     [attr.aria-label]="t('notas.abrir') + ': ' + l.livro"
                     >{{ t('notas.abrir') }}</a
@@ -134,7 +134,7 @@
         @for (a of atuais(); track a.id) {
           <li>
             <span>
-              <a [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
+              <a class="ir" [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
               <span class="suave"
                 >{{ a.codigo }} · {{ t('turmas.desde') }} {{ a.inicio | dataLocal }}</span
               >
@@ -148,7 +148,7 @@
               <span class="acoes">
                 @if (x.provas.length) {
                   <button
-                    mat-button
+                    mat-stroked-button
                     [disabled]="ocupado()"
                     (click)="unidadeInicial(a)"
                     [attr.aria-label]="t('turmas.unidade_inicial') + ': ' + a.nome"
@@ -157,7 +157,7 @@
                   </button>
                 }
                 <button
-                  mat-button
+                  mat-stroked-button
                   [disabled]="ocupado()"
                   (click)="transferir(a)"
                   [attr.aria-label]="t('turmas.transferir') + ': ' + a.nome"
@@ -165,7 +165,7 @@
                   {{ t('turmas.transferir') }}
                 </button>
                 <button
-                  mat-button
+                  mat-stroked-button
                   [disabled]="ocupado()"
                   (click)="retirar(a)"
                   [attr.aria-label]="t('turmas.retirar') + ': ' + a.nome"
@@ -222,7 +222,7 @@
             </span>
             @if (podeEditar()) {
               <button
-                mat-button
+                mat-stroked-button
                 [disabled]="ocupado()"
                 (click)="removerSubstituicao(s)"
                 [attr.aria-label]="t('ausencias.remover') + ': ' + s.substituto"

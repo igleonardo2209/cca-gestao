@@ -24,7 +24,7 @@ import { Conflito } from './modelos';
         <p>{{ t(d.pode ? 'conflitos.pode' : 'conflitos.nao_pode') }}</p>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button [mat-dialog-close]="false">{{ t('conflitos.voltar') }}</button>
+        <button mat-stroked-button [mat-dialog-close]="false">{{ t('conflitos.voltar') }}</button>
         @if (d.pode) {
           <button mat-flat-button [mat-dialog-close]="true">{{ t('conflitos.autorizar') }}</button>
         }

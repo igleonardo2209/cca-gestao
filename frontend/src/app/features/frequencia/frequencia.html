@@ -97,7 +97,7 @@
         [termos]="termos"
       >
         <ng-template ccaCelula="nome" let-x
-          ><a [routerLink]="['/alunos', x.id]">{{ x.nome }}</a></ng-template
+          ><a class="ir" [routerLink]="['/alunos', x.id]">{{ x.nome }}</a></ng-template
         >
         <ng-template ccaCelula="percentual" let-x
           ><span class="situacao"

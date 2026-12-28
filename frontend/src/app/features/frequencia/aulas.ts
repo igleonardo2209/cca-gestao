@@ -3,23 +3,27 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { mdiChevronRight } from '@mdi/js';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
-import { hojeIso, validaPassado } from '../../shared/formatos';
+import { DataLocalPipe, hojeIso, validaPassado } from '../../shared/formatos';
 import { HorariosPipe } from '../../shared/horarios';
-import { DataAulaPipe } from './data-aula';
+import { Icone } from '../../shared/icone';
+import { Dia } from '../planejamento/dia';
 import { FrequenciaService } from './frequencia.service';
 
 @Component({
   imports: [
     CabecalhoPagina,
     Campo,
-    DataAulaPipe,
+    DataLocalPipe,
+    Dia,
     Estado,
     Etiqueta,
     HorariosPipe,
+    Icone,
     MatButtonModule,
     ReactiveFormsModule,
     RouterLink,
@@ -46,17 +50,23 @@ import { FrequenciaService } from './frequencia.service';
         }
         <section class="cartao pilha">
           <h2>{{ t('frequencia.aulas_dadas') }} ({{ d.aulas.length }})</h2>
-          <ul class="itens">
+          <ul class="linhas quadros">
             @for (a of d.aulas; track a.data) {
               <li>
-                <span>
-                  <a [routerLink]="[a.data]">{{ a.data | dataAula }}</a>
-                  <span class="suave">{{ a.conteudo || t('frequencia.sem_conteudo') }}</span>
-                  <span class="suave">{{ t('frequencia.contagem', a) }} · {{ a.por }}</span>
-                </span>
-                @if (a.correcaoPendente) {
-                  <cca-etiqueta tom="aviso">{{ t('frequencia.correcao_pendente') }}</cca-etiqueta>
-                }
+                <a [routerLink]="[a.data]">
+                  <cca-dia [data]="a.data" />
+                  <span class="texto">
+                    <strong>{{ a.conteudo || t('frequencia.sem_conteudo') }}</strong>
+                    <span class="suave">{{ t('frequencia.contagem', a) }}</span>
+                    <span class="suave">{{ a.data | dataLocal }} · {{ a.por }}</span>
+                    @if (a.correcaoPendente) {
+                      <cca-etiqueta tom="aviso">{{
+                        t('frequencia.correcao_pendente')
+                      }}</cca-etiqueta>
+                    }
+                  </span>
+                  <cca-icone [desenho]="seta" />
+                </a>
               </li>
             } @empty {
               <li class="suave">{{ t('frequencia.sem_aulas') }}</li>
@@ -94,6 +104,7 @@ export class AulasDeUmaTurma {
   private readonly servico = inject(FrequenciaService);
   private readonly router = inject(Router);
   readonly turmaId = input.required<string>();
+  protected readonly seta = mdiChevronRight;
   protected readonly data = new FormControl(hojeIso(), {
     nonNullable: true,
     validators: [Validators.required, validaPassado],

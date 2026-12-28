@@ -19,6 +19,7 @@
 - Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
 
 ### Alterado
+- Links azuis viram botões em todas as telas; aulas dadas em blocos clicáveis, com a data em formato de calendário.
 - A lista de alunos aceita situação e idioma pelo endereço. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Planejamento: datas em formato de calendário e turmas com emoji, no lugar dos links azuis.
 - "Game Changer" passa a "Global Changer". Seus dados de demonstração voltam ao estado inicial nesta versão.

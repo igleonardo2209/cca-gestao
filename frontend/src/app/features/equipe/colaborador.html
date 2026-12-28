@@ -99,7 +99,7 @@
           @for (x of c.turmas; track $index) {
             <li>
               <span>
-                <a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
+                <a class="ir" [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
                 <span class="suave">{{ x.horarios | horarios }}</span>
                 @if (x.substituicao; as s) {
                   <span class="suave"
@@ -148,7 +148,7 @@
                 }
                 @if (sessao.pode('ausencias:registrar')) {
                   <button
-                    mat-button
+                    mat-stroked-button
                     (click)="remover(a)"
                     [attr.aria-label]="
                       t('ausencias.remover') +

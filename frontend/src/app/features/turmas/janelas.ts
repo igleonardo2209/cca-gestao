@@ -61,7 +61,7 @@ const ESTILO = `
         }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         @if (destinos().length) {
           <button mat-flat-button [disabled]="salvando()">{{ t('turmas.transferir') }}</button>
         }
@@ -122,7 +122,7 @@ export class JanelaTransferir {
         <p class="suave">{{ t('turmas.unidade_ajuda') }}</p>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [disabled]="salvando()">{{ t('turmas.unidade_salvar') }}</button>
       </mat-dialog-actions>
     </form>
@@ -183,7 +183,7 @@ export class JanelaInicio {
         }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [disabled]="salvando() || professores.isLoading()">
           {{ t('substituicoes.registrar') }}
         </button>

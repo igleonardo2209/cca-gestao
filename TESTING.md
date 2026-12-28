@@ -1,5 +1,14 @@
 # Testes
 
+## Links como botões (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 128 aprovados |
+| Chromium, computador, tablet e celular | 231 fluxos: 228 na bateria completa e 3 depois de apontar o teste para a nova lista de aulas, em nova execução do arquivo |
+| Motor do Safari | 31 fluxos: 30 na bateria completa e 1 depois do mesmo ajuste |
+| Build de produção | Aprovado, sem código de simulação |
+
 ## Fase 3, dashboard e alertas (28/12/2026)
 
 | Verificação | Resultado |

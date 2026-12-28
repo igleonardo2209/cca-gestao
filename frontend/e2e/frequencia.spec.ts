@@ -150,7 +150,7 @@ test('secretaria justifica, sem fazer chamada; ficha mostra a frequência', asyn
 test('coordenação exclui registro lançado no dia errado', async ({ page }) => {
   await entrarComo(page, 'Coordenação');
   await page.goto('/frequencia/2');
-  await page.locator('main .itens a').first().click();
+  await page.locator('main .linhas a').first().click();
   await page.getByRole('button', { name: 'Excluir registro da aula' }).click();
   await page
     .getByRole('alertdialog')

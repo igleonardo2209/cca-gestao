@@ -72,7 +72,9 @@ import { NotaPipe } from './nota';
               [termos]="termos"
             >
               <ng-template ccaCelula="nome" let-x
-                ><a [routerLink]="[x.turmaId, 'boletim', x.id]">{{ x.nome }}</a></ng-template
+                ><a class="ir" [routerLink]="[x.turmaId, 'boletim', x.id]">{{
+                  x.nome
+                }}</a></ng-template
               >
               <ng-template ccaCelula="motivo" let-x>{{
                 x.abaixo.length

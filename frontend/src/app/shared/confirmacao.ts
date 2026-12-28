@@ -19,7 +19,7 @@ export interface Pergunta {
       <h2 mat-dialog-title>{{ t(p.titulo, p.dados) }}</h2>
       <mat-dialog-content>{{ t(p.texto, p.dados) }}</mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button [mat-dialog-close]="false">{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button [mat-dialog-close]="false">{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [mat-dialog-close]="true">{{ t(p.confirmar) }}</button>
       </mat-dialog-actions>
     </ng-container>

@@ -62,7 +62,7 @@ import { AlunosService } from './alunos.service';
               @for (a of r.alunos; track a.id) {
                 <li>
                   <span
-                    ><a [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
+                    ><a class="ir" [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
                     <span class="suave"
                       >{{ a.codigo }} · {{ t('parentescos.' + a.parentesco) }}</span
                     ></span
@@ -75,7 +75,9 @@ import { AlunosService } from './alunos.service';
           </section>
           <div class="acoes">
             <button mat-flat-button [disabled]="salvando()">{{ t('responsaveis.salvar') }}</button>
-            <a mat-button routerLink="/alunos/responsaveis">{{ t('responsaveis.voltar') }}</a>
+            <a mat-stroked-button routerLink="/alunos/responsaveis">{{
+              t('responsaveis.voltar')
+            }}</a>
           </div>
         </form>
       } @else {

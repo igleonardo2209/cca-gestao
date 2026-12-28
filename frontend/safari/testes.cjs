@@ -286,7 +286,7 @@ T['próxima aula, chamada e correção'] = async (f) => {
 T['justificar falta e sair sem salvar'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/frequencia/1');
-  await f.conta('main .itens li', null, 7);
+  await f.conta('main .linhas li', null, 7);
   const alvo = await f.d.executeScript(
     `const b=JSON.parse(localStorage.CCA_API_SIMULADA);return b.aulas.find(a=>a.turmaId===1&&a.presencas.some(p=>p.situacao==='AUSENTE')).data`,
   );

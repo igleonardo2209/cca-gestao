@@ -95,7 +95,7 @@
 
       <div class="acoes">
         <button mat-flat-button [disabled]="salvando()">{{ t('turmas.salvar') }}</button>
-        <a mat-button [routerLink]="d.turma ? ['/turmas', d.turma.id] : '/turmas'">{{
+        <a mat-stroked-button [routerLink]="d.turma ? ['/turmas', d.turma.id] : '/turmas'">{{
           t('acoes.cancelar')
         }}</a>
       </div>

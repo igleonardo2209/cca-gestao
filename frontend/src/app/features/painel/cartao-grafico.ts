@@ -50,7 +50,7 @@ const FORMAS: Record<IdGrafico, Forma> = {
             }}{{ forma().periodo ? ' ' + t('painel.no_periodo') : '' }}
           </p>
         </div>
-        <a mat-button [routerLink]="'/' + forma().modulo"
+        <a mat-stroked-button [routerLink]="'/' + forma().modulo"
           >{{ t('painel.abrir') }}<span class="so-leitor">: {{ titulo() }}</span></a
         >
       </div>

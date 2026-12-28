@@ -104,7 +104,7 @@ export interface DadosJanelaIdioma {
         </mat-form-field>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button [disabled]="salvando()">{{ t('nivelamento.salvar') }}</button>
       </mat-dialog-actions>
     </form>

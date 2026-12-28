@@ -99,7 +99,7 @@
 
       <div class="acoes">
         <button mat-flat-button [disabled]="salvando()">{{ t('equipe.salvar') }}</button>
-        <a mat-button [routerLink]="d.atual ? ['/' + tipo(), d.atual.id] : '/' + tipo()">{{
+        <a mat-stroked-button [routerLink]="d.atual ? ['/' + tipo(), d.atual.id] : '/' + tipo()">{{
           t('acoes.cancelar')
         }}</a>
       </div>

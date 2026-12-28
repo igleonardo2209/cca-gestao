@@ -27,7 +27,7 @@
       <section class="cartao pilha">
         <div class="topo">
           <h2>{{ t('planejamento.plano') }}</h2>
-          <a mat-button [routerLink]="['/planejamento', a.turmaId, a.data]">{{
+          <a mat-stroked-button [routerLink]="['/planejamento', a.turmaId, a.data]">{{
             t(a.planejado ? 'planejamento.abrir_plano' : 'planejamento.planejar_aula')
           }}</a>
         </div>
@@ -104,7 +104,7 @@
               <button mat-flat-button [disabled]="ocupado()">
                 {{ t(a.podeAprovar ? 'frequencia.salvar_correcao' : 'frequencia.enviar_pedido') }}
               </button>
-              <button mat-button type="button" (click)="cancelarCorrecao()">
+              <button mat-stroked-button type="button" (click)="cancelarCorrecao()">
                 {{ t('acoes.cancelar') }}
               </button>
             </div>
@@ -122,7 +122,7 @@
                 <span class="acoes">
                   @if (x.situacao === 'AUSENTE' && a.podeJustificar) {
                     <button
-                      mat-button
+                      mat-stroked-button
                       [disabled]="ocupado()"
                       (click)="justificar(x)"
                       [attr.aria-label]="t('frequencia.justificar') + ': ' + x.nome"

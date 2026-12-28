@@ -69,7 +69,7 @@ export interface DadosJanelaAvaliacao {
         />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button>{{ t('notas.salvar_avaliacao') }}</button>
       </mat-dialog-actions>
     </form>

@@ -18,7 +18,7 @@ import { Correcao } from './modelos';
         <li>
           <span>
             @if (comTurma()) {
-              <a [routerLink]="['/frequencia', c.turmaId, c.data]"
+              <a class="ir" [routerLink]="['/frequencia', c.turmaId, c.data]"
                 >{{ c.turma }}, {{ c.data | dataLocal }}</a
               >
             }
@@ -48,7 +48,7 @@ import { Correcao } from './modelos';
             >
           } @else if (podeAprovar()) {
             <span class="acoes">
-              <button mat-button [disabled]="ocupado()" (click)="decidir(c, false)">
+              <button mat-stroked-button [disabled]="ocupado()" (click)="decidir(c, false)">
                 {{ t('frequencia.recusar') }}
               </button>
               <button mat-flat-button [disabled]="ocupado()" (click)="decidir(c, true)">

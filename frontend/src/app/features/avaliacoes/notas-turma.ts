@@ -90,7 +90,7 @@ import { NotaPipe } from './nota';
                     @for (a of x.alunos; track a.id) {
                       <tr>
                         <th scope="row">
-                          <a [routerLink]="['boletim', a.id]">{{ a.nome }}</a>
+                          <a class="ir" [routerLink]="['boletim', a.id]">{{ a.nome }}</a>
                         </th>
                         @for (r of a.provas; track $index) {
                           <td class="n" [class]="r.situacao">

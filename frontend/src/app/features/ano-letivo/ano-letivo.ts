@@ -55,7 +55,9 @@ import { AnoLetivo, TOM_ETAPA, TurmaNoAno } from './modelos';
             t('anos.periodo', { inicio: d.inicio | dataLocal, fim: d.fim | dataLocal })
           }}</span>
           @if (podeEditar) {
-            <button mat-button type="button" (click)="editar(d)">{{ t('anos.mudar') }}</button>
+            <button mat-stroked-button type="button" (click)="editar(d)">
+              {{ t('anos.mudar') }}
+            </button>
           }
         </section>
         <section class="pilha">
@@ -80,7 +82,7 @@ import { AnoLetivo, TOM_ETAPA, TurmaNoAno } from './modelos';
                 @if (x.semAvaliacao) {
                   {{ x.nome }}
                 } @else {
-                  <a [routerLink]="['/avaliacoes', x.chave]">{{ x.nome }}</a>
+                  <a class="ir" [routerLink]="['/avaliacoes', x.chave]">{{ x.nome }}</a>
                 }
               </ng-template>
             </cca-tabela>

@@ -21,7 +21,7 @@ import { conferir, TEXTO } from '../../shared/formularios';
         />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
         <button mat-flat-button>{{ t('frequencia.justificar') }}</button>
       </mat-dialog-actions>
     </form>

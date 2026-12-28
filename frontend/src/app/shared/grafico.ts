@@ -59,7 +59,7 @@ export interface Referencia {
               <tr>
                 <th scope="row">
                   @if (p.rota) {
-                    <a [routerLink]="p.rota" [queryParams]="p.filtro">{{ p.nome }}</a>
+                    <a class="ir" [routerLink]="p.rota" [queryParams]="p.filtro">{{ p.nome }}</a>
                   } @else {
                     {{ p.nome }}
                   }
