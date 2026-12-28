@@ -39,6 +39,8 @@ import {
   usuarioDaSessao,
 } from './acessos';
 import { auditar, auditarConsulta, fotografar } from './auditoria';
+import { rotasBackups } from './backups';
+import { rotasLgpd } from './lgpd';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
 import { rotasConfiguracoes } from './configuracoes';
@@ -162,6 +164,8 @@ function atenderPessoa(
     rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
+    rotasBackups(b, metodo, url, corpo, exigir, u) ??
+    rotasLgpd(b, metodo, url, corpo, exigir, u) ??
     rotasSeguranca(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??

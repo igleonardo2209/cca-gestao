@@ -25,10 +25,12 @@ import { TurmasService } from '../turmas/turmas.service';
 import { AlunosService } from './alunos.service';
 import { DadosJanelaIdioma, JanelaIdioma } from './janela-idioma';
 import { Aluno, Percurso, SituacaoAluno, TOM_SITUACAO } from './modelos';
+import { AutorizacaoDeImagem } from './autorizacao-imagem';
 import { ListaRisco } from '../painel/lista-risco';
 
 @Component({
   imports: [
+    AutorizacaoDeImagem,
     FotoPerfil,
     ListaRisco,
     CabecalhoPagina,

@@ -12,6 +12,8 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Segurança: verificação em duas etapas, aparelhos conectados, tempo de sessão, registro de acessos, alertas e auditoria com antes e depois.
+- Backups (telas) e LGPD: pedidos de titulares, cópia dos dados, anonimização, tempo de guarda e autorização de uso de imagem. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Relatórios: 16 relatórios de alunos, frequência, notas, turmas e professores, com filtros, impressão ou PDF e Excel. A folha tem o mesmo visual das declarações e do certificado.
 - Foto de perfil de alunos, professores, funcionários e de quem usa o sistema, com enquadramento antes de salvar. Mural de fotos por função e por turma, com filtros e impressão.
 - Documentos: declaração de matrícula, declaração de frequência, certificado e histórico escolar, com prévia, numeração e segunda via. Os quatro seguem o mesmo visual, baseado no certificado impresso da escola. Os dados de demonstração voltam ao estado inicial.

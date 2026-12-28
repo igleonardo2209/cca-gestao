@@ -1,6 +1,9 @@
 import type { AlertaSeguranca } from '../app/features/seguranca/modelos';
 import type { AcessoGravado, DoisFatores, SessaoGravada } from './acessos';
 import type { AuditoriaGravada } from './auditoria';
+import type { Backup } from '../app/features/seguranca/privacidade';
+import { backupsIniciais, type RestauracaoGravada } from './backups';
+import type { ConsentimentoGravado, PedidoGravado } from './lgpd';
 import { segurancaInicial } from './seguranca-inicial';
 import type { FotoGravada } from './fotos';
 import type { DocumentoGravado } from './documentos';
@@ -48,7 +51,7 @@ export const MARCADOR = 'CCA_API_SIMULADA';
 /** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
 export interface AlunoGravado extends Omit<
   Aluno,
-  'responsaveis' | 'turmas' | 'frequencia' | 'notas' | 'restrito' | 'foto'
+  'responsaveis' | 'turmas' | 'frequencia' | 'notas' | 'restrito' | 'foto' | 'imagem'
 > {
   responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
     responsavelId: number;
@@ -123,6 +126,10 @@ export interface Banco {
   acessos: AcessoGravado[];
   alertas: AlertaSeguranca[];
   auditoria: AuditoriaGravada[];
+  backups: Backup[];
+  restauracoes: RestauracaoGravada[];
+  pedidosLgpd: PedidoGravado[];
+  consentimentos: ConsentimentoGravado[];
 }
 
 export const VERSAO_BANCO = 18;
@@ -249,6 +256,10 @@ export const bancoInicial = (): Banco => {
     versao: VERSAO_BANCO,
     sessao: null,
     ...segurancaInicial(),
+    backups: backupsIniciais(),
+    restauracoes: [],
+    pedidosLgpd: [],
+    consentimentos: [],
     usuarios: [
       usuario(4, 'Helena Prado', 'direcao', 'DIRECAO'),
       usuario(5, 'Marcos Teles', 'coordenacao', 'COORDENACAO'),

@@ -44,6 +44,9 @@ const PAG = [
   '/seguranca/auditoria',
   '/seguranca/acessos',
   '/seguranca/sessoes',
+  '/seguranca/backups',
+  '/seguranca/lgpd',
+  '/seguranca/lgpd/novo',
   '/nada',
 ];
 for (const tema of ['claro', 'escuro'])
@@ -754,4 +757,29 @@ T['segurança: duas etapas, sessões e auditoria'] = async (f) => {
   await conf(f)('Encerrar');
   await f.achar('texto', /Sessão encerrada/);
   await f.ok('sessões');
+};
+
+T['privacidade: imagem, pedido, exportação e restauração'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/alunos/2');
+  await f.tocar('botao', 'Registrar autorização');
+  await f.escolher('Quem autoriza', 'Paula Sales');
+  await f.tocar('botao', 'Registrar autorização', 'cca-autorizacao-imagem form');
+  await f.achar('texto', 'Autorizada');
+  await f.ok('imagem autorizada');
+  await f.ir('/seguranca/lgpd/novo?aluno=2');
+  await f.achar('texto', 'O que a pessoa pediu');
+  await f.tocar('botao', 'Registrar pedido');
+  await f.achar('texto', 'Como atender');
+  await f.ok('pedido');
+  await f.foto('lgpd-pedido');
+  await f.tocar('botao', 'Baixar dados em Excel');
+  await f.achar('texto', 'Planilha baixada.');
+  await f.ir('/seguranca/backups');
+  await f.ok('backups');
+  await f.foto('backups');
+  await f.tocar('botao', /^Restaurar: /);
+  await f.achar('texto', /O sistema em uso não muda agora/);
+  await f.ok('janela de restauração');
+  await f.foto('restaurar');
 };

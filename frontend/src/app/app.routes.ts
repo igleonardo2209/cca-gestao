@@ -402,6 +402,23 @@ export const routes: Routes = [
             loadComponent: () => import('./features/seguranca/acessos').then((m) => m.Acessos),
           },
           {
+            path: 'backups',
+            loadComponent: () => import('./features/seguranca/backups').then((m) => m.Backups),
+          },
+          {
+            path: 'lgpd',
+            loadComponent: () => import('./features/seguranca/lgpd').then((m) => m.Lgpd),
+          },
+          {
+            path: 'lgpd/novo',
+            loadComponent: () =>
+              import('./features/seguranca/novo-pedido').then((m) => m.NovoPedidoLgpd),
+          },
+          {
+            path: 'lgpd/:id',
+            loadComponent: () => import('./features/seguranca/pedido').then((m) => m.PedidoPagina),
+          },
+          {
             path: 'sessoes',
             loadComponent: () => import('./features/seguranca/sessoes').then((m) => m.Sessoes),
           },

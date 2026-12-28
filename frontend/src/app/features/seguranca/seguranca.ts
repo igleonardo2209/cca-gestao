@@ -4,7 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
+  mdiAccountLock,
   mdiChevronRight,
+  mdiDatabaseLock,
   mdiCellphoneLink,
   mdiHistory,
   mdiLoginVariant,
@@ -204,6 +206,8 @@ export class Seguranca {
     { id: 'auditoria', rota: 'auditoria', icone: mdiHistory },
     { id: 'acessos', rota: 'acessos', icone: mdiLoginVariant },
     { id: 'sessoes', rota: 'sessoes', icone: mdiCellphoneLink },
+    { id: 'backups', rota: 'backups', icone: mdiDatabaseLock },
+    { id: 'lgpd', rota: 'lgpd', icone: mdiAccountLock },
     { id: 'senhas', rota: '/configuracoes/seguranca', icone: mdiFormTextboxPassword },
   ];
   protected readonly painel = resource({ loader: () => this.servico.painel() });

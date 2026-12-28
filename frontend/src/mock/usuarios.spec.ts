@@ -255,6 +255,7 @@ describe('senhas', () => {
       senhaValidade: 0,
       senhasLembradas: 5,
       sessaoMinutos: 60,
+      retencaoAnos: 5,
     });
     expect(chamar<Sessao>('GET', 'sessao').parametros.senhaMinimo).toBe(16);
     expect(trocar(SENHA, 'quinze letras!!')).toBe('dados_invalidos');

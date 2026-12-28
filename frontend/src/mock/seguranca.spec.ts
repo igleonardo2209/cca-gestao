@@ -193,7 +193,7 @@ describe('sessões', () => {
 describe('acessos e alertas', () => {
   const alertas = () => {
     entrar('direcao');
-    return chamar<PainelSeguranca>('GET', 'seguranca').alertas;
+    return chamar<PainelSeguranca>('GET', 'seguranca').alertas.filter((a) => !a.tratado);
   };
   it('registra entradas e erros, sem guardar o que foi digitado', () => {
     falha(() => chamar('POST', 'sessao', { email: 'minha-senha-secreta', senha: 'x' }));

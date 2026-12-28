@@ -8,17 +8,17 @@ hoje a API é simulada no navegador e **não protege dados reais**.
 | # | Requisito | Como será atendido | Prova exigida | Fase | Situação |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Autorização no backend | Toda operação nega por padrão. O serviço confere cargo, permissão e alcance (próprias turmas ou todas). A tela só esconde botões por conforto | Teste automático de cada rota: sem sessão, cada cargo, registro de outra turma. Rota nova sem regra derruba o build | 6 | ○ |
-| 2 | Sessões | Cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`; CSRF; novo identificador ao entrar; expira por inatividade e por tempo máximo; encerrada ao trocar senha, cargo ou acesso; lista de sessões com encerramento | Testes de expiração, fixação e encerramento | 4 (telas), 6 | ○ |
-| 3 | Força bruta | Bloqueio após 5 erros, limite por IP e por conta, resposta igual para conta inexistente, 2FA | Teste de rajada e de tempo de resposta | 6 | ○ |
+| 2 | Sessões | Cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`; CSRF; novo identificador ao entrar; expira por inatividade e por tempo máximo; encerrada ao trocar senha, cargo ou acesso; lista de sessões com encerramento | Testes de expiração, fixação e encerramento | 4 (telas), 6 | ◐ |
+| 3 | Força bruta | Bloqueio após 5 erros, limite por IP e por conta, resposta igual para conta inexistente, 2FA | Teste de rajada e de tempo de resposta | 6 | ◐ |
 | 4 | Criptografia | TLS 1.2 ou mais em tudo, HSTS; disco, banco, arquivos e backups cifrados; segredo do 2FA cifrado também na aplicação | Conferência do ambiente antes de publicar | 6, 9 | ○ |
 | 5 | Segredos | Só em variáveis do ambiente ou cofre. Busca de segredos a cada envio de código | Varredura do histórico inteiro | todas | ◐ |
 | 6 | Arquivos | Extensão, conteúdo real, tamanho, quantidade; imagem regravada; antivírus antes de liberar; bucket privado; download sempre como anexo | Arquivo disfarçado, arquivo de teste de antivírus, bomba de compactação | 4, 6 | ◐ |
-| 7 | Auditoria | Alterações com antes e depois, e **consultas** a dados sensíveis (ficha, CPF, exportação, relatório). Só aceita inserção | Teste de que alterar e excluir falham | 4 (tela), 6 | ○ |
+| 7 | Auditoria | Alterações com antes e depois, e **consultas** a dados sensíveis (ficha, CPF, exportação, relatório). Só aceita inserção | Teste de que alterar e excluir falham | 4 (tela), 6 | ◐ |
 | 8 | Privilégio mínimo | Matriz por cargo já definida; a API devolve só os campos que o cargo pode ver; usuário do banco sem direito de mudar estrutura ou auditoria | Teste dos campos devolvidos por cargo | 4, 6 | ◐ |
 | 9 | API | Validação de tudo que entra, rate limiting, CORS fechado (mesma origem), CSP, IDOR/BOLA barrado pelo alcance, erro sem detalhe interno | Testes por rota e varredura com OWASP ZAP | 6, 8 | ○ |
 | 10 | Dependências | `npm run seguranca` antes de cada entrega. No servidor, verificação de Maven e das imagens. Alta ou crítica impede publicar | Relatório sem alta nem crítica | todas | ◐ |
-| 11 | Monitoramento | Alertas ao responsável técnico: rajada de erros de login, conta bloqueada, muitos acessos negados, exportação fora do comum, falha de backup | Simulação de cada alerta | 6, 9 | ○ |
-| 12 | Backups | Banco **e arquivos**, cifrados, em conta separada, com hash conferido; restauração mensal de ensaio | Registro da restauração | 9 | ○ |
+| 11 | Monitoramento | Alertas ao responsável técnico: rajada de erros de login, conta bloqueada, muitos acessos negados, exportação fora do comum, falha de backup | Simulação de cada alerta | 6, 9 | ◐ |
+| 12 | Backups | Banco **e arquivos**, cifrados, em conta separada, com hash conferido; restauração mensal de ensaio | Registro da restauração | 9 | ◐ |
 | 13 | Privacidade | Nenhum CPF, telefone, endereço ou nome em log, URL ou erro. Endereços só com número interno; busca por nome vai no corpo | Teste que falha se aparecer | 4, 6 | ◐ |
 | 14 | Testes de segurança | Automáticos a cada mudança; revisão OWASP ASVS nível 2 e varredura antes de publicar | Relatório da revisão | 6 a 8 | ○ |
 | 15 | Incidentes | `docs/PLANO_DE_INCIDENTES.md`, com ensaio antes de publicar | Ata do ensaio | 9 | ◐ |
@@ -54,3 +54,12 @@ Risco vencido volta a impedir a publicação.
 | Erro técnico podia levar dados pessoais ao registro do navegador | **Corrigido:** em produção, só tipo e código |
 
 Não é uma avaliação completa: não há servidor para testar.
+
+## Telas da Fase 4
+
+Prontas com dados simulados: verificação em duas etapas, sessões abertas, acessos, alertas, auditoria, backups e LGPD.
+O comportamento está testado, mas a proteção de verdade só existe quando o servidor repetir cada regra (Fase 6). Falta nele:
+- resposta igual para conta inexistente, bloqueada ou senha errada;
+- segredo das duas etapas cifrado e códigos de reserva guardados só como hash;
+- limite de tentativas por endereço de rede, além do aparelho;
+- anonimização feita por rotina com usuário próprio do banco, a única que pode limpar valores antigos da auditoria.

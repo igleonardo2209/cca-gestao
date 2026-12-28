@@ -108,7 +108,7 @@ test('conta bloqueada vira alerta, e a direção trata', async ({ page }) => {
   await page.getByLabel('O que foi verificado e feito').fill('Daniel esqueceu a senha.');
   await page.getByRole('button', { name: 'Marcar como tratado' }).click();
   await expect(page.getByText('Nenhum alerta para tratar.')).toBeVisible();
-  await page.getByText('Alertas tratados (1)').click();
+  await page.getByText('Alertas tratados (2)').click();
   await expect(page.getByText('Daniel esqueceu a senha.')).toBeVisible();
   await semProblemas(page);
 

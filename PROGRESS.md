@@ -7,7 +7,7 @@
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
-| 4. Frontend administrativo | Em andamento: calendário pronto com dados simulados |
+| 4. Frontend administrativo | Pronta com dados simulados, à espera de aprovação |
 | 5 a 10 | Não iniciadas |
 
 ## Fase 4
@@ -29,7 +29,9 @@ Fotos de perfil e mural, com dados simulados.
 
 Relatórios, com dados simulados: 16 relatórios com filtros, impressão e Excel.
 
-Falta: auditoria e LGPD. O CCA Champions foi adiado (D43).
+Segurança, auditoria, backups e LGPD, com dados simulados. A proteção de verdade depende do servidor (`docs/SEGURANCA.md`).
+
+O CCA Champions foi adiado (D43).
 
 ## Fase 3
 

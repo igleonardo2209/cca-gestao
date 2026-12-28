@@ -281,3 +281,18 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Cada publicação passa por revisão de segurança.
 - Consultar dado sensível também é auditado, não só alterar.
 - O backup cobre os arquivos, além do banco.
+
+### D45 — Acesso e auditoria
+- Duas etapas com código de aplicativo (TOTP), opcional por pessoa. Oito códigos de reserva, de uso único. Sem o celular e sem eles, a direção desliga, e as sessões da pessoa terminam.
+- Sessão vence por falta de uso (60 minutos, configurável) e dura no máximo 12 horas. Trocar a senha encerra as outras; nova senha, mudança de cargo ou desativação encerram todas.
+- A auditoria compara os dados antes e depois de cada gravação, em um ponto só: módulo novo não depende de alguém lembrar de auditar, e um teste acusa coleção sem definição.
+- CPF, telefone e e-mail aparecem mascarados. Endereço, nascimento, textos livres e senha aparecem só como "alterado". Abrir ficha, gerar relatório e exportar também ficam registrados.
+- Alertas: conta bloqueada, 10 erros de entrada no mesmo aparelho em 15 minutos, recusas repetidas, cerca de 40 fichas abertas em 10 minutos e backup com falha. Tratar exige dizer o que foi feito.
+
+### D46 — Backups e LGPD
+- Restaurar é um pedido com motivo, senha e palavra digitada. O banco em uso não muda (D14).
+- Pedido de titular tem prazo de 15 dias (LGPD, art. 19). A direção baixa os dados em planilha, corrige ou anonimiza.
+- Anonimizar não tem volta e só vale para quem saiu e para responsável sem aluno ativo. Notas e presenças ficam sem nome. Valores antigos daquela pessoa somem também da auditoria. Texto livre em comunicados e observações de aula não é varrido: precisa de conferência.
+- Dados da equipe não são apagados por aqui, por causa da guarda trabalhista.
+- Tempo de guarda de quem saiu: 5 anos por padrão, configurável, **a validar com advogado**. Vencido o prazo, a ficha aparece para a direção decidir; nada é apagado sozinho.
+- Autorização de imagem fica na ficha do aluno. Foto sem autorização não é impedida, mas aparece em uma lista para a direção. Retirar a autorização apaga a foto e impede outra até nova autorização.

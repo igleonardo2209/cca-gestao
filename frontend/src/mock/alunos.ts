@@ -15,6 +15,7 @@ import { cpfValido, dataValida, hojeIso, idade, soDigitos } from '../app/shared/
 import { ENDERECO_VAZIO } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { emailValido, exigirValido, Falha, semAcento } from './falha';
+import { imagemDe } from './lgpd';
 import { frequenciaDoAluno } from './frequencia';
 import { notasDoAluno } from './notas';
 import { alunosVisiveis, sairDasTurmas, turmasDoAluno } from './turmas';
@@ -67,6 +68,7 @@ function expandir(b: Banco, a: AlunoGravado, restrito = false): Aluno {
     ...a,
     ...(restrito && { cpf: '', endereco: ENDERECO_VAZIO, observacao: '' }),
     foto: fotoDe(b, 'alunos', a.id),
+    imagem: imagemDe(b, a),
     restrito,
     turmas: turmasDoAluno(b, a.id),
     frequencia: frequenciaDoAluno(b, a.id),
@@ -116,6 +118,8 @@ function gravar(
 ): AlunoGravado {
   const d = normalizar(enviado);
   const ids = d.responsaveis.map((r) => r.responsavelId).filter((x) => x !== null);
+  if (b.responsaveis.some((r) => r.anonimizado && ids.includes(r.id)))
+    throw new Falha(409, 'anonimizado');
   exigirValido(
     new Set(ids).size === ids.length && ids.every((id) => b.responsaveis.some((r) => r.id === id)),
   );
@@ -265,6 +269,7 @@ export function rotasAlunos(
     if (metodo === 'GET') return comAlunos(b, r);
     exigir('alunos:editar');
     if (metodo === 'PUT') {
+      if (r.anonimizado) throw new Falha(409, 'anonimizado');
       const e = corpo as Responsavel;
       const novo = {
         ...e,
@@ -296,6 +301,7 @@ export function rotasAlunos(
       return importar(b, corpo as LinhaImportacao[], u.nome);
   }
   if (!aluno) return undefined;
+  if (aluno.anonimizado) throw new Falha(409, 'anonimizado');
   switch (`${metodo} ${rotaAluno[2] ?? ''}${rotaAluno[3] ?? ''}`) {
     case 'PUT ':
       gravar(b, corpo as DadosAluno, aluno, u.nome);

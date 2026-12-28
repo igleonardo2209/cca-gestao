@@ -68,6 +68,8 @@ CREATE TABLE usuario (
   trocar_senha boolean NOT NULL DEFAULT true,
   tentativas_falhas smallint NOT NULL DEFAULT 0, bloqueado_em timestamptz,
   totp_segredo_cifrado bytea, totp_ativo boolean NOT NULL DEFAULT false,
+  totp_ultimo bigint NOT NULL DEFAULT 0, -- o mesmo código não vale duas vezes
+ 
   ativo boolean NOT NULL DEFAULT true, ultimo_acesso timestamptz,
   preferencias jsonb NOT NULL DEFAULT '{}'  -- idioma, tema, texto, dashboard, notificações
 );
@@ -76,6 +78,17 @@ CREATE TABLE senha_historico (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   usuario_id bigint NOT NULL REFERENCES usuario,
   senha_hash text NOT NULL, em timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE codigo_reserva (          -- uso único, se a pessoa ficar sem o celular
+  usuario_id bigint NOT NULL REFERENCES usuario ON DELETE CASCADE,
+  codigo_hash text NOT NULL, usado_em timestamptz, PRIMARY KEY (usuario_id, codigo_hash)
+);
+CREATE TABLE sessao (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  token_hash text NOT NULL UNIQUE,      -- o cookie nunca é guardado
+  usuario_id bigint NOT NULL REFERENCES usuario ON DELETE CASCADE,
+  aparelho text NOT NULL, ip inet,
+  inicio timestamptz NOT NULL DEFAULT now(), ultimo_uso timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE acesso_log (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -524,7 +537,7 @@ CREATE TABLE lgpd_solicitacao (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   tipo text NOT NULL CHECK (tipo IN ('ACESSO','CORRECAO','EXCLUSAO','EXPORTACAO')),
   titular_tipo text NOT NULL CHECK (titular_tipo IN ('ALUNO','RESPONSAVEL','COLABORADOR')),
-  titular_id bigint NOT NULL, detalhe text,
+  titular_id bigint NOT NULL, solicitante text, detalhe text, prazo date NOT NULL,
   situacao text NOT NULL DEFAULT 'ABERTA' CHECK (situacao IN ('ABERTA','ATENDIDA','NEGADA')),
   resposta text, aberta_em timestamptz NOT NULL DEFAULT now(),
   concluida_por bigint REFERENCES usuario, concluida_em timestamptz
@@ -532,8 +545,10 @@ CREATE TABLE lgpd_solicitacao (
 CREATE TABLE consentimento (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   aluno_id bigint NOT NULL REFERENCES aluno, responsavel_id bigint REFERENCES responsavel,
-  finalidade text NOT NULL, concedido_em timestamptz NOT NULL, revogado_em timestamptz
+  finalidade text NOT NULL, assinado_em date NOT NULL, registrado_por bigint NOT NULL REFERENCES usuario,
+  revogado_em timestamptz
 );
+CREATE UNIQUE INDEX consentimento_vigente_uk ON consentimento (aluno_id, finalidade) WHERE revogado_em IS NULL;
 CREATE TABLE backup_execucao (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   tipo text NOT NULL CHECK (tipo IN ('DIARIO','SEMANAL','MANUAL')),
@@ -542,3 +557,10 @@ CREATE TABLE backup_execucao (
   situacao text NOT NULL CHECK (situacao IN ('EXECUTANDO','CONCLUIDO','FALHOU')),
   restauracao_testada_em timestamptz, erro text
 );
+CREATE TABLE restauracao_pedido (      -- nunca restaura por cima do banco em uso (D14)
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  backup_id bigint NOT NULL REFERENCES backup_execucao, motivo text NOT NULL,
+  situacao text NOT NULL DEFAULT 'SOLICITADA' CHECK (situacao IN ('SOLICITADA','CONCLUIDA','CANCELADA')),
+  pedido_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(), encerrado_em timestamptz
+);
+CREATE UNIQUE INDEX restauracao_aberta_uk ON restauracao_pedido ((true)) WHERE situacao = 'SOLICITADA';

@@ -51,13 +51,20 @@ export interface ChaveDoisFatores {
   uri: string;
 }
 
-export type AcaoAuditada = 'CRIOU' | 'ALTEROU' | 'EXCLUIU' | 'CONSULTOU';
-export const ACOES_AUDITADAS: AcaoAuditada[] = ['ALTEROU', 'CRIOU', 'EXCLUIU', 'CONSULTOU'];
+export type AcaoAuditada = 'CRIOU' | 'ALTEROU' | 'EXCLUIU' | 'CONSULTOU' | 'EXPORTOU';
+export const ACOES_AUDITADAS: AcaoAuditada[] = [
+  'ALTEROU',
+  'CRIOU',
+  'EXCLUIU',
+  'CONSULTOU',
+  'EXPORTOU',
+];
 export const TOM_ACAO = {
   CRIOU: 'sucesso',
   ALTEROU: 'aviso',
   EXCLUIU: 'erro',
   CONSULTOU: 'neutro',
+  EXPORTOU: 'aviso',
 } as const;
 export type ValorAuditado = string | number | boolean | null;
 export interface CampoAuditado {

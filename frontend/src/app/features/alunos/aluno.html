@@ -10,7 +10,7 @@
           t('documentos.emitir')
         }}</a>
       }
-      @if (podeEditar) {
+      @if (podeEditar && !a.anonimizado) {
         <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
       }
     </cca-cabecalho-pagina>
@@ -21,7 +21,7 @@
       [id]="a.id"
       [foto]="a.foto"
       (fotoChange)="trocarFoto()"
-      [editavel]="podeEditar"
+      [editavel]="podeEditar && !a.anonimizado"
     />
     <div class="situacao">
       <cca-etiqueta [tom]="tom[a.situacao]">{{ t('alunos.' + a.situacao) }}</cca-etiqueta>
@@ -292,9 +292,13 @@
       </ul>
     </section>
 
+    @if (podeEditar && !a.anonimizado) {
+      <cca-autorizacao-imagem [aluno]="a" (mudou)="trocarFoto()" />
+    }
+
     <cca-linha-do-tempo [movimentos]="a.movimentos" />
 
-    @if (podeEditar) {
+    @if (podeEditar && !a.anonimizado) {
       <div class="acoes">
         @if (a.situacao === 'ATIVO') {
           <button mat-stroked-button [disabled]="ocupado()" (click)="mudarSituacao('INATIVO')">

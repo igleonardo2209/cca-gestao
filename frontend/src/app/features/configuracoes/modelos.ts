@@ -60,6 +60,8 @@ export const LIMITES_SEGURANCA = {
   senhasLembradas: [0, 20],
   /** Sem uso por este tempo, a pessoa precisa entrar de novo. */
   sessaoMinutos: [10, 480],
+  /** Depois disso, a ficha de quem saiu aparece para a direção decidir. */
+  retencaoAnos: [1, 30],
 } as const;
 export type Seguranca = Record<keyof typeof LIMITES_SEGURANCA, number>;
 export const SEGURANCA_PADRAO: Seguranca = {
@@ -67,6 +69,7 @@ export const SEGURANCA_PADRAO: Seguranca = {
   senhaValidade: 90,
   senhasLembradas: 5,
   sessaoMinutos: 60,
+  retencaoAnos: 5,
 };
 
 export interface Configuracao {

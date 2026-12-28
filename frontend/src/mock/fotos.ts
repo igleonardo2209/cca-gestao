@@ -3,6 +3,7 @@ import type { DonoFoto } from '../app/shared/fotos.service';
 import type { Banco, UsuarioSimulado } from './dados';
 import { permissoesDe } from './dados';
 import { exigirValido, Falha } from './falha';
+import { conferirImagem } from './lgpd';
 import { alunosVisiveis, turmasVisiveis } from './turmas';
 
 export interface FotoGravada {
@@ -87,6 +88,10 @@ export function rotasFotos(
   const mover = (tipo: string) =>
     pessoa.movimentos.push({ tipo, dados: {}, em: new Date().toISOString(), por: u.nome });
   if (metodo === 'PUT') {
+    if (dono === 'alunos') {
+      if (b.alunos.find((a) => a.id === id)!.anonimizado) throw new Falha(409, 'anonimizado');
+      conferirImagem(b, id);
+    }
     const { imagem } = corpo as { imagem: string };
     exigirValido(
       typeof imagem === 'string' &&

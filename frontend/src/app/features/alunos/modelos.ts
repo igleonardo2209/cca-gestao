@@ -1,6 +1,7 @@
 import { Endereco, Movimento } from '../../shared/modelos-pessoa';
 import { NotasDoAluno } from '../avaliacoes/modelos';
 import { FrequenciaIdioma } from '../frequencia/modelos';
+import { AutorizacaoImagem } from '../seguranca/privacidade';
 import { TurmaDoAluno } from '../turmas/modelos';
 
 export type SituacaoAluno = 'ATIVO' | 'INATIVO' | 'DESISTENTE';
@@ -28,6 +29,7 @@ export interface Responsavel {
   telefone: string;
   email: string;
   endereco: Endereco;
+  anonimizado?: boolean;
 }
 export interface ResponsavelComAlunos extends Responsavel {
   alunos: { id: number; codigo: string; nome: string; parentesco: Parentesco }[];
@@ -73,6 +75,10 @@ export interface Aluno extends DadosAluno {
   id: number;
   /** Versão da foto de perfil; 0 quando não há. */
   foto: number;
+  /** Última autorização de uso de imagem, valendo ou retirada. */
+  imagem: AutorizacaoImagem | null;
+  /** Dados pessoais apagados a pedido, pela LGPD. Não tem volta. */
+  anonimizado?: boolean;
   codigo: string;
   situacao: SituacaoAluno;
   /** Voltou depois de parar: precisa de teste antes de seguir em qualquer idioma. */

@@ -33,7 +33,20 @@ export function segurancaInicial(): Pick<
       colaboradorId,
       aparelho,
     })),
-    alertas: [],
+    alertas: [
+      {
+        id: 1,
+        em: ha(7 * DIA),
+        tipo: 'BACKUP_FALHOU',
+        dados: { data: new Date(Date.now() - 7 * DIA * MINUTO).toLocaleDateString('pt-BR') },
+        rota: '/seguranca/backups',
+        tratado: {
+          por: 'Helena Prado',
+          em: ha(6 * DIA),
+          conclusao: 'Avisado o responsável técnico. O backup do dia seguinte funcionou.',
+        },
+      },
+    ],
     auditoria: [],
   };
 }

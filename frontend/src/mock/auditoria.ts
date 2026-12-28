@@ -116,6 +116,15 @@ export const COLECOES: Record<string, Colecao> = {
     chave: (x) => `${x['dono']}-${x['id']}`,
     pessoa: (x) => ({ tipo: x['dono'] as Pessoa['tipo'], id: n(x['id']) }),
   },
+  backups: { modulo: 'seguranca', texto: (_, x) => `Backup ${x['id']}` },
+  restauracoes: { modulo: 'seguranca', texto: (_, x) => `Backup ${x['backupId']}` },
+  pedidosLgpd: {
+    modulo: 'seguranca',
+    pessoa: (x) => x['titular'] as Pessoa,
+    texto: () => 'LGPD',
+    rota: (x) => `/seguranca/lgpd/${x['id']}`,
+  },
+  consentimentos: { modulo: 'fotos', pessoa: aluno },
   idiomas: { modulo: 'configuracoes', chave: (x) => String(x['nome']), texto: nome },
 };
 /** Objetos únicos: cada chave de primeiro nível é um registro. */
@@ -149,7 +158,7 @@ export const IGNORADOS = new Set(
 );
 /** Só se diz que mudou: endereço, saúde, texto livre sobre a pessoa ou segredo. */
 const OCULTOS = new Set(
-  'senha doisFatores endereco nascimento observacao justificativa motivo conteudo ausencias logo'.split(
+  'senha doisFatores endereco nascimento observacao justificativa motivo conteudo ausencias logo texto solicitante detalhe resposta titular'.split(
     ' ',
   ),
 );
@@ -217,6 +226,12 @@ function campos(b: Banco, de: Item, para: Item, ignora: string[] = []): CampoAud
     .flatMap((c) => comparar(b, c, de[c], para[c]) ?? []);
 }
 
+/** Anonimizar não pode deixar os dados antigos aqui: fica só o fato. */
+const diferencas = (b: Banco, de: Item, para: Item, ignora?: string[]): CampoAuditado[] =>
+  para['anonimizado'] && !de['anonimizado']
+    ? [{ campo: 'anonimizado', de: false, para: true }]
+    : campos(b, de, para, ignora);
+
 /** A foto do banco antes da gravação, sem o que não se compara. */
 export function fotografar(b: Banco): Partial<Banco> {
   const parte = Object.fromEntries(Object.entries(b).filter(([k]) => !FORA.includes(k)));
@@ -249,7 +264,7 @@ export function auditar(b: Banco, antes: Partial<Banco>, u: UsuarioSimulado): vo
       const [x, y] = [de.get(k), para.get(k)];
       const acao: AcaoAuditada = !x ? 'CRIOU' : !y ? 'EXCLUIU' : 'ALTEROU';
       // Na criação e na exclusão basta o registro; os campos estão nele ou deixaram de existir.
-      const mudou = x && y ? campos(b, x, y, c.ignora) : [];
+      const mudou = x && y ? diferencas(b, x, y, c.ignora) : [];
       if (acao === 'ALTEROU' && !mudou.length) continue;
       const item = (y ?? x)!;
       gravarAuditoria(b, u, {
