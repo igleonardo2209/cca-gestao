@@ -42,7 +42,7 @@ test('professor planeja, coordenação pede ajuste e o professor atende', async 
   await trocarPara(page, 'Professor');
   await page
     .getByRole('region', { name: 'Planejamentos pendentes' })
-    .getByRole('link', { name: 'Intro Tarde, Segunda-feira, 15 de março', exact: true })
+    .getByRole('link', { name: /^Seg 15 Mar Intro Tarde/ })
     .click();
   await expect(page.getByText('Inclua uma atividade de escuta.')).toBeVisible();
   await page.getByLabel('Atividades planejadas').fill('Áudio da página 20 e diálogo.');

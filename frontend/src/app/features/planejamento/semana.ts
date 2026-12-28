@@ -9,9 +9,11 @@ import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, dataValida, hojeIso, somarDias } from '../../shared/formatos';
 import { DataAulaPipe } from '../frequencia/data-aula';
+import { Dia } from './dia';
 import { AulaPlanejada, segundaDe, TOM_PLANO } from './modelos';
 import { PendenciasDePlano } from './pendencias';
 import { PlanejamentoService } from './planejamento.service';
+import { SeloTurma } from './selo-turma';
 
 /** Aulas da semana e o planejamento de cada uma. Semana e filtros ficam no endereço. */
 @Component({
@@ -19,6 +21,7 @@ import { PlanejamentoService } from './planejamento.service';
     CabecalhoPagina,
     DataAulaPipe,
     DataLocalPipe,
+    Dia,
     Estado,
     Etiqueta,
     MatButtonModule,
@@ -26,6 +29,7 @@ import { PlanejamentoService } from './planejamento.service';
     MatInputModule,
     PendenciasDePlano,
     RouterLink,
+    SeloTurma,
     TranslocoDirective,
   ],
   template: `
@@ -86,24 +90,24 @@ import { PlanejamentoService } from './planejamento.service';
           <cca-estado tipo="carregando" />
         } @else {
           @for (d of dias(); track d.data) {
-            <section class="cartao">
-              <h3>{{ d.data | dataAula }}</h3>
+            <section class="cartao dia">
+              <h3>
+                <cca-dia [data]="d.data" />
+              </h3>
               <ul class="itens">
                 @for (a of d.aulas; track a.turmaId) {
                   <li>
-                    <span>
-                      <strong>
-                        @if (a.emoji) {
-                          <span aria-hidden="true">{{ a.emoji }} </span>
-                        }
-                        {{ a.turma }}</strong
-                      >
-                      <span class="suave">
-                        @if (a.inicio) {
-                          {{ a.inicio }}–{{ a.fim }} ·
-                        }
-                        {{ a.livro }} · {{ a.professor }}</span
-                      >
+                    <span class="aula">
+                      <cca-selo-turma [emoji]="a.emoji" [nome]="a.turma" />
+                      <span class="nome">
+                        <strong>{{ a.turma }}</strong>
+                        <span class="suave">
+                          @if (a.inicio) {
+                            {{ a.inicio }}–{{ a.fim }} ·
+                          }
+                          {{ a.livro }} · {{ a.professor }}</span
+                        >
+                      </span>
                     </span>
                     <span class="acoes">
                       <cca-etiqueta [tom]="tons[a.situacao]">{{
@@ -132,6 +136,45 @@ import { PlanejamentoService } from './planejamento.service';
         }
       </section>
     </ng-container>
+  `,
+  styles: `
+    .dia {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .dia h3 {
+      margin: 0;
+    }
+    .itens li {
+      padding: 12px 0;
+    }
+    .itens li:first-child {
+      border-top: 0;
+      padding-top: 6px;
+    }
+    .itens li:last-child {
+      padding-bottom: 0;
+    }
+    .aula {
+      display: flex;
+      flex: 1 1 260px;
+      align-items: center;
+      gap: 12px;
+    }
+    .nome {
+      min-width: 0;
+    }
+    .nome .suave {
+      display: block;
+    }
+    @media (max-width: 599px) {
+      .dia {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+    }
   `,
 })
 export class SemanaDePlanejamento {

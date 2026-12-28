@@ -18,6 +18,7 @@
 - Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
 
 ### Alterado
+- Planejamento: datas em formato de calendário e turmas com emoji, no lugar dos links azuis.
 - "Game Changer" passa a "Global Changer". Seus dados de demonstração voltam ao estado inicial nesta versão.
 - O fechamento passa a ser do livro, não do ano, e não encerra mais a turma. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Professor passa a ver os alunos das próprias turmas. Seus dados de demonstração voltam ao estado inicial nesta versão.
