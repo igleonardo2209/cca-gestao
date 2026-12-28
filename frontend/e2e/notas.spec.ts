@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 test('professor lança as notas de uma prova e vê o total e a situação', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.goto('/avaliacoes');
-  await page.getByRole('link', { name: 'Abrir notas: Intro Tarde' }).click();
+  await page.locator('main').getByRole('link', { name: 'Intro Tarde', exact: true }).click();
   await page.getByRole('link', { name: 'Unidades 5-6' }).click();
   await expect(page.getByRole('heading', { name: 'Unidades 5-6' })).toBeVisible();
 
@@ -189,4 +189,21 @@ test('Espacio Joven: divide os pontos da unidade antes de lançar as notas', asy
   await expect(page.getByText('a divisão não muda mais')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mudar divisão' })).toHaveCount(0);
   await semProblemas(page);
+});
+
+test('notas em cartões: média, recuperação e a lista de antes', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/avaliacoes');
+  const cartoes = page.locator('cca-cartao-turma');
+  await expect(cartoes).toHaveCount(6);
+  const primeiro = cartoes.filter({ hasText: 'Intro Tarde' });
+  await expect(primeiro).toContainText('Seg e Qua, 14:00–15:30');
+  await expect(primeiro).toContainText(/Média da turma\s*\d/);
+  await expect(primeiro).toContainText('Em recuperação: 1');
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Lista' }).click();
+  await page.getByRole('link', { name: 'Abrir notas: Intro Tarde' }).click();
+  await expect(page.getByRole('heading', { name: 'Notas de Intro Tarde' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('link', { name: 'Abrir notas: Intro Tarde' })).toBeVisible();
 });

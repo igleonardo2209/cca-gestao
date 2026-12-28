@@ -169,3 +169,22 @@ test('professor escolhe a data e abre a aula pela lista da turma', async ({ page
   await expect(page).toHaveURL(/\/frequencia\/1\/2027-03-08$/);
   await expect(page.getByRole('button', { name: 'Salvar aula' })).toBeVisible();
 });
+
+test('frequência em cartões: percentual do período, alerta e a lista de antes', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/frequencia');
+  const cartoes = page.locator('cca-cartao-turma');
+  await expect(cartoes).toHaveCount(6);
+  const primeiro = cartoes.filter({ hasText: 'Intro Tarde' });
+  await expect(primeiro).toContainText(/Frequência\s*\d+/);
+  await expect(primeiro).toContainText(/Aulas dadas: [1-9]/);
+  await expect(primeiro).toContainText('Alunos em alerta: 1');
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Lista' }).click();
+  await expect(page.getByRole('link', { name: 'Ver aulas: Intro Tarde' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cartões' }).click();
+  await primeiro.getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'Aulas de Intro Tarde' })).toBeVisible();
+});

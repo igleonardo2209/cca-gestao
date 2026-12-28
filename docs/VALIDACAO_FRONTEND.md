@@ -46,4 +46,5 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
+| Turmas em cartões também em Avaliações e notas e em Frequência | O mesmo cartão, com a média da turma ou a frequência no rodapé | D55 |
 | No cartão da turma, mostrar onde ela está no livro, não a quantidade de alunos | Barra com as páginas feitas do livro | D53 |

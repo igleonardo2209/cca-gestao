@@ -36,6 +36,20 @@ export interface TurmaResumo extends DadosTurma {
   /** O livro ainda não tem avaliação em uso: a turma funciona, mas não recebe notas. */
   semAvaliacao: boolean;
 }
+/** O que o cartão mostra em qualquer tela. */
+export type DadosDoCartao = Pick<
+  TurmaResumo,
+  | 'id'
+  | 'nome'
+  | 'emoji'
+  | 'codigo'
+  | 'idioma'
+  | 'livro'
+  | 'nivel'
+  | 'professor'
+  | 'substituto'
+  | 'horarios'
+>;
 export interface AlunoDaTurma {
   id: number;
   foto: number;

@@ -11,13 +11,12 @@ import {
 import { Etiqueta } from '../../shared/etiqueta';
 import { HorariosPipe } from '../../shared/horarios';
 import { Icone } from '../../shared/icone';
-import { Andamento } from '../andamento/modelos';
-import { TurmaResumo } from './modelos';
+import { DadosDoCartao, TurmaResumo } from './modelos';
 
 /** As mesmas cores dos gráficos: inglês em azul, espanhol em vermelho. */
 const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
 
-/** Uma turma na lista. O cartão inteiro abre a turma. */
+/** Uma turma na lista. O cartão inteiro é o link; o rodapé é de cada tela. */
 @Component({
   selector: 'cca-cartao-turma',
   imports: [Etiqueta, HorariosPipe, Icone, RouterLink, TranslocoDirective],
@@ -34,12 +33,18 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
           }
         </span>
         <div class="nome">
-          <h2>
-            <a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
-          </h2>
+          <div class="titulo" role="heading" [attr.aria-level]="nivelTitulo()">
+            @if (destino(); as d) {
+              <a [routerLink]="d">{{ x.nome }}</a>
+            } @else {
+              {{ x.nome }}
+            }
+          </div>
           <p class="suave">{{ x.codigo }} · {{ x.idioma }}</p>
         </div>
-        <cca-icone class="seta" [desenho]="icones.seta" />
+        @if (destino()) {
+          <cca-icone class="seta" [desenho]="icones.seta" />
+        }
       </header>
       <ul>
         <li>
@@ -67,41 +72,23 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
             >{{ x.horarios | horarios }}</span
           >
         </li>
-        <li>
-          <cca-icone [desenho]="icones.turma" />
-          <span class="linha">
-            {{ t('turmas.alunos_de', { n: x.alunoIds.length, total: x.capacidade }) }}
-            @if (x.situacao === 'ENCERRADA') {
-              <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
-            } @else if (x.lotacao !== 'LIVRE') {
-              <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
-                t('turmas.' + x.lotacao)
-              }}</cca-etiqueta>
-            }
-          </span>
-        </li>
-      </ul>
-      @if (andamento(); as a) {
-        <footer>
-          <p class="linha">
-            <strong>{{ t('turmas.progresso') }}</strong>
-            @if (a.total) {
-              <strong class="numero">{{ inteiro(a.percentual!) }}%</strong>
-            }
-          </p>
-          @if (a.total) {
-            <span class="trilho" aria-hidden="true"><i [style.width.%]="a.percentual"></i></span>
-            <p class="suave">{{ t('turmas.livro_ate', { n: a.feitas, total: a.total }) }}</p>
-          } @else {
-            <p class="suave">
-              @if (a.feitas) {
-                {{ t('turmas.livro_feitas', { n: a.feitas }) }} ·
+        @if (ocupacao(); as o) {
+          <li>
+            <cca-icone [desenho]="icones.turma" />
+            <span class="linha">
+              {{ t('turmas.alunos_de', { n: o.alunoIds.length, total: o.capacidade }) }}
+              @if (o.situacao === 'ENCERRADA') {
+                <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
+              } @else if (o.lotacao !== 'LIVRE') {
+                <cca-etiqueta [tom]="o.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
+                  t('turmas.' + o.lotacao)
+                }}</cca-etiqueta>
               }
-              {{ t('turmas.livro_sem_total') }}
-            </p>
-          }
-        </footer>
-      }
+            </span>
+          </li>
+        }
+      </ul>
+      <ng-content />
     </article>
   `,
   styles: `
@@ -110,6 +97,7 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
       --tom-fundo: var(--roxo-fundo);
       --tom-selo: var(--roxo-selo);
       display: block;
+      height: 100%;
     }
     :host(.azul) {
       --tom: var(--azul);
@@ -122,6 +110,7 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
       --tom-selo: var(--vermelho-selo);
     }
     article {
+      box-sizing: border-box;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -135,7 +124,7 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
         border-color 0.15s,
         box-shadow 0.15s;
     }
-    article:hover {
+    article:has(a):hover {
       border-color: var(--tom);
       box-shadow: 0 6px 18px light-dark(#0a10301f, #0006);
     }
@@ -166,18 +155,19 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
       flex: 1;
       min-width: 0;
     }
-    h2 {
-      margin: 0;
+    .titulo {
       font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.3;
       overflow-wrap: anywhere;
     }
-    h2 a {
+    .titulo a {
       color: var(--texto);
       text-decoration: none;
       outline: none;
     }
     /* O link cobre o cartão. */
-    h2 a::after {
+    .titulo a::after {
       content: '';
       position: absolute;
       inset: 0;
@@ -221,9 +211,6 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
       font-weight: 600;
       white-space: nowrap;
     }
-    footer {
-      padding: 0 16px 16px;
-    }
     .linha {
       display: flex;
       flex-wrap: wrap;
@@ -231,33 +218,16 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
       align-items: center;
       margin: 0;
     }
-    footer .linha {
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-    footer .suave {
-      margin: 6px 0 0;
-      font-size: 0.875rem;
-    }
-    .trilho {
-      display: block;
-      overflow: hidden;
-      height: 8px;
-      border-radius: 4px;
-      background: var(--linha);
-    }
-    .trilho i {
-      display: block;
-      height: 100%;
-      border-radius: 4px;
-      background: var(--tom);
-    }
   `,
 })
 export class CartaoTurma {
-  readonly turma = input.required<TurmaResumo>();
-  /** Páginas feitas do livro atual. Turma encerrada não tem. */
-  readonly andamento = input<Andamento>();
+  readonly turma = input.required<DadosDoCartao>();
+  /** Para onde o cartão leva. Sem destino, ele só informa. */
+  readonly destino = input<(string | number)[] | null>(null);
+  readonly ocupacao =
+    input<Pick<TurmaResumo, 'alunoIds' | 'capacidade' | 'situacao' | 'lotacao'>>();
+  /** Nível do título, para seguir a ordem da página. */
+  readonly nivelTitulo = input(2);
   protected readonly icones = {
     turma: mdiAccountGroupOutline,
     livro: mdiBookOpenPageVariantOutline,
@@ -266,6 +236,4 @@ export class CartaoTurma {
     seta: mdiChevronRight,
   };
   protected readonly tom = computed(() => TONS[this.turma().idioma] ?? '');
-  /** Só mostra 100% quando acabou mesmo. */
-  protected readonly inteiro = Math.floor;
 }

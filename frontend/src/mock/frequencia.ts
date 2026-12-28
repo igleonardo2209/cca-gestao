@@ -21,7 +21,7 @@ import { avisar, comPermissao, darBaixa, retirarAvisos } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { lerPaginas, paginasNaAula } from './paginas';
 import { cicloNaData, diaLetivo } from './regras-turma';
-import { anotar, TurmaGravada, turmasVisiveis } from './turmas';
+import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AulaGravada extends ConteudoAula {
   turmaId: number;
@@ -142,10 +142,7 @@ function painel(b: Banco, turmas: TurmaGravada[], inicio?: string, fim?: string)
     turmas: ativas.map((t) => {
       const aulas = b.aulas.filter((a) => a.turmaId === t.id && a.data >= de && a.data <= ate);
       return {
-        id: t.id,
-        nome: t.nome,
-        idioma: t.idioma,
-        professor: b.equipe.find((c) => c.id === t.professorId)!.nome,
+        ...cartaoDaTurma(b, t),
         aulas: aulas.length,
         emAlerta: alunos.filter((a) => a.turmaId === t.id && a.alerta).length,
         ...totais(

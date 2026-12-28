@@ -884,6 +884,7 @@
     "excluida": "Registro eliminado."
   },
   "notas": {
+    "media_turma": "Promedio del grupo",
     "titulo": "Notas",
     "descricao": "Notas por unidad, recuperaciones y boletines.",
     "abrir": "Abrir notas",

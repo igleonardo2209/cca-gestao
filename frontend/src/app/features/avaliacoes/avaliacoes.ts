@@ -1,11 +1,14 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, computed, inject, input, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AlternarVisao, lerVisao } from '../../shared/alternar-visao';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { CartaoTurma } from '../turmas/cartao-turma';
+import { MedidaCartao } from '../turmas/medida-cartao';
 import { AvaliacoesService } from './avaliacoes.service';
 import { AlunoEmRecuperacao, TurmaNoPainel } from './modelos';
 import { NotaPipe } from './nota';
@@ -13,11 +16,14 @@ import { NotaPipe } from './nota';
 /** Notas por turma e quem está em recuperação. */
 @Component({
   imports: [
+    AlternarVisao,
     CabecalhoPagina,
+    CartaoTurma,
     Celula,
     Estado,
     Etiqueta,
     MatButtonModule,
+    MedidaCartao,
     NotaPipe,
     RouterLink,
     Tabela,
@@ -31,35 +37,79 @@ import { NotaPipe } from './nota';
       @if (pagina.hasValue()) {
         @let d = pagina.value();
         <section class="pilha">
-          <h2>{{ t('modulos.turmas') }}</h2>
-          <cca-tabela
-            [colunas]="colunasTurma"
-            [linhas]="d.turmas"
-            [titulo]="t('modulos.turmas')"
-            [buscavel]="false"
-          >
-            <ng-template ccaCelula="nome" let-x
-              ><span>
-                @if (x.emoji) {
-                  <span aria-hidden="true">{{ x.emoji }} </span>
-                }
-                {{ x.nome }}</span
-              ></ng-template
-            >
-            <ng-template ccaCelula="media" let-x>{{ x.media | nota }}</ng-template>
-            <ng-template ccaCelula="acao" let-x>
-              @if (x.semAvaliacao) {
-                <cca-etiqueta>{{ t('notas.sem_criterios') }}</cca-etiqueta>
-              } @else {
-                <a
-                  mat-stroked-button
-                  [routerLink]="[x.chave]"
-                  [attr.aria-label]="t('notas.abrir') + ': ' + x.nome"
-                  >{{ t('notas.abrir') }}</a
-                >
+          <div class="barra-lista">
+            <h2>{{ t('modulos.turmas') }}</h2>
+            <cca-alternar-visao [visao]="vista()" />
+          </div>
+          @if (vista() === 'cartoes') {
+            <ul class="cartoes">
+              @for (x of d.turmas; track x.chave) {
+                <li>
+                  <cca-cartao-turma
+                    [turma]="x"
+                    [destino]="x.semAvaliacao ? null : [x.chave]"
+                    [nivelTitulo]="3"
+                  >
+                    @if (x.semAvaliacao) {
+                      <cca-medida-cartao [rotulo]="t('notas.media_turma')">
+                        <cca-etiqueta>{{ t('notas.sem_criterios') }}</cca-etiqueta>
+                      </cca-medida-cartao>
+                    } @else {
+                      <cca-medida-cartao
+                        [rotulo]="t('notas.media_turma')"
+                        [valor]="x.media | nota"
+                        [barra]="x.media ?? 0"
+                      >
+                        @if (x.emRecuperacao) {
+                          <cca-etiqueta tom="erro"
+                            >{{ t('notas.em_recuperacao') }}: {{ x.emRecuperacao }}</cca-etiqueta
+                          >
+                        } @else if (!x.faltando) {
+                          {{ t('notas.ninguem_recuperacao') }}
+                        }
+                        @if (x.faltando) {
+                          <cca-etiqueta tom="aviso"
+                            >{{ t('notas.faltando') }}: {{ x.faltando }}</cca-etiqueta
+                          >
+                        }
+                      </cca-medida-cartao>
+                    }
+                  </cca-cartao-turma>
+                </li>
+              } @empty {
+                <li class="suave">{{ t('turmas.nenhuma') }}</li>
               }
-            </ng-template>
-          </cca-tabela>
+            </ul>
+          } @else {
+            <cca-tabela
+              [colunas]="colunasTurma"
+              [linhas]="d.turmas"
+              [titulo]="t('modulos.turmas')"
+              [buscavel]="false"
+            >
+              <ng-template ccaCelula="nome" let-x
+                ><span>
+                  @if (x.emoji) {
+                    <span aria-hidden="true">{{ x.emoji }} </span>
+                  }
+                  {{ x.nome }}</span
+                ></ng-template
+              >
+              <ng-template ccaCelula="media" let-x>{{ x.media | nota }}</ng-template>
+              <ng-template ccaCelula="acao" let-x>
+                @if (x.semAvaliacao) {
+                  <cca-etiqueta>{{ t('notas.sem_criterios') }}</cca-etiqueta>
+                } @else {
+                  <a
+                    mat-stroked-button
+                    [routerLink]="[x.chave]"
+                    [attr.aria-label]="t('notas.abrir') + ': ' + x.nome"
+                    >{{ t('notas.abrir') }}</a
+                  >
+                }
+              </ng-template>
+            </cca-tabela>
+          }
           <p class="suave">{{ t('notas.faltando_ajuda') }}</p>
         </section>
         <section class="pilha">
@@ -108,6 +158,8 @@ import { NotaPipe } from './nota';
 })
 export class PainelDeNotas {
   private readonly servico = inject(AvaliacoesService);
+  readonly visao = input<string>();
+  protected readonly vista = computed(() => lerVisao(this.visao()));
   protected readonly pagina = resource({ loader: () => this.servico.painel() });
 
   protected readonly colunasTurma: Coluna<TurmaNoPainel>[] = [

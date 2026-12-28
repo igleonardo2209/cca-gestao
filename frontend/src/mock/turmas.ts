@@ -9,6 +9,7 @@ import {
   Turma,
   TurmaDoAluno,
   TurmaDoProfessor,
+  DadosDoCartao,
   TurmaResumo,
 } from '../app/features/turmas/modelos';
 import { emojiValido } from '../app/features/turmas/emoji';
@@ -170,6 +171,12 @@ export function resumoDaTurma(b: Banco, t: TurmaGravada): TurmaResumo {
     lotacao: cheia >= 100 ? 'LOTADA' : cheia >= b.parametros.alertaOcupacao ? 'QUASE' : 'LIVRE',
     semAvaliacao: !avaliacao,
   };
+}
+
+export function cartaoDaTurma(b: Banco, t: TurmaGravada): DadosDoCartao {
+  const { id, nome, emoji, codigo, idioma, livro, nivel, professor, substituto, horarios } =
+    resumoDaTurma(b, t);
+  return { id, nome, emoji, codigo, idioma, livro, nivel, professor, substituto, horarios };
 }
 
 function detalhe(b: Banco, t: TurmaGravada): Turma {

@@ -884,6 +884,7 @@
     "excluida": "Registro excluído."
   },
   "notas": {
+    "media_turma": "Média da turma",
     "titulo": "Notas",
     "descricao": "Notas por unidade, recuperações e boletins.",
     "abrir": "Abrir notas",

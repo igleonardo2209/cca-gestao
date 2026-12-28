@@ -2,9 +2,10 @@ import { Component, computed, inject, input, resource, signal } from '@angular/c
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
+import { AlternarVisao, lerVisao } from '../../shared/alternar-visao';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
@@ -13,11 +14,13 @@ import { textoHorarios } from '../../shared/horarios';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
 import { AndamentoService } from '../andamento/andamento.service';
 import { CartaoTurma } from './cartao-turma';
+import { MedidaCartao } from './medida-cartao';
 import { TurmaResumo } from './modelos';
 import { TurmasService } from './turmas.service';
 
 @Component({
   imports: [
+    AlternarVisao,
     CabecalhoPagina,
     CartaoTurma,
     Celula,
@@ -26,6 +29,7 @@ import { TurmasService } from './turmas.service';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MedidaCartao,
     RouterLink,
     Tabela,
     TranslocoDirective,
@@ -78,17 +82,11 @@ import { TurmasService } from './turmas.service';
             </select>
           </mat-form-field>
         </div>
-        <div class="resumo">
+        <div class="barra-lista">
           <p class="suave" role="status">
             {{ t('tabela.resultados', { total: filtradas().length }) }}
           </p>
-          <div class="visoes" role="group" [attr.aria-label]="t('turmas.visao')">
-            @for (v of visoes; track v) {
-              <button type="button" [attr.aria-pressed]="v === vista()" (click)="ver(v)">
-                {{ t('turmas.visao_' + v) }}
-              </button>
-            }
-          </div>
+          <cca-alternar-visao [visao]="vista()" />
         </div>
         @if (!filtradas().length) {
           <cca-estado
@@ -98,7 +96,26 @@ import { TurmasService } from './turmas.service';
         } @else if (vista() === 'cartoes') {
           <ul class="cartoes">
             @for (x of filtradas(); track x.id) {
-              <li><cca-cartao-turma [turma]="x" [andamento]="andamentos().get(x.id)" /></li>
+              <li>
+                <cca-cartao-turma [turma]="x" [destino]="[x.id]" [ocupacao]="x">
+                  @if (andamentos().get(x.id); as a) {
+                    <cca-medida-cartao
+                      [rotulo]="t('turmas.progresso')"
+                      [valor]="a.total ? inteiro(a.percentual!) + '%' : null"
+                      [barra]="a.total ? a.percentual : null"
+                    >
+                      @if (a.total) {
+                        {{ t('turmas.livro_ate', { n: a.feitas, total: a.total }) }}
+                      } @else {
+                        @if (a.feitas) {
+                          {{ t('turmas.livro_feitas', { n: a.feitas }) }} ·
+                        }
+                        {{ t('turmas.livro_sem_total') }}
+                      }
+                    </cca-medida-cartao>
+                  }
+                </cca-cartao-turma>
+              </li>
             }
           </ul>
         } @else {
@@ -171,21 +188,6 @@ import { TurmasService } from './turmas.service';
         grid-template-columns: 1.4fr 1fr 1fr 1fr;
       }
     }
-    .resumo {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .cartoes {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-      gap: 16px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
     small {
       display: block;
     }
@@ -201,11 +203,9 @@ export class Turmas {
   private readonly servico = inject(TurmasService);
   private readonly andamentoServico = inject(AndamentoService);
   private readonly t = inject(TranslocoService);
-  private readonly router = inject(Router);
   /** Vem do endereço, para continuar igual ao voltar de uma turma. */
   readonly visao = input<string>();
-  protected readonly visoes = ['cartoes', 'lista'] as const;
-  protected readonly vista = computed(() => (this.visao() === 'lista' ? 'lista' : 'cartoes'));
+  protected readonly vista = computed(() => lerVisao(this.visao()));
   protected readonly podeEditar = inject(SessaoService).pode('turmas:editar');
   protected readonly lotacoes = ['LIVRE', 'QUASE', 'LOTADA'] as const;
   protected readonly busca = signal('');
@@ -219,6 +219,8 @@ export class Turmas {
     () =>
       new Map((this.andamento.hasValue() ? this.andamento.value() : []).map((a) => [a.turmaId, a])),
   );
+  /** Só mostra 100% quando acabou mesmo. */
+  protected readonly inteiro = Math.floor;
   private readonly turmas = computed(() => (this.lista.hasValue() ? this.lista.value() : []));
   protected readonly idiomas = computed(() => [...new Set(this.turmas().map((x) => x.idioma))]);
   protected readonly filtradas = computed(() => {
@@ -244,13 +246,6 @@ export class Turmas {
         textoHorarios(x.horarios, this.t),
       ].join(' '),
     );
-  }
-  protected ver(v: string): void {
-    void this.router.navigate([], {
-      queryParams: { visao: v === 'cartoes' ? null : v },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
   }
   protected readonly colunas: Coluna<TurmaResumo>[] = [
     { id: 'nome', rotulo: 'turmas.turma', valor: (x) => x.nome },

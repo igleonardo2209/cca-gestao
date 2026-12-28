@@ -492,6 +492,24 @@ T['turmas: cartões, busca e lista'] = async (f) => {
   await f.tocar('link', 'Espacio Joven Manhã');
   await f.achar('titulo', /Espacio Joven Manhã/);
 };
+T['notas e frequência: turmas em cartões'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/avaliacoes');
+  await f.achar('texto', 'Média da turma');
+  await f.ok('notas em cartões');
+  await f.foto('notas-cartoes');
+  await f.tocar('link', 'Intro Tarde');
+  await f.achar('titulo', 'Notas de Intro Tarde');
+  await f.ir('/frequencia');
+  await f.achar('texto', /Aulas dadas: /);
+  await f.ok('frequência em cartões');
+  await f.foto('frequencia-cartoes');
+  await f.tocar('botao', 'Lista');
+  await f.achar('link', 'Ver aulas: Intro Tarde');
+  await f.tocar('botao', 'Cartões');
+  await f.tocar('link', 'Intro Tarde');
+  await f.achar('titulo', 'Aulas de Intro Tarde');
+};
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/turmas/1/editar');

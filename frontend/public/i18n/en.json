@@ -884,6 +884,7 @@
     "excluida": "Record deleted."
   },
   "notas": {
+    "media_turma": "Class average",
     "titulo": "Grades",
     "descricao": "Grades by unit, retakes and report cards.",
     "abrir": "Open grades",

@@ -1,3 +1,4 @@
+import { DadosDoCartao } from '../turmas/modelos';
 import { Papel } from '../configuracoes/modelos';
 import { Resultado } from '../ano-letivo/modelos';
 import { LivroDaTurma } from '../turmas/modelos';
@@ -138,13 +139,8 @@ export interface NotasDaTurma {
   podeLancar: boolean;
   alunos: AlunoDaGrade[];
 }
-export interface TurmaNoPainel {
-  id: number;
+export interface TurmaNoPainel extends DadosDoCartao {
   chave: string;
-  emoji: string;
-  nome: string;
-  livro: string;
-  professor: string;
   media: number | null;
   emRecuperacao: number;
   /** Notas que faltam nas provas já começadas. */

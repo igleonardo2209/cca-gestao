@@ -1,5 +1,6 @@
 import { Paginas } from '../andamento/modelos';
 import { DadosPlano } from '../planejamento/modelos';
+import { DadosDoCartao } from '../turmas/modelos';
 import { Horario } from '../../shared/modelos-pessoa';
 
 export const SITUACOES = ['PRESENTE', 'AUSENTE', 'JUSTIFICADO'] as const;
@@ -28,11 +29,7 @@ export interface FrequenciaAluno extends FrequenciaIdioma {
   turmaId: number;
   turma: string;
 }
-export interface FrequenciaTurma extends Totais {
-  id: number;
-  nome: string;
-  idioma: string;
-  professor: string;
+export interface FrequenciaTurma extends Totais, DadosDoCartao {
   aulas: number;
   emAlerta: number;
 }

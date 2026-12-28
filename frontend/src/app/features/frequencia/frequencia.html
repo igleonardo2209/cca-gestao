@@ -52,23 +52,51 @@
   } @else if (dados()) {
     @let d = dados()!;
     <section class="pilha">
-      <h2>{{ t('modulos.turmas') }}</h2>
-      <cca-tabela
-        [colunas]="colunasTurma"
-        [linhas]="d.turmas"
-        [titulo]="t('modulos.turmas')"
-        [buscavel]="false"
-      >
-        <ng-template ccaCelula="percentual" let-x>{{ x.percentual | percentual }}</ng-template>
-        <ng-template ccaCelula="acao" let-x>
-          <a
-            mat-stroked-button
-            [routerLink]="[x.id]"
-            [attr.aria-label]="t('frequencia.ver_aulas') + ': ' + x.nome"
-            >{{ t('frequencia.ver_aulas') }}</a
-          >
-        </ng-template>
-      </cca-tabela>
+      <div class="barra-lista">
+        <h2>{{ t('modulos.turmas') }}</h2>
+        <cca-alternar-visao [visao]="vista()" />
+      </div>
+      @if (vista() === 'cartoes') {
+        <ul class="cartoes">
+          @for (x of d.turmas; track x.id) {
+            <li>
+              <cca-cartao-turma [turma]="x" [destino]="[x.id]" [nivelTitulo]="3">
+                <cca-medida-cartao
+                  [rotulo]="t('frequencia.percentual')"
+                  [valor]="x.percentual | percentual"
+                  [barra]="x.percentual ?? 0"
+                >
+                  {{ t('frequencia.aulas_dadas') }}: {{ x.aulas }}
+                  @if (x.emAlerta) {
+                    <cca-etiqueta tom="erro"
+                      >{{ t('frequencia.em_alerta') }}: {{ x.emAlerta }}</cca-etiqueta
+                    >
+                  }
+                </cca-medida-cartao>
+              </cca-cartao-turma>
+            </li>
+          } @empty {
+            <li class="suave">{{ t('turmas.nenhuma') }}</li>
+          }
+        </ul>
+      } @else {
+        <cca-tabela
+          [colunas]="colunasTurma"
+          [linhas]="d.turmas"
+          [titulo]="t('modulos.turmas')"
+          [buscavel]="false"
+        >
+          <ng-template ccaCelula="percentual" let-x>{{ x.percentual | percentual }}</ng-template>
+          <ng-template ccaCelula="acao" let-x>
+            <a
+              mat-stroked-button
+              [routerLink]="[x.id]"
+              [attr.aria-label]="t('frequencia.ver_aulas') + ': ' + x.nome"
+              >{{ t('frequencia.ver_aulas') }}</a
+            >
+          </ng-template>
+        </cca-tabela>
+      }
     </section>
     <section class="pilha">
       <div>

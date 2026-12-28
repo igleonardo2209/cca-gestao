@@ -1,15 +1,18 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
+import { AlternarVisao, lerVisao } from '../../shared/alternar-visao';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { dataValida } from '../../shared/formatos';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { CartaoTurma } from '../turmas/cartao-turma';
+import { MedidaCartao } from '../turmas/medida-cartao';
 import { FrequenciaService } from './frequencia.service';
 import { ListaCorrecoes } from './lista-correcoes';
 import { FrequenciaAluno, FrequenciaTurma, Totais } from './modelos';
@@ -24,7 +27,9 @@ const CONTAGENS = (['presencas', 'faltas', 'justificadas'] as const).map((id) =>
 
 @Component({
   imports: [
+    AlternarVisao,
     CabecalhoPagina,
+    CartaoTurma,
     Celula,
     Estado,
     Etiqueta,
@@ -32,6 +37,7 @@ const CONTAGENS = (['presencas', 'faltas', 'justificadas'] as const).map((id) =>
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MedidaCartao,
     PercentualPipe,
     RouterLink,
     Tabela,
@@ -41,6 +47,8 @@ const CONTAGENS = (['presencas', 'faltas', 'justificadas'] as const).map((id) =>
 })
 export class PainelDeFrequencia {
   private readonly servico = inject(FrequenciaService);
+  readonly visao = input<string>();
+  protected readonly vista = computed(() => lerVisao(this.visao()));
   protected readonly podeAprovar = inject(SessaoService).pode('chamada:aprovar');
   protected readonly de = signal('');
   protected readonly ate = signal('');

@@ -189,7 +189,7 @@ test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma vi
   await expect(page.locator('tbody tr')).toHaveCount(6);
   await page.getByRole('button', { name: 'Cartões' }).click();
   // O cartão inteiro é o link, não só o nome: `force` toca no rodapé mesmo coberto por ele.
-  await cartoes(page).first().locator('footer').click({ force: true });
+  await cartoes(page).first().locator('cca-medida-cartao').click({ force: true });
   await expect(page).toHaveURL(/\/turmas\/1$/);
 });
 

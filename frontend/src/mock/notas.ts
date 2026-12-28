@@ -36,7 +36,7 @@ import {
   provasDe,
   travaDasNotas,
 } from './regras-turma';
-import { anotar, TurmaGravada, turmasVisiveis } from './turmas';
+import { anotar, cartaoDaTurma, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AvaliacaoGravada extends DadosAvaliacao {
   id: number;
@@ -315,12 +315,8 @@ export function painelDeNotas(b: Banco, turmas: TurmaGravada[]): PainelNotas {
       });
     }
     r.turmas.push({
-      id: t.id,
+      ...cartaoDaTurma(b, t),
       chave: chaveDe(t),
-      emoji: t.emoji,
-      nome: t.nome,
-      livro: livroDe(b, t).nome,
-      professor: nomeDe(b, t.professorId),
       media: medias.length ? arredondar(medias.reduce((s, m) => s + m, 0) / medias.length) : null,
       emRecuperacao: emRecuperacao.size,
       faltando,

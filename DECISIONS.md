@@ -345,3 +345,9 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Supostos, a confirmar com a escola: uma prova por unidade e média 60.
 - Estes livros não têm prova oral (escola, 28/12/2026). Os critérios divididos são thematic class, libro de ejercicios (no lugar de workbook, a pedido da escola) e participação. Tudo pode mudar no cadastro do livro.
 - Os dados da demonstração são atualizados sem recomeçar do zero. Livro que alguém já tinha configurado fica como estava.
+
+### D55 — O mesmo cartão em Turmas, Avaliações e Frequência
+- A pedido da escola, as três telas mostram as turmas no mesmo cartão (`cca-cartao-turma`). Muda só o rodapé (`cca-medida-cartao`): progresso no livro, média da turma ou frequência no período, com os avisos de cada tela.
+- O cartão leva à tela do assunto: em Avaliações, às notas da turma; em Frequência, às aulas dela. Turma em livro sem avaliação aparece sem link em Avaliações.
+- A tabela continua no botão "Lista" nas três, com a escolha no endereço (`cca-alternar-visao`).
+- As duas consultas passam a devolver os dados do cartão (`DadosDoCartao`), sem a lista de alunos.
