@@ -706,3 +706,20 @@ T['documentos: declaração, certificado e histórico'] = async (f) => {
   await f.ir('/documentos');
   await f.ok('lista');
 };
+
+T['relatórios: lista, filtros e planilha'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/relatorios');
+  await f.achar('texto', 'Frequência por aluno');
+  await f.ok('lista');
+  await f.foto('relatorios');
+  await f.ir('/relatorios/medias_alunos');
+  await f.achar('texto', 'Provas completas');
+  await f.tocar('summary');
+  await f.escolher('Turma', 'Intro Tarde');
+  await f.achar('texto', 'Intro Tarde');
+  await f.ok('médias');
+  await f.foto('relatorio-medias');
+  await f.tocar('botao', 'Baixar Excel');
+  await f.ok('planilha');
+};

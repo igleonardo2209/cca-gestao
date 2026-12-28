@@ -56,7 +56,7 @@ export const substituicaoEm = (t: TurmaGravada, data: string) =>
 
 // ───────────── Totais ─────────────
 
-function totais(b: Banco, situacoes: Presenca[]): Totais {
+export function totais(b: Banco, situacoes: Presenca[]): Totais {
   const n = (s: Presenca) => situacoes.filter((x) => x === s).length;
   const [presencas, faltas, justificadas] = SITUACOES.map(n);
   const base = presencas + faltas;

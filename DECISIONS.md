@@ -260,3 +260,12 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - O mural é interno e mostra só pessoas ativas: nome, foto, função e turma. O alcance é o do cargo: o professor vê a equipe e os alunos das turmas dele.
 - Módulo próprio (`mural:ver`), liberado de início para todos os cargos.
 - Foto de aluno, quase sempre menor, é dado pessoal: o registro da autorização do responsável entra na etapa de LGPD. No servidor, a imagem só sai para quem pode ver a pessoa e nunca por endereço público.
+
+### D42 — Relatórios
+- Todos seguem o mesmo formato: filtros, resumo, tabela, folha A4 deitada e planilha. O papel e a planilha levam o período e os filtros usados.
+- Os números usam as mesmas contas das telas de origem (frequência, médias, alunos em risco, ocupação). Uma regra não é escrita duas vezes.
+- Além de `relatorios:ver`, cada relatório exige a consulta do módulo de onde vêm os dados. O cargo precisa alcançar todas as turmas.
+- O Excel é gerado no aparelho com as linhas que a API já devolveu, em vez de no backend (muda a parte de XLSX da D17). A permissão é conferida na consulta. Números e datas vão como valores, e texto nunca vira fórmula.
+- O motivo da ausência de professor fica só na ficha, porque pode tratar de saúde.
+- A aula conta para quem a deu: o substituto, no período dele.
+- Livros feitos antes de a turma existir no sistema entram sem turma.

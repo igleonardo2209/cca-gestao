@@ -27,6 +27,7 @@ import { lerPlanilha, modeloPlanilha } from './planilha';
 import { rotasLivros } from './livros';
 import { rotasPainel } from './painel';
 import { rotasPlanejamento } from './planejamento';
+import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
 import { rotasConfiguracoes } from './configuracoes';
 import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
@@ -147,6 +148,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
+    rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
     rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);

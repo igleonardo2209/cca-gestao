@@ -252,6 +252,22 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'relatorios',
+        canActivate: [exigePermissao('relatorios:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/relatorios/relatorios').then((m) => m.Relatorios),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/relatorios/relatorio').then((m) => m.PaginaRelatorio),
+          },
+        ],
+      },
+      {
         path: 'mural',
         canActivate: [exigePermissao('mural:ver')],
         loadComponent: () => import('./features/mural/mural').then((m) => m.PaginaMural),

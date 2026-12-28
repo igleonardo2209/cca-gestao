@@ -27,7 +27,9 @@ Documentos acadêmicos, com dados simulados: declarações, certificado e histó
 
 Fotos de perfil e mural, com dados simulados.
 
-Falta: relatórios, CCA Champions, auditoria e LGPD.
+Relatórios, com dados simulados: 16 relatórios com filtros, impressão e Excel.
+
+Falta: CCA Champions, auditoria e LGPD.
 
 ## Fase 3
 

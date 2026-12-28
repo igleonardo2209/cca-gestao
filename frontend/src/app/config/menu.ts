@@ -75,7 +75,7 @@ export const MENU: GrupoMenu[] = [
   },
   {
     id: 'documentos',
-    itens: [item('documentos', mdiCertificate, 4, true), item('relatorios', mdiChartBar, 4)],
+    itens: [item('documentos', mdiCertificate, 4, true), item('relatorios', mdiChartBar, 4, true)],
   },
   {
     id: 'administracao',

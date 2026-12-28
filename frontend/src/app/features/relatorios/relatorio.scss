@@ -1,0 +1,92 @@
+.tela {
+  display: grid;
+  gap: 16px;
+}
+.tela > * {
+  min-width: 0;
+}
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.numeros div {
+  flex: 1 1 140px;
+  padding: 12px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+dt {
+  font-size: 0.875rem;
+}
+dd {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.papel {
+  display: none;
+}
+@media print {
+  .papel {
+    display: block;
+    color: #000;
+    font-size: 8.5pt;
+  }
+  h1 {
+    margin: 0;
+    font-size: 14pt;
+  }
+  .papel p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2pt 14pt;
+    margin: 8pt 0;
+  }
+  .papel table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .papel th,
+  .papel td {
+    padding: 3pt 4pt;
+    border-bottom: 0.5pt solid #999;
+    text-align: left;
+    vertical-align: top;
+  }
+  .papel th {
+    border-bottom: 1pt solid #000;
+  }
+  .papel .numero {
+    text-align: right;
+  }
+  .papel tr {
+    break-inside: avoid;
+  }
+}
+
+summary {
+  width: fit-content;
+  padding: 10px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--realce);
+  font-weight: 600;
+  cursor: pointer;
+}
+details .filtros {
+  margin-top: 16px;
+}
+details {
+  margin-bottom: 16px;
+}
+@media (min-width: 768px) {
+  summary {
+    display: none;
+  }
+  details .filtros {
+    margin-top: 0;
+  }
+}
