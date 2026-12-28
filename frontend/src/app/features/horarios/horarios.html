@@ -1,0 +1,103 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina [titulo]="t('modulos.horarios')" [descricao]="t('horarios.descricao')">
+    @if (sessao.pode('turmas:editar')) {
+      <a mat-flat-button routerLink="/turmas/nova">{{ t('turmas.nova') }}</a>
+    }
+  </cca-cabecalho-pagina>
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <div class="filtros">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('livros.idioma') }}</mat-label>
+        <select matNativeControl #i (change)="filtrar('idioma', i.value)">
+          <option value="">{{ t('alunos.todos') }}</option>
+          @for (x of idiomas(); track x) {
+            <option [value]="x" [selected]="x === idioma()">{{ x }}</option>
+          }
+        </select>
+      </mat-form-field>
+      @if (geral) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ t('turmas.professor') }}</mat-label>
+          <select matNativeControl #p (change)="filtrar('professor', p.value)">
+            <option value="">{{ t('alunos.todos') }}</option>
+            @for (x of professores(); track x[0]) {
+              <option [value]="x[0]" [selected]="x[0] === +(professor() ?? 0)">{{ x[1] }}</option>
+            }
+          </select>
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('turmas.turma') }}</mat-label>
+        <select matNativeControl #u (change)="filtrar('turma', u.value)">
+          <option value="">{{ t('alunos.todas') }}</option>
+          @for (x of turmas(); track x.id) {
+            <option [value]="x.id" [selected]="x.id === +(turma() ?? 0)">{{ x.nome }}</option>
+          }
+        </select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('horarios.aluno') }}</mat-label>
+        <select matNativeControl #a (change)="filtrar('aluno', a.value)">
+          <option value="">{{ t('alunos.todos') }}</option>
+          @for (x of alunos(); track x.id) {
+            <option [value]="x.id" [selected]="x.id === +(aluno() ?? 0)">{{ x.nome }}</option>
+          }
+        </select>
+      </mat-form-field>
+    </div>
+    @if (filtradas().length) {
+      <div class="cartao grade-semana" [style.--horas]="horas().length">
+        <div class="horas" aria-hidden="true">
+          @for (h of horas(); track h) {
+            <span>{{ h }}</span>
+          }
+        </div>
+        @for (d of dias(); track d.dia) {
+          <section [class.vazio]="!d.blocos.length" [attr.aria-label]="t('dias.' + d.dia)">
+            <h2>{{ t('dias.' + d.dia) }}</h2>
+            <ul>
+              @for (b of d.blocos; track $index) {
+                <li
+                  [style.--topo]="b.topo"
+                  [style.--altura]="b.altura"
+                  [style.--faixa]="b.faixa"
+                  [style.--faixas]="b.faixas"
+                >
+                  <a
+                    [routerLink]="['/turmas', b.item.id]"
+                    [class.outro]="b.item.idioma !== idiomas()[0]"
+                  >
+                    <span class="numero">{{ b.inicio }}–{{ b.fim }}</span>
+                    <strong>
+                      @if (b.item.emoji) {
+                        <span aria-hidden="true">{{ b.item.emoji }} </span>
+                      }
+                      {{ b.item.nome }}</strong
+                    >
+                    <span>{{ b.item.substituto?.nome ?? b.item.professor }}</span>
+                    @if (b.item.substituto) {
+                      <em>{{ t('horarios.substituindo') }}</em>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+            @if (!d.blocos.length) {
+              <p class="suave">{{ t('horarios.sem_aulas') }}</p>
+            }
+          </section>
+        }
+      </div>
+    } @else {
+      <cca-estado tipo="vazio" [mensagem]="t('horarios.vazio')" />
+    }
+  }
+</ng-container>

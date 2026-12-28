@@ -1,0 +1,145 @@
+# Arquitetura
+
+Situação: definida na Fase 1. O que está aqui é projeto; o que já existe em código está em [PROGRESS.md](PROGRESS.md).
+
+## Visão geral
+
+```text
+Navegador ── HTTPS ──► mesma origem
+                        ├─ /        Angular (arquivos estáticos)
+                        └─ /api     Spring Boot ──► PostgreSQL
+                                        └─────────► armazenamento de objetos (anexos)
+```
+
+Uma aplicação, um banco e um serviço de arquivos por ambiente (desenvolvimento, homologação e produção).
+
+## Pastas
+
+```text
+frontend/
+  public/i18n/            pt-BR.json, en.json, es.json
+  src/app/
+    core/                 sessão, permissões, guards, interceptors, tema, idioma, erros
+    layouts/              login e aplicação (menu e cabeçalho)
+    shared/               componentes, diretivas e pipes reutilizáveis
+    features/<modulo>/    páginas, componentes, serviço HTTP e modelos do módulo
+    config/               menu, rotas e ambientes
+  src/mock/               API simulada: descartável, fora do build de produção
+  e2e/                    fluxos completos (Playwright)
+backend/
+  src/main/java/br/com/cca/gestao/
+    compartilhado/        erros, paginação, auditoria, segurança
+    <modulo>/
+      api/                controllers e DTOs
+      aplicacao/          serviços e transações
+      dominio/            entidades e regras
+      infra/              repositories e integrações
+  src/main/resources/db/migration/
+infra/                    containers, pipelines, backup e restauração
+docs/                     análise, design system, modelo de dados, manuais
+```
+
+Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,
+`planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `champions`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
+
+Regras verificadas por teste: `dominio` não conhece web; controller não acessa repository; entidade JPA não sai na API;
+um módulo só usa a camada `aplicacao` de outro. Regras puras, como o cálculo de notas, não dependem do Spring.
+
+## Modelo de dados
+
+Proposta completa em [docs/modelo-inicial.sql](docs/modelo-inicial.sql): 60 tabelas, criada e testada em PostgreSQL 16. Núcleo:
+
+```mermaid
+erDiagram
+  ALUNO ||--o{ PERCURSO : "um por idioma"
+  ALUNO }o--o{ RESPONSAVEL : ""
+  IDIOMA ||--o{ PERCURSO : ""
+  IDIOMA ||--o{ NIVEL : "CEFR"
+  MATERIAL ||--o{ LIVRO : ""
+  NIVEL ||--o{ LIVRO : ""
+  LIVRO |o--o| LIVRO : "próximo"
+  LIVRO ||--o{ TURMA : ""
+  LIVRO ||--o{ ESQUEMA_AVALIACAO : "versões"
+  ESQUEMA_AVALIACAO ||--o{ LACUNA : "colunas do boletim"
+  LACUNA ||--o{ AVALIACAO : ""
+  ESQUEMA_AVALIACAO ||--o{ CRITERIO : "soma 100"
+  ANO_LETIVO ||--o{ TURMA : ""
+  PROFESSOR ||--o{ TURMA : "titular"
+  ESQUEMA_AVALIACAO ||--o{ TURMA : "congelado"
+  TURMA ||--o{ TURMA_HORARIO : ""
+  TURMA ||--o{ SUBSTITUICAO : ""
+  PERCURSO ||--o{ VINCULO_TURMA : "histórico"
+  TURMA ||--o{ VINCULO_TURMA : ""
+  TURMA ||--o{ CHAMADA : ""
+  CHAMADA ||--o{ PRESENCA : ""
+  VINCULO_TURMA ||--o{ PRESENCA : ""
+  TURMA ||--o{ AVALIACAO : ""
+  CRITERIO ||--o{ AVALIACAO : ""
+  AVALIACAO ||--o{ NOTA : ""
+  PERCURSO ||--o{ NOTA : ""
+  PERCURSO ||--o{ RESULTADO_ANUAL : "um por ano"
+```
+
+O que o banco garante e o que fica no serviço:
+
+| Regra | Banco | Serviço |
+| --- | --- | --- |
+| Professor sem aulas sobrepostas | ✔ | ✔ mensagem clara |
+| Um vínculo ativo por idioma; turma do mesmo idioma | ✔ | ✔ |
+| Nota até o máximo; vale a maior entre as tentativas | ✔ | ✔ |
+| Critérios ativos somam 100 | ✔ | ✔ |
+| Código CCA único, imutável e sem reuso | ✔ | |
+| Auditoria só aceita inserção | ✔ (e usuário do banco sem permissão de alterar) | |
+| Vagas, disponibilidade, ausências, choque de horário do aluno | | ✔ com bloqueio de linha |
+| Permissão e escopo | | ✔ |
+
+## Autenticação
+
+1. `POST /api/sessao` com e-mail e senha. A resposta de erro é a mesma para e-mail inexistente e senha errada.
+2. Erro soma tentativa; na quinta, a conta é bloqueada e a direção é notificada.
+3. Com 2FA ativo, a sessão fica pendente até o código TOTP.
+4. Sessão criada com novo identificador, em cookie `HttpOnly`. Senha vencida ou redefinida leva direto à troca.
+5. `GET /api/sessao` devolve usuário, permissões e preferências, e o frontend monta o menu com isso.
+
+## Autorização
+
+Cada endpoint declara a permissão exigida; endpoint sem declaração é recusado, e um teste percorre todos para conferir.
+Com escopo `PROPRIAS_TURMAS`, a consulta já filtra por titular ou substituto vigente. Registro fora do escopo responde 404, para não revelar que existe.
+
+## API
+
+- REST em JSON sob `/api`, documentada em OpenAPI (fora de produção, só para usuários autorizados).
+- Listas paginadas: `?pagina=0&tamanho=20&ordem=nome`.
+- Erros no formato Problem Details (RFC 9457), com `codigo` traduzível, `campos` e `correlacao`. Nunca há stack trace.
+
+| Situação | HTTP |
+| --- | --- |
+| Dados inválidos | 400 |
+| Sem sessão | 401 |
+| Sem permissão | 403 |
+| Não existe ou fora do escopo | 404 |
+| Regra de negócio ou edição simultânea | 409 |
+| Muitas tentativas | 429 |
+
+## Auditoria e notificações
+
+O serviço registra a auditoria na mesma transação da mudança: se uma falha, a outra não fica. Notificações são gravadas junto e enviadas por SSE só depois da confirmação.
+
+## Anexos
+
+Envio pela API, que valida tamanho, extensão e conteúdo real do arquivo. O anexo fica indisponível até passar pelo antivírus. Leitura só após checar permissão, por link de curta duração. O bucket é privado.
+
+## Implantação
+
+Uma imagem por versão, promovida de homologação para produção sem recompilar. As cinco últimas ficam disponíveis para reversão.
+Mudanças de banco são sempre compatíveis com a versão anterior (primeiro adiciona, só depois remove), para que reverter a aplicação não exija restaurar o banco.
+
+## Expansões
+
+| Futuro | O que já está preparado |
+| --- | --- |
+| Idiomas, níveis, materiais, critérios | São dados, não código |
+| Filiais | `unidade` em turmas e colaboradores |
+| Portais externos | Usuário separado das pessoas; novo tipo de acesso e escopo "próprio aluno" |
+| Financeiro | Novo módulo ligado a aluno e vínculo |
+| CCA Champions completo | Pontos por lançamento; novas regras apenas geram lançamentos |

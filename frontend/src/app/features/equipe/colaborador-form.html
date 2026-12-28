@@ -1,0 +1,114 @@
+<ng-container *transloco="let t">
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (dados(); as d) {
+    <cca-cabecalho-pagina
+      [titulo]="d.atual ? t('alunos.editar', { nome: d.atual.nome }) : t('equipe.novo_' + tipo())"
+      [descricao]="d.atual?.codigo ?? ''"
+    />
+    <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <section class="cartao pilha">
+        <h2>{{ t('pessoas.dados') }}</h2>
+        <div class="grade">
+          <cca-campo rotulo="pessoas.nome" [controle]="form.controls.nome" />
+          <cca-campo
+            rotulo="pessoas.cpf"
+            mascara="cpf"
+            [maximo]="14"
+            [controle]="form.controls.cpf"
+          />
+          <cca-campo
+            rotulo="pessoas.nascimento"
+            tipo="date"
+            [controle]="form.controls.nascimento"
+          />
+          <cca-campo
+            rotulo="pessoas.telefone"
+            mascara="telefone"
+            [maximo]="15"
+            [controle]="form.controls.telefone"
+          />
+          <cca-campo rotulo="pessoas.email" tipo="email" [controle]="form.controls.email" />
+        </div>
+      </section>
+
+      <section class="cartao pilha">
+        <h2>{{ t('pessoas.endereco') }}</h2>
+        <cca-campos-endereco [grupo]="form.controls.endereco" />
+      </section>
+
+      <section class="cartao pilha">
+        <h2>{{ t('equipe.vinculo') }}</h2>
+        <div class="grade">
+          @if (tipo() === 'professores') {
+            <cca-campo rotulo="equipe.formacao" [controle]="form.controls.formacao" />
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('equipe.cargo') }}</mat-label>
+              <select matNativeControl formControlName="cargo">
+                <option value=""></option>
+                @for (c of cargos; track c) {
+                  <option [value]="c">{{ t('cargos.' + c) }}</option>
+                }
+              </select>
+              <mat-error>{{ t('campos.required') }}</mat-error>
+            </mat-form-field>
+            <cca-campo rotulo="equipe.setor" [maximo]="60" [controle]="form.controls.setor" />
+          }
+          <cca-campo rotulo="equipe.admissao" tipo="date" [controle]="form.controls.admissao" />
+          <cca-campo
+            rotulo="equipe.desligamento"
+            tipo="date"
+            [controle]="form.controls.desligamento"
+          />
+        </div>
+        @if (tipo() === 'professores') {
+          <fieldset>
+            <legend>{{ t('equipe.idiomas') }}</legend>
+            <div class="opcoes">
+              @for (i of d.idiomas; track i) {
+                <label class="opcao"
+                  ><input
+                    type="checkbox"
+                    #marca
+                    [checked]="form.controls.idiomas.value.includes(i)"
+                    (change)="alternarIdioma(i, marca.checked)"
+                  />{{ i }}</label
+                >
+              }
+            </div>
+            @if (form.controls.idiomas.touched && form.controls.idiomas.invalid) {
+              <p class="erro" role="alert">{{ t('equipe.idiomas_vazio') }}</p>
+            }
+          </fieldset>
+        }
+        <label class="opcao"
+          ><input type="checkbox" formControlName="ativo" />{{ t('equipe.trabalha') }}</label
+        >
+      </section>
+
+      @if (tipo() === 'professores') {
+        <section class="cartao pilha">
+          <div>
+            <h2>{{ t('equipe.disponibilidade') }}</h2>
+            <p class="suave">{{ t('equipe.disponibilidade_ajuda') }}</p>
+          </div>
+          <cca-lista-horarios [lista]="form.controls.disponibilidade" />
+        </section>
+      }
+
+      <div class="acoes">
+        <button mat-flat-button [disabled]="salvando()">{{ t('equipe.salvar') }}</button>
+        <a mat-stroked-button [routerLink]="d.atual ? ['/' + tipo(), d.atual.id] : '/' + tipo()">{{
+          t('acoes.cancelar')
+        }}</a>
+      </div>
+    </form>
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>
