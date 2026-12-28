@@ -1,5 +1,13 @@
 # Testes
 
+## Fase 4, calendário acadêmico (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 148 aprovados |
+| Chromium, computador, tablet e celular | 243 fluxos: 237 na bateria completa e 6 depois de tirar do teste a dependência da data do dia, em nova execução |
+| Motor do Safari | 34 fluxos aprovados |
+
 ## Links como botões (28/12/2026)
 
 | Verificação | Resultado |
