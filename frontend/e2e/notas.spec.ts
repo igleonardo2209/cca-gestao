@@ -169,8 +169,8 @@ test('Espacio Joven: divide os pontos da unidade antes de lançar as notas', asy
   const salvar = page.getByRole('button', { name: 'Salvar divisão' });
   await expect(page.getByText('vale 58. Divida os outros 42 pontos')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Salvar notas' })).toHaveCount(0);
-  await campo('Prova oral').fill('20');
-  await campo('Thematic Class').fill('12,5');
+  await expect(campo('Prova oral')).toHaveCount(0);
+  await campo('Thematic Class').fill('32,5');
   await expect(page.getByText('Faltam 9,5')).toBeVisible();
   await expect(salvar).toBeDisabled();
   await campo('Workbook').fill('9,5');
@@ -180,9 +180,9 @@ test('Espacio Joven: divide os pontos da unidade antes de lançar as notas', asy
   await expect(page.getByText('Divisão salva.')).toBeVisible();
   await expect(page.getByText('Mínimo de 23,2 em Prova escrita.')).toBeVisible();
   // Participação ficou com zero: não aparece para lançar.
-  await expect(page.getByRole('textbox', { name: 'Prova oral' }).first()).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Thematic Class' }).first()).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Participação' })).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'Prova oral' }).first().fill('18');
+  await page.getByRole('textbox', { name: 'Thematic Class' }).first().fill('18');
   await page.getByRole('button', { name: 'Salvar notas' }).click();
   await expect(page.getByText('a divisão não muda mais')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mudar divisão' })).toHaveCount(0);

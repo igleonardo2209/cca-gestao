@@ -35,7 +35,7 @@ const lancar = (alunoId: number, valores: (number | null)[], prova = 1, turma = 
     `turmas/${turma}/notas/${prova}`,
     valores.map((valor, i) => ({
       avaliacaoId: atual.avaliacoes[i].id,
-      criterio: NOMES[i],
+      criterio: atual.avaliacoes[i].criterio,
       alunoId,
       anterior: linha.celulas[i].valor,
       valor,
@@ -349,7 +349,7 @@ describe('notas na API simulada', () => {
 
   describe('Espacio Joven: o professor divide o que sobra da prova', () => {
     const partes = (...pontos: number[]) =>
-      NOMES.slice(1).map((criterio, i) => ({ criterio, pontos: pontos[i] }));
+      NOMES.slice(2).map((criterio, i) => ({ criterio, pontos: pontos[i] }));
     const dividir = (pontos: number[], prova = 1) =>
       chamar('PUT', `turmas/5/notas/${prova}/divisao`, partes(...pontos));
     beforeEach(() => entrar('direcao'));
@@ -363,29 +363,36 @@ describe('notas na API simulada', () => {
       expect(provas(15).map((p) => p.pontos)).toEqual([49, 71, 52, 44, 41, 51]);
       expect(provas(16).map((p) => p.pontos)).toEqual([43, 43, 49, 43, 44, 65]);
       expect(provas(17).map((p) => p.pontos)).toEqual([45, 46, 51, 56, 55, 50]);
+      for (const id of [9, 14, 15, 16, 17])
+        expect(b.livros.find((l) => l.id === id)!.ativo!.criterios.map((c) => c.nome)).toEqual([
+          'Prova escrita',
+          'Thematic Class',
+          'Workbook',
+          'Participação',
+        ]);
     });
 
     it('sem a divisão, não recebe nota; e ela precisa fechar 100', () => {
       const l = chamar('GET', 'turmas/5/notas/1');
       expect(l.divisao).toMatchObject({ fixos: 58, pendente: true, podeMudar: true });
       expect(falha(() => chamar('PUT', 'turmas/5/notas/1', []))).toBe('sem_divisao');
-      expect(falha(() => dividir([20, 10, 6, 5]))).toBe('dados_invalidos');
-      expect(falha(() => dividir([52, -10, 0, 0]))).toBe('dados_invalidos');
-      expect(dividir([20, 10, 6, 6]).divisao!.pendente).toBe(false);
+      expect(falha(() => dividir([20, 10, 11]))).toBe('dados_invalidos');
+      expect(falha(() => dividir([52, -10, 0]))).toBe('dados_invalidos');
+      expect(dividir([20, 10, 12]).divisao!.pendente).toBe(false);
       expect(chamar('GET', 'turmas/5/notas/2').divisao!.pendente).toBe(true);
     });
 
     it('a divisão é da turma: o livro não muda', () => {
-      dividir([42, 0, 0, 0]);
+      dividir([42, 0, 0]);
       const livro = b.livros.find((l) => l.id === 9)!;
       expect(livro.ativo!.porProva![0][1].pontos).toBeNull();
     });
 
     it('critério com zero sai da prova e não deixa nota faltando', () => {
-      const l = dividir([42, 0, 0, 0]);
+      const l = dividir([42, 0, 0]);
       expect(l.avaliacoes.map((a) => [a.nome, a.maximo])).toEqual([
         ['Prova escrita', 58],
-        ['Prova oral', 42],
+        ['Thematic Class', 42],
       ]);
       const id = l.alunos[0].id;
       expect(doAluno(lancar(id, [23.2, 40], 1, 5), id)).toMatchObject({
@@ -398,17 +405,17 @@ describe('notas na API simulada', () => {
     });
 
     it('não muda depois da primeira nota em um critério dividido', () => {
-      const l = dividir([42, 0, 0, 0]);
+      const l = dividir([42, 0, 0]);
       const id = l.alunos[0].id;
       lancar(id, [50, null], 1, 5);
-      dividir([20, 22, 0, 0]);
+      dividir([20, 22, 0]);
       lancar(id, [50, 15], 1, 5);
-      expect(falha(() => dividir([42, 0, 0, 0]))).toBe('divisao_com_notas');
+      expect(falha(() => dividir([42, 0, 0]))).toBe('divisao_com_notas');
     });
 
     it('quem não lança notas não divide', () => {
       entrar('secretaria');
-      expect(falha(() => dividir([42, 0, 0, 0]))).toBe('sem_permissao');
+      expect(falha(() => dividir([42, 0, 0]))).toBe('sem_permissao');
     });
 
     it('a demonstração antiga recebe os valores sem perder o que foi cadastrado', () => {

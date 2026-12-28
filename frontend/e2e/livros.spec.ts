@@ -75,7 +75,7 @@ test('Espacio Joven: cada unidade tem o valor e o mínimo da própria prova', as
   await page.getByLabel('Unidades por prova').fill('1');
   await page.getByLabel('Cada prova tem seus próprios valores').check();
   const remover = page.getByRole('button', { name: /^Remover critério/ });
-  for (let restam = 5; restam > 0; restam--) {
+  for (let restam = 4; restam > 0; restam--) {
     await expect(remover).toHaveCount(restam);
     await remover.first().click();
   }

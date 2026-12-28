@@ -373,7 +373,7 @@ T['notas: dividir os pontos do Espacio Joven'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/avaliacoes/5/1');
   await f.achar('titulo', 'Unidade 1');
-  await f.escrever('Prova oral', '30');
+  await f.escrever('Thematic Class', '30');
   await f.achar('texto', 'Faltam 12');
   await f.escrever('Workbook', '12');
   await f.achar('texto', 'Total completo');

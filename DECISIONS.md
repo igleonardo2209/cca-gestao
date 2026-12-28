@@ -341,5 +341,6 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - A escola informou o valor da prova escrita de cada uma das 6 unidades dos cinco livros, com mínimo de 40% dela. Cada unidade segue somando 100.
 - O livro marca o critério como "O professor divide" (`Criterio.livre`). Em cada turma e unidade, quem lança notas reparte o que falta entre esses critérios, antes da primeira nota. Zero tira o critério daquela unidade.
 - A divisão fica na cópia da avaliação que a turma já guarda (D09): não muda o livro nem as outras turmas. Muda até a primeira nota em um critério dividido, e fica no histórico da turma.
-- Supostos, a confirmar com a escola: uma prova por unidade, média 60 e os mesmos quatro nomes de critério do Interchange. Tudo pode mudar no cadastro do livro.
+- Supostos, a confirmar com a escola: uma prova por unidade e média 60.
+- Estes livros não têm prova oral (escola, 28/12/2026). Os critérios divididos são thematic class, workbook e participação. Tudo pode mudar no cadastro do livro.
 - Os dados da demonstração são atualizados sem recomeçar do zero. Livro que alguém já tinha configurado fica como estava.
