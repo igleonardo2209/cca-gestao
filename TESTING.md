@@ -4,14 +4,14 @@
 
 | Verificação | Resultado |
 | --- | --- |
-| Unitários (`npm test`) | 239 aprovados |
-| Navegador (`npm run e2e`) | 351 aprovados: 117 fluxos em computador, tablet e celular, no Chromium |
+| Unitários (`npm test`) | 242 aprovados |
+| Navegador (`npm run e2e`) | 354 aprovados: 118 fluxos em computador, tablet e celular, no Chromium |
 | Motor do Safari, em tela de iPhone | 44 aprovados |
 | Build de produção | Sem código de simulação |
 | Excel | Arquivo baixado e lido de volta: mesmas linhas, com números e datas |
-| PDF | Todas as linhas, em A4 deitado, com escola, período e filtros |
+| PDF | Visual dos documentos, em A4 deitado. Uma página por folha, sem linha cortada. Testado também com 327 linhas, em 15 páginas |
 
-Não testado: impressão em papel, iPhone físico, Excel instalado, Firefox, leitor de tela real, centenas de alunos.
+Não testado: impressão em papel, iPhone físico, Excel instalado, Firefox, leitor de tela real.
 
 ## Fase 4, fotos de perfil e mural (28/12/2026)
 
