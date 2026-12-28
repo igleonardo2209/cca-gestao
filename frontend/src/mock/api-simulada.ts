@@ -6,8 +6,11 @@ import { Banco, bancoInicial, MARCADOR, PERMISSOES, UsuarioSimulado, VERSAO_BANC
 import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
 import { rotasAndamento } from './andamento';
-import { enviarArquivo, lerArquivo } from './arquivos';
-import { abrirArquivo, rotasCalendario } from './calendario';
+import { abrirArquivo, enviarArquivo, lerArquivo } from './arquivos';
+import { comPermissao, avisar } from './avisar';
+import { eventosVisiveis, rotasCalendario } from './calendario';
+import { comunicadosVisiveis, rotasComunicados } from './comunicados';
+import { rotasNotificacoes } from './notificacoes';
 import { rotasEquipe } from './equipe';
 import { Falha } from './falha';
 import { rotasFrequencia } from './frequencia';
@@ -54,6 +57,13 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     if (u.senha !== senha) {
       u.tentativas += 1;
       u.bloqueado = u.tentativas >= MAX_TENTATIVAS;
+      if (u.bloqueado)
+        avisar(b, comPermissao('usuarios:ver'), {
+          tipo: 'REGISTRO',
+          texto: 'CONTA_BLOQUEADA',
+          dados: { nome: u.nome },
+          rota: null,
+        });
       throw new Falha(401, u.bloqueado ? 'conta_bloqueada' : 'credenciais');
     }
     u.tentativas = 0;
@@ -88,7 +98,11 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
 
   if (chamada === 'POST /api/arquivos') return enviarArquivo(b, corpo, u);
   const arquivo = /^GET \/api\/arquivos\/(\d+)$/.exec(chamada);
-  if (arquivo) return abrirArquivo(b, Number(arquivo[1]), u);
+  if (arquivo)
+    return abrirArquivo(b, Number(arquivo[1]), u, [
+      ...eventosVisiveis(b, u),
+      ...comunicadosVisiveis(b, u),
+    ]);
 
   const resposta =
     rotasLivros(b, metodo, url, corpo, exigir) ??
@@ -98,6 +112,8 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasNotas(b, metodo, url, corpo, exigir, u) ??
     rotasPainel(b, metodo, url, corpo, exigir, u) ??
     rotasAndamento(b, metodo, url, corpo, exigir, u) ??
+    rotasComunicados(b, metodo, url, corpo, exigir, u) ??
+    rotasNotificacoes(b, metodo, url, corpo, exigir, u) ??
     rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??

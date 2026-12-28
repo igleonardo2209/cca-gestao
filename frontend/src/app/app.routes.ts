@@ -246,6 +246,34 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'comunicados',
+        canActivate: [exigePermissao('comunicados:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/comunicados/comunicados').then((m) => m.PaginaComunicados),
+          },
+          ...['novo', ':id/editar'].map((path) => ({
+            path,
+            canActivate: [exigePermissao('comunicados:editar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/comunicados/comunicado-form').then((m) => m.ComunicadoForm),
+          })),
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/comunicados/comunicado').then((m) => m.PaginaComunicado),
+          },
+        ],
+      },
+      {
+        path: 'notificacoes',
+        loadComponent: () =>
+          import('./features/notificacoes/notificacoes').then((m) => m.PaginaNotificacoes),
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },

@@ -1,4 +1,5 @@
 import { Movimento } from '../../shared/modelos-pessoa';
+import { ComunicadoResumo } from '../comunicados/modelos';
 import { Evento } from '../calendario/modelos';
 import { Lotacao } from '../turmas/modelos';
 
@@ -80,6 +81,8 @@ export interface Painel {
   aniversariantes: Aniversariante[];
   atividades: Atividade[];
   eventos: Evento[];
+  /** Os últimos publicados. */
+  comunicados: ComunicadoResumo[];
   /** Turmas ativas ao alcance da pessoa, para os filtros dos gráficos. */
   turmas: { id: number; nome: string; idioma: string; professorId: number; professor: string }[];
 }

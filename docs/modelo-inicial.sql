@@ -470,9 +470,11 @@ CREATE TABLE evento_turma (
 );
 CREATE TABLE comunicado (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  titulo text NOT NULL, conteudo text NOT NULL, publicado_em timestamptz NOT NULL,
+  titulo text NOT NULL, conteudo text NOT NULL,
+  publicacao date NOT NULL,             -- futura: só quem publica enxerga até o dia
   prioridade text NOT NULL DEFAULT 'NORMAL' CHECK (prioridade IN ('NORMAL','IMPORTANTE','URGENTE')),
-  autor_id bigint NOT NULL REFERENCES usuario, excluido_em timestamptz
+  autor_id bigint NOT NULL REFERENCES usuario,
+  editado_por bigint REFERENCES usuario, editado_em timestamptz, excluido_em timestamptz
 );
 CREATE TABLE comunicado_leitura (
   comunicado_id bigint REFERENCES comunicado, usuario_id bigint REFERENCES usuario,
@@ -481,7 +483,9 @@ CREATE TABLE comunicado_leitura (
 CREATE TABLE notificacao (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   usuario_id bigint NOT NULL REFERENCES usuario, tipo text NOT NULL,
-  dados jsonb NOT NULL, link text, em timestamptz NOT NULL DEFAULT now(), lida_em timestamptz
+  texto text NOT NULL,                  -- chave de tradução; a frase sai no idioma da pessoa
+  dados jsonb NOT NULL, link text, em timestamptz NOT NULL DEFAULT now(), lida_em timestamptz,
+  chaves text[] NOT NULL DEFAULT '{}'   -- origem do aviso: não repete e permite dar baixa
 );
 CREATE INDEX notificacao_nao_lida_ix ON notificacao (usuario_id, em DESC) WHERE lida_em IS NULL;
 CREATE TABLE documento_emitido (       -- guarda o registro da emissão, não o PDF

@@ -206,3 +206,18 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Previsão de término: usa a média da turma ou, sem ela, a meta, e conta só dias de aula do calendário, sem feriados e recessos.
 - O total de páginas é cadastrado em cada livro. Os números da demonstração são exemplos, a trocar pelos da escola.
 - Conta um livro só: o Workbook não entra. A confirmar com a escola.
+
+### D35 — Comunicados
+- Publicam: direção e secretaria. Coordenação e professores consultam. A escola pode mudar isso quando houver a tela de permissões.
+- A leitura é confirmada em um botão, não ao abrir a página. Só a direção vê quem confirmou, com data e hora. Quem escreveu não entra na conta.
+- Data futura agenda: até o dia, só quem publica vê. Depois de publicado, a data não muda.
+- Se o texto mudar depois, a confirmação antiga continua registrada, marcada como anterior à edição, e a pessoa pode confirmar de novo.
+- Excluir tira das telas e das notificações; o registro continua guardado.
+
+### D36 — Notificações
+- Cada aviso é gravado por pessoa, só para quem pode ver o assunto, e nunca para quem fez a ação. O texto é montado no idioma de quem lê.
+- Avisos do dia (comunicado agendado, evento de hoje ou amanhã, aluno em risco, aula sem planejamento até amanhã) saem de uma rotina do servidor. Na simulação, a conferência ocorre na consulta.
+- Alerta acadêmico vai para o professor da turma, a coordenação e a direção, uma vez por motivo em cada livro.
+- Aula sem planejamento avisa só quem planeja. O aviso dá baixa sozinho quando a aula é planejada; o de aprovação, quando alguém decide.
+- Cada pessoa desliga os tipos que não quer, menos comunicados.
+- Tempo real: na demonstração, a tela consulta a cada 30 segundos; na Fase 7 passa a receber na hora (D16).

@@ -109,6 +109,13 @@ main {
   }
 }
 
+/* Tela muito estreita: o idioma continua em Minha conta. */
+@media (max-width: 379px) {
+  .idioma {
+    display: none;
+  }
+}
+
 /* No papel, só o conteúdo: a altura fixa cortaria a impressão na primeira tela. */
 @media print {
   :host,

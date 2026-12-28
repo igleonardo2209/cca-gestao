@@ -10,6 +10,7 @@ import {
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { avisar } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { alcancaAula, aulasNoDia, naData, substituicaoEm } from './frequencia';
 import { cicloNaData, diaLetivo } from './regras-turma';
@@ -72,7 +73,7 @@ function semana(b: Banco, turmas: TurmaGravada[], de: string, ate: string, u: Us
 }
 
 /** O professor recebe as aulas que ele pode planejar; coordenação e direção, as de todos. */
-function pendencias(b: Banco, turmas: TurmaGravada[], u: UsuarioSimulado): PendenciasPlano {
+export function pendencias(b: Banco, turmas: TurmaGravada[], u: UsuarioSimulado): PendenciasPlano {
   const hoje = hojeIso();
   const todas = PERMISSOES[u.cargo]['planejamento:ver'] === 'TODOS';
   const minhas = (a: AulaPlanejada) => todas || a.podePlanejar;
@@ -191,6 +192,17 @@ export function rotasPlanejamento(
       em: new Date().toISOString(),
     });
     if (pedeAjuste) plano.situacao = 'AJUSTE_SOLICITADO';
+    avisar(
+      b,
+      (x) => x.cargo === 'PROFESSOR' && alcancaAula(t, data, x, 'planejamento:editar'),
+      {
+        tipo: 'PLANEJAMENTO',
+        texto: pedeAjuste ? 'PLANO_AJUSTE' : 'PLANO_COMENTARIO',
+        dados: { turma: t.nome, data },
+        rota: `/planejamento/${t.id}/${data}`,
+      },
+      u,
+    );
     return detalhe(b, t, data, u);
   }
   return undefined;

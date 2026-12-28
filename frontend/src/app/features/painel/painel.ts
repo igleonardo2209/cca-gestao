@@ -31,6 +31,9 @@ import { Icone } from '../../shared/icone';
 import { MovimentoPipe } from '../../shared/linha-do-tempo';
 import { ListaAndamento } from '../andamento/lista-andamento';
 import { BlocoEvento } from '../calendario/bloco-evento';
+import { ListaComunicados } from '../comunicados/lista-comunicados';
+import { ListaNotificacoes } from '../notificacoes/lista-notificacoes';
+import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { ProximaAula } from '../frequencia/proxima-aula';
 import { PendenciasDePlano } from '../planejamento/pendencias';
 import { SeloTurma } from '../planejamento/selo-turma';
@@ -56,6 +59,8 @@ import { Personalizar } from './personalizar';
 @Component({
   imports: [
     ListaAndamento,
+    ListaComunicados,
+    ListaNotificacoes,
     BlocoEvento,
     CabecalhoPagina,
     CartaoGrafico,
@@ -87,6 +92,7 @@ export class PaginaPainel {
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
   protected readonly sessao = inject(SessaoService);
+  protected readonly notificacoes = inject(NotificacoesService);
   readonly periodo = input<string>();
   readonly idioma = input<string>();
   readonly turma = input<string>();

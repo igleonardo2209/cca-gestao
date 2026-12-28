@@ -9,6 +9,8 @@ export interface ArquivoGravado extends Anexo {
   em: string;
 }
 const DIA = 86_400_000;
+/** Tudo que pode ter anexo. */
+const registros = (b: Banco): { anexoIds: number[] }[] => [...b.eventos, ...b.comunicados];
 
 export const anexosDe = (b: Banco, ids: number[]): Anexo[] =>
   b.arquivos
@@ -38,10 +40,24 @@ export function enviarArquivo(b: Banco, corpo: unknown, u: UsuarioSimulado): Ane
     throw new Falha(400, 'arquivo_tipo');
   if (!a.tamanho) throw new Falha(400, 'arquivo_ilegivel');
   // Envios que nunca foram salvos em nenhum registro.
-  const emUso = new Set(b.eventos.flatMap((e) => e.anexoIds));
+  const emUso = new Set(registros(b).flatMap((r) => r.anexoIds));
   const limite = new Date(Date.now() - DIA).toISOString();
   b.arquivos = b.arquivos.filter((x) => emUso.has(x.id) || x.em > limite);
   const id = Math.max(0, ...b.arquivos.map((x) => x.id), ...emUso) + 1;
   b.arquivos.push({ ...a, id, por: u.email, em: new Date().toISOString() });
   return { id, nome: a.nome, tamanho: a.tamanho };
+}
+
+/** O arquivo abre para quem vê o registro dele; o ainda não salvo, só para quem enviou. */
+export function abrirArquivo(
+  b: Banco,
+  id: number,
+  u: UsuarioSimulado,
+  visiveis: { anexoIds: number[] }[],
+): string {
+  const arquivo = b.arquivos.find((a) => a.id === id);
+  const salvo = registros(b).some((r) => r.anexoIds.includes(id));
+  const pode = salvo ? visiveis.some((r) => r.anexoIds.includes(id)) : arquivo?.por === u.email;
+  if (!arquivo || !pode) throw new Falha(404, 'nao_encontrado');
+  return arquivo.conteudo;
 }

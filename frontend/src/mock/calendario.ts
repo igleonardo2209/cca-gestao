@@ -2,6 +2,7 @@ import { DadosEvento, Evento, semAula, TIPOS_EVENTO } from '../app/features/cale
 import { MAX_ANEXOS } from '../app/shared/anexos.service';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { anexosDe, podeAnexar } from './arquivos';
+import { retirarAvisos } from './avisar';
 import type { Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { TurmaGravada, turmasVisiveis } from './turmas';
@@ -70,7 +71,7 @@ const alcancados = (b: Banco, visiveis: TurmaGravada[]) =>
     (e) => !e.excluido && (!e.turmaIds.length || visiveis.some((t) => e.turmaIds.includes(t.id))),
   );
 
-function entre(b: Banco, u: UsuarioSimulado, de: string, ate: string): Evento[] {
+export function eventosEntre(b: Banco, u: UsuarioSimulado, de: string, ate: string): Evento[] {
   const visiveis = turmasVisiveis(b, u);
   return [...doAno(b), ...alcancados(b, visiveis).map((e) => ler(b, e, visiveis))]
     .filter((e) => e.inicio <= ate && e.fim >= de)
@@ -87,7 +88,7 @@ export function proximosEventos(b: Banco, u: UsuarioSimulado): Evento[] {
   const agora = new Date();
   const hoje = hojeIso(agora);
   const hora = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-  return entre(b, u, hoje, somarDias(hoje, DIAS_PROXIMOS))
+  return eventosEntre(b, u, hoje, somarDias(hoje, DIAS_PROXIMOS))
     .filter((e) => e.fim > hoje || !e.horaFim || e.horaFim > hora)
     .slice(0, MAX_PROXIMOS);
 }
@@ -132,7 +133,7 @@ export function rotasCalendario(
     const q = new URLSearchParams(busca);
     const [de, ate] = [q.get('de') ?? '', q.get('ate') ?? ''];
     exigirValido(dataValida(de) && dataValida(ate) && ate >= de && ate < somarDias(de, MAX_DIAS));
-    return entre(b, u, de, ate);
+    return eventosEntre(b, u, de, ate);
   }
   const visiveis = () => turmasVisiveis(b, u);
   const quem = () => ({ por: u.nome, em: new Date().toISOString() });
@@ -159,17 +160,11 @@ export function rotasCalendario(
   }
   if (metodo === 'DELETE') {
     evento.excluido = quem();
+    retirarAvisos(b, `evento:${evento.id}`);
     return {};
   }
   return undefined;
 }
 
-/** O arquivo de um evento abre para quem vê o evento; o ainda não salvo, só para quem enviou. */
-export function abrirArquivo(b: Banco, id: number, u: UsuarioSimulado): string {
-  const arquivo = b.arquivos.find((a) => a.id === id);
-  const donos = b.eventos.filter((e) => e.anexoIds.includes(id));
-  const vistos = alcancados(b, turmasVisiveis(b, u));
-  const pode = donos.length ? donos.some((e) => vistos.includes(e)) : arquivo?.por === u.email;
-  if (!arquivo || !pode) throw new Falha(404, 'nao_encontrado');
-  return arquivo.conteudo;
-}
+export const eventosVisiveis = (b: Banco, u: UsuarioSimulado) =>
+  alcancados(b, turmasVisiveis(b, u));

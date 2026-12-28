@@ -3,6 +3,8 @@
 ## Não publicado
 
 ### Adicionado
+- Comunicados com prioridade, anexos, agendamento e confirmação de leitura.
+- Notificações: sino no topo, central com histórico e preferências, e cartões no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Andamento das turmas por páginas: páginas feitas em cada aula, quantas faltam, meta por aula, previsão de término e cartão no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Fase 4, calendário acadêmico: visões de mês, semana, dia e lista, filtros, eventos gerais e de turma, anexos e próximos eventos no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Fase 3, dashboard e alertas: indicadores, 8 gráficos com filtros, personalização por pessoa, alunos em risco e aniversariantes.

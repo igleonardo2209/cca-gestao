@@ -31,6 +31,8 @@ export const CATALOGO: ItemCatalogo[] = [
   numero('inativos', (s) => s.alcancaTodos('alunos:ver')),
   numero('turmas_ativas'),
   numero('em_risco'),
+  lista('notificacoes'),
+  lista('comunicados', (s) => s.pode('comunicados:ver')),
   lista('desempenho_baixo'),
   lista('frequencia_baixa'),
   { id: 'planejamento', tamanhos: ['G', 'M'], pode: (s) => s.pode('planejamento:ver') },
@@ -46,7 +48,7 @@ export const CATALOGO: ItemCatalogo[] = [
 
 const ATALHOS = [
   ...['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes', 'planejamento'],
-  ...['calendario'],
+  ...['calendario', 'comunicados'],
   ...['professores', 'materiais'],
 ];
 /** O professor começa com o que é da rotina dele; o resto ele pode adicionar. */

@@ -14,6 +14,7 @@ import { emojiValido } from '../app/features/turmas/emoji';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Horario, Movimento } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { avisar, pessoas } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { chaveDe, cicloNaData, ciclosDe, desdeDe, provaAtual, provasDe } from './regras-turma';
 
@@ -303,6 +304,24 @@ function resolver(
 
 type Enviado<T> = T & { autorizar?: boolean };
 
+/** O titular e quem substitui agora ou nos próximos dias. */
+const quemDaAula = (t: TurmaGravada) => [
+  t.professorId,
+  ...t.substituicoes.filter((s) => s.fim >= hojeIso()).map((s) => s.substitutoId),
+];
+const avisarTitular = (b: Banco, t: TurmaGravada, u: UsuarioSimulado) =>
+  avisar(
+    b,
+    pessoas(t.professorId),
+    {
+      tipo: 'REGISTRO',
+      texto: 'TITULAR_ENTROU',
+      dados: { turma: t.nome },
+      rota: `/turmas/${t.id}`,
+    },
+    u,
+  );
+
 function gravar(
   b: Banco,
   e: Enviado<DadosTurma>,
@@ -381,6 +400,7 @@ function gravar(
     anotar(nova, u.nome, 'CADASTRO');
     registrar(nova);
     b.turmas.push(nova);
+    avisarTitular(b, nova, u);
     return nova;
   }
   if (mudou('professorId')) {
@@ -396,8 +416,31 @@ function gravar(
   if (mudou('horarios')) anotar(atual, u.nome, 'HORARIO');
   if (!mudou('professorId') && !mudou('horarios')) anotar(atual, u.nome, 'ALTERACAO');
   if (mudou('livroId')) atual.avaliacao = structuredClone(livro.ativo);
+  const antes = { titular: atual.professorId, trocou: mudou('professorId') };
+  const outroHorario = mudou('horarios');
   Object.assign(atual, d);
   registrar(atual);
+  if (antes.trocou) {
+    avisarTitular(b, atual, u);
+    avisar(
+      b,
+      pessoas(antes.titular),
+      {
+        tipo: 'REGISTRO',
+        texto: 'TITULAR_SAIU',
+        dados: { turma: atual.nome, professor: professor.nome },
+        rota: null,
+      },
+      u,
+    );
+  }
+  if (outroHorario)
+    avisar(
+      b,
+      pessoas(...quemDaAula(atual)),
+      { tipo: 'HORARIO', texto: 'HORARIO', dados: { turma: atual.nome }, rota: '/horarios' },
+      u,
+    );
   return atual;
 }
 
@@ -609,6 +652,10 @@ function substituir(b: Banco, t: TurmaGravada, e: Enviado<DadosSubstituicao>, u:
   });
   registrar(t);
   anotar(t, u.nome, 'SUBSTITUICAO', { substituto: s.nome });
+  const dados = { turma: t.nome, substituto: s.nome, data: e.inicio, ate: e.fim };
+  const aviso = { tipo: 'SUBSTITUICAO' as const, dados, rota: '/horarios' };
+  avisar(b, pessoas(s.id), { ...aviso, texto: 'SUBSTITUI' }, u);
+  avisar(b, pessoas(t.professorId), { ...aviso, texto: 'SUBSTITUIDO' }, u);
 }
 
 export function rotasTurmas(
@@ -664,12 +711,25 @@ export function rotasTurmas(
     case 'POST substituicoes':
       substituir(b, t, corpo as DadosSubstituicao, u);
       break;
-    case 'DELETE substituicoes':
-      if (!t.substituicoes.some((s) => s.id === Number(rota[3])))
-        throw new Falha(404, 'nao_encontrado');
+    case 'DELETE substituicoes': {
+      const retirada = t.substituicoes.find((s) => s.id === Number(rota[3]));
+      if (!retirada) throw new Falha(404, 'nao_encontrado');
       t.substituicoes = t.substituicoes.filter((s) => s.id !== Number(rota[3]));
       anotar(t, u.nome, 'SUBSTITUICAO_REMOVIDA');
+      if (retirada.fim >= hojeIso())
+        avisar(
+          b,
+          pessoas(retirada.substitutoId, t.professorId),
+          {
+            tipo: 'SUBSTITUICAO',
+            texto: 'SUBSTITUICAO_CANCELADA',
+            dados: { turma: t.nome, data: retirada.inicio, ate: retirada.fim },
+            rota: '/horarios',
+          },
+          u,
+        );
       break;
+    }
     case 'POST encerrar':
       // Com alunos, a turma só termina pelo fechamento do último livro.
       if (ativos(t).length) throw new Falha(409, 'turma_tem_alunos');

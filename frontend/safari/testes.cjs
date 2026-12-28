@@ -531,3 +531,36 @@ T['frequencia: abrir uma aula pela data'] = async (f) => {
   await f.tocar('botao', 'Abrir aula');
   await f.achar('botao', 'Salvar aula');
 };
+
+T['comunicados: publicar, abrir pelo sino e confirmar leitura'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/comunicados/novo');
+  await f.tocar('botao', 'Salvar comunicado');
+  await f.achar('texto', 'Preencha este campo.');
+  await f.escrever('Título', 'Reunião geral');
+  await f.escolher('Prioridade', 'Urgente');
+  await f.escrever('Conteúdo', 'Todos na sala 2, às 18h.');
+  await f.ok('formulario');
+  await f.tocar('botao', 'Salvar comunicado');
+  await f.achar('titulo', 'Reunião geral');
+  await f.ir('/comunicados');
+  await f.ok('lista');
+  await f.foto('comunicados-lista');
+};
+
+T['notificações: sino, marcar todas e preferências'] = async (f) => {
+  await f.entrar('Professor');
+  await f.tocar('botao', /^Notificações, não lidas/);
+  await f.foto('sino');
+  await f.tocar('botao', /Manutenção da energia/, '.menu-avisos');
+  await f.tocar('botao', 'Confirmar leitura');
+  await f.achar('texto', 'Leitura confirmada.');
+  await f.ok('comunicado lido');
+  await f.ir('/notificacoes');
+  await f.tocar('botao', 'Marcar todas como lidas');
+  await f.achar('botao', 'Notificações');
+  await f.tocar('campo', 'Eventos próximos');
+  await f.achar('texto', 'Preferências salvas.');
+  await f.ok('central');
+  await f.foto('notificacoes');
+};

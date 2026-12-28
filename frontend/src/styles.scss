@@ -430,3 +430,37 @@ fieldset.limpo {
     margin-top: 12px;
   }
 }
+
+/* Painel do sino: cada aviso ocupa mais de uma linha. */
+.mat-mdc-menu-panel.menu-avisos {
+  width: min(400px, calc(100vw - 24px));
+  max-width: none;
+
+  .mat-mdc-menu-item {
+    min-height: 48px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .aviso {
+    display: flex;
+    gap: 12px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .aviso cca-icone {
+    flex: none;
+    color: var(--primaria);
+  }
+  small {
+    display: block;
+    color: var(--suave);
+    font-size: 0.8125rem;
+  }
+  .todas {
+    border-bottom: 0;
+    color: var(--primaria);
+    font-weight: 600;
+    text-align: center;
+  }
+}

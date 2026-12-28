@@ -21,6 +21,7 @@ import { IDIOMAS, Preferencias } from '../core/modelos';
 import { PreferenciasService } from '../core/preferencias.service';
 import { SessaoService } from '../core/sessao.service';
 import { Icone } from '../shared/icone';
+import { Sino } from '../features/notificacoes/sino';
 import { MenuLateral } from './menu-lateral';
 
 @Component({
@@ -32,6 +33,7 @@ import { MenuLateral } from './menu-lateral';
     MenuLateral,
     RouterLink,
     RouterOutlet,
+    Sino,
     TranslocoDirective,
   ],
   templateUrl: './aplicacao.html',

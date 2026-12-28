@@ -16,6 +16,7 @@ import {
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { avisar, comPermissao, darBaixa, retirarAvisos } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { lerPaginas, paginasNaAula } from './paginas';
 import { cicloNaData, diaLetivo } from './regras-turma';
@@ -386,7 +387,19 @@ function corrigir(
     decididaPor: aprova ? u.nome : null,
   };
   b.correcoes.push(c);
-  if (aprova) aplicar(a, c);
+  if (aprova) return aplicar(a, c);
+  avisar(
+    b,
+    comPermissao('chamada:aprovar'),
+    {
+      tipo: 'APROVACAO',
+      texto: 'CORRECAO_PEDIDA',
+      dados: { nome: u.nome, turma: b.turmas.find((t) => t.id === a.turmaId)!.nome, data: a.data },
+      rota: `/frequencia/${a.turmaId}/${a.data}`,
+      chaves: [`correcao:${c.id}`],
+    },
+    u,
+  );
 }
 
 function decidir(b: Banco, id: number, aprovar: boolean, u: UsuarioSimulado): Correcao {
@@ -400,6 +413,18 @@ function decidir(b: Banco, id: number, aprovar: boolean, u: UsuarioSimulado): Co
       b.aulas.find((a) => a.turmaId === c.turmaId && a.data === c.data)!,
       c,
     );
+  darBaixa(b, `correcao:${c.id}`);
+  avisar(
+    b,
+    (x) => x.nome === c.por,
+    {
+      tipo: 'REGISTRO',
+      texto: aprovar ? 'CORRECAO_APROVADA' : 'CORRECAO_RECUSADA',
+      dados: { turma: b.turmas.find((t) => t.id === c.turmaId)!.nome, data: c.data },
+      rota: `/frequencia/${c.turmaId}/${c.data}`,
+    },
+    u,
+  );
   return lerCorrecao(b, c);
 }
 
@@ -515,6 +540,9 @@ export function rotasFrequencia(
       // Para a aula lançada no dia errado. Fica no histórico da turma.
       exigir('chamada:aprovar');
       b.aulas = b.aulas.filter((x) => x !== a);
+      b.correcoes
+        .filter((c) => c.turmaId === t.id && c.data === data)
+        .forEach((c) => retirarAvisos(b, `correcao:${c.id}`));
       b.correcoes = b.correcoes.filter((c) => c.turmaId !== t.id || c.data !== data);
       anotar(t, u.nome, 'AULA_EXCLUIDA', { data });
       break;

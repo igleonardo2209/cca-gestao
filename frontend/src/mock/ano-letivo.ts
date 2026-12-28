@@ -9,6 +9,7 @@ import {
 } from '../app/features/ano-letivo/modelos';
 import { dataValida } from '../app/shared/formatos';
 import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { avisar, comPermissao, darBaixa, pessoas } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { alunosDe, frequenciaNoLivro, resultadosDoAluno } from './notas';
 import { chaveDe, ciclosDe, emAberto, etapaDe, porChave, provasDe } from './regras-turma';
@@ -194,6 +195,9 @@ function confirmar(b: Banco, t: TurmaGravada, alunos: AlunoNoFechamento[], por: 
   else encerrar(b, turma, por);
 }
 
+const chaveFechamento = (t: TurmaGravada) => `fechamento:${t.id}:${t.ciclo}`;
+const rotaNotas = (t: TurmaGravada) => `/avaliacoes/${chaveDe(t)}`;
+
 function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimulado): void {
   const regra = ACOES[acao];
   exigirValido(regra);
@@ -209,9 +213,34 @@ function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimu
   if (n) throw new Falha(409, 'fechamento_pendente', { n });
   t.fechamento[regra.campo] = { por: u.nome, em: new Date().toISOString() };
   anotar(t, u.nome, `FECHAMENTO_${acao}`, { livro: livroDe(b, t).nome });
+  const aviso = { dados: { turma: t.nome, livro: livroDe(b, t).nome }, rota: rotaNotas(t) };
+  darBaixa(b, chaveFechamento(t));
+  if (acao !== 'CONFIRMAR') {
+    const seguinte = acao === 'FINALIZAR' ? 'REVISAR' : 'CONFIRMAR';
+    avisar(
+      b,
+      comPermissao(ACOES[seguinte].permissao),
+      { tipo: 'APROVACAO', texto: `NOTAS_${seguinte}`, ...aviso, chaves: [chaveFechamento(t)] },
+      u,
+    );
+  }
   if (acao !== 'CONFIRMAR') return;
+  const { ciclo } = t;
   t.fechamento.reaberta = false;
   confirmar(b, t, alunos, u.nome);
+  // A turma pode já estar no livro seguinte; o aviso abre o que terminou.
+  const seguiu = b.turmas.find((x) => x.id === t.id)!.ciclo !== ciclo;
+  avisar(
+    b,
+    pessoas(t.professorId),
+    {
+      tipo: 'REGISTRO',
+      texto: 'RESULTADO',
+      ...aviso,
+      rota: `/avaliacoes/${t.id}${seguiu ? `-${ciclo}` : ''}`,
+    },
+    u,
+  );
 }
 
 /** Volta ao começo. Depois de confirmada, os alunos continuam onde estão até a nova confirmação. */
@@ -235,6 +264,18 @@ function reabrir(b: Banco, t: TurmaGravada, motivo: string, u: UsuarioSimulado):
   });
   b.resultados = b.resultados.filter((r) => !doLivro.includes(r));
   anotar(t, u.nome, 'FECHAMENTO_REABERTO', { livro: livroDe(b, t).nome, motivo: texto });
+  darBaixa(b, chaveFechamento(t));
+  avisar(
+    b,
+    pessoas(t.professorId),
+    {
+      tipo: 'REGISTRO',
+      texto: 'NOTAS_REABERTAS',
+      dados: { turma: t.nome, livro: livroDe(b, t).nome },
+      rota: rotaNotas(t),
+    },
+    u,
+  );
 }
 
 /** Livros fechados naquele ano e, no ano corrente, também os que estão em andamento. */

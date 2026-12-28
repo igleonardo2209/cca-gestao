@@ -4,6 +4,10 @@ import { Colaborador } from '../app/features/equipe/modelos';
 import { aulasIniciais } from './aulas-iniciais';
 import { AnoLetivo } from '../app/features/ano-letivo/modelos';
 import { PreferenciasPainel } from '../app/features/painel/modelos';
+import type { NotificacaoGravada } from './avisar';
+import type { ComunicadoGravado } from './comunicados';
+import { comunicadosIniciais } from './comunicados-iniciais';
+import { TipoAviso } from '../app/features/notificacoes/modelos';
 import type { ArquivoGravado } from './arquivos';
 import type { EventoGravado } from './calendario';
 import { eventosIniciais } from './eventos-iniciais';
@@ -46,6 +50,8 @@ export interface UsuarioSimulado {
   preferencias: Preferencias;
   /** Escolhas do dashboard; sem elas vale o padrão do cargo. */
   painel?: PreferenciasPainel;
+  /** Tipos de notificação que a pessoa não quer receber. */
+  avisosDesligados?: TipoAviso[];
 }
 export interface Banco {
   versao: number;
@@ -67,12 +73,14 @@ export interface Banco {
   anos: AnoLetivo[];
   eventos: EventoGravado[];
   arquivos: ArquivoGravado[];
+  comunicados: ComunicadoGravado[];
+  notificacoes: NotificacaoGravada[];
   resultados: ResultadoGravado[];
   parametros: { alertaOcupacao: number; alertaFrequencia: number };
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 12;
+export const VERSAO_BANCO = 13;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -212,6 +220,8 @@ export const bancoInicial = (): Banco => {
     }),
     eventos: eventosIniciais(),
     arquivos: [],
+    comunicados: comunicadosIniciais({ id: 4, nome: 'Helena Prado' }),
+    notificacoes: [],
     resultados: [],
     parametros: { alertaOcupacao: 80, alertaFrequencia: 70 },
   };
@@ -233,6 +243,8 @@ const EDITA_CADASTROS: Record<string, Escopo> = {
 
 export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   DIRECAO: {
+    'comunicados:editar': 'TODOS',
+    'comunicados:leituras': 'TODOS',
     'meta:editar': 'TODOS',
     ...EDITA_CADASTROS,
     'excecoes:autorizar': 'TODOS',
@@ -276,6 +288,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   SECRETARIA: {
+    'comunicados:editar': 'TODOS',
     ...EDITA_CADASTROS,
     'faltas:justificar': 'TODOS',
     ...modulos(

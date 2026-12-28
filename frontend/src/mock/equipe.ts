@@ -7,6 +7,7 @@ import {
 } from '../app/features/equipe/modelos';
 import { cpfValido, dataValida, hojeIso, soDigitos } from '../app/shared/formatos';
 import { Banco, ColaboradorGravado, IDIOMAS_ENSINO, UsuarioSimulado } from './dados';
+import { avisar, comPermissao } from './avisar';
 import { emailValido, exigirValido, Falha } from './falha';
 import { turmasDoProfessor } from './turmas';
 
@@ -99,7 +100,12 @@ function gravar(
   return atual;
 }
 
-function registrarAusencia(c: ColaboradorGravado, a: Omit<Ausencia, 'id'>, por: string): void {
+function registrarAusencia(
+  b: Banco,
+  c: ColaboradorGravado,
+  a: Omit<Ausencia, 'id'>,
+  u: UsuarioSimulado,
+): void {
   exigirValido(
     TIPOS_AUSENCIA.includes(a.tipo) &&
       dataValida(a.inicio) &&
@@ -113,7 +119,23 @@ function registrarAusencia(c: ColaboradorGravado, a: Omit<Ausencia, 'id'>, por: 
     id: Math.max(0, ...c.ausencias.map((x) => x.id)) + 1,
     minutos: a.tipo === 'ATRASO' ? a.minutos : null,
   });
-  c.movimentos.push({ tipo: `AUSENCIA_${a.tipo}`, dados: {}, em: new Date().toISOString(), por });
+  c.movimentos.push({
+    tipo: `AUSENCIA_${a.tipo}`,
+    dados: {},
+    em: new Date().toISOString(),
+    por: u.nome,
+  });
+  avisar(
+    b,
+    comPermissao('ausencias:registrar'),
+    {
+      tipo: 'REGISTRO',
+      texto: a.inicio === a.fim ? 'AUSENCIA' : 'AUSENCIA_PERIODO',
+      dados: { nome: c.nome, ausencia: a.tipo, data: a.inicio, ate: a.fim },
+      rota: `/professores/${c.id}`,
+    },
+    u,
+  );
 }
 
 function atender(
@@ -140,7 +162,7 @@ function atender(
   if (!c) throw new Falha(404, 'nao_encontrado');
   if (deAusencia && tipo === 'professores') {
     exigir('ausencias:registrar');
-    if (metodo === 'POST' && !rota[3]) registrarAusencia(c, corpo as Omit<Ausencia, 'id'>, u.nome);
+    if (metodo === 'POST' && !rota[3]) registrarAusencia(b, c, corpo as Omit<Ausencia, 'id'>, u);
     else if (metodo === 'DELETE' && c.ausencias.some((a) => a.id === Number(rota[3]))) {
       c.ausencias = c.ausencias.filter((a) => a.id !== Number(rota[3]));
       c.movimentos.push({

@@ -200,6 +200,36 @@
               @case ('andamento') {
                 <cca-lista-andamento />
               }
+              @case ('notificacoes') {
+                <section class="cartao pilha">
+                  <div class="topo">
+                    <h2>{{ t('cartoes.notificacoes') }}</h2>
+                    <a mat-stroked-button routerLink="/notificacoes">{{
+                      t('notificacoes.ver_todas')
+                    }}</a>
+                  </div>
+                  @if (notificacoes.recentes().length) {
+                    <cca-lista-notificacoes [itens]="notificacoes.recentes()" />
+                  } @else if (notificacoes.central()) {
+                    <p class="suave">{{ t('notificacoes.em_dia') }}</p>
+                  }
+                </section>
+              }
+              @case ('comunicados') {
+                <section class="cartao pilha">
+                  <div class="topo">
+                    <h2>{{ t('cartoes.comunicados') }}</h2>
+                    <a mat-stroked-button routerLink="/comunicados">{{
+                      t('comunicados.ver_todos')
+                    }}</a>
+                  </div>
+                  @if (d.comunicados.length) {
+                    <cca-lista-comunicados [comunicados]="d.comunicados" />
+                  } @else {
+                    <p class="suave">{{ t('comunicados.vazio') }}</p>
+                  }
+                </section>
+              }
               @case ('eventos') {
                 <section class="cartao pilha">
                   <div class="topo">
