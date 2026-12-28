@@ -1751,6 +1751,12 @@
     "c_justificada": "Justified",
     "c_titular": "Regular teacher",
     "c_substituto": "Substitute",
-    "filtros": "Filters"
+    "filtros": "Filters",
+    "folha": "Sheet",
+    "tabela": "Table",
+    "visao": "View as",
+    "parcial": "These are the first {{n}} rows. Print, PDF and Excel include all {{total}}.",
+    "pagina": "Page {{n}} of {{total}}",
+    "demonstracao": "Demo with fictional data. Not valid."
   }
 }

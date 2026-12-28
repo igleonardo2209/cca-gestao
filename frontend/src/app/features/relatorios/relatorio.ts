@@ -4,7 +4,6 @@ import {
   ApplicationRef,
   Component,
   computed,
-  DestroyRef,
   inject,
   input,
   linkedSignal,
@@ -23,8 +22,8 @@ import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { hojeIso } from '../../shared/formatos';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
-import { PapelTopo } from '../configuracoes/papel-timbrado';
 import { CelulasRelatorio } from './celulas';
+import { FolhaRelatorio } from './folha-relatorio';
 import {
   ColunaRelatorio,
   FiltrosRelatorio,
@@ -33,6 +32,9 @@ import {
   Relatorio,
   RELATORIOS,
 } from './modelos';
+
+/** Na tela, a folha mostra só o começo dos relatórios grandes. O papel e a planilha levam tudo. */
+const LINHAS_NA_TELA = 150;
 
 type Campo = keyof FiltrosRelatorio;
 interface Selecao {
@@ -47,10 +49,10 @@ interface Selecao {
     CabecalhoPagina,
     Celula,
     Estado,
+    FolhaRelatorio,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    PapelTopo,
     RouterLink,
     Tabela,
     TranslocoDirective,
@@ -79,6 +81,9 @@ export class PaginaRelatorio {
   protected readonly temFiltro = computed(() => Object.values(this.filtros()).some(Boolean));
   /** No celular os filtros começam fechados: senão os dados ficam uma tela inteira abaixo. */
   protected readonly largo = window.matchMedia('(min-width: 768px)').matches;
+  protected readonly modos = ['folha', 'tabela'] as const;
+  /** No celular a folha inteira ficaria ilegível: começa pela tabela. */
+  protected readonly modo = signal<'folha' | 'tabela'>(this.largo ? 'folha' : 'tabela');
   protected readonly gerando = signal(false);
   /** A folha tem todas as linhas: só é montada na hora de imprimir. */
   protected readonly noPapel = linkedSignal({
@@ -106,6 +111,17 @@ export class PaginaRelatorio {
   protected readonly pronto = computed(
     () => this.dados.hasValue() && this.dados.value()!.linhas.length > 0,
   );
+
+  protected readonly parcial = computed(
+    () =>
+      !this.noPapel() &&
+      this.dados.hasValue() &&
+      this.dados.value()!.linhas.length > LINHAS_NA_TELA,
+  );
+  protected readonly naFolha = computed(() => {
+    const linhas = this.dados.hasValue() ? this.dados.value()!.linhas : [];
+    return this.parcial() ? linhas.slice(0, LINHAS_NA_TELA) : linhas;
+  });
 
   protected readonly selecoes = computed<Selecao[]>(() => {
     const d = this.definicao();
@@ -182,12 +198,11 @@ export class PaginaRelatorio {
     return lista;
   });
 
-  constructor() {
-    const estilo = this.documento.createElement('style');
-    estilo.textContent = '@page { size: A4 landscape; margin: 12mm; }';
-    this.documento.head.append(estilo);
-    inject(DestroyRef).onDestroy(() => estilo.remove());
-  }
+  protected readonly faixa = computed(() => {
+    const r = this.dados.hasValue() ? this.dados.value()! : null;
+    const data = (d: string) => this.celulas.texto(d, 'data');
+    return r?.de && r.ate ? `${data(r.de)} – ${data(r.ate)}` : data(hojeIso());
+  });
 
   protected mudar(campo: Campo, valor: string): void {
     this.filtros.update((f) => {

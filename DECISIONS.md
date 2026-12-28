@@ -269,3 +269,4 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - O motivo da ausência de professor fica só na ficha, porque pode tratar de saúde.
 - A aula conta para quem a deu: o substituto, no período dele.
 - Livros feitos antes de a turma existir no sistema entram sem turma.
+- A folha tem o visual dos documentos (`moldura.scss`). As páginas são montadas pelo sistema, que mede as linhas no tamanho do papel: cada uma recebe cantos, logo, cabeçalho da tabela e número. Na tela aparecem até 150 linhas; a impressão leva todas.

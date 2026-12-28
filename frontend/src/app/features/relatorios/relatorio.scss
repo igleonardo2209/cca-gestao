@@ -26,47 +26,56 @@ dd {
   font-size: 1.5rem;
   font-weight: 700;
 }
-.papel {
-  display: none;
+.modos {
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+
+  button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] {
+    background: var(--primaria);
+    color: var(--sobre-primaria);
+  }
+}
+.rolo {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.rolo cca-folha-relatorio {
+  min-width: 760px;
+}
+/* Montada só para a impressão, com a tela na tabela. */
+@media screen {
+  .so-papel {
+    position: fixed;
+    top: 0;
+    left: -400vw;
+    width: 297mm;
+    visibility: hidden;
+  }
 }
 @media print {
-  .papel {
-    display: block;
-    color: #000;
-    font-size: 8.5pt;
-  }
-  h1 {
+  .rolo {
     margin: 0;
-    font-size: 14pt;
+    overflow: visible;
   }
-  .papel p {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2pt 14pt;
-    margin: 8pt 0;
-  }
-  .papel table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .papel th,
-  .papel td {
-    padding: 3pt 4pt;
-    border-bottom: 0.5pt solid #999;
-    text-align: left;
-    vertical-align: top;
-  }
-  .papel th {
-    border-bottom: 1pt solid #000;
-  }
-  .papel .numero {
-    text-align: right;
-  }
-  .papel tr {
-    break-inside: avoid;
+  .rolo cca-folha-relatorio {
+    min-width: 0;
   }
 }
-
 summary {
   width: fit-content;
   padding: 10px 16px;

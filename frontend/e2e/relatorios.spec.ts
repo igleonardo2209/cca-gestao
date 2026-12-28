@@ -10,6 +10,8 @@ const abrirFiltros = async (page: Page) => {
   const botao = page.locator('summary', { hasText: 'Filtros' });
   if (await botao.isVisible()) await botao.click();
 };
+/** No computador a página abre com a folha; no celular, com a tabela. */
+const verTabela = (page: Page) => page.getByRole('button', { name: 'Tabela', exact: true }).click();
 
 test('relatório: escolher, filtrar, ordenar e limpar', async ({ page }) => {
   await entrarComo(page, 'Direção');
@@ -17,6 +19,7 @@ test('relatório: escolher, filtrar, ordenar e limpar', async ({ page }) => {
   await expect(page.locator('main section li')).toHaveCount(16);
   await page.getByRole('link', { name: /^Médias por aluno/ }).click();
   await expect(page.getByRole('heading', { name: 'Médias por aluno' })).toBeVisible();
+  await verTabela(page);
   const linhas = page.locator('cca-tabela tbody tr');
   await expect(linhas.first()).toBeVisible();
   const todas = await linhas.count();
@@ -41,6 +44,7 @@ test('relatório em Excel traz as mesmas linhas, com números e datas de verdade
 }) => {
   await entrarComo(page, 'Coordenação');
   await page.goto('/relatorios/faltas');
+  await verTabela(page);
   await expect(page.locator('cca-tabela')).toBeVisible();
   await abrirFiltros(page);
   await page.getByLabel('Situação').selectOption({ label: 'Ausente' });
@@ -59,27 +63,53 @@ test('relatório em Excel traz as mesmas linhas, com números e datas de verdade
   expect(sobre.data).toContainEqual(['Situação', 'Ausente']);
 });
 
-test('impressão traz todas as linhas, a escola e os filtros', async ({ page }) => {
+test('folha tem o visual dos documentos e leva todas as linhas, em páginas numeradas', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/relatorios/notas');
+  await page.getByRole('button', { name: 'Folha', exact: true }).click();
+  const folhas = page.locator('cca-folha-relatorio .folha');
+  await expect(folhas.first().getByRole('heading', { name: 'Notas por avaliação' })).toBeVisible();
+  const n = await folhas.count();
+  expect(n).toBeGreaterThan(1);
+  await expect(folhas.last()).toContainText(`Página ${n} de ${n}`);
+  for (const f of await folhas.all()) {
+    await expect(f.locator('.canto')).toHaveCount(2);
+    await expect(f.locator('thead')).toHaveCount(1);
+    // Nenhuma linha passa do espaço da página.
+    const sobra = await f.locator('.corpo').evaluate((c) => {
+      const t = c.querySelector('table')!;
+      return c.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom;
+    });
+    expect(sobra).toBeGreaterThanOrEqual(0);
+  }
+  const total = Number(await page.locator('.numeros dd').first().textContent());
+  await expect(page.locator('cca-folha-relatorio tbody tr')).toHaveCount(total);
+});
+
+test('imprimir pela tabela também usa a folha, e só ela', async ({ page, browserName }) => {
   await entrarComo(page, 'Secretaria');
   await page.goto('/relatorios/alunos');
+  await verTabela(page);
   await expect(page.locator('cca-tabela tbody tr').first()).toBeVisible();
-  await page.evaluate(
-    () => (window.print = () => void window.dispatchEvent(new Event('impresso'))),
-  );
+  await page.evaluate(() => (window.print = () => undefined));
   await page.getByRole('button', { name: 'Imprimir ou salvar em PDF' }).click();
+  const folhas = await page.locator('cca-folha-relatorio .folha').count();
+  await expect(page.locator('cca-tabela')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
-  const papel = page.locator('.papel');
-  await expect(papel.getByRole('heading', { name: 'Alunos' })).toBeVisible();
-  await expect(papel).toContainText('Gerado em: 10/03/2027');
-  // A tela mostra 20 por vez; o papel, todos.
-  expect(await papel.locator('tbody tr').count()).toBeGreaterThan(20);
   await expect(page.locator('cca-tabela')).toBeHidden();
+  await expect(page.locator('cca-folha-relatorio h2')).toBeVisible();
+  // O PDF tem uma página por folha: nada escorre para uma página a mais.
+  expect(browserName).toBe('chromium');
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(folhas);
 });
 
 test('professor não abre relatórios', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.goto('/relatorios/alunos');
-  await expect(page.locator('.papel, cca-tabela')).toHaveCount(0);
+  await expect(page.locator('cca-folha-relatorio, cca-tabela')).toHaveCount(0);
 });
 
 for (const tema of ['claro', 'escuro'])
@@ -88,7 +118,9 @@ for (const tema of ['claro', 'escuro'])
     if (tema === 'escuro') await page.getByRole('button', { name: 'Usar tema escuro' }).click();
     for (const id of ['', '/historico', '/notas', '/professores', '/recuperacoes']) {
       await page.goto(`/relatorios${id}`);
-      await expect(page.locator('main li, main tbody tr').first()).toBeVisible();
+      await expect(
+        page.locator('main li, main tbody tr').filter({ visible: true }).first(),
+      ).toBeVisible();
       await semProblemas(page);
     }
   });

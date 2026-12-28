@@ -720,6 +720,10 @@ T['relatórios: lista, filtros e planilha'] = async (f) => {
   await f.achar('texto', 'Intro Tarde');
   await f.ok('médias');
   await f.foto('relatorio-medias');
+  await f.tocar('botao', /^Folha$/);
+  await f.achar('texto', /Página 1 de 1/);
+  await f.ok('folha');
+  await f.foto('relatorio-folha');
   await f.tocar('botao', 'Baixar Excel');
   await f.ok('planilha');
 };

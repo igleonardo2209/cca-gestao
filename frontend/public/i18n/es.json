@@ -1751,6 +1751,12 @@
     "c_justificada": "Justificada",
     "c_titular": "Titular",
     "c_substituto": "Sustituto",
-    "filtros": "Filtros"
+    "filtros": "Filtros",
+    "folha": "Hoja",
+    "tabela": "Tabla",
+    "visao": "Cómo ver",
+    "parcial": "Aquí aparecen las primeras {{n}} filas. La impresión, el PDF y el Excel incluyen las {{total}}.",
+    "pagina": "Página {{n}} de {{total}}",
+    "demonstracao": "Demostración con datos ficticios. Sin validez."
   }
 }
