@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { MENU } from './config/menu';
-import { exigePermissao, exigeSessao, somenteVisitante } from './core/guards';
+import { exigePermissao, exigeSessao, exigeTroca, somenteVisitante } from './core/guards';
 
 const pendentes: Routes = MENU.flatMap((g) => g.itens)
   .filter((i) => !i.disponivel)
@@ -51,6 +51,11 @@ export const routes: Routes = [
     path: 'entrar',
     canActivate: [somenteVisitante],
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'trocar-senha',
+    canActivate: [exigeTroca],
+    loadComponent: () => import('./features/conta/trocar-senha').then((m) => m.TrocarSenha),
   },
   {
     path: '',
@@ -273,6 +278,70 @@ export const routes: Routes = [
         path: 'notificacoes',
         loadComponent: () =>
           import('./features/notificacoes/notificacoes').then((m) => m.PaginaNotificacoes),
+      },
+      {
+        path: 'usuarios',
+        canActivate: [exigePermissao('usuarios:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/usuarios/usuarios').then((m) => m.Usuarios),
+          },
+          {
+            path: 'novo',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/usuarios/usuario-form').then((m) => m.UsuarioForm),
+          },
+          { path: 'permissoes', pathMatch: 'full', redirectTo: 'permissoes/COORDENACAO' },
+          {
+            path: 'permissoes/:cargo',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/usuarios/permissoes').then((m) => m.PaginaPermissoes),
+          },
+          {
+            path: ':id',
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/usuarios/usuario').then((m) => m.PaginaUsuario),
+          },
+        ],
+      },
+      {
+        path: 'configuracoes',
+        canActivate: [exigePermissao('configuracoes:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/configuracoes/configuracoes').then((m) => m.Configuracoes),
+          },
+          {
+            path: 'instituicao',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/configuracoes/instituicao').then((m) => m.PaginaInstituicao),
+          },
+          {
+            path: 'documentos',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/configuracoes/documentos').then((m) => m.PaginaDocumentos),
+          },
+          {
+            path: 'idiomas',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/configuracoes/idiomas').then((m) => m.PaginaIdiomas),
+          },
+          ...(['regras', 'seguranca'] as const).map((secao) => ({
+            path: secao,
+            data: { secao },
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/configuracoes/numeros').then((m) => m.PaginaNumeros),
+          })),
+        ],
       },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },

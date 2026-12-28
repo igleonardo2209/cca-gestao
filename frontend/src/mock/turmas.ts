@@ -13,7 +13,7 @@ import {
 import { emojiValido } from '../app/features/turmas/emoji';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Horario, Movimento } from '../app/shared/modelos-pessoa';
-import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { avisar, pessoas } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { chaveDe, cicloNaData, ciclosDe, desdeDe, provaAtual, provasDe } from './regras-turma';
@@ -90,7 +90,7 @@ const cruza = (a: Horario, c: Horario) => a.dia === c.dia && a.inicio < c.fim &&
 
 /** Turmas ao alcance do usuário. O substituto só enxerga a turma durante o período dele. */
 export function turmasVisiveis(b: Banco, u: UsuarioSimulado): TurmaGravada[] {
-  if (PERMISSOES[u.cargo]['turmas:ver'] === 'TODOS') return b.turmas;
+  if (permissoesDe(b, u)['turmas:ver'] === 'TODOS') return b.turmas;
   const hoje = hojeIso();
   return b.turmas.filter(
     (t) =>
@@ -102,7 +102,7 @@ export function turmasVisiveis(b: Banco, u: UsuarioSimulado): TurmaGravada[] {
   );
 }
 export function alunosVisiveis(b: Banco, u: UsuarioSimulado): AlunoGravado[] {
-  if (PERMISSOES[u.cargo]['alunos:ver'] === 'TODOS') return b.alunos;
+  if (permissoesDe(b, u)['alunos:ver'] === 'TODOS') return b.alunos;
   const ids = new Set(turmasVisiveis(b, u).flatMap((t) => ativos(t).map((v) => v.alunoId)));
   return b.alunos.filter((a) => ids.has(a.id));
 }
@@ -286,13 +286,14 @@ function conflitosAluno(
 
 /** Impede por padrão. A direção pode autorizar, e cada tipo dispensado fica no histórico da turma. */
 function resolver(
+  b: Banco,
   conflitos: Conflito[],
   autorizar: boolean | undefined,
   u: UsuarioSimulado,
 ): (t: TurmaGravada) => void {
   if (conflitos.length) {
     if (!autorizar) throw new Falha(409, 'conflitos', { conflitos });
-    if (!('excecoes:autorizar' in PERMISSOES[u.cargo])) throw new Falha(403, 'sem_permissao');
+    if (!('excecoes:autorizar' in permissoesDe(b, u))) throw new Falha(403, 'sem_permissao');
   }
   return (t) => {
     for (const conflito of new Set(conflitos.map((c) => c.tipo)))
@@ -379,7 +380,7 @@ function gravar(
       conflitos.push(...conflitosAluno(b, v.alunoId, d.horarios, [atual.id]));
   if (atual && mudou('capacidade') && ativos(atual).length > d.capacidade)
     conflitos.push({ tipo: 'TURMA_LOTADA', dados: { turma: d.nome, capacidade: d.capacidade } });
-  const registrar = resolver(conflitos, e.autorizar, u);
+  const registrar = resolver(b, conflitos, e.autorizar, u);
 
   if (!atual) {
     const id = b.turmas.length + 1;
@@ -472,6 +473,7 @@ function entrar(
   const aluno = candidatos(b, t).find((a) => a.id === alunoId);
   if (!aluno) throw new Falha(409, 'aluno_incompativel');
   const registrar = resolver(
+    b,
     [...lotada(t), ...conflitosAluno(b, alunoId, t.horarios, [t.id])],
     autorizar,
     u,
@@ -502,6 +504,7 @@ function transferir(
   if (!destino || !vinculo || destino === origem) throw new Falha(404, 'nao_encontrado');
   if (destino.livroId !== origem.livroId) throw new Falha(409, 'aluno_incompativel');
   const registrar = resolver(
+    b,
     [...lotada(destino), ...conflitosAluno(b, alunoId, destino.horarios, [origem.id, destino.id])],
     autorizar,
     u,
@@ -640,7 +643,7 @@ function substituir(b: Banco, t: TurmaGravada, e: Enviado<DadosSubstituicao>, u:
   const dias = diasDoPeriodo(e);
   const aulas = t.horarios.filter((h) => dias.has(h.dia));
   if (!aulas.length) throw new Falha(409, 'sem_aula_no_periodo');
-  const registrar = resolver(conflitosProfessor(b, s.id, aulas, t.id, e), e.autorizar, u);
+  const registrar = resolver(b, conflitosProfessor(b, s.id, aulas, t.id, e), e.autorizar, u);
   t.substituicoes.push({
     id: Math.max(0, ...t.substituicoes.map((x) => x.id)) + 1,
     substitutoId: s.id,

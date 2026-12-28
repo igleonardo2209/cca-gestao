@@ -1,7 +1,8 @@
 import { Livro, lacunas, LivroEnviado, sequencias } from '../app/features/materiais/modelos';
 import { menuPermitido } from '../app/core/sessao.service';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial, PERMISSOES } from './dados';
+import { Banco, bancoInicial, permissoesDe } from './dados';
+import { Cargo } from '../app/core/modelos';
 
 const falha = (acao: () => unknown): string => {
   try {
@@ -218,8 +219,8 @@ describe('API simulada', () => {
   });
 
   it('monta o menu conforme o cargo', () => {
-    const ids = (c: keyof typeof PERMISSOES) =>
-      menuPermitido(PERMISSOES[c]).flatMap((g) => g.itens.map((i) => i.id));
+    const ids = (cargo: Cargo) =>
+      menuPermitido(permissoesDe(b, { cargo })).flatMap((g) => g.itens.map((i) => i.id));
     expect(ids('DIRECAO')).toHaveLength(18);
     expect(ids('PROFESSOR')).not.toEqual(expect.arrayContaining(['usuarios']));
     for (const c of ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'] as const)

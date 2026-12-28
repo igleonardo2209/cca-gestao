@@ -242,7 +242,7 @@
                     @for (e of d.eventos; track $index) {
                       <cca-bloco-evento [evento]="e" [comData]="true" />
                     } @empty {
-                      <p class="suave">{{ t('painel.sem_eventos') }}</p>
+                      <p class="suave">{{ t('painel.sem_eventos', { dias: d.diasEventos }) }}</p>
                     }
                   </div>
                 </section>

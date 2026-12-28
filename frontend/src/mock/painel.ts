@@ -15,7 +15,7 @@ import { hojeIso, somarDias } from '../app/shared/formatos';
 import { proximosEventos } from './calendario';
 import { comunicadosVisiveis, lerResumo } from './comunicados';
 import { arredondar } from './calculo-notas';
-import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { frequenciaNoAno, naData } from './frequencia';
 import { alunosDe, atencaoNoLivro, painelDeNotas } from './notas';
@@ -92,7 +92,7 @@ function aniversariantes(b: Banco, u: UsuarioSimulado, mes: number): Aniversaria
         .map((t) => t.nome),
     })),
     ...b.equipe
-      .filter((c) => c.ativo && `${c.tipo}:ver` in PERMISSOES[u.cargo])
+      .filter((c) => c.ativo && `${c.tipo}:ver` in permissoesDe(b, u))
       .map((c) => ({ ...c, grupos: c.setor ? [c.setor] : [] })),
   ]
     .filter((p) => p.nascimento && doMes(p.nascimento))
@@ -110,7 +110,7 @@ function aniversariantes(b: Banco, u: UsuarioSimulado, mes: number): Aniversaria
 // ───────────── Página ─────────────
 
 function atividades(b: Banco, u: UsuarioSimulado, turmas: TurmaGravada[]): Atividade[] {
-  const alunos = PERMISSOES[u.cargo]['alunos:ver'] === 'TODOS' ? b.alunos : [];
+  const alunos = permissoesDe(b, u)['alunos:ver'] === 'TODOS' ? b.alunos : [];
   return [
     ...alunos.flatMap((a) =>
       a.movimentos.map((m) => ({ ...m, alvo: a.nome, rota: ['/alunos', a.id] })),
@@ -160,6 +160,7 @@ function painel(b: Banco, u: UsuarioSimulado): Painel {
     aniversariantes: aniversariantes(b, u, Number(hojeIso().slice(5, 7))),
     atividades: atividades(b, u, visiveis),
     eventos: proximosEventos(b, u),
+    diasEventos: b.parametros.diasEventos,
     comunicados: comunicadosVisiveis(b, u)
       .map((c) => lerResumo(c, u))
       .filter((c) => !c.agendado)
@@ -219,7 +220,7 @@ function graficos(b: Banco, u: UsuarioSimulado, q: URLSearchParams): DadosGrafic
   const turmas = ativas(filtradas);
   const ids = new Set(filtradas.map((t) => t.id));
   // Sem filtro, a escola toda vem do cadastro: inclui quem ainda não tem turma.
-  const escola = !idioma && !turma && !professor && PERMISSOES[u.cargo]['alunos:ver'] === 'TODOS';
+  const escola = !idioma && !turma && !professor && permissoesDe(b, u)['alunos:ver'] === 'TODOS';
 
   const hoje = hojeIso();
   const de = inicioDo(periodo, hoje);

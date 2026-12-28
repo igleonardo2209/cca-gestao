@@ -20,7 +20,8 @@ import {
   resultadoDaProva,
   resultadoDoLivro,
 } from './calculo-notas';
-import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { papelDe } from './configuracoes';
+import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { noLivro } from './frequencia';
 import {
@@ -246,8 +247,8 @@ export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
 
 // ───────────── Telas ─────────────
 
-const podeLancar = (t: TurmaGravada, u: UsuarioSimulado) =>
-  !!t.avaliacao && 'notas:lancar' in PERMISSOES[u.cargo] && !travaDasNotas(t, u);
+const podeLancar = (b: Banco, t: TurmaGravada, u: UsuarioSimulado) =>
+  !!t.avaliacao && 'notas:lancar' in permissoesDe(b, u) && !travaDasNotas(b, t, u);
 
 export function painelDeNotas(b: Banco, turmas: TurmaGravada[]): PainelNotas {
   const hoje = hojeIso();
@@ -322,7 +323,7 @@ function grade(b: Banco, t: TurmaGravada, u: UsuarioSimulado): NotasDaTurma {
     provas: provasDe(t),
     mediaMinima: t.avaliacao?.mediaMinima ?? 0,
     semAvaliacao: !t.avaliacao,
-    podeLancar: podeLancar(t, u),
+    podeLancar: podeLancar(b, t, u),
     alunos: t.avaliacao
       ? alunosDe(b, t).map(({ id, codigo, nome }) => {
           const provas = provasDoAluno(b, t, id);
@@ -366,7 +367,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
     provas,
     mediaMinima,
     criterios,
-    podeLancar: podeLancar(t, u),
+    podeLancar: podeLancar(b, t, u),
     avaliacoes: avaliacoes.map(({ turmaId: _t, ciclo: _c, prova: _p, ...a }): AvaliacaoTurma => {
       const gravada = b.avaliacoes.find((x) => x.id === a.id);
       return {
@@ -409,9 +410,10 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
   const resultados = colunas.map((c, i) => julgar(t, id, provas[i], c));
   const usadas = new Set(colunas.flat().flatMap((c) => c.avaliacoes.map((a) => a.id)));
   const final = resultadoFinal(b, t, id);
-  const observar = 'boletim:observar' in PERMISSOES[u.cargo] && emAberto(t);
-  const todas = PERMISSOES[u.cargo]['boletim:observar'] === 'TODOS';
+  const observar = 'boletim:observar' in permissoesDe(b, u) && emAberto(t);
+  const todas = permissoesDe(b, u)['boletim:observar'] === 'TODOS';
   return {
+    escola: papelDe(b, 'boletins'),
     aluno: { id, codigo, nome },
     turmaId: chaveDe(t),
     turma: t.nome,
@@ -689,7 +691,7 @@ export function rotasNotas(
   if (metodo === 'GET' && !resto) return lancamento(b, t, n, u);
 
   exigir('notas:lancar');
-  const trava = travaDasNotas(t, u);
+  const trava = travaDasNotas(b, t, u);
   if (trava) throw trava;
   const avaliacao = /^\/avaliacoes\/(\d+)$/.exec(resto);
   const desfazer = /^\/recuperacoes\/(\d+)\/(\d+)$/.exec(resto);

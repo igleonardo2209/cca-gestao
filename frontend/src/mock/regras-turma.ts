@@ -1,7 +1,7 @@
 import { Etapa } from '../app/features/ano-letivo/modelos';
 import { lacunas } from '../app/features/materiais/modelos';
 import { hojeIso } from '../app/shared/formatos';
-import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { Falha } from './falha';
 import type { TurmaGravada } from './turmas';
 
@@ -74,10 +74,10 @@ export const emAberto = (t: TurmaGravada): boolean =>
   t.situacao === 'ATIVA' || t.fechamento.reaberta;
 
 /** Por que as notas não podem mudar agora; `null` quando podem. */
-export function travaDasNotas(t: TurmaGravada, u: UsuarioSimulado): Falha | null {
+export function travaDasNotas(b: Banco, t: TurmaGravada, u: UsuarioSimulado): Falha | null {
   if (!emAberto(t)) return new Falha(409, 'turma_encerrada');
   if (etapaDe(t) !== 'ABERTA') return new Falha(409, 'turma_finalizada');
-  if (t.fechamento.reaberta && !('notas:reabrir' in PERMISSOES[u.cargo]))
+  if (t.fechamento.reaberta && !('notas:reabrir' in permissoesDe(b, u)))
     return new Falha(403, 'sem_permissao');
   return null;
 }

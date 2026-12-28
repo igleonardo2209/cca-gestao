@@ -8,7 +8,7 @@ import {
   Resultado,
 } from '../app/features/ano-letivo/modelos';
 import { dataValida } from '../app/shared/formatos';
-import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { avisar, comPermissao, darBaixa, pessoas } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { alunosDe, frequenciaNoLivro, resultadosDoAluno } from './notas';
@@ -49,7 +49,7 @@ const ACOES: Record<
   REVISAR: { de: 'FINALIZADA', campo: 'revisada', permissao: 'fechamento:revisar' },
   CONFIRMAR: { de: 'REVISADA', campo: 'confirmada', permissao: 'fechamento:confirmar' },
 };
-const pode = (u: UsuarioSimulado, permissao: string) => permissao in PERMISSOES[u.cargo];
+const pode = (b: Banco, u: UsuarioSimulado, permissao: string) => permissao in permissoesDe(b, u);
 const livroDe = (b: Banco, t: TurmaGravada) => b.livros.find((l) => l.id === t.livroId)!;
 const professorDe = (b: Banco, t: TurmaGravada) =>
   b.equipe.find((c) => c.id === t.professorId)!.nome;
@@ -78,14 +78,14 @@ function alunosDoFechamento(b: Banco, t: TurmaGravada): AlunoNoFechamento[] {
 }
 
 /** O que a pessoa pode fazer agora. Depois de reaberta, só coordenação e direção recomeçam. */
-function acaoDe(t: TurmaGravada, u: UsuarioSimulado): AcaoFechamento | null {
+function acaoDe(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AcaoFechamento | null {
   if (!t.avaliacao || !emAberto(t)) return null;
   const [acao, { permissao }] = Object.entries(ACOES).find(([, a]) => a.de === etapaDe(t))! as [
     AcaoFechamento,
     { permissao: string },
   ];
-  if (t.fechamento.reaberta && !pode(u, 'notas:reabrir')) return null;
-  return pode(u, permissao) ? acao : null;
+  if (t.fechamento.reaberta && !pode(b, u, 'notas:reabrir')) return null;
+  return pode(b, u, permissao) ? acao : null;
 }
 
 function fechamento(b: Banco, t: TurmaGravada, u: UsuarioSimulado): Fechamento {
@@ -99,9 +99,9 @@ function fechamento(b: Banco, t: TurmaGravada, u: UsuarioSimulado): Fechamento {
     livro: livro.nome,
     proximo: b.livros.find((l) => l.id === livro.proximoId)?.nome ?? null,
     alunos: alunosDoFechamento(b, t),
-    acao: acaoDe(t, u),
+    acao: acaoDe(b, t, u),
     passado: !!t.passado,
-    podeReabrir: etapaDe(t) !== 'ABERTA' && pode(u, 'notas:reabrir'),
+    podeReabrir: etapaDe(t) !== 'ABERTA' && pode(b, u, 'notas:reabrir'),
   };
 }
 
@@ -201,11 +201,11 @@ const rotaNotas = (t: TurmaGravada) => `/avaliacoes/${chaveDe(t)}`;
 function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimulado): void {
   const regra = ACOES[acao];
   exigirValido(regra);
-  if (!pode(u, regra.permissao)) throw new Falha(403, 'sem_permissao');
+  if (!pode(b, u, regra.permissao)) throw new Falha(403, 'sem_permissao');
   if (!t.avaliacao) throw new Falha(409, 'sem_avaliacao');
   if (!emAberto(t)) throw new Falha(409, 'turma_encerrada');
   if (etapaDe(t) !== regra.de) throw new Falha(409, 'conflito');
-  if (acaoDe(t, u) !== acao) throw new Falha(403, 'sem_permissao');
+  if (acaoDe(b, t, u) !== acao) throw new Falha(403, 'sem_permissao');
   // Confere em todas as etapas: um aluno pode ter entrado na turma depois da anterior.
   const alunos = alunosDoFechamento(b, t);
   if (!alunos.length) throw new Falha(409, 'fechamento_sem_alunos');
@@ -245,7 +245,7 @@ function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimu
 
 /** Volta ao começo. Depois de confirmada, os alunos continuam onde estão até a nova confirmação. */
 function reabrir(b: Banco, t: TurmaGravada, motivo: string, u: UsuarioSimulado): void {
-  if (!pode(u, 'notas:reabrir')) throw new Falha(403, 'sem_permissao');
+  if (!pode(b, u, 'notas:reabrir')) throw new Falha(403, 'sem_permissao');
   const texto = motivo.trim();
   exigirValido(texto && texto.length <= 200);
   const etapa = etapaDe(t);

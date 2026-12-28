@@ -144,6 +144,16 @@ const PAGINAS = [
   ['/professores/1', 'Segunda-feira'],
   ['/professores/1/editar', 'Disponibilidade'],
   ['/funcionarios/novo', 'Trabalho na escola'],
+  ['/usuarios', 'Helena Prado'],
+  ['/usuarios/novo', 'Pessoa'],
+  ['/usuarios/1', 'E-mail e cargo'],
+  ['/usuarios/permissoes/PROFESSOR', 'Fazer a chamada'],
+  ['/configuracoes', 'Regras e alertas'],
+  ['/configuracoes/instituicao', 'Responsável legal'],
+  ['/configuracoes/documentos', 'Como fica'],
+  ['/configuracoes/regras', 'Frequência mínima'],
+  ['/configuracoes/idiomas', 'Espanhol'],
+  ['/configuracoes/seguranca', 'Troca periódica'],
   ['/nada', 'não encontrada'],
 ];
 for (const tema of ['claro', 'escuro']) {

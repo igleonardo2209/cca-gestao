@@ -33,6 +33,7 @@ import { CampoMascara, Mascara } from './formatos';
           [formControl]="controle()"
           [ccaMascara]="mascara()"
           [attr.maxlength]="maximo()"
+          [attr.aria-label]="descricao() || null"
           [teclado]="decimal() ? 'decimal' : null"
         />
       }
@@ -59,6 +60,8 @@ export class Campo {
   readonly maximo = input(120);
   /** Teclado de números com vírgula no celular. */
   readonly decimal = input(false);
+  /** Nome completo para leitor de tela, quando o rótulo visível é só a unidade. */
+  readonly descricao = input('');
   readonly ajuda = input('');
   /** Com valor, vira um campo de várias linhas. */
   readonly linhas = input<number>();

@@ -21,6 +21,7 @@ import { DataLocalPipe, hojeIso } from '../../shared/formatos';
 import { conferir, confirmarSaida, TEXTO } from '../../shared/formularios';
 import { PercentualPipe } from '../frequencia/percentual';
 import { TOM_RESULTADO } from '../ano-letivo/modelos';
+import { PapelTopo } from '../configuracoes/papel-timbrado';
 import { AvaliacoesService } from './avaliacoes.service';
 import { Boletim, TOM_LIVRO } from './modelos';
 import { NotaPipe } from './nota';
@@ -34,6 +35,7 @@ import { NotaPipe } from './nota';
     Etiqueta,
     MatButtonModule,
     NotaPipe,
+    PapelTopo,
     PercentualPipe,
     ReactiveFormsModule,
     RouterLink,

@@ -48,50 +48,6 @@
   </section>
 
   <section class="cartao">
-    <form class="pilha" [formGroup]="form" #f="ngForm" (ngSubmit)="trocarSenha(f)" novalidate>
-      <h2>{{ t('conta.trocar_senha') }}</h2>
-      @if (erro()) {
-        <p class="erro" role="alert">{{ t('erros.' + erro()) }}</p>
-      }
-      <mat-form-field appearance="outline">
-        <mat-label>{{ t('conta.senha_atual') }}</mat-label>
-        <input
-          matInput
-          id="atual"
-          type="password"
-          formControlName="atual"
-          autocomplete="current-password"
-        />
-        <mat-error>{{ t('conta.informe_atual') }}</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ t('conta.senha_nova') }}</mat-label>
-        <input
-          matInput
-          id="nova"
-          type="password"
-          formControlName="nova"
-          autocomplete="new-password"
-        />
-        <mat-hint>{{ t('conta.minimo') }}</mat-hint>
-        <mat-error>{{ t('conta.minimo') }}</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ t('conta.repetir') }}</mat-label>
-        <input
-          matInput
-          id="repetir"
-          type="password"
-          formControlName="repetir"
-          autocomplete="new-password"
-        />
-        <mat-error>{{ t('conta.diferente') }}</mat-error>
-      </mat-form-field>
-      <div>
-        <button mat-flat-button type="submit" [disabled]="salvando()">
-          {{ t('conta.salvar_senha') }}
-        </button>
-      </div>
-    </form>
+    <cca-form-senha />
   </section>
 </ng-container>

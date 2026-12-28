@@ -81,6 +81,8 @@ export interface Painel {
   aniversariantes: Aniversariante[];
   atividades: Atividade[];
   eventos: Evento[];
+  /** Até quantos dias à frente a lista procura. */
+  diasEventos: number;
   /** Os últimos publicados. */
   comunicados: ComunicadoResumo[];
   /** Turmas ativas ao alcance da pessoa, para os filtros dos gráficos. */

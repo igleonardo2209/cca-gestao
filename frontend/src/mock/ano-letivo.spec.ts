@@ -68,6 +68,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
   b = bancoInicial();
+  // Os testes avançam meses: a troca periódica de senha tem os próprios testes.
+  b.configuracao.seguranca.senhaValidade = 0;
   entrar('direcao');
 });
 afterEach(() => vi.useRealTimers());

@@ -46,6 +46,8 @@ describe('frequência na API simulada', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     agora('14:10');
     b = bancoInicial();
+    // Os testes avançam meses: a troca periódica de senha tem os próprios testes.
+    b.configuracao.seguranca.senhaValidade = 0;
     b.correcoes = [];
     entrar('professor');
   });

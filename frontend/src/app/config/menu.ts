@@ -78,8 +78,8 @@ export const MENU: GrupoMenu[] = [
   {
     id: 'administracao',
     itens: [
-      item('usuarios', mdiAccountKey, 4),
-      item('configuracoes', mdiCog, 4),
+      item('usuarios', mdiAccountKey, 4, true),
+      item('configuracoes', mdiCog, 4, true),
       item('seguranca', mdiShieldCheck, 4),
     ],
   },

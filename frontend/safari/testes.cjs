@@ -564,3 +564,83 @@ T['notificações: sino, marcar todas e preferências'] = async (f) => {
   await f.ok('central');
   await f.foto('notificacoes');
 };
+
+T['usuários: novo acesso, senha provisória e troca obrigatória'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/usuarios');
+  await f.ok('lista');
+  await f.foto('usuarios');
+  await f.ir('/usuarios/novo');
+  const pessoa = await f.achar('campo', 'Pessoa');
+  await f.d.executeScript(
+    `const e=arguments[0];e.selectedIndex=0;e.dispatchEvent(new Event('change',{bubbles:true}))`,
+    pessoa,
+  );
+  await f.escrever('E-mail', 'nova@demo.example');
+  await f.escolher('Cargo', 'Secretaria');
+  await f.ok('novo acesso');
+  await f.tocar('botao', 'Criar acesso');
+  const senha = await (await f.achar('code')).getText();
+  await f.foto('senha-provisoria');
+  await f.tocar('botao', 'Já anotei');
+  await f.achar('titulo', 'E-mail e cargo');
+  await f.ok('acesso');
+  await f.d.executeScript(
+    `const b=JSON.parse(localStorage.CCA_API_SIMULADA);b.sessao=null;localStorage.CCA_API_SIMULADA=JSON.stringify(b)`,
+  );
+  await f.ir('/entrar');
+  await f.escrever('E-mail', 'nova@demo.example');
+  await f.escrever('Senha', senha);
+  await f.tocar('botao', 'Entrar');
+  await f.achar('titulo', 'Crie uma nova senha');
+  await f.ok('troca obrigatória');
+  await f.foto('trocar-senha');
+  await f.escrever('Senha atual', senha);
+  await f.escrever('Nova senha', 'uma senha bem longa');
+  await f.escrever('Repita a nova senha', 'uma senha bem longa');
+  await f.tocar('botao', 'Salvar nova senha');
+  await f.achar('titulo', /^Olá/);
+};
+
+T['permissões: mudar um cargo e ver o histórico'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/usuarios/permissoes/COORDENACAO');
+  await f.tocar('campo', 'Publicar comunicados');
+  await f.tocar('botao', 'Salvar permissões');
+  await f.achar('texto', 'Permissões salvas.');
+  await f.achar('texto', /de não para sim/);
+  await f.ok('permissões');
+  await f.foto('permissoes');
+};
+
+T['configurações: escola, documentos, regras e idiomas'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/configuracoes');
+  await f.ok('índice');
+  await f.foto('configuracoes');
+  await f.ir('/configuracoes/instituicao');
+  await f.escrever('CNPJ', '11222333000181');
+  // Uma imagem de verdade, escolhida como o Safari entrega: por um arquivo.
+  await f.d.executeAsyncScript(`const fim=arguments[0];const c=document.createElement('canvas');
+    c.width=1200;c.height=400;const x=c.getContext('2d');x.fillStyle='#0a3bb0';x.fillRect(0,0,1200,400);
+    c.toBlob(b=>{const d=new DataTransfer();d.items.add(new File([b],'logo.png',{type:'image/png'}));
+    const e=document.querySelector('input[type=file]');e.files=d.files;
+    e.dispatchEvent(new Event('change',{bubbles:true}));fim()})`);
+  await f.achar('botao', 'Usar a logo do sistema');
+  await f.ok('escola');
+  await f.tocar('botao', 'Salvar');
+  await f.achar('texto', 'Configurações salvas.');
+  await f.ir('/configuracoes/documentos');
+  await f.ok('documentos');
+  await f.foto('config-documentos');
+  await f.ir('/configuracoes/regras');
+  await f.escrever(/^Vagas sugeridas/, '12');
+  await f.tocar('botao', 'Salvar');
+  await f.achar('texto', /de 0 para 12/);
+  await f.ok('regras');
+  await f.foto('config-regras');
+  await f.ir('/configuracoes/idiomas');
+  await f.ok('idiomas');
+  await f.ir('/configuracoes/seguranca');
+  await f.ok('senhas');
+};

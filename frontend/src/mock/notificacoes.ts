@@ -3,7 +3,7 @@ import { hojeIso, somarDias } from '../app/shared/formatos';
 import { avisar, Aviso, darBaixa, pessoas } from './avisar';
 import { eventosEntre } from './calendario';
 import { chaveComunicado, comunicadosPara } from './comunicados';
-import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { emRisco } from './painel';
 import { pendencias } from './planejamento';
@@ -20,7 +20,7 @@ function conferirDoDia(b: Banco, u: UsuarioSimulado): void {
   const minhas = b.notificacoes.filter((n) => n.colaboradorId === u.colaboradorId);
   const ja = new Set(minhas.flatMap((n) => n.chaves));
   const novo = (aviso: Aviso) => avisar(b, pessoas(u.colaboradorId), aviso);
-  const permissoes = PERMISSOES[u.cargo];
+  const permissoes = permissoesDe(b, u);
 
   for (const c of [...comunicadosPara(b, u)].reverse()) {
     const chave = chaveComunicado(c.id);

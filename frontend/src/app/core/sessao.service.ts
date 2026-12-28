@@ -47,6 +47,11 @@ export class SessaoService {
     this.iniciar(await firstValueFrom(this.http.post<Sessao>('/api/sessao', { email, senha })));
   }
 
+  /** Depois de mudar algo que a sessão carrega: senha, permissões ou valores da escola. */
+  async atualizar(): Promise<void> {
+    this.iniciar(await firstValueFrom(this.http.get<Sessao>('/api/sessao')));
+  }
+
   async sair(): Promise<void> {
     await firstValueFrom(this.http.delete('/api/sessao'));
     this.encerrar();

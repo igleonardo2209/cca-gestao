@@ -29,6 +29,10 @@ export interface Sessao {
   cargo: Cargo;
   permissoes: Record<string, Escopo>;
   preferencias: Preferencias;
+  /** Até trocar a senha, nada além da troca é permitido. */
+  trocarSenha: 'PROVISORIA' | 'VENCIDA' | null;
+  /** Valores da escola que os formulários usam. */
+  parametros: { mediaPadrao: number; vagasPadrao: number; senhaMinimo: number };
 }
 
 /** Corpo de erro da API (Problem Details, RFC 9457). `codigo` tem tradução em `erros.<codigo>`. */

@@ -12,7 +12,7 @@ import {
 } from '../app/features/alunos/modelos';
 import { cpfValido, dataValida, hojeIso, idade, soDigitos } from '../app/shared/formatos';
 import { ENDERECO_VAZIO } from '../app/shared/modelos-pessoa';
-import { AlunoGravado, Banco, IDIOMAS_ENSINO, PERMISSOES, UsuarioSimulado } from './dados';
+import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { emailValido, exigirValido, Falha, semAcento } from './falha';
 import { frequenciaDoAluno } from './frequencia';
 import { notasDoAluno } from './notas';
@@ -153,7 +153,7 @@ function mudarSituacao(b: Banco, a: AlunoGravado, nova: SituacaoAluno, por: stri
 
 function definirIdioma(b: Banco, a: AlunoGravado, e: IdiomaEnviado, por: string): void {
   const livro = b.livros.find((l) => l.id === e.livroId);
-  const idioma = IDIOMAS_ENSINO.find((i) => i.nome === e.idioma);
+  const idioma = b.idiomas.find((i) => i.nome === e.idioma);
   exigirValido(idioma && livro?.idioma === e.idioma && livro.disponivel);
   if (a.situacao !== 'ATIVO') throw new Falha(409, 'aluno_inativo');
   const percurso = a.percursos.find((p) => p.idioma === e.idioma);
@@ -243,7 +243,7 @@ export function rotasAlunos(
   if (!/^\/api\/(alunos|responsaveis)(\/|$)/.test(url)) return undefined;
   exigir('alunos:ver');
   const visiveis = alunosVisiveis(b, u);
-  const restrito = PERMISSOES[u.cargo]['alunos:ver'] !== 'TODOS';
+  const restrito = permissoesDe(b, u)['alunos:ver'] !== 'TODOS';
   if (url === '/api/alunos' && metodo === 'GET')
     return visiveis.map((a) => expandir(b, a, restrito));
 

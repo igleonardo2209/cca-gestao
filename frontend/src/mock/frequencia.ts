@@ -15,7 +15,7 @@ import {
 } from '../app/features/frequencia/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
-import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { avisar, comPermissao, darBaixa, retirarAvisos } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { lerPaginas, paginasNaAula } from './paginas';
@@ -211,12 +211,13 @@ export const naData = (t: TurmaGravada, data: string) => [
 
 /** Titular, em qualquer data; substituto, só no período dele; direção, sempre. */
 export function alcancaAula(
+  b: Banco,
   t: TurmaGravada,
   data: string,
   u: UsuarioSimulado,
   permissao: string,
 ): boolean {
-  const escopo = PERMISSOES[u.cargo][permissao];
+  const escopo = permissoesDe(b, u)[permissao];
   return (
     t.situacao === 'ATIVA' &&
     (escopo === 'TODOS' ||
@@ -228,8 +229,8 @@ export function alcancaAula(
   );
 }
 
-const podeRegistrar = (t: TurmaGravada, data: string, u: UsuarioSimulado) =>
-  alcancaAula(t, data, u, 'chamada:registrar');
+const podeRegistrar = (b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado) =>
+  alcancaAula(b, t, data, u, 'chamada:registrar');
 
 function lerCorrecao(b: Banco, c: CorrecaoGravada): Correcao {
   return {
@@ -245,7 +246,7 @@ function lerCorrecao(b: Banco, c: CorrecaoGravada): Correcao {
 function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): Aula {
   const a = b.aulas.find((x) => x.turmaId === t.id && x.data === data);
   const plano =
-    'planejamento:ver' in PERMISSOES[u.cargo] &&
+    'planejamento:ver' in permissoesDe(b, u) &&
     b.planos.find((p) => p.turmaId === t.id && p.data === data);
   const ids = a ? a.presencas.map((p) => p.alunoId) : naData(t, data);
   return {
@@ -257,9 +258,9 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
     registro: a ? { por: a.por, em: a.em } : null,
     futura: data > hojeIso(),
     foraDoDia: !aulasNoDia(t, data).length,
-    podeRegistrar: podeRegistrar(t, data, u),
-    podeJustificar: t.situacao === 'ATIVA' && 'faltas:justificar' in PERMISSOES[u.cargo],
-    podeAprovar: t.situacao === 'ATIVA' && 'chamada:aprovar' in PERMISSOES[u.cargo],
+    podeRegistrar: podeRegistrar(b, t, data, u),
+    podeJustificar: t.situacao === 'ATIVA' && 'faltas:justificar' in permissoesDe(b, u),
+    podeAprovar: t.situacao === 'ATIVA' && 'chamada:aprovar' in permissoesDe(b, u),
     planejado: plano
       ? {
           conteudo: plano.conteudo,
@@ -269,7 +270,7 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
         }
       : null,
     livroPaginas: paginasNaAula(b, cicloNaData(t, data), data),
-    podePlanejar: alcancaAula(t, data, u, 'planejamento:editar'),
+    podePlanejar: alcancaAula(b, t, data, u, 'planejamento:editar'),
     conteudo: a?.conteudo ?? '',
     atividades: a?.atividades ?? '',
     observacao: a?.observacao ?? '',
@@ -374,7 +375,7 @@ function corrigir(
         ];
   });
   if (!mudancas.length) throw new Falha(409, 'correcao_vazia');
-  const aprova = 'chamada:aprovar' in PERMISSOES[u.cargo];
+  const aprova = 'chamada:aprovar' in permissoesDe(b, u);
   const c: CorrecaoGravada = {
     id: Math.max(0, ...b.correcoes.map((x) => x.id)) + 1,
     turmaId: a.turmaId,
@@ -442,7 +443,7 @@ function listar(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AulasDaTurma {
     id: t.id,
     nome: t.nome,
     horarios: t.horarios,
-    podeRegistrar: podeRegistrar(t, hojeIso(), u),
+    podeRegistrar: podeRegistrar(b, t, hojeIso(), u),
     aulas: b.aulas
       .filter((a) => a.turmaId === t.id)
       .sort((x, y) => y.data.localeCompare(x.data))
@@ -512,7 +513,7 @@ export function rotasFrequencia(
 
   if (t.situacao === 'ENCERRADA') throw new Falha(409, 'turma_encerrada');
   const exigirRegistro = () => {
-    if (!podeRegistrar(t, data, u)) throw new Falha(403, 'sem_permissao');
+    if (!podeRegistrar(b, t, data, u)) throw new Falha(403, 'sem_permissao');
   };
   if (metodo === 'POST' && !acao) {
     exigirRegistro();
@@ -533,7 +534,7 @@ export function rotasFrequencia(
       break;
     }
     case 'POST correcoes':
-      if (!('chamada:aprovar' in PERMISSOES[u.cargo])) exigirRegistro();
+      if (!('chamada:aprovar' in permissoesDe(b, u))) exigirRegistro();
       corrigir(b, a, corpo as { presencas: PresencaEnviada[]; motivo: string }, u);
       break;
     case 'DELETE ':

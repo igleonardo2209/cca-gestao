@@ -1,3 +1,16 @@
+import {
+  CargoEditavel,
+  expandir,
+  RegistroMudanca,
+  RegraCargo,
+} from '../app/features/usuarios/modelos';
+import {
+  Configuracao,
+  configuracaoInicial,
+  Regras,
+  REGRAS_PADRAO,
+} from '../app/features/configuracoes/modelos';
+import { Movimento } from '../app/shared/modelos-pessoa';
 import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/modelos';
 import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/modelos';
 import { Colaborador } from '../app/features/equipe/modelos';
@@ -47,6 +60,14 @@ export interface UsuarioSimulado {
   cargo: Cargo;
   tentativas: number;
   bloqueado: boolean;
+  ativo: boolean;
+  /** Senha entregue pela direção: precisa ser trocada na primeira entrada. */
+  provisoria: boolean;
+  senhaDesde: string;
+  /** Só na simulação ficam legíveis; o servidor guarda apenas o hash. */
+  senhasAnteriores: string[];
+  ultimoAcesso: string | null;
+  movimentos: Movimento[];
   preferencias: Preferencias;
   /** Escolhas do dashboard; sem elas vale o padrão do cargo. */
   painel?: PreferenciasPainel;
@@ -76,11 +97,16 @@ export interface Banco {
   comunicados: ComunicadoGravado[];
   notificacoes: NotificacaoGravada[];
   resultados: ResultadoGravado[];
-  parametros: { alertaOcupacao: number; alertaFrequencia: number };
+  parametros: Regras;
+  cargos: Record<CargoEditavel, RegraCargo>;
+  configuracao: Omit<Configuracao, 'regras' | 'idiomas'>;
+  idiomas: IdiomaEnsino[];
+  /** Quem mudou o quê nas permissões (`cargo:X`) e em cada seção das configurações. */
+  mudancas: (RegistroMudanca & { onde: string })[];
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 13;
+export const VERSAO_BANCO = 14;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -95,14 +121,18 @@ const usuario = (
   cargo,
   tentativas: 0,
   bloqueado: false,
+  ativo: true,
+  provisoria: false,
+  senhaDesde: new Date().toISOString(),
+  senhasAnteriores: [],
+  ultimoAcesso: null,
+  movimentos: [],
   preferencias: PREFERENCIAS_PADRAO,
 });
 
 const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-export const IDIOMAS_ENSINO: IdiomaEnsino[] = [
-  { nome: 'Inglês', niveis: CEFR },
-  { nome: 'Espanhol', niveis: CEFR },
-];
+const idiomasIniciais = (): IdiomaEnsino[] =>
+  ['Inglês', 'Espanhol'].map((nome) => ({ nome, niveis: [...CEFR], ativo: true }));
 
 const criterio = (nome: string, pontos: number, minimo: number | null = null): Criterio => ({
   nome,
@@ -223,93 +253,65 @@ export const bancoInicial = (): Banco => {
     comunicados: comunicadosIniciais({ id: 4, nome: 'Helena Prado' }),
     notificacoes: [],
     resultados: [],
-    parametros: { alertaOcupacao: 80, alertaFrequencia: 70 },
+    parametros: { ...REGRAS_PADRAO },
+    cargos: structuredClone(CARGOS_PADRAO),
+    configuracao: configuracaoInicial(),
+    idiomas: idiomasIniciais(),
+    mudancas: [],
   };
 };
 
-const modulos = (escopo: Escopo, ...ids: string[]) =>
-  Object.fromEntries(ids.map((i) => [`${i}:ver`, escopo]));
-const GERAIS = ['dashboard', 'materiais', 'calendario', 'comunicados', 'champions'];
-const ACADEMICO = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
+const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
+const consulta = (...modulos: string[]) =>
+  [...modulos, 'materiais', 'calendario', 'comunicados', 'champions'].map((m) => `${m}:ver`);
 
-const EDITA_CADASTROS: Record<string, Escopo> = {
-  'alunos:editar': 'TODOS',
-  'turmas:editar': 'TODOS',
-  'professores:editar': 'TODOS',
-  'funcionarios:editar': 'TODOS',
-  'ausencias:registrar': 'TODOS',
-  'calendario:editar': 'TODOS',
-};
-
-export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
-  DIRECAO: {
-    'comunicados:editar': 'TODOS',
-    'comunicados:leituras': 'TODOS',
-    'meta:editar': 'TODOS',
-    ...EDITA_CADASTROS,
-    'excecoes:autorizar': 'TODOS',
-    'ano:editar': 'TODOS',
-    'fechamento:revisar': 'TODOS',
-    'fechamento:confirmar': 'TODOS',
-    'notas:reabrir': 'TODOS',
-    'chamada:registrar': 'TODOS',
-    'notas:lancar': 'TODOS',
-    'boletim:observar': 'TODOS',
-    'chamada:aprovar': 'TODOS',
-    'planejamento:editar': 'TODOS',
-    'planejamento:comentar': 'TODOS',
-    'faltas:justificar': 'TODOS',
-    ...modulos(
-      'TODOS',
-      ...GERAIS,
-      ...ACADEMICO,
-      'professores',
-      'funcionarios',
-      'planejamento',
-      'documentos',
-      'relatorios',
-      'usuarios',
-      'configuracoes',
-      'seguranca',
-    ),
-    'materiais:editar': 'TODOS',
-  },
+/** Ponto de partida de cada cargo. A direção pode mudar em Usuários e permissões. */
+export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
   COORDENACAO: {
-    'meta:editar': 'TODOS',
-    'calendario:editar': 'TODOS',
-    'fechamento:revisar': 'TODOS',
-    'notas:reabrir': 'TODOS',
-    'notas:lancar': 'TODOS',
-    'boletim:observar': 'TODOS',
-    'chamada:aprovar': 'TODOS',
-    'planejamento:comentar': 'TODOS',
-    'ausencias:registrar': 'TODOS',
-    ...modulos('TODOS', ...GERAIS, ...ACADEMICO, 'professores', 'planejamento', 'relatorios'),
-    'materiais:editar': 'TODOS',
+    alcance: 'TODOS',
+    permissoes: [
+      ...consulta(...CONSULTA_ACADEMICA, 'professores', 'planejamento', 'relatorios'),
+      'meta:editar',
+      'calendario:editar',
+      'fechamento:revisar',
+      'notas:reabrir',
+      'notas:lancar',
+      'boletim:observar',
+      'chamada:aprovar',
+      'planejamento:comentar',
+      'ausencias:registrar',
+      'materiais:editar',
+    ],
   },
   SECRETARIA: {
-    'comunicados:editar': 'TODOS',
-    ...EDITA_CADASTROS,
-    'faltas:justificar': 'TODOS',
-    ...modulos(
-      'TODOS',
-      ...GERAIS,
-      ...ACADEMICO,
-      'professores',
-      'funcionarios',
-      'documentos',
-      'relatorios',
-    ),
-    'materiais:editar': 'TODOS',
+    alcance: 'TODOS',
+    permissoes: [
+      ...consulta(...CONSULTA_ACADEMICA, 'professores', 'funcionarios', 'documentos', 'relatorios'),
+      'comunicados:editar',
+      'alunos:editar',
+      'turmas:editar',
+      'professores:editar',
+      'funcionarios:editar',
+      'ausencias:registrar',
+      'calendario:editar',
+      'faltas:justificar',
+      'materiais:editar',
+    ],
   },
   PROFESSOR: {
-    'meta:editar': 'PROPRIAS_TURMAS',
-    'chamada:registrar': 'PROPRIAS_TURMAS',
-    'planejamento:editar': 'PROPRIAS_TURMAS',
-    'notas:lancar': 'PROPRIAS_TURMAS',
-    'boletim:observar': 'PROPRIAS_TURMAS',
-    'faltas:justificar': 'PROPRIAS_TURMAS',
-    ...modulos('TODOS', ...GERAIS),
-    ...modulos('PROPRIAS_TURMAS', ...ACADEMICO, 'planejamento'),
+    alcance: 'PROPRIAS_TURMAS',
+    permissoes: [
+      ...consulta(...CONSULTA_ACADEMICA, 'planejamento'),
+      'meta:editar',
+      'chamada:registrar',
+      'planejamento:editar',
+      'notas:lancar',
+      'boletim:observar',
+      'faltas:justificar',
+    ],
   },
 };
+
+/** O que a pessoa pode fazer agora, pelo cargo dela. */
+export const permissoesDe = (b: Banco, u: { cargo: Cargo }): Record<string, Escopo> =>
+  expandir(u.cargo, u.cargo === 'DIRECAO' ? undefined : b.cargos[u.cargo]);

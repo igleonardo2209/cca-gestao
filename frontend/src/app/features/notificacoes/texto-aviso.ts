@@ -34,6 +34,7 @@ export class TextoAvisoPipe implements PipeTransform {
     const d = { ...dados };
     if (d['data']) d['data'] = this.data.transform(d['data']);
     if (d['ate']) d['ate'] = this.data.transform(d['ate']);
+    if (d['cargo']) d['cargo'] = this.t.translate(`cargos.${d['cargo']}`);
     if (d['ausencia']) d['ausencia'] = this.t.translate(`ausencias.${d['ausencia']}`);
     if (d['motivos'])
       d['motivos'] = d['motivos']

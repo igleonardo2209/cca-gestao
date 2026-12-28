@@ -21,7 +21,9 @@ Andamento das turmas por páginas, com dados simulados: páginas por aula, total
 
 Comunicados e notificações, com dados simulados. O envio na hora pelo servidor fica para a Fase 7.
 
-Falta: usuários e configurações, documentos, relatórios, CCA Champions, auditoria e LGPD.
+Usuários, permissões e configurações, com dados simulados. O segundo fator fica com Segurança.
+
+Falta: documentos, relatórios, CCA Champions, auditoria e LGPD.
 
 ## Fase 3
 

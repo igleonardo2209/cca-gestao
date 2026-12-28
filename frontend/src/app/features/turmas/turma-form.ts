@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AvisosService } from '../../core/avisos.service';
+import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
 import { ConfirmacaoService } from '../../shared/confirmacao';
@@ -49,6 +50,7 @@ export class TurmaForm {
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  private readonly vagasPadrao = inject(SessaoService).atual()?.parametros.vagasPadrao || null;
   readonly id = input<string>();
 
   private readonly este = new Date().getFullYear();
@@ -75,7 +77,7 @@ export class TurmaForm {
     livroId: this.fb.control<number | null>(null, Validators.required),
     professorId: this.fb.control<number | null>(null, Validators.required),
     ano: this.fb.nonNullable.control(this.este, Validators.required),
-    capacidade: this.fb.control<number | null>(null, [
+    capacidade: this.fb.control<number | null>(this.vagasPadrao, [
       Validators.required,
       Validators.min(1),
       Validators.max(100),

@@ -8,8 +8,8 @@ import {
 import { MAX_ANEXOS } from '../app/shared/anexos.service';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { anexosDe, podeAnexar } from './arquivos';
-import { retirarAvisos } from './avisar';
-import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { retirarAvisos, liberado } from './avisar';
+import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 
 export interface ComunicadoGravado extends DadosComunicado {
@@ -22,15 +22,15 @@ export interface ComunicadoGravado extends DadosComunicado {
   excluido?: { por: string; em: string };
 }
 
-const pode = (u: UsuarioSimulado, p: string) => p in PERMISSOES[u.cargo];
+const pode = (b: Banco, u: UsuarioSimulado, p: string) => p in permissoesDe(b, u);
 export const chaveComunicado = (id: number) => `comunicado:${id}`;
 const publicado = (c: ComunicadoGravado) => c.publicacao <= hojeIso();
 
 /** Do mais novo para o mais antigo. O agendado só aparece para quem publica. */
 export const comunicadosVisiveis = (b: Banco, u: UsuarioSimulado): ComunicadoGravado[] =>
-  pode(u, 'comunicados:ver')
+  pode(b, u, 'comunicados:ver')
     ? b.comunicados
-        .filter((c) => !c.excluido && (publicado(c) || pode(u, 'comunicados:editar')))
+        .filter((c) => !c.excluido && (publicado(c) || pode(b, u, 'comunicados:editar')))
         .sort((x, y) => y.publicacao.localeCompare(x.publicacao) || y.id - x.id)
     : [];
 
@@ -51,8 +51,10 @@ export const lerResumo = (c: ComunicadoGravado, u: UsuarioSimulado): ComunicadoR
 });
 
 function leiturasDe(b: Banco, c: ComunicadoGravado): Leitura[] {
+  const leu = (u: UsuarioSimulado) => c.leituras.some((l) => l.colaboradorId === u.colaboradorId);
+  // Quem perdeu o acesso sem ler não fica como pendente.
   return b.usuarios
-    .filter((u) => u.colaboradorId !== c.autorId)
+    .filter((u) => u.colaboradorId !== c.autorId && (liberado(b, u) || leu(u)))
     .map(({ colaboradorId, nome, cargo }): Leitura => {
       const em = c.leituras.find((l) => l.colaboradorId === colaboradorId)?.em ?? null;
       return { nome, cargo, em, versaoAnterior: !!em && !!c.edicao && em < c.edicao.em };
@@ -64,7 +66,7 @@ const ler = (b: Banco, c: ComunicadoGravado, u: UsuarioSimulado): Comunicado => 
   conteudo: c.conteudo,
   anexos: anexosDe(b, c.anexoIds),
   edicao: c.edicao,
-  leituras: publicado(c) && pode(u, 'comunicados:leituras') ? leiturasDe(b, c) : null,
+  leituras: publicado(c) && pode(b, u, 'comunicados:leituras') ? leiturasDe(b, c) : null,
 });
 
 function conferir(

@@ -69,12 +69,12 @@ function detalhe(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AndamentoDaTurm
       .map((a) => ({ ...a, quantidade: a.ate - a.de + 1 }))
       .reverse(),
     previsao: aulas ? { aulas, data: dataDaAula(b, t, aulas) } : null,
-    podeMudarMeta: alcancaAula(t, hojeIso(), u, 'meta:editar'),
+    podeMudarMeta: alcancaAula(b, t, hojeIso(), u, 'meta:editar'),
   };
 }
 
-function mudarMeta(t: TurmaGravada, meta: number | null, u: UsuarioSimulado): void {
-  if (!alcancaAula(t, hojeIso(), u, 'meta:editar')) throw new Falha(403, 'sem_permissao');
+function mudarMeta(b: Banco, t: TurmaGravada, meta: number | null, u: UsuarioSimulado): void {
+  if (!alcancaAula(b, t, hojeIso(), u, 'meta:editar')) throw new Falha(403, 'sem_permissao');
   exigirValido(meta === null || (Number.isInteger(meta) && meta >= 1 && meta <= MAX_META));
   if (meta === (t.metaPaginas ?? null)) return;
   t.metaPaginas = meta;
@@ -104,6 +104,6 @@ export function rotasAndamento(
   if (!t) throw new Falha(404, 'nao_encontrado');
   if (metodo === 'GET' && rota[2] === 'andamento') return detalhe(b, t, u);
   if (metodo !== 'PUT' || rota[2] !== 'meta') return undefined;
-  mudarMeta(t, (corpo as { paginas: number | null }).paginas, u);
+  mudarMeta(b, t, (corpo as { paginas: number | null }).paginas, u);
   return detalhe(b, t, u);
 }

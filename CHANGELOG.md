@@ -3,6 +3,9 @@
 ## Não publicado
 
 ### Adicionado
+- Usuários: novo acesso com senha provisória, desbloqueio, nova senha, mudança de cargo e desativação.
+- Permissões de cada cargo, com histórico e volta ao padrão.
+- Configurações: dados da escola, documentos, regras e alertas, idiomas e níveis, política de senhas. O boletim já usa o cabeçalho da escola. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Comunicados com prioridade, anexos, agendamento e confirmação de leitura.
 - Notificações: sino no topo, central com histórico e preferências, e cartões no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Andamento das turmas por páginas: páginas feitas em cada aula, quantas faltam, meta por aula, previsão de término e cartão no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.

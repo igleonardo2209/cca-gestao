@@ -16,7 +16,6 @@ export interface EventoGravado extends DadosEvento {
 }
 
 const MAX_DIAS = 400;
-const DIAS_PROXIMOS = 30;
 const MAX_PROXIMOS = 5;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -88,7 +87,7 @@ export function proximosEventos(b: Banco, u: UsuarioSimulado): Evento[] {
   const agora = new Date();
   const hoje = hojeIso(agora);
   const hora = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-  return eventosEntre(b, u, hoje, somarDias(hoje, DIAS_PROXIMOS))
+  return eventosEntre(b, u, hoje, somarDias(hoje, b.parametros.diasEventos))
     .filter((e) => e.fim > hoje || !e.horaFim || e.horaFim > hora)
     .slice(0, MAX_PROXIMOS);
 }

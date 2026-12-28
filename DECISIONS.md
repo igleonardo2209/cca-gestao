@@ -221,3 +221,25 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Aula sem planejamento avisa só quem planeja. O aviso dá baixa sozinho quando a aula é planejada; o de aprovação, quando alguém decide.
 - Cada pessoa desliga os tipos que não quer, menos comunicados.
 - Tempo real: na demonstração, a tela consulta a cada 30 segundos; na Fase 7 passa a receber na hora (D16).
+
+### D37 — Usuários e senhas
+- O acesso nasce de uma pessoa já cadastrada na equipe. Desligar a pessoa corta o acesso na hora.
+- Senha provisória: criada pelo sistema, mostrada uma única vez, com troca obrigatória na primeira entrada. O sistema não envia e-mail.
+- Ninguém muda o próprio cargo nem desativa o próprio acesso, e sempre resta ao menos uma direção.
+- Bloqueio após 5 erros é fixo. Tamanho mínimo (12), troca periódica (90 dias; 0 desliga) e senhas lembradas (5) são configuráveis.
+- A mensagem de acesso desativado só aparece para quem acerta a senha.
+- O segundo fator (2FA) e a lista de sessões ficam com Segurança e auditoria.
+
+### D38 — Permissões por cargo (detalha D06)
+- Cada cargo tem um alcance (todas as turmas ou só as próprias) e uma lista de permissões. O alcance vale para o cargo inteiro: escopos diferentes por módulo mostrariam telas que se contradizem.
+- A direção tem tudo e não se edita, para ninguém trancar a escola do lado de fora.
+- Só da direção: usuários e permissões, configurações, segurança, exceções e confirmação do resultado. Só da direção e da coordenação: revisar e reabrir notas e aprovar correção de chamada.
+- Toda ação exige poder ver o módulo; ações sobre cadastros exigem alcançar todas as turmas. O servidor confere de novo.
+
+### D39 — Configurações
+- Saem do código: frequência mínima, turma quase lotada, média sugerida, vagas sugeridas, prazos de aviso, política de senhas, idiomas e níveis. Os critérios de cada livro continuam no livro.
+- Cada seção guarda quem mudou, quando, de quanto para quanto. A imagem da logo não entra no histórico, só o fato de ter mudado.
+- Idioma ou nível em uso não sai da lista. Idioma citado em qualquer registro só pode ser desativado.
+- O CNPJ aceita letras, conforme o formato em vigor desde 2026.
+- Logo: PNG, JPG ou WebP, redesenhada no navegador em tamanho menor. SVG é recusado, porque pode carregar código.
+- Limites de anexos (5 arquivos de 10 MB) continuam fixos.

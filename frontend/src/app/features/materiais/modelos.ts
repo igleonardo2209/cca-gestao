@@ -37,6 +37,7 @@ export interface LivroEnviado extends DadosLivro {
   ativar: boolean;
 }
 export interface IdiomaEnsino {
+  ativo: boolean;
   nome: string;
   niveis: string[];
 }

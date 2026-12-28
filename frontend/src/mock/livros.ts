@@ -1,11 +1,11 @@
 import { Avaliacao, lacunas, Livro, LivroEnviado } from '../app/features/materiais/modelos';
 import { MAX_PAGINAS } from '../app/features/andamento/modelos';
-import { Banco, IDIOMAS_ENSINO } from './dados';
+import { Banco } from './dados';
 import { Falha } from './falha';
 
 function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
   const { criterios, mediaMinima, unidades, unidadesPorProva } = l.avaliacao;
-  const idioma = IDIOMAS_ENSINO.find((i) => i.nome === l.idioma);
+  const idioma = b.idiomas.find((i) => i.nome === l.idioma);
   const nomes = criterios.map((c) => c.nome.trim().toLowerCase());
   const proximo = b.livros.find((x) => x.id === l.proximoId);
   const valido =
@@ -100,7 +100,7 @@ export function rotasLivros(
   corpo: unknown,
   exigir: (p: string) => void,
 ): unknown {
-  if (url === '/api/idiomas' && metodo === 'GET') return IDIOMAS_ENSINO;
+  if (url === '/api/idiomas' && metodo === 'GET') return b.idiomas.filter((i) => i.ativo);
   if (url === '/api/livros') {
     exigir('materiais:ver');
     if (metodo === 'GET') return b.livros;

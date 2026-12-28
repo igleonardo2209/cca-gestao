@@ -1,3 +1,4 @@
+import { Papel } from '../configuracoes/modelos';
 import { Resultado } from '../ano-letivo/modelos';
 import { LivroDaTurma } from '../turmas/modelos';
 import { Totais } from '../frequencia/modelos';
@@ -163,6 +164,7 @@ export interface AlteracaoNota {
   em: string;
 }
 export interface Boletim extends ResultadoLivro {
+  escola: Papel;
   aluno: { id: number; codigo: string; nome: string };
   /** Turma e livro, como em `LivroDaTurma.chave`. */
   turmaId: string;

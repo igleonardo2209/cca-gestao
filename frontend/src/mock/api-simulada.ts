@@ -2,12 +2,19 @@ import { rotasNotas } from './notas';
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { catchError, delay, dematerialize, from, materialize, throwError } from 'rxjs';
 import { Sessao } from '../app/core/modelos';
-import { Banco, bancoInicial, MARCADOR, PERMISSOES, UsuarioSimulado, VERSAO_BANCO } from './dados';
+import {
+  Banco,
+  bancoInicial,
+  MARCADOR,
+  permissoesDe,
+  UsuarioSimulado,
+  VERSAO_BANCO,
+} from './dados';
 import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
 import { rotasAndamento } from './andamento';
 import { abrirArquivo, enviarArquivo, lerArquivo } from './arquivos';
-import { comPermissao, avisar } from './avisar';
+import { avisar, comPermissao, liberado } from './avisar';
 import { eventosVisiveis, rotasCalendario } from './calendario';
 import { comunicadosVisiveis, rotasComunicados } from './comunicados';
 import { rotasNotificacoes } from './notificacoes';
@@ -19,6 +26,8 @@ import { rotasLivros } from './livros';
 import { rotasPainel } from './painel';
 import { rotasPlanejamento } from './planejamento';
 import { rotasTurmas } from './turmas';
+import { rotasConfiguracoes } from './configuracoes';
+import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
 const MAX_TENTATIVAS = 5;
@@ -33,12 +42,18 @@ export function lerBanco(): Banco {
   return bancoInicial();
 }
 
-const paraSessao = (u: UsuarioSimulado): Sessao => ({
+const paraSessao = (b: Banco, u: UsuarioSimulado): Sessao => ({
   nome: u.nome,
   email: u.email,
   cargo: u.cargo,
-  permissoes: PERMISSOES[u.cargo],
+  permissoes: permissoesDe(b, u),
   preferencias: u.preferencias,
+  trocarSenha: trocaPendente(b, u),
+  parametros: {
+    mediaPadrao: b.parametros.mediaPadrao,
+    vagasPadrao: b.parametros.vagasPadrao,
+    senhaMinimo: b.configuracao.seguranca.senhaMinimo,
+  },
 });
 
 /** Regras do servidor, simuladas. Somem na Fase 7, quando a API de verdade entrar. */
@@ -46,7 +61,8 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
   const chamada = `${metodo} ${url}`;
 
   if (chamada === 'GET /api/demo/contas')
-    return b.usuarios.map(({ email, senha, cargo }) => ({ email, senha, cargo }));
+    // Só as contas de exemplo: as que a direção criar ficam com a senha entregue à pessoa.
+    return b.usuarios.slice(0, 4).map(({ email, senha, cargo }) => ({ email, senha, cargo }));
   if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, bancoInicial());
 
   if (chamada === 'POST /api/sessao') {
@@ -62,24 +78,27 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
           tipo: 'REGISTRO',
           texto: 'CONTA_BLOQUEADA',
           dados: { nome: u.nome },
-          rota: null,
+          rota: `/usuarios/${u.colaboradorId}`,
+          chaves: [`conta-${u.colaboradorId}`],
         });
       throw new Falha(401, u.bloqueado ? 'conta_bloqueada' : 'credenciais');
     }
+    if (!liberado(b, u)) throw new Falha(401, 'conta_desativada');
     u.tentativas = 0;
+    u.ultimoAcesso = new Date().toISOString();
     b.sessao = u.email;
-    return paraSessao(u);
+    return paraSessao(b, u);
   }
 
   const u = b.usuarios.find((x) => x.email === b.sessao);
-  if (!u) throw new Falha(401, 'sessao_expirada');
+  if (!u || !liberado(b, u)) throw new Falha(401, 'sessao_expirada');
   const exigir = (p: string) => {
-    if (!(p in PERMISSOES[u.cargo])) throw new Falha(403, 'sem_permissao');
+    if (!(p in permissoesDe(b, u))) throw new Falha(403, 'sem_permissao');
   };
 
   switch (chamada) {
     case 'GET /api/sessao':
-      return paraSessao(u);
+      return paraSessao(b, u);
     case 'DELETE /api/sessao':
       b.sessao = null;
       return null;
@@ -90,11 +109,16 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
       const { atual, nova } = corpo as { atual: string; nova: string };
       if (atual !== u.senha) throw new Falha(400, 'senha_atual_incorreta');
       if (nova === u.senha) throw new Falha(400, 'senha_repetida');
-      if (nova.length < 12) throw new Falha(400, 'dados_invalidos');
-      u.senha = nova;
+      const { senhaMinimo, senhasLembradas } = b.configuracao.seguranca;
+      if (nova.length < senhaMinimo) throw new Falha(400, 'dados_invalidos');
+      if (senhasLembradas && u.senhasAnteriores.slice(-senhasLembradas).includes(nova))
+        throw new Falha(400, 'senha_usada');
+      definirSenha(u, nova, false);
       return null;
     }
   }
+
+  if (trocaPendente(b, u)) throw new Falha(403, 'trocar_senha');
 
   if (chamada === 'POST /api/arquivos') return enviarArquivo(b, corpo, u);
   const arquivo = /^GET \/api\/arquivos\/(\d+)$/.exec(chamada);
@@ -117,6 +141,8 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
+    rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
+    rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');
   return resposta;

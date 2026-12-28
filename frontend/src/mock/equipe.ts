@@ -6,8 +6,8 @@ import {
   TIPOS_AUSENCIA,
 } from '../app/features/equipe/modelos';
 import { cpfValido, dataValida, hojeIso, soDigitos } from '../app/shared/formatos';
-import { Banco, ColaboradorGravado, IDIOMAS_ENSINO, UsuarioSimulado } from './dados';
-import { avisar, comPermissao } from './avisar';
+import { Banco, ColaboradorGravado, UsuarioSimulado } from './dados';
+import { avisar, comPermissao, liberado } from './avisar';
 import { emailValido, exigirValido, Falha } from './falha';
 import { turmasDoProfessor } from './turmas';
 
@@ -38,9 +38,7 @@ function gravar(
   );
   if (tipo === 'funcionarios') exigirValido((CARGOS as readonly string[]).includes(d.cargo));
   else {
-    exigirValido(
-      d.idiomas.length && d.idiomas.every((i) => IDIOMAS_ENSINO.some((x) => x.nome === i)),
-    );
+    exigirValido(d.idiomas.length && d.idiomas.every((i) => b.idiomas.some((x) => x.nome === i)));
     exigirValido(
       d.disponibilidade.every((x) => x.dia >= 1 && x.dia <= 6 && x.inicio && x.fim > x.inicio),
     );
@@ -89,6 +87,12 @@ function gravar(
         turmas: presas.map((t) => t.nome).join(', '),
       });
   }
+  const conta = b.usuarios.find((x) => x.colaboradorId === atual.id);
+  if (conta && !d.ativo && atual.ativo) {
+    if (conta.email === b.sessao) throw new Falha(409, 'proprio_acesso');
+    exigirOutraDirecao(b, conta);
+  }
+  if (conta) conta.nome = d.nome;
   const antes = { ...atual };
   Object.assign(atual, d);
   if (antes.cargo !== d.cargo) mover(atual, 'CARGO', { cargo: d.cargo });
@@ -98,6 +102,14 @@ function gravar(
   if (antes.cargo === d.cargo && antes.setor === d.setor && antes.ativo === d.ativo)
     mover(atual, 'ALTERACAO');
   return atual;
+}
+
+/** Sempre resta alguém da direção que consiga entrar. */
+export function exigirOutraDirecao(b: Banco, conta: UsuarioSimulado): void {
+  const outra = b.usuarios.some(
+    (x) => x !== conta && x.cargo === 'DIRECAO' && !x.bloqueado && liberado(b, x),
+  );
+  if (conta.cargo === 'DIRECAO' && !outra) throw new Falha(409, 'ultima_direcao');
 }
 
 function registrarAusencia(

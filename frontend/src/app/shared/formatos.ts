@@ -18,9 +18,31 @@ export function cpfValido(v: string): boolean {
   });
 }
 
-export type Mascara = 'cpf' | 'telefone' | 'cep';
+/** Desde 2026 o CNPJ pode ter letras; os dois últimos continuam sendo números. */
+export const limparCnpj = (v: string | null | undefined): string =>
+  (v ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+export function cnpjValido(v: string): boolean {
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(v) || /^(.)\1+$/.test(v)) return false;
+  return [12, 13].every((n) => {
+    const soma = [...v.slice(0, n)].reduce(
+      (s, c, i) => s + (c.charCodeAt(0) - 48) * (((n - 1 - i) % 8) + 2),
+      0,
+    );
+    const resto = soma % 11;
+    return (resto < 2 ? 0 : 11 - resto) === Number(v[n]);
+  });
+}
+
+export type Mascara = 'cpf' | 'cnpj' | 'telefone' | 'cep';
 /** Aceita valores parciais, para formatar enquanto a pessoa digita. */
 export function mascarar(tipo: Mascara, valor: string | null | undefined): string {
+  if (tipo === 'cnpj')
+    return limparCnpj(valor)
+      .slice(0, 14)
+      .replace(/^(.{2})(.)/, '$1.$2')
+      .replace(/^(.{6})(.)/, '$1.$2')
+      .replace(/^(.{10})(.)/, '$1/$2')
+      .replace(/^(.{15})(.)/, '$1-$2');
   const d = soDigitos(valor);
   if (tipo === 'cep') return d.slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2');
   if (tipo === 'cpf')
@@ -60,6 +82,8 @@ export function idade(nascimento: string, hoje = hojeIso()): number {
 
 export const validaCpf = (c: AbstractControl): ValidationErrors | null =>
   !c.value || cpfValido(soDigitos(c.value)) ? null : { cpf: true };
+export const validaCnpj = (c: AbstractControl): ValidationErrors | null =>
+  !c.value || cnpjValido(limparCnpj(c.value)) ? null : { cnpj: true };
 export const validaTelefone = (c: AbstractControl): ValidationErrors | null =>
   !c.value || [10, 11].includes(soDigitos(c.value).length) ? null : { telefone: true };
 export const validaCep = (c: AbstractControl): ValidationErrors | null =>
@@ -71,7 +95,10 @@ export const validaData = (c: AbstractControl): ValidationErrors | null =>
 
 @Directive({
   selector: 'input[ccaMascara]',
-  host: { '(input)': 'formatar()', '[attr.inputmode]': "ccaMascara() ? 'numeric' : teclado()" },
+  host: {
+    '(input)': 'formatar()',
+    '[attr.inputmode]': "ccaMascara() && ccaMascara() !== 'cnpj' ? 'numeric' : teclado()",
+  },
 })
 export class CampoMascara {
   readonly ccaMascara = input<Mascara>();

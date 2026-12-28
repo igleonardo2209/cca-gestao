@@ -87,6 +87,7 @@ export class PaginaLivro {
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  private readonly mediaPadrao = inject(SessaoService).atual()?.parametros.mediaPadrao ?? null;
   /** Número do livro ou "novo". */
   readonly id = input.required<string>();
 
@@ -138,7 +139,7 @@ export class PaginaLivro {
       disponivel: this.fb.nonNullable.control(true),
       unidades: this.fb.control<number | null>(null, INTEIRO),
       unidadesPorProva: this.fb.control<number | null>(null, INTEIRO),
-      mediaMinima: this.fb.control<number | null>(60, PONTOS),
+      mediaMinima: this.fb.control<number | null>(this.mediaPadrao, PONTOS),
       criterios: this.fb.array([this.linha()], nomesDiferentes),
     },
     { validators: provaCabeNoLivro },
@@ -329,7 +330,7 @@ export class PaginaLivro {
     this.form.patchValue({
       unidades: a?.unidades ?? null,
       unidadesPorProva: a?.unidadesPorProva ?? null,
-      mediaMinima: a?.mediaMinima ?? 60,
+      mediaMinima: a?.mediaMinima ?? this.mediaPadrao,
     });
   }
 

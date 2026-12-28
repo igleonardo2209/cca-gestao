@@ -9,7 +9,7 @@ import {
 } from '../app/features/planejamento/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
-import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
+import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { avisar } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { alcancaAula, aulasNoDia, naData, substituicaoEm } from './frequencia';
@@ -22,7 +22,6 @@ export interface PlanoGravado extends Plano {
 }
 
 /** Hoje e os próximos dias em que aula sem planejamento vira aviso. */
-const DIAS_AVISO = 7;
 const DIAS_A_FRENTE = 14;
 const MAX_SEMANAS = 6;
 const TAMANHO = 1000;
@@ -53,7 +52,7 @@ function resumo(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): Au
     inicio: horarios[0]?.inicio ?? '',
     fim: horarios.at(-1)?.fim ?? '',
     situacao: planoDe(b, t, data)?.situacao ?? 'FALTA',
-    podePlanejar: alcancaAula(t, data, u, 'planejamento:editar'),
+    podePlanejar: alcancaAula(b, t, data, u, 'planejamento:editar'),
   };
 }
 
@@ -75,9 +74,15 @@ function semana(b: Banco, turmas: TurmaGravada[], de: string, ate: string, u: Us
 /** O professor recebe as aulas que ele pode planejar; coordenação e direção, as de todos. */
 export function pendencias(b: Banco, turmas: TurmaGravada[], u: UsuarioSimulado): PendenciasPlano {
   const hoje = hojeIso();
-  const todas = PERMISSOES[u.cargo]['planejamento:ver'] === 'TODOS';
+  const todas = permissoesDe(b, u)['planejamento:ver'] === 'TODOS';
   const minhas = (a: AulaPlanejada) => todas || a.podePlanejar;
-  const aulas = semana(b, turmas, hoje, somarDias(hoje, DIAS_AVISO - 1), u).filter(minhas);
+  const aulas = semana(
+    b,
+    turmas,
+    hoje,
+    somarDias(hoje, b.parametros.diasPlanejamento - 1),
+    u,
+  ).filter(minhas);
   const faltam: PendenciasPlano['faltam'] = [];
   for (const { turmaId, turma, emoji, professor, data } of aulas.filter(
     (a) => a.situacao === 'FALTA',
@@ -87,7 +92,7 @@ export function pendencias(b: Banco, turmas: TurmaGravada[], u: UsuarioSimulado)
     else faltam.push({ turmaId, turma, emoji, professor, datas: [data] });
   }
   return {
-    dias: DIAS_AVISO,
+    dias: b.parametros.diasPlanejamento,
     faltam,
     // Depois da aula, o pedido de ajuste deixa de ser cobrado.
     ajustes: b.planos
@@ -111,7 +116,7 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): P
   return {
     ...resumo(b, t, data, u),
     plano,
-    podeComentar: t.situacao === 'ATIVA' && 'planejamento:comentar' in PERMISSOES[u.cargo],
+    podeComentar: t.situacao === 'ATIVA' && 'planejamento:comentar' in permissoesDe(b, u),
     dada: b.aulas.some((a) => a.turmaId === t.id && a.data === data),
     proxima,
   };
@@ -175,7 +180,7 @@ export function rotasPlanejamento(
   if (metodo === 'GET' && !rota[3]) return detalhe(b, t, data, u);
   if (t.situacao === 'ENCERRADA') throw new Falha(409, 'turma_encerrada');
   if (metodo === 'PUT' && !rota[3]) {
-    if (!alcancaAula(t, data, u, 'planejamento:editar')) throw new Falha(403, 'sem_permissao');
+    if (!alcancaAula(b, t, data, u, 'planejamento:editar')) throw new Falha(403, 'sem_permissao');
     gravar(b, t, data, corpo as PlanoEnviado, u);
     return detalhe(b, t, data, u);
   }
@@ -194,7 +199,7 @@ export function rotasPlanejamento(
     if (pedeAjuste) plano.situacao = 'AJUSTE_SOLICITADO';
     avisar(
       b,
-      (x) => x.cargo === 'PROFESSOR' && alcancaAula(t, data, x, 'planejamento:editar'),
+      (x) => x.cargo === 'PROFESSOR' && alcancaAula(b, t, data, x, 'planejamento:editar'),
       {
         tipo: 'PLANEJAMENTO',
         texto: pedeAjuste ? 'PLANO_AJUSTE' : 'PLANO_COMENTARIO',
