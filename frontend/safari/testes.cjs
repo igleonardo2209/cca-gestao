@@ -477,7 +477,7 @@ T['ano letivo: unidade inicial e fechamento'] = async (f) => {
 T['turmas: cartões, busca e lista'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/turmas');
-  await f.achar('texto', '4 de 5 alunos');
+  await f.achar('texto', /4 de 5 alunos/);
   await f.achar('texto', /de 150 páginas/);
   await f.ok('cartões');
   await f.foto('turmas-cartoes');
