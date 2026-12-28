@@ -31,6 +31,8 @@ Relatórios, com dados simulados: 16 relatórios com filtros, impressão e Excel
 
 Segurança, auditoria, backups e LGPD, com dados simulados. A proteção de verdade depende do servidor (`docs/SEGURANCA.md`).
 
+Tutorial da primeira entrada, por cargo, nos três idiomas (D47).
+
 O CCA Champions foi adiado (D43).
 
 ## Fase 3

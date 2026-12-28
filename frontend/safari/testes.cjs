@@ -783,3 +783,23 @@ T['privacidade: imagem, pedido, exportação e restauração'] = async (f) => {
   await f.ok('janela de restauração');
   await f.foto('restaurar');
 };
+
+T['tutorial: rever pelo menu'] = async (f) => {
+  await f.entrar('Professor');
+  await f.tocar('botao', 'Abrir menu');
+  await f.espera(400);
+  await f.ok('menu com o botão');
+  await f.foto('tutorial-menu');
+  await f.tocar('botao', 'Ver tutorial');
+  await f.achar('texto', 'Passo 1 de 9');
+  await f.ok('primeiro passo');
+  for (let i = 0; i < 8; i++) {
+    await f.tocar('botao', 'Próximo', D);
+    await f.espera(150);
+    if (i === 1) await f.foto('tutorial-aula');
+  }
+  await f.achar('texto', 'Tudo pronto');
+  await f.ok('último passo');
+  await f.tocar('botao', 'Começar a usar');
+  await f.achar('titulo', /^Olá/);
+};

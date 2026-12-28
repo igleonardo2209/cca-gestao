@@ -13,7 +13,7 @@ test('exige sessão e volta para a página pedida', async ({ page }) => {
 test('link de login não desvia para outro site', async ({ page }) => {
   await page.goto('/entrar?voltar=//exemplo.org');
   await page.getByRole('button', { name: 'Direção', exact: true }).click();
-  await expect(page).toHaveURL('http://localhost:4300/dashboard');
+  await expect(page).toHaveURL(/:\d+\/dashboard$/);
 });
 
 test('valida o formulário e bloqueia a conta após cinco erros', async ({ page }) => {

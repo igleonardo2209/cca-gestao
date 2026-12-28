@@ -1,6 +1,14 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -23,6 +31,7 @@ import { SessaoService } from '../core/sessao.service';
 import { Avatar } from '../shared/avatar';
 import { Icone } from '../shared/icone';
 import { Sino } from '../features/notificacoes/sino';
+import { TutorialService } from '../features/tutorial/tutorial';
 import { MenuLateral } from './menu-lateral';
 
 @Component({
@@ -45,6 +54,7 @@ import { MenuLateral } from './menu-lateral';
 export class Aplicacao {
   private readonly avisos = inject(AvisosService);
   protected readonly sessao = inject(SessaoService);
+  protected readonly tutorial = inject(TutorialService);
   protected readonly preferencias = inject(PreferenciasService).atual;
   protected readonly demonstracao = ambiente.demonstracao;
   protected readonly idiomas = IDIOMAS;
@@ -70,6 +80,7 @@ export class Aplicacao {
   private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudo');
 
   constructor() {
+    afterNextRender(() => this.tutorial.seForNovo());
     // A cada troca de página, leitor de tela e teclado recomeçam no conteúdo.
     inject(Router)
       .events.pipe(

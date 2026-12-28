@@ -56,6 +56,8 @@ test('novo acesso: senha provisória, troca obrigatória e entrada', async ({ pa
   await page.getByLabel('Nova senha', { exact: true }).fill('uma senha bem longa');
   await page.getByLabel('Repita a nova senha').fill('uma senha bem longa');
   await page.getByRole('button', { name: 'Salvar nova senha' }).click();
+  // Conta nova: o tutorial vem logo depois da troca de senha.
+  await page.getByRole('button', { name: 'Pular tutorial' }).click();
   await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
 });
 

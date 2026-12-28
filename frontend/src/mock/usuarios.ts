@@ -1,3 +1,4 @@
+import { PREFERENCIAS_PADRAO } from '../app/core/modelos';
 import { fotoDe } from './fotos';
 import {
   cabe,
@@ -211,7 +212,7 @@ export function rotasUsuarios(
       senhasAnteriores: [],
       ultimoAcesso: null,
       movimentos: [],
-      preferencias: { idioma: 'pt-BR', tema: 'claro', tamanhoTexto: 100, menuRecolhido: false },
+      preferencias: PREFERENCIAS_PADRAO,
       painel: undefined,
       avisosDesligados: undefined,
       doisFatores: undefined,

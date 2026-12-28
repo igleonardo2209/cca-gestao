@@ -86,6 +86,7 @@
         </button>
         <mat-menu #conta="matMenu">
           <a mat-menu-item routerLink="/conta">{{ t('conta.titulo') }}</a>
+          <button mat-menu-item (click)="tutorial.abrir()">{{ t('tutorial.ver') }}</button>
           <button mat-menu-item (click)="sair()">{{ t('conta.sair') }}</button>
         </mat-menu>
       }

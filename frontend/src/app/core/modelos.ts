@@ -15,12 +15,14 @@ export interface Preferencias {
   tema: Tema;
   tamanhoTexto: number;
   menuRecolhido: boolean;
+  tutorialVisto: boolean;
 }
 export const PREFERENCIAS_PADRAO: Preferencias = {
   idioma: 'pt-BR',
   tema: 'claro',
   tamanhoTexto: 100,
   menuRecolhido: false,
+  tutorialVisto: false,
 };
 
 export interface Sessao {

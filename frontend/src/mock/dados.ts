@@ -153,7 +153,11 @@ const usuario = (
   senhasAnteriores: [],
   ultimoAcesso: null,
   movimentos: [],
-  preferencias: PREFERENCIAS_PADRAO,
+  // Os testes das outras telas marcam o tutorial como já visto.
+  preferencias: {
+    ...PREFERENCIAS_PADRAO,
+    tutorialVisto: !!globalThis.localStorage?.getItem('CCA_TUTORIAL_VISTO'),
+  },
 });
 
 const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

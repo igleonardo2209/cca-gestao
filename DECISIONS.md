@@ -296,3 +296,8 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Dados da equipe não são apagados por aqui, por causa da guarda trabalhista.
 - Tempo de guarda de quem saiu: 5 anos por padrão, configurável, **a validar com advogado**. Vencido o prazo, a ficha aparece para a direção decidir; nada é apagado sozinho.
 - Autorização de imagem fica na ficha do aluno. Foto sem autorização não é impedida, mas aparece em uma lista para a direção. Retirar a autorização apaga a foto e impede outra até nova autorização.
+
+### D47 — Tutorial
+- Abre sozinho na primeira entrada, depois da troca da senha provisória. Mostra só o que o cargo da pessoa usa, conforme as permissões.
+- Visto ou pulado, fica gravado na conta, não no aparelho. Para rever: "Ver tutorial" no fim do menu e no menu do nome.
+- Módulo novo acrescenta seu passo em `features/tutorial/passos.ts`, com texto nos três idiomas.

@@ -2,7 +2,9 @@ import { Component, inject, input, output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { mdiHelpCircleOutline } from '@mdi/js';
 import { SessaoService } from '../core/sessao.service';
+import { TutorialService } from '../features/tutorial/tutorial';
 import { Icone } from '../shared/icone';
 
 @Component({
@@ -44,6 +46,17 @@ import { Icone } from '../shared/icone';
           </ul>
         }
       </nav>
+      <button
+        type="button"
+        class="tutorial"
+        [matTooltip]="t('tutorial.ver')"
+        [matTooltipDisabled]="!recolhido()"
+        matTooltipPosition="right"
+        (click)="navegou.emit(); tutorial.abrir()"
+      >
+        <cca-icone [desenho]="ajuda" />
+        <span [class.so-leitor]="recolhido()">{{ t('tutorial.ver') }}</span>
+      </button>
     </ng-container>
   `,
   styles: `
@@ -60,7 +73,27 @@ import { Icone } from '../shared/icone';
       height: 92px;
       flex: none;
     }
+    .tutorial {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex: none;
+      min-height: 44px;
+      margin: 8px 12px 12px;
+      padding: 0 12px;
+      border: 1px solid #4a5f9f;
+      border-radius: 10px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tutorial:hover {
+      background: #ffffff1a;
+    }
     nav {
+      flex: 1;
       overflow-y: auto;
       padding: 0 12px 24px;
       scrollbar-width: thin;
@@ -115,6 +148,8 @@ import { Icone } from '../shared/icone';
 })
 export class MenuLateral {
   protected readonly sessao = inject(SessaoService);
+  protected readonly tutorial = inject(TutorialService);
+  protected readonly ajuda = mdiHelpCircleOutline;
   readonly recolhido = input(false);
   readonly navegou = output();
 }
