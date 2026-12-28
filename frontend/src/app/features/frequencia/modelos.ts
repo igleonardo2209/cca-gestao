@@ -1,3 +1,4 @@
+import { Paginas } from '../andamento/modelos';
 import { DadosPlano } from '../planejamento/modelos';
 import { Horario } from '../../shared/modelos-pessoa';
 
@@ -64,6 +65,8 @@ export interface ConteudoAula {
   conteudo: string;
   atividades: string;
   observacao: string;
+  /** Páginas do livro feitas na aula. */
+  paginas: Paginas | null;
 }
 export interface PresencaEnviada {
   alunoId: number;
@@ -105,6 +108,13 @@ export interface Aula extends ConteudoAula {
   foraDoDia: boolean;
   /** O que foi planejado, só para consulta: o conteúdo ministrado é registrado à parte. */
   planejado: DadosPlano | null;
+  /** `proxima` é `null` quando o livro acabou. */
+  livroPaginas: {
+    total: number | null;
+    ultima: number | null;
+    proxima: number | null;
+    meta: number | null;
+  };
   podePlanejar: boolean;
   podeRegistrar: boolean;
   podeJustificar: boolean;
@@ -118,6 +128,7 @@ export interface AulaResumo {
   faltas: number;
   justificadas: number;
   conteudo: string;
+  paginas: Paginas | null;
   por: string;
   correcaoPendente: boolean;
 }

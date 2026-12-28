@@ -1,6 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
@@ -15,13 +20,14 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { conferir, confirmarSaida } from '../../shared/formularios';
 import { HorariosPipe } from '../../shared/horarios';
+import { intervalo, MAX_PAGINAS, numero } from '../andamento/modelos';
 import { CamposPlano } from '../planejamento/campos-plano';
 import { DataAulaPipe } from './data-aula';
 import { FrequenciaService } from './frequencia.service';
 import { JanelaJustificar } from './janela-justificar';
 import { GrupoPresenca, grupoPresenca, ListaChamada } from './lista-chamada';
 import { ListaCorrecoes } from './lista-correcoes';
-import { Aula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from './modelos';
+import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from './modelos';
 
 /** Uma aula: antes de salvar, chamada e conteúdo juntos; depois, consulta, conteúdo e correção. */
 @Component({
@@ -43,6 +49,11 @@ import { Aula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from './modelos';
     TranslocoDirective,
   ],
   templateUrl: './aula.html',
+  styles: `
+    .paginas {
+      grid-template-columns: repeat(2, minmax(0, 220px));
+    }
+  `,
 })
 export class PaginaAula {
   private readonly servico = inject(FrequenciaService);
@@ -54,6 +65,7 @@ export class PaginaAula {
   readonly data = input.required<string>();
 
   protected readonly tons = TOM_PRESENCA;
+  protected readonly intervalo = intervalo;
   protected readonly ocupado = signal(false);
   protected readonly corrigindo = signal(false);
   protected readonly pagina = resource({
@@ -68,7 +80,13 @@ export class PaginaAula {
   );
   protected readonly form = this.fb.nonNullable.group({
     presencas: this.fb.array<GrupoPresenca>([]),
-    conteudo: this.fb.nonNullable.group({ conteudo: '', atividades: '', observacao: '' }),
+    conteudo: this.fb.group({
+      conteudo: this.fb.nonNullable.control(''),
+      atividades: this.fb.nonNullable.control(''),
+      observacao: this.fb.nonNullable.control(''),
+      paginaDe: this.fb.control<number | null>(null, (c) => this.validarPagina(c)),
+      paginaAte: this.fb.control<number | null>(null, (c) => this.validarPagina(c)),
+    }),
     motivo: '',
   });
 
@@ -90,7 +108,17 @@ export class PaginaAula {
     this.form.controls.presencas.clear();
     for (const x of a.alunos) this.form.controls.presencas.push(grupoPresenca(this.fb, x));
     const { conteudo, atividades, observacao } = a;
-    this.form.reset({ conteudo: { conteudo, atividades, observacao }, motivo: '' });
+    this.form.reset({
+      conteudo: {
+        conteudo,
+        atividades,
+        observacao,
+        // Antes de registrar, já propõe continuar de onde a turma parou.
+        paginaDe: a.paginas?.de ?? (a.registro ? null : a.livroPaginas.proxima),
+        paginaAte: a.paginas?.ate ?? null,
+      },
+      motivo: '',
+    });
     // O reset também limpou a lista: volta a situação de cada aluno.
     a.alunos.forEach((x, i) =>
       this.form.controls.presencas.at(i).reset({
@@ -105,6 +133,27 @@ export class PaginaAula {
       texto.markAsDirty();
     }
     this.corrigindo.set(false);
+  }
+
+  /** A última página é a que vale: sem ela, a aula fica sem páginas. */
+  private validarPagina(c: AbstractControl<number | null>): ValidationErrors | null {
+    const grupo = c.parent?.controls as Record<string, AbstractControl> | undefined;
+    if (!grupo) return null;
+    const [de, ate, esta] = [grupo['paginaDe'], grupo['paginaAte'], c].map((x) => numero(x.value));
+    if (ate === null) return null;
+    const total = this.aula()?.livroPaginas.total ?? MAX_PAGINAS;
+    if (!Number.isInteger(esta) || esta! < 1 || esta! > total) return { pagina: true };
+    return c === grupo['paginaAte'] && de !== null && ate < de ? { pagina_ordem: true } : null;
+  }
+  protected conferirPaginas(): void {
+    const { paginaDe, paginaAte } = this.form.controls.conteudo.controls;
+    paginaDe.updateValueAndValidity();
+    paginaAte.updateValueAndValidity();
+  }
+  private conteudo(): ConteudoAula {
+    const { paginaDe, paginaAte, ...textos } = this.form.controls.conteudo.getRawValue();
+    const [de, ate] = [numero(paginaDe), numero(paginaAte)];
+    return { ...textos, paginas: ate === null ? null : { de: de!, ate } };
   }
 
   private presencas(): PresencaEnviada[] {
@@ -122,16 +171,17 @@ export class PaginaAula {
       (t, d) =>
         this.servico.registrar(t, d, {
           presencas: this.presencas(),
-          ...this.form.controls.conteudo.getRawValue(),
+          ...this.conteudo(),
         }),
       true,
     );
   }
 
   protected async gravarConteudo(): Promise<void> {
+    if (!conferir(this.form.controls.conteudo)) return;
     await this.executar(
       'frequencia.conteudo_salvo',
-      (t, d) => this.servico.gravarConteudo(t, d, this.form.controls.conteudo.getRawValue()),
+      (t, d) => this.servico.gravarConteudo(t, d, this.conteudo()),
       true,
     );
   }

@@ -197,3 +197,12 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Evento excluído sai das telas e fica registrado para a auditoria.
 - Anexos: até 5 por evento, 10 MB cada, PDF, JPG, PNG, DOCX, XLSX ou PPTX. Abrem só para quem vê o evento. Envio que não foi salvo em nenhum registro é descartado depois de um dia. Os limites são nossos. Na simulação ficam no navegador, que guarda poucos megabytes.
 - Já vêm os feriados nacionais de data fixa. Os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) e os da cidade são cadastrados pela escola.
+
+### D34 — Andamento das turmas por páginas
+- Pedido da escola em 28/12/2026. Ao registrar a aula, o professor informa da página X até a Y. A tela já propõe continuar de onde a turma parou. É opcional: sem a última página, a aula fica sem páginas.
+- Página repetida em outra aula conta uma vez só. Páginas puladas aparecem à parte.
+- Média é páginas novas por aula, só entre as aulas que registraram páginas. "Na meta" compara essa média com a meta.
+- Meta de páginas por aula é da turma, definida pelo professor dela, pela coordenação ou pela direção. Cada mudança fica no histórico. Continua valendo quando a turma muda de livro; a contagem de páginas recomeça.
+- Previsão de término: usa a média da turma ou, sem ela, a meta, e conta só dias de aula do calendário, sem feriados e recessos.
+- O total de páginas é cadastrado em cada livro. Os números da demonstração são exemplos, a trocar pelos da escola.
+- Conta um livro só: o Workbook não entra. A confirmar com a escola.

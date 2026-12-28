@@ -73,6 +73,10 @@
       </dl>
     </section>
 
+    @if (x.situacao === 'ATIVA') {
+      <cca-andamento-turma [turmaId]="x.id" (metaMudou)="pagina.reload()" />
+    }
+
     @if (x.livros.length > 1) {
       <section class="cartao pilha">
         <h2>{{ t('turmas.livros') }}</h2>

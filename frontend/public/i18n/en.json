@@ -298,7 +298,10 @@
     "minutos": "From 1 to 600 minutes.",
     "nota": "A number with up to 2 decimals, within the maximum.",
     "fora_do_ano": "The date must be in the school year.",
-    "emoji": "Use a single emoji."
+    "emoji": "Use a single emoji.",
+    "pagina": "Enter a page of this book.",
+    "pagina_ordem": "It cannot be before the first page.",
+    "meta": "From 1 to 100 pages, or empty to remove the target."
   },
   "dias": {
     "1": "Monday",
@@ -548,7 +551,9 @@
     "REPROVADO": "Failed {{livro}} ({{ano}})",
     "LIVRO": "Changed book: from {{de}} to {{para}}",
     "LIVRO_REPETIDO": "Restarted the book {{livro}}",
-    "AULA": "Lesson of {{data}} recorded"
+    "AULA": "Lesson of {{data}} recorded",
+    "META": "Target changed: {{n}} pages per lesson",
+    "META_REMOVIDA": "Page target removed"
   },
   "dias_curtos": {
     "1": "Mon",
@@ -1116,7 +1121,8 @@
     "atividades": "Recent activity",
     "livros": "Books without grading defined",
     "atalhos": "Shortcuts",
-    "eventos": "Upcoming events"
+    "eventos": "Upcoming events",
+    "andamento": "Class progress in the book"
   },
   "anexos": {
     "titulo": "Attachments",
@@ -1187,5 +1193,42 @@
     "PRAZO": "Administrative deadline",
     "CHAMPIONS": "CCA Champions",
     "OUTRO": "Other"
+  },
+  "andamento": {
+    "titulo": "Progress in the book",
+    "total_do_livro": "Total pages",
+    "total_ajuda": "To track how much is left in each class.",
+    "paginas_da_aula": "Pages done in the lesson",
+    "parou": "The class stopped on page {{n}}.",
+    "meta_da_aula": "Target: {{n}} pages per lesson.",
+    "opcional": "If the book was not used, leave the last page empty.",
+    "da_pagina": "From page",
+    "ate_a_pagina": "To page",
+    "paginas": "Pages {{n}}",
+    "de_total": "{{n}} of {{total}} pages",
+    "so_feitas": "Pages done: {{n}}",
+    "faltam": "{{n}} left",
+    "concluido": "all done",
+    "sem_total": "The total pages of this book are not registered yet.",
+    "cadastrar_total": "Register total pages",
+    "feitas": "Pages done",
+    "puladas": "Skipped pages",
+    "media": "Average per lesson",
+    "meta": "Target per lesson",
+    "sem_meta": "No target",
+    "ritmo": "Average {{media}} per lesson · target {{meta}}",
+    "so_media": "Average {{media}} per lesson",
+    "NA_META": "On target",
+    "ABAIXO": "Below target",
+    "nenhuma": "No pages recorded",
+    "previsao": "Expected finish",
+    "previsao_aulas": "lessons left: {{n}}",
+    "previsao_sem_data": "After the last registered school year",
+    "meta_campo": "Target pages per lesson",
+    "salvar_meta": "Save target",
+    "meta_salva": "Target saved.",
+    "por_aula": "Pages in each lesson",
+    "quantidade": "pages in the lesson: {{n}}",
+    "sem_turmas": "No active classes."
   }
 }

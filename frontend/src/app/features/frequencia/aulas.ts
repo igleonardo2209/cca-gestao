@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -11,6 +11,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, hojeIso, validaPassado } from '../../shared/formatos';
 import { HorariosPipe } from '../../shared/horarios';
 import { Icone } from '../../shared/icone';
+import { intervalo } from '../andamento/modelos';
 import { Dia } from '../planejamento/dia';
 import { FrequenciaService } from './frequencia.service';
 
@@ -42,7 +43,7 @@ import { FrequenciaService } from './frequencia.service';
         @if (d.podeRegistrar) {
           <section class="cartao pilha">
             <h2>{{ t('frequencia.registrar') }}</h2>
-            <form class="data" (ngSubmit)="abrir()" novalidate>
+            <form class="data" [formGroup]="form" (ngSubmit)="abrir()" novalidate>
               <cca-campo rotulo="frequencia.data" tipo="date" [controle]="data" />
               <button mat-flat-button>{{ t('frequencia.abrir') }}</button>
             </form>
@@ -57,6 +58,11 @@ import { FrequenciaService } from './frequencia.service';
                   <cca-dia [data]="a.data" />
                   <span class="texto">
                     <strong>{{ a.conteudo || t('frequencia.sem_conteudo') }}</strong>
+                    @if (a.paginas) {
+                      <span class="suave">{{
+                        t('andamento.paginas', { n: intervalo(a.paginas) })
+                      }}</span>
+                    }
                     <span class="suave">{{ t('frequencia.contagem', a) }}</span>
                     <span class="suave">{{ a.data | dataLocal }} · {{ a.por }}</span>
                     @if (a.correcaoPendente) {
@@ -104,11 +110,14 @@ export class AulasDeUmaTurma {
   private readonly servico = inject(FrequenciaService);
   private readonly router = inject(Router);
   readonly turmaId = input.required<string>();
+  protected readonly intervalo = intervalo;
   protected readonly seta = mdiChevronRight;
   protected readonly data = new FormControl(hojeIso(), {
     nonNullable: true,
     validators: [Validators.required, validaPassado],
   });
+  /** Sem um grupo, o Angular não trata o envio e o navegador recarrega a página. */
+  protected readonly form = new FormGroup({ data: this.data });
   protected readonly pagina = resource({
     params: () => Number(this.turmaId()),
     loader: ({ params }) => this.servico.aulas(params),

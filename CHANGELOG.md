@@ -3,6 +3,7 @@
 ## Não publicado
 
 ### Adicionado
+- Andamento das turmas por páginas: páginas feitas em cada aula, quantas faltam, meta por aula, previsão de término e cartão no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Fase 4, calendário acadêmico: visões de mês, semana, dia e lista, filtros, eventos gerais e de turma, anexos e próximos eventos no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Fase 3, dashboard e alertas: indicadores, 8 gráficos com filtros, personalização por pessoa, alunos em risco e aniversariantes.
 - Fase 3, planejamento de aulas: semana, planejamento por aula, comentários, ajustes, histórico e avisos.
@@ -20,6 +21,7 @@
 - Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
 
 ### Alterado
+- Correção: o botão "Abrir aula", na lista de aulas da turma, não abria a data escolhida.
 - Feriados e recessos do calendário suspendem a aula em "Sua próxima aula", nas aulas sem registro e nos avisos de planejamento.
 - Links azuis viram botões em todas as telas; aulas dadas em blocos clicáveis, com a data em formato de calendário.
 - A lista de alunos aceita situação e idioma pelo endereço. Seus dados de demonstração voltam ao estado inicial nesta versão.

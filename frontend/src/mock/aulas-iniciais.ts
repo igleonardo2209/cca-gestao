@@ -14,6 +14,7 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
       (d) => aulasNoDia(t, d).length,
     );
     if (t.id === 1) datas.pop();
+    let pagina = 0;
     datas.forEach((data, n) => {
       const presencas = t.vinculos
         .filter((v) => v.inicio <= data)
@@ -32,6 +33,9 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
           };
         });
       if (!presencas.length) return;
+      // De 3 a 5 páginas por aula, variando com a turma.
+      const de = pagina + 1;
+      pagina += 3 + ((n + t.id) % 3);
       aulas.push({
         turmaId: t.id,
         ciclo: 1,
@@ -40,6 +44,7 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
         conteudo: `Unidade ${Math.floor(n / 2) + 1}: vocabulário e conversação`,
         atividades: 'Exercícios do livro e diálogo em duplas',
         observacao: '',
+        paginas: { de, ate: pagina },
         por: b.equipe.find((c) => c.id === t.professorId)!.nome,
         em: `${data}T21:00:00.000Z`,
       });

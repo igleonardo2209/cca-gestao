@@ -34,6 +34,7 @@ export const CATALOGO: ItemCatalogo[] = [
   lista('desempenho_baixo'),
   lista('frequencia_baixa'),
   { id: 'planejamento', tamanhos: ['G', 'M'], pode: (s) => s.pode('planejamento:ver') },
+  { id: 'andamento', tamanhos: ['G', 'M'], pode: (s) => s.pode('turmas:ver') },
   lista('eventos'),
   ...GRAFICOS.map((g) => lista(`grafico_${g}`)),
   lista('lotacao'),

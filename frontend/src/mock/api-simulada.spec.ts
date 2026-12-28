@@ -26,6 +26,7 @@ describe('API simulada', () => {
     nivel: 'A1',
     publico: 'GERAL',
     editora: '',
+    paginas: null,
     descricao: '',
     proximoId: null,
     disponivel: true,

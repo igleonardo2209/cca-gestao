@@ -1,4 +1,5 @@
 import { Avaliacao, lacunas, Livro, LivroEnviado } from '../app/features/materiais/modelos';
+import { MAX_PAGINAS } from '../app/features/andamento/modelos';
 import { Banco, IDIOMAS_ENSINO } from './dados';
 import { Falha } from './falha';
 
@@ -13,6 +14,8 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
     idioma &&
     (l.nivel === null || idioma.niveis.includes(l.nivel)) &&
     (l.proximoId === null || proximo?.idioma === l.idioma) &&
+    (l.paginas == null ||
+      (Number.isInteger(l.paginas) && l.paginas >= 1 && l.paginas <= MAX_PAGINAS)) &&
     mediaMinima > 0 &&
     mediaMinima <= 100 &&
     new Set(nomes).size === nomes.length &&

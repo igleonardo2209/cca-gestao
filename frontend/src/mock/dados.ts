@@ -72,7 +72,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 11;
+export const VERSAO_BANCO = 12;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -140,6 +140,8 @@ function livrosIniciais(): Livro[] {
     publico: 'GERAL',
     editora: '',
     descricao: '',
+    // Números de exemplo, a trocar pelos da escola. O espanhol fica sem, de propósito.
+    paginas: colecao === 'Interchange' ? 150 : colecao === 'Passages' ? 140 : null,
     proximoId: null,
     disponivel: true,
     ativo: null,
@@ -231,6 +233,7 @@ const EDITA_CADASTROS: Record<string, Escopo> = {
 
 export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   DIRECAO: {
+    'meta:editar': 'TODOS',
     ...EDITA_CADASTROS,
     'excecoes:autorizar': 'TODOS',
     'ano:editar': 'TODOS',
@@ -260,6 +263,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   COORDENACAO: {
+    'meta:editar': 'TODOS',
     'calendario:editar': 'TODOS',
     'fechamento:revisar': 'TODOS',
     'notas:reabrir': 'TODOS',
@@ -286,6 +290,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   PROFESSOR: {
+    'meta:editar': 'PROPRIAS_TURMAS',
     'chamada:registrar': 'PROPRIAS_TURMAS',
     'planejamento:editar': 'PROPRIAS_TURMAS',
     'notas:lancar': 'PROPRIAS_TURMAS',

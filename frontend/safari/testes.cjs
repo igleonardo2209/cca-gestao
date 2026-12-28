@@ -500,3 +500,34 @@ T['calendario: criar evento de turma, ver no dia e excluir'] = async (f) => {
   await f.tocar('botao', 'Excluir evento', '[role=alertdialog]');
   await f.achar('texto', 'Evento excluído.');
 };
+
+T['andamento: páginas na aula, meta na turma e cartão no dashboard'] = async (f) => {
+  await f.entrar('Professor');
+  await f.achar('titulo', 'Andamento das turmas no livro');
+  await f.ir('/frequencia/1/2027-03-10');
+  await f.tocar('botao', 'Marcar todos como presentes');
+  await f.escrever('Até a página', '151');
+  await f.tocar('botao', 'Salvar aula');
+  await f.achar('texto', 'Informe uma página deste livro.');
+  await f.escrever('Até a página', '60');
+  await f.ok('aula com paginas');
+  await f.foto('andamento-aula');
+  await f.tocar('botao', 'Salvar aula');
+  await f.achar('texto', 'Aula dada');
+  await f.ir('/turmas/1');
+  await f.achar('texto', /60 de 150 páginas/);
+  await f.escrever('Meta de páginas por aula', '20');
+  await f.tocar('botao', 'Salvar meta');
+  await f.achar('texto', 'Meta salva.');
+  await f.achar('texto', 'Abaixo da meta');
+  await f.ok('turma com meta');
+  await f.foto('andamento-turma');
+};
+
+T['frequencia: abrir uma aula pela data'] = async (f) => {
+  await f.entrar('Professor');
+  await f.ir('/frequencia/1');
+  await f.escrever('Data da aula', '2027-03-08');
+  await f.tocar('botao', 'Abrir aula');
+  await f.achar('botao', 'Salvar aula');
+};

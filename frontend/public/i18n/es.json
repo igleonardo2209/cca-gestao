@@ -298,7 +298,10 @@
     "minutos": "De 1 a 600 minutos.",
     "nota": "Número con hasta 2 decimales, dentro del máximo.",
     "fora_do_ano": "La fecha debe ser del año lectivo.",
-    "emoji": "Use un solo emoji."
+    "emoji": "Use un solo emoji.",
+    "pagina": "Indique una página de este libro.",
+    "pagina_ordem": "No puede ser antes de la página inicial.",
+    "meta": "De 1 a 100 páginas, o vacío para quitar la meta."
   },
   "dias": {
     "1": "Lunes",
@@ -548,7 +551,9 @@
     "REPROVADO": "Reprobado en {{livro}} ({{ano}})",
     "LIVRO": "Cambió de libro: de {{de}} a {{para}}",
     "LIVRO_REPETIDO": "Empezó de nuevo el libro {{livro}}",
-    "AULA": "Clase del {{data}} registrada"
+    "AULA": "Clase del {{data}} registrada",
+    "META": "Meta modificada: {{n}} páginas por clase",
+    "META_REMOVIDA": "Meta de páginas eliminada"
   },
   "dias_curtos": {
     "1": "Lun",
@@ -1116,7 +1121,8 @@
     "atividades": "Actividades recientes",
     "livros": "Libros sin evaluación definida",
     "atalhos": "Accesos directos",
-    "eventos": "Próximos eventos"
+    "eventos": "Próximos eventos",
+    "andamento": "Avance de los grupos en el libro"
   },
   "anexos": {
     "titulo": "Adjuntos",
@@ -1187,5 +1193,42 @@
     "PRAZO": "Plazo administrativo",
     "CHAMPIONS": "CCA Champions",
     "OUTRO": "Otro"
+  },
+  "andamento": {
+    "titulo": "Avance en el libro",
+    "total_do_livro": "Total de páginas",
+    "total_ajuda": "Para seguir cuánto falta en cada grupo.",
+    "paginas_da_aula": "Páginas hechas en la clase",
+    "parou": "El grupo se quedó en la página {{n}}.",
+    "meta_da_aula": "Meta: {{n}} páginas por clase.",
+    "opcional": "Si no usó el libro, deje la última página vacía.",
+    "da_pagina": "Desde la página",
+    "ate_a_pagina": "Hasta la página",
+    "paginas": "Páginas {{n}}",
+    "de_total": "{{n}} de {{total}} páginas",
+    "so_feitas": "Páginas hechas: {{n}}",
+    "faltam": "faltan {{n}}",
+    "concluido": "todas hechas",
+    "sem_total": "Falta registrar el total de páginas de este libro.",
+    "cadastrar_total": "Registrar total de páginas",
+    "feitas": "Páginas hechas",
+    "puladas": "Páginas saltadas",
+    "media": "Promedio por clase",
+    "meta": "Meta por clase",
+    "sem_meta": "Sin meta",
+    "ritmo": "Promedio {{media}} por clase · meta {{meta}}",
+    "so_media": "Promedio {{media}} por clase",
+    "NA_META": "En la meta",
+    "ABAIXO": "Debajo de la meta",
+    "nenhuma": "Ninguna página registrada",
+    "previsao": "Previsión de término",
+    "previsao_aulas": "clases restantes: {{n}}",
+    "previsao_sem_data": "Después del último año lectivo registrado",
+    "meta_campo": "Meta de páginas por clase",
+    "salvar_meta": "Guardar meta",
+    "meta_salva": "Meta guardada.",
+    "por_aula": "Páginas en cada clase",
+    "quantidade": "páginas en la clase: {{n}}",
+    "sem_turmas": "Ningún grupo activo."
   }
 }

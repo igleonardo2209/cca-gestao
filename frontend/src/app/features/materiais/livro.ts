@@ -22,6 +22,7 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { Icone } from '../../shared/icone';
+import { MAX_PAGINAS } from '../andamento/modelos';
 import { LivrosService } from './livros.service';
 import {
   Avaliacao,
@@ -91,6 +92,7 @@ export class PaginaLivro {
 
   protected readonly podeEditar = inject(SessaoService).pode('materiais:editar');
   protected readonly iconeRemover = mdiDeleteOutline;
+  protected readonly maxPaginas = MAX_PAGINAS;
   protected readonly maxUnidades = MAX_UNIDADES;
   protected readonly publicos: Publico[] = ['GERAL', 'INFANTIL'];
   protected readonly salvando = signal(false);
@@ -126,6 +128,11 @@ export class PaginaLivro {
       nivel: this.fb.control<string | null>(null),
       publico: this.fb.nonNullable.control<Publico>('GERAL'),
       editora: this.fb.nonNullable.control(''),
+      paginas: this.fb.control<number | null>(null, [
+        Validators.min(1),
+        Validators.max(MAX_PAGINAS),
+        Validators.pattern(/^\d*$/),
+      ]),
       descricao: this.fb.nonNullable.control(''),
       proximoId: this.fb.control<number | null>(null),
       disponivel: this.fb.nonNullable.control(true),
@@ -282,10 +289,31 @@ export class PaginaLivro {
   private preencher(l: Livro | null): void {
     this.form.reset(undefined, { emitEvent: false });
     if (l) {
-      const { nome, colecao, idioma, nivel, publico, editora, descricao, proximoId, disponivel } =
-        l;
+      const {
+        nome,
+        colecao,
+        idioma,
+        nivel,
+        publico,
+        editora,
+        descricao,
+        paginas,
+        proximoId,
+        disponivel,
+      } = l;
       this.form.patchValue(
-        { nome, colecao, idioma, nivel, publico, editora, descricao, proximoId, disponivel },
+        {
+          nome,
+          colecao,
+          idioma,
+          nivel,
+          publico,
+          editora,
+          descricao,
+          paginas,
+          proximoId,
+          disponivel,
+        },
         { emitEvent: false },
       );
     }

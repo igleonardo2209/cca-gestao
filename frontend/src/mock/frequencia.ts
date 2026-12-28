@@ -17,6 +17,7 @@ import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
+import { lerPaginas, paginasNaAula } from './paginas';
 import { cicloNaData, diaLetivo } from './regras-turma';
 import { anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
@@ -266,10 +267,12 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
           material: plano.material,
         }
       : null,
+    livroPaginas: paginasNaAula(b, cicloNaData(t, data), data),
     podePlanejar: alcancaAula(t, data, u, 'planejamento:editar'),
     conteudo: a?.conteudo ?? '',
     atividades: a?.atividades ?? '',
     observacao: a?.observacao ?? '',
+    paginas: a?.paginas ?? null,
     alunos: ids
       .map((alunoId) => {
         const { id, codigo, nome } = b.alunos.find((x) => x.id === alunoId)!;
@@ -298,7 +301,8 @@ function conferirPresenca(p: PresencaEnviada): PresencaEnviada {
   );
   return { alunoId: p.alunoId, situacao: p.situacao, justificativa };
 }
-const lerConteudo = (e: ConteudoAula): ConteudoAula => ({
+const lerConteudo = (b: Banco, t: TurmaGravada, e: ConteudoAula): ConteudoAula => ({
+  paginas: lerPaginas(b, t, e.paginas),
   conteudo: e.conteudo.trim(),
   atividades: e.atividades.trim(),
   observacao: e.observacao.trim(),
@@ -318,12 +322,13 @@ function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: U
     esperados.some((id) => !enviados.has(id))
   )
     throw new Falha(409, 'chamada_desatualizada');
+  const livro = cicloNaData(t, data);
   b.aulas.push({
     turmaId: t.id,
-    ciclo: cicloNaData(t, data).ciclo,
+    ciclo: livro.ciclo,
     data,
     presencas: e.presencas.map(conferirPresenca),
-    ...lerConteudo(e),
+    ...lerConteudo(b, livro, e),
     por: u.nome,
     em: new Date().toISOString(),
   });
@@ -427,6 +432,7 @@ function listar(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AulasDaTurma {
           faltas,
           justificadas,
           conteudo: a.conteudo,
+          paginas: a.paginas,
           por: a.por,
           correcaoPendente: !!pendente(b, a),
         };
@@ -493,7 +499,7 @@ export function rotasFrequencia(
   switch (`${metodo} ${acao ?? ''}`) {
     case 'PUT conteudo':
       exigirRegistro();
-      Object.assign(a, lerConteudo(corpo as ConteudoAula));
+      Object.assign(a, lerConteudo(b, cicloNaData(t, data), corpo as ConteudoAula));
       break;
     case 'POST justificativas': {
       exigir('faltas:justificar');

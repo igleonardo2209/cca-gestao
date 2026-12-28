@@ -80,5 +80,9 @@ export function turmasIniciais(
     [1, 6, 12, 18],
   );
   incluir('🚀', 'Interchange 2 Noite', 3, 'Caio Mendonça', 10, em([1, 3], '18:00', '19:30'), []);
+  // As outras ficam sem meta, para a demonstração mostrar os dois casos.
+  turmas[0].metaPaginas = 4;
+  turmas[2].metaPaginas = 5;
+  turmas[3].metaPaginas = 4;
   return turmas;
 }

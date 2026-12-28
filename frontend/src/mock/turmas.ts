@@ -60,6 +60,8 @@ export interface TurmaGravada extends DadosTurma {
   ciclo: number;
   cicloInicio: string;
   anteriores: CicloGravado[];
+  /** Páginas por aula. Continua valendo quando a turma muda de livro. */
+  metaPaginas?: number | null;
   /** Só na leitura de um livro anterior (`ciclosDe`). Nunca gravado. */
   passado?: true;
 }
@@ -146,6 +148,7 @@ export function resumoDaTurma(b: Banco, t: TurmaGravada): TurmaResumo {
     ciclo: _c,
     cicloInicio: _i,
     anteriores: _a,
+    metaPaginas: _p,
     avaliacao,
     ...dados
   } = t;

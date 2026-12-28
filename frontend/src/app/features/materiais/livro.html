@@ -87,6 +87,19 @@
               <input matInput formControlName="editora" maxlength="80" />
             </mat-form-field>
             <mat-form-field appearance="outline">
+              <mat-label>{{ t('andamento.total_do_livro') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [max]="maxPaginas"
+                formControlName="paginas"
+              />
+              <mat-hint>{{ t('andamento.total_ajuda') }}</mat-hint>
+              <mat-error>{{ t('livros.inteiro', { maximo: maxPaginas }) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>{{ t('livros.descricao_campo') }}</mat-label>
               <input matInput formControlName="descricao" maxlength="200" />
             </mat-form-field>
@@ -287,6 +300,12 @@
             <dt>{{ t('livros.publico') }}</dt>
             <dd>{{ t('livros.' + l.publico) }}</dd>
           </div>
+          @if (l.paginas) {
+            <div>
+              <dt>{{ t('andamento.total_do_livro') }}</dt>
+              <dd>{{ l.paginas }}</dd>
+            </div>
+          }
           @if (l.ativo) {
             <div>
               <dt>{{ t('livros.quantas_unidades') }}</dt>

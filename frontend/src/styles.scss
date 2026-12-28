@@ -414,3 +414,19 @@ main > router-outlet + * {
 main > router-outlet + * > * {
   min-width: 0;
 }
+
+/* Grupo de campos com título, sem a moldura do navegador. */
+fieldset.limpo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+  .grade {
+    margin-top: 12px;
+  }
+}

@@ -160,3 +160,12 @@ test('coordenação exclui registro lançado no dia errado', async ({ page }) =>
   await page.goto('/turmas/2');
   await expect(page.getByText(/Registro da aula de .* excluído/)).toBeVisible();
 });
+
+test('professor escolhe a data e abre a aula pela lista da turma', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/frequencia/1');
+  await page.getByLabel('Data da aula').fill('2027-03-08');
+  await page.getByRole('button', { name: 'Abrir aula' }).click();
+  await expect(page).toHaveURL(/\/frequencia\/1\/2027-03-08$/);
+  await expect(page.getByRole('button', { name: 'Salvar aula' })).toBeVisible();
+});

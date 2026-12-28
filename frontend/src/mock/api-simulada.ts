@@ -5,6 +5,7 @@ import { Sessao } from '../app/core/modelos';
 import { Banco, bancoInicial, MARCADOR, PERMISSOES, UsuarioSimulado, VERSAO_BANCO } from './dados';
 import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
+import { rotasAndamento } from './andamento';
 import { enviarArquivo, lerArquivo } from './arquivos';
 import { abrirArquivo, rotasCalendario } from './calendario';
 import { rotasEquipe } from './equipe';
@@ -96,6 +97,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??
     rotasNotas(b, metodo, url, corpo, exigir, u) ??
     rotasPainel(b, metodo, url, corpo, exigir, u) ??
+    rotasAndamento(b, metodo, url, corpo, exigir, u) ??
     rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??

@@ -17,6 +17,8 @@ Calendário acadêmico, com dados simulados:
 - Eventos de toda a escola ou de turmas, com anexos. Direção, coordenação e secretaria cadastram; o professor consulta.
 - Feriados e recessos suspendem as aulas esperadas. Próximos eventos no dashboard.
 
+Andamento das turmas por páginas, com dados simulados: páginas por aula, total por livro, meta por turma, previsão e cartão no dashboard.
+
 Falta: comunicados e notificações, usuários e configurações, documentos, relatórios, CCA Champions, auditoria e LGPD.
 
 ## Fase 3

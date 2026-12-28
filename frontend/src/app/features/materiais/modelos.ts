@@ -21,6 +21,8 @@ export interface DadosLivro {
   publico: Publico;
   editora: string;
   descricao: string;
+  /** Total de páginas, para o andamento das turmas. */
+  paginas: number | null;
   proximoId: number | null;
   /** Pode ser escolhido em turmas novas. */
   disponivel: boolean;

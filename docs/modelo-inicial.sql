@@ -138,6 +138,7 @@ CREATE TABLE livro (                    -- volume de um material; concluir um li
   proximo_livro_id bigint,              -- sequência da escola, inclusive entre coleções
   publico text NOT NULL DEFAULT 'GERAL' CHECK (publico IN ('GERAL','INFANTIL')),
   editora text, descricao text,
+  paginas int CHECK (paginas BETWEEN 1 AND 2000),  -- total, para o andamento das turmas
   disponivel boolean NOT NULL DEFAULT true,
   UNIQUE (idioma_id, nome), UNIQUE (id, idioma_id),
   FOREIGN KEY (material_id, idioma_id) REFERENCES material (id, idioma_id),
@@ -291,6 +292,7 @@ CREATE TABLE turma (                   -- permanente: muda de livro em turma_liv
   idioma_id bigint NOT NULL REFERENCES idioma,
   professor_id bigint NOT NULL REFERENCES professor,
   capacidade int NOT NULL CHECK (capacidade > 0),
+  meta_paginas int CHECK (meta_paginas BETWEEN 1 AND 100),  -- por aula; vale também no próximo livro
   situacao text NOT NULL DEFAULT 'ATIVA' CHECK (situacao IN ('ATIVA','ENCERRADA','CANCELADA')),
   UNIQUE (id, idioma_id), UNIQUE (id, professor_id)
 );
@@ -450,6 +452,8 @@ CREATE TABLE conteudo_ministrado (     -- separado do planejamento, sem compara�
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   turma_id bigint NOT NULL REFERENCES turma, data date NOT NULL,
   conteudo text NOT NULL, atividades text, observacao_aula text,
+  pagina_inicial int CHECK (pagina_inicial > 0), pagina_final int,
+  CHECK ((pagina_inicial IS NULL) = (pagina_final IS NULL)), CHECK (pagina_final >= pagina_inicial),
   autor_id bigint NOT NULL REFERENCES usuario, UNIQUE (turma_id, data)
 );
 

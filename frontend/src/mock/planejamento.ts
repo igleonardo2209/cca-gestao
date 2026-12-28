@@ -31,7 +31,7 @@ const planoDe = (b: Banco, t: TurmaGravada, data: string) =>
 const horariosDe = (t: TurmaGravada, data: string) =>
   aulasNoDia(t, data).sort((x, y) => x.inicio.localeCompare(y.inicio));
 /** Dia em que se espera aula: turma ativa, com alunos, em ano letivo cadastrado e fora de feriado e recesso. */
-const temAula = (b: Banco, t: TurmaGravada, data: string) =>
+export const temAula = (b: Banco, t: TurmaGravada, data: string) =>
   t.situacao === 'ATIVA' &&
   diaLetivo(b, data) &&
   !diaSemAula(b, t, data) &&

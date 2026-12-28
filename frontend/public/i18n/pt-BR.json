@@ -298,7 +298,10 @@
     "minutos": "De 1 a 600 minutos.",
     "nota": "Número com até 2 casas, dentro do máximo.",
     "fora_do_ano": "A data precisa ser do ano letivo.",
-    "emoji": "Use um único emoji."
+    "emoji": "Use um único emoji.",
+    "pagina": "Informe uma página deste livro.",
+    "pagina_ordem": "Não pode ser antes da página inicial.",
+    "meta": "De 1 a 100 páginas, ou vazio para tirar a meta."
   },
   "dias": {
     "1": "Segunda-feira",
@@ -548,7 +551,9 @@
     "REPROVADO": "Reprovado em {{livro}} ({{ano}})",
     "LIVRO": "Mudou de livro: de {{de}} para {{para}}",
     "LIVRO_REPETIDO": "Recomeçou o livro {{livro}}",
-    "AULA": "Aula de {{data}} registrada"
+    "AULA": "Aula de {{data}} registrada",
+    "META": "Meta alterada: {{n}} páginas por aula",
+    "META_REMOVIDA": "Meta de páginas removida"
   },
   "dias_curtos": {
     "1": "Seg",
@@ -1116,7 +1121,8 @@
     "atividades": "Atividades recentes",
     "livros": "Livros sem avaliação definida",
     "atalhos": "Atalhos",
-    "eventos": "Próximos eventos"
+    "eventos": "Próximos eventos",
+    "andamento": "Andamento das turmas no livro"
   },
   "anexos": {
     "titulo": "Anexos",
@@ -1187,5 +1193,42 @@
     "PRAZO": "Prazo administrativo",
     "CHAMPIONS": "CCA Champions",
     "OUTRO": "Outro"
+  },
+  "andamento": {
+    "titulo": "Andamento no livro",
+    "total_do_livro": "Total de páginas",
+    "total_ajuda": "Para acompanhar quanto falta em cada turma.",
+    "paginas_da_aula": "Páginas feitas na aula",
+    "parou": "A turma parou na página {{n}}.",
+    "meta_da_aula": "Meta: {{n}} páginas por aula.",
+    "opcional": "Se não usou o livro, deixe a última página vazia.",
+    "da_pagina": "Da página",
+    "ate_a_pagina": "Até a página",
+    "paginas": "Páginas {{n}}",
+    "de_total": "{{n}} de {{total}} páginas",
+    "so_feitas": "Páginas feitas: {{n}}",
+    "faltam": "faltam {{n}}",
+    "concluido": "todas feitas",
+    "sem_total": "Falta cadastrar o total de páginas deste livro.",
+    "cadastrar_total": "Cadastrar total de páginas",
+    "feitas": "Páginas feitas",
+    "puladas": "Páginas puladas",
+    "media": "Média por aula",
+    "meta": "Meta por aula",
+    "sem_meta": "Sem meta",
+    "ritmo": "Média {{media}} por aula · meta {{meta}}",
+    "so_media": "Média {{media}} por aula",
+    "NA_META": "Na meta",
+    "ABAIXO": "Abaixo da meta",
+    "nenhuma": "Nenhuma página registrada",
+    "previsao": "Previsão de término",
+    "previsao_aulas": "aulas restantes: {{n}}",
+    "previsao_sem_data": "Depois do último ano letivo cadastrado",
+    "meta_campo": "Meta de páginas por aula",
+    "salvar_meta": "Salvar meta",
+    "meta_salva": "Meta salva.",
+    "por_aula": "Páginas em cada aula",
+    "quantidade": "páginas na aula: {{n}}",
+    "sem_turmas": "Nenhuma turma ativa."
   }
 }

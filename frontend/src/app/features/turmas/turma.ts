@@ -15,6 +15,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
+import { AndamentoTurma } from '../andamento/andamento-turma';
 import { ConflitosService } from './conflitos';
 import { JanelaInicio, JanelaSubstituicao, JanelaTransferir } from './janelas';
 import { AlunoDaTurma, Substituicao, Turma } from './modelos';
@@ -23,6 +24,7 @@ import { ListaRisco } from '../painel/lista-risco';
 
 @Component({
   imports: [
+    AndamentoTurma,
     ListaRisco,
     CabecalhoPagina,
     DataLocalPipe,
