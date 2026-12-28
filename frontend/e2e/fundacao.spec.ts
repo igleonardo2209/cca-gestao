@@ -162,7 +162,7 @@ const PAGINAS = [
   ['/seguranca/lgpd', 'Nenhum pedido registrado.'],
   ['/seguranca/lgpd/novo', 'O que a pessoa pediu'],
   ['/seguranca', 'Nenhum alerta para tratar.'],
-  ['/seguranca/auditoria', 'O que mudou'],
+  ['/seguranca/auditoria', 'Ainda não há nada aqui.'],
   ['/seguranca/acessos', 'E-mail sem cadastro'],
   ['/seguranca/sessoes', 'Marcos Teles'],
   ['/nada', 'não encontrada'],
