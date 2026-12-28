@@ -163,6 +163,7 @@
     "plano_igual": "Nada mudou no planejamento.",
     "sem_plano": "Esta aula ainda não foi planejada.",
     "arquivo_grande": "O arquivo passa do limite de 10 MB.",
+    "arquivo_conteudo": "O conteúdo do arquivo não corresponde ao tipo dele. Abra o original e salve de novo no formato certo. Arquivos com macro não são aceitos.",
     "arquivo_tipo": "Tipo de arquivo não aceito. Use PDF, JPG, PNG, DOCX, XLSX ou PPTX.",
     "arquivo_ilegivel": "Não foi possível ler o arquivo.",
     "anexos_demais": "O limite é de 5 anexos.",

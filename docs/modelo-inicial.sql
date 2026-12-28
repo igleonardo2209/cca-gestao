@@ -82,6 +82,14 @@ CREATE TABLE acesso_log (
   usuario_id bigint REFERENCES usuario, evento text NOT NULL,
   ip inet, agente text, em timestamptz NOT NULL DEFAULT now()
 );
+-- Não se altera. Vence por prazo, apagado por rotina com usuário próprio do banco.
+CREATE TABLE alerta_seguranca (        -- atividade suspeita, avisada ao responsável técnico
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  tipo text NOT NULL, usuario_id bigint REFERENCES usuario, ip inet,
+  detalhe jsonb NOT NULL DEFAULT '{}', -- sem dados pessoais
+  em timestamptz NOT NULL DEFAULT now(),
+  tratado_por bigint REFERENCES usuario, tratado_em timestamptz, conclusao text
+);
 CREATE TABLE auditoria (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   usuario_id bigint REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
@@ -94,6 +102,8 @@ CREATE INDEX auditoria_em_ix ON auditoria (em DESC);
 CREATE FUNCTION bloquear_mudanca() RETURNS trigger LANGUAGE plpgsql AS
 $$ BEGIN RAISE EXCEPTION 'registro de auditoria é imutável'; END $$;
 CREATE TRIGGER auditoria_imutavel BEFORE UPDATE OR DELETE OR TRUNCATE ON auditoria
+  FOR EACH STATEMENT EXECUTE FUNCTION bloquear_mudanca();
+CREATE TRIGGER acesso_log_imutavel BEFORE UPDATE ON acesso_log
   FOR EACH STATEMENT EXECUTE FUNCTION bloquear_mudanca();
 CREATE TABLE excecao_autorizada (      -- lotação ou conflito de horário liberado pela direção
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -527,6 +537,7 @@ CREATE TABLE consentimento (
 CREATE TABLE backup_execucao (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   tipo text NOT NULL CHECK (tipo IN ('DIARIO','SEMANAL','MANUAL')),
+  alvo text NOT NULL CHECK (alvo IN ('BANCO','ARQUIVOS')),
   inicio timestamptz NOT NULL, fim timestamptz, tamanho bigint, sha256 char(64),
   situacao text NOT NULL CHECK (situacao IN ('EXECUTANDO','CONCLUIDO','FALHOU')),
   restauracao_testada_em timestamptz, erro text

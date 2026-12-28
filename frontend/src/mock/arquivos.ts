@@ -1,5 +1,6 @@
 import { Anexo, EXTENSOES, MAX_BYTES } from '../app/shared/anexos.service';
 import type { Banco, UsuarioSimulado } from './dados';
+import { conteudoConfere } from './conteudo-arquivo';
 import { Falha } from './falha';
 
 export interface ArquivoGravado extends Anexo {
@@ -39,6 +40,7 @@ export function enviarArquivo(b: Banco, corpo: unknown, u: UsuarioSimulado): Ane
   if (!EXTENSOES.includes(a.nome.split('.').at(-1)!.toLowerCase()))
     throw new Falha(400, 'arquivo_tipo');
   if (!a.tamanho) throw new Falha(400, 'arquivo_ilegivel');
+  if (!conteudoConfere(a.nome, a.conteudo)) throw new Falha(400, 'arquivo_conteudo');
   // Envios que nunca foram salvos em nenhum registro.
   const emUso = new Set(registros(b).flatMap((r) => r.anexoIds));
   const limite = new Date(Date.now() - DIA).toISOString();

@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { ambiente } from '../config/ambiente';
 import { Problema } from './modelos';
 import { SessaoService } from './sessao.service';
 
@@ -45,10 +46,23 @@ export const errosInterceptor: HttpInterceptorFn = (req, next) => {
   );
 };
 
+/** Só o que serve para achar a falha. A mensagem fica de fora: pode citar nome, CPF ou endereço. */
+export function resumoDoErro(erro: unknown): Record<string, unknown> {
+  const causa = (erro as { rejection?: unknown } | null)?.rejection ?? erro;
+  if (causa instanceof ErroApi || causa instanceof HttpErrorResponse) {
+    const { status, codigo, correlacao } = paraErroApi(causa).problema;
+    return { tipo: 'api', status, codigo, correlacao };
+  }
+  if (!(causa instanceof Error)) return { tipo: typeof causa };
+  const linhas = (causa.stack ?? '').replace(causa.message, '').split('\n');
+  const onde = linhas.filter((l) => /^\s*at |@/.test(l)).slice(0, 5);
+  return { tipo: causa.name, onde };
+}
+
 /** Último recurso: registra o que ninguém tratou. Na Etapa 2 envia o registro à API. */
 @Injectable()
 export class RegistroDeErros implements ErrorHandler {
   handleError(erro: unknown): void {
-    console.error('[cca]', erro);
+    console.error('[cca]', ambiente.demonstracao ? erro : resumoDoErro(erro));
   }
 }

@@ -103,10 +103,9 @@ export class PaginaRelatorio {
       this.definicao() && !this.invertido()
         ? { id: this.id(), busca: this.filtros() as Record<string, string> }
         : undefined,
-    loader: ({ params: { id, busca } }) => {
-      const q = new URLSearchParams(Object.entries(busca).filter(([, v]) => v)).toString();
-      return firstValueFrom(this.http.get<Relatorio>(`/api/relatorios/${id}${q ? `?${q}` : ''}`));
-    },
+    // POST: o nome do aluno no filtro não pode ir no endereço, que fica em registros.
+    loader: ({ params: { id, busca } }) =>
+      firstValueFrom(this.http.post<Relatorio>(`/api/relatorios/${id}`, busca)),
   });
   protected readonly pronto = computed(
     () => this.dados.hasValue() && this.dados.value()!.linhas.length > 0,

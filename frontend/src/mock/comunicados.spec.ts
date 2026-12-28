@@ -133,7 +133,7 @@ describe('comunicados', () => {
     const { id } = chamar<Anexo>('POST', 'arquivos', {
       nome: 'a.pdf',
       tamanho: 3,
-      conteudo: 'data:application/pdf;base64,YWJj',
+      conteudo: 'data:application/pdf;base64,JVBERi0xLjc=',
     });
     criar({ publicacao: '2027-03-12', anexoIds: [id] });
     entrar('professor');

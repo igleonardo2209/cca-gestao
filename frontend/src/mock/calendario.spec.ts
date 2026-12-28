@@ -142,7 +142,7 @@ describe('anexos', () => {
     chamar<Anexo>('POST', 'arquivos', {
       nome,
       tamanho: 4,
-      conteudo: 'data:application/pdf;base64,AAAA',
+      conteudo: 'data:application/pdf;base64,JVBERi0xLjc=',
     });
 
   it('abre para quem vê o evento e só para quem enviou enquanto não é salvo', () => {

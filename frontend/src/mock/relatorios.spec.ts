@@ -11,10 +11,7 @@ const chamar = <T>(metodo: string, url: string, corpo: unknown = null) =>
 const entrar = (conta: string) =>
   chamar('POST', 'sessao', { email: `${conta}@demo.example`, senha: 'demo-cca-2027' });
 const gerar = (id: string, filtros: Record<string, string | number> = {}) =>
-  chamar<Relatorio>(
-    'GET',
-    `relatorios/${id}?${new URLSearchParams(Object.entries(filtros).map(([k, v]) => [k, String(v)]))}`,
-  );
+  chamar<Relatorio>('POST', `relatorios/${id}`, filtros);
 const falha = (acao: () => unknown): string => {
   try {
     acao();
@@ -38,6 +35,9 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('relatórios', () => {
+  it('não aceita filtro no endereço, que pode ter nome de aluno', () =>
+    expect(falha(() => chamar('GET', 'relatorios/alunos?aluno=Bruno'))).not.toBe('aceitou'));
+
   it.each(RELATORIOS.map((r) => [r.id, r] as const))(
     '%s: colunas, textos e valores combinam',
     (id, d) => {

@@ -21,7 +21,11 @@ test('direção publica com anexo, professor confirma e a direção vê quem leu
   await page.getByLabel('Data de publicação').fill('2027-03-10');
   await page
     .locator('input[type=file]')
-    .setInputFiles({ name: 'pauta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') });
+    .setInputFiles({
+      name: 'pauta.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7'),
+    });
   await expect(page.getByRole('button', { name: /pauta\.pdf/ }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Salvar comunicado' }).click();
   await expect(page.getByRole('heading', { name: 'Reunião geral' })).toBeVisible();

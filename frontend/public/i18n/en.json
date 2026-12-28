@@ -163,6 +163,7 @@
     "plano_igual": "Nothing changed in the plan.",
     "sem_plano": "This lesson has not been planned yet.",
     "arquivo_grande": "The file is over the 10 MB limit.",
+    "arquivo_conteudo": "The file content does not match its type. Open the original and save it again in the right format. Files with macros are not accepted.",
     "arquivo_tipo": "File type not accepted. Use PDF, JPG, PNG, DOCX, XLSX or PPTX.",
     "arquivo_ilegivel": "The file could not be read.",
     "anexos_demais": "The limit is 5 attachments.",

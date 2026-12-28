@@ -274,3 +274,10 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 ### D43 — CCA Champions adiado
 - A pedido da escola, o módulo sai desta versão e será feito no futuro. Saíram o item do menu, a permissão, o tipo de evento e as tabelas do modelo. Nenhuma tela dele chegou a ser feita.
 - Nome e emoji da turma ficam: identificam a turma em todo o sistema.
+
+### D44 — Segurança em todas as fases
+- Os 15 requisitos da escola são obrigatórios. `docs/SEGURANCA.md` diz como cada um será atendido, provado e em que fase.
+- Com vulnerabilidade crítica ou alta em aberto, não se publica, salvo risco aceito por escrito pela direção, com prazo.
+- Cada publicação passa por revisão de segurança.
+- Consultar dado sensível também é auditado, não só alterar.
+- O backup cobre os arquivos, além do banco.

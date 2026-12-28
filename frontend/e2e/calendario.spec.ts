@@ -92,9 +92,23 @@ test('anexo é enviado, baixado por quem vê o evento e recusado se o tipo não 
   const campo = page.locator('input[type=file]');
   await campo.setInputFiles({ name: 'virus.exe', mimeType: 'x/y', buffer: Buffer.from('x') });
   await expect(page.getByText('Tipo de arquivo não aceito.')).toBeVisible();
+  await campo.setInputFiles({
+    name: 'disfarce.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('MZ programa'),
+  });
+  await expect(page.getByText(/O conteúdo do arquivo não corresponde/)).toBeVisible();
   await campo.setInputFiles([
-    { name: 'pauta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('conteúdo da pauta') },
-    { name: 'sobra.png', mimeType: 'image/png', buffer: Buffer.from('png') },
+    {
+      name: 'pauta.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7 conteúdo da pauta'),
+    },
+    {
+      name: 'sobra.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    },
   ]);
   await page.getByRole('button', { name: 'Remover anexo: sobra.png' }).click();
   await page.getByLabel('Tipo de evento').selectOption('Reunião pedagógica');
@@ -112,7 +126,7 @@ test('anexo é enviado, baixado por quem vê o evento e recusado se o tipo não 
   expect(baixado.suggestedFilename()).toBe('pauta.pdf');
   const partes: Buffer[] = [];
   for await (const p of await baixado.createReadStream()) partes.push(p as Buffer);
-  expect(Buffer.concat(partes).toString()).toBe('conteúdo da pauta');
+  expect(Buffer.concat(partes).toString()).toBe('%PDF-1.7 conteúdo da pauta');
   await expect(page.getByRole('link', { name: 'Editar' })).toHaveCount(0);
 });
 async function entrarComoOutro(page: Page) {

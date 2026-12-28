@@ -6,6 +6,7 @@
     "build": "ng build && node scripts/conferir-producao.mjs",
     "build:demonstracao": "ng build -c demonstracao",
     "test": "ng test --watch=false",
+    "seguranca": "npm audit --audit-level=high",
     "e2e": "playwright test",
     "safari": "ng build -c demonstracao --output-path safari/site && node safari/rodar.cjs"
   },

@@ -18,10 +18,10 @@ Nas Fases 2 a 5 o estado máximo é **"pronta com dados simulados"**. Só vira *
 | 3. Frontend acadêmico | 2 | Módulos A a M | Fluxos acadêmicos completos com dados simulados |
 | 4. Frontend administrativo | 3 | Módulos N a W | Todos os 18 itens do menu funcionando |
 | 5. Validação do frontend | 4 | Correções, relatório e contrato OpenAPI revisado | Nenhum botão sem ação; aprovação da escola |
-| 6. Backend e banco | 5 | API, migrations, regras, segurança, auditoria | Testes de regras e de autorização aprovados |
+| 6. Backend e banco | 5 | API, migrations, regras, segurança, auditoria | Testes de regras e de autorização em todas as rotas aprovados |
 | 7. Integração | 6 | Fim da simulação, notificações, anexos, PDF e XLSX reais | Mock removido; fluxos completos com dados persistidos |
-| 8. Testes completos | 7 | Segurança, permissões, acadêmico, backup, dispositivos | Nenhuma falha grave aberta |
-| 9. Infraestrutura | 8 | Ambientes, domínio, HTTPS, backups, monitoramento, reversão | Restauração e reversão ensaiadas |
+| 8. Testes completos | 7 | Segurança, permissões, acadêmico, backup, dispositivos | Nenhuma falha crítica ou alta aberta (`docs/SEGURANCA.md`) |
+| 9. Infraestrutura | 8 | Ambientes, domínio, HTTPS, backups, monitoramento, reversão | Restauração, reversão e plano de incidentes ensaiados |
 | 10. Homologação e entrega | 9 | Simulação da rotina da escola, manuais | **Aprovação da direção** antes de publicar |
 
 Na Fase 3, os módulos são feitos nesta ordem, em entregas separadas:
@@ -54,7 +54,7 @@ catálogo → pessoas → turmas e horários → frequência → avaliações �
 | V | Segurança e auditoria (29, 30, 31) | Acessos, desbloqueio, 2FA, consulta da auditoria, backups | U |
 | W | LGPD (32) | Solicitações, exportação, anonimização, consentimento, retenção | B, V |
 
-Transversais: tema, idiomas e acessibilidade (5), arquivos (33), erros (38), testes (37), documentação (40).
+Transversais: segurança (`docs/SEGURANCA.md`), tema, idiomas e acessibilidade (5), arquivos (33), erros (38), testes (37), documentação (40).
 
 ## Riscos
 

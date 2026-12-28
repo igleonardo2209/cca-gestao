@@ -2,6 +2,12 @@
 
 ## Não publicado
 
+### Segurança
+- Requisitos obrigatórios com prova e fase de cada um (`docs/SEGURANCA.md`) e plano de resposta a incidentes.
+- Anexos: o conteúdo precisa corresponder ao tipo; arquivos com macro são recusados.
+- Relatórios: os filtros, que podem ter nome de aluno, não vão mais no endereço da consulta.
+- Em produção, o registro de erros do navegador não leva dados pessoais.
+
 ### Removido
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 

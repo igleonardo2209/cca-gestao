@@ -887,21 +887,21 @@ export function rotasRelatorios(
   b: Banco,
   metodo: string,
   url: string,
-  _corpo: unknown,
+  corpo: unknown,
   exigir: (p: string) => void,
   u: UsuarioSimulado,
 ): unknown {
-  const [caminho, busca] = url.split('?');
-  const rota = /^\/api\/relatorios(?:\/(\w+))?$/.exec(caminho);
-  if (!rota || metodo !== 'GET') return undefined;
+  const rota = /^\/api\/relatorios(?:\/(\w+))?$/.exec(url);
+  // O filtro pode ter o nome do aluno: vai no corpo, porque endereços ficam em registros.
+  if (!rota || metodo !== (rota[1] ? 'POST' : 'GET')) return undefined;
   exigir('relatorios:ver');
   if (!rota[1]) return opcoes(b, u);
   const definicao = RELATORIOS.find((r) => r.id === rota[1]);
   if (!definicao) throw new Falha(404, 'nao_encontrado');
   definicao.exige.forEach(exigir);
 
-  const parametros = new URLSearchParams(busca);
-  const q = (nome: string) => parametros.get(nome) ?? '';
+  const filtros = (corpo ?? {}) as Record<string, unknown>;
+  const q = (nome: string) => String(filtros[nome] ?? '');
   const limites = [q('min'), q('max')].map((v) => (v ? Number(v) : null));
   exigirValido(limites.every((v) => v === null || Number.isFinite(v)));
   const [min, max] = limites;
