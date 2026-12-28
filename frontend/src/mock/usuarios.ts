@@ -1,0 +1,275 @@
+import { fotoDe } from './fotos';
+import {
+  cabe,
+  CargoEditavel,
+  CARGOS_DE_ACESSO,
+  CARGOS_EDITAVEIS,
+  ComSenha,
+  DadosAcesso,
+  Mudanca,
+  PERMISSOES,
+  PermissoesCargo,
+  PessoaSemAcesso,
+  RegraCargo,
+  Usuario,
+  UsuarioResumo,
+} from '../app/features/usuarios/modelos';
+import { avisar, comPermissao, darBaixa, liberado } from './avisar';
+import { Banco, CARGOS_PADRAO, UsuarioSimulado } from './dados';
+import { exigirOutraDirecao } from './equipe';
+import { emailValido, exigirValido, Falha } from './falha';
+
+const DIA = 86_400_000;
+
+export function trocaPendente(b: Banco, u: UsuarioSimulado): 'PROVISORIA' | 'VENCIDA' | null {
+  if (u.provisoria) return 'PROVISORIA';
+  const validade = b.configuracao.seguranca.senhaValidade;
+  return validade && Date.now() - Date.parse(u.senhaDesde) >= validade * DIA ? 'VENCIDA' : null;
+}
+
+export function definirSenha(u: UsuarioSimulado, senha: string, provisoria: boolean): void {
+  // A provisória não conta: ninguém a escolheu.
+  if (!u.provisoria && u.senha) u.senhasAnteriores.push(u.senha);
+  Object.assign(u, { senha, provisoria, senhaDesde: new Date().toISOString() });
+}
+
+/** Sem letras e números que se confundem, porque a senha é ditada ou copiada à mão. */
+function gerarSenha(): string {
+  const letras = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const sorteio = crypto.getRandomValues(new Uint32Array(12));
+  return [...sorteio]
+    .map((n, i) => (i && i % 4 === 0 ? '-' : '') + letras[n % letras.length])
+    .join('');
+}
+
+/** Guarda quem mudou o quê. Sem diferença, não registra nada. */
+export function registrarMudanca(
+  b: Banco,
+  onde: string,
+  u: UsuarioSimulado,
+  mudancas: Mudanca[],
+): void {
+  if (mudancas.length)
+    b.mudancas.push({ onde, em: new Date().toISOString(), por: u.nome, mudancas });
+}
+export const historicoDe = (b: Banco, onde: string) =>
+  b.mudancas
+    .filter((m) => m.onde === onde)
+    .map(({ onde: _, ...m }) => m)
+    .reverse();
+
+const resumo = (b: Banco, x: UsuarioSimulado): UsuarioResumo => ({
+  id: x.colaboradorId,
+  nome: x.nome,
+  foto: fotoDe(b, 'equipe', x.colaboradorId),
+  email: x.email,
+  cargo: x.cargo,
+  situacao: !liberado(b, x) ? 'DESATIVADO' : x.bloqueado ? 'BLOQUEADO' : 'ATIVO',
+  provisoria: x.provisoria,
+  ultimoAcesso: x.ultimoAcesso,
+});
+const completo = (b: Banco, x: UsuarioSimulado, u: UsuarioSimulado): Usuario => ({
+  ...resumo(b, x),
+  tipo: b.equipe.find((c) => c.id === x.colaboradorId)!.tipo,
+  proprio: x === u,
+  movimentos: x.movimentos,
+});
+
+function conferirAcesso(b: Banco, d: DadosAcesso, atual: UsuarioSimulado | null): string {
+  const email = d.email.trim().toLowerCase();
+  exigirValido(email && emailValido(email) && CARGOS_DE_ACESSO.includes(d.cargo));
+  if (b.usuarios.some((x) => x !== atual && x.email === email))
+    throw new Falha(409, 'email_em_uso');
+  return email;
+}
+/** O professor só enxerga as turmas que são dele: o cargo depende do cadastro de professor. */
+function conferirCargo(b: Banco, colaboradorId: number, cargo: DadosAcesso['cargo']): void {
+  const pessoa = b.equipe.find((c) => c.id === colaboradorId)!;
+  if (cargo === 'PROFESSOR' && pessoa.tipo !== 'professores')
+    throw new Falha(409, 'cargo_exige_professor');
+}
+
+function semAcesso(b: Banco): PessoaSemAcesso[] {
+  const cargos: readonly string[] = CARGOS_EDITAVEIS;
+  return b.equipe
+    .filter((c) => c.ativo && !b.usuarios.some((x) => x.colaboradorId === c.id))
+    .map((c) => ({
+      id: c.id,
+      nome: c.nome,
+      codigo: c.codigo,
+      email: c.email,
+      // Direção nunca é sugerida: quem cria o acesso escolhe de propósito.
+      cargo:
+        c.tipo === 'professores'
+          ? 'PROFESSOR'
+          : cargos.includes(c.cargo)
+            ? (c.cargo as CargoEditavel)
+            : null,
+    }));
+}
+
+function permissoesDoCargo(b: Banco, cargo: CargoEditavel): PermissoesCargo {
+  return {
+    ...b.cargos[cargo],
+    cargo,
+    padrao: CARGOS_PADRAO[cargo],
+    pessoas: b.usuarios.filter((x) => x.cargo === cargo && liberado(b, x)).length,
+    historico: historicoDe(b, `cargo:${cargo}`),
+  };
+}
+
+function gravarPermissoes(b: Banco, cargo: CargoEditavel, r: RegraCargo, u: UsuarioSimulado): void {
+  exigirValido(['TODOS', 'PROPRIAS_TURMAS'].includes(r.alcance));
+  const nova: RegraCargo = { alcance: r.alcance, permissoes: [...new Set(r.permissoes)] };
+  for (const codigo of nova.permissoes) {
+    const p = PERMISSOES.find((x) => x.codigo === codigo);
+    exigirValido(p);
+    if (p.somente && !p.somente.includes(cargo)) throw new Falha(403, 'permissao_exclusiva');
+    exigirValido(cabe(p, cargo, nova));
+  }
+  const antes = b.cargos[cargo];
+  const mudancas: Mudanca[] = PERMISSOES.filter(
+    (p) => antes.permissoes.includes(p.codigo) !== nova.permissoes.includes(p.codigo),
+  ).map((p) => ({
+    campo: `permissoes.${p.codigo}`,
+    de: antes.permissoes.includes(p.codigo),
+    para: nova.permissoes.includes(p.codigo),
+  }));
+  if (antes.alcance !== nova.alcance)
+    mudancas.unshift({
+      campo: 'permissoes.todas_turmas',
+      de: antes.alcance === 'TODOS',
+      para: nova.alcance === 'TODOS',
+    });
+  registrarMudanca(b, `cargo:${cargo}`, u, mudancas);
+  b.cargos[cargo] = nova;
+  if (mudancas.length)
+    avisar(
+      b,
+      comPermissao('usuarios:ver'),
+      {
+        tipo: 'REGISTRO',
+        texto: 'PERMISSOES',
+        dados: { por: u.nome, cargo },
+        rota: `/usuarios/permissoes/${cargo}`,
+      },
+      u,
+    );
+}
+
+/** Devolve `undefined` quando a chamada não é deste módulo. */
+export function rotasUsuarios(
+  b: Banco,
+  metodo: string,
+  url: string,
+  corpo: unknown,
+  exigir: (p: string) => void,
+  u: UsuarioSimulado,
+): unknown {
+  const permissoes = /^\/api\/permissoes\/(\w+)$/.exec(url);
+  const rota = /^\/api\/usuarios(?:\/(\d+|disponiveis)(?:\/(desbloqueio|senha|situacao))?)?$/.exec(
+    url,
+  );
+  if (!permissoes && !rota) return undefined;
+  exigir('usuarios:ver');
+
+  if (permissoes) {
+    const cargo = permissoes[1] as CargoEditavel;
+    if (!CARGOS_EDITAVEIS.includes(cargo)) throw new Falha(404, 'nao_encontrado');
+    if (metodo === 'PUT') gravarPermissoes(b, cargo, corpo as RegraCargo, u);
+    else if (metodo !== 'GET') return undefined;
+    return permissoesDoCargo(b, cargo);
+  }
+
+  const [, id, acao] = rota!;
+  const anotar = (x: UsuarioSimulado, tipo: string, dados: Record<string, string> = {}) =>
+    x.movimentos.push({ tipo, dados, em: new Date().toISOString(), por: u.nome });
+
+  if (id === 'disponiveis') return metodo === 'GET' ? semAcesso(b) : undefined;
+  if (!id) {
+    if (metodo === 'GET') return b.usuarios.map((x) => resumo(b, x));
+    if (metodo !== 'POST') return undefined;
+    const d = corpo as DadosAcesso & { colaboradorId: number };
+    const pessoa = semAcesso(b).find((p) => p.id === d.colaboradorId);
+    exigirValido(pessoa);
+    const email = conferirAcesso(b, d, null);
+    conferirCargo(b, pessoa.id, d.cargo);
+    const senha = gerarSenha();
+    const novo: UsuarioSimulado = {
+      ...structuredClone(b.usuarios[0]),
+      colaboradorId: pessoa.id,
+      nome: pessoa.nome,
+      email,
+      cargo: d.cargo,
+      senha: '',
+      ativo: true,
+      bloqueado: false,
+      tentativas: 0,
+      senhasAnteriores: [],
+      ultimoAcesso: null,
+      movimentos: [],
+      preferencias: { idioma: 'pt-BR', tema: 'claro', tamanhoTexto: 100, menuRecolhido: false },
+      painel: undefined,
+      avisosDesligados: undefined,
+    };
+    definirSenha(novo, senha, true);
+    anotar(novo, 'ACESSO_CRIADO', { cargo: d.cargo });
+    b.usuarios.push(novo);
+    return { usuario: completo(b, novo, u), senha } satisfies ComSenha;
+  }
+
+  const x = b.usuarios.find((y) => y.colaboradorId === Number(id));
+  if (!x) throw new Falha(404, 'nao_encontrado');
+  const proprio = () => {
+    if (x === u) throw new Falha(409, 'proprio_acesso');
+  };
+  const chamada = `${metodo} ${acao ?? ''}`.trim();
+  if (chamada === 'GET') return completo(b, x, u);
+  if (chamada === 'PUT') {
+    const d = corpo as DadosAcesso;
+    const email = conferirAcesso(b, d, x);
+    if (d.cargo !== x.cargo) {
+      proprio();
+      conferirCargo(b, x.colaboradorId, d.cargo);
+      exigirOutraDirecao(b, x);
+      anotar(x, 'ACESSO_CARGO', { cargo: d.cargo });
+      x.cargo = d.cargo;
+      // O dashboard guardado era o do cargo antigo.
+      x.painel = undefined;
+    }
+    if (email !== x.email) {
+      anotar(x, 'ACESSO_EMAIL', { de: x.email, para: email });
+      if (b.sessao === x.email) b.sessao = email;
+      x.email = email;
+    }
+    return completo(b, x, u);
+  }
+  if (chamada === 'POST desbloqueio') {
+    if (!x.bloqueado) throw new Falha(409, 'conta_nao_bloqueada');
+    Object.assign(x, { bloqueado: false, tentativas: 0 });
+    anotar(x, 'ACESSO_DESBLOQUEIO');
+    darBaixa(b, `conta-${x.colaboradorId}`);
+    return completo(b, x, u);
+  }
+  if (chamada === 'POST senha') {
+    proprio();
+    const senha = gerarSenha();
+    definirSenha(x, senha, true);
+    if (x.bloqueado) darBaixa(b, `conta-${x.colaboradorId}`);
+    Object.assign(x, { bloqueado: false, tentativas: 0 });
+    anotar(x, 'ACESSO_SENHA');
+    return { usuario: completo(b, x, u), senha } satisfies ComSenha;
+  }
+  if (chamada === 'PUT situacao') {
+    proprio();
+    const { ativo } = corpo as { ativo: boolean };
+    exigirValido(typeof ativo === 'boolean');
+    if (!ativo) exigirOutraDirecao(b, x);
+    else if (!b.equipe.some((c) => c.id === x.colaboradorId && c.ativo))
+      throw new Falha(409, 'pessoa_desligada');
+    if (x.ativo !== ativo) anotar(x, ativo ? 'ACESSO_REATIVADO' : 'ACESSO_DESATIVADO');
+    x.ativo = ativo;
+    return completo(b, x, u);
+  }
+  return undefined;
+}

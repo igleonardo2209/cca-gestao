@@ -1,0 +1,279 @@
+.barra,
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.barra {
+  justify-content: space-between;
+}
+.periodo h2 {
+  min-width: 10ch;
+  text-align: center;
+}
+.visoes {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+
+  button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--realce);
+  }
+  button[aria-pressed='true'] {
+    background: var(--primaria);
+    color: var(--sobre-primaria);
+  }
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 0.875rem;
+
+  span {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+}
+.amostra {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-left: 4px solid var(--primaria);
+  border-radius: 3px;
+  background: var(--realce);
+
+  &.turma {
+    border: 1px dashed var(--contorno);
+    border-left: 4px dashed var(--primaria);
+    background: none;
+  }
+  &.suspende {
+    border-left-color: var(--erro);
+  }
+}
+
+.mes {
+  padding: 0;
+  overflow: hidden;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th {
+    padding: 10px 4px;
+    color: var(--suave);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+  td {
+    height: 116px;
+    padding: 6px;
+    border-top: 1px solid var(--linha);
+    vertical-align: top;
+  }
+  td + td {
+    border-left: 1px solid var(--linha);
+  }
+  .fora {
+    background: var(--fundo);
+  }
+  .fora .algarismo {
+    color: var(--suave);
+    font-weight: 400;
+  }
+}
+.numero-dia {
+  display: inline-flex;
+  border-radius: 8px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.algarismo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.numero-dia:hover .algarismo {
+  background: var(--realce);
+}
+.hoje .algarismo {
+  background: var(--primaria) !important;
+  color: var(--sobre-primaria) !important;
+}
+.pontos {
+  display: none;
+}
+.fitas {
+  display: grid;
+  gap: 3px;
+  margin-top: 4px;
+}
+.fita {
+  overflow: hidden;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--primaria);
+  border-radius: 5px;
+  background: var(--realce);
+  color: var(--texto);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.turma {
+    border: 1px dashed var(--contorno);
+    border-left: 3px dashed var(--primaria);
+    background: var(--superficie);
+  }
+  &.suspende {
+    border-left-color: var(--erro);
+  }
+}
+a.fita:hover {
+  border-color: var(--primaria);
+}
+.mais {
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.mais:hover {
+  background: var(--realce);
+}
+
+.lista {
+  display: grid;
+  gap: 12px;
+}
+.lista section,
+.semana section {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.eventos {
+  display: grid;
+  gap: 8px;
+}
+.eventos p {
+  align-self: center;
+  padding: 16px 0;
+}
+.semana {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .so-celular {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .semana {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .semana section {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    padding: 12px 8px;
+  }
+  .semana .eventos {
+    width: 100%;
+  }
+  .semana .eventos p {
+    text-align: center;
+  }
+}
+@media (max-width: 767px) {
+  .barra,
+  .periodo,
+  .visoes {
+    width: 100%;
+  }
+  .periodo h2 {
+    flex: 1;
+    min-width: 0;
+  }
+  .periodo {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .visoes {
+    box-sizing: border-box;
+  }
+  .visoes button {
+    flex: 1;
+    padding: 0 4px;
+  }
+  .fitas {
+    display: none;
+  }
+  .mes td {
+    height: auto;
+    padding: 0;
+  }
+  .numero-dia {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 4px 0;
+  }
+  .pontos {
+    display: flex;
+    gap: 3px;
+  }
+  .pontos i {
+    width: 7px;
+    height: 7px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--primaria);
+  }
+  .pontos .turma {
+    border: 1.5px solid var(--primaria);
+    background: none;
+  }
+  .pontos .suspende {
+    border-color: var(--erro);
+    background: var(--erro);
+  }
+  .lista section {
+    gap: 12px;
+    padding: 12px;
+  }
+}

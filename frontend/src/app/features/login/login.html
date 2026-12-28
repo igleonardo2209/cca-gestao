@@ -1,0 +1,76 @@
+<ng-container *transloco="let t">
+  <div class="marca">
+    <img src="marca/logo.webp" alt="CCA English School" width="936" height="340" />
+    <svg viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 150 C 230 300 520 240 800 20 V 90 C 540 270 240 320 0 185 Z" fill="#e3101e" />
+      <path d="M0 185 C 240 320 540 270 800 90 V 145 C 540 300 240 335 0 208 Z" fill="#fff" />
+    </svg>
+  </div>
+
+  <main>
+    <div class="idiomas" role="group" [attr.aria-label]="t('preferencias.idioma')">
+      @for (i of idiomas; track i.codigo) {
+        <button
+          type="button"
+          [attr.lang]="i.codigo"
+          [attr.aria-pressed]="preferencias().idioma === i.codigo"
+          (click)="sessao.preferir({ idioma: i.codigo })"
+        >
+          {{ i.nome }}
+        </button>
+      }
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      <h1>{{ t('login.titulo') }}</h1>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ t('erros.' + erro()) }}</p>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('login.email') }}</mat-label>
+        <input matInput id="email" type="email" formControlName="email" autocomplete="username" />
+        <mat-error>{{ t('login.email_invalido') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('login.senha') }}</mat-label>
+        <input
+          matInput
+          id="senha"
+          [type]="mostrarSenha() ? 'text' : 'password'"
+          formControlName="senha"
+          autocomplete="current-password"
+        />
+        <button matSuffix mat-button type="button" (click)="mostrarSenha.set(!mostrarSenha())">
+          {{ t(mostrarSenha() ? 'login.ocultar' : 'login.mostrar') }}
+        </button>
+        <mat-error>{{ t('login.senha_vazia') }}</mat-error>
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="enviando()">
+        {{ t(enviando() ? 'login.entrando' : 'login.entrar') }}
+      </button>
+      <p class="suave ajuda">{{ t('login.ajuda') }}</p>
+    </form>
+
+    @if (contas().length) {
+      <section class="demo" aria-labelledby="demo-titulo">
+        <h2 id="demo-titulo">{{ t('demo.titulo') }}</h2>
+        <p class="suave">{{ t('demo.texto') }}</p>
+        <div class="acoes">
+          @for (c of contas(); track c.cargo) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="enviando()"
+              (click)="entrarComo(c)"
+            >
+              {{ t('cargos.' + c.cargo) }}
+            </button>
+          }
+        </div>
+        <button mat-stroked-button type="button" (click)="restaurar()">
+          {{ t('demo.restaurar') }}
+        </button>
+      </section>
+    }
+  </main>
+</ng-container>
