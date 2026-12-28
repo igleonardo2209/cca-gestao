@@ -11,6 +11,7 @@ import {
 import { Etiqueta } from '../../shared/etiqueta';
 import { HorariosPipe } from '../../shared/horarios';
 import { Icone } from '../../shared/icone';
+import { Andamento } from '../andamento/modelos';
 import { TurmaResumo } from './modelos';
 
 /** As mesmas cores dos gráficos: inglês em azul, espanhol em vermelho. */
@@ -66,22 +67,41 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
             >{{ x.horarios | horarios }}</span
           >
         </li>
+        <li>
+          <cca-icone [desenho]="icones.turma" />
+          <span class="linha">
+            {{ t('turmas.alunos_de', { n: x.alunoIds.length, total: x.capacidade }) }}
+            @if (x.situacao === 'ENCERRADA') {
+              <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
+            } @else if (x.lotacao !== 'LIVRE') {
+              <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
+                t('turmas.' + x.lotacao)
+              }}</cca-etiqueta>
+            }
+          </span>
+        </li>
       </ul>
-      <footer>
-        <div class="linha">
-          <span>{{ t('turmas.alunos_de', { n: x.alunoIds.length, total: x.capacidade }) }}</span>
-          @if (x.situacao === 'ENCERRADA') {
-            <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
-          } @else if (x.lotacao !== 'LIVRE') {
-            <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
-              t('turmas.' + x.lotacao)
-            }}</cca-etiqueta>
+      @if (andamento(); as a) {
+        <footer>
+          <p class="linha">
+            <strong>{{ t('turmas.progresso') }}</strong>
+            @if (a.total) {
+              <strong class="numero">{{ inteiro(a.percentual!) }}%</strong>
+            }
+          </p>
+          @if (a.total) {
+            <span class="trilho" aria-hidden="true"><i [style.width.%]="a.percentual"></i></span>
+            <p class="suave">{{ t('turmas.livro_ate', { n: a.feitas, total: a.total }) }}</p>
           } @else {
-            <span class="suave">{{ t('turmas.vagas') }}: {{ x.vagas }}</span>
+            <p class="suave">
+              @if (a.feitas) {
+                {{ t('turmas.livro_feitas', { n: a.feitas }) }} ·
+              }
+              {{ t('turmas.livro_sem_total') }}
+            </p>
           }
-        </div>
-        <span class="trilho" aria-hidden="true"><i [style.width.%]="ocupacao()"></i></span>
-      </footer>
+        </footer>
+      }
     </article>
   `,
   styles: `
@@ -209,13 +229,15 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
       flex-wrap: wrap;
       gap: 4px 12px;
       align-items: center;
-      justify-content: space-between;
-      min-height: 28px;
-      margin-bottom: 8px;
-      font-weight: 600;
+      margin: 0;
     }
-    .linha .suave {
-      font-weight: 400;
+    footer .linha {
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    footer .suave {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
     }
     .trilho {
       display: block;
@@ -234,6 +256,8 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
 })
 export class CartaoTurma {
   readonly turma = input.required<TurmaResumo>();
+  /** Páginas feitas do livro atual. Turma encerrada não tem. */
+  readonly andamento = input<Andamento>();
   protected readonly icones = {
     turma: mdiAccountGroupOutline,
     livro: mdiBookOpenPageVariantOutline,
@@ -242,7 +266,6 @@ export class CartaoTurma {
     seta: mdiChevronRight,
   };
   protected readonly tom = computed(() => TONS[this.turma().idioma] ?? '');
-  protected readonly ocupacao = computed(() =>
-    Math.min(100, (this.turma().alunoIds.length / this.turma().capacidade) * 100),
-  );
+  /** Só mostra 100% quando acabou mesmo. */
+  protected readonly inteiro = Math.floor;
 }

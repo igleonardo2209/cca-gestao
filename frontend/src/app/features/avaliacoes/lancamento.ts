@@ -7,6 +7,7 @@ import {
   resource,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,6 +23,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { conferir, confirmarSaida } from '../../shared/formularios';
 import { AvaliacoesService } from './avaliacoes.service';
+import { DivisaoPontos } from './divisao-pontos';
 import { DadosJanelaAvaliacao, JanelaAvaliacao } from './janela-avaliacao';
 import { JanelaRecuperacao } from './janela-recuperacao';
 import {
@@ -29,6 +31,7 @@ import {
   AvaliacaoTurma,
   DadosAvaliacao,
   Lancamento,
+  ParteDaDivisao,
   RecuperacaoEnviada,
   TOM_PROVA,
 } from './modelos';
@@ -41,6 +44,7 @@ const LARGURA = { width: '560px', maxWidth: '95vw' };
   imports: [
     CabecalhoPagina,
     DataLocalPipe,
+    DivisaoPontos,
     Estado,
     Etiqueta,
     MatButtonModule,
@@ -122,6 +126,11 @@ export class LancamentoDeNotas {
     await this.executar('notas.salvas', (t, p) => this.servico.lancar(t, p, notas));
   }
 
+  protected async dividir(partes: ParteDaDivisao[]): Promise<void> {
+    if (this.salvas())
+      await this.executar('notas.divisao_salva', (t, p) => this.servico.dividir(t, p, partes));
+  }
+
   protected async recuperar(a: AlunoLancamento): Promise<void> {
     if (!this.salvas()) return;
     const ref = this.janela.open<JanelaRecuperacao, AlunoLancamento, RecuperacaoEnviada>(
@@ -195,5 +204,9 @@ export class LancamentoDeNotas {
     }
   }
 
-  podeSair = () => confirmarSaida(this.form, this.confirmacao);
+  private readonly divisao = viewChild(DivisaoPontos);
+  podeSair = () => {
+    const divisao = this.divisao()?.form;
+    return confirmarSaida(divisao?.dirty ? divisao : this.form, this.confirmacao);
+  };
 }

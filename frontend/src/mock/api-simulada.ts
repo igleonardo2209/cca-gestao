@@ -8,6 +8,7 @@ import {
   MARCADOR,
   permissoesDe,
   UsuarioSimulado,
+  migrar,
   VERSAO_BANCO,
 } from './dados';
 import { rotasDocumentos } from './documentos';
@@ -52,6 +53,8 @@ export function lerBanco(): Banco {
   try {
     const b = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Banco | null;
     if (b?.versao === VERSAO_BANCO) return b;
+    const migrado = b && migrar(b);
+    if (migrado) return migrado;
   } catch {
     // Conteúdo ilegível: recomeça com os dados de exemplo.
   }

@@ -369,6 +369,21 @@ for (const [nome, w, h] of [
       }
     };
 
+T['notas: dividir os pontos do Espacio Joven'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/avaliacoes/5/1');
+  await f.achar('titulo', 'Unidade 1');
+  await f.escrever('Prova oral', '30');
+  await f.achar('texto', 'Faltam 12');
+  await f.escrever('Workbook', '12');
+  await f.achar('texto', 'Total completo');
+  await f.ok('divisão');
+  await f.foto('divisao');
+  await f.tocar('botao', 'Salvar divisão');
+  await f.achar('texto', 'Divisão salva.');
+  await f.achar('botao', 'Salvar notas');
+  await f.ok('notas depois da divisão');
+};
 T['notas: lançar, recuperar e boletim'] = async (f) => {
   const campo = (aluno, i) =>
     f.d.executeScript(
@@ -463,6 +478,7 @@ T['turmas: cartões, busca e lista'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/turmas');
   await f.achar('texto', '4 de 5 alunos');
+  await f.achar('texto', /de 150 páginas/);
   await f.ok('cartões');
   await f.foto('turmas-cartoes');
   await f.tocar('botao', 'Lista');

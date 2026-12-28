@@ -40,8 +40,12 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
     criterios.every((c) => c.nome.trim()) &&
     (porProva
       ? porProva.length === provas.length &&
+        // Quem define os pontos do critério livre é o professor, na turma.
+        porProva.every((p) =>
+          criterios.every((c, i) => !c.livre || (p[i]?.pontos === null && p[i].minimo === null)),
+        ) &&
         porProva.every((p) => p.length === criterios.length && p.every(valorValido))
-      : criterios.every((c) => c.pontos && valorValido(c)));
+      : criterios.every((c) => !c.livre && c.pontos && valorValido(c)));
   if (!valido) throw new Falha(400, 'dados_invalidos');
 
   const igual = (x: string) => x.trim().toLowerCase() === l.nome.trim().toLowerCase();
@@ -61,10 +65,13 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
 
   if (!l.ativar) return;
   if (!provas.length) throw new Falha(409, 'sem_unidades');
-  if (porProva?.flat().some((c) => c.pontos === null)) throw new Falha(400, 'dados_invalidos');
+  if (porProva?.some((p) => p.some((c, i) => c.pontos === null && !criterios[i].livre)))
+    throw new Falha(400, 'dados_invalidos');
   for (const i of provas.keys()) {
     const total = somar(criteriosNaProva({ ...l.avaliacao, versao: 0 }, i));
-    if (total !== 100) throw new Falha(409, 'total_diferente_100', { total });
+    // Com critério livre, precisa sobrar o que dividir.
+    const fecha = criterios.some((c) => c.livre) ? total > 0 && total < 100 : total === 100;
+    if (!fecha) throw new Falha(409, 'total_diferente_100', { total });
   }
 }
 
@@ -105,7 +112,7 @@ const resumo = (a: Avaliacao) => [
   a.unidades,
   a.unidadesPorProva,
   a.mediaMinima,
-  a.criterios.map((c) => (a.porProva ? c.nome : [c.nome, c.pontos, c.minimo])),
+  a.criterios.map((c) => (a.porProva ? [c.nome, !!c.livre] : [c.nome, c.pontos, c.minimo])),
   a.porProva?.map((p) => p.map((c) => [c.pontos, c.minimo])) ?? null,
 ];
 

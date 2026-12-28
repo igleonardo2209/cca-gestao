@@ -39,7 +39,9 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
-| No Espacio Joven, a prova escrita de cada unidade vale um valor diferente | O livro pode ter pontos e mínimo próprios em cada prova, sempre somando 100. Faltam os valores reais, que a escola preenche | D50 |
+| No Espacio Joven, a prova escrita de cada unidade vale um valor diferente | O livro pode ter pontos e mínimo próprios em cada prova, sempre somando 100. Os valores dos cinco livros já estão preenchidos | D50, D54 |
+| Nesses livros, o professor decide como dividir o resto dos pontos | Tela "Divisão dos pontos" na unidade, antes de lançar notas | D54 |
 | Todos os boletins com a aparência da imagem enviada | Boletim refeito no modelo, na tela, na impressão e no PDF | D51 |
 | Todo o sistema com a aparência do dashboard enviado | Menu, topo, faixa do título, cartões, botões, tabelas e gráficos refeitos, com os dados reais do sistema | D52 |
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
+| No cartão da turma, mostrar onde ela está no livro, não a quantidade de alunos | Barra com as páginas feitas do livro | D53 |

@@ -74,11 +74,11 @@ test('Espacio Joven: cada unidade tem o valor e o mínimo da própria prova', as
   await page.getByLabel('Quantidade de unidades').fill('2');
   await page.getByLabel('Unidades por prova').fill('1');
   await page.getByLabel('Cada prova tem seus próprios valores').check();
-  while (await page.getByRole('button', { name: /^Remover critério/ }).count())
-    await page
-      .getByRole('button', { name: /^Remover critério/ })
-      .first()
-      .click();
+  const remover = page.getByRole('button', { name: /^Remover critério/ });
+  for (let restam = 5; restam > 0; restam--) {
+    await expect(remover).toHaveCount(restam);
+    await remover.first().click();
+  }
   for (const [n, nome] of [
     [1, 'Prova escrita'],
     [2, 'Prova oral'],
@@ -111,12 +111,30 @@ test('Espacio Joven: cada unidade tem o valor e o mínimo da própria prova', as
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Salvar e ativar avaliação' })
     .click();
-  await expect(page.getByText('Avaliação em uso, versão 1')).toBeVisible();
+  await expect(page.getByText('Avaliação em uso, versão 2')).toBeVisible();
   await page.reload();
   await expect(prova(2).getByLabel('Mínimo em Prova escrita')).toHaveValue('27');
   await expect(
     page.getByText('tirar menos que o mínimo daquela prova em Prova escrita.'),
   ).toBeVisible();
+});
+
+test('Espacio Joven já vem com o valor de cada prova e o professor divide o resto', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/materiais/9');
+  const prova = page.getByRole('group', { name: 'Unidade 1', exact: true });
+  await expect(prova.getByLabel('Prova escrita', { exact: true })).toHaveValue('58');
+  await expect(prova.getByLabel('Mínimo em Prova escrita')).toHaveValue('23.2');
+  await expect(prova).toContainText('42 para o professor dividir');
+  const ativar = page.getByRole('button', { name: 'Salvar e ativar avaliação' });
+  await expect(ativar).toBeEnabled();
+  await prova.getByLabel('Prova escrita', { exact: true }).fill('100');
+  await expect(ativar).toBeDisabled();
+  await prova.getByLabel('Prova escrita', { exact: true }).fill('60');
+  await expect(ativar).toBeEnabled();
+  await semProblemas(page);
 });
 
 test('copia a avaliação de outro livro para completar um infantil', async ({ page }) => {

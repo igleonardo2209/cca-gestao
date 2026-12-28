@@ -80,6 +80,7 @@ describe('fechamento do livro', () => {
     expect(f.alunos[0].resultado).toBeNull();
     expect(f.alunos[0].faltam).toEqual(['3-4', '5-6', '7-8', '9-10', '11-12', '13-14', '15-16']);
     expect(falha(() => avancar('FINALIZAR'))).toBe('fechamento_pendente');
+    b.turmas.find((t) => t.id === 5)!.avaliacao = null;
     expect(falha(() => avancar('FINALIZAR', 5))).toBe('sem_avaliacao');
     expect(falha(() => avancar('FINALIZAR', 6))).toBe('fechamento_sem_alunos');
   });

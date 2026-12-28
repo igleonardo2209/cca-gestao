@@ -150,3 +150,9 @@ dd {
     grid-column: 1 / -1;
   }
 }
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}

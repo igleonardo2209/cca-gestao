@@ -7,6 +7,7 @@ import {
   Lancamento,
   NotaEnviada,
   NotasDaTurma,
+  ParteDaDivisao,
   PainelNotas,
   RecuperacaoEnviada,
 } from './modelos';
@@ -24,6 +25,8 @@ export class AvaliacoesService {
   prova = (turmaId: string, n: number) => this.uma(this.http.get<Lancamento>(prova(turmaId, n)));
   lancar = (turmaId: string, n: number, notas: NotaEnviada[]) =>
     this.uma(this.http.put<Lancamento>(prova(turmaId, n), notas));
+  dividir = (turmaId: string, n: number, partes: ParteDaDivisao[]) =>
+    this.uma(this.http.put<Lancamento>(`${prova(turmaId, n)}/divisao`, partes));
   recuperar = (turmaId: string, n: number, e: RecuperacaoEnviada) =>
     this.uma(this.http.post<Lancamento>(`${prova(turmaId, n)}/recuperacoes`, e));
   desfazerRecuperacao = (turmaId: string, n: number, avaliacaoId: number, alunoId: number) =>

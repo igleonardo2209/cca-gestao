@@ -168,6 +168,9 @@
             <h2>{{ t('livros.criterios') }}</h2>
             <p class="suave">
               {{ t(cadaProva() ? 'livros.criterios_ajuda_prova' : 'livros.criterios_ajuda') }}
+              @if (cadaProva()) {
+                {{ t('livros.livre_ajuda') }}
+              }
             </p>
           </div>
           <label class="opcao"
@@ -190,11 +193,20 @@
                   <mat-error>{{ t('livros.nome_vazio') }}</mat-error>
                 </mat-form-field>
                 @if (cadaProva()) {
-                  <label class="opcao"
-                    ><input type="checkbox" formControlName="temMinimo" />{{
-                      t('livros.tem_minimo')
-                    }}</label
-                  >
+                  <div class="opcoes">
+                    <label class="opcao"
+                      ><input type="checkbox" formControlName="livre" (change)="mudarLivre()" />{{
+                        t('livros.livre')
+                      }}</label
+                    >
+                    @if (!linha.value.livre) {
+                      <label class="opcao"
+                        ><input type="checkbox" formControlName="temMinimo" />{{
+                          t('livros.tem_minimo')
+                        }}</label
+                      >
+                    }
+                  </div>
                 } @else {
                   <mat-form-field appearance="outline">
                     <mat-label>{{ t('livros.pontos') }}</mat-label>
@@ -259,14 +271,20 @@
                     <span
                       class="soma numero"
                       role="status"
-                      [class.completo]="totais()![i] === 100"
+                      [class.completo]="
+                        comLivre() ? totais()![i] > 0 && totais()![i] < 100 : totais()![i] === 100
+                      "
                       [class.excesso]="totais()![i] > 100"
-                      >{{ t('livros.total', { total: totais()![i] }) }}</span
+                      >{{
+                        comLivre() && totais()![i] < 100
+                          ? t('livros.livre_sobra', { pontos: 100 - totais()![i] })
+                          : t('livros.total', { total: totais()![i] })
+                      }}</span
                     >
                   </p>
                   <div class="valores">
                     @for (linha of linhas; track linha; let j = $index) {
-                      @if (linha.controls.provas.controls[i]; as valor) {
+                      @if (!linha.value.livre && linha.controls.provas.controls[i]; as valor) {
                         <div class="valor" [formGroup]="valor">
                           <mat-form-field appearance="outline">
                             <mat-label>{{
@@ -367,7 +385,9 @@
               completa()
                 ? 'livros.salvar_ajuda'
                 : cadaProva()
-                  ? 'livros.ativar_ajuda_prova'
+                  ? comLivre()
+                    ? 'livros.ativar_ajuda_livre'
+                    : 'livros.ativar_ajuda_prova'
                   : 'livros.ativar_ajuda'
             )
           }}

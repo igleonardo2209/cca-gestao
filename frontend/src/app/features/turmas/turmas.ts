@@ -11,6 +11,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { simplificar } from '../../shared/formatos';
 import { textoHorarios } from '../../shared/horarios';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { AndamentoService } from '../andamento/andamento.service';
 import { CartaoTurma } from './cartao-turma';
 import { TurmaResumo } from './modelos';
 import { TurmasService } from './turmas.service';
@@ -97,7 +98,7 @@ import { TurmasService } from './turmas.service';
         } @else if (vista() === 'cartoes') {
           <ul class="cartoes">
             @for (x of filtradas(); track x.id) {
-              <li><cca-cartao-turma [turma]="x" /></li>
+              <li><cca-cartao-turma [turma]="x" [andamento]="andamentos().get(x.id)" /></li>
             }
           </ul>
         } @else {
@@ -198,6 +199,7 @@ import { TurmasService } from './turmas.service';
 })
 export class Turmas {
   private readonly servico = inject(TurmasService);
+  private readonly andamentoServico = inject(AndamentoService);
   private readonly t = inject(TranslocoService);
   private readonly router = inject(Router);
   /** Vem do endereço, para continuar igual ao voltar de uma turma. */
@@ -211,6 +213,12 @@ export class Turmas {
   protected readonly idioma = signal('');
   protected readonly lotacao = signal('');
   protected readonly lista = resource({ loader: () => this.servico.listar() });
+  private readonly andamento = resource({ loader: () => this.andamentoServico.listar() });
+  /** Sem ele, os cartões aparecem do mesmo jeito, só sem o progresso. */
+  protected readonly andamentos = computed(
+    () =>
+      new Map((this.andamento.hasValue() ? this.andamento.value() : []).map((a) => [a.turmaId, a])),
+  );
   private readonly turmas = computed(() => (this.lista.hasValue() ? this.lista.value() : []));
   protected readonly idiomas = computed(() => [...new Set(this.turmas().map((x) => x.idioma))]);
   protected readonly filtradas = computed(() => {

@@ -164,6 +164,12 @@ test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma vi
   await expect(cartoes(page)).toHaveCount(6);
   await expect(page.getByRole('link', { name: 'Nova turma' })).toHaveCount(0);
   await expect(cartoes(page).first()).toContainText('4 de 5 alunos');
+  // O progresso é do livro, não da lotação.
+  await expect(cartoes(page).first()).toContainText(/Progresso no livro\s*\d+%/);
+  await expect(cartoes(page).first()).toContainText('de 150 páginas');
+  await expect(cartoes(page).filter({ hasText: 'Espacio Joven' })).toContainText(
+    'Falta o total de páginas do livro',
+  );
   await semProblemas(page);
   await page.getByLabel('Vagas').selectOption('Lotada');
   await expect(cartoes(page)).toHaveCount(1);

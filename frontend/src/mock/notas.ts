@@ -3,15 +3,17 @@ import {
   AvaliacaoTurma,
   Boletim,
   DadosAvaliacao,
+  Divisao,
   Lancamento,
   NotaEnviada,
   NotasDaTurma,
   NotasDoAluno,
   PainelNotas,
+  ParteDaDivisao,
   RecuperacaoEnviada,
   ResultadoProva,
 } from '../app/features/avaliacoes/modelos';
-import { Criterio, criteriosNaProva } from '../app/features/materiais/modelos';
+import { Criterio, criteriosNaProva, semDivisao } from '../app/features/materiais/modelos';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import {
   arredondar,
@@ -34,7 +36,7 @@ import {
   provasDe,
   travaDasNotas,
 } from './regras-turma';
-import { TurmaGravada, turmasVisiveis } from './turmas';
+import { anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AvaliacaoGravada extends DadosAvaliacao {
   id: number;
@@ -94,9 +96,13 @@ export const alunosDe = (b: Banco, t: TurmaGravada) =>
     .map((id) => b.alunos.find((a) => a.id === id)!)
     .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
 
-/** O que cada critério vale nesta prova. */
+const semDividir = (t: TurmaGravada, prova: string) =>
+  semDivisao(t.avaliacao!, provasDe(t).indexOf(prova));
+/** O que cada critério vale nesta prova. O que o professor deixou com zero não entra. */
 const criteriosNa = (t: TurmaGravada, prova: string): Criterio[] =>
-  criteriosNaProva(t.avaliacao!, provasDe(t).indexOf(prova));
+  criteriosNaProva(t.avaliacao!, provasDe(t).indexOf(prova)).filter(
+    (c) => c.pontos > 0 || semDividir(t, prova),
+  );
 
 /** Cada critério tem ao menos uma avaliação: a padrão vale os próprios pontos dele. */
 const padrao = (t: TurmaGravada, prova: string, c: Criterio): Avaliacao => ({
@@ -167,6 +173,16 @@ function criteriosDoAluno(
   const daTurma = avaliacoesDe(b, t, prova);
   return criteriosNa(t, prova).map((c) => {
     const proprias = daTurma.filter((a) => a.criterio === c.nome);
+    // Sem a divisão, não há como dizer quanto o critério vale.
+    if (!c.pontos)
+      return {
+        nome: c.nome,
+        minimo: null,
+        valor: null,
+        completa: false,
+        avaliacoes: proprias,
+        trazido: false,
+      };
     const outras = proprias.some((a) => notaDe(b, a.id, alunoId))
       ? []
       : trazidas(b, t, alunoId, prova, c.nome);
@@ -359,6 +375,49 @@ function recuperaveis(
     });
 }
 
+function divisaoDe(b: Banco, t: TurmaGravada, prova: string): Divisao | null {
+  const { criterios, porProva } = t.avaliacao!;
+  if (!criterios.some((c) => c.livre)) return null;
+  const linha = porProva![provasDe(t).indexOf(prova)];
+  const livres = new Set(criterios.filter((c) => c.livre).map((c) => c.nome));
+  return {
+    fixos: arredondar(linha.reduce((s, v, i) => s + (criterios[i].livre ? 0 : v.pontos!), 0)),
+    partes: criterios.flatMap((c, i) =>
+      c.livre ? [{ criterio: c.nome, pontos: linha[i].pontos }] : [],
+    ),
+    pendente: semDividir(t, prova),
+    podeMudar: !doTurma(b, t, prova).some(
+      (a) => livres.has(a.criterio) && b.notas.some((n) => n.avaliacaoId === a.id),
+    ),
+  };
+}
+function dividir(
+  b: Banco,
+  t: TurmaGravada,
+  prova: string,
+  partes: ParteDaDivisao[],
+  u: UsuarioSimulado,
+): void {
+  const d = divisaoDe(b, t, prova);
+  exigirValido(d);
+  if (!d.podeMudar) throw new Falha(409, 'divisao_com_notas');
+  const pontos = new Map(partes.map((p) => [p.criterio, p.pontos]));
+  exigirValido(
+    partes.length === d.partes.length &&
+      d.partes.every((p) => notaValida(pontos.get(p.criterio), 100)) &&
+      arredondar(partes.reduce((s, p) => s + p.pontos!, d.fixos)) === 100,
+  );
+  const { criterios, porProva } = t.avaliacao!;
+  const linha = porProva![provasDe(t).indexOf(prova)];
+  criterios.forEach((c, i) => {
+    if (c.livre) linha[i].pontos = pontos.get(c.nome)!;
+  });
+  anotar(raiz(b, t), u.nome, 'DIVISAO', {
+    unidades: prova,
+    partes: partes.map((p) => `${p.criterio} ${String(p.pontos).replace('.', ',')}`).join(', '),
+  });
+}
+
 function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): Lancamento {
   const provas = provasDe(t);
   const prova = provas[n - 1];
@@ -373,6 +432,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
     mediaMinima,
     criterios: criteriosNa(t, prova),
     podeLancar: podeLancar(b, t, u),
+    divisao: divisaoDe(b, t, prova),
     avaliacoes: avaliacoes.map(({ turmaId: _t, ciclo: _c, prova: _p, ...a }): AvaliacaoTurma => {
       const gravada = b.avaliacoes.find((x) => x.id === a.id);
       return {
@@ -432,15 +492,18 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
     criterios: t.avaliacao.criterios.map((c, i) => ({
       nome: c.nome,
       pontos: t.avaliacao!.porProva ? null : c.pontos,
-      notas: colunas.map((linhas, p) => ({
-        ate: t.avaliacao!.porProva?.[p][i].pontos ?? null,
-        valor: linhas[i].valor,
-        completa: linhas[i].completa,
-        recuperacao: linhas[i].avaliacoes.some((a) => {
-          const n = notaDe(b, a.id, id);
-          return !!n && melhorDe(n)! > n.tentativas[0].valor;
-        }),
-      })),
+      notas: colunas.map((linhas, p) => {
+        const linha = linhas.find((x) => x.nome === c.nome);
+        return {
+          ate: t.avaliacao!.porProva?.[p][i].pontos || null,
+          valor: linha?.valor ?? null,
+          completa: linha?.completa ?? true,
+          recuperacao: !!linha?.avaliacoes.some((a) => {
+            const n = notaDe(b, a.id, id);
+            return !!n && melhorDe(n)! > n.tentativas[0].valor;
+          }),
+        };
+      }),
     })),
     resultados,
     ...resultadoDoLivro(resultados),
@@ -590,10 +653,15 @@ function desfazerRecuperacao(
   });
 }
 
-function conferirAvaliacao(b: Banco, t: TurmaGravada, d: DadosAvaliacao): DadosAvaliacao {
+function conferirAvaliacao(
+  b: Banco,
+  t: TurmaGravada,
+  prova: string,
+  d: DadosAvaliacao,
+): DadosAvaliacao {
   exigirValido(
     d.nome.trim() &&
-      t.avaliacao!.criterios.some((c) => c.nome === d.criterio) &&
+      criteriosNa(t, prova).some((c) => c.nome === d.criterio) &&
       d.maximo > 0 &&
       d.maximo <= 1000 &&
       doisDecimais(d.maximo) &&
@@ -614,7 +682,7 @@ function novaAvaliacao(
   e: DadosAvaliacao & { padrao: boolean },
   u: UsuarioSimulado,
 ): void {
-  const d = conferirAvaliacao(b, t, e);
+  const d = conferirAvaliacao(b, t, prova, e);
   const vazio = !doTurma(b, t, prova).some((a) => a.criterio === d.criterio);
   if (e.padrao && !vazio) throw new Falha(409, 'conflito');
   if (!e.padrao && vazio)
@@ -632,7 +700,7 @@ function novaAvaliacao(
   criar(b, t, prova, d, u);
 }
 function editarAvaliacao(b: Banco, t: TurmaGravada, a: AvaliacaoGravada, e: DadosAvaliacao): void {
-  const d = conferirAvaliacao(b, t, e);
+  const d = conferirAvaliacao(b, t, a.prova, e);
   const notas = b.notas.filter((n) => n.avaliacaoId === a.id);
   if (notas.length && d.criterio !== a.criterio) throw new Falha(409, 'avaliacao_com_notas');
   if (notas.length && d.data && d.data > hojeIso())
@@ -700,6 +768,11 @@ export function rotasNotas(
   exigir('notas:lancar');
   const trava = travaDasNotas(b, t, u);
   if (trava) throw trava;
+  if (metodo === 'PUT' && resto === '/divisao') {
+    dividir(b, t, prova, corpo as ParteDaDivisao[], u);
+    return lancamento(b, t, n, u);
+  }
+  if (semDividir(t, prova)) throw new Falha(409, 'sem_divisao');
   const avaliacao = /^\/avaliacoes\/(\d+)$/.exec(resto);
   const desfazer = /^\/recuperacoes\/(\d+)\/(\d+)$/.exec(resto);
   if (metodo === 'PUT' && !resto) lancar(b, t, prova, corpo as NotaEnviada[], u);

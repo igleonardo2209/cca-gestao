@@ -1,4 +1,4 @@
-import { criteriosNaProva, lacunas } from '../app/features/materiais/modelos';
+import { criteriosNaProva, lacunas, semDivisao } from '../app/features/materiais/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import type { Banco } from './dados';
 import type { AvaliacaoGravada, NotaGravada } from './notas';
@@ -12,7 +12,8 @@ export function notasIniciais(turmas: Banco['turmas']): Pick<Banco, 'avaliacoes'
   const notas: NotaGravada[] = [];
   const hoje = hojeIso();
   for (const t of turmas) {
-    if (!t.avaliacao || !t.vinculos.length) continue;
+    // Sem a divisão do professor ainda não dá para ter nota.
+    if (!t.avaliacao || !t.vinculos.length || semDivisao(t.avaliacao, 0)) continue;
     const [primeira, segunda] = lacunas(t.avaliacao.unidades, t.avaliacao.unidadesPorProva);
     for (const [prova, dias, quais] of [
       [primeira, 14, criteriosNaProva(t.avaliacao, 0)],

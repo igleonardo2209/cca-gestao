@@ -142,6 +142,14 @@ test('boletim: observação, alterações para a coordenação e impressão', as
 
 test('secretaria consulta sem lançar; painel leva a quem está em recuperação', async ({ page }) => {
   await entrarComo(page, 'Secretaria');
+  await page.evaluate(() => {
+    for (const [chave, texto] of Object.entries(localStorage)) {
+      if (!texto.includes('"turmas":[')) continue;
+      const banco = JSON.parse(texto);
+      banco.turmas.find((t: { id: number }) => t.id === 5).avaliacao = null;
+      localStorage.setItem(chave, JSON.stringify(banco));
+    }
+  });
   await page.goto('/avaliacoes');
   await expect(page.getByText('Livro sem avaliação')).toBeVisible();
   await page.getByRole('link', { name: 'Abrir prova: Gabriela Souto, 1-2' }).click();
@@ -151,4 +159,32 @@ test('secretaria consulta sem lançar; painel leva a quem está em recuperação
   await page.goto('/avaliacoes/1/boletim/7');
   await expect(page.getByRole('button', { name: /Imprimir/ })).toBeVisible();
   await expect(page.getByLabel('Observação', { exact: true })).toHaveCount(0);
+});
+
+test('Espacio Joven: divide os pontos da unidade antes de lançar as notas', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/avaliacoes/5/1');
+  await expect(page.getByRole('heading', { name: 'Unidade 1', exact: true })).toBeVisible();
+  const campo = (nome: string) => page.getByRole('textbox', { name: nome, exact: true });
+  const salvar = page.getByRole('button', { name: 'Salvar divisão' });
+  await expect(page.getByText('vale 58. Divida os outros 42 pontos')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Salvar notas' })).toHaveCount(0);
+  await campo('Prova oral').fill('20');
+  await campo('Thematic Class').fill('12,5');
+  await expect(page.getByText('Faltam 9,5')).toBeVisible();
+  await expect(salvar).toBeDisabled();
+  await campo('Workbook').fill('9,5');
+  await expect(page.getByText('Total completo')).toBeVisible();
+  await semProblemas(page);
+  await salvar.click();
+  await expect(page.getByText('Divisão salva.')).toBeVisible();
+  await expect(page.getByText('Mínimo de 23,2 em Prova escrita.')).toBeVisible();
+  // Participação ficou com zero: não aparece para lançar.
+  await expect(page.getByRole('textbox', { name: 'Prova oral' }).first()).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Participação' })).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Prova oral' }).first().fill('18');
+  await page.getByRole('button', { name: 'Salvar notas' }).click();
+  await expect(page.getByText('a divisão não muda mais')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mudar divisão' })).toHaveCount(0);
+  await semProblemas(page);
 });

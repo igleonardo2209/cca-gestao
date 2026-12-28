@@ -180,10 +180,11 @@ export class PaginaLivro {
       nome: c.nome ?? '',
       pontos: c.pontos ?? null,
       minimo: c.minimo ?? null,
+      livre: this.cadaProva() && !!c.livre,
       porProva: this.cadaProva()
         ? this.lacunas().map((_, i) => ({
-            pontos: c.provas?.[i]?.pontos ?? null,
-            minimo: (c.temMinimo && c.provas?.[i]?.minimo) || null,
+            pontos: c.livre ? null : (c.provas?.[i]?.pontos ?? null),
+            minimo: (!c.livre && c.temMinimo && c.provas?.[i]?.minimo) || null,
           }))
         : null,
     })),
@@ -200,14 +201,21 @@ export class PaginaLivro {
   protected readonly comMinimo = computed(() =>
     this.linhasPrevia().filter((c) => c.nome && (c.minimo || c.porProva?.some((p) => p.minimo))),
   );
+  /** Algum critério é dividido pelo professor em cada turma. */
+  protected readonly comLivre = computed(() => this.linhasPrevia().some((c) => c.livre));
   protected readonly completa = computed(() => {
     const totais = this.totais();
     if (!totais) return this.falta() === 0 && this.lacunas().length > 0;
     // Mínimo marcado e esquecido em uma prova não pode passar em silêncio.
     const semMinimo = (this.valores().criterios ?? []).some(
-      (c, i) => c.temMinimo && this.linhasPrevia()[i].porProva!.some((p) => !p.minimo),
+      (c, i) => c.temMinimo && !c.livre && this.linhasPrevia()[i].porProva!.some((p) => !p.minimo),
     );
-    return totais.length > 0 && totais.every((x) => x === 100) && !semMinimo;
+    if (!totais.length || semMinimo) return false;
+    if (!this.comLivre()) return totais.every((x) => x === 100);
+    const semPontos = this.linhasPrevia().some(
+      (c) => !c.livre && c.porProva!.some((p) => p.pontos === null),
+    );
+    return !semPontos && totais.every((x) => x > 0 && x < 100);
   });
 
   constructor() {
@@ -237,6 +245,10 @@ export class PaginaLivro {
     if (!origem) return;
     this.preencherAvaliacao(origem);
     this.form.markAsDirty();
+  }
+
+  protected mudarLivre(): void {
+    this.ajustarProvas(this.lacunas().length, this.cadaProva());
   }
 
   protected incluir(): void {
@@ -278,10 +290,11 @@ export class PaginaLivro {
         unidades,
         unidadesPorProva,
         mediaMinima: mediaMinima!,
-        criterios: criterios.map(({ nome, pontos, minimo }) => ({
+        criterios: criterios.map(({ nome, pontos, minimo, livre }) => ({
           nome,
           pontos: pontos ?? 0,
           minimo,
+          ...(cadaProva && livre ? { livre } : {}),
         })),
         porProva: cadaProva
           ? this.lacunas().map((_, i) => this.linhasPrevia().map((c) => c.porProva![i]))
@@ -411,7 +424,7 @@ export class PaginaLivro {
           });
       ligar(c.pontos, !cadaProva);
       ligar(c.minimo, !cadaProva);
-      c.provas.controls.forEach((p, i) => ligar(p, cadaProva && i < quantas));
+      c.provas.controls.forEach((p, i) => ligar(p, cadaProva && !c.livre.value && i < quantas));
     }
     this.form.updateValueAndValidity();
   }
@@ -432,6 +445,7 @@ export class PaginaLivro {
         nome: this.fb.nonNullable.control(c?.nome ?? '', [...TEXTO, Validators.maxLength(60)]),
         pontos: this.fb.control<number | null>(c?.pontos || null, PONTOS),
         minimo: this.fb.control<number | null>(c?.minimo ?? null),
+        livre: this.fb.nonNullable.control(!!c?.livre),
         temMinimo: this.fb.nonNullable.control(!!(c?.minimo || provas?.some((p) => p.minimo))),
         provas: this.fb.array((provas ?? []).map((p) => this.valor(p))),
       },

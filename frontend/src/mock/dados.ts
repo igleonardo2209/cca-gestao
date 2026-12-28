@@ -132,7 +132,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 18;
+export const VERSAO_BANCO = 19;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -198,6 +198,45 @@ const passages = () =>
     criterio('Participação', 5),
   ]);
 
+// Valor da prova escrita em cada unidade, informado pela escola em 28/12/2026. O professor divide o resto.
+const PROVAS_ESPACIO: Record<string, number[]> = {
+  A1: [58, 67, 55, 40, 54, 47],
+  'A2.1': [62, 55, 53, 55, 55, 51],
+  'A2.2': [49, 71, 52, 44, 41, 51],
+  'B1.1': [43, 43, 49, 43, 44, 65],
+  'B1.2': [45, 46, 51, 56, 55, 50],
+};
+const MINIMO_ESPACIO = 0.4;
+const espacio = (volume: string): Avaliacao => {
+  const livres = ['Prova oral', 'Thematic Class', 'Workbook', 'Participação'];
+  return {
+    ...avaliacao(6, 1, [
+      criterio('Prova escrita', 0),
+      ...livres.map((nome) => ({ ...criterio(nome, 0), livre: true })),
+    ]),
+    porProva: PROVAS_ESPACIO[volume].map((pontos) => [
+      { pontos, minimo: Math.round(pontos * MINIMO_ESPACIO * 100) / 100 },
+      ...livres.map(() => ({ pontos: null, minimo: null })),
+    ]),
+  };
+};
+
+/** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
+export function migrar(b: Banco): Banco | null {
+  if (b.versao !== 18) return null;
+  for (const volume of Object.keys(PROVAS_ESPACIO)) {
+    const livro = b.livros.find((l) => l.nome === `Espacio Joven ${volume}`);
+    // Quem já definiu a avaliação por conta própria fica com a sua.
+    if (!livro || livro.ativo || livro.rascunho) continue;
+    livro.ativo = espacio(volume);
+    for (const t of b.turmas)
+      if (t.livroId === livro.id && t.situacao === 'ATIVA')
+        t.avaliacao ??= structuredClone(livro.ativo);
+  }
+  b.versao = VERSAO_BANCO;
+  return b;
+}
+
 function livrosIniciais(): Livro[] {
   const livro = (id: number, nome: string, colecao: string, resto: Partial<Livro>): Livro => ({
     id,
@@ -246,6 +285,7 @@ function livrosIniciais(): Livro[] {
         idioma: 'Espanhol',
         nivel: v.slice(0, 2),
         proximoId: [14, 15, 16, 17, null][i],
+        ativo: espacio(v),
       }),
     ),
   ];
@@ -255,7 +295,8 @@ export const bancoInicial = (): Banco => {
   const pessoas = pessoasIniciais();
   const livros = livrosIniciais();
   const turmas = turmasIniciais(pessoas.alunos, pessoas.equipe);
-  for (const t of turmas) t.avaliacao = livros.find((l) => l.id === t.livroId)!.ativo;
+  for (const t of turmas)
+    t.avaliacao = structuredClone(livros.find((l) => l.id === t.livroId)!.ativo);
   return {
     versao: VERSAO_BANCO,
     sessao: null,

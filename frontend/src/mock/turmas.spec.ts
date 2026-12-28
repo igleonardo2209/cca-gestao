@@ -76,6 +76,8 @@ describe('turmas na API simulada', () => {
   });
 
   it('turma sem avaliação recebe a primeira que for ativada no livro', () => {
+    b.livros.find((l) => l.id === 9)!.ativo = null;
+    b.turmas.find((t) => t.id === 5)!.avaliacao = null;
     expect(chamar('GET', 'turmas/5').semAvaliacao).toBe(true);
     const livro = b.livros.find((l) => l.id === 9)!;
     const avaliacao = structuredClone(b.livros[0].ativo!);

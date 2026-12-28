@@ -228,7 +228,9 @@
     "imagem_menor": "Menor de edad: autoriza un responsable.",
     "anonimizado": "Los datos personales de este registro fueron borrados. Ya no se puede modificar.",
     "titular_ativo": "Todavía hay un alumno activo ligado a este registro. Inactívelo antes, si corresponde.",
-    "pedido_concluido": "Este pedido ya fue concluido."
+    "pedido_concluido": "Este pedido ya fue concluido.",
+    "sem_divisao": "Divida los puntos de esta unidad antes de registrar notas.",
+    "divisao_com_notas": "La división no cambia después de que uno de los criterios divididos recibe nota."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -351,7 +353,12 @@
     "minimo_de": "Mínimo en {{nome}}",
     "minimo_curto": "mín. {{minimo}}",
     "regra_minimo_prova": "saca menos que el mínimo de esa prueba en {{nome}}.",
-    "ativar_ajuda_prova": "Puede guardar ahora y activar después, cuando cada prueba sume 100 y tenga los mínimos completos."
+    "ativar_ajuda_prova": "Puede guardar ahora y activar después, cuando cada prueba sume 100 y tenga los mínimos completos.",
+    "livre": "El profesor divide",
+    "livre_ajuda": "Marque \"El profesor divide\" en los criterios que cambian de un grupo a otro. En cada unidad, el profesor reparte entre ellos lo que falta para 100.",
+    "livre_curto": "profesor",
+    "livre_sobra": "{{pontos}} para que el profesor divida",
+    "ativar_ajuda_livre": "Puede guardar ahora y activar después, cuando cada prueba tenga los valores fijos, por debajo de 100, y los mínimos completos."
   },
   "campos": {
     "required": "Complete este campo.",
@@ -641,7 +648,8 @@
     "FOTO_REMOVIDA": "Foto quitada",
     "ACESSO_DOIS_FATORES": "Dos pasos desactivados por la dirección",
     "IMAGEM_AUTORIZADA": "Autorización de imagen registrada",
-    "IMAGEM_REVOGADA": "Autorización de imagen retirada"
+    "IMAGEM_REVOGADA": "Autorización de imagen retirada",
+    "DIVISAO": "Puntos de la unidad {{unidades}} divididos: {{partes}}"
   },
   "dias_curtos": {
     "1": "Lun",
@@ -733,7 +741,11 @@
     "alunos_de": "{{n}} de {{total}} alumnos",
     "visao": "Forma de ver",
     "visao_cartoes": "Tarjetas",
-    "visao_lista": "Lista"
+    "visao_lista": "Lista",
+    "livro_ate": "{{n}} de {{total}} páginas",
+    "livro_feitas": "Páginas hechas: {{n}}",
+    "livro_sem_total": "Falta el total de páginas del libro",
+    "progresso": "Progreso en el libro"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",
@@ -944,7 +956,19 @@
     "excluida": "Evaluación eliminada.",
     "situacao": "Situación",
     "detalhes": "Descripción",
-    "DISPENSADA": "Opcional"
+    "DISPENSADA": "Opcional",
+    "divisao": "División de los puntos",
+    "divisao_ajuda": "La prueba escrita de esta unidad vale {{fixos}}. Divida los otros {{resto}} puntos. Deje 0 en lo que no vaya a usar.",
+    "divisao_pendente": "El profesor todavía no dividió los puntos de esta unidad.",
+    "divisao_falta": "Faltan {{n}}",
+    "divisao_passou": "Sobran {{n}}",
+    "divisao_certa": "Total completo",
+    "divisao_total": "{{total}} de 100 puntos",
+    "divisao_salvar": "Guardar división",
+    "divisao_mudar": "Cambiar división",
+    "divisao_salva": "División guardada.",
+    "divisao_presa": "Ya hay nota en uno de estos criterios, así que la división ya no cambia.",
+    "divisao_faixa": "De 0 a {{n}}, hasta 2 decimales."
   },
   "boletim": {
     "titulo": "Boletín escolar",

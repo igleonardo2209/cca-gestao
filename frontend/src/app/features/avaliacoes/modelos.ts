@@ -74,6 +74,20 @@ export interface AlunoLancamento extends ResultadoProva {
   celulas: Celula[];
   recuperaveis: Recuperavel[];
 }
+/** Como o professor dividiu, nesta prova, os pontos que o livro deixa livres. */
+export interface Divisao {
+  /** Pontos que o livro já fixou. As partes somam o que falta para 100. */
+  fixos: number;
+  partes: ParteDaDivisao[];
+  pendente: boolean;
+  /** Muda até a primeira nota em uma das partes. */
+  podeMudar: boolean;
+}
+export interface ParteDaDivisao {
+  criterio: string;
+  /** Zero deixa o critério fora desta prova. */
+  pontos: number | null;
+}
 export interface Lancamento {
   /** Turma e livro, como em `LivroDaTurma.chave`. */
   turmaId: string;
@@ -85,6 +99,8 @@ export interface Lancamento {
   mediaMinima: number;
   criterios: { nome: string; pontos: number; minimo: number | null }[];
   avaliacoes: AvaliacaoTurma[];
+  /** `null` quando o livro fixa todos os pontos. */
+  divisao: Divisao | null;
   alunos: AlunoLancamento[];
   podeLancar: boolean;
 }

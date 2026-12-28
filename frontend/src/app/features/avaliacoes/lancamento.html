@@ -2,7 +2,11 @@
   @if (dados()) {
     @let d = dados()!;
     <cca-cabecalho-pagina
-      [titulo]="t('notas.prova', { unidades: d.provas[d.prova - 1] })"
+      [titulo]="
+        t(d.provas[d.prova - 1].includes('-') ? 'notas.prova' : 'livros.prova', {
+          unidades: d.provas[d.prova - 1],
+        })
+      "
       [descricao]="d.turma + ' · ' + d.livro"
     >
       <a mat-stroked-button [routerLink]="['/avaliacoes', d.turmaId]">{{ t('notas.ver_turma') }}</a>
@@ -26,156 +30,168 @@
       }
     </p>
 
-    <form class="cartao pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
-      <h2>{{ t('notas.titulo') }}</h2>
-      <div formArrayName="alunos">
-        @for (a of d.alunos; track a.id; let i = $index) {
-          <div
-            class="aluno"
-            role="group"
-            [attr.aria-labelledby]="'aluno-' + a.id"
-            [formArrayName]="i"
-          >
-            <div class="topo">
-              <strong [id]="'aluno-' + a.id">{{ a.nome }}</strong>
-              <span class="situacao">
-                <span class="numero"
-                  >{{ t('notas.total') }}: <strong>{{ a.total | nota }}</strong></span
-                >
-                <cca-etiqueta [tom]="tons[a.situacao]">{{ t('notas.' + a.situacao) }}</cca-etiqueta>
-              </span>
-            </div>
-            <div class="notas">
-              @for (x of d.avaliacoes; track $index; let j = $index) {
-                @let c = a.celulas[j];
-                <label [class.invalida]="controle(i, j).touched && controle(i, j).invalid">
-                  <span class="nome">{{ x.nome }}</span>
-                  <span class="suave">{{ t('notas.ate', { n: x.maximo | nota }) }}</span>
-                  @if (d.podeLancar) {
-                    <input
-                      type="text"
-                      inputmode="decimal"
-                      autocomplete="off"
-                      maxlength="7"
-                      [formControlName]="j"
-                      [attr.aria-invalid]="controle(i, j).touched && controle(i, j).invalid"
-                    />
-                  } @else {
-                    <span class="valor">{{ c.valor | nota }}</span>
-                  }
-                  @if (controle(i, j).touched && controle(i, j).invalid) {
-                    <span class="erro">{{ t('notas.invalida', { n: x.maximo | nota }) }}</span>
-                  }
-                  @if (c.recebido !== null) {
-                    <span class="suave">{{ t('notas.recebida', { n: c.recebido | nota }) }}</span>
-                  }
-                  @for (r of c.recuperacoes; track $index) {
-                    <span class="suave">{{
-                      t('notas.recuperacao_n', {
-                        n: $index + 1,
-                        nota: r.valor | nota,
-                        data: r.data | dataLocal,
-                      })
-                    }}</span>
-                  }
-                </label>
-              }
-            </div>
-            @if (a.abaixo.length) {
-              <p class="erro">
-                {{ t('notas.abaixo_minimo', { criterios: a.abaixo.join(', ') }) }}
-              </p>
-            }
-            @if (d.podeLancar) {
-              <div class="acoes">
-                @if (a.recuperaveis.length) {
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    (click)="recuperar(a)"
-                    [attr.aria-label]="t('notas.lancar_recuperacao') + ': ' + a.nome"
+    @if (d.divisao) {
+      <cca-divisao-pontos
+        [divisao]="d.divisao"
+        [podeLancar]="d.podeLancar"
+        [ocupado]="ocupado()"
+        (dividir)="dividir($event)"
+      />
+    }
+    @if (!d.divisao?.pendente) {
+      <form class="cartao pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <h2>{{ t('notas.titulo') }}</h2>
+        <div formArrayName="alunos">
+          @for (a of d.alunos; track a.id; let i = $index) {
+            <div
+              class="aluno"
+              role="group"
+              [attr.aria-labelledby]="'aluno-' + a.id"
+              [formArrayName]="i"
+            >
+              <div class="topo">
+                <strong [id]="'aluno-' + a.id">{{ a.nome }}</strong>
+                <span class="situacao">
+                  <span class="numero"
+                    >{{ t('notas.total') }}: <strong>{{ a.total | nota }}</strong></span
                   >
-                    {{ t('notas.lancar_recuperacao') }}
-                  </button>
-                }
+                  <cca-etiqueta [tom]="tons[a.situacao]">{{
+                    t('notas.' + a.situacao)
+                  }}</cca-etiqueta>
+                </span>
+              </div>
+              <div class="notas">
                 @for (x of d.avaliacoes; track $index; let j = $index) {
-                  @if (x.id && a.celulas[j].recuperacoes.length) {
+                  @let c = a.celulas[j];
+                  <label [class.invalida]="controle(i, j).touched && controle(i, j).invalid">
+                    <span class="nome">{{ x.nome }}</span>
+                    <span class="suave">{{ t('notas.ate', { n: x.maximo | nota }) }}</span>
+                    @if (d.podeLancar) {
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        maxlength="7"
+                        [formControlName]="j"
+                        [attr.aria-invalid]="controle(i, j).touched && controle(i, j).invalid"
+                      />
+                    } @else {
+                      <span class="valor">{{ c.valor | nota }}</span>
+                    }
+                    @if (controle(i, j).touched && controle(i, j).invalid) {
+                      <span class="erro">{{ t('notas.invalida', { n: x.maximo | nota }) }}</span>
+                    }
+                    @if (c.recebido !== null) {
+                      <span class="suave">{{ t('notas.recebida', { n: c.recebido | nota }) }}</span>
+                    }
+                    @for (r of c.recuperacoes; track $index) {
+                      <span class="suave">{{
+                        t('notas.recuperacao_n', {
+                          n: $index + 1,
+                          nota: r.valor | nota,
+                          data: r.data | dataLocal,
+                        })
+                      }}</span>
+                    }
+                  </label>
+                }
+              </div>
+              @if (a.abaixo.length) {
+                <p class="erro">
+                  {{ t('notas.abaixo_minimo', { criterios: a.abaixo.join(', ') }) }}
+                </p>
+              }
+              @if (d.podeLancar) {
+                <div class="acoes">
+                  @if (a.recuperaveis.length) {
                     <button
                       mat-stroked-button
                       type="button"
-                      (click)="desfazer(a, x)"
-                      [attr.aria-label]="t('notas.desfazer') + ': ' + a.nome + ', ' + x.nome"
+                      (click)="recuperar(a)"
+                      [attr.aria-label]="t('notas.lancar_recuperacao') + ': ' + a.nome"
                     >
-                      {{ t('notas.desfazer') }}
+                      {{ t('notas.lancar_recuperacao') }}
                     </button>
                   }
-                }
-              </div>
-            }
-          </div>
-        } @empty {
-          <p class="suave">{{ t('turmas.sem_alunos') }}</p>
-        }
-      </div>
-      @if (d.podeLancar && d.alunos.length) {
-        <div class="acoes barra">
-          <button mat-flat-button [disabled]="ocupado()">{{ t('notas.salvar') }}</button>
-        </div>
-      }
-    </form>
-
-    <section class="cartao pilha">
-      <div class="topo">
-        <h2>{{ t('notas.avaliacoes') }}</h2>
-        @if (d.podeLancar) {
-          <button mat-stroked-button type="button" (click)="avaliacao()">
-            {{ t('notas.acrescentar') }}
-          </button>
-        }
-      </div>
-      <ul class="itens">
-        @for (x of d.avaliacoes; track $index) {
-          <li>
-            <span>
-              <strong>{{ x.nome }}</strong>
-              <span class="suave"
-                >{{ x.criterio }} · {{ t('notas.ate', { n: x.maximo | nota }) }}
-                @if (x.peso !== 1) {
-                  · {{ t('notas.peso') }} {{ x.peso | nota }}
-                }
-                · {{ x.data ? (x.data | dataLocal) : t('notas.sem_data') }} ·
-                {{ x.professor }}</span
-              >
-              @if (x.descricao) {
-                <span class="suave">{{ x.descricao }}</span>
+                  @for (x of d.avaliacoes; track $index; let j = $index) {
+                    @if (x.id && a.celulas[j].recuperacoes.length) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        (click)="desfazer(a, x)"
+                        [attr.aria-label]="t('notas.desfazer') + ': ' + a.nome + ', ' + x.nome"
+                      >
+                        {{ t('notas.desfazer') }}
+                      </button>
+                    }
+                  }
+                </div>
               }
-            </span>
-            @if (d.podeLancar) {
-              <span class="acoes">
-                <button
-                  mat-stroked-button
-                  type="button"
-                  (click)="avaliacao(x)"
-                  [attr.aria-label]="t('livros.editar') + ': ' + x.nome"
+            </div>
+          } @empty {
+            <p class="suave">{{ t('turmas.sem_alunos') }}</p>
+          }
+        </div>
+        @if (d.podeLancar && d.alunos.length) {
+          <div class="acoes barra">
+            <button mat-flat-button [disabled]="ocupado()">{{ t('notas.salvar') }}</button>
+          </div>
+        }
+      </form>
+
+      <section class="cartao pilha">
+        <div class="topo">
+          <h2>{{ t('notas.avaliacoes') }}</h2>
+          @if (d.podeLancar) {
+            <button mat-stroked-button type="button" (click)="avaliacao()">
+              {{ t('notas.acrescentar') }}
+            </button>
+          }
+        </div>
+        <ul class="itens">
+          @for (x of d.avaliacoes; track $index) {
+            <li>
+              <span>
+                <strong>{{ x.nome }}</strong>
+                <span class="suave"
+                  >{{ x.criterio }} · {{ t('notas.ate', { n: x.maximo | nota }) }}
+                  @if (x.peso !== 1) {
+                    · {{ t('notas.peso') }} {{ x.peso | nota }}
+                  }
+                  · {{ x.data ? (x.data | dataLocal) : t('notas.sem_data') }} ·
+                  {{ x.professor }}</span
                 >
-                  {{ t('livros.editar') }}
-                </button>
-                @if (x.id && !x.comNotas) {
+                @if (x.descricao) {
+                  <span class="suave">{{ x.descricao }}</span>
+                }
+              </span>
+              @if (d.podeLancar) {
+                <span class="acoes">
                   <button
                     mat-stroked-button
                     type="button"
-                    (click)="excluir(x)"
-                    [attr.aria-label]="t('notas.excluir') + ': ' + x.nome"
+                    (click)="avaliacao(x)"
+                    [attr.aria-label]="t('livros.editar') + ': ' + x.nome"
                   >
-                    {{ t('notas.excluir') }}
+                    {{ t('livros.editar') }}
                   </button>
-                }
-              </span>
-            }
-          </li>
-        }
-      </ul>
-    </section>
+                  @if (x.id && !x.comNotas) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      (click)="excluir(x)"
+                      [attr.aria-label]="t('notas.excluir') + ': ' + x.nome"
+                    >
+                      {{ t('notas.excluir') }}
+                    </button>
+                  }
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
   } @else if (pagina.isLoading()) {
     <cca-estado tipo="carregando" />
   } @else {

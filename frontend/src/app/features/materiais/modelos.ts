@@ -3,6 +3,8 @@ export interface Criterio {
   pontos: number;
   /** Abaixo deste valor o aluno fica em recuperação naquela lacuna, mesmo com o total acima da média. */
   minimo: number | null;
+  /** O livro não fixa os pontos: em cada turma, o professor divide o que sobra da prova. */
+  livre?: boolean;
 }
 /** Quanto um critério vale em uma prova. No rascunho pode faltar. */
 export interface ValorNaProva {
@@ -19,6 +21,9 @@ export interface Avaliacao {
   /** Valores próprios de cada prova, por [prova][critério]. Sem isto, valem os do critério em todas. */
   porProva?: ValorNaProva[][] | null;
 }
+/** O professor ainda não dividiu os pontos desta prova. */
+export const semDivisao = (a: Avaliacao, prova: number): boolean =>
+  a.criterios.some((c, i) => c.livre && (a.porProva?.[prova]?.[i]?.pontos ?? null) === null);
 /** Os critérios como valem em uma prova, contada a partir de 0. Única fonte de pontos e mínimos. */
 export const criteriosNaProva = (a: Avaliacao, prova: number): Criterio[] =>
   a.criterios.map((c, i) => {

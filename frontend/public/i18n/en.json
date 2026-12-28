@@ -228,7 +228,9 @@
     "imagem_menor": "Minor: a guardian must authorize.",
     "anonimizado": "This record's personal data was erased. It can no longer be changed.",
     "titular_ativo": "There's still an active student linked to this record. Deactivate them first, if applicable.",
-    "pedido_concluido": "This request was already completed."
+    "pedido_concluido": "This request was already completed.",
+    "sem_divisao": "Split this unit's points before entering grades.",
+    "divisao_com_notas": "The split can no longer change once one of the split criteria has a grade."
   },
   "tabela": {
     "buscar": "Search",
@@ -351,7 +353,12 @@
     "minimo_de": "Minimum in {{nome}}",
     "minimo_curto": "min. {{minimo}}",
     "regra_minimo_prova": "the grade in {{nome}} is below that test's minimum.",
-    "ativar_ajuda_prova": "You can save now and activate later, once each test adds up to 100 and has its minimums filled in."
+    "ativar_ajuda_prova": "You can save now and activate later, once each test adds up to 100 and has its minimums filled in.",
+    "livre": "Teacher splits",
+    "livre_ajuda": "Tick \"Teacher splits\" for the criteria that change from class to class. In each unit, the teacher shares out among them what is left to reach 100.",
+    "livre_curto": "teacher",
+    "livre_sobra": "{{pontos}} for the teacher to split",
+    "ativar_ajuda_livre": "You can save now and activate later, once every test has its fixed values, below 100, and its minimums."
   },
   "campos": {
     "required": "Fill in this field.",
@@ -641,7 +648,8 @@
     "FOTO_REMOVIDA": "Photo removed",
     "ACESSO_DOIS_FATORES": "Two-step turned off by management",
     "IMAGEM_AUTORIZADA": "Image authorization recorded",
-    "IMAGEM_REVOGADA": "Image authorization withdrawn"
+    "IMAGEM_REVOGADA": "Image authorization withdrawn",
+    "DIVISAO": "Points for unit {{unidades}} split: {{partes}}"
   },
   "dias_curtos": {
     "1": "Mon",
@@ -733,7 +741,11 @@
     "alunos_de": "{{n}} of {{total}} students",
     "visao": "View as",
     "visao_cartoes": "Cards",
-    "visao_lista": "List"
+    "visao_lista": "List",
+    "livro_ate": "{{n}} of {{total}} pages",
+    "livro_feitas": "Pages done: {{n}}",
+    "livro_sem_total": "The total pages of the book are missing",
+    "progresso": "Progress in the book"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferred",
@@ -944,7 +956,19 @@
     "excluida": "Assessment deleted.",
     "situacao": "Status",
     "detalhes": "Description",
-    "DISPENSADA": "Optional"
+    "DISPENSADA": "Optional",
+    "divisao": "Points split",
+    "divisao_ajuda": "The written test in this unit is worth {{fixos}}. Split the other {{resto}} points. Leave 0 for anything you will not use.",
+    "divisao_pendente": "The teacher has not split this unit's points yet.",
+    "divisao_falta": "{{n}} left",
+    "divisao_passou": "{{n}} over",
+    "divisao_certa": "Total complete",
+    "divisao_total": "{{total}} of 100 points",
+    "divisao_salvar": "Save split",
+    "divisao_mudar": "Change split",
+    "divisao_salva": "Split saved.",
+    "divisao_presa": "One of these criteria already has a grade, so the split can no longer change.",
+    "divisao_faixa": "From 0 to {{n}}, up to 2 decimals."
   },
   "boletim": {
     "titulo": "Report card",

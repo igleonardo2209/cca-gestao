@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ValorNaProva } from './modelos';
 
@@ -6,6 +6,8 @@ export interface LinhaPrevia {
   nome: string;
   pontos: number | null;
   minimo: number | null;
+  /** O professor define os pontos em cada turma. */
+  livre: boolean;
   /** Quando cada prova tem os próprios valores. */
   porProva: ValorNaProva[] | null;
 }
@@ -50,7 +52,9 @@ export interface LinhaPrevia {
               @for (c of colunas(); track c; let i = $index) {
                 <td class="lacuna">
                   @if (l.porProva?.[i]; as v) {
-                    <span class="suave">{{ v.pontos ?? '–' }}</span>
+                    <span class="suave">{{
+                      l.livre ? t('livros.livre_curto') : (v.pontos ?? '–')
+                    }}</span>
                     @if (v.minimo) {
                       <small>{{ t('livros.minimo_curto', { minimo: v.minimo }) }}</small>
                     }
@@ -67,7 +71,7 @@ export interface LinhaPrevia {
               }}</small>
             </th>
             @for (c of colunas(); track c; let i = $index) {
-              <td class="lacuna">{{ totais()?.[i] }}</td>
+              <td class="lacuna">{{ totais() ? (temLivre() ? 100 : totais()![i]) : '' }}</td>
             }
           </tr>
         </tbody>
@@ -131,6 +135,7 @@ export interface LinhaPrevia {
   `,
 })
 export class PreviaBoletim {
+  protected readonly temLivre = computed(() => this.linhas().some((l) => l.livre));
   readonly colunas = input.required<string[]>();
   readonly linhas = input.required<LinhaPrevia[]>();
   readonly total = input.required<number>();

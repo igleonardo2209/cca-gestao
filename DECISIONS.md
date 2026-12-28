@@ -335,3 +335,11 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - A lista de turmas abre em cartões: emoji, nome, idioma, livro e nível, professor, horário e quantos alunos cabem. O cartão inteiro abre a turma.
 - Azul para inglês e vermelho para espanhol, como nos gráficos. O idioma também está escrito.
 - A tabela continua no botão "Lista", para ordenar por coluna. A escolha fica no endereço (`?visao=lista`), então se mantém ao voltar de uma turma.
+- A pedido da escola, a barra do cartão mostra o progresso no livro (páginas feitas), não a lotação. Alunos e vagas ficam em texto. Sem o total de páginas do livro, o cartão avisa em vez de mostrar porcentagem.
+
+### D54 — No Espacio Joven, o professor divide o que sobra da prova
+- A escola informou o valor da prova escrita de cada uma das 6 unidades dos cinco livros, com mínimo de 40% dela. Cada unidade segue somando 100.
+- O livro marca o critério como "O professor divide" (`Criterio.livre`). Em cada turma e unidade, quem lança notas reparte o que falta entre esses critérios, antes da primeira nota. Zero tira o critério daquela unidade.
+- A divisão fica na cópia da avaliação que a turma já guarda (D09): não muda o livro nem as outras turmas. Muda até a primeira nota em um critério dividido, e fica no histórico da turma.
+- Supostos, a confirmar com a escola: uma prova por unidade, média 60 e os mesmos quatro nomes de critério do Interchange. Tudo pode mudar no cadastro do livro.
+- Os dados da demonstração são atualizados sem recomeçar do zero. Livro que alguém já tinha configurado fica como estava.

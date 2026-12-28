@@ -228,7 +228,9 @@
     "imagem_menor": "Menor de idade: quem autoriza é um responsável.",
     "anonimizado": "Os dados pessoais deste cadastro foram apagados. Ele não pode mais ser alterado.",
     "titular_ativo": "Ainda há aluno ativo ligado a este cadastro. Inative-o antes, se for o caso.",
-    "pedido_concluido": "Este pedido já foi concluído."
+    "pedido_concluido": "Este pedido já foi concluído.",
+    "sem_divisao": "Divida os pontos desta unidade antes de lançar notas.",
+    "divisao_com_notas": "A divisão não muda depois que um dos critérios divididos recebe nota."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -351,7 +353,12 @@
     "minimo_de": "Mínimo em {{nome}}",
     "minimo_curto": "mín. {{minimo}}",
     "regra_minimo_prova": "tirar menos que o mínimo daquela prova em {{nome}}.",
-    "ativar_ajuda_prova": "Dá para salvar agora e ativar depois, quando cada prova somar 100 e tiver os mínimos preenchidos."
+    "ativar_ajuda_prova": "Dá para salvar agora e ativar depois, quando cada prova somar 100 e tiver os mínimos preenchidos.",
+    "livre": "O professor divide",
+    "livre_ajuda": "Marque \"O professor divide\" nos critérios que mudam de turma para turma. Em cada unidade, o professor reparte entre eles o que falta para 100.",
+    "livre_curto": "professor",
+    "livre_sobra": "{{pontos}} para o professor dividir",
+    "ativar_ajuda_livre": "Dá para salvar agora e ativar depois, quando cada prova tiver os valores fixos, abaixo de 100, e os mínimos preenchidos."
   },
   "campos": {
     "required": "Preencha este campo.",
@@ -641,7 +648,8 @@
     "FOTO_REMOVIDA": "Foto removida",
     "ACESSO_DOIS_FATORES": "Duas etapas desligadas pela direção",
     "IMAGEM_AUTORIZADA": "Autorização de imagem registrada",
-    "IMAGEM_REVOGADA": "Autorização de imagem retirada"
+    "IMAGEM_REVOGADA": "Autorização de imagem retirada",
+    "DIVISAO": "Pontos da unidade {{unidades}} divididos: {{partes}}"
   },
   "dias_curtos": {
     "1": "Seg",
@@ -733,7 +741,11 @@
     "alunos_de": "{{n}} de {{total}} alunos",
     "visao": "Forma de ver",
     "visao_cartoes": "Cartões",
-    "visao_lista": "Lista"
+    "visao_lista": "Lista",
+    "livro_ate": "{{n}} de {{total}} páginas",
+    "livro_feitas": "Páginas feitas: {{n}}",
+    "livro_sem_total": "Falta o total de páginas do livro",
+    "progresso": "Progresso no livro"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",
@@ -944,7 +956,19 @@
     "excluida": "Avaliação excluída.",
     "situacao": "Situação",
     "detalhes": "Descrição",
-    "DISPENSADA": "Opcional"
+    "DISPENSADA": "Opcional",
+    "divisao": "Divisão dos pontos",
+    "divisao_ajuda": "A prova escrita desta unidade vale {{fixos}}. Divida os outros {{resto}} pontos. Deixe 0 no que não for usar.",
+    "divisao_pendente": "O professor ainda não dividiu os pontos desta unidade.",
+    "divisao_falta": "Faltam {{n}}",
+    "divisao_passou": "Passou {{n}}",
+    "divisao_certa": "Total completo",
+    "divisao_total": "{{total}} de 100 pontos",
+    "divisao_salvar": "Salvar divisão",
+    "divisao_mudar": "Mudar divisão",
+    "divisao_salva": "Divisão salva.",
+    "divisao_presa": "Já há nota em um destes critérios, então a divisão não muda mais.",
+    "divisao_faixa": "De 0 a {{n}}, até 2 casas."
   },
   "boletim": {
     "titulo": "Boletim escolar",
