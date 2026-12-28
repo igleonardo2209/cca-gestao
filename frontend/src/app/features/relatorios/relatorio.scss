@@ -1,0 +1,101 @@
+.tela {
+  display: grid;
+  gap: 16px;
+}
+.tela > * {
+  min-width: 0;
+}
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.numeros div {
+  flex: 1 1 140px;
+  padding: 12px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+dt {
+  font-size: 0.875rem;
+}
+dd {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.modos {
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+
+  button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] {
+    background: var(--primaria);
+    color: var(--sobre-primaria);
+  }
+}
+.rolo {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.rolo cca-folha-relatorio {
+  min-width: 760px;
+}
+/* Montada só para a impressão, com a tela na tabela. */
+@media screen {
+  .so-papel {
+    position: fixed;
+    top: 0;
+    left: -400vw;
+    width: 297mm;
+    visibility: hidden;
+  }
+}
+@media print {
+  .rolo {
+    margin: 0;
+    overflow: visible;
+  }
+  .rolo cca-folha-relatorio {
+    min-width: 0;
+  }
+}
+summary {
+  width: fit-content;
+  padding: 10px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--realce);
+  font-weight: 600;
+  cursor: pointer;
+}
+details .filtros {
+  margin-top: 16px;
+}
+details {
+  margin-bottom: 16px;
+}
+@media (min-width: 768px) {
+  summary {
+    display: none;
+  }
+  details .filtros {
+    margin-top: 0;
+  }
+}
