@@ -185,6 +185,21 @@ T['alunos em cartões e ficha'] = async (f) => {
   await f.ok('ficha do aluno');
   await f.foto('aluno-ficha');
 };
+T['professores e funcionários em cartões'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/professores');
+  await f.achar('texto', 'Resultados: 3');
+  await f.ok('professores em cartões');
+  await f.foto('professores-cartoes');
+  await f.tocar('link', 'Renata Vilar');
+  await f.achar('titulo', 'Renata Vilar');
+  await f.ok('ficha do professor');
+  await f.ir('/funcionarios');
+  await f.achar('texto', 'Resultados: 3');
+  await f.ok('funcionários em cartões');
+  await f.tocar('link', 'Lívia Rocha');
+  await f.achar('titulo', 'Lívia Rocha');
+};
 T['aluno: desistência, retorno e nivelamento'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/alunos/1');

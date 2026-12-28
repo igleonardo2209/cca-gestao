@@ -191,7 +191,7 @@ test('professor: cadastro com horários e registro de atraso', async ({ page }) 
 test('funcionário: troca de cargo fica no histórico e saída sem salvar avisa', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/funcionarios');
-  await page.getByRole('link', { name: 'Abrir ficha: Lívia Rocha' }).click();
+  await page.locator('main').getByRole('link', { name: 'Lívia Rocha' }).click();
   await page.getByRole('link', { name: 'Editar dados' }).click();
   await page.getByLabel('Cargo').selectOption('Coordenação');
   await page.getByRole('link', { name: 'Cancelar' }).click();
@@ -253,5 +253,33 @@ test('alunos em cartões: filtros, páginas, lista e ficha com um painel por idi
   await cartoes.getByRole('link').click();
   await expect(page.locator('.percurso')).toHaveCount(2);
   await expect(page.locator('.percurso').first()).toContainText(/Média Parcial\s*\d/);
+  await semProblemas(page);
+});
+
+test('professores e funcionários em cartões: busca pela turma, lista e ficha', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/professores');
+  const cartoes = page.locator('cca-cartao-colaborador');
+  await expect(cartoes).toHaveCount(3);
+  await semProblemas(page);
+  await page.getByLabel('Buscar').fill('espacio joven');
+  await expect(cartoes).toHaveCount(1);
+  await expect(cartoes).toContainText('Renata Vilar');
+  await expect(cartoes).toContainText('Espanhol');
+  await expect(cartoes).toContainText('(11) 90000-0902');
+  await page.getByRole('button', { name: 'Lista' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Abrir ficha: Renata Vilar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cartões' }).click();
+  await cartoes.getByRole('link').click();
+  await expect(page).toHaveURL(/professores\/\d+$/);
+  await expect(page.locator('.perfil')).toContainText('Idiomas que leciona');
+  await semProblemas(page);
+
+  await page.goto('/funcionarios');
+  await expect(cartoes).toHaveCount(3);
+  await expect(cartoes.filter({ hasText: 'Lívia Rocha' })).toContainText(
+    'Secretaria · Atendimento',
+  );
   await semProblemas(page);
 });
