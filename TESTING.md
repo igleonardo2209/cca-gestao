@@ -1,5 +1,19 @@
 # Testes
 
+## Fase 4, fotos de perfil e mural (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 212 aprovados |
+| Navegador (`npm run e2e`) | 333 aprovados: 111 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 43 aprovados |
+| Build de produção | Sem código de simulação |
+| Modelo do banco em PostgreSQL 16 vazio | Criado sem erros |
+
+A verificação de páginas procurava textos também em opções de filtros fechados, que ficam escondidas, e falhou no mural. Agora só considera o que aparece.
+
+Não testado: câmera e iPhone físico, impressão em papel, Firefox, leitor de tela real.
+
 ## Fase 4, documentos acadêmicos (28/12/2026)
 
 | Verificação | Resultado |
