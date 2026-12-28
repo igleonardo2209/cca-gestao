@@ -42,7 +42,7 @@ test('dados da escola e documentos aparecem no boletim', async ({ page }) => {
   await page.goto('/avaliacoes/1/boletim/1');
   await expect(page.getByText('11.222.333/0001-81')).toBeVisible();
   await expect(page.getByText('Documento interno')).toBeVisible();
-  await expect(page.locator('cca-papel-topo img')).toHaveAttribute('src', /^data:image\/png/);
+  await expect(page.locator('cca-folha-boletim .logo')).toHaveAttribute('src', /^data:image\/png/);
   await semProblemas(page);
 });
 

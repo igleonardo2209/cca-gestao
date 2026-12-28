@@ -315,3 +315,9 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - `criteriosNaProva` é a única fonte de pontos e mínimos: lançamento, recuperação, boletim e relatórios passam por ela. No banco, `criterio_lacuna`.
 - Turmas em andamento continuam com a avaliação em que começaram, como já era (D09).
 - O número D49 é da base do servidor, na branch dela.
+
+### D51 — Boletim no modelo da escola
+- A escola enviou a imagem do boletim, e ele segue esse modelo em qualquer livro: moldura azul e vermelha, folha A4 deitada, tabela com o total em vermelho e o resumo embaixo (`folha-boletim`).
+- Medidas em proporção à largura da folha. No celular as mesmas peças ficam uma embaixo da outra; a impressão sai sempre como no modelo.
+- O modelo não previa observações nem os dados da escola (Configurações > Documentos): só aparecem quando existem, acima e abaixo da legenda.
+- Moldura e ícones são vetoriais. A águia de fundo foi recortada da imagem enviada. Letras Noto Sans e Noto Serif (licença OFL), as mais próximas do modelo.

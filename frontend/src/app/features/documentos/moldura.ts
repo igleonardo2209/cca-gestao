@@ -1,6 +1,6 @@
-import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ambiente } from '../../config/ambiente';
+import { paginaSemMargem } from '../../shared/pagina-sem-margem';
 import { Documento } from './modelos';
 
 const TEXTOS = {
@@ -99,14 +99,6 @@ export class Moldura {
   );
 
   constructor() {
-    // Sem margem, para os cantos chegarem à borda. Só vale enquanto o documento está aberto.
-    const doc = inject(DOCUMENT);
-    effect((limpar) => {
-      const estilo = doc.createElement('style');
-      const papel = this.deitada() ? 'A4 landscape' : 'A4 portrait';
-      estilo.textContent = `@page { size: ${papel}; margin: 0; }`;
-      doc.head.append(estilo);
-      limpar(() => estilo.remove());
-    });
+    paginaSemMargem(() => this.deitada());
   }
 }

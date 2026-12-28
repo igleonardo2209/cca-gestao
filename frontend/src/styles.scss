@@ -1,5 +1,8 @@
 @use '@angular/material' as mat;
 @import '@fontsource-variable/public-sans/index.css';
+/* Só no boletim, como no modelo da escola. */
+@import '@fontsource-variable/noto-sans/standard.css';
+@import '@fontsource-variable/noto-serif/index.css';
 
 html {
   color-scheme: light;

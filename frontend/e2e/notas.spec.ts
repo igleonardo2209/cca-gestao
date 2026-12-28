@@ -117,7 +117,7 @@ test('boletim: observação, alterações para a coordenação e impressão', as
   await expect(page.getByText('Notas salvas.')).toBeVisible();
   await page.goto('/alunos/3');
   await page.getByRole('link', { name: 'Boletim' }).click();
-  await expect(page.getByRole('heading', { name: 'Boletim', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Boletim escolar', exact: true })).toBeVisible();
   await expect(page.getByText('Média parcial')).toBeVisible();
   await expect(page.getByRole('row', { name: /Prova escrita/ })).toContainText('19 R');
   await page.getByLabel('Observação', { exact: true }).fill('Boa evolução na escrita.');
@@ -133,6 +133,9 @@ test('boletim: observação, alterações para a coordenação e impressão', as
   await expect(page.getByLabel('Observação', { exact: true })).toBeHidden();
   await expect(page.getByRole('banner')).toBeHidden();
   await expect(page.getByText('Boa evolução na escrita.')).toBeVisible();
+  // Só o Chromium gera PDF: a folha inteira cabe em uma página A4.
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
   const cortado = await page.locator('main').evaluate((e) => getComputedStyle(e).overflow);
   expect(cortado).toBe('visible');
 });

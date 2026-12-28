@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Boletim com a aparência do modelo enviado pela escola, em folha A4 deitada.
 - Livros: pontos e mínimo próprios em cada prova, como no Espacio Joven, sempre somando 100. O boletim mostra quanto cada nota valia.
 - Demonstração online, com dados fictícios, para a revisão da escola.
 - Tutorial na primeira entrada, conforme o cargo, com botão para rever quando quiser.

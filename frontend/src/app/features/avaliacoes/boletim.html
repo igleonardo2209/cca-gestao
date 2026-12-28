@@ -9,138 +9,16 @@
       </button>
     </div>
 
-    <article class="cartao pilha folha">
-      <cca-papel-topo [papel]="b.escola">
-        <h1>{{ t('boletim.titulo') }}</h1>
-        <p class="suave">{{ t('turmas.ano') }}: {{ b.ano }}</p>
-      </cca-papel-topo>
-      <dl class="dados">
-        <div>
-          <dt>{{ t('horarios.aluno') }}</dt>
-          <dd>
-            <strong>{{ b.aluno.nome }}</strong>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ t('pessoas.codigo') }}</dt>
-          <dd>{{ b.aluno.codigo }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('livros.idioma') }}</dt>
-          <dd>{{ b.idioma }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('livros.nome') }}</dt>
-          <dd>{{ b.livro }}{{ b.nivel ? ' (' + b.nivel + ')' : '' }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('turmas.turma') }}</dt>
-          <dd>{{ b.turma }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('turmas.professor') }}</dt>
-          <dd>{{ b.professor }}</dd>
-        </div>
-      </dl>
-
-      <div class="rolagem" tabindex="0" role="region" [attr.aria-label]="t('notas.titulo')">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{{ t('notas.unidades') }}</th>
-              @for (p of b.provas; track p) {
-                <th scope="col" class="n">{{ p }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of b.criterios; track c.nome) {
-              <tr>
-                <th scope="row">
-                  {{ c.nome }}
-                  @if (c.pontos !== null) {
-                    <small>{{ t('notas.ate', { n: c.pontos | nota }) }}</small>
-                  }
-                </th>
-                @for (n of c.notas; track $index) {
-                  <td class="n">
-                    {{ n.valor | nota }}
-                    @if (n.recuperacao) {
-                      <abbr [title]="t('boletim.recuperacao')">R</abbr>
-                    }
-                    @if (n.ate !== null) {
-                      <small class="ate">{{ t('notas.ate', { n: n.ate | nota }) }}</small>
-                    }
-                  </td>
-                }
-              </tr>
-            }
-            <tr class="total">
-              <th scope="row">
-                {{ t('notas.total') }} <small>{{ t('notas.ate', { n: 100 }) }}</small>
-              </th>
-              @for (r of b.resultados; track $index) {
-                <td class="n" [class.baixa]="r.situacao === 'RECUPERACAO'">
-                  @if (r.situacao === 'DISPENSADA') {
-                    <abbr class="suave" [title]="t('notas.DISPENSADA')">op</abbr>
-                  } @else {
-                    {{ r.total | nota }}
-                  }
-                  @if (r.situacao === 'PARCIAL') {
-                    <abbr [title]="t('notas.PARCIAL')">…</abbr>
-                  } @else if (r.situacao === 'RECUPERACAO') {
-                    <abbr [title]="t('notas.RECUPERACAO')">*</abbr>
-                  }
-                </td>
-              }
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="suave legenda">
-        {{ t('boletim.legenda', { media: b.mediaMinima }) }}
-        @if (temOpcional()) {
-          {{ t('boletim.legenda_opcional') }}
-        }
-      </p>
-
-      <dl class="dados resumo">
-        <div>
-          <dt>{{ t(b.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}</dt>
-          <dd>
-            <strong>{{ b.media | nota }}</strong>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ t('frequencia.percentual') }}</dt>
-          <dd>
-            <strong>{{ b.frequencia.percentual | percentual }}</strong>
-            <span class="suave"> {{ t('frequencia.contagem', b.frequencia) }}</span>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ t('notas.situacao') }}</dt>
-          <dd>
-            @if (b.resultado) {
-              <cca-etiqueta [tom]="tonsResultado[b.resultado]">{{
-                t('fechamento.' + b.resultado)
-              }}</cca-etiqueta>
-            } @else {
-              <cca-etiqueta [tom]="tons[b.situacao]">{{ t('notas.' + b.situacao) }}</cca-etiqueta>
-            }
-          </dd>
-        </div>
-      </dl>
-
+    <cca-folha-boletim [boletim]="b">
       @if (b.observacoes.length) {
-        <section>
+        <section class="observacoes">
           <h2>{{ t('boletim.observacoes') }}</h2>
           <ul class="itens">
             @for (o of b.observacoes; track o.id) {
               <li>
                 <span>
                   {{ o.texto }}
-                  <span class="suave">{{ o.por }} · {{ o.em | dataLocal }}</span>
+                  <span class="autor">{{ o.por }} · {{ o.em | dataLocal }}</span>
                 </span>
                 @if (o.podeRemover) {
                   <button
@@ -159,11 +37,7 @@
           </ul>
         </section>
       }
-      <p class="suave emissao">{{ t('boletim.emitido', { data: hoje | dataLocal }) }}</p>
-      @if (b.escola.rodape) {
-        <p class="suave rodape">{{ b.escola.rodape }}</p>
-      }
-    </article>
+    </cca-folha-boletim>
 
     @if (b.podeObservar) {
       <form class="cartao pilha nao-imprime" [formGroup]="form" (ngSubmit)="observar()" novalidate>

@@ -399,7 +399,7 @@ T['notas: lançar, recuperar e boletim'] = async (f) => {
   await f.foto('avaliacao');
   await f.tocar('botao', 'Cancelar', D);
   await f.ir('/avaliacoes/1/boletim/1');
-  await f.achar('titulo', 'Boletim');
+  await f.achar('titulo', 'Boletim escolar');
   await f.escrever('Observação', 'Boa evolução.');
   await f.tocar('botao', 'Acrescentar observação');
   await f.conta('.folha .itens li', null, 1);
