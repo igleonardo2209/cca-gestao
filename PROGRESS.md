@@ -1,14 +1,15 @@
 # Progresso
 
-**Fase atual:** 4, em andamento, com dados simulados. Atualizado em 28/12/2026.
+**Fase atual:** 5, validação do frontend. Atualizado em 28/12/2026.
 
 | Fase | Situação |
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
-| 4. Frontend administrativo | Pronta com dados simulados, à espera de aprovação |
-| 5 a 10 | Não iniciadas |
+| 4. Frontend administrativo | Pronta com dados simulados, aprovada |
+| 5. Validação do frontend | Varredura técnica concluída (`docs/VALIDACAO_FRONTEND.md`); falta a revisão da escola |
+| 6 a 10 | Não iniciadas |
 
 ## Fase 4
 

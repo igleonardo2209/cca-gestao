@@ -212,7 +212,10 @@ test('coordenação consulta sem editar; professor não vê alunos de outras tur
   await page.goto('/professores/1');
   await expect(page.getByRole('button', { name: 'Registrar ausência' })).toBeVisible();
 
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('CCA_TUTORIAL_VISTO', '1');
+  });
   await entrarComo(page, 'Professor');
   await page.goto('/alunos');
   await expect(page.locator('tbody tr')).toHaveCount(9);
