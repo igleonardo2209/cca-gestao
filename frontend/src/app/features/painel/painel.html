@@ -1,0 +1,254 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('inicio.ola', { nome: primeiroNome() })"
+    [descricao]="t('inicio.descricao')"
+  >
+    @if (dados() && !rascunho()) {
+      <button mat-stroked-button type="button" (click)="personalizar()">
+        {{ t('painel.personalizar') }}
+      </button>
+    }
+  </cca-cabecalho-pagina>
+
+  @if (rascunho(); as r) {
+    <cca-personalizar
+      [escolha]="r"
+      (escolhaChange)="rascunho.set($event)"
+      [ocupado]="ocupado()"
+      (salvar)="salvar()"
+      (cancelar)="rascunho.set(null)"
+      (restaurar)="restaurar()"
+    />
+  } @else if (dados()) {
+    @let d = dados()!;
+    <div class="painel-grade">
+      @for (i of escolha().itens; track i.id) {
+        @if (i.id === primeiroGrafico()) {
+          <section class="G filtros-graficos" aria-labelledby="filtros-graficos">
+            <h2 id="filtros-graficos">{{ t('painel.filtros') }}</h2>
+            <div class="filtros">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('painel.periodo') }}</mat-label>
+                <select matNativeControl #p (change)="filtrar({ periodo: p.value })">
+                  @for (x of periodos; track x) {
+                    <option [value]="x" [selected]="x === filtros().periodo">
+                      {{ t('painel.periodo_' + x) }}
+                    </option>
+                  }
+                </select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('livros.idioma') }}</mat-label>
+                <select matNativeControl #l (change)="filtrar({ idioma: l.value || null })">
+                  <option value="">{{ t('alunos.todos') }}</option>
+                  @for (x of idiomas(); track x) {
+                    <option [value]="x" [selected]="x === filtros().idioma">{{ x }}</option>
+                  }
+                </select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('turmas.turma') }}</mat-label>
+                <select matNativeControl #m (change)="filtrar({ turma: m.value || null })">
+                  <option value="">{{ t('alunos.todas') }}</option>
+                  @for (x of d.turmas; track x.id) {
+                    <option [value]="x.id" [selected]="x.id === +filtros().turma">
+                      {{ x.nome }}
+                    </option>
+                  }
+                </select>
+              </mat-form-field>
+              @if (professores().length > 1) {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ t('riscos.professor') }}</mat-label>
+                  <select matNativeControl #o (change)="filtrar({ professor: o.value || null })">
+                    <option value="">{{ t('alunos.todos') }}</option>
+                    @for (x of professores(); track x[0]) {
+                      <option [value]="x[0]" [selected]="x[0] === +filtros().professor">
+                        {{ x[1] }}
+                      </option>
+                    }
+                  </select>
+                </mat-form-field>
+              }
+              @if (filtrado()) {
+                <button class="limpar" mat-stroked-button type="button" (click)="limpar()">
+                  {{ t('painel.limpar') }}
+                </button>
+              }
+            </div>
+          </section>
+        }
+        <div [class]="i.tamanho">
+          @if (ehGrafico(i.id)) {
+            @if (series(); as s) {
+              <cca-cartao-grafico [tipo]="graficoDe(i.id)" [dados]="s" />
+            } @else {
+              <section class="cartao">
+                <h2>{{ t('cartoes.' + i.id) }}</h2>
+                @if (graficos.error()) {
+                  <cca-estado tipo="erro"
+                    ><button mat-stroked-button type="button" (click)="graficos.reload()">
+                      {{ t('acoes.tentar_de_novo') }}
+                    </button></cca-estado
+                  >
+                } @else {
+                  <cca-estado tipo="carregando" />
+                }
+              </section>
+            }
+          } @else {
+            @switch (i.id) {
+              @case ('proxima_aula') {
+                <cca-proxima-aula />
+              }
+              @case ('ativos') {
+                <cca-numero
+                  [icone]="icones.ativos"
+                  [rotulo]="t('cartoes.ativos')"
+                  [valor]="d.numeros.ativos"
+                  rota="/alunos"
+                  [filtro]="{ situacao: 'ATIVO' }"
+                />
+              }
+              @case ('inativos') {
+                <cca-numero
+                  [icone]="icones.inativos"
+                  [rotulo]="t('cartoes.inativos')"
+                  [valor]="d.numeros.inativos"
+                  [detalhe]="t('painel.desistentes', { n: d.numeros.desistentes })"
+                  rota="/alunos"
+                  [filtro]="{ situacao: 'INATIVO' }"
+                />
+              }
+              @case ('turmas_ativas') {
+                <cca-numero
+                  [icone]="icones.turmas"
+                  [rotulo]="t('cartoes.turmas_ativas')"
+                  [valor]="d.numeros.turmas"
+                  rota="/turmas"
+                />
+              }
+              @case ('em_risco') {
+                <cca-numero
+                  [icone]="icones.risco"
+                  [rotulo]="t('cartoes.em_risco')"
+                  [valor]="d.numeros.emRisco"
+                  rota="/alunos/em-risco"
+                />
+              }
+              @case ('desempenho_baixo') {
+                <cca-lista-risco
+                  titulo="cartoes.desempenho_baixo"
+                  [motivos]="motivosDeNota"
+                  [limite]="5"
+                />
+              }
+              @case ('frequencia_baixa') {
+                <cca-lista-risco
+                  titulo="cartoes.frequencia_baixa"
+                  [motivos]="motivosDeFrequencia"
+                  [limite]="5"
+                />
+              }
+              @case ('planejamento') {
+                <cca-pendencias-plano />
+              }
+              @case ('livros') {
+                <cca-livros-pendentes />
+              }
+              @case ('lotacao') {
+                <section class="cartao pilha">
+                  <h2>{{ t('cartoes.lotacao') }}</h2>
+                  <ul class="linhas">
+                    @for (x of d.lotacao; track x.id) {
+                      <li>
+                        <a [routerLink]="['/turmas', x.id]">
+                          <cca-selo-turma [emoji]="x.emoji" [nome]="x.nome" />
+                          <span class="texto">
+                            <strong>{{ x.nome }}</strong>
+                            <span class="suave">{{
+                              t('painel.ocupacao', { n: x.alunos, total: x.capacidade })
+                            }}</span>
+                          </span>
+                          <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
+                            t('turmas.' + x.lotacao)
+                          }}</cca-etiqueta>
+                          <cca-icone [desenho]="icones.seta" />
+                        </a>
+                      </li>
+                    } @empty {
+                      <li class="suave">{{ t('painel.sem_lotacao') }}</li>
+                    }
+                  </ul>
+                </section>
+              }
+              @case ('aniversariantes') {
+                <section class="cartao pilha">
+                  <div class="topo">
+                    <h2>{{ t('cartoes.aniversariantes') }}</h2>
+                    <a mat-stroked-button routerLink="/aniversariantes">{{
+                      t('painel.ver_mes', { n: d.aniversariantes.length })
+                    }}</a>
+                  </div>
+                  @if (deHoje().length) {
+                    <cca-lista-aniversariantes [pessoas]="deHoje()" />
+                  } @else {
+                    <p class="suave">{{ t('painel.ninguem_hoje') }}</p>
+                  }
+                </section>
+              }
+              @case ('atividades') {
+                <section class="cartao pilha">
+                  <h2>{{ t('cartoes.atividades') }}</h2>
+                  <ul class="linhas">
+                    @for (a of d.atividades; track $index) {
+                      <li>
+                        <a [routerLink]="a.rota">
+                          <span class="texto">
+                            <strong>{{ a.alvo }}</strong>
+                            <span>{{ t('movimentos.' + a.tipo, a | movimento) }}</span>
+                            <span class="suave">{{ a.em | dataLocal }} · {{ a.por }}</span>
+                          </span>
+                          <cca-icone [desenho]="icones.seta" />
+                        </a>
+                      </li>
+                    } @empty {
+                      <li class="suave">{{ t('painel.sem_atividades') }}</li>
+                    }
+                  </ul>
+                </section>
+              }
+              @case ('atalhos') {
+                <section class="cartao pilha">
+                  <h2>{{ t('cartoes.atalhos') }}</h2>
+                  <ul class="atalhos">
+                    @for (a of atalhos(); track a.id) {
+                      <li>
+                        <a [routerLink]="a.rota">
+                          <cca-icone [desenho]="a.icone" />
+                          <strong>{{ t('modulos.' + a.id) }}</strong>
+                        </a>
+                      </li>
+                    } @empty {
+                      <li class="suave">{{ t('painel.sem_atalhos') }}</li>
+                    }
+                  </ul>
+                </section>
+              }
+            }
+          }
+        </div>
+      } @empty {
+        <cca-estado class="G" tipo="vazio" [mensagem]="t('painel.sem_itens')" />
+      }
+    </div>
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>

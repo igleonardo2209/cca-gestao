@@ -1,0 +1,470 @@
+const T = (exports.T = {});
+const conf = (f) => (v) => f.tocar('botao', v, '[role=alertdialog]');
+const D = '[role=dialog]';
+const PAG = [
+  '/dashboard',
+  '/alunos/em-risco',
+  '/aniversariantes',
+  '/materiais',
+  '/materiais/1',
+  '/materiais/novo',
+  '/conta',
+  '/alunos',
+  '/alunos/1',
+  '/alunos/2/editar',
+  '/alunos/novo',
+  '/alunos/responsaveis',
+  '/alunos/responsaveis/1',
+  '/alunos/importacao',
+  '/professores',
+  '/professores/1',
+  '/professores/1/editar',
+  '/funcionarios/novo',
+  '/turmas',
+  '/turmas/1',
+  '/turmas/1/editar',
+  '/horarios',
+  '/frequencia',
+  '/frequencia/3',
+  '/frequencia/1/2027-03-10',
+  '/avaliacoes',
+  '/avaliacoes/1',
+  '/avaliacoes/1/1',
+  '/avaliacoes/ano-letivo',
+  '/avaliacoes/1/boletim/7',
+  '/planejamento',
+  '/planejamento/1/2027-03-10',
+  '/nada',
+];
+for (const tema of ['claro', 'escuro'])
+  for (let i = 0; i < PAG.length; i += 9)
+    T[`páginas ${tema} ${i / 9 + 1}`] = async (f) => {
+      await f.entrar('Direção');
+      if (tema === 'escuro') await f.tocar('botao', 'Usar tema escuro');
+      for (const p of PAG.slice(i, i + 9)) {
+        await f.ir(p);
+        await f.ok(tema + ' ' + p);
+        if (tema === 'claro') await f.foto('p' + p.replace(/\//g, '-'));
+      }
+    };
+T['login, senha errada, bloqueio e menu'] = async (f) => {
+  await f.ir('/entrar');
+  await f.ok('login');
+  await f.escrever('E-mail', 'professor@demo.example');
+  await f.escrever('Senha', 'errada');
+  for (let i = 0; i < 5; i++) {
+    await f.tocar('botao', 'Entrar');
+    await f.espera(500);
+  }
+  await f.achar('texto', /Conta bloqueada/);
+  await f.entrar('Direção');
+  await f.tocar('botao', 'Abrir menu');
+  await f.espera(400);
+  await f.ok('menu aberto');
+  await f.foto('menu');
+  await f.tocar('link', 'Turmas', 'nav');
+  await f.achar('titulo', 'Turmas');
+};
+T['conta: idioma, tema, tamanho'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/conta');
+  await f.tocar('campo', 'English');
+  await f.achar('titulo', 'My account');
+  await f.tocar('campo', 'Dark');
+  await f.tocar('campo', '125%');
+  await f.espera(600);
+  await f.ir('/conta');
+  await f.achar('titulo', 'My account');
+  await f.ok('conta 125% escuro');
+  for (const p of ['/frequencia/1/2027-03-10', '/turmas/1', '/horarios', '/alunos/1']) {
+    await f.ir(p);
+    await f.ok('125% ' + p);
+  }
+  await f.foto('grande');
+};
+T['livro: criar e ativar avaliação'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/materiais/novo');
+  await f.escrever('Livro', 'Livro Safari');
+  await f.escrever('Coleção', 'Safari');
+  await f.escolher('Idioma', 'Espanhol', 'form');
+  await f.escrever('Quantidade de unidades', '10');
+  await f.escrever('Unidades por prova', '4');
+  await f.achar('texto', /1-4, 5-8, 9-10/);
+  for (const [n, nome, pontos] of [
+    [1, 'Escrita', '60'],
+    [2, 'Oral', '40'],
+  ]) {
+    await f.tocar('botao', 'Adicionar critério');
+    await f.achar('grupo', 'Critério ' + n);
+    const g = await f.d.executeScript(
+      `const g=[...document.querySelectorAll('[role=group],fieldset')].filter(e=>(e.getAttribute('aria-label')||e.textContent).trim().startsWith('Critério ')||(e.getAttribute('aria-labelledby')&&document.getElementById(e.getAttribute('aria-labelledby'))?.textContent.trim().startsWith('Critério ')));return [...g[arguments[0]].querySelectorAll('input')]`,
+      n - 1,
+    );
+    await g[0].sendKeys(nome);
+    await g[1].sendKeys(pontos);
+  }
+  await f.ok('livro novo');
+  await f.foto('livro');
+  await f.tocar('botao', 'Salvar e ativar avaliação');
+  await conf(f)('Salvar e ativar avaliação');
+  await f.achar('texto', 'Avaliação em uso, versão 1');
+};
+T['aluno menor com responsável, máscara e busca'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/alunos/novo');
+  await f.tocar('botao', 'Salvar aluno');
+  await f.conta('texto', 'Preencha este campo.', 2);
+  await f.escrever('Nome completo', 'Lara Exemplo');
+  await f.escrever('Data de nascimento', '2017-01-15');
+  await f.escrever('CPF', '12345678900');
+  if ((await (await f.achar('campo', 'CPF')).getAttribute('value')) !== '123.456.789-00')
+    throw Error('máscara do CPF');
+  await f.escrever('CPF', ' ');
+  await (await f.achar('campo', 'CPF')).clear();
+  await f.tocar('botao', 'Adicionar responsável novo');
+  const G = 'fieldset,[role=group]';
+  await f.escrever('Nome completo', 'Rosa Exemplo', G);
+  await f.escrever('Telefone', '11900001234', G);
+  await f.escolher('Parentesco', 'Mãe', G);
+  await f.ok('aluno com responsável');
+  await f.tocar('botao', 'Salvar aluno');
+  await f.achar('titulo', 'Lara Exemplo');
+  await f.ir('/alunos');
+  await f.escrever('Buscar', '11900001234');
+  await f.conta('linha', null, 1);
+};
+T['aluno: desistência, retorno e nivelamento'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/alunos/1');
+  await f.tocar('botao', 'Registrar desistência');
+  await conf(f)('Registrar desistência');
+  await f.tocar('botao', 'Reativar aluno');
+  await conf(f)('Reativar aluno');
+  await f.tocar('botao', 'Retomar: Inglês');
+  await f.achar(D);
+  await f.escolher('Nível identificado', 'B2', D);
+  await f.escrever('Resultado', '82%', D);
+  await f.escrever('Responsável pelo teste', 'Marcos', D);
+  await f.ok('nivelamento');
+  await f.foto('nivelamento');
+  await f.tocar('botao', 'Salvar idioma', D);
+  await f.achar('texto', /começou no livro Passages 1/);
+};
+T['planilha: modelo e importação'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/alunos/importacao');
+  // O driver deste WebKit não informa downloads: confere o arquivo gerado e devolve o próprio modelo à tela.
+  await f.d.executeScript(
+    `const o=URL.createObjectURL;URL.createObjectURL=b=>{window.__b=b;return o.call(URL,b)};HTMLAnchorElement.prototype.click=function(){window.__nome=this.download}`,
+  );
+  await f.tocar('botao', 'Baixar planilha modelo');
+  const fim = Date.now() + 9000;
+  while (!(await f.d.executeScript('return window.__b&&__b.size>1000&&__nome')))
+    if (Date.now() > fim) throw Error('modelo não gerado');
+    else await f.espera(100);
+  await f.d.executeScript(
+    `const i=document.querySelector('input[type=file]'),t=new DataTransfer();t.items.add(new File([__b],'alunos.xlsx',{type:__b.type}));i.files=t.files;i.dispatchEvent(new Event('change',{bubbles:true}))`,
+  );
+  await f.achar('texto', /Prontos para importar: 1 de 1/);
+  await f.ok('importação');
+  await f.tocar('botao', /^Importar alunos/);
+  await f.achar('texto', /Alunos importados: 1/);
+};
+T['professor: horário e atraso'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/professores/novo');
+  await f.escrever('Nome completo', 'Nina Exemplo');
+  await f.tocar('campo', 'Espanhol');
+  await f.tocar('botao', 'Adicionar horário');
+  await f.escolher('Dia', 'Sábado');
+  await f.escrever('Início', '10:00');
+  await f.escrever('Fim', '12:00');
+  await f.ok('professor novo');
+  await f.tocar('botao', 'Salvar cadastro');
+  await f.achar('titulo', 'Nina Exemplo');
+  await f.tocar('botao', 'Registrar ausência');
+  await f.escolher('Tipo', 'Atraso', D);
+  await f.escrever('Minutos de atraso', '15', D);
+  await f.ok('ausência');
+  await f.foto('ausencia');
+  await f.tocar('botao', 'Registrar ausência', D);
+  await f.achar('texto', /15 min/);
+};
+T['turma: cadastro, conflito e exceção'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/turmas/nova');
+  await f.escrever('Nome da turma', 'Turma Safari');
+  await f.escolher('Idioma', 'Inglês', 'form');
+  await f.escolher('Livro', 'Interchange 3 (B1)');
+  await f.escolher('Professor titular', 'Daniel Nunes');
+  await f.escrever('Limite de alunos', '8');
+  await f.escrever('Início', '15:00');
+  await f.escrever('Fim', '16:00');
+  await f.tocar('botao', 'Salvar turma');
+  await f.achar('texto', /já dá aula em Intro Tarde/);
+  await f.ok('conflito');
+  await f.foto('conflito');
+  await conf(f)('Autorizar exceção');
+  await f.achar('titulo', 'Turma Safari');
+};
+T['turma: incluir, transferir e substituir'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/turmas/6');
+  const nome = await f.d.executeScript(
+    `return document.querySelector('.incluir select').options[1].text`,
+  );
+  await f.escolher('Aluno para incluir', nome.trim());
+  await f.tocar('botao', 'Incluir na turma');
+  await f.achar('titulo', 'Alunos (1)');
+  await f.tocar('botao', /^Transferir: /);
+  await f.achar('campo', 'Nova turma', D);
+  const op = await f.d.executeScript(
+    `return document.querySelector('[role=dialog] select').options[1].text`,
+  );
+  await f.escolher('Nova turma', op.trim(), D);
+  await f.ok('transferir');
+  await f.tocar('botao', 'Transferir', D);
+  await f.achar('titulo', 'Alunos (0)');
+  await f.ir('/turmas/3');
+  await f.tocar('botao', 'Registrar substituição');
+  await f.escolher('Professor substituto', 'Caio Mendonça', D);
+  await f.escrever('Até', '2027-03-16', D);
+  await f.escrever('Motivo', 'Consulta', D);
+  await f.ok('substituição');
+  await f.foto('substituicao');
+  await f.tocar('botao', 'Registrar substituição', D);
+  await conf(f)('Autorizar exceção');
+  await f.achar('texto', 'Substituto hoje');
+};
+T['grade: filtro por professor'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/horarios');
+  await f.conta('main section li a', null, 12);
+  await f.escolher('Professor', 'Caio Mendonça');
+  await f.conta('main section li a', null, 4);
+  await f.tocar('main section li a', null);
+  await f.achar('titulo', /Passages|Interchange/);
+};
+T['próxima aula, chamada e correção'] = async (f) => {
+  await f.entrar('Professor');
+  await f.achar('texto', 'Hoje, 14:00–15:30');
+  await f.ok('próxima aula');
+  await f.foto('proxima');
+  await f.tocar('link', 'Abrir aula');
+  await f.tocar('botao', 'Salvar aula');
+  await f.conta('texto', 'Marque a presença deste aluno.', 4);
+  await f.tocar('botao', 'Marcar todos como presentes');
+  const marca = (aluno, s) =>
+    f.d
+      .executeScript(
+        `return [...document.querySelectorAll('.aluno')].find(x=>x.querySelector('strong').textContent.trim()===arguments[0]).querySelectorAll('input[type=radio]')[arguments[1]]`,
+        aluno,
+        ['PRESENTE', 'AUSENTE'].indexOf(s),
+      )
+      .then(async (e) => {
+        await f.d.executeScript(`arguments[0].scrollIntoView({block:'center'})`, e);
+        await e.click();
+      });
+  await marca('Gabriela Souto', 'AUSENTE');
+  await f.escrever('Conteúdo da aula', 'Unidade 3: rotina diária');
+  await f.ok('chamada');
+  await f.foto('chamada');
+  await f.tocar('botao', 'Salvar aula');
+  await f.achar('texto', 'Aula dada');
+  await f.tocar('botao', 'Pedir correção');
+  await marca('Gabriela Souto', 'PRESENTE');
+  await f.tocar('botao', 'Enviar para a coordenação');
+  await f.achar('texto', 'Aguardando a coordenação');
+  await f.ok('aula dada');
+  await f.trocar('Coordenação');
+  await f.ir('/frequencia');
+  await f.conta('cca-lista-correcoes li', null, 2);
+  await f.tocar('botao', 'Aprovar', 'cca-lista-correcoes li');
+  await f.conta('cca-lista-correcoes li', null, 1);
+};
+T['justificar falta e sair sem salvar'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/frequencia/1');
+  await f.conta('main .linhas li', null, 7);
+  const alvo = await f.d.executeScript(
+    `const b=JSON.parse(localStorage.CCA_API_SIMULADA);return b.aulas.find(a=>a.turmaId===1&&a.presencas.some(p=>p.situacao==='AUSENTE')).data`,
+  );
+  await f.ir('/frequencia/1/' + alvo);
+  await f.tocar('botao', /^Justificar falta: /);
+  await f.escrever('Justificativa', 'Atestado', D);
+  await f.tocar('botao', 'Justificar falta', D);
+  await f.achar('texto', 'Falta justificada.');
+  await f.ir('/turmas/1/editar');
+  await f.escrever('Nome da turma', 'Outro');
+  await f.tocar('link', 'Cancelar', 'form');
+  await conf(f)('Cancelar');
+  await f.achar('botao', 'Salvar turma');
+};
+
+for (const [nome, w, h] of [
+  ['SE 320', 320, 568],
+  ['Pro Max 440', 440, 956],
+  ['deitado', 844, 390],
+])
+  for (const m of [0, 1])
+    T[`tamanho ${nome} ${m + 1}`] = async (f) => {
+      await f.entrar('Direção');
+      await f.tamanho(w, h);
+      for (const p of PAG.slice(m * 15, m * 15 + 15)) {
+        await f.ir(p);
+        await f.ok(nome + ' ' + p);
+        if (
+          [
+            '/frequencia/1/2027-03-10',
+            '/horarios',
+            '/alunos/importacao',
+            '/turmas/1/editar',
+          ].includes(p)
+        )
+          await f.foto(nome + p.replace(/\//g, '-'));
+      }
+    };
+
+T['notas: lançar, recuperar e boletim'] = async (f) => {
+  const campo = (aluno, i) =>
+    f.d.executeScript(
+      `return [...document.querySelectorAll('.aluno')].find(x=>x.querySelector('strong').textContent.trim()===arguments[0]).querySelectorAll('input')[arguments[1]]`,
+      aluno,
+      i,
+    );
+  await f.entrar('Professor');
+  await f.ir('/avaliacoes/1');
+  await f.tocar('link', 'Unidades 5-6');
+  await f.achar('titulo', 'Unidades 5-6');
+  await (await campo('Ana Clara Moura', 0)).sendKeys('30');
+  await f.tocar('botao', 'Salvar notas');
+  await f.achar('texto', 'De 0 a 25, até 2 casas.');
+  await f.ok('nota inválida');
+  for (const [i, v] of ['12,5', '20', '18', '14', '15'].entries()) {
+    const e = await campo('Ana Clara Moura', i);
+    await e.clear();
+    await e.sendKeys(v);
+  }
+  await f.tocar('botao', 'Salvar notas');
+  await f.achar('texto', 'Abaixo do mínimo em: Prova escrita');
+  await f.ok('lançamento');
+  await f.foto('lancamento');
+  await f.tocar('botao', 'Lançar recuperação: Ana Clara Moura');
+  await f.escrever('Nota da recuperação', '18,5', D);
+  await f.ok('recuperação');
+  await f.foto('recuperacao');
+  await f.tocar('botao', 'Salvar recuperação', D);
+  await f.achar('texto', /Recuperação 1: 18,5/);
+  await f.tocar('botao', 'Editar: Workbook');
+  await f.achar('campo', 'Nota máxima', D);
+  await f.ok('avaliação');
+  await f.foto('avaliacao');
+  await f.tocar('botao', 'Cancelar', D);
+  await f.ir('/avaliacoes/1/boletim/1');
+  await f.achar('titulo', 'Boletim');
+  await f.escrever('Observação', 'Boa evolução.');
+  await f.tocar('botao', 'Acrescentar observação');
+  await f.conta('.folha .itens li', null, 1);
+  await f.ok('boletim');
+  await f.foto('boletim');
+};
+
+T['ano letivo: unidade inicial e fechamento'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/turmas/1');
+  await f.tocar('botao', 'Unidade inicial: Ana Clara Moura');
+  await f.achar('texto', /ficam opcionais/, D);
+  await f.ok('unidade inicial');
+  await f.foto('unidade-inicial');
+  await f.tocar('botao', 'Salvar unidade', D);
+  // Encurta o livro da turma para uma prova só, que já tem todas as notas.
+  await f.d.executeScript(
+    `const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA'));
+     b.turmas[0].avaliacao.unidades = 2;
+     localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));`,
+  );
+  await f.ir('/avaliacoes/1');
+  await f.achar('texto', 'Resultado previsto');
+  await f.ok('fechamento');
+  await f.foto('fechamento');
+  for (const acao of ['Finalizar notas', 'Concluir revisão', 'Confirmar resultado']) {
+    await f.tocar('botao', acao);
+    await f.achar('botao', acao, '[role=alertdialog]');
+    await f.ok(acao);
+    await f.tocar('botao', acao, '[role=alertdialog]');
+  }
+  await f.achar('texto', /Resultado confirmado/);
+  await f.tocar('link', 'Interchange Intro (anterior)');
+  await f.achar('texto', 'Resultado final');
+  await f.ok('livro fechado');
+  await f.foto('fechado');
+  await f.tocar('botao', 'Reabrir notas');
+  await f.escrever('Motivo', 'Nota trocada', D);
+  await f.ok('reabrir');
+  await f.foto('reabrir');
+  await f.tocar('botao', 'Reabrir notas', D);
+  await f.achar('texto', /Só coordenação e direção podem/);
+  await f.ir('/turmas/1');
+  await f.achar('texto', 'Livro atual');
+  await f.ok('livros da turma');
+  await f.foto('turma-livros');
+  await f.ir('/avaliacoes/ano-letivo');
+  await f.tocar('botao', 'Mudar datas');
+  await f.achar('campo', 'Início das aulas', D);
+  await f.ok('datas do ano');
+  await f.foto('ano-letivo');
+};
+
+T['turma: nome e emoji'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/turmas/1/editar');
+  await f.tocar('botao', 'Usar 🚀');
+  await f.ok('emoji');
+  await f.foto('emoji');
+  await f.tocar('botao', 'Salvar turma');
+  await f.achar('titulo', '🚀 Intro Tarde');
+  await f.ok('turma com emoji');
+};
+
+T['planejamento: planejar, comentar e ajustar'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/planejamento');
+  await f.achar('titulo', 'Planejamentos pendentes');
+  await f.ok('semana');
+  await f.foto('planejamento-semana');
+  await f.ir('/planejamento/1/2027-03-15');
+  await f.escrever('Conteúdo planejado', 'Unidade 3: rotina');
+  await f.tocar('botao', 'Salvar planejamento');
+  await f.achar('texto', /Planejada por/);
+  await f.escrever('Comentário', 'Inclua uma atividade de escuta.');
+  await f.tocar('botao', 'Pedir ajuste');
+  await f.achar('texto', 'Pede ajuste');
+  await f.ok('ajuste');
+  await f.foto('planejamento-ajuste');
+  await f.escrever('Objetivos', 'Falar da rotina.');
+  await f.tocar('botao', 'Salvar planejamento');
+  await f.achar('texto', 'Ajustada');
+  await f.ok('ajustada');
+};
+
+T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
+  await f.entrar('Direção');
+  await f.achar('titulo', 'Alunos por turma');
+  await f.ok('dashboard');
+  await f.conta('cca-grafico svg', null, 7);
+  await f.foto('dashboard');
+  await f.tocar('botao', 'Personalizar');
+  await f.tocar('botao', 'Remover: Alunos inativos');
+  await f.tocar('botao', 'Mover para depois: Alunos ativos');
+  await f.ok('personalizar');
+  await f.foto('dashboard-personalizar');
+  await f.tocar('botao', 'Salvar');
+  await f.achar('texto', 'Dashboard salvo.');
+  await f.tocar('botao', 'Personalizar');
+  await f.achar('botao', 'Adicionar: Alunos inativos');
+  await f.tocar('botao', 'Restaurar padrão');
+  await f.tocar('botao', 'Restaurar padrão', '[role=alertdialog]');
+  await f.achar('texto', 'Dashboard padrão restaurado.');
+  await f.ok('restaurado');
+};

@@ -1,0 +1,71 @@
+import { hojeIso, somarDias } from '../app/shared/formatos';
+import type { Banco } from './dados';
+import { AulaGravada, aulasNoDia, CorrecaoGravada } from './frequencia';
+
+/** Quatro semanas de chamadas de exemplo, até ontem. A última da turma 1 fica sem registro, de propósito. */
+export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
+  aulas: AulaGravada[];
+  correcoes: CorrecaoGravada[];
+} {
+  const aulas: AulaGravada[] = [];
+  const hoje = hojeIso();
+  for (const t of b.turmas) {
+    const datas = Array.from({ length: 28 }, (_, i) => somarDias(hoje, i - 28)).filter(
+      (d) => aulasNoDia(t, d).length,
+    );
+    if (t.id === 1) datas.pop();
+    datas.forEach((data, n) => {
+      const presencas = t.vinculos
+        .filter((v) => v.inicio <= data)
+        .map(({ alunoId }) => {
+          // O aluno 7 falta dia sim, dia não: aparece em alerta.
+          const falta = alunoId === 7 ? n % 2 === 0 : (alunoId + n) % 9 === 0;
+          const justificada = falta && alunoId !== 7 && n % 2 === 1;
+          return {
+            alunoId,
+            situacao: justificada
+              ? ('JUSTIFICADO' as const)
+              : falta
+                ? ('AUSENTE' as const)
+                : ('PRESENTE' as const),
+            justificativa: justificada ? 'Avisou com antecedência.' : '',
+          };
+        });
+      if (!presencas.length) return;
+      aulas.push({
+        turmaId: t.id,
+        ciclo: 1,
+        data,
+        presencas,
+        conteudo: `Unidade ${Math.floor(n / 2) + 1}: vocabulário e conversação`,
+        atividades: 'Exercícios do livro e diálogo em duplas',
+        observacao: '',
+        por: b.equipe.find((c) => c.id === t.professorId)!.nome,
+        em: `${data}T21:00:00.000Z`,
+      });
+    });
+  }
+  const ultima = aulas.filter((a) => a.turmaId === 3).at(-1);
+  const p = ultima?.presencas.find((x) => x.situacao === 'PRESENTE');
+  return {
+    aulas,
+    correcoes:
+      ultima && p
+        ? [
+            {
+              id: 1,
+              turmaId: 3,
+              data: ultima.data,
+              mudancas: [
+                { alunoId: p.alunoId, de: 'PRESENTE', para: 'AUSENTE', justificativa: '' },
+              ],
+              motivo: 'Marquei a pessoa errada.',
+              situacao: 'PENDENTE',
+              por: ultima.por,
+              em: ultima.em,
+              decididaPor: null,
+            },
+          ]
+        : [],
+  };
+}
