@@ -1,0 +1,10 @@
+{
+  // Demonstração online no Cloudflare Workers (D48). Só arquivos: não há código no servidor.
+  "name": "cca-demonstracao",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/demonstracao/browser",
+    "not_found_handling": "single-page-application",
+  },
+  "preview_urls": false,
+}

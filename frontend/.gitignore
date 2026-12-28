@@ -50,3 +50,6 @@ Thumbs.db
 # Testes no WebKit
 /safari/site
 /safari/fotos
+
+# Cloudflare
+/.wrangler

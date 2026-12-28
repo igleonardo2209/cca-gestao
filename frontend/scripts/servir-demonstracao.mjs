@@ -1,4 +1,4 @@
-// Serve dist/demonstracao como o Cloudflare Pages: aplica o _headers e devolve a página inicial
+// Serve dist/demonstracao como o Cloudflare: aplica o _headers e devolve a página inicial
 // para os endereços do sistema. Uso: node scripts/servir-demonstracao.mjs [porta]
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';

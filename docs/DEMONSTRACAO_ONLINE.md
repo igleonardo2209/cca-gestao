@@ -1,17 +1,17 @@
 # Demonstração online
 
-Cloudflare Pages, ligado ao GitHub. Configuração do projeto:
+Cloudflare **Workers**, ligado ao GitHub (só o repositório `cca-gestao`). O destino está em `frontend/wrangler.jsonc`.
 
 | Campo | Valor |
 | --- | --- |
-| Repository access no GitHub | Only select repositories → `cca-gestao` |
-| Production branch | `demonstracao` |
-| Framework preset | None |
+| Project name | `cca-demonstracao` (igual ao do `wrangler.jsonc`) |
 | Build command | `npm run build:demonstracao` |
-| Build output directory | `dist/demonstracao/browser` |
-| Root directory (advanced) | `frontend` |
+| Deploy command | `npx wrangler deploy` |
+| Path / Root directory | `frontend` |
+| Production branch | `demonstracao` (a `main` tem a versão antiga e falha) |
+| Builds for non-production branches | Desligado |
 
-Depois de criado, em Settings → Builds, deixar **Preview branch** em *None*: só a `demonstracao` é publicada.
+No Cloudflare Pages também funciona: mesmos valores, sem o Deploy command, com Build output directory `dist/demonstracao/browser`.
 
 **Atualizar:** levar a versão aprovada para a branch `demonstracao`. O Cloudflare publica sozinho.
 

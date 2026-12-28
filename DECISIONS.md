@@ -303,7 +303,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Módulo novo acrescenta seu passo em `features/tutorial/passos.ts`, com texto nos três idiomas.
 
 ### D48 — Demonstração online
-- Para a revisão da escola, a versão com dados fictícios vai para o Cloudflare Pages (plano gratuito), a partir da branch `demonstracao`. Só ela é publicada.
+- Para a revisão da escola, a versão com dados fictícios vai para o Cloudflare Workers (plano gratuito), a partir da branch `demonstracao`. Só ela é publicada.
 - Fica fora dos buscadores (`X-Robots-Tag`) e com política de segurança de conteúdo fechada (`frontend/demonstracao/_headers`).
 - Não há servidor: cada navegador guarda os próprios dados, e quem tem o link entra pelas contas de exemplo. **Nunca** usar dados reais.
 - Não é a hospedagem oficial, que será escolhida na Fase 9.
