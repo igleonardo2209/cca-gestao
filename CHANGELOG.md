@@ -1,0 +1,56 @@
+# Histórico de alterações
+
+## Não publicado
+
+### Segurança
+- Requisitos obrigatórios com prova e fase de cada um (`docs/SEGURANCA.md`) e plano de resposta a incidentes.
+- Anexos: o conteúdo precisa corresponder ao tipo; arquivos com macro são recusados.
+- Relatórios: os filtros, que podem ter nome de aluno, não vão mais no endereço da consulta.
+- Em produção, o registro de erros do navegador não leva dados pessoais.
+
+### Removido
+- CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
+
+### Adicionado
+- Relatórios: 16 relatórios de alunos, frequência, notas, turmas e professores, com filtros, impressão ou PDF e Excel. A folha tem o mesmo visual das declarações e do certificado.
+- Foto de perfil de alunos, professores, funcionários e de quem usa o sistema, com enquadramento antes de salvar. Mural de fotos por função e por turma, com filtros e impressão.
+- Documentos: declaração de matrícula, declaração de frequência, certificado e histórico escolar, com prévia, numeração e segunda via. Os quatro seguem o mesmo visual, baseado no certificado impresso da escola. Os dados de demonstração voltam ao estado inicial.
+- Correção no dashboard: mover um cartão logo depois de arrastar outro podia embaralhar a ordem.
+- Usuários: novo acesso com senha provisória, desbloqueio, nova senha, mudança de cargo e desativação.
+- Permissões de cada cargo, com histórico e volta ao padrão.
+- Configurações: dados da escola, documentos, regras e alertas, idiomas e níveis, política de senhas. O boletim já usa o cabeçalho da escola. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Comunicados com prioridade, anexos, agendamento e confirmação de leitura.
+- Notificações: sino no topo, central com histórico e preferências, e cartões no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Andamento das turmas por páginas: páginas feitas em cada aula, quantas faltam, meta por aula, previsão de término e cartão no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Fase 4, calendário acadêmico: visões de mês, semana, dia e lista, filtros, eventos gerais e de turma, anexos e próximos eventos no dashboard. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Fase 3, dashboard e alertas: indicadores, 8 gráficos com filtros, personalização por pessoa, alunos em risco e aniversariantes.
+- Fase 3, planejamento de aulas: semana, planejamento por aula, comentários, ajustes, histórico e avisos.
+- Volumes e sequência de Guess What, Global Changer e Espacio Joven.
+- Turma permanente, que passa de um livro para o outro e guarda o histórico de cada um; emoji da turma.
+- Fase 3, ano letivo: anos com datas, fechamento em três etapas, aprovação, avanço de livro, reabertura e unidades opcionais para quem entra depois.
+- Fase 3, avaliações e notas: lançamento por unidade, recuperação até passar, médias, painel e boletim para impressão.
+- Testes no motor do Safari (`npm run safari`) e correções visuais para iPhone.
+- Fase 3, frequência: "Sua próxima aula" para o professor, chamada com conteúdo ministrado, correção com aprovação, justificativas, painel e alertas.
+- Fase 3, turmas e horários: vagas, transferências, conflitos com exceção da direção, substituições e grade semanal.
+- Fase 3, pessoas: alunos, responsáveis, nivelamento, importação de planilha, professores com disponibilidade e ausências, e funcionários.
+- Fase 3, catálogo: cadastro de livros com unidades, provas, critérios próprios, prévia do boletim, cópia de avaliação e sequência.
+- Fase 2: frontend Angular com login simulado, menu por cargo, temas, três idiomas, preferências por usuário, componentes e API simulada.
+- Tela de critérios de nota, com rascunho, ativação, versão e mínimo por critério.
+- Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
+
+### Alterado
+- Correção: o botão "Abrir aula", na lista de aulas da turma, não abria a data escolhida.
+- Feriados e recessos do calendário suspendem a aula em "Sua próxima aula", nas aulas sem registro e nos avisos de planejamento.
+- Links azuis viram botões em todas as telas; aulas dadas em blocos clicáveis, com a data em formato de calendário.
+- A lista de alunos aceita situação e idioma pelo endereço. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Planejamento: datas em formato de calendário e turmas com emoji, no lugar dos links azuis.
+- "Game Changer" passa a "Global Changer". Seus dados de demonstração voltam ao estado inicial nesta versão.
+- O fechamento passa a ser do livro, não do ano, e não encerra mais a turma. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Professor passa a ver os alunos das próprias turmas. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- Idioma de um livro não muda depois que ele tem turmas ou alunos.
+- Aviso de erro some quando a pessoa começa a corrigir: no celular, ele cobria o botão de salvar.
+- Avaliação passa da coleção para o livro; recuperação sem limite de tentativas; falta justificada fora do percentual.
+- Modelo do banco com as respostas da escola: livro como unidade de progressão, mínimo por critério, avaliações por unidade, sem períodos.
+
+## v1 (Django) — 27/12/2026
+- Primeira versão em Django e SQLite: alunos, cursos, turmas, matrículas, frequência e relatórios. Mantida como referência.

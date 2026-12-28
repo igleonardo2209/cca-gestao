@@ -1,0 +1,28 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ErroApi, resumoDoErro } from './erros';
+
+describe('registro de erros em produção', () => {
+  const pessoal = 'Bruno Sales, CPF 529.982.247-25, (11) 98888-7777';
+  it.each([
+    ['erro comum', new Error(pessoal)],
+    ['mensagem de várias linhas', new TypeError(`falhou\n${pessoal}\nbruno@exemplo.com`)],
+    ['texto solto', pessoal],
+    ['promessa rejeitada', { rejection: new Error(pessoal) }],
+    ['resposta da API', new ErroApi({ status: 409, codigo: 'conflito', dados: { nome: pessoal } })],
+    [
+      'falha HTTP',
+      new HttpErrorResponse({ status: 500, url: `/x?nome=${pessoal}`, error: { nome: pessoal } }),
+    ],
+  ])('%s não leva dados pessoais', (_, erro) => {
+    const registro = JSON.stringify(resumoDoErro(erro));
+    for (const dado of ['Bruno', '529', '98888', 'exemplo.com'])
+      expect(registro).not.toContain(dado);
+  });
+  it('mantém o que ajuda a investigar', () => {
+    expect(resumoDoErro(new ErroApi({ status: 409, codigo: 'conflito' }))).toMatchObject({
+      status: 409,
+      codigo: 'conflito',
+    });
+    expect(resumoDoErro(new TypeError('x'))).toMatchObject({ tipo: 'TypeError' });
+  });
+});
