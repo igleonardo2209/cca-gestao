@@ -1,21 +1,24 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
+import { simplificar } from '../../shared/formatos';
 import { textoHorarios } from '../../shared/horarios';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { CartaoTurma } from './cartao-turma';
 import { TurmaResumo } from './modelos';
 import { TurmasService } from './turmas.service';
 
 @Component({
   imports: [
     CabecalhoPagina,
+    CartaoTurma,
     Celula,
     Estado,
     Etiqueta,
@@ -44,6 +47,10 @@ import { TurmasService } from './turmas.service';
       } @else {
         <div class="filtros">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('tabela.buscar') }}</mat-label>
+            <input matInput type="search" #b [value]="busca()" (input)="busca.set(b.value)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ t('alunos.situacao') }}</mat-label>
             <select matNativeControl #s [value]="situacao()" (change)="situacao.set(s.value)">
               <option value="ATIVA">{{ t('turmas.ativas') }}</option>
@@ -70,58 +77,114 @@ import { TurmasService } from './turmas.service';
             </select>
           </mat-form-field>
         </div>
-        <cca-tabela
-          [colunas]="colunas"
-          [linhas]="filtradas()"
-          [titulo]="t('modulos.turmas')"
-          [termos]="termos"
-        >
-          <ng-template ccaCelula="nome" let-x
-            ><span
-              ><strong>
-                @if (x.emoji) {
-                  <span aria-hidden="true">{{ x.emoji }} </span>
-                }
-                {{ x.nome }}</strong
-              >
-              <small class="suave">{{ x.codigo }}</small></span
-            ></ng-template
+        <div class="resumo">
+          <p class="suave" role="status">
+            {{ t('tabela.resultados', { total: filtradas().length }) }}
+          </p>
+          <div class="visoes" role="group" [attr.aria-label]="t('turmas.visao')">
+            @for (v of visoes; track v) {
+              <button type="button" [attr.aria-pressed]="v === vista()" (click)="ver(v)">
+                {{ t('turmas.visao_' + v) }}
+              </button>
+            }
+          </div>
+        </div>
+        @if (!filtradas().length) {
+          <cca-estado
+            tipo="vazio"
+            [mensagem]="busca() ? t('tabela.nada', { termo: busca() }) : t('turmas.nenhuma')"
+          />
+        } @else if (vista() === 'cartoes') {
+          <ul class="cartoes">
+            @for (x of filtradas(); track x.id) {
+              <li><cca-cartao-turma [turma]="x" /></li>
+            }
+          </ul>
+        } @else {
+          <cca-tabela
+            [colunas]="colunas"
+            [linhas]="filtradas()"
+            [titulo]="t('modulos.turmas')"
+            [buscavel]="false"
           >
-          <ng-template ccaCelula="professor" let-x
-            ><span
-              >{{ x.professor }}
-              @if (x.substituto) {
-                <small class="suave">{{ t('turmas.hoje_com', { nome: x.substituto.nome }) }}</small>
-              }
-            </span></ng-template
-          >
-          <ng-template ccaCelula="ocupacao" let-x>
-            <span class="ocupacao"
-              ><span class="numero">{{
-                t('turmas.ocupacao_de', { n: x.alunoIds.length, total: x.capacidade })
-              }}</span>
-              @if (x.situacao === 'ENCERRADA') {
-                <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
-              } @else if (x.lotacao !== 'LIVRE') {
-                <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
-                  t('turmas.' + x.lotacao)
-                }}</cca-etiqueta>
-              }
-            </span>
-          </ng-template>
-          <ng-template ccaCelula="acao" let-x>
-            <a
-              mat-stroked-button
-              [routerLink]="[x.id]"
-              [attr.aria-label]="t('turmas.abrir') + ': ' + x.nome"
-              >{{ t('turmas.abrir') }}</a
+            <ng-template ccaCelula="nome" let-x
+              ><span
+                ><strong>
+                  @if (x.emoji) {
+                    <span aria-hidden="true">{{ x.emoji }} </span>
+                  }
+                  {{ x.nome }}</strong
+                >
+                <small class="suave">{{ x.codigo }}</small></span
+              ></ng-template
             >
-          </ng-template>
-        </cca-tabela>
+            <ng-template ccaCelula="professor" let-x
+              ><span
+                >{{ x.professor }}
+                @if (x.substituto) {
+                  <small class="suave">{{
+                    t('turmas.hoje_com', { nome: x.substituto.nome })
+                  }}</small>
+                }
+              </span></ng-template
+            >
+            <ng-template ccaCelula="ocupacao" let-x>
+              <span class="ocupacao"
+                ><span class="numero">{{
+                  t('turmas.ocupacao_de', { n: x.alunoIds.length, total: x.capacidade })
+                }}</span>
+                @if (x.situacao === 'ENCERRADA') {
+                  <cca-etiqueta>{{ t('turmas.encerrada') }}</cca-etiqueta>
+                } @else if (x.lotacao !== 'LIVRE') {
+                  <cca-etiqueta [tom]="x.lotacao === 'LOTADA' ? 'erro' : 'aviso'">{{
+                    t('turmas.' + x.lotacao)
+                  }}</cca-etiqueta>
+                }
+              </span>
+            </ng-template>
+            <ng-template ccaCelula="acao" let-x>
+              <a
+                mat-stroked-button
+                [routerLink]="[x.id]"
+                [attr.aria-label]="t('turmas.abrir') + ': ' + x.nome"
+                >{{ t('turmas.abrir') }}</a
+              >
+            </ng-template>
+          </cca-tabela>
+        }
       }
     </ng-container>
   `,
   styles: `
+    @media (max-width: 479px) {
+      .filtros {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filtros > :first-child,
+      .filtros > :last-child {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (min-width: 1200px) {
+      .filtros {
+        grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      }
+    }
+    .resumo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cartoes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
     small {
       display: block;
     }
@@ -136,24 +199,51 @@ import { TurmasService } from './turmas.service';
 export class Turmas {
   private readonly servico = inject(TurmasService);
   private readonly t = inject(TranslocoService);
+  private readonly router = inject(Router);
+  /** Vem do endereço, para continuar igual ao voltar de uma turma. */
+  readonly visao = input<string>();
+  protected readonly visoes = ['cartoes', 'lista'] as const;
+  protected readonly vista = computed(() => (this.visao() === 'lista' ? 'lista' : 'cartoes'));
   protected readonly podeEditar = inject(SessaoService).pode('turmas:editar');
   protected readonly lotacoes = ['LIVRE', 'QUASE', 'LOTADA'] as const;
+  protected readonly busca = signal('');
   protected readonly situacao = signal('ATIVA');
   protected readonly idioma = signal('');
   protected readonly lotacao = signal('');
   protected readonly lista = resource({ loader: () => this.servico.listar() });
   private readonly turmas = computed(() => (this.lista.hasValue() ? this.lista.value() : []));
   protected readonly idiomas = computed(() => [...new Set(this.turmas().map((x) => x.idioma))]);
-  protected readonly filtradas = computed(() =>
-    this.turmas().filter(
+  protected readonly filtradas = computed(() => {
+    const termo = simplificar(this.busca()).trim();
+    return this.turmas().filter(
       (x) =>
+        (!termo || this.termos(x).includes(termo)) &&
         (!this.situacao() || x.situacao === this.situacao()) &&
         (!this.idioma() || x.idioma === this.idioma()) &&
         (!this.lotacao() || x.lotacao === this.lotacao()),
-    ),
-  );
-  protected readonly termos = (x: TurmaResumo) =>
-    `${x.codigo} ${x.idioma} ${x.nivel ?? ''} ${x.substituto?.nome ?? ''}`;
+    );
+  });
+  private termos(x: TurmaResumo): string {
+    return simplificar(
+      [
+        x.nome,
+        x.codigo,
+        x.idioma,
+        x.livro,
+        x.nivel ?? '',
+        x.professor,
+        x.substituto?.nome ?? '',
+        textoHorarios(x.horarios, this.t),
+      ].join(' '),
+    );
+  }
+  protected ver(v: string): void {
+    void this.router.navigate([], {
+      queryParams: { visao: v === 'cartoes' ? null : v },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
   protected readonly colunas: Coluna<TurmaResumo>[] = [
     { id: 'nome', rotulo: 'turmas.turma', valor: (x) => x.nome },
     { id: 'livro', rotulo: 'livros.nome', valor: (x) => x.livro, secundaria: true },

@@ -459,6 +459,21 @@ T['ano letivo: unidade inicial e fechamento'] = async (f) => {
   await f.foto('ano-letivo');
 };
 
+T['turmas: cartões, busca e lista'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/turmas');
+  await f.achar('texto', '4 de 5 alunos');
+  await f.ok('cartões');
+  await f.foto('turmas-cartoes');
+  await f.tocar('botao', 'Lista');
+  await f.achar('link', 'Abrir turma: Intro Tarde');
+  await f.ok('lista de turmas');
+  await f.tocar('botao', 'Cartões');
+  await f.escrever('Buscar', 'renata');
+  await f.achar('texto', 'Resultados: 1');
+  await f.tocar('link', 'Espacio Joven Manhã');
+  await f.achar('titulo', /Espacio Joven Manhã/);
+};
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/turmas/1/editar');

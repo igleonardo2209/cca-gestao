@@ -12,33 +12,6 @@
   min-width: 10ch;
   text-align: center;
 }
-.visoes {
-  display: flex;
-  padding: 4px;
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  background: var(--superficie);
-
-  button {
-    min-height: 40px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 9px;
-    background: none;
-    color: var(--texto);
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button:hover {
-    background: var(--realce);
-  }
-  button[aria-pressed='true'] {
-    background: var(--primaria);
-    color: var(--sobre-primaria);
-  }
-}
 .legenda {
   display: flex;
   flex-wrap: wrap;

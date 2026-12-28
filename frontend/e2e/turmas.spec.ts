@@ -1,6 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
 
+const cartoes = (page: Page) => page.locator('cca-cartao-turma');
 const ficha = (page: Page) => page.locator('main');
 const confirmar = (page: Page, nome: string) =>
   page.getByRole('alertdialog').getByRole('button', { name: nome }).click();
@@ -152,20 +153,38 @@ test('secretaria muda o nome e o emoji de uma turma que já tem alunos', async (
   await page.getByRole('button', { name: 'Salvar turma' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '🚀 Foguetes' })).toBeVisible();
   await page.goto('/turmas');
-  await expect(page.getByRole('row', { name: /Foguetes/ })).toContainText('🚀');
+  await expect(cartoes(page).filter({ hasText: 'Foguetes' })).toContainText('🚀');
 });
 
-test('lista filtra por lotação e busca pelo nível', async ({ page }) => {
+test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma visão', async ({
+  page,
+}) => {
   await entrarComo(page, 'Coordenação');
   await page.goto('/turmas');
-  await expect(page.locator('tbody tr')).toHaveCount(6);
+  await expect(cartoes(page)).toHaveCount(6);
   await expect(page.getByRole('link', { name: 'Nova turma' })).toHaveCount(0);
+  await expect(cartoes(page).first()).toContainText('4 de 5 alunos');
   await semProblemas(page);
   await page.getByLabel('Vagas').selectOption('Lotada');
-  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(cartoes(page)).toHaveCount(1);
   await page.getByLabel('Vagas').selectOption('Todas');
-  await page.getByLabel('Buscar').fill('renata');
-  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await page.getByLabel('Buscar', { exact: true }).fill('renata');
+  await expect(cartoes(page)).toHaveCount(1);
+  await page.getByLabel('Buscar', { exact: true }).fill('xyz');
+  await expect(page.getByText('Nada encontrado para “xyz”.')).toBeVisible();
+  await page.getByLabel('Buscar', { exact: true }).fill('');
+
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(6);
+  await semProblemas(page);
+  await page.getByRole('link', { name: 'Abrir turma: Intro Tarde' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Intro Tarde/ })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('tbody tr')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Cartões' }).click();
+  // O cartão inteiro é o link, não só o nome: `force` toca no rodapé mesmo coberto por ele.
+  await cartoes(page).first().locator('footer').click({ force: true });
+  await expect(page).toHaveURL(/\/turmas\/1$/);
 });
 
 test('grade filtra por professor e idioma e abre a turma', async ({ page }) => {
@@ -188,7 +207,7 @@ test('grade filtra por professor e idioma e abre a turma', async ({ page }) => {
 test('professor vê só as próprias turmas e alunos, sem dados pessoais', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.goto('/turmas');
-  await expect(page.locator('tbody tr')).toHaveCount(3);
+  await expect(cartoes(page)).toHaveCount(3);
   await page.goto('/horarios');
   await expect(ficha(page).locator('section li a')).toHaveCount(6);
   await expect(page.getByLabel('Professor', { exact: true })).toHaveCount(0);

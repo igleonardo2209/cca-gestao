@@ -729,7 +729,11 @@
     "livros": "Libros del grupo",
     "livro_atual": "Libro actual",
     "livro_anterior": "anterior",
-    "encerrar_ajuda": "El grupo pasa de un libro al otro y solo se cierra al final del curso. Para cerrarlo antes, retire o transfiera a los alumnos."
+    "encerrar_ajuda": "El grupo pasa de un libro al otro y solo se cierra al final del curso. Para cerrarlo antes, retire o transfiera a los alumnos.",
+    "alunos_de": "{{n}} de {{total}} alumnos",
+    "visao": "Forma de ver",
+    "visao_cartoes": "Tarjetas",
+    "visao_lista": "Lista"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",

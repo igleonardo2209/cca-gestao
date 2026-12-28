@@ -330,3 +330,8 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - O que a imagem não mostrava continua: módulos (agora em "Escola"), filtros dos gráficos (botão "Filtrar gráficos"), cartões extras do dashboard, tema escuro e celular.
 - Diferenças conscientes: o eixo da evolução começa em zero, para não exagerar o crescimento; o centro da rosca conta matrículas, porque quem estuda dois idiomas conta em cada um; Relatórios não tem a seta de submenu, porque não há submenu.
 - A busca do topo usa as mesmas listas das telas, então respeita o alcance de cada cargo. Na Fase 7, passa a ter um endereço próprio no servidor.
+
+### D53 — Turmas em cartões
+- A lista de turmas abre em cartões: emoji, nome, idioma, livro e nível, professor, horário e quantos alunos cabem. O cartão inteiro abre a turma.
+- Azul para inglês e vermelho para espanhol, como nos gráficos. O idioma também está escrito.
+- A tabela continua no botão "Lista", para ordenar por coluna. A escolha fica no endereço (`?visao=lista`), então se mantém ao voltar de uma turma.

@@ -439,6 +439,34 @@ td .mat-mdc-outlined-button {
     flex-wrap: wrap;
   }
 }
+/* Botões que trocam a forma de ver a mesma lista. */
+.visoes {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+
+  button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--realce);
+  }
+  button[aria-pressed='true'] {
+    background: var(--primaria);
+    color: var(--sobre-primaria);
+  }
+}
 /* Ícone em um quadrado de cor suave. */
 .selo {
   display: grid;

@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Turmas em cartões, com ocupação e cor por idioma. A tabela continua no botão "Lista".
 - Visual novo em todo o sistema, no modelo enviado pela escola: menu, topo, faixa com ilustração, cartões coloridos, rosca por idioma e evolução em área.
 - Busca geral no topo: alunos, turmas e comunicados.
 - Dashboard: comparação de alunos e turmas com o mês anterior e período de 6 meses nos gráficos.

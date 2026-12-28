@@ -729,7 +729,11 @@
     "livros": "Class books",
     "livro_atual": "Current book",
     "livro_anterior": "previous",
-    "encerrar_ajuda": "The class moves from one book to the next and only closes at the end of the course. To close it earlier, remove or transfer the students."
+    "encerrar_ajuda": "The class moves from one book to the next and only closes at the end of the course. To close it earlier, remove or transfer the students.",
+    "alunos_de": "{{n}} of {{total}} students",
+    "visao": "View as",
+    "visao_cartoes": "Cards",
+    "visao_lista": "List"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferred",

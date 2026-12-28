@@ -729,7 +729,11 @@
     "livros": "Livros da turma",
     "livro_atual": "Livro atual",
     "livro_anterior": "anterior",
-    "encerrar_ajuda": "A turma segue de um livro para o outro e só encerra no fim do curso. Para encerrar antes, retire ou transfira os alunos."
+    "encerrar_ajuda": "A turma segue de um livro para o outro e só encerra no fim do curso. Para encerrar antes, retire ou transfira os alunos.",
+    "alunos_de": "{{n}} de {{total}} alunos",
+    "visao": "Forma de ver",
+    "visao_cartoes": "Cartões",
+    "visao_lista": "Lista"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",
