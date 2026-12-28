@@ -1,5 +1,17 @@
 # Testes
 
+## Segurança, 28/12/2026
+
+| Verificação | Resultado |
+| --- | --- |
+| Regras (`npm test`) | 264 aprovados, com arquivos disfarçados, macro e dados pessoais em erros |
+| Navegador, computador, tablet e celular | 354 aprovados |
+| Motor do Safari | 44 aprovados |
+| Dependências (`npm run seguranca`) | 0 vulnerabilidades conhecidas |
+| Modelo do banco no PostgreSQL 16 | Aceito; o registro de acessos recusou alteração |
+
+As proteções do servidor ainda não existem e não foram testadas. Situação de cada requisito em `docs/SEGURANCA.md`.
+
 ## Fase 4, relatórios (28/12/2026)
 
 | Verificação | Resultado |
