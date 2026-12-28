@@ -540,6 +540,7 @@
     "erro_menor": "Menor de edad sin responsable con teléfono."
   },
   "equipe": {
+    "sem_turmas": "Sin grupos",
     "descricao_professores": "Registro, disponibilidad, faltas y retrasos.",
     "descricao_funcionarios": "Equipo administrativo, con historial de cargo y sector.",
     "novo_professores": "Nuevo profesor",

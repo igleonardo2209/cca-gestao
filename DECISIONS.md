@@ -357,3 +357,8 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - São as mesmas linhas da tabela (`cca-tabela` com `ccaCartao` e `emCartoes`): busca, filtros e páginas valem nas duas formas. A tabela continua no botão "Lista".
 - Na ficha, foto, situação e dados pessoais ficam juntos no topo, e cada idioma tem um painel com frequência, média, boletim e turma. Nenhuma informação foi retirada.
 - As cores dos idiomas passaram a ter um lugar só (`tom-idioma`).
+
+### D57 — Professores e funcionários no mesmo visual dos alunos
+- As três listas usam o mesmo cartão (`cca-cartao-pessoa`); cada tela põe suas linhas. Professor: idiomas, turmas, telefone e e-mail. Funcionário: cargo, setor, telefone e e-mail.
+- A busca de professores passou a achar também pelo nome da turma, que agora aparece no cartão.
+- Na ficha, foto, situação e dados pessoais ficam juntos no topo, como na do aluno.

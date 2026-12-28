@@ -510,6 +510,49 @@ td .mat-mdc-outlined-button {
   font-weight: 600;
   white-space: nowrap;
 }
+/* Informações de um cartão, cada uma com seu ícone. */
+.linhas-icone {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+.linhas-icone li {
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.linhas-icone li > cca-icone {
+  flex: none;
+  margin-top: 1px;
+  color: var(--suave);
+}
+/* Foto e situação de um lado, dados do outro. */
+.perfil {
+  display: grid;
+  gap: 24px;
+}
+.perfil .quem {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
+}
+.perfil .dados {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-content: start;
+}
+@media (min-width: 900px) {
+  .perfil {
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+  }
+  .perfil .quem {
+    padding-right: 24px;
+    border-right: 1px solid var(--linha);
+  }
+}
 /* Ícone em um quadrado de cor suave. */
 .selo {
   display: grid;

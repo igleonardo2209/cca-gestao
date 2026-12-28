@@ -4,31 +4,6 @@
   padding-block: 8px;
   text-align: left;
 }
-/* Foto e situação de um lado, dados do outro. */
-.perfil {
-  display: grid;
-  gap: 24px;
-}
-.perfil .quem {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  justify-items: start;
-}
-.perfil .dados {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  align-content: start;
-}
-@media (min-width: 900px) {
-  .perfil {
-    grid-template-columns: 220px 1fr;
-    gap: 32px;
-  }
-  .perfil .quem {
-    padding-right: 24px;
-    border-right: 1px solid var(--linha);
-  }
-}
 /* Um painel por idioma. */
 .percursos {
   display: grid;

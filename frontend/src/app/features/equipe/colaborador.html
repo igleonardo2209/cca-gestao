@@ -9,73 +9,76 @@
         <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
       }
     </cca-cabecalho-pagina>
-    <cca-foto-perfil
-      [nome]="c.nome"
-      dono="equipe"
-      [id]="c.id"
-      [foto]="c.foto"
-      (fotoChange)="trocarFoto()"
-      [editavel]="sessao.pode(tipo() + ':editar') || c.id === sessao.atual()?.colaboradorId"
-    />
-    <div class="situacao">
-      <cca-etiqueta [tom]="c.ativo ? 'sucesso' : 'neutro'">{{
-        t(c.ativo ? 'equipe.ativo' : 'equipe.inativo')
-      }}</cca-etiqueta>
-    </div>
-
     <section class="cartao pilha">
       <h2>{{ t('pessoas.dados') }}</h2>
-      <dl class="dados">
-        @if (tipo() === 'professores') {
+      <div class="perfil">
+        <div class="quem">
+          <cca-foto-perfil
+            [nome]="c.nome"
+            dono="equipe"
+            [id]="c.id"
+            [foto]="c.foto"
+            (fotoChange)="trocarFoto()"
+            [editavel]="sessao.pode(tipo() + ':editar') || c.id === sessao.atual()?.colaboradorId"
+          />
+          <div class="situacao">
+            <cca-etiqueta [tom]="c.ativo ? 'sucesso' : 'neutro'">{{
+              t(c.ativo ? 'equipe.ativo' : 'equipe.inativo')
+            }}</cca-etiqueta>
+          </div>
+        </div>
+        <dl class="dados">
+          @if (tipo() === 'professores') {
+            <div>
+              <dt>{{ t('equipe.idiomas') }}</dt>
+              <dd>{{ c.idiomas.join(', ') }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('equipe.formacao') }}</dt>
+              <dd>{{ c.formacao || '–' }}</dd>
+            </div>
+          } @else {
+            <div>
+              <dt>{{ t('equipe.cargo') }}</dt>
+              <dd>{{ t('cargos.' + c.cargo) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('equipe.setor') }}</dt>
+              <dd>{{ c.setor || '–' }}</dd>
+            </div>
+          }
           <div>
-            <dt>{{ t('equipe.idiomas') }}</dt>
-            <dd>{{ c.idiomas.join(', ') }}</dd>
+            <dt>{{ t('pessoas.telefone') }}</dt>
+            <dd>{{ c.telefone | mascara: 'telefone' }}</dd>
           </div>
           <div>
-            <dt>{{ t('equipe.formacao') }}</dt>
-            <dd>{{ c.formacao || '–' }}</dd>
-          </div>
-        } @else {
-          <div>
-            <dt>{{ t('equipe.cargo') }}</dt>
-            <dd>{{ t('cargos.' + c.cargo) }}</dd>
+            <dt>{{ t('pessoas.email') }}</dt>
+            <dd>{{ c.email || '–' }}</dd>
           </div>
           <div>
-            <dt>{{ t('equipe.setor') }}</dt>
-            <dd>{{ c.setor || '–' }}</dd>
+            <dt>{{ t('pessoas.cpf') }}</dt>
+            <dd>{{ c.cpf | mascara: 'cpf' }}</dd>
           </div>
-        }
-        <div>
-          <dt>{{ t('pessoas.telefone') }}</dt>
-          <dd>{{ c.telefone | mascara: 'telefone' }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('pessoas.email') }}</dt>
-          <dd>{{ c.email || '–' }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('pessoas.cpf') }}</dt>
-          <dd>{{ c.cpf | mascara: 'cpf' }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('pessoas.nascimento') }}</dt>
-          <dd>{{ c.nascimento | dataLocal }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('equipe.admissao') }}</dt>
-          <dd>{{ c.admissao | dataLocal }}</dd>
-        </div>
-        @if (c.desligamento) {
           <div>
-            <dt>{{ t('equipe.desligamento') }}</dt>
-            <dd>{{ c.desligamento | dataLocal }}</dd>
+            <dt>{{ t('pessoas.nascimento') }}</dt>
+            <dd>{{ c.nascimento | dataLocal }}</dd>
           </div>
-        }
-        <div>
-          <dt>{{ t('pessoas.endereco') }}</dt>
-          <dd>{{ enderecoTexto(c.endereco) || '–' }}</dd>
-        </div>
-      </dl>
+          <div>
+            <dt>{{ t('equipe.admissao') }}</dt>
+            <dd>{{ c.admissao | dataLocal }}</dd>
+          </div>
+          @if (c.desligamento) {
+            <div>
+              <dt>{{ t('equipe.desligamento') }}</dt>
+              <dd>{{ c.desligamento | dataLocal }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ t('pessoas.endereco') }}</dt>
+            <dd>{{ enderecoTexto(c.endereco) || '–' }}</dd>
+          </div>
+        </dl>
+      </div>
     </section>
 
     @if (tipo() === 'professores') {

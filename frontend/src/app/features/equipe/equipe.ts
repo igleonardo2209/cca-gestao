@@ -4,19 +4,24 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
+import { AlternarVisao, lerVisao } from '../../shared/alternar-visao';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { mascarar } from '../../shared/formatos';
-import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { Cartao, Celula, Coluna, Tabela } from '../../shared/tabela';
+import { CartaoColaborador } from './cartao-colaborador';
 import { EquipeService } from './equipe.service';
 import { Colaborador, TipoEquipe } from './modelos';
 
 /** Lista de professores ou de funcionários, conforme a rota. */
 @Component({
   imports: [
+    AlternarVisao,
     Avatar,
     CabecalhoPagina,
+    Cartao,
+    CartaoColaborador,
     Celula,
     Estado,
     Etiqueta,
@@ -49,7 +54,10 @@ import { Colaborador, TipoEquipe } from './modelos';
           [linhas]="lista.value() ?? []"
           [titulo]="t('modulos.' + tipo())"
           [termos]="termos"
+          [emCartoes]="vista() === 'cartoes'"
         >
+          <cca-alternar-visao class="visao" [visao]="vista()" />
+          <ng-template ccaCartao let-c><cca-cartao-colaborador [colaborador]="c" /></ng-template>
           <ng-template ccaCelula="nome" let-c
             ><span class="pessoa"
               ><cca-avatar [nome]="c.nome" dono="equipe" [id]="c.id" [foto]="c.foto" /><strong>{{
@@ -74,19 +82,27 @@ import { Colaborador, TipoEquipe } from './modelos';
       }
     </ng-container>
   `,
+  styles: `
+    .visao {
+      margin-left: auto;
+    }
+  `,
 })
 export class Equipe {
   private readonly servico = inject(EquipeService);
   private readonly t = inject(TranslocoService);
   protected readonly sessao = inject(SessaoService);
   readonly tipo = input.required<TipoEquipe>();
+  readonly visao = input<string>();
+  protected readonly vista = computed(() => lerVisao(this.visao()));
 
   protected readonly lista = resource({
     params: () => this.tipo(),
     loader: ({ params }) => this.servico.listar(params),
   });
+  /** Buscados mesmo sem aparecer na tabela: o cartão mostra as turmas e o e-mail. */
   protected readonly termos = (c: Colaborador) =>
-    `${c.cpf} ${mascarar('cpf', c.cpf)} ${c.telefone} ${c.email}`;
+    [c.cpf, mascarar('cpf', c.cpf), c.telefone, c.email, ...c.turmas.map((x) => x.nome)].join(' ');
   protected readonly colunas = computed<Coluna<Colaborador>[]>(() => [
     { id: 'codigo', rotulo: 'pessoas.codigo', valor: (c) => c.codigo },
     { id: 'nome', rotulo: 'pessoas.nome', valor: (c) => c.nome },

@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Professores e funcionários: lista em cartões e ficha com os dados no topo.
 - Alunos: lista em cartões e ficha com um painel por idioma.
 - Avaliações e notas e Frequência: turmas nos mesmos cartões da tela Turmas, com a lista no botão "Lista".
 - Boletim: espaço para a assinatura da coordenação e dos pais ou responsáveis.

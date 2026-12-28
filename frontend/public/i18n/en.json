@@ -540,6 +540,7 @@
     "erro_menor": "Under 18 without a guardian with a phone number."
   },
   "equipe": {
+    "sem_turmas": "No classes",
     "descricao_professores": "Records, availability, absences and late arrivals.",
     "descricao_funcionarios": "Administrative staff, with role and department history.",
     "novo_professores": "New teacher",
