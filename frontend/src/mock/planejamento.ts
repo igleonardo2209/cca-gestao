@@ -8,6 +8,7 @@ import {
   PlanoEnviado,
 } from '../app/features/planejamento/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
+import { diaSemAula } from './calendario';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { alcancaAula, aulasNoDia, naData, substituicaoEm } from './frequencia';
@@ -29,10 +30,11 @@ const planoDe = (b: Banco, t: TurmaGravada, data: string) =>
   b.planos.find((p) => p.turmaId === t.id && p.data === data);
 const horariosDe = (t: TurmaGravada, data: string) =>
   aulasNoDia(t, data).sort((x, y) => x.inicio.localeCompare(y.inicio));
-/** Dia em que se espera aula: turma ativa, com alunos, em ano letivo cadastrado. */
+/** Dia em que se espera aula: turma ativa, com alunos, em ano letivo cadastrado e fora de feriado e recesso. */
 const temAula = (b: Banco, t: TurmaGravada, data: string) =>
   t.situacao === 'ATIVA' &&
   diaLetivo(b, data) &&
+  !diaSemAula(b, t, data) &&
   aulasNoDia(t, data).length > 0 &&
   naData(t, data).length > 0;
 

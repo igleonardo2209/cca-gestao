@@ -6,6 +6,10 @@
 .filtros-graficos .filtros {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
 }
+.eventos {
+  display: grid;
+  gap: 8px;
+}
 .limpar {
   justify-self: start;
   align-self: center;

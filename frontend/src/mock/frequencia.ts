@@ -14,6 +14,7 @@ import {
   Totais,
 } from '../app/features/frequencia/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
+import { diaSemAula } from './calendario';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { cicloNaData, diaLetivo } from './regras-turma';
@@ -161,7 +162,7 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
         // Terminada a substituição, o substituto não vê mais a turma: a pendência volta ao titular.
         return (s && s.fim >= hoje ? s.substitutoId : t.professorId) === u.colaboradorId;
       })
-      .filter(() => diaLetivo(b, data))
+      .filter((t) => diaLetivo(b, data) && !diaSemAula(b, t, data))
       .filter((t) => !b.aulas.some((a) => a.turmaId === t.id && a.data === data))
       .flatMap((t) => {
         const horarios = aulasNoDia(t, data).sort((x, y) => x.inicio.localeCompare(y.inicio));

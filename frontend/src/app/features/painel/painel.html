@@ -197,6 +197,23 @@
                   }
                 </section>
               }
+              @case ('eventos') {
+                <section class="cartao pilha">
+                  <div class="topo">
+                    <h2>{{ t('cartoes.eventos') }}</h2>
+                    <a mat-stroked-button routerLink="/calendario">{{
+                      t('painel.ver_calendario')
+                    }}</a>
+                  </div>
+                  <div class="eventos">
+                    @for (e of d.eventos; track $index) {
+                      <cca-bloco-evento [evento]="e" [comData]="true" />
+                    } @empty {
+                      <p class="suave">{{ t('painel.sem_eventos') }}</p>
+                    }
+                  </div>
+                </section>
+              }
               @case ('atividades') {
                 <section class="cartao pilha">
                   <h2>{{ t('cartoes.atividades') }}</h2>

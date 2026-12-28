@@ -224,6 +224,28 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'calendario',
+        canActivate: [exigePermissao('calendario:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/calendario/calendario').then((m) => m.Calendario),
+          },
+          ...['novo', 'evento/:id/editar'].map((path) => ({
+            path,
+            canActivate: [exigePermissao('calendario:editar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/calendario/evento-form').then((m) => m.EventoForm),
+          })),
+          {
+            path: 'evento/:id',
+            loadComponent: () => import('./features/calendario/evento').then((m) => m.PaginaEvento),
+          },
+        ],
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },

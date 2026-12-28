@@ -5,6 +5,11 @@ const PAG = [
   '/dashboard',
   '/alunos/em-risco',
   '/aniversariantes',
+  '/calendario',
+  '/calendario?visao=semana',
+  '/calendario?visao=lista',
+  '/calendario/evento/22',
+  '/calendario/novo',
   '/materiais',
   '/materiais/1',
   '/materiais/novo',
@@ -467,4 +472,31 @@ T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
   await f.tocar('botao', 'Restaurar padrão', '[role=alertdialog]');
   await f.achar('texto', 'Dashboard padrão restaurado.');
   await f.ok('restaurado');
+};
+
+T['calendario: criar evento de turma, ver no dia e excluir'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/calendario/novo?data=2027-03-18');
+  await f.tocar('botao', 'Salvar evento');
+  await f.achar('texto', 'Preencha este campo.');
+  await f.escolher('Tipo de evento', 'Thematic Class');
+  await f.escrever('Título', 'Aula de culinária');
+  await f.tocar('campo', 'Dia inteiro');
+  await f.escrever('Hora de início', '14:00');
+  await f.escrever('Hora de término', '15:30');
+  await f.tocar('campo', 'Só algumas turmas');
+  await f.tocar('campo', /Intro Tarde/);
+  await f.ok('formulario');
+  await f.tocar('botao', 'Salvar evento');
+  await f.achar('titulo', 'Aula de culinária');
+  await f.achar('texto', '14:00–15:30');
+  await f.ok('evento');
+  await f.tocar('link', 'Voltar ao calendário');
+  await f.achar('titulo', 'Março de 2027');
+  await f.foto('calendario-mes');
+  await f.tocar('link', /^18, .*eventos: 1$/);
+  await f.tocar('link', /Aula de culinária/);
+  await f.tocar('botao', 'Excluir evento');
+  await f.tocar('botao', 'Excluir evento', '[role=alertdialog]');
+  await f.achar('texto', 'Evento excluído.');
 };

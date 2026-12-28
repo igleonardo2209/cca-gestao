@@ -4,6 +4,9 @@ import { Colaborador } from '../app/features/equipe/modelos';
 import { aulasIniciais } from './aulas-iniciais';
 import { AnoLetivo } from '../app/features/ano-letivo/modelos';
 import { PreferenciasPainel } from '../app/features/painel/modelos';
+import type { ArquivoGravado } from './arquivos';
+import type { EventoGravado } from './calendario';
+import { eventosIniciais } from './eventos-iniciais';
 import type { PlanoGravado } from './planejamento';
 import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
@@ -62,12 +65,14 @@ export interface Banco {
   alteracoes: AlteracaoGravada[];
   observacoes: ObservacaoGravada[];
   anos: AnoLetivo[];
+  eventos: EventoGravado[];
+  arquivos: ArquivoGravado[];
   resultados: ResultadoGravado[];
   parametros: { alertaOcupacao: number; alertaFrequencia: number };
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 10;
+export const VERSAO_BANCO = 11;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -203,6 +208,8 @@ export const bancoInicial = (): Banco => {
       const ano = new Date().getFullYear() + n;
       return { ano, inicio: `${ano}-01-01`, fim: `${ano}-12-31` };
     }),
+    eventos: eventosIniciais(),
+    arquivos: [],
     resultados: [],
     parametros: { alertaOcupacao: 80, alertaFrequencia: 70 },
   };
@@ -219,6 +226,7 @@ const EDITA_CADASTROS: Record<string, Escopo> = {
   'professores:editar': 'TODOS',
   'funcionarios:editar': 'TODOS',
   'ausencias:registrar': 'TODOS',
+  'calendario:editar': 'TODOS',
 };
 
 export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
@@ -252,6 +260,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   COORDENACAO: {
+    'calendario:editar': 'TODOS',
     'fechamento:revisar': 'TODOS',
     'notas:reabrir': 'TODOS',
     'notas:lancar': 'TODOS',

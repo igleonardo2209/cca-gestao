@@ -12,6 +12,7 @@ import {
   TAMANHOS,
 } from '../app/features/painel/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
+import { proximosEventos } from './calendario';
 import { arredondar } from './calculo-notas';
 import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
@@ -157,6 +158,7 @@ function painel(b: Banco, u: UsuarioSimulado): Painel {
       .sort((x, y) => y.alunos / y.capacidade - x.alunos / x.capacidade),
     aniversariantes: aniversariantes(b, u, Number(hojeIso().slice(5, 7))),
     atividades: atividades(b, u, visiveis),
+    eventos: proximosEventos(b, u),
     turmas: turmas.map(({ id, nome, idioma, professorId }) => ({
       id,
       nome,

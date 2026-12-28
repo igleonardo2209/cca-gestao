@@ -5,6 +5,8 @@ import { Sessao } from '../app/core/modelos';
 import { Banco, bancoInicial, MARCADOR, PERMISSOES, UsuarioSimulado, VERSAO_BANCO } from './dados';
 import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
+import { enviarArquivo, lerArquivo } from './arquivos';
+import { abrirArquivo, rotasCalendario } from './calendario';
 import { rotasEquipe } from './equipe';
 import { Falha } from './falha';
 import { rotasFrequencia } from './frequencia';
@@ -83,6 +85,10 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     }
   }
 
+  if (chamada === 'POST /api/arquivos') return enviarArquivo(b, corpo, u);
+  const arquivo = /^GET \/api\/arquivos\/(\d+)$/.exec(chamada);
+  if (arquivo) return abrirArquivo(b, Number(arquivo[1]), u);
+
   const resposta =
     rotasLivros(b, metodo, url, corpo, exigir) ??
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??
@@ -90,11 +96,27 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??
     rotasNotas(b, metodo, url, corpo, exigir, u) ??
     rotasPainel(b, metodo, url, corpo, exigir, u) ??
+    rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');
   return resposta;
+}
+
+/** O navegador guarda poucos megabytes; o limite só existe na simulação. */
+function gravarBanco(b: Banco): void {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(b));
+  } catch {
+    throw new Falha(507, 'armazenamento_cheio');
+  }
+}
+
+function paraBlob(dataUrl: string): Blob {
+  const [cabecalho, dados] = dataUrl.split(',');
+  const bytes = Uint8Array.from(atob(dados), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: /^data:([^;]*)/.exec(cabecalho)![1] });
 }
 
 async function atender(
@@ -105,17 +127,21 @@ async function atender(
   // Ler o arquivo é assíncrono: resolve antes de abrir o banco, para não gravar uma cópia velha por cima.
   const entrada =
     corpo instanceof FormData
-      ? await lerPlanilha(corpo.get('arquivo') as File)
+      ? await (url === '/api/arquivos' ? lerArquivo : lerPlanilha)(corpo.get('arquivo') as File)
       : structuredClone(corpo);
   if (metodo === 'GET' && url === '/api/alunos/importacao/modelo')
     return new HttpResponse({ status: 200, body: await modeloPlanilha() });
   const banco = lerBanco();
   try {
     const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
+    gravarBanco(banco);
+    if (/^\/api\/arquivos\/\d+$/.test(url))
+      return new HttpResponse({ status: 200, body: paraBlob(body as string) });
     return new HttpResponse({ status: 200, body });
-  } finally {
+  } catch (e) {
     // Também na falha: tentativas de login erradas precisam ficar registradas.
-    localStorage.setItem(CHAVE, JSON.stringify(banco));
+    if (e instanceof Falha && e.codigo !== 'armazenamento_cheio') gravarBanco(banco);
+    throw e;
   }
 }
 

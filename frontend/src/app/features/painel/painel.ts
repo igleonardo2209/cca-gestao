@@ -29,6 +29,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
 import { MovimentoPipe } from '../../shared/linha-do-tempo';
+import { BlocoEvento } from '../calendario/bloco-evento';
 import { ProximaAula } from '../frequencia/proxima-aula';
 import { PendenciasDePlano } from '../planejamento/pendencias';
 import { SeloTurma } from '../planejamento/selo-turma';
@@ -53,6 +54,7 @@ import { Personalizar } from './personalizar';
 /** Página inicial. Cada pessoa escolhe os cartões; os filtros dos gráficos ficam no endereço. */
 @Component({
   imports: [
+    BlocoEvento,
     CabecalhoPagina,
     CartaoGrafico,
     DataLocalPipe,

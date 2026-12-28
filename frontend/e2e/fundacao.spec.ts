@@ -115,6 +115,9 @@ test('menu funciona por teclado', async ({ page, isMobile }) => {
 const PAGINAS = [
   ['/dashboard', 'Alunos por idioma'],
   ['/alunos/em-risco', 'Quando cada alerta aparece'],
+  ['/calendario', 'Março de 2027'],
+  ['/calendario?visao=semana', 'Reunião pedagógica'],
+  ['/calendario/novo', 'Para quem é'],
   ['/aniversariantes', 'Turma ou setor'],
   ['/materiais', 'Passages 2'],
   ['/materiais/1', 'Total completo'],

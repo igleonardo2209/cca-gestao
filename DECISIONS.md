@@ -20,7 +20,7 @@ Consultadas nos registros oficiais em 27/12/2026 e testadas juntas (ver [TESTING
 | TypeScript | 6.0 (é a faixa que o Angular 22 instala; a 7 ainda não serve) |
 | Transloco (idiomas) | 8.4 |
 | ECharts (sem ngx-echarts, ver D32) | 6.1 |
-| FullCalendar | 7.2 |
+| FullCalendar | não usado, ver D33 |
 | angular-gridster2 | não usado, ver D32 |
 | Vitest / Playwright | 5 / a instalada no ambiente |
 | Java | 21 LTS |
@@ -187,3 +187,13 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Aniversários mostram dia e mês, sem ano nem idade, e só de quem o cargo pode ver. Quem nasceu em 29/02 aparece em 28/02 nos anos comuns.
 - A evolução do número de alunos é refeita pelo histórico de cada aluno, sem tabela nova.
 - Próximos eventos e comunicados recentes entram no dashboard com os módulos deles, na Fase 4.
+
+### D33 — Calendário e anexos
+- Visões próprias (mês, semana, dia e lista) em vez do FullCalendar: precisamos só ler e abrir eventos, com o visual e a acessibilidade do resto do sistema. No celular, o mês mostra pontos e a lista embaixo.
+- Feriado e recesso, da escola toda ou de algumas turmas, são de dia inteiro e fazem o sistema não esperar aula: somem de "Sua próxima aula", das aulas sem registro e dos avisos de planejamento. Registrar uma aula nesse dia continua permitido, para reposição.
+- Início e término do ano letivo aparecem no calendário a partir do cadastro de anos, sem cópia.
+- Filtrar por turma ou idioma mantém os eventos de toda a escola, que valem para ela também.
+- O professor vê os eventos gerais e os das próprias turmas; em evento de várias turmas, só o nome das dele.
+- Evento excluído sai das telas e fica registrado para a auditoria.
+- Anexos: até 5 por evento, 10 MB cada, PDF, JPG, PNG, DOCX, XLSX ou PPTX. Abrem só para quem vê o evento. Envio que não foi salvo em nenhum registro é descartado depois de um dia. Os limites são nossos. Na simulação ficam no navegador, que guarda poucos megabytes.
+- Já vêm os feriados nacionais de data fixa. Os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) e os da cidade são cadastrados pela escola.

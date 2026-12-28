@@ -1,13 +1,23 @@
 # Progresso
 
-**Fase atual:** 3 concluída com dados simulados; próxima, 4. Atualizado em 28/12/2026.
+**Fase atual:** 4, em andamento, com dados simulados. Atualizado em 28/12/2026.
 
 | Fase | Situação |
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
-| 4 a 10 | Não iniciadas |
+| 4. Frontend administrativo | Em andamento: calendário pronto com dados simulados |
+| 5 a 10 | Não iniciadas |
+
+## Fase 4
+
+Calendário acadêmico, com dados simulados:
+- Mês, semana, dia e lista, com filtros por idioma, turma e tipo.
+- Eventos de toda a escola ou de turmas, com anexos. Direção, coordenação e secretaria cadastram; o professor consulta.
+- Feriados e recessos suspendem as aulas esperadas. Próximos eventos no dashboard.
+
+Falta: comunicados e notificações, usuários e configurações, documentos, relatórios, CCA Champions, auditoria e LGPD.
 
 ## Fase 3
 
@@ -32,7 +42,7 @@ Frequência, também com dados simulados:
 - Correção do professor com aprovação da coordenação; justificativa de falta sem aprovação; exclusão de aula lançada no dia errado, com registro na turma.
 - Painel por turma e por aluno, com período e alerta abaixo de 70%. A ficha do aluno mostra a frequência por idioma.
 
-Falta em frequência, porque depende de outros módulos: desconsiderar feriados e recessos na próxima aula e nas aulas sem registro (calendário); avisar a coordenação de pedidos e o professor da decisão (notificações); tela para mudar o percentual de alerta (configurações; hoje 70%, fixo nos dados simulados).
+Falta em frequência, porque depende de outros módulos: avisar a coordenação de pedidos e o professor da decisão (notificações); tela para mudar o percentual de alerta (configurações; hoje 70%, fixo nos dados simulados).
 
 Avaliações e notas, também com dados simulados:
 - Lançamento por prova (unidades do livro), com um campo por critério. A avaliação é criada ao lançar; dá para dividir um critério em várias.
@@ -64,7 +74,7 @@ Dashboard e alertas, também com dados simulados:
 - Página de alunos em risco com filtros; os alertas aparecem também na ficha do aluno e na turma.
 - Aniversariantes do mês, com filtros e lista para imprimir.
 
-Falta no dashboard: próximos eventos e comunicados recentes, com os módulos deles, na Fase 4. Alunos em risco nos relatórios também ficam para a Fase 4.
+Falta no dashboard: comunicados recentes, com o módulo deles, na Fase 4. Alunos em risco nos relatórios também ficam para a Fase 4.
 
 Falta em planejamento: aviso na central de notificações e anexos de material, na Fase 4.
 

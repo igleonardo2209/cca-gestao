@@ -1,4 +1,5 @@
 import { Movimento } from '../../shared/modelos-pessoa';
+import { Evento } from '../calendario/modelos';
 import { Lotacao } from '../turmas/modelos';
 
 export const TAMANHOS = ['P', 'M', 'G'] as const;
@@ -78,6 +79,7 @@ export interface Painel {
   lotacao: TurmaCheia[];
   aniversariantes: Aniversariante[];
   atividades: Atividade[];
+  eventos: Evento[];
   /** Turmas ativas ao alcance da pessoa, para os filtros dos gráficos. */
   turmas: { id: number; nome: string; idioma: string; professorId: number; professor: string }[];
 }

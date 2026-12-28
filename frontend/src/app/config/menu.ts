@@ -66,7 +66,7 @@ export const MENU: GrupoMenu[] = [
   {
     id: 'escola',
     itens: [
-      item('calendario', mdiCalendarMonth, 4),
+      item('calendario', mdiCalendarMonth, 4, true),
       item('comunicados', mdiBullhorn, 4),
       item('champions', mdiTrophy, 4),
     ],
