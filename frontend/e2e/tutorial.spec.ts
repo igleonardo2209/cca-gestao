@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
+
+/** Recarregar antes de a escolha ser gravada mostraria o tutorial de novo. */
+const gravado = (page: Page) =>
+  page.waitForFunction(() =>
+    Object.values(localStorage).some((v) => v.includes('"tutorialVisto":true')),
+  );
 
 test.describe('primeira entrada', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -24,6 +30,7 @@ test.describe('primeira entrada', () => {
     await expect(janela.getByText('Administração')).toHaveCount(0);
     await janela.getByRole('button', { name: 'Começar a usar' }).click();
     await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+    await gravado(page);
     await page.reload();
     await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
     await expect(janela).toHaveCount(0);
@@ -34,6 +41,7 @@ test.describe('primeira entrada', () => {
     await page.getByRole('button', { name: 'Direção', exact: true }).click();
     await page.getByRole('button', { name: 'Pular tutorial' }).click();
     await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+    await gravado(page);
     await page.reload();
     await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
