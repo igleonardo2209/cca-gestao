@@ -1,0 +1,320 @@
+<ng-container *transloco="let t">
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (dados()) {
+    @let a = dados()!.aluno;
+    <cca-cabecalho-pagina [titulo]="a.nome" [descricao]="a.codigo">
+      <a mat-stroked-button routerLink="/alunos">{{ t('alunos.voltar') }}</a>
+      @if (podeDocumentos) {
+        <a mat-stroked-button routerLink="/documentos/novo" [queryParams]="{ aluno: a.id }">{{
+          t('documentos.emitir')
+        }}</a>
+      }
+      @if (podeEditar) {
+        <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
+      }
+    </cca-cabecalho-pagina>
+
+    <cca-foto-perfil
+      [nome]="a.nome"
+      dono="alunos"
+      [id]="a.id"
+      [foto]="a.foto"
+      (fotoChange)="trocarFoto()"
+      [editavel]="podeEditar"
+    />
+    <div class="situacao">
+      <cca-etiqueta [tom]="tom[a.situacao]">{{ t('alunos.' + a.situacao) }}</cca-etiqueta>
+      @if (a.exigeNivelamento) {
+        <cca-etiqueta tom="aviso">{{ t('alunos.exige_nivelamento') }}</cca-etiqueta>
+      }
+    </div>
+
+    <cca-lista-risco titulo="riscos.atencao" [alunoId]="a.id" />
+
+    <section class="cartao pilha">
+      <div class="topo">
+        <h2>{{ t('alunos.idiomas') }}</h2>
+        @if (podeEditar && a.situacao === 'ATIVO') {
+          <button mat-stroked-button (click)="abrirIdioma()">
+            {{ t('alunos.definir_idioma') }}
+          </button>
+        }
+      </div>
+      <ul class="itens">
+        @for (p of a.percursos; track p.idioma) {
+          <li>
+            <span>
+              <strong>{{ p.idioma }}</strong>
+              <span class="suave"
+                >{{ livro(p.livroId)?.nome }}
+                @if (livro(p.livroId)?.nivel; as n) {
+                  · {{ n }}
+                }
+              </span>
+              @if (frequencia(p.idioma); as f) {
+                <span class="suave"
+                  >{{ t('frequencia.no_ano') }}: {{ f.percentual | percentual }} ·
+                  {{ t('frequencia.contagem', f) }}</span
+                >
+                @if (f.alerta) {
+                  <cca-etiqueta tom="erro">{{ t('frequencia.baixa') }}</cca-etiqueta>
+                }
+              }
+              @if (turmaAtual(p.idioma); as x) {
+                @if (notas(x.chave); as n) {
+                  <span class="suave"
+                    >{{ t(n.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}:
+                    {{ n.media | nota }}</span
+                  >
+                  <span class="situacao">
+                    <a class="ir" [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
+                      t('boletim.titulo')
+                    }}</a>
+                    @if (n.situacao === 'EM_RECUPERACAO') {
+                      <cca-etiqueta tom="erro">{{ t('notas.EM_RECUPERACAO') }}</cca-etiqueta>
+                    }
+                  </span>
+                }
+                <a class="ir" [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
+                <span class="suave">{{ x.professor }} · {{ x.horarios | horarios }}</span>
+              } @else if (p.situacao === 'EM_CURSO') {
+                <span class="suave">{{
+                  t(
+                    !podeEditar || sugeridas(p).length
+                      ? 'turmas.aluno_sem_turma'
+                      : 'turmas.sem_vaga'
+                  )
+                }}</span>
+                @if (podeEditar) {
+                  @for (x of sugeridas(p); track x.id) {
+                    <button
+                      mat-stroked-button
+                      class="sugestao"
+                      [disabled]="ocupado()"
+                      (click)="incluirEm(x)"
+                    >
+                      {{ t('turmas.colocar', { nome: x.nome }) }} ({{ x.horarios | horarios }})
+                    </button>
+                  }
+                }
+              }
+            </span>
+            <span class="acoes">
+              <cca-etiqueta [tom]="p.situacao === 'EM_CURSO' ? 'sucesso' : 'neutro'">{{
+                t('alunos.' + p.situacao)
+              }}</cca-etiqueta>
+              @if (podeEditar && a.situacao === 'ATIVO') {
+                @if (p.situacao === 'EM_CURSO') {
+                  <button
+                    mat-stroked-button
+                    [disabled]="ocupado()"
+                    (click)="interromper(p.idioma)"
+                    [attr.aria-label]="t('alunos.interromper') + ': ' + p.idioma"
+                  >
+                    {{ t('alunos.interromper') }}
+                  </button>
+                } @else {
+                  <button
+                    mat-stroked-button
+                    (click)="abrirIdioma(p.idioma)"
+                    [attr.aria-label]="
+                      t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') +
+                      ': ' +
+                      p.idioma
+                    "
+                  >
+                    {{ t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') }}
+                  </button>
+                }
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="suave">{{ t('alunos.sem_idiomas') }}</li>
+        }
+      </ul>
+      @if (a.turmas.length > anteriores().length) {
+        <div>
+          <a mat-stroked-button routerLink="/horarios" [queryParams]="{ aluno: a.id }">{{
+            t('horarios.ver')
+          }}</a>
+        </div>
+      }
+      @if (livrosFeitos().length) {
+        <h3>{{ t('alunos.livros_feitos') }}</h3>
+        <ul class="itens">
+          @for (n of livrosFeitos(); track n.chave) {
+            <li>
+              <span>
+                <strong>{{ n.livro }}</strong>
+                <span class="suave"
+                  >{{ n.turma }} · {{ t('notas.media') }}: {{ n.media | nota }}</span
+                >
+                <a class="ir" [routerLink]="['/avaliacoes', n.chave, 'boletim', a.id]">{{
+                  t('boletim.titulo')
+                }}</a>
+              </span>
+              @if (n.resultado) {
+                <cca-etiqueta [tom]="tomResultado[n.resultado]">{{
+                  t('fechamento.' + n.resultado)
+                }}</cca-etiqueta>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (anteriores().length) {
+        <h3>{{ t('turmas.anteriores') }}</h3>
+        <ul class="itens">
+          @for (x of anteriores(); track $index) {
+            <li>
+              <span>
+                <strong>{{ x.nome }}</strong>
+                <span class="suave"
+                  >{{ x.livro }} · {{ x.professor }} · {{ x.inicio | dataLocal }} –
+                  {{ x.fim | dataLocal }} · {{ t('saidas.' + x.saida) }}</span
+                >
+                @if (x.saida !== 'TRANSFERENCIA' && notas(x.chave); as n) {
+                  @if (!n.fechado) {
+                    <a class="ir" [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
+                      t('boletim.titulo')
+                    }}</a>
+                  }
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+      @if (a.nivelamentos.length) {
+        <h3>{{ t('nivelamento.titulo') }}</h3>
+        <ul class="itens">
+          @for (n of a.nivelamentos; track $index) {
+            <li>
+              <span>
+                <strong>{{ n.idioma }}: {{ n.nivel }}</strong>
+                <span class="suave"
+                  >{{ n.data | dataLocal }} · {{ n.resultado }} · {{ n.aplicadoPor }}
+                  @if (n.observacao) {
+                    <br />{{ n.observacao }}
+                  }
+                </span>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="cartao pilha">
+      <h2>{{ t('pessoas.dados') }}</h2>
+      <dl class="dados">
+        <div>
+          <dt>{{ t('pessoas.nascimento') }}</dt>
+          <dd>
+            {{ a.nascimento | dataLocal }} ({{ t('pessoas.anos', { n: idade(a.nascimento) }) }})
+          </dd>
+        </div>
+        @if (!a.restrito) {
+          <div>
+            <dt>{{ t('pessoas.cpf') }}</dt>
+            <dd>{{ a.cpf | mascara: 'cpf' }}</dd>
+          </div>
+        }
+        @if (a.genero) {
+          <div>
+            <dt>{{ t('pessoas.genero') }}</dt>
+            <dd>{{ t('pessoas.genero_' + a.genero) }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ t('pessoas.telefone') }}</dt>
+          <dd>{{ a.telefone | mascara: 'telefone' }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('pessoas.email') }}</dt>
+          <dd>{{ a.email || '–' }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('alunos.entrada') }}</dt>
+          <dd>{{ a.entrada | dataLocal }}</dd>
+        </div>
+        @if (!a.restrito) {
+          <div>
+            <dt>{{ t('pessoas.endereco') }}</dt>
+            <dd>{{ enderecoTexto(a.endereco) || '–' }}</dd>
+          </div>
+        }
+        @if (a.observacao) {
+          <div>
+            <dt>{{ t('alunos.observacao') }}</dt>
+            <dd>{{ a.observacao }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="cartao pilha">
+      <h2>{{ t('responsaveis.titulo') }}</h2>
+      <ul class="itens">
+        @for (r of a.responsaveis; track r.responsavelId) {
+          <li>
+            <span>
+              <strong>{{ r.nome }}</strong>
+              <span class="suave"
+                >{{ t('parentescos.' + r.parentesco) }} · {{ r.telefone | mascara: 'telefone' }}
+                @if (r.email) {
+                  · {{ r.email }}
+                }
+              </span>
+              @if (r.recebeComunicados) {
+                <span class="suave">{{ t('responsaveis.recebe') }}</span>
+              }
+            </span>
+            <span class="acoes">
+              @if (r.principal) {
+                <cca-etiqueta>{{ t('responsaveis.principal_curto') }}</cca-etiqueta>
+              }
+              @if (podeEditar) {
+                <a
+                  mat-stroked-button
+                  [routerLink]="['/alunos/responsaveis', r.responsavelId]"
+                  [attr.aria-label]="t('livros.editar') + ': ' + r.nome"
+                  >{{ t('livros.editar') }}</a
+                >
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="suave">{{ t('responsaveis.nenhum') }}</li>
+        }
+      </ul>
+    </section>
+
+    <cca-linha-do-tempo [movimentos]="a.movimentos" />
+
+    @if (podeEditar) {
+      <div class="acoes">
+        @if (a.situacao === 'ATIVO') {
+          <button mat-stroked-button [disabled]="ocupado()" (click)="mudarSituacao('INATIVO')">
+            {{ t('alunos.inativar') }}
+          </button>
+          <button mat-stroked-button [disabled]="ocupado()" (click)="mudarSituacao('DESISTENTE')">
+            {{ t('alunos.desistencia') }}
+          </button>
+        } @else {
+          <button mat-flat-button [disabled]="ocupado()" (click)="mudarSituacao('ATIVO')">
+            {{ t('alunos.reativar') }}
+          </button>
+        }
+      </div>
+    }
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>
