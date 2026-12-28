@@ -1,5 +1,17 @@
 # Testes
 
+## Fase 4, andamento por páginas (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 159 aprovados |
+| Navegador (`npm run e2e`) | 258 aprovados: 86 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 36 aprovados |
+| Build de produção | Sem código de simulação |
+
+O botão "Abrir aula", na lista de aulas da turma, não abria a data escolhida desde a etapa de frequência. Corrigido, com teste nos dois motores.
+Não testado: iPhone físico, Firefox, leitor de tela real.
+
 ## Fase 4, calendário acadêmico (28/12/2026)
 
 | Verificação | Resultado |
