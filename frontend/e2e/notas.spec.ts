@@ -133,6 +133,8 @@ test('boletim: observação, alterações para a coordenação e impressão', as
   await expect(page.getByLabel('Observação', { exact: true })).toBeHidden();
   await expect(page.getByRole('banner')).toBeHidden();
   await expect(page.getByText('Boa evolução na escrita.')).toBeVisible();
+  await expect(page.getByText('Assinatura da coordenação')).toBeVisible();
+  await expect(page.getByText('Assinatura dos pais ou responsáveis')).toBeVisible();
   // Só o Chromium gera PDF: a folha inteira cabe em uma página A4.
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
@@ -173,7 +175,7 @@ test('Espacio Joven: divide os pontos da unidade antes de lançar as notas', asy
   await campo('Thematic Class').fill('32,5');
   await expect(page.getByText('Faltam 9,5')).toBeVisible();
   await expect(salvar).toBeDisabled();
-  await campo('Workbook').fill('9,5');
+  await campo('Libro de ejercicios').fill('9,5');
   await expect(page.getByText('Total completo')).toBeVisible();
   await semProblemas(page);
   await salvar.click();

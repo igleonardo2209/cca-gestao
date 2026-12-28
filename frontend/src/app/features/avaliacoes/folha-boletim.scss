@@ -246,7 +246,7 @@ th,
 td {
   box-sizing: border-box;
   /* Livro com poucos critérios ocupa a mesma altura; com muitos, a folha cresce. */
-  height: clamp(calc(44 * var(--u)), calc(262 * var(--u) / var(--criterios)), calc(75 * var(--u)));
+  height: clamp(calc(44 * var(--u)), calc(225 * var(--u) / var(--criterios)), calc(75 * var(--u)));
   padding: 0 calc(4 * var(--u));
   text-align: center;
   border: solid var(--traco);
@@ -265,7 +265,7 @@ th:first-child {
   padding-left: calc(51 * var(--u));
   border-left: 0;
   text-align: left;
-  font-size: max(var(--piso), calc(25 * var(--u)));
+  font-size: max(var(--piso), calc(23 * var(--u)));
   font-weight: 700;
   line-height: 1;
   overflow-wrap: anywhere;
@@ -312,7 +312,7 @@ tbody .total > th:first-child {
 }
 small {
   display: block;
-  font-size: max(var(--piso), calc(20 * var(--u)));
+  font-size: max(var(--piso), calc(16 * var(--u)));
   font-weight: 400;
 }
 td small {
@@ -324,7 +324,7 @@ abbr {
 .resumo {
   display: grid;
   grid-template-columns: 422fr 567fr 476fr;
-  padding: calc(10 * var(--u)) 0 calc(20 * var(--u));
+  padding: calc(8 * var(--u)) 0;
   border: solid var(--azul);
   border-width: 1px 0;
 
@@ -387,6 +387,20 @@ abbr {
   &[data-tom='erro'] {
     color: #7d0810;
     background: #fbd3d6;
+  }
+}
+/* O espaço acima da linha é para assinar à mão no papel. */
+.assinaturas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 calc(120 * var(--u));
+  padding: calc(46 * var(--u)) calc(60 * var(--u)) 0;
+
+  p {
+    padding-top: calc(5 * var(--u));
+    border-top: 1px solid var(--tinta);
+    text-align: center;
+    font-size: max(var(--piso), calc(19 * var(--u)));
   }
 }
 footer {
@@ -505,6 +519,11 @@ footer {
   .etiqueta {
     padding: 4px 14px;
   }
+  .assinaturas {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding: 48px 10px 4px;
+  }
   footer {
     gap: 8px 16px;
     padding: 0 6px;
@@ -530,6 +549,7 @@ footer {
   }
   tr,
   .resumo,
+  .assinaturas,
   footer {
     break-inside: avoid;
   }

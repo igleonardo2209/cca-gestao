@@ -349,7 +349,10 @@ describe('notas na API simulada', () => {
 
   describe('Espacio Joven: o professor divide o que sobra da prova', () => {
     const partes = (...pontos: number[]) =>
-      NOMES.slice(2).map((criterio, i) => ({ criterio, pontos: pontos[i] }));
+      ['Thematic Class', 'Libro de ejercicios', 'Participação'].map((criterio, i) => ({
+        criterio,
+        pontos: pontos[i],
+      }));
     const dividir = (pontos: number[], prova = 1) =>
       chamar('PUT', `turmas/5/notas/${prova}/divisao`, partes(...pontos));
     beforeEach(() => entrar('direcao'));
@@ -367,7 +370,7 @@ describe('notas na API simulada', () => {
         expect(b.livros.find((l) => l.id === id)!.ativo!.criterios.map((c) => c.nome)).toEqual([
           'Prova escrita',
           'Thematic Class',
-          'Workbook',
+          'Libro de ejercicios',
           'Participação',
         ]);
     });

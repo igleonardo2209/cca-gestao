@@ -1009,7 +1009,9 @@
     "media": "Mínimo: {{media}}",
     "legenda_r": "R: nota obtenida en recuperación.",
     "legenda_recuperacao": "*: en recuperación.",
-    "legenda_parcial": "…: aún faltan notas."
+    "legenda_parcial": "…: aún faltan notas.",
+    "assinatura_coordenacao": "Firma de la coordinación",
+    "assinatura_responsaveis": "Firma de los padres o responsables"
   },
   "anos": {
     "titulo": "Año lectivo",

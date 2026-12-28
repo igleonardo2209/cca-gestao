@@ -1009,7 +1009,9 @@
     "media": "Pass mark: {{media}}",
     "legenda_r": "R: grade from a retake.",
     "legenda_recuperacao": "*: retake needed.",
-    "legenda_parcial": "…: grades still missing."
+    "legenda_parcial": "…: grades still missing.",
+    "assinatura_coordenacao": "Coordination signature",
+    "assinatura_responsaveis": "Parent or guardian signature"
   },
   "anos": {
     "titulo": "School year",

@@ -209,7 +209,7 @@ const PROVAS_ESPACIO: Record<string, number[]> = {
 const MINIMO_ESPACIO = 0.4;
 const espacio = (volume: string): Avaliacao => {
   // Estes livros não têm prova oral.
-  const livres = ['Thematic Class', 'Workbook', 'Participação'];
+  const livres = ['Thematic Class', 'Libro de ejercicios', 'Participação'];
   return {
     ...avaliacao(6, 1, [
       criterio('Prova escrita', 0),

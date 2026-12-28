@@ -44,4 +44,6 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Todos os boletins com a aparência da imagem enviada | Boletim refeito no modelo, na tela, na impressão e no PDF | D51 |
 | Todo o sistema com a aparência do dashboard enviado | Menu, topo, faixa do título, cartões, botões, tabelas e gráficos refeitos, com os dados reais do sistema | D52 |
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
+| Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
+| Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | No cartão da turma, mostrar onde ela está no livro, não a quantidade de alunos | Barra com as páginas feitas do livro | D53 |

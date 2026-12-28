@@ -319,6 +319,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 ### D51 — Boletim no modelo da escola
 - A escola enviou a imagem do boletim, e ele segue esse modelo em qualquer livro: moldura azul e vermelha, folha A4 deitada, tabela com o total em vermelho e o resumo embaixo (`folha-boletim`).
 - Medidas em proporção à largura da folha. No celular as mesmas peças ficam uma embaixo da outra; a impressão sai sempre como no modelo.
+- Todo boletim tem espaço para a assinatura da coordenação e dos pais ou responsáveis, acima da legenda, a pedido da escola. As linhas da tabela ficaram um pouco mais baixas para a folha continuar em uma página, mesmo com oito observações.
 - O modelo não previa observações nem os dados da escola (Configurações > Documentos): só aparecem quando existem, acima e abaixo da legenda.
 - Moldura e ícones são vetoriais. A águia de fundo foi recortada da imagem enviada. Letras Noto Sans e Noto Serif (licença OFL), as mais próximas do modelo.
 
@@ -342,5 +343,5 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - O livro marca o critério como "O professor divide" (`Criterio.livre`). Em cada turma e unidade, quem lança notas reparte o que falta entre esses critérios, antes da primeira nota. Zero tira o critério daquela unidade.
 - A divisão fica na cópia da avaliação que a turma já guarda (D09): não muda o livro nem as outras turmas. Muda até a primeira nota em um critério dividido, e fica no histórico da turma.
 - Supostos, a confirmar com a escola: uma prova por unidade e média 60.
-- Estes livros não têm prova oral (escola, 28/12/2026). Os critérios divididos são thematic class, workbook e participação. Tudo pode mudar no cadastro do livro.
+- Estes livros não têm prova oral (escola, 28/12/2026). Os critérios divididos são thematic class, libro de ejercicios (no lugar de workbook, a pedido da escola) e participação. Tudo pode mudar no cadastro do livro.
 - Os dados da demonstração são atualizados sem recomeçar do zero. Livro que alguém já tinha configurado fica como estava.

@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Boletim: espaço para a assinatura da coordenação e dos pais ou responsáveis.
 - Espacio Joven: valor da prova escrita de cada unidade, mínimo de 40% e divisão dos outros pontos pelo professor, em cada turma.
 - Turmas em cartões, com o progresso no livro e cor por idioma. A tabela continua no botão "Lista".
 - Visual novo em todo o sistema, no modelo enviado pela escola: menu, topo, faixa com ilustração, cartões coloridos, rosca por idioma e evolução em área.

@@ -375,7 +375,7 @@ T['notas: dividir os pontos do Espacio Joven'] = async (f) => {
   await f.achar('titulo', 'Unidade 1');
   await f.escrever('Thematic Class', '30');
   await f.achar('texto', 'Faltam 12');
-  await f.escrever('Workbook', '12');
+  await f.escrever('Libro de ejercicios', '12');
   await f.achar('texto', 'Total completo');
   await f.ok('divisão');
   await f.foto('divisao');
@@ -424,6 +424,8 @@ T['notas: lançar, recuperar e boletim'] = async (f) => {
   await f.escrever('Observação', 'Boa evolução.');
   await f.tocar('botao', 'Acrescentar observação');
   await f.conta('.folha .itens li', null, 1);
+  await f.achar('texto', 'Assinatura da coordenação');
+  await f.achar('texto', 'Assinatura dos pais ou responsáveis');
   await f.ok('boletim');
   await f.foto('boletim');
 };
