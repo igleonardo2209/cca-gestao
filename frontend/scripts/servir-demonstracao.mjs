@@ -12,6 +12,7 @@ const tipos = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
 };
 const cabecalhos = readFileSync(join(raiz, '_headers'), 'utf8')
@@ -23,6 +24,9 @@ createServer((pedido, resposta) => {
   const arquivo = join(raiz, decodeURIComponent(pedido.url.split('?')[0]));
   const serve = arquivo.startsWith(raiz) && existsSync(arquivo) && statSync(arquivo).isFile();
   for (const [nome, valor] of cabecalhos) resposta.setHeader(nome, valor);
-  resposta.setHeader('content-type', serve ? tipos[extname(arquivo)] : 'text/html; charset=utf-8');
+  resposta.setHeader(
+    'content-type',
+    serve ? (tipos[extname(arquivo)] ?? 'application/octet-stream') : 'text/html; charset=utf-8',
+  );
   resposta.end(readFileSync(serve ? arquivo : join(raiz, 'index.html')));
 }).listen(porta, () => console.log(`http://localhost:${porta}`));

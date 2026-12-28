@@ -324,7 +324,8 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 
 ### D52 — Visual no modelo da escola
 - A escola enviou a imagem de um dashboard e pediu essa aparência no sistema inteiro: menu, topo, faixa do título, cartões, botões, tabelas e gráficos.
-- A ilustração de Londres e a águia do menu foram recortadas dessa imagem. Se a escola tiver os originais em tamanho maior, basta trocar os dois arquivos em `public/marca`.
+- A ilustração de Londres foi recortada dessa imagem. Se a escola tiver o original em tamanho maior, basta trocar o arquivo em `public/marca`.
+- A águia do menu é a da marca, enviada depois pela escola e redesenhada em vetor (`aguia-menu.svg`). Aparece forte quando sobra espaço abaixo dos itens e suave quando fica atrás deles.
 - Onde a imagem tinha dados de exemplo, valem os do sistema: a variação dos números compara com o fim do mês passado e, sem diferença, diz isso.
 - O que a imagem não mostrava continua: módulos (agora em "Escola"), filtros dos gráficos (botão "Filtrar gráficos"), cartões extras do dashboard, tema escuro e celular.
 - Diferenças conscientes: o eixo da evolução começa em zero, para não exagerar o crescimento; o centro da rosca conta matrículas, porque quem estuda dois idiomas conta em cada um; Relatórios não tem a seta de submenu, porque não há submenu.

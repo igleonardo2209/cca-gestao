@@ -50,6 +50,7 @@ import { Icone } from '../shared/icone';
             </ul>
           </section>
         }
+        <div class="livre"></div>
       </nav>
       <button
         type="button"
@@ -81,15 +82,32 @@ import { Icone } from '../shared/icone';
       background: linear-gradient(#061a49, var(--menu) 40%);
       color: var(--menu-texto);
     }
-    /* A águia ao fundo, como na capa da escola. */
-    :host(:not(.estreito))::before {
+    /* A águia da marca: suave atrás dos itens e mais forte quando sobra espaço abaixo deles. */
+    :host(:not(.estreito))::before,
+    .livre::after {
       content: '';
       position: absolute;
-      inset: auto 14px 92px;
+      inset: auto 24px 106px;
       z-index: -1;
-      aspect-ratio: 708 / 435;
-      background: url('/marca/aguia-fundo.webp') center / contain no-repeat;
-      opacity: 0.09;
+      aspect-ratio: 960 / 639;
+      background: url('/marca/aguia-menu.svg') center / contain no-repeat;
+      opacity: 0.4;
+    }
+    .livre {
+      flex: 1;
+      container-type: size;
+      position: relative;
+      margin-bottom: -16px;
+    }
+    .livre::after {
+      display: none;
+      inset: auto 8px 4px;
+      opacity: 1;
+    }
+    @container (min-height: 156px) and (min-width: 200px) {
+      .livre::after {
+        display: block;
+      }
     }
     .marca {
       display: grid;
@@ -131,6 +149,8 @@ import { Icone } from '../shared/icone';
       height: 34px;
     }
     nav {
+      display: flex;
+      flex-direction: column;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
@@ -143,6 +163,9 @@ import { Icone } from '../shared/icone';
       font-weight: 500;
       margin: 14px 12px 6px;
       color: #c3ccea;
+    }
+    section {
+      flex: none;
     }
     section:first-child h2 {
       margin-top: 0;
