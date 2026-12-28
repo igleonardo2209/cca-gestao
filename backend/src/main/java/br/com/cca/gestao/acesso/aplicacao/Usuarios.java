@@ -1,0 +1,275 @@
+package br.com.cca.gestao.acesso.aplicacao;
+
+import br.com.cca.gestao.acesso.dominio.Evento;
+import br.com.cca.gestao.acesso.dominio.Usuario;
+import br.com.cca.gestao.acesso.infra.Movimentos;
+import br.com.cca.gestao.acesso.infra.PerfilRepository;
+import br.com.cca.gestao.acesso.infra.RegistroDeAcessos;
+import br.com.cca.gestao.acesso.infra.Sessoes;
+import br.com.cca.gestao.acesso.infra.UsuarioRepository;
+import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.equipe.aplicacao.Equipe;
+import br.com.cca.gestao.equipe.aplicacao.Pessoa;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Quem tem acesso ao sistema, e com qual cargo. */
+@Service
+@Transactional
+public class Usuarios {
+  public enum Situacao {
+    ATIVO,
+    BLOQUEADO,
+    DESATIVADO
+  }
+
+  /**
+   * @param id o mesmo do cadastro da pessoa na equipe
+   * @param provisoria ainda não trocou a senha provisória
+   */
+  public record Resumo(
+      long id,
+      String nome,
+      int foto,
+      String email,
+      Cargo cargo,
+      Situacao situacao,
+      boolean provisoria,
+      Instant ultimoAcesso) {}
+
+  public record Completo(
+      long id,
+      String nome,
+      int foto,
+      String email,
+      Cargo cargo,
+      Situacao situacao,
+      boolean provisoria,
+      Instant ultimoAcesso,
+      String tipo,
+      boolean proprio,
+      boolean doisFatores,
+      List<Movimentos.Movimento> movimentos) {}
+
+  public record SemAcesso(long id, String nome, String codigo, String email, Cargo cargo) {}
+
+  /** A senha provisória aparece uma única vez, para ser entregue à pessoa. */
+  public record ComSenha(Completo usuario, String senha) {
+    @Override
+    public String toString() {
+      return "ComSenha[…]";
+    }
+  }
+
+  private final UsuarioRepository usuarios;
+  private final PerfilRepository perfis;
+  private final Equipe equipe;
+  private final Sessoes sessoes;
+  private final RegistroDeAcessos acessos;
+  private final Movimentos movimentos;
+  private final Senhas senhas;
+  private final SegundaEtapa segundaEtapa;
+
+  Usuarios(
+      UsuarioRepository usuarios,
+      PerfilRepository perfis,
+      Equipe equipe,
+      Sessoes sessoes,
+      RegistroDeAcessos acessos,
+      Movimentos movimentos,
+      Senhas senhas,
+      SegundaEtapa segundaEtapa) {
+    this.usuarios = usuarios;
+    this.perfis = perfis;
+    this.equipe = equipe;
+    this.sessoes = sessoes;
+    this.acessos = acessos;
+    this.movimentos = movimentos;
+    this.senhas = senhas;
+    this.segundaEtapa = segundaEtapa;
+  }
+
+  @Transactional(readOnly = true)
+  public List<Resumo> listar() {
+    Map<Long, Pessoa> pessoas =
+        equipe.todas().stream().collect(Collectors.toMap(Pessoa::id, Function.identity()));
+    return usuarios.findAll().stream().map(u -> resumo(u, pessoas.get(u.colaboradorId()))).toList();
+  }
+
+  @Transactional(readOnly = true)
+  public Completo ver(long id, UsuarioAtual quem) {
+    return completo(usuarios.findByColaboradorId(id).orElseThrow(Falha::naoEncontrado), quem);
+  }
+
+  @Transactional(readOnly = true)
+  public List<SemAcesso> semAcesso() {
+    Set<Long> comAcesso =
+        usuarios.findAll().stream().map(Usuario::colaboradorId).collect(Collectors.toSet());
+    return equipe.ativas().stream()
+        .filter(p -> !comAcesso.contains(p.id()))
+        .map(p -> new SemAcesso(p.id(), p.nome(), p.codigo(), p.email(), sugerir(p)))
+        .toList();
+  }
+
+  public ComSenha criar(long colaboradorId, String email, Cargo cargo, UsuarioAtual quem) {
+    Pessoa p = equipe.achar(colaboradorId).filter(Pessoa::ativo).orElseThrow(Falha::invalido);
+    Falha.exigir(usuarios.findByColaboradorId(colaboradorId).isEmpty());
+    String limpo = conferirEmail(email, null);
+    conferirCargo(p, cargo);
+    String senha = Senhas.provisoria();
+    Usuario u =
+        usuarios.saveAndFlush(new Usuario(colaboradorId, cargo, limpo, senhas.resumir(senha)));
+    anotar(u, quem, "ACESSO_CRIADO", Map.of("cargo", cargo.name()));
+    return new ComSenha(completo(u, quem), senha);
+  }
+
+  public Completo alterar(long id, String email, Cargo cargo, UsuarioAtual quem) {
+    Usuario u = travar(id);
+    String limpo = conferirEmail(email, u);
+    if (cargo != u.cargo()) {
+      impedirProprio(u, quem);
+      conferirCargo(pessoa(u), cargo);
+      exigirOutraDirecao(u);
+      anotar(u, quem, "ACESSO_CARGO", Map.of("cargo", cargo.name()));
+      u.mudarCargo(cargo);
+      sessoes.encerrarTodas(u.id(), 0);
+    }
+    if (!limpo.equals(u.email())) {
+      anotar(u, quem, "ACESSO_EMAIL", Map.of("de", u.email(), "para", limpo));
+      u.mudarEmail(limpo);
+    }
+    return completo(u, quem);
+  }
+
+  public Completo desbloquear(long id, UsuarioAtual quem) {
+    Usuario u = travar(id);
+    if (!u.bloqueado()) throw new Falha(409, "conta_nao_bloqueada");
+    u.desbloquear();
+    anotar(u, quem, "ACESSO_DESBLOQUEIO", Map.of());
+    return completo(u, quem);
+  }
+
+  /** Para quem ficou sem o celular. A própria pessoa desliga em Minha conta, com a senha. */
+  public Completo desligarDoisFatores(long id, UsuarioAtual quem) {
+    Usuario u = travar(id);
+    impedirProprio(u, quem);
+    if (!u.doisFatores()) throw new Falha(409, "dois_fatores_desligado");
+    segundaEtapa.desligar(u);
+    acessos.anotar(Evento.DOIS_FATORES_DESLIGADO, u.id(), quem.aparelho());
+    sessoes.encerrarTodas(u.id(), 0);
+    anotar(u, quem, "ACESSO_DOIS_FATORES", Map.of());
+    return completo(u, quem);
+  }
+
+  public ComSenha novaSenha(long id, UsuarioAtual quem) {
+    Usuario u = travar(id);
+    impedirProprio(u, quem);
+    String senha = Senhas.provisoria();
+    u.definirSenha(senhas.resumir(senha), true);
+    u.desbloquear();
+    sessoes.encerrarTodas(u.id(), 0);
+    anotar(u, quem, "ACESSO_SENHA", Map.of());
+    return new ComSenha(completo(u, quem), senha);
+  }
+
+  public Completo ativar(long id, boolean ativo, UsuarioAtual quem) {
+    Usuario u = travar(id);
+    impedirProprio(u, quem);
+    if (!ativo) exigirOutraDirecao(u);
+    else if (!pessoa(u).ativo()) throw new Falha(409, "pessoa_desligada");
+    if (u.ativo() != ativo)
+      anotar(u, quem, ativo ? "ACESSO_REATIVADO" : "ACESSO_DESATIVADO", Map.of());
+    u.ativar(ativo);
+    if (!ativo) sessoes.encerrarTodas(u.id(), 0);
+    return completo(u, quem);
+  }
+
+  private Usuario travar(long colaboradorId) {
+    return usuarios.travarPorColaborador(colaboradorId).orElseThrow(Falha::naoEncontrado);
+  }
+
+  private Pessoa pessoa(Usuario u) {
+    return equipe.achar(u.colaboradorId()).orElseThrow();
+  }
+
+  private String conferirEmail(String email, Usuario atual) {
+    String limpo = email.trim().toLowerCase(Locale.ROOT);
+    boolean usado =
+        usuarios
+            .findByEmail(limpo)
+            .filter(x -> atual == null || !x.id().equals(atual.id()))
+            .isPresent();
+    if (usado) throw new Falha(409, "email_em_uso");
+    return limpo;
+  }
+
+  /** O professor só enxerga as turmas que são dele: o cargo depende do cadastro de professor. */
+  private static void conferirCargo(Pessoa p, Cargo cargo) {
+    if (cargo == Cargo.PROFESSOR && !p.professor()) throw new Falha(409, "cargo_exige_professor");
+  }
+
+  private static void impedirProprio(Usuario u, UsuarioAtual quem) {
+    if (u.id() == quem.id()) throw new Falha(409, "proprio_acesso");
+  }
+
+  /** Alguém precisa sempre poder entrar como direção. */
+  private void exigirOutraDirecao(Usuario u) {
+    if (u.cargo() != Cargo.DIRECAO) return;
+    // Uma decisão por vez: duas pessoas da direção não se retiram ao mesmo tempo.
+    perfis.travar(Cargo.DIRECAO);
+    boolean outra =
+        usuarios.findByCargo(Cargo.DIRECAO).stream()
+            .anyMatch(x -> !x.id().equals(u.id()) && x.ativo() && pessoa(x).ativo());
+    if (!outra) throw new Falha(409, "ultima_direcao");
+  }
+
+  /** Direção nunca é sugerida: quem cria o acesso escolhe de propósito. */
+  private static Cargo sugerir(Pessoa p) {
+    if (p.professor()) return Cargo.PROFESSOR;
+    return switch (p.cargo()) {
+      case "COORDENACAO" -> Cargo.COORDENACAO;
+      case "SECRETARIA" -> Cargo.SECRETARIA;
+      default -> null;
+    };
+  }
+
+  private void anotar(Usuario u, UsuarioAtual quem, String tipo, Map<String, String> dados) {
+    movimentos.anotar(u.id(), tipo, dados, quem.nome());
+  }
+
+  private static Resumo resumo(Usuario u, Pessoa p) {
+    Situacao s =
+        !u.ativo() || !p.ativo()
+            ? Situacao.DESATIVADO
+            : u.bloqueado() ? Situacao.BLOQUEADO : Situacao.ATIVO;
+    return new Resumo(
+        p.id(), p.nome(), 0, u.email(), u.cargo(), s, u.provisoria(), u.ultimoAcesso());
+  }
+
+  private Completo completo(Usuario u, UsuarioAtual quem) {
+    Pessoa p = pessoa(u);
+    Resumo r = resumo(u, p);
+    return new Completo(
+        r.id,
+        r.nome,
+        r.foto,
+        r.email,
+        r.cargo,
+        r.situacao,
+        r.provisoria,
+        r.ultimoAcesso,
+        p.tipo(),
+        u.id() == quem.id(),
+        u.doisFatores(),
+        movimentos.de(u.id()));
+  }
+}

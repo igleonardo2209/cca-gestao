@@ -1,6 +1,6 @@
 # Progresso
 
-**Fase atual:** 5, validação do frontend. Atualizado em 28/12/2026.
+**Fase atual:** 5, validação do frontend, com a base da Fase 6 adiantada. Atualizado em 28/12/2026.
 
 | Fase | Situação |
 | --- | --- |
@@ -9,7 +9,8 @@
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
 | 4. Frontend administrativo | Pronta com dados simulados, aprovada |
 | 5. Validação do frontend | Varredura técnica concluída (`docs/VALIDACAO_FRONTEND.md`); falta a revisão da escola |
-| 6 a 10 | Não iniciadas |
+| 6. Backend | Só a base (`backend/`, D49): entrada, sessões, duas etapas, usuários, permissões, alertas e auditoria. Os demais módulos esperam a revisão da escola |
+| 7 a 10 | Não iniciadas |
 
 ## Fase 4
 

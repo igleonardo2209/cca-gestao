@@ -46,6 +46,7 @@ Risco vencido volta a impedir a publicação.
 | Item | Resultado |
 | --- | --- |
 | Bibliotecas do frontend | 0 vulnerabilidades conhecidas |
+| Bibliotecas do servidor (100) | 0 vulnerabilidades conhecidas, na base OSV |
 | Bibliotecas da versão antiga em Django | 0 vulnerabilidades conhecidas |
 | Segredos em todo o histórico do repositório | Nenhum. Só a senha das contas de demonstração |
 | HTML montado sem proteção (`innerHTML`, `eval`) | Nenhum |
@@ -58,8 +59,23 @@ Não é uma avaliação completa: não há servidor para testar.
 ## Telas da Fase 4
 
 Prontas com dados simulados: verificação em duas etapas, sessões abertas, acessos, alertas, auditoria, backups e LGPD.
-O comportamento está testado, mas a proteção de verdade só existe quando o servidor repetir cada regra (Fase 6). Falta nele:
-- resposta igual para conta inexistente, bloqueada ou senha errada;
-- segredo das duas etapas cifrado e códigos de reserva guardados só como hash;
-- limite de tentativas por endereço de rede, além do aparelho;
-- anonimização feita por rotina com usuário próprio do banco, a única que pode limpar valores antigos da auditoria.
+
+## Base do servidor (Fase 6, em andamento)
+
+Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não está ligado às telas nem publicado:
+
+| Requisito | O que já há | O que falta |
+| --- | --- | --- |
+| 1 e 8. Autorização e privilégio mínimo | Rota sem permissão declarada é recusada; teste de todas as rotas com cada cargo | Alcance por turma, junto com os módulos de turmas e alunos |
+| 2. Sessões | Cookie `HttpOnly`, `Secure`, `SameSite`; expira parada e após 12 horas; troca após código e senha nova | — |
+| 3. Força bruta | Bloqueio da conta, limite por aparelho e por rede, resposta igual para conta inexistente, bloqueada ou senha errada | — |
+| 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS, disco e backups (Fase 9) |
+| 5. Segredos | Só por variável de ambiente; sem elas o servidor não liga | Cofre de segredos (Fase 9) |
+| 6. Arquivos | — | Módulo de anexos |
+| 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar | Consulta de fichas e exportação, junto com esses módulos |
+| 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe | IDOR por turma e aluno |
+| 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |
+| 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas | Muitas fichas abertas, backup com falha e aviso fora do sistema |
+| 13. Privacidade | Teste confere que e-mail, nome e senha não saem no registro do sistema | — |
+
+Falta também a anonimização feita por rotina com usuário próprio do banco, a única que pode limpar valores antigos da auditoria.

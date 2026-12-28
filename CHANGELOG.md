@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Base do servidor (`backend/`): entrada com bloqueio e limite de tentativas, sessões, duas etapas, usuários, permissões, alertas e auditoria, em PostgreSQL. Ainda não ligada às telas.
 - Demonstração online, com dados fictícios, para a revisão da escola.
 - Tutorial na primeira entrada, conforme o cargo, com botão para rever quando quiser.
 - Segurança: verificação em duas etapas, aparelhos conectados, tempo de sessão, registro de acessos, alertas e auditoria com antes e depois.

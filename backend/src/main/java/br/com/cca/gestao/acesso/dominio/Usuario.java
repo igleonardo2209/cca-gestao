@@ -1,0 +1,225 @@
+package br.com.cca.gestao.acesso.dominio;
+
+import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
+import br.com.cca.gestao.compartilhado.auditoria.ForaDaAuditoria;
+import br.com.cca.gestao.compartilhado.auditoria.Mascarado;
+import br.com.cca.gestao.compartilhado.auditoria.Sigiloso;
+import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Version;
+import java.time.Duration;
+import java.time.Instant;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+/** Conta de acesso de uma pessoa da equipe. */
+@Entity
+public class Usuario implements Auditavel {
+  private static final int MAX_TENTATIVAS = 5;
+
+  public enum Troca {
+    PROVISORIA,
+    VENCIDA
+  }
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @ForaDaAuditoria("nunca muda")
+  private long colaboradorId;
+
+  @Enumerated(EnumType.STRING)
+  private Cargo cargo;
+
+  @Mascarado(Mascarado.Tipo.EMAIL)
+  private String email;
+
+  @Sigiloso("senha")
+  private String senhaHash;
+
+  @ForaDaAuditoria("acompanha a senha")
+  private Instant senhaDesde;
+
+  private boolean provisoria;
+
+  @ForaDaAuditoria("os erros já ficam no registro de acessos")
+  private short tentativas;
+
+  private boolean bloqueado;
+
+  @ForaDaAuditoria("segredo; ligar e desligar aparece em doisFatores")
+  private byte[] totpSegredo;
+
+  private boolean doisFatores;
+
+  @ForaDaAuditoria("muda a cada entrada")
+  private long totpUltimo;
+
+  private boolean ativo = true;
+
+  @ForaDaAuditoria("muda a cada entrada")
+  private Instant ultimoAcesso;
+
+  @JdbcTypeCode(SqlTypes.JSON)
+  @ForaDaAuditoria("gosto pessoal")
+  private Preferencias preferencias = Preferencias.PADRAO;
+
+  @Version
+  @ForaDaAuditoria("controle de gravação simultânea")
+  private int versao;
+
+  protected Usuario() {}
+
+  public Usuario(long colaboradorId, Cargo cargo, String email, String senhaHash) {
+    this.colaboradorId = colaboradorId;
+    this.cargo = cargo;
+    this.email = email;
+    definirSenha(senhaHash, true);
+  }
+
+  /** Na quinta vez seguida, bloqueia. Devolve se bloqueou agora. */
+  public boolean errou() {
+    if (bloqueado) return false;
+    tentativas++;
+    bloqueado = tentativas >= MAX_TENTATIVAS;
+    return bloqueado;
+  }
+
+  public void entrou() {
+    tentativas = 0;
+    ultimoAcesso = Instant.now();
+  }
+
+  public void zerarTentativas() {
+    tentativas = 0;
+  }
+
+  public void desbloquear() {
+    bloqueado = false;
+    tentativas = 0;
+  }
+
+  public final void definirSenha(String hash, boolean provisoria) {
+    this.senhaHash = hash;
+    this.provisoria = provisoria;
+    this.senhaDesde = Instant.now();
+  }
+
+  public Troca trocaPendente(int validadeEmDias) {
+    return trocaPendente(provisoria, senhaDesde, validadeEmDias);
+  }
+
+  public static Troca trocaPendente(boolean provisoria, Instant desde, int validadeEmDias) {
+    if (provisoria) return Troca.PROVISORIA;
+    boolean vencida =
+        validadeEmDias > 0 && !Instant.now().isBefore(desde.plus(Duration.ofDays(validadeEmDias)));
+    return vencida ? Troca.VENCIDA : null;
+  }
+
+  public void prepararDoisFatores(byte[] segredoCifrado) {
+    totpSegredo = segredoCifrado;
+    doisFatores = false;
+    totpUltimo = 0;
+  }
+
+  public void ligarDoisFatores() {
+    doisFatores = true;
+  }
+
+  public void desligarDoisFatores() {
+    doisFatores = false;
+    totpSegredo = null;
+    totpUltimo = 0;
+  }
+
+  /** O mesmo código não vale duas vezes. */
+  public void usarPasso(long passo) {
+    totpUltimo = passo;
+  }
+
+  public void mudarCargo(Cargo novo) {
+    cargo = novo;
+  }
+
+  public void mudarEmail(String novo) {
+    email = novo;
+  }
+
+  public void ativar(boolean sim) {
+    ativo = sim;
+  }
+
+  public void preferir(Preferencias novas) {
+    preferencias = novas;
+  }
+
+  public Long id() {
+    return id;
+  }
+
+  public long colaboradorId() {
+    return colaboradorId;
+  }
+
+  public Cargo cargo() {
+    return cargo;
+  }
+
+  public String email() {
+    return email;
+  }
+
+  public String senhaHash() {
+    return senhaHash;
+  }
+
+  public boolean provisoria() {
+    return provisoria;
+  }
+
+  public boolean bloqueado() {
+    return bloqueado;
+  }
+
+  public byte[] totpSegredo() {
+    return totpSegredo;
+  }
+
+  public boolean doisFatores() {
+    return doisFatores;
+  }
+
+  public long totpUltimo() {
+    return totpUltimo;
+  }
+
+  public boolean ativo() {
+    return ativo;
+  }
+
+  public Instant ultimoAcesso() {
+    return ultimoAcesso;
+  }
+
+  public Preferencias preferencias() {
+    return preferencias;
+  }
+
+  @Override
+  public Registro registro() {
+    return new Registro(
+        "usuarios",
+        "usuario",
+        id.toString(),
+        "equipe",
+        colaboradorId,
+        "",
+        "/usuarios/" + colaboradorId);
+  }
+}

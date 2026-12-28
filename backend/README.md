@@ -1,0 +1,55 @@
+# Servidor do CCA Gestão
+
+Java 21, Spring Boot e PostgreSQL 16 ou mais novo. Por enquanto só a base: entrada, sessões, duas etapas, usuários, permissões, alertas e auditoria.
+As telas ainda usam dados simulados; a ligação é a Fase 7.
+
+## Testar
+
+Não precisa instalar banco: os testes baixam e ligam um PostgreSQL próprio.
+
+```bash
+mvn test
+```
+
+Bibliotecas com vulnerabilidade conhecida:
+
+```bash
+python3 scripts/verificar-bibliotecas.py
+```
+
+## Rodar
+
+1. Crie o banco com `scripts/criar-banco.sql`, trocando as duas senhas.
+2. Defina as variáveis. Nenhuma tem valor padrão, e nenhuma pode ir para o repositório.
+
+| Variável | O que é |
+| --- | --- |
+| `CCA_BANCO_URL` | `jdbc:postgresql://localhost:5432/cca` |
+| `CCA_BANCO_USUARIO`, `CCA_BANCO_SENHA` | `cca_app`: lê e grava, mas não muda a estrutura nem o histórico |
+| `CCA_MIGRACAO_USUARIO`, `CCA_MIGRACAO_SENHA` | `cca_dono`: só atualiza a estrutura |
+| `CCA_CHAVE` | 32 bytes em base64 (`openssl rand -base64 32`). **Guarde fora do servidor:** sem ela, as duas etapas de todos param de funcionar |
+| `CCA_COOKIE_SEGURO` | `false` só para desenvolver sem HTTPS em navegador que recuse cookie seguro em `localhost` |
+| `CCA_PROXY` | `native` só quando houver um proxy próprio na frente; senão o endereço de rede poderia ser forjado |
+
+3. Crie o primeiro acesso. A senha provisória aparece uma vez, no terminal:
+
+```bash
+LC_ALL=C.UTF-8 java -jar target/gestao-*.jar criar-direcao --nome="Nome da pessoa" --email=pessoa@escola.com
+```
+
+4. Ligue:
+
+```bash
+java -jar target/gestao-*.jar
+```
+
+**Direção trancada do lado de fora?** Este comando desbloqueia, reativa, desliga as duas etapas e dá uma senha provisória:
+
+```bash
+java -jar target/gestao-*.jar liberar-direcao --email=pessoa@escola.com
+```
+
+## Rota nova
+
+Toda rota declara `@Exige("permissao")`, `@Autenticado` ou `@Publico`. Sem isso ela é recusada e um teste falha.
+Toda entidade é `Auditavel` ou `@ForaDaAuditoria("motivo")`. Campo sensível leva `@Sigiloso` ou `@Mascarado`.

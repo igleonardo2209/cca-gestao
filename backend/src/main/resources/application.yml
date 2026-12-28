@@ -1,0 +1,51 @@
+# Nenhum segredo aqui: tudo que é senha ou chave vem do ambiente.
+spring:
+  application.name: cca-gestao
+  datasource:
+    # logServerErrorDetail=false: o detalhe do erro do banco cita o valor recusado (CPF, e-mail).
+    url: ${CCA_BANCO_URL}?logServerErrorDetail=false
+    username: ${CCA_BANCO_USUARIO}
+    password: ${CCA_BANCO_SENHA}
+    hikari.maximum-pool-size: 10
+  flyway:
+    # Só este usuário muda a estrutura. O da aplicação não altera nem apaga a auditoria.
+    user: ${CCA_MIGRACAO_USUARIO}
+    password: ${CCA_MIGRACAO_SENHA}
+    placeholders.aplicacao: ${CCA_BANCO_USUARIO}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-null-for-primitives: true
+    factory.constraints.read:
+      max-document-length: 1000000
+      max-nesting-depth: 20
+  web.resources.add-mappings: false
+  web.error.include-message: never
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  # "native" só quando houver um proxy próprio na frente; senão qualquer um inventaria o endereço de rede.
+  forward-headers-strategy: ${CCA_PROXY:none}
+  tomcat.max-swallow-size: 2MB
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health:
+    show-details: never
+    probes.enabled: false
+cca:
+  # 32 bytes em base64. Cifra o segredo das duas etapas e protege os códigos de reserva.
+  chave: ${CCA_CHAVE}
+  # Só o desenvolvimento em http://localhost desliga.
+  cookie-seguro: ${CCA_COOKIE_SEGURO:true}
+  # Pedidos por minuto. O endereço de rede é um só para a escola inteira.
+  limite-rede: 1500
+  limite-pessoa: 300
+logging.level:
+  # As mensagens do banco repetem valores recusados. O erro é registrado sem elas.
+  org.hibernate.orm.jdbc: "off"
+  org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"
+  org.springframework.web.servlet.PageNotFound: error

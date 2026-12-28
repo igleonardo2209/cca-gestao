@@ -1,0 +1,46 @@
+package br.com.cca.gestao.apoio;
+
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
+import org.springframework.boot.test.util.TestPropertyValues;
+import org.springframework.context.ApplicationContextInitializer;
+import org.springframework.context.ConfigurableApplicationContext;
+
+/**
+ * PostgreSQL de verdade, com os mesmos dois usuários da produção: um cria a estrutura, o outro só
+ * usa.
+ */
+public class Banco implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+  public static final EmbeddedPostgres PG = iniciar();
+
+  private static EmbeddedPostgres iniciar() {
+    try {
+      EmbeddedPostgres pg = EmbeddedPostgres.start();
+      try (Connection c = pg.getPostgresDatabase().getConnection();
+          var s = c.createStatement()) {
+        s.execute("CREATE ROLE cca_dono LOGIN PASSWORD 'x'");
+        s.execute("CREATE ROLE cca_app LOGIN PASSWORD 'x'");
+        s.execute("CREATE DATABASE cca OWNER cca_dono");
+      }
+      return pg;
+    } catch (IOException | SQLException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  @Override
+  public void initialize(ConfigurableApplicationContext contexto) {
+    TestPropertyValues.of(
+            "CCA_BANCO_URL=jdbc:postgresql://localhost:" + PG.getPort() + "/cca",
+            "CCA_BANCO_USUARIO=cca_app",
+            "CCA_BANCO_SENHA=x",
+            "CCA_MIGRACAO_USUARIO=cca_dono",
+            "CCA_MIGRACAO_SENHA=x",
+            "CCA_CHAVE=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "cca.limite-rede=100000",
+            "cca.limite-pessoa=100000")
+        .applyTo(contexto);
+  }
+}
