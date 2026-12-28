@@ -173,8 +173,9 @@ describe('fechamento do livro', () => {
     fechar();
     expect(b.turmas[0]).toMatchObject({ livroId: 2, situacao: 'ATIVA' });
     // O resultado entra no ano em que o livro terminou, com as aulas dos dois anos.
-    expect(b.resultados[0]).toMatchObject({ ano: 2028 });
-    expect(b.resultados[0].presencas).toBeGreaterThan(0);
+    const r = b.resultados.find((x) => x.turmaId === 1)!;
+    expect(r).toMatchObject({ ano: 2028 });
+    expect(r.presencas).toBeGreaterThan(0);
     const doAno = (n: number) => chamar<DetalheAno>('GET', `anos/${n}`).turmas.map((t) => t.chave);
     expect(doAno(2028)).toContain('1-1');
     expect(doAno(2027)).toEqual([]);

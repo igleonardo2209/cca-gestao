@@ -179,7 +179,11 @@
     "permissao_exclusiva": "Esta permissão não pode ser dada a este cargo.",
     "logo_invalida": "Use uma imagem PNG, JPG ou WebP de até 500 KB.",
     "idioma_em_uso": "{{nome}} tem livro ou turma em uso e não pode ser desativado.",
-    "nivel_em_uso": "O nível {{nivel}} de {{nome}} está em uso em um livro ou aluno."
+    "nivel_em_uso": "O nível {{nivel}} de {{nome}} está em uso em um livro ou aluno.",
+    "documento_sem_turma": "Este aluno não está em nenhuma turma ativa.",
+    "documento_sem_aulas": "Não há aulas registradas nesse período.",
+    "documento_sem_conclusao": "Este livro não consta como concluído com aprovação.",
+    "documento_sem_historico": "Este aluno ainda não tem histórico."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -201,7 +205,6 @@
     "fase": "Chega na Fase {{fase}}",
     "titulo": "Este módulo será construído na Fase {{fase}}",
     "champions": "Temporadas, turmas participantes, pontuação e classificação.",
-    "documentos": "Declarações, certificado por livro concluído e histórico escolar em PDF.",
     "relatorios": "Relatórios de alunos, frequência, notas, turmas e professores, em PDF e Excel.",
     "seguranca": "Registro de acessos, auditoria, backups e solicitações da LGPD."
   },
@@ -578,7 +581,11 @@
     "ACESSO_DESBLOQUEIO": "Conta desbloqueada",
     "ACESSO_SENHA": "Senha provisória gerada",
     "ACESSO_DESATIVADO": "Acesso desativado",
-    "ACESSO_REATIVADO": "Acesso reativado"
+    "ACESSO_REATIVADO": "Acesso reativado",
+    "DOCUMENTO_MATRICULA": "Emissão: declaração de matrícula {{numero}}",
+    "DOCUMENTO_FREQUENCIA": "Emissão: declaração de frequência {{numero}}",
+    "DOCUMENTO_CONCLUSAO": "Emissão: certificado de conclusão {{numero}}",
+    "DOCUMENTO_HISTORICO": "Emissão: histórico escolar {{numero}}"
   },
   "dias_curtos": {
     "1": "Seg",
@@ -1552,5 +1559,39 @@
     "niveis": "Níveis",
     "niveis_ajuda": "Separe com vírgula, como A1, A2, B1.",
     "idioma_ativo": "A escola oferece este idioma"
+  },
+  "documentos": {
+    "descricao": "Declarações, certificados e histórico escolar, com número e data.",
+    "emitir": "Emitir documento",
+    "nenhum": "Nenhum documento emitido ainda.",
+    "sem_validade": "Sem validade",
+    "abrir": "Abrir",
+    "numero": "Número",
+    "documento": "Documento",
+    "livro": "Livro concluído",
+    "data": "Emitido em",
+    "por": "Emitido por",
+    "MATRICULA": "Declaração de matrícula",
+    "FREQUENCIA": "Declaração de frequência",
+    "CONCLUSAO": "Certificado de conclusão",
+    "HISTORICO": "Histórico escolar",
+    "emitido_por": "emitido por {{nome}}",
+    "ver_todos": "Ver documentos",
+    "invalido": "O resultado deste livro mudou depois da emissão. Este certificado não vale mais; emita outro se for o caso.",
+    "escolha_aluno": "Escolha o aluno.",
+    "trocar": "Trocar aluno",
+    "escolher": "Escolher",
+    "ativo": "Ativo",
+    "fora": "Inativo",
+    "falta_MATRICULA": "Precisa estar em uma turma.",
+    "falta_FREQUENCIA": "Sem aulas registradas.",
+    "falta_CONCLUSAO": "Ainda não concluiu nenhum livro com aprovação.",
+    "falta_HISTORICO": "Ainda não estudou nenhum livro.",
+    "de": "De",
+    "ate": "Até",
+    "emitir_numerar": "Emitir e numerar",
+    "emitir_ajuda": "Confira a prévia abaixo. Depois de emitido, o documento recebe um número e não muda mais.",
+    "periodo_invalido": "Confira as datas: o início vem antes do fim, e o fim não passa de hoje.",
+    "pronto": "Documento emitido. Já pode imprimir."
   }
 }

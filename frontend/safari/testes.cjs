@@ -644,3 +644,26 @@ T['configurações: escola, documentos, regras e idiomas'] = async (f) => {
   await f.ir('/configuracoes/seguranca');
   await f.ok('senhas');
 };
+
+T['documentos: declaração, certificado e histórico'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/documentos/novo');
+  await f.ok('escolher aluno');
+  await f.ir('/documentos/novo?aluno=2');
+  await f.achar('texto', 'Prévia, sem número');
+  await f.ok('prévia');
+  await f.foto('documento-previa');
+  await f.tocar('campo', /^Certificado/);
+  await f.achar('texto', /has successfully completed/);
+  await f.tocar('botao', 'Emitir e numerar');
+  await f.achar('texto', 'No. 0001/2027');
+  await f.ok('certificado');
+  await f.foto('documento-certificado');
+  await f.ir('/documentos/novo?aluno=2');
+  await f.tocar('campo', /^Histórico/);
+  await f.tocar('botao', 'Emitir e numerar');
+  await f.achar('texto', 'Nº 0002/2027');
+  await f.ok('histórico');
+  await f.ir('/documentos');
+  await f.ok('lista');
+};

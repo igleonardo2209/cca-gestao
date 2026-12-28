@@ -1,0 +1,232 @@
+/* Papel: as cores não mudam no tema escuro. */
+:host {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  --azul: #061a5c;
+  --vermelho: #c8141e;
+}
+.folha {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  /* `clip`, e não `hidden`: com `hidden` a folha não cresceria com o conteúdo. */
+  overflow: clip;
+  /* Um pouco mais baixa que a A4, para nunca abrir uma segunda página. */
+  aspect-ratio: 297 / 208;
+  /* No celular o texto não encolhe abaixo do legível: a folha cresce para baixo. */
+  font-size: max(0.875rem, 1.65cqw);
+  line-height: 1.45;
+  text-align: center;
+  color: #1c2440;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 25%);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.folha::before {
+  content: '';
+  position: absolute;
+  inset: 2cqw;
+  border: 1px dashed #b9c0d6;
+}
+/* Triângulo azul com faixa vermelha; o de baixo é o mesmo, girado. */
+.canto {
+  position: absolute;
+  width: 19cqw;
+  height: 19cqw;
+  background: linear-gradient(
+    135deg,
+    var(--azul) 0 33%,
+    #fff 33% 34.5%,
+    var(--vermelho) 34.5% 42%,
+    #fff 42% 43.5%,
+    var(--azul) 43.5% 45.5%,
+    transparent 45.5%
+  );
+}
+.cima {
+  top: 0;
+  left: 0;
+}
+.baixo {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.miolo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 4.5cqw 9cqw 3cqw;
+  overflow-wrap: anywhere;
+}
+p,
+h2 {
+  margin: 0;
+}
+.logo {
+  width: auto;
+  height: auto;
+  max-width: max(110px, 19cqw);
+  max-height: max(60px, 9cqw);
+}
+h2 {
+  display: grid;
+  text-transform: uppercase;
+  color: var(--azul);
+}
+.titulo {
+  font-size: max(1.75rem, 7cqw);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+.sub {
+  margin: 0.5em 0 0 0.45em;
+  font-size: 1.15em;
+  font-weight: 500;
+  letter-spacing: 0.45em;
+}
+.faixa {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  width: 100%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fff;
+
+  span {
+    padding: 0.3em 2.4em;
+    border-radius: 99px;
+    background: var(--vermelho);
+  }
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #b9c0d6;
+  }
+}
+.nome {
+  min-width: 60%;
+  padding: 0 1em 0.15em;
+  border-bottom: 1px solid var(--azul);
+  font-size: max(1.375rem, 3.3cqw);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--azul);
+}
+.texto {
+  max-width: 44em;
+  text-wrap: balance;
+}
+.fim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em 3em;
+  align-items: end;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 6cqw;
+  box-sizing: border-box;
+}
+/* Espaço para assinar à mão depois de impresso. */
+.assinatura {
+  display: grid;
+  min-width: 17em;
+  margin-top: 2.6em;
+  padding-top: 0.3em;
+  border-top: 1px solid #1c2440;
+}
+.registro {
+  display: grid;
+  font-size: 0.85em;
+}
+.escola {
+  padding: 0 7cqw;
+  font-size: max(0.75rem, 1.05cqw);
+  color: #525b78;
+  white-space: pre-line;
+}
+.demo {
+  display: block;
+  color: var(--vermelho);
+}
+.compacto {
+  .miolo {
+    padding-top: 3cqw;
+    gap: 0.2em;
+  }
+  .logo {
+    max-height: max(60px, 6.5cqw);
+  }
+  .titulo {
+    font-size: max(1.75rem, 5cqw);
+  }
+  .sub {
+    margin-top: 0.2em;
+    font-size: 1em;
+  }
+  .nome {
+    font-size: max(1.25rem, 2.5cqw);
+  }
+  .escola {
+    font-size: max(0.75rem, 0.85cqw);
+    line-height: 1.25;
+  }
+}
+@container (max-width: 560px) {
+  .folha {
+    aspect-ratio: auto;
+  }
+  .miolo {
+    gap: 14px;
+    padding: 56px 28px 64px;
+  }
+  .sub {
+    letter-spacing: 0.25em;
+  }
+  .fim {
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+@media print {
+  :host {
+    max-width: none;
+  }
+  .folha {
+    box-shadow: none;
+    font-size: 1.65cqw;
+    break-inside: avoid;
+  }
+  .titulo {
+    font-size: 7cqw;
+  }
+  .nome {
+    font-size: 3.3cqw;
+  }
+  .escola {
+    font-size: 1.05cqw;
+  }
+  .compacto .titulo {
+    font-size: 5cqw;
+  }
+  .compacto .nome {
+    font-size: 2.5cqw;
+  }
+  .compacto .escola {
+    font-size: 0.85cqw;
+  }
+}

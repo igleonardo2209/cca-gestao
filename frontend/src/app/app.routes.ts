@@ -280,6 +280,27 @@ export const routes: Routes = [
           import('./features/notificacoes/notificacoes').then((m) => m.PaginaNotificacoes),
       },
       {
+        path: 'documentos',
+        canActivate: [exigePermissao('documentos:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/documentos/documentos').then((m) => m.Documentos),
+          },
+          {
+            path: 'novo',
+            loadComponent: () =>
+              import('./features/documentos/emitir').then((m) => m.EmitirDocumento),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/documentos/documento').then((m) => m.PaginaDocumento),
+          },
+        ],
+      },
+      {
         path: 'usuarios',
         canActivate: [exigePermissao('usuarios:ver')],
         children: [

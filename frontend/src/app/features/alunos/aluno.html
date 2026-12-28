@@ -5,6 +5,11 @@
     @let a = dados()!.aluno;
     <cca-cabecalho-pagina [titulo]="a.nome" [descricao]="a.codigo">
       <a mat-stroked-button routerLink="/alunos">{{ t('alunos.voltar') }}</a>
+      @if (podeDocumentos) {
+        <a mat-stroked-button routerLink="/documentos/novo" [queryParams]="{ aluno: a.id }">{{
+          t('documentos.emitir')
+        }}</a>
+      }
       @if (podeEditar) {
         <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
       }

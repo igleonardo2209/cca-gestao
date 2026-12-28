@@ -183,7 +183,7 @@ import { ItemPainel, PreferenciasPainel, Tamanho } from './modelos';
     .cdk-drag-placeholder {
       opacity: 0.35;
     }
-    .cdk-drag-animating,
+    /* Sem animar a soltura: a ordem só seria gravada no fim dela, e um toque nesse meio-tempo a embaralhava. */
     .cdk-drop-list-dragging .peca:not(.cdk-drag-placeholder) {
       transition: transform 0.2s;
     }

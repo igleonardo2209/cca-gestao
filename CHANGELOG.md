@@ -3,6 +3,8 @@
 ## Não publicado
 
 ### Adicionado
+- Documentos: declaração de matrícula, declaração de frequência, certificado e histórico escolar, com prévia, numeração e segunda via. Os dados de demonstração voltam ao estado inicial.
+- Correção no dashboard: mover um cartão logo depois de arrastar outro podia embaralhar a ordem.
 - Usuários: novo acesso com senha provisória, desbloqueio, nova senha, mudança de cargo e desativação.
 - Permissões de cada cargo, com histórico e volta ao padrão.
 - Configurações: dados da escola, documentos, regras e alertas, idiomas e níveis, política de senhas. O boletim já usa o cabeçalho da escola. Seus dados de demonstração voltam ao estado inicial nesta versão.

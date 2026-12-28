@@ -23,7 +23,9 @@ Comunicados e notificações, com dados simulados. O envio na hora pelo servidor
 
 Usuários, permissões e configurações, com dados simulados. O segundo fator fica com Segurança.
 
-Falta: documentos, relatórios, CCA Champions, auditoria e LGPD.
+Documentos acadêmicos, com dados simulados: declarações, certificado e histórico.
+
+Falta: relatórios, CCA Champions, auditoria e LGPD.
 
 ## Fase 3
 

@@ -1,3 +1,5 @@
+import type { DocumentoGravado } from './documentos';
+import { resultadosIniciais } from './resultados-iniciais';
 import {
   CargoEditavel,
   expandir,
@@ -97,6 +99,7 @@ export interface Banco {
   comunicados: ComunicadoGravado[];
   notificacoes: NotificacaoGravada[];
   resultados: ResultadoGravado[];
+  documentos: DocumentoGravado[];
   parametros: Regras;
   cargos: Record<CargoEditavel, RegraCargo>;
   configuracao: Omit<Configuracao, 'regras' | 'idiomas'>;
@@ -106,7 +109,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 14;
+export const VERSAO_BANCO = 15;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -252,7 +255,8 @@ export const bancoInicial = (): Banco => {
     arquivos: [],
     comunicados: comunicadosIniciais({ id: 4, nome: 'Helena Prado' }),
     notificacoes: [],
-    resultados: [],
+    resultados: resultadosIniciais(pessoas.alunos, livros),
+    documentos: [],
     parametros: { ...REGRAS_PADRAO },
     cargos: structuredClone(CARGOS_PADRAO),
     configuracao: configuracaoInicial(),

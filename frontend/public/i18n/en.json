@@ -179,7 +179,11 @@
     "permissao_exclusiva": "This permission cannot be given to this role.",
     "logo_invalida": "Use a PNG, JPG or WebP image up to 500 KB.",
     "idioma_em_uso": "{{nome}} has books or classes in use and cannot be disabled.",
-    "nivel_em_uso": "Level {{nivel}} of {{nome}} is in use by a book or student."
+    "nivel_em_uso": "Level {{nivel}} of {{nome}} is in use by a book or student.",
+    "documento_sem_turma": "This student is not in any active class.",
+    "documento_sem_aulas": "There are no recorded lessons in this period.",
+    "documento_sem_conclusao": "This book is not recorded as completed with a pass.",
+    "documento_sem_historico": "This student has no academic record yet."
   },
   "tabela": {
     "buscar": "Search",
@@ -201,7 +205,6 @@
     "fase": "Arrives in Phase {{fase}}",
     "titulo": "This module will be built in Phase {{fase}}",
     "champions": "Seasons, participating classes, scores and ranking.",
-    "documentos": "Statements, a certificate per completed book and transcripts in PDF.",
     "relatorios": "Student, attendance, grade, class and teacher reports in PDF and Excel.",
     "seguranca": "Access log, audit trail, backups and data privacy requests."
   },
@@ -578,7 +581,11 @@
     "ACESSO_DESBLOQUEIO": "Account unlocked",
     "ACESSO_SENHA": "Temporary password generated",
     "ACESSO_DESATIVADO": "Access disabled",
-    "ACESSO_REATIVADO": "Access restored"
+    "ACESSO_REATIVADO": "Access restored",
+    "DOCUMENTO_MATRICULA": "Issued: enrollment statement {{numero}}",
+    "DOCUMENTO_FREQUENCIA": "Issued: attendance statement {{numero}}",
+    "DOCUMENTO_CONCLUSAO": "Issued: certificate of completion {{numero}}",
+    "DOCUMENTO_HISTORICO": "Issued: transcript {{numero}}"
   },
   "dias_curtos": {
     "1": "Mon",
@@ -1552,5 +1559,39 @@
     "niveis": "Levels",
     "niveis_ajuda": "Separate with commas, as in A1, A2, B1.",
     "idioma_ativo": "The school offers this language"
+  },
+  "documentos": {
+    "descricao": "Statements, certificates and transcripts, numbered and dated.",
+    "emitir": "Issue document",
+    "nenhum": "No documents issued yet.",
+    "sem_validade": "No longer valid",
+    "abrir": "Open",
+    "numero": "Number",
+    "documento": "Document",
+    "livro": "Completed book",
+    "data": "Issued on",
+    "por": "Issued by",
+    "MATRICULA": "Enrollment statement",
+    "FREQUENCIA": "Attendance statement",
+    "CONCLUSAO": "Certificate of completion",
+    "HISTORICO": "Transcript",
+    "emitido_por": "issued by {{nome}}",
+    "ver_todos": "See documents",
+    "invalido": "The result for this book changed after this was issued. This certificate is no longer valid; issue another if needed.",
+    "escolha_aluno": "Choose the student.",
+    "trocar": "Change student",
+    "escolher": "Choose",
+    "ativo": "Active",
+    "fora": "Inactive",
+    "falta_MATRICULA": "The student must be in a class.",
+    "falta_FREQUENCIA": "No recorded lessons.",
+    "falta_CONCLUSAO": "No book completed with a pass yet.",
+    "falta_HISTORICO": "No book studied yet.",
+    "de": "From",
+    "ate": "To",
+    "emitir_numerar": "Issue and number",
+    "emitir_ajuda": "Check the preview below. Once issued, the document gets a number and no longer changes. The document text is always in Portuguese.",
+    "periodo_invalido": "Check the dates: the start comes before the end, and the end is not after today.",
+    "pronto": "Document issued. Ready to print."
   }
 }

@@ -179,7 +179,11 @@
     "permissao_exclusiva": "Este permiso no se puede dar a este cargo.",
     "logo_invalida": "Use una imagen PNG, JPG o WebP de hasta 500 KB.",
     "idioma_em_uso": "{{nome}} tiene libro o clase en uso y no se puede desactivar.",
-    "nivel_em_uso": "El nivel {{nivel}} de {{nome}} está en uso en un libro o alumno."
+    "nivel_em_uso": "El nivel {{nivel}} de {{nome}} está en uso en un libro o alumno.",
+    "documento_sem_turma": "Este alumno no está en ninguna clase activa.",
+    "documento_sem_aulas": "No hay clases registradas en ese período.",
+    "documento_sem_conclusao": "Este libro no consta como terminado con aprobación.",
+    "documento_sem_historico": "Este alumno todavía no tiene historial."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -201,7 +205,6 @@
     "fase": "Llega en la Fase {{fase}}",
     "titulo": "Este módulo se construirá en la Fase {{fase}}",
     "champions": "Temporadas, grupos participantes, puntuación y clasificación.",
-    "documentos": "Constancias, certificado por libro terminado e historial académico en PDF.",
     "relatorios": "Informes de alumnos, asistencia, notas, grupos y profesores, en PDF y Excel.",
     "seguranca": "Registro de accesos, auditoría, copias de seguridad y solicitudes de privacidad."
   },
@@ -578,7 +581,11 @@
     "ACESSO_DESBLOQUEIO": "Cuenta desbloqueada",
     "ACESSO_SENHA": "Contraseña provisional generada",
     "ACESSO_DESATIVADO": "Acceso desactivado",
-    "ACESSO_REATIVADO": "Acceso reactivado"
+    "ACESSO_REATIVADO": "Acceso reactivado",
+    "DOCUMENTO_MATRICULA": "Emisión: constancia de matrícula {{numero}}",
+    "DOCUMENTO_FREQUENCIA": "Emisión: constancia de asistencia {{numero}}",
+    "DOCUMENTO_CONCLUSAO": "Emisión: certificado de finalización {{numero}}",
+    "DOCUMENTO_HISTORICO": "Emisión: historial académico {{numero}}"
   },
   "dias_curtos": {
     "1": "Lun",
@@ -1552,5 +1559,39 @@
     "niveis": "Niveles",
     "niveis_ajuda": "Separe con comas, como A1, A2, B1.",
     "idioma_ativo": "La escuela ofrece este idioma"
+  },
+  "documentos": {
+    "descricao": "Constancias, certificados e historial académico, con número y fecha.",
+    "emitir": "Emitir documento",
+    "nenhum": "Todavía no se emitió ningún documento.",
+    "sem_validade": "Sin validez",
+    "abrir": "Abrir",
+    "numero": "Número",
+    "documento": "Documento",
+    "livro": "Libro terminado",
+    "data": "Emitido el",
+    "por": "Emitido por",
+    "MATRICULA": "Constancia de matrícula",
+    "FREQUENCIA": "Constancia de asistencia",
+    "CONCLUSAO": "Certificado de finalización",
+    "HISTORICO": "Historial académico",
+    "emitido_por": "emitido por {{nome}}",
+    "ver_todos": "Ver documentos",
+    "invalido": "El resultado de este libro cambió después de la emisión. Este certificado ya no vale; emite otro si corresponde.",
+    "escolha_aluno": "Elige al alumno.",
+    "trocar": "Cambiar alumno",
+    "escolher": "Elegir",
+    "ativo": "Activo",
+    "fora": "Inactivo",
+    "falta_MATRICULA": "Debe estar en una clase.",
+    "falta_FREQUENCIA": "Sin clases registradas.",
+    "falta_CONCLUSAO": "Todavía no terminó ningún libro con aprobación.",
+    "falta_HISTORICO": "Todavía no estudió ningún libro.",
+    "de": "Desde",
+    "ate": "Hasta",
+    "emitir_numerar": "Emitir y numerar",
+    "emitir_ajuda": "Revisa la vista previa abajo. Una vez emitido, el documento recibe un número y ya no cambia. El texto del documento va siempre en portugués.",
+    "periodo_invalido": "Revisa las fechas: el inicio va antes del fin, y el fin no pasa de hoy.",
+    "pronto": "Documento emitido. Ya se puede imprimir."
   }
 }

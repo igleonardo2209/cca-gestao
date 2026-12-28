@@ -494,6 +494,8 @@ CREATE TABLE documento_emitido (       -- guarda o registro da emissão, não o 
   numero text NOT NULL UNIQUE, tipo text NOT NULL
     CHECK (tipo IN ('MATRICULA','FREQUENCIA','CONCLUSAO','HISTORICO')),
   aluno_id bigint NOT NULL REFERENCES aluno,
+  conteudo jsonb NOT NULL,             -- o que o documento dizia no dia, para a segunda via sair igual
+  resultado_livro_id bigint REFERENCES resultado_livro ON DELETE SET NULL, -- certificado sem resultado aprovado não vale mais
   emitido_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now()
 );
 

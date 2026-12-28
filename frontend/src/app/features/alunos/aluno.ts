@@ -63,6 +63,7 @@ export class FichaAluno {
   readonly id = input.required<string>();
 
   protected readonly podeEditar = inject(SessaoService).pode('alunos:editar');
+  protected readonly podeDocumentos = inject(SessaoService).pode('documentos:ver');
   protected readonly tom = TOM_SITUACAO;
   protected readonly tomResultado = TOM_RESULTADO;
   protected readonly enderecoTexto = enderecoTexto;

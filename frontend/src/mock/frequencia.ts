@@ -72,7 +72,13 @@ function totais(b: Banco, situacoes: Presenca[]): Totais {
 const doPeriodo = (ano: number) => [`${ano}-01-01`, `${ano}-12-31`] as const;
 
 /** A frequência é do aluno no idioma: quem troca de turma leva a sua. */
-function doAluno(b: Banco, alunoId: number, idioma: string, de: string, ate: string): Totais {
+export function frequenciaNoPeriodo(
+  b: Banco,
+  alunoId: number,
+  idioma: string,
+  de: string,
+  ate: string,
+): Totais {
   const turmas = new Set(b.turmas.filter((t) => t.idioma === idioma).map((t) => t.id));
   return totais(
     b,
@@ -92,7 +98,7 @@ export const noLivro = (b: Banco, livros: TurmaGravada[], alunoId: number): Tota
 
 /** A mesma conta do módulo de frequência: o idioma todo, no ano corrente. */
 export const frequenciaNoAno = (b: Banco, alunoId: number, idioma: string): Totais =>
-  doAluno(b, alunoId, idioma, ...doPeriodo(new Date().getFullYear()));
+  frequenciaNoPeriodo(b, alunoId, idioma, ...doPeriodo(new Date().getFullYear()));
 
 /** Totais do ano corrente. O professor só recebe os idiomas em que dá aula ao aluno. */
 export function frequenciaDoAluno(b: Banco, alunoId: number): FrequenciaIdioma[] {
@@ -125,7 +131,7 @@ function painel(b: Banco, turmas: TurmaGravada[], inicio?: string, fim?: string)
           turmaId: t.id,
           turma: t.nome,
           idioma: t.idioma,
-          ...doAluno(b, id, t.idioma, de, ate),
+          ...frequenciaNoPeriodo(b, id, t.idioma, de, ate),
         };
       }),
   );

@@ -243,3 +243,12 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - O CNPJ aceita letras, conforme o formato em vigor desde 2026.
 - Logo: PNG, JPG ou WebP, redesenhada no navegador em tamanho menor. SVG é recusado, porque pode carregar código.
 - Limites de anexos (5 arquivos de 10 MB) continuam fixos.
+
+### D40 — Documentos acadêmicos
+- Quatro documentos: declaração de matrícula (vínculo ativo com turma), declaração de frequência (período escolhido, falta justificada fora da conta), certificado (um por livro concluído com aprovação) e histórico (aprovações, reprovações e o que está em andamento).
+- A prévia não numera. Ao emitir, o documento recebe número sequencial no ano (`0001/2027`) e guarda o que dizia: a segunda via sai igual, mesmo que o cadastro mude. Só a logo é a atual. O PDF não é guardado.
+- Certificado cujo resultado foi reaberto ou mudou aparece como sem validade e não se imprime. O registro fica.
+- O texto é fixo em português, qualquer que seja o idioma da tela. O certificado é em inglês e segue o modelo impresso que a escola já entrega: papel deitado, cantos azul e vermelho, faixa com o livro.
+- Assinatura sempre à mão, em espaço próprio. Nada de assinatura digitalizada.
+- Na demonstração, todo documento sai marcado como sem validade.
+- Até existir o servidor, o PDF sai pela impressão do navegador (D17).

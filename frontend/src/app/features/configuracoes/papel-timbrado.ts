@@ -7,7 +7,7 @@ import { Papel } from './modelos';
   selector: 'cca-papel-topo',
   imports: [TranslocoDirective],
   template: `
-    <ng-container *transloco="let t">
+    <ng-container *transloco="let t; lang: idioma()">
       <div class="escola">
         @if (papel().logo; as logo) {
           <img class="propria" [src]="logo" [alt]="papel().nome" />
@@ -91,4 +91,6 @@ import { Papel } from './modelos';
 })
 export class PapelTopo {
   readonly papel = input.required<Papel>();
+  /** Documento oficial fixa o português; sem isto, segue o idioma da tela. */
+  readonly idioma = input<string>();
 }

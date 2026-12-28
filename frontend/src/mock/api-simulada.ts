@@ -10,6 +10,7 @@ import {
   UsuarioSimulado,
   VERSAO_BANCO,
 } from './dados';
+import { rotasDocumentos } from './documentos';
 import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
 import { rotasAndamento } from './andamento';
@@ -142,6 +143,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
+    rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
     rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');
