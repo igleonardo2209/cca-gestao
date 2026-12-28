@@ -483,6 +483,33 @@ td .mat-mdc-outlined-button {
   padding: 0;
   list-style: none;
 }
+/* Cor de cada idioma, com a segunda classe dada por `tomDoIdioma`. */
+.tom-idioma {
+  --tom: var(--roxo);
+  --tom-fundo: var(--roxo-fundo);
+  --tom-selo: var(--roxo-selo);
+}
+.tom-idioma.azul {
+  --tom: var(--azul);
+  --tom-fundo: var(--azul-fundo);
+  --tom-selo: var(--azul-selo);
+}
+.tom-idioma.vermelho {
+  --tom: var(--vermelho);
+  --tom-fundo: var(--vermelho-fundo);
+  --tom-selo: var(--vermelho-selo);
+}
+.pilula {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--tom-fundo);
+  color: var(--tom);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 /* Ícone em um quadrado de cor suave. */
 .selo {
   display: grid;

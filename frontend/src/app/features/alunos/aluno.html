@@ -15,20 +15,71 @@
       }
     </cca-cabecalho-pagina>
 
-    <cca-foto-perfil
-      [nome]="a.nome"
-      dono="alunos"
-      [id]="a.id"
-      [foto]="a.foto"
-      (fotoChange)="trocarFoto()"
-      [editavel]="podeEditar && !a.anonimizado"
-    />
-    <div class="situacao">
-      <cca-etiqueta [tom]="tom[a.situacao]">{{ t('alunos.' + a.situacao) }}</cca-etiqueta>
-      @if (a.exigeNivelamento) {
-        <cca-etiqueta tom="aviso">{{ t('alunos.exige_nivelamento') }}</cca-etiqueta>
-      }
-    </div>
+    <section class="cartao pilha">
+      <h2>{{ t('pessoas.dados') }}</h2>
+      <div class="perfil">
+        <div class="quem">
+          <cca-foto-perfil
+            [nome]="a.nome"
+            dono="alunos"
+            [id]="a.id"
+            [foto]="a.foto"
+            (fotoChange)="trocarFoto()"
+            [editavel]="podeEditar && !a.anonimizado"
+          />
+          <div class="situacao">
+            <cca-etiqueta [tom]="tom[a.situacao]">{{ t('alunos.' + a.situacao) }}</cca-etiqueta>
+            @if (a.exigeNivelamento) {
+              <cca-etiqueta tom="aviso">{{ t('alunos.exige_nivelamento') }}</cca-etiqueta>
+            }
+          </div>
+        </div>
+        <dl class="dados">
+          <div>
+            <dt>{{ t('pessoas.nascimento') }}</dt>
+            <dd>
+              {{ a.nascimento | dataLocal }} ({{ t('pessoas.anos', { n: idade(a.nascimento) }) }})
+            </dd>
+          </div>
+          @if (!a.restrito) {
+            <div>
+              <dt>{{ t('pessoas.cpf') }}</dt>
+              <dd>{{ a.cpf | mascara: 'cpf' }}</dd>
+            </div>
+          }
+          @if (a.genero) {
+            <div>
+              <dt>{{ t('pessoas.genero') }}</dt>
+              <dd>{{ t('pessoas.genero_' + a.genero) }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ t('pessoas.telefone') }}</dt>
+            <dd>{{ a.telefone | mascara: 'telefone' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('pessoas.email') }}</dt>
+            <dd>{{ a.email || '–' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('alunos.entrada') }}</dt>
+            <dd>{{ a.entrada | dataLocal }}</dd>
+          </div>
+          @if (!a.restrito) {
+            <div>
+              <dt>{{ t('pessoas.endereco') }}</dt>
+              <dd>{{ enderecoTexto(a.endereco) || '–' }}</dd>
+            </div>
+          }
+          @if (a.observacao) {
+            <div>
+              <dt>{{ t('alunos.observacao') }}</dt>
+              <dd>{{ a.observacao }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </section>
 
     <cca-lista-risco titulo="riscos.atencao" [alunoId]="a.id" />
 
@@ -41,44 +92,56 @@
           </button>
         }
       </div>
-      <ul class="itens">
+      <ul class="percursos">
         @for (p of a.percursos; track p.idioma) {
-          <li>
-            <span>
-              <strong>{{ p.idioma }}</strong>
-              <span class="suave"
-                >{{ livro(p.livroId)?.nome }}
+          @let x = turmaAtual(p.idioma);
+          <li class="percurso tom-idioma" [class]="tomDoIdioma(p.idioma)">
+            <div class="cabeca">
+              <span>
+                <strong>{{ p.idioma }}</strong>
+                {{ livro(p.livroId)?.nome }}
                 @if (livro(p.livroId)?.nivel; as n) {
-                  · {{ n }}
+                  <span class="suave">· {{ n }}</span>
                 }
               </span>
-              @if (frequencia(p.idioma); as f) {
-                <span class="suave"
-                  >{{ t('frequencia.no_ano') }}: {{ f.percentual | percentual }} ·
-                  {{ t('frequencia.contagem', f) }}</span
-                >
+              <cca-etiqueta [tom]="p.situacao === 'EM_CURSO' ? 'sucesso' : 'neutro'">{{
+                t('alunos.' + p.situacao)
+              }}</cca-etiqueta>
+            </div>
+            @if (frequencia(p.idioma); as f) {
+              <cca-medida-cartao
+                [rotulo]="t('frequencia.no_ano')"
+                [valor]="f.percentual | percentual"
+                [barra]="f.percentual"
+              >
+                {{ t('frequencia.contagem', f) }}
                 @if (f.alerta) {
                   <cca-etiqueta tom="erro">{{ t('frequencia.baixa') }}</cca-etiqueta>
                 }
+              </cca-medida-cartao>
+            }
+            @if (x) {
+              @if (notas(x.chave); as n) {
+                <cca-medida-cartao
+                  [rotulo]="t(n.parcial ? 'boletim.media_parcial' : 'boletim.media_final')"
+                  [valor]="n.media | nota"
+                  [barra]="n.media ?? 0"
+                >
+                  <a class="ir" [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
+                    t('boletim.titulo')
+                  }}</a>
+                  @if (n.situacao === 'EM_RECUPERACAO') {
+                    <cca-etiqueta tom="erro">{{ t('notas.EM_RECUPERACAO') }}</cca-etiqueta>
+                  }
+                </cca-medida-cartao>
               }
-              @if (turmaAtual(p.idioma); as x) {
-                @if (notas(x.chave); as n) {
-                  <span class="suave"
-                    >{{ t(n.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}:
-                    {{ n.media | nota }}</span
-                  >
-                  <span class="situacao">
-                    <a class="ir" [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
-                      t('boletim.titulo')
-                    }}</a>
-                    @if (n.situacao === 'EM_RECUPERACAO') {
-                      <cca-etiqueta tom="erro">{{ t('notas.EM_RECUPERACAO') }}</cca-etiqueta>
-                    }
-                  </span>
-                }
+              <div class="turma">
+                <strong>{{ t('alunos.turma') }}</strong>
                 <a class="ir" [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
                 <span class="suave">{{ x.professor }} · {{ x.horarios | horarios }}</span>
-              } @else if (p.situacao === 'EM_CURSO') {
+              </div>
+            } @else if (p.situacao === 'EM_CURSO') {
+              <div class="turma">
                 <span class="suave">{{
                   t(
                     !podeEditar || sugeridas(p).length
@@ -87,24 +150,21 @@
                   )
                 }}</span>
                 @if (podeEditar) {
-                  @for (x of sugeridas(p); track x.id) {
+                  @for (s of sugeridas(p); track s.id) {
                     <button
                       mat-stroked-button
                       class="sugestao"
                       [disabled]="ocupado()"
-                      (click)="incluirEm(x)"
+                      (click)="incluirEm(s)"
                     >
-                      {{ t('turmas.colocar', { nome: x.nome }) }} ({{ x.horarios | horarios }})
+                      {{ t('turmas.colocar', { nome: s.nome }) }} ({{ s.horarios | horarios }})
                     </button>
                   }
                 }
-              }
-            </span>
-            <span class="acoes">
-              <cca-etiqueta [tom]="p.situacao === 'EM_CURSO' ? 'sucesso' : 'neutro'">{{
-                t('alunos.' + p.situacao)
-              }}</cca-etiqueta>
-              @if (podeEditar && a.situacao === 'ATIVO') {
+              </div>
+            }
+            @if (podeEditar && a.situacao === 'ATIVO') {
+              <div class="pe">
                 @if (p.situacao === 'EM_CURSO') {
                   <button
                     mat-stroked-button
@@ -115,20 +175,18 @@
                     {{ t('alunos.interromper') }}
                   </button>
                 } @else {
+                  @let acao =
+                    t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar');
                   <button
                     mat-stroked-button
                     (click)="abrirIdioma(p.idioma)"
-                    [attr.aria-label]="
-                      t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') +
-                      ': ' +
-                      p.idioma
-                    "
+                    [attr.aria-label]="acao + ': ' + p.idioma"
                   >
-                    {{ t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') }}
+                    {{ acao }}
                   </button>
                 }
-              }
-            </span>
+              </div>
+            }
           </li>
         } @empty {
           <li class="suave">{{ t('alunos.sem_idiomas') }}</li>
@@ -205,54 +263,6 @@
           }
         </ul>
       }
-    </section>
-
-    <section class="cartao pilha">
-      <h2>{{ t('pessoas.dados') }}</h2>
-      <dl class="dados">
-        <div>
-          <dt>{{ t('pessoas.nascimento') }}</dt>
-          <dd>
-            {{ a.nascimento | dataLocal }} ({{ t('pessoas.anos', { n: idade(a.nascimento) }) }})
-          </dd>
-        </div>
-        @if (!a.restrito) {
-          <div>
-            <dt>{{ t('pessoas.cpf') }}</dt>
-            <dd>{{ a.cpf | mascara: 'cpf' }}</dd>
-          </div>
-        }
-        @if (a.genero) {
-          <div>
-            <dt>{{ t('pessoas.genero') }}</dt>
-            <dd>{{ t('pessoas.genero_' + a.genero) }}</dd>
-          </div>
-        }
-        <div>
-          <dt>{{ t('pessoas.telefone') }}</dt>
-          <dd>{{ a.telefone | mascara: 'telefone' }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('pessoas.email') }}</dt>
-          <dd>{{ a.email || '–' }}</dd>
-        </div>
-        <div>
-          <dt>{{ t('alunos.entrada') }}</dt>
-          <dd>{{ a.entrada | dataLocal }}</dd>
-        </div>
-        @if (!a.restrito) {
-          <div>
-            <dt>{{ t('pessoas.endereco') }}</dt>
-            <dd>{{ enderecoTexto(a.endereco) || '–' }}</dd>
-          </div>
-        }
-        @if (a.observacao) {
-          <div>
-            <dt>{{ t('alunos.observacao') }}</dt>
-            <dd>{{ a.observacao }}</dd>
-          </div>
-        }
-      </dl>
     </section>
 
     <section class="cartao pilha">

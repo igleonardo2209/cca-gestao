@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  contentChild,
   contentChildren,
   Directive,
   inject,
@@ -38,6 +39,12 @@ export class Celula {
   readonly modelo = inject<TemplateRef<unknown>>(TemplateRef);
 }
 
+/** Como cada linha aparece em cartão: `<ng-template ccaCartao let-linha>`. */
+@Directive({ selector: 'ng-template[ccaCartao]' })
+export class Cartao {
+  readonly modelo = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
 /** Tabela padrão: busca sem acento, ordenação, paginação e, no celular, uma ficha por linha. */
 @Component({
   selector: 'cca-tabela',
@@ -51,6 +58,7 @@ export class Celula {
     TranslocoDirective,
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: PaginadorTraduzido }],
+  host: { '[class.solta]': 'emCartoes()' },
   templateUrl: './tabela.html',
   styleUrl: './tabela.scss',
 })
@@ -62,6 +70,10 @@ export class Tabela<T> {
   /** Texto extra em que a busca procura, além das colunas. */
   readonly termos = input<(linha: T) => string>(() => '');
 
+  /** Mostra as mesmas linhas em cartões, com a busca e as páginas da tabela. */
+  readonly emCartoes = input(false);
+
+  protected readonly cartao = contentChild(Cartao);
   protected readonly celulas = contentChildren(Celula);
   protected readonly busca = signal('');
   protected readonly ordem = signal<{ id: string; sentido: 1 | -1 } | null>(null);

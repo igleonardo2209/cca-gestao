@@ -415,6 +415,8 @@
     "historico": "Histórico"
   },
   "alunos": {
+    "sem_turma": "Sem turma",
+    "turma": "Turma",
     "descricao": "Busque por nome, código, CPF, telefone, e-mail, responsável, idioma, livro ou turma.",
     "sem_turmas": "Seus alunos aparecem aqui quando você tiver turmas.",
     "novo": "Novo aluno",

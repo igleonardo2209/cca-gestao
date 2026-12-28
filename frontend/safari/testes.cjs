@@ -167,9 +167,23 @@ T['aluno menor com responsável, máscara e busca'] = async (f) => {
   await f.ok('aluno com responsável');
   await f.tocar('botao', 'Salvar aluno');
   await f.achar('titulo', 'Lara Exemplo');
-  await f.ir('/alunos');
+  await f.ir('/alunos?visao=lista');
   await f.escrever('Buscar', '11900001234');
   await f.conta('linha', null, 1);
+};
+T['alunos em cartões e ficha'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/alunos');
+  await f.achar('texto', 'Resultados: 24');
+  await f.ok('alunos em cartões');
+  await f.foto('alunos-cartoes');
+  await f.escrever('Buscar', 'ana clara');
+  await f.achar('texto', 'Resultados: 1');
+  await f.tocar('link', 'Ana Clara Moura');
+  await f.achar('titulo', 'Ana Clara Moura');
+  await f.achar('texto', 'Frequência no ano');
+  await f.ok('ficha do aluno');
+  await f.foto('aluno-ficha');
 };
 T['aluno: desistência, retorno e nivelamento'] = async (f) => {
   await f.entrar('Direção');

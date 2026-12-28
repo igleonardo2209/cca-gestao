@@ -63,7 +63,7 @@ test('cadastra menor, com responsável novo, e o irmão com o mesmo responsável
   await page.getByRole('link', { name: 'Voltar aos alunos' }).click();
   await expect(page.getByRole('heading', { name: 'Alunos', exact: true })).toBeVisible();
   await page.getByLabel('Buscar').fill('11900009876');
-  await expect(page.locator('tbody tr')).toHaveCount(2);
+  await expect(page.locator('cca-cartao-aluno')).toHaveCount(2);
 });
 
 test('desistência, retorno e novo nivelamento', async ({ page }) => {
@@ -152,7 +152,7 @@ test('importa planilha: modelo, conferência, erros e resultado', async ({ page 
   await expect(page.getByText('Linhas não importadas: 3.')).toBeVisible();
   await page.goto('/alunos');
   await page.getByLabel('Buscar').fill('planilha');
-  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('cca-cartao-aluno')).toHaveCount(1);
 });
 
 test('professor: cadastro com horários e registro de atraso', async ({ page }) => {
@@ -218,9 +218,40 @@ test('coordenação consulta sem editar; professor não vê alunos de outras tur
   });
   await entrarComo(page, 'Professor');
   await page.goto('/alunos');
-  await expect(page.locator('tbody tr')).toHaveCount(9);
+  await expect(page.locator('cca-cartao-aluno')).toHaveCount(9);
   await page.goto('/alunos/5');
   await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
   await page.goto('/alunos/responsaveis');
   await expect(page.locator('main h1')).toHaveText('Acesso não permitido');
+});
+
+test('alunos em cartões: filtros, páginas, lista e ficha com um painel por idioma', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/alunos');
+  const cartoes = page.locator('cca-cartao-aluno');
+  await expect(page.getByText('Resultados: 24')).toBeVisible();
+  await expect(cartoes).toHaveCount(20);
+  await page.getByRole('button', { name: 'Próxima página' }).click();
+  await expect(cartoes).toHaveCount(4);
+  await page.getByLabel('Situação').selectOption('Inativo');
+  await expect(cartoes.first()).toContainText('Inativo');
+  await expect(cartoes.filter({ hasText: 'Ativo' }).filter({ hasNotText: 'Inativo' })).toHaveCount(
+    0,
+  );
+  await page.getByLabel('Situação').selectOption('Todas');
+  await page.getByLabel('Buscar').fill('ana clara');
+  await expect(cartoes).toHaveCount(1);
+  await expect(cartoes).toContainText('Espacio Joven A1 Espanhol');
+  await expect(cartoes).toContainText('(11) 90000-0001');
+  await semProblemas(page);
+  // A busca continua ao trocar a forma de ver.
+  await page.getByRole('button', { name: 'Lista' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Cartões' }).click();
+  await cartoes.getByRole('link').click();
+  await expect(page.locator('.percurso')).toHaveCount(2);
+  await expect(page.locator('.percurso').first()).toContainText(/Média Parcial\s*\d/);
+  await semProblemas(page);
 });

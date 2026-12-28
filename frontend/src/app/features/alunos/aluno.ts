@@ -20,7 +20,9 @@ import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { enderecoTexto } from '../../shared/modelos-pessoa';
 import { LivrosService } from '../materiais/livros.service';
 import { ConflitosService } from '../turmas/conflitos';
+import { MedidaCartao } from '../turmas/medida-cartao';
 import { TurmaResumo } from '../turmas/modelos';
+import { tomDoIdioma } from '../turmas/tom-idioma';
 import { TurmasService } from '../turmas/turmas.service';
 import { AlunosService } from './alunos.service';
 import { DadosJanelaIdioma, JanelaIdioma } from './janela-idioma';
@@ -41,20 +43,14 @@ import { ListaRisco } from '../painel/lista-risco';
     PercentualPipe,
     LinhaDoTempo,
     MascaraPipe,
+    MedidaCartao,
     NotaPipe,
     MatButtonModule,
     RouterLink,
     TranslocoDirective,
   ],
   templateUrl: './aluno.html',
-  styles: `
-    .sugestao {
-      margin: 8px 8px 0 0;
-      height: auto;
-      padding-block: 8px;
-      text-align: left;
-    }
-  `,
+  styleUrl: './aluno.scss',
 })
 export class FichaAluno {
   private readonly servico = inject(AlunosService);
@@ -69,6 +65,7 @@ export class FichaAluno {
   protected readonly podeEditar = inject(SessaoService).pode('alunos:editar');
   protected readonly podeDocumentos = inject(SessaoService).pode('documentos:ver');
   protected readonly tom = TOM_SITUACAO;
+  protected readonly tomDoIdioma = tomDoIdioma;
   protected readonly tomResultado = TOM_RESULTADO;
   protected readonly enderecoTexto = enderecoTexto;
   protected readonly idade = idade;

@@ -143,7 +143,7 @@ test('secretaria justifica, sem fazer chamada; ficha mostra a frequência', asyn
   await page.goto(`/frequencia/1/${HOJE}`);
   await expect(page.getByText('ainda não foi registrada pelo professor')).toBeVisible();
   await page.goto('/alunos/7');
-  await expect(page.getByText(/Frequência no ano: \d/)).toBeVisible();
+  await expect(page.getByText(/^Frequência no ano\s*\d/)).toBeVisible();
   await expect(page.getByText('Frequência baixa', { exact: true })).toBeVisible();
 });
 

@@ -91,7 +91,7 @@ test('professor troca a própria foto e vê só os alunos dele', async ({ page }
   await expect(page.locator('main section li').first()).toBeVisible();
   await expect(page.locator('main section li', { hasText: 'Daniel Nunes' })).toHaveCount(0);
   await page.goto('/alunos');
-  const nome = await page.locator('tbody .pessoa strong').first().textContent();
+  const nome = await page.locator('cca-cartao-aluno .titulo a').first().textContent();
   await page.goto('/mural');
   await expect(page.getByRole('link', { name: nome! })).toBeVisible();
   await page.getByRole('link', { name: nome! }).click();

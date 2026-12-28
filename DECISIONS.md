@@ -351,3 +351,9 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - O cartão leva à tela do assunto: em Avaliações, às notas da turma; em Frequência, às aulas dela. Turma em livro sem avaliação aparece sem link em Avaliações.
 - A tabela continua no botão "Lista" nas três, com a escolha no endereço (`cca-alternar-visao`).
 - As duas consultas passam a devolver os dados do cartão (`DadosDoCartao`), sem a lista de alunos.
+
+### D56 — Alunos em cartões e ficha com um painel por idioma
+- A pedido da escola, a lista de alunos abre em cartões: foto ou iniciais, nome, código, situação, livro de cada idioma, turmas e telefone. O telefone é o do aluno ou, sem ele, o do responsável principal, como já era na lista.
+- São as mesmas linhas da tabela (`cca-tabela` com `ccaCartao` e `emCartoes`): busca, filtros e páginas valem nas duas formas. A tabela continua no botão "Lista".
+- Na ficha, foto, situação e dados pessoais ficam juntos no topo, e cada idioma tem um painel com frequência, média, boletim e turma. Nenhuma informação foi retirada.
+- As cores dos idiomas passaram a ter um lugar só (`tom-idioma`).

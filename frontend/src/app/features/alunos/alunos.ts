@@ -6,19 +6,24 @@ import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
+import { AlternarVisao, lerVisao } from '../../shared/alternar-visao';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { mascarar } from '../../shared/formatos';
-import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { Cartao, Celula, Coluna, Tabela } from '../../shared/tabela';
 import { LivrosService } from '../materiais/livros.service';
 import { AlunosService } from './alunos.service';
-import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
+import { CartaoAluno } from './cartao-aluno';
+import { Aluno, SituacaoAluno, telefoneDeContato, TOM_SITUACAO } from './modelos';
 
 @Component({
   imports: [
+    AlternarVisao,
     Avatar,
     CabecalhoPagina,
+    Cartao,
+    CartaoAluno,
     Celula,
     Estado,
     Etiqueta,
@@ -54,8 +59,14 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
       } @else if (restrito && !dados.value()?.alunos?.length) {
         <cca-estado tipo="vazio" [mensagem]="t('alunos.sem_turmas')" />
       } @else {
-        <div class="filtros">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <cca-tabela
+          [colunas]="colunas"
+          [linhas]="filtrados()"
+          [emCartoes]="vista() === 'cartoes'"
+          [titulo]="t('modulos.alunos')"
+          [termos]="termos"
+        >
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
             <mat-label>{{ t('alunos.situacao') }}</mat-label>
             <select matNativeControl #s (change)="situacao.set(s.value)">
               <option value="">{{ t('alunos.todas') }}</option>
@@ -64,7 +75,7 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
               }
             </select>
           </mat-form-field>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
             <mat-label>{{ t('alunos.idioma_estudado') }}</mat-label>
             <select matNativeControl #i (change)="idioma.set(i.value)">
               <option value="">{{ t('alunos.todos') }}</option>
@@ -73,13 +84,10 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
               }
             </select>
           </mat-form-field>
-        </div>
-        <cca-tabela
-          [colunas]="colunas"
-          [linhas]="filtrados()"
-          [titulo]="t('modulos.alunos')"
-          [termos]="termos"
-        >
+          <cca-alternar-visao class="visao" [visao]="vista()" />
+          <ng-template ccaCartao let-a>
+            <cca-cartao-aluno [aluno]="a" [livros]="dados.value()!.livros" />
+          </ng-template>
           <ng-template ccaCelula="nome" let-a
             ><span class="pessoa"
               ><cca-avatar [nome]="a.nome" dono="alunos" [id]="a.id" [foto]="a.foto" /><strong>{{
@@ -104,6 +112,20 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
       }
     </ng-container>
   `,
+  styles: `
+    .filtro {
+      flex: 1 1 150px;
+      max-width: 220px;
+    }
+    .visao {
+      margin-left: auto;
+    }
+    @media (max-width: 767px) {
+      .filtro {
+        max-width: none;
+      }
+    }
+  `,
 })
 export class Alunos {
   private readonly servico = inject(AlunosService);
@@ -117,6 +139,8 @@ export class Alunos {
   /** Vêm do endereço, quando se chega por um número ou gráfico do dashboard. */
   readonly situacaoInicial = input<string>(undefined, { alias: 'situacao' });
   readonly idiomaInicial = input<string>(undefined, { alias: 'idioma' });
+  readonly visao = input<string>();
+  protected readonly vista = computed(() => lerVisao(this.visao()));
   protected readonly situacao = linkedSignal(() => this.situacaoInicial() ?? '');
   protected readonly idioma = linkedSignal(() => this.idiomaInicial() ?? '');
 
@@ -176,9 +200,7 @@ export class Alunos {
       id: 'contato',
       rotulo: 'pessoas.telefone',
       secundaria: true,
-      valor: (a) =>
-        mascarar('telefone', a.telefone || a.responsaveis.find((r) => r.principal)?.telefone) ||
-        '–',
+      valor: (a) => telefoneDeContato(a) || '–',
     },
     {
       id: 'situacao',

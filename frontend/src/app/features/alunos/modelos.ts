@@ -1,3 +1,4 @@
+import { mascarar } from '../../shared/formatos';
 import { Endereco, Movimento } from '../../shared/modelos-pessoa';
 import { NotasDoAluno } from '../avaliacoes/modelos';
 import { FrequenciaIdioma } from '../frequencia/modelos';
@@ -113,3 +114,7 @@ export interface ResultadoImportacao {
   importados: { codigo: string; nome: string }[];
   ignorados: number;
 }
+
+/** O do aluno ou, sem ele, o do responsável principal. */
+export const telefoneDeContato = (a: Aluno): string =>
+  mascarar('telefone', a.telefone || a.responsaveis.find((r) => r.principal)?.telefone);

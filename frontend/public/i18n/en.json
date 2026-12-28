@@ -415,6 +415,8 @@
     "historico": "History"
   },
   "alunos": {
+    "sem_turma": "No class",
+    "turma": "Class",
     "descricao": "Search by name, code, CPF, phone, e-mail, guardian, language, book or class.",
     "sem_turmas": "Your students appear here once you have classes.",
     "novo": "New student",

@@ -6,10 +6,34 @@
   overflow: auto hidden;
   box-shadow: var(--sombra);
 }
-.busca {
-  display: block;
-  max-width: 360px;
+/* Em cartões, quem tem moldura é cada cartão. */
+:host(.solta) {
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
   margin: 16px;
+}
+:host(.solta) .ferramentas {
+  margin: 0;
+}
+.busca {
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+.total {
+  margin: 12px 0;
+}
+:host(.solta) mat-paginator {
+  margin-top: 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
 }
 table {
   width: 100%;
@@ -71,6 +95,7 @@ tbody tr:hover {
 }
 @media (max-width: 767px) {
   .busca {
+    flex-basis: 100%;
     max-width: none;
   }
   table,

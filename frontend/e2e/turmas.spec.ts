@@ -218,7 +218,7 @@ test('professor vê só as próprias turmas e alunos, sem dados pessoais', async
   await expect(ficha(page).locator('section li a')).toHaveCount(6);
   await expect(page.getByLabel('Professor', { exact: true })).toHaveCount(0);
   await page.goto('/alunos');
-  await expect(page.locator('tbody tr')).toHaveCount(9);
+  await expect(page.locator('cca-cartao-aluno')).toHaveCount(9);
   await page.goto('/alunos/1');
   await expect(page.locator('main h1')).toBeVisible();
   await expect(ficha(page).getByText('CPF', { exact: true })).toHaveCount(0);

@@ -12,9 +12,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { HorariosPipe } from '../../shared/horarios';
 import { Icone } from '../../shared/icone';
 import { DadosDoCartao, TurmaResumo } from './modelos';
-
-/** As mesmas cores dos gráficos: inglês em azul, espanhol em vermelho. */
-const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
+import { tomDoIdioma } from './tom-idioma';
 
 /** Uma turma na lista. O cartão inteiro é o link; o rodapé é de cada tela. */
 @Component({
@@ -52,7 +50,7 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
           <span
             ><span class="so-leitor">{{ t('livros.nome') }}: </span>{{ x.livro }}
             @if (x.nivel) {
-              <span class="nivel">{{ x.nivel }}</span>
+              <span class="pilula">{{ x.nivel }}</span>
             }
           </span>
         </li>
@@ -93,21 +91,8 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
   `,
   styles: `
     :host {
-      --tom: var(--roxo);
-      --tom-fundo: var(--roxo-fundo);
-      --tom-selo: var(--roxo-selo);
       display: block;
       height: 100%;
-    }
-    :host(.azul) {
-      --tom: var(--azul);
-      --tom-fundo: var(--azul-fundo);
-      --tom-selo: var(--azul-selo);
-    }
-    :host(.vermelho) {
-      --tom: var(--vermelho);
-      --tom-fundo: var(--vermelho-fundo);
-      --tom-selo: var(--vermelho-selo);
     }
     article {
       box-sizing: border-box;
@@ -201,16 +186,6 @@ const TONS: Record<string, string> = { Inglês: 'azul', Espanhol: 'vermelho' };
     small {
       display: block;
     }
-    .nivel {
-      margin-left: 4px;
-      padding: 1px 8px;
-      border-radius: 6px;
-      background: var(--tom-fundo);
-      color: var(--tom);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
     .linha {
       display: flex;
       flex-wrap: wrap;
@@ -235,5 +210,5 @@ export class CartaoTurma {
     horario: mdiClockOutline,
     seta: mdiChevronRight,
   };
-  protected readonly tom = computed(() => TONS[this.turma().idioma] ?? '');
+  protected readonly tom = computed(() => 'tom-idioma ' + tomDoIdioma(this.turma().idioma));
 }
