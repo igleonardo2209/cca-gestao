@@ -174,7 +174,9 @@ for (const tema of ['claro', 'escuro']) {
       if (tema === 'escuro') await page.getByRole('button', { name: 'Usar tema escuro' }).click();
       for (const [rota, texto] of PAGINAS.slice(parte, parte + 4)) {
         await page.goto(rota);
-        await expect(page.locator('main').getByText(texto).first()).toBeVisible();
+        // Só o que aparece: opções de filtro fechado têm o mesmo texto e ficam escondidas.
+        const visivel = page.locator('main').getByText(texto).filter({ visible: true });
+        await expect(visivel.first()).toBeVisible();
         await semProblemas(page);
       }
     });
