@@ -3,7 +3,7 @@
 ## Não publicado
 
 ### Adicionado
-- Documentos: declaração de matrícula, declaração de frequência, certificado e histórico escolar, com prévia, numeração e segunda via. Os dados de demonstração voltam ao estado inicial.
+- Documentos: declaração de matrícula, declaração de frequência, certificado e histórico escolar, com prévia, numeração e segunda via. Os quatro seguem o mesmo visual, baseado no certificado impresso da escola. Os dados de demonstração voltam ao estado inicial.
 - Correção no dashboard: mover um cartão logo depois de arrastar outro podia embaralhar a ordem.
 - Usuários: novo acesso com senha provisória, desbloqueio, nova senha, mudança de cargo e desativação.
 - Permissões de cada cargo, com histórico e volta ao padrão.

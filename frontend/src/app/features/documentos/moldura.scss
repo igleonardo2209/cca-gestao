@@ -3,10 +3,32 @@
   display: block;
   container-type: inline-size;
   width: 100%;
-  max-width: 1000px;
+  max-width: 820px;
   margin: 0 auto;
   --azul: #061a5c;
   --vermelho: #c8141e;
+  --traco: #b9c0d6;
+  --papel-suave: #525b78;
+  /* No celular o texto não encolhe abaixo do legível: a folha cresce para baixo. No papel, zera. */
+  --piso: 1;
+  /* Medidas em pé; o certificado, deitado, troca abaixo. */
+  --folha: 210 / 296;
+  --letra: 2.15cqw;
+  --letra-titulo: 8.4cqw;
+  --letra-escola: 1.45cqw;
+  --logo: 27cqw;
+  --canto: 25cqw;
+  --recuo: 9cqw;
+}
+:host(.deitada) {
+  max-width: 1000px;
+  --folha: 297 / 208;
+  --letra: 1.65cqw;
+  --letra-titulo: 7cqw;
+  --letra-escola: 1.05cqw;
+  --logo: 19cqw;
+  --canto: 19cqw;
+  --recuo: 4.5cqw;
 }
 .folha {
   position: relative;
@@ -14,10 +36,9 @@
   display: grid;
   /* `clip`, e não `hidden`: com `hidden` a folha não cresceria com o conteúdo. */
   overflow: clip;
-  /* Um pouco mais baixa que a A4, para nunca abrir uma segunda página. */
-  aspect-ratio: 297 / 208;
-  /* No celular o texto não encolhe abaixo do legível: a folha cresce para baixo. */
-  font-size: max(0.875rem, 1.65cqw);
+  /* Um pouco mais baixa que a A4, para não abrir uma segunda página à toa. */
+  aspect-ratio: var(--folha);
+  font-size: max(calc(var(--piso) * 0.875rem), var(--letra));
   line-height: 1.45;
   text-align: center;
   color: #1c2440;
@@ -30,13 +51,13 @@
   content: '';
   position: absolute;
   inset: 2cqw;
-  border: 1px dashed #b9c0d6;
+  border: 1px dashed var(--traco);
 }
 /* Triângulo azul com faixa vermelha; o de baixo é o mesmo, girado. */
 .canto {
   position: absolute;
-  width: 19cqw;
-  height: 19cqw;
+  width: var(--canto);
+  height: var(--canto);
   background: linear-gradient(
     135deg,
     var(--azul) 0 33%,
@@ -60,12 +81,18 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.5em;
+  gap: 1.2em;
   min-width: 0;
-  padding: 4.5cqw 9cqw 3cqw;
+  padding: var(--recuo) 9cqw 3.2cqw;
   overflow-wrap: anywhere;
+}
+.bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1em;
+  min-width: 0;
 }
 p,
 h2 {
@@ -74,8 +101,8 @@ h2 {
 .logo {
   width: auto;
   height: auto;
-  max-width: max(110px, 19cqw);
-  max-height: max(60px, 9cqw);
+  max-width: max(calc(var(--piso) * 110px), var(--logo));
+  max-height: max(calc(var(--piso) * 60px), calc(var(--logo) * 0.5));
 }
 h2 {
   display: grid;
@@ -83,13 +110,13 @@ h2 {
   color: var(--azul);
 }
 .titulo {
-  font-size: max(1.75rem, 7cqw);
+  font-size: max(calc(var(--piso) * 1.75rem), var(--letra-titulo));
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
   letter-spacing: 0.03em;
 }
 .sub {
-  margin: 0.5em 0 0 0.45em;
+  margin: 0.3em 0 0 0.45em;
   font-size: 1.15em;
   font-weight: 500;
   letter-spacing: 0.45em;
@@ -114,21 +141,8 @@ h2 {
     content: '';
     flex: 1;
     height: 1px;
-    background: #b9c0d6;
+    background: var(--traco);
   }
-}
-.nome {
-  min-width: 60%;
-  padding: 0 1em 0.15em;
-  border-bottom: 1px solid var(--azul);
-  font-size: max(1.375rem, 3.3cqw);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--azul);
-}
-.texto {
-  max-width: 44em;
-  text-wrap: balance;
 }
 .fim {
   display: flex;
@@ -154,8 +168,8 @@ h2 {
 }
 .escola {
   padding: 0 7cqw;
-  font-size: max(0.75rem, 1.05cqw);
-  color: #525b78;
+  font-size: max(calc(var(--piso) * 0.75rem), var(--letra-escola));
+  color: var(--papel-suave);
   white-space: pre-line;
 }
 .demo {
@@ -163,34 +177,32 @@ h2 {
   color: var(--vermelho);
 }
 .compacto {
+  --letra-titulo: 6cqw;
+  --letra-escola: 1.15cqw;
+  --logo: 20cqw;
+
   .miolo {
-    padding-top: 3cqw;
-    gap: 0.2em;
+    gap: 0.4em;
+    padding-top: calc(var(--recuo) * 0.65);
   }
-  .logo {
-    max-height: max(60px, 6.5cqw);
-  }
-  .titulo {
-    font-size: max(1.75rem, 5cqw);
-  }
-  .sub {
-    margin-top: 0.2em;
-    font-size: 1em;
-  }
-  .nome {
-    font-size: max(1.25rem, 2.5cqw);
+  .bloco {
+    gap: 0.4em;
   }
   .escola {
-    font-size: max(0.75rem, 0.85cqw);
     line-height: 1.25;
   }
+}
+:host(.deitada) .compacto {
+  --letra-titulo: 5cqw;
+  --letra-escola: 0.85cqw;
+  --logo: 13cqw;
 }
 @container (max-width: 560px) {
   .folha {
     aspect-ratio: auto;
   }
   .miolo {
-    gap: 14px;
+    gap: 28px;
     padding: 56px 28px 64px;
   }
   .sub {
@@ -203,30 +215,15 @@ h2 {
 }
 
 @media print {
-  :host {
+  :host,
+  :host(.deitada) {
     max-width: none;
+    --piso: 0;
   }
   .folha {
     box-shadow: none;
-    font-size: 1.65cqw;
+  }
+  .fim {
     break-inside: avoid;
-  }
-  .titulo {
-    font-size: 7cqw;
-  }
-  .nome {
-    font-size: 3.3cqw;
-  }
-  .escola {
-    font-size: 1.05cqw;
-  }
-  .compacto .titulo {
-    font-size: 5cqw;
-  }
-  .compacto .nome {
-    font-size: 2.5cqw;
-  }
-  .compacto .escola {
-    font-size: 0.85cqw;
   }
 }

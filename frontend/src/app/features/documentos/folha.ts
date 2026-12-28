@@ -1,10 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { ambiente } from '../../config/ambiente';
 import { mascarar } from '../../shared/formatos';
 import { NotaPipe } from '../avaliacoes/nota';
-import { PapelTopo } from '../configuracoes/papel-timbrado';
-import { Certificado } from './certificado';
 import { Documento, LivroCursado, TipoDocumento } from './modelos';
+import { Moldura, porExtenso } from './moldura';
 
 export const TITULOS: Record<TipoDocumento, string> = {
   MATRICULA: 'Declaração de matrícula',
@@ -13,188 +12,218 @@ export const TITULOS: Record<TipoDocumento, string> = {
   HISTORICO: 'Histórico escolar',
 };
 const curta = (d: string) => d.split('-').reverse().join('/');
-const longa = (d: string) =>
-  new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { dateStyle: 'long' });
+/** Título grande e a linha de baixo. */
+const TITULOS_DA_FOLHA: Record<TipoDocumento, [string, string]> = {
+  MATRICULA: ['Declaração', 'de matrícula'],
+  FREQUENCIA: ['Declaração', 'de frequência'],
+  CONCLUSAO: ['Certificate', 'of completion'],
+  HISTORICO: ['Histórico', 'escolar'],
+};
+const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spanish' };
 
 /**
- * O documento como sai no papel. O texto é oficial e fica sempre em português,
- * qualquer que seja o idioma da tela; por isso não passa pela tradução.
+ * O documento como sai no papel. O texto é oficial: declarações e histórico em português
+ * e certificado em inglês, qualquer que seja o idioma da tela. Por isso não passa pela tradução.
  */
 @Component({
   selector: 'cca-folha-documento',
-  imports: [Certificado, NotaPipe, PapelTopo],
+  imports: [Moldura, NgTemplateOutlet, NotaPipe],
   template: `
     @let d = documento();
     @let c = d.conteudo;
-    @if (c.tipo === 'CONCLUSAO') {
-      <cca-certificado [documento]="d" />
-    } @else {
-      <article class="cartao folha" lang="pt-BR">
-        <cca-papel-topo [papel]="d.escola" idioma="pt-BR">
-          <p class="numero">{{ d.numero ? 'Nº ' + d.numero : 'Prévia, sem número' }}</p>
-        </cca-papel-topo>
-        @if (demonstracao) {
-          <p class="aviso">Demonstração com dados fictícios. Sem validade.</p>
+    @let certificado = c.tipo === 'CONCLUSAO';
+    @let titulo = titulosDaFolha[c.tipo];
+    <ng-template #nome>
+      <p class="nome" [class.longo]="d.aluno.nome.length > 40">{{ d.aluno.nome }}</p>
+    </ng-template>
+    <cca-moldura
+      [documento]="d"
+      [titulo]="titulo[0]"
+      [complemento]="titulo[1]"
+      [faixa]="faixa()"
+      [idioma]="certificado ? 'en-US' : 'pt-BR'"
+      [deitada]="certificado"
+      [apertada]="longo()"
+      [registro]="certificado ? registro() : ''"
+    >
+      @switch (c.tipo) {
+        @case ('MATRICULA') {
+          <p>Declaramos, para os devidos fins, que</p>
+          <ng-container [ngTemplateOutlet]="nome" />
+          <p class="texto">
+            {{ identificacao() }}, tem matrícula ativa nesta escola, conforme abaixo.
+          </p>
+          <div class="tabela" role="region" tabindex="0" [attr.aria-label]="titulos[c.tipo]">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Curso</th>
+                  <th scope="col">Livro</th>
+                  <th scope="col">Turma e horário</th>
+                  <th scope="col">Desde</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (t of c.turmas; track $index) {
+                  <tr>
+                    <td>{{ t.idioma }}</td>
+                    <td>{{ livro(t) }}</td>
+                    <td>
+                      {{ t.turma }}<small>{{ t.horarios }}</small>
+                    </td>
+                    <td class="data">{{ curta(t.desde) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
-        <h2>{{ titulos[c.tipo] }}</h2>
-
-        @switch (c.tipo) {
-          @case ('MATRICULA') {
-            <p>
-              Declaramos, para os devidos fins, que <strong>{{ d.aluno.nome }}</strong>,
-              {{ identificacao() }}, tem matrícula ativa nesta escola, conforme abaixo.
-            </p>
-            <div class="tabela" role="region" tabindex="0" [attr.aria-label]="titulos[c.tipo]">
+        @case ('FREQUENCIA') {
+          <p>Declaramos, para os devidos fins, que</p>
+          <ng-container [ngTemplateOutlet]="nome" />
+          <p class="texto">
+            {{ identificacao() }}, teve nesta escola a frequência abaixo, de {{ curta(c.de) }} a
+            {{ curta(c.ate) }}.
+          </p>
+          <div class="tabela" role="region" tabindex="0" [attr.aria-label]="titulos[c.tipo]">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Curso</th>
+                  <th scope="col" class="n">Presenças</th>
+                  <th scope="col" class="n">Faltas</th>
+                  <th scope="col" class="n">Justificadas</th>
+                  <th scope="col" class="n">Frequência</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of c.idiomas; track f.idioma) {
+                  <tr>
+                    <td>{{ f.idioma }}</td>
+                    <td class="n">{{ f.presencas }}</td>
+                    <td class="n">{{ f.faltas }}</td>
+                    <td class="n">{{ f.justificadas }}</td>
+                    <td class="n">{{ porcento(f.percentual) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">Faltas justificadas não entram no cálculo da frequência.</p>
+        }
+        @case ('CONCLUSAO') {
+          <p>This is to certify that</p>
+          <ng-container [ngTemplateOutlet]="nome" />
+          <p class="texto">
+            has successfully completed the book <strong>{{ c.livro }}</strong>{{
+              c.nivel ? ', level ' + c.nivel + ',' : ''
+            }}
+            of the {{ emIngles[c.idioma] ?? c.idioma }} course at {{ d.escola.nome }}, on
+            {{ porExtenso(c.em, 'en-US') }}.
+          </p>
+        }
+        @case ('HISTORICO') {
+          <ng-container [ngTemplateOutlet]="nome" />
+          <dl class="aluno">
+            <div>
+              <dt>Código</dt>
+              <dd>{{ d.aluno.codigo }}</dd>
+            </div>
+            <div>
+              <dt>Nascimento</dt>
+              <dd>{{ curta(d.aluno.nascimento) }}</dd>
+            </div>
+            @if (d.aluno.cpf) {
+              <div>
+                <dt>CPF</dt>
+                <dd>{{ cpf() }}</dd>
+              </div>
+            }
+          </dl>
+          @if (c.livros.length) {
+            <div
+              class="tabela"
+              [class.longa]="longo()"
+              role="region"
+              tabindex="0"
+              [attr.aria-label]="titulos[c.tipo]"
+            >
               <table>
                 <thead>
                   <tr>
+                    <th scope="col">Ano</th>
                     <th scope="col">Curso</th>
                     <th scope="col">Livro</th>
-                    <th scope="col">Turma e horário</th>
-                    <th scope="col">Desde</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (t of c.turmas; track $index) {
-                    <tr>
-                      <td>{{ t.idioma }}</td>
-                      <td>{{ livro(t) }}</td>
-                      <td>
-                        {{ t.turma }}<small>{{ t.horarios }}</small>
-                      </td>
-                      <td class="data">{{ curta(t.desde) }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-          @case ('FREQUENCIA') {
-            <p>
-              Declaramos, para os devidos fins, que <strong>{{ d.aluno.nome }}</strong>,
-              {{ identificacao() }}, teve nesta escola a frequência abaixo, de {{ curta(c.de) }} a
-              {{ curta(c.ate) }}.
-            </p>
-            <div class="tabela" role="region" tabindex="0" [attr.aria-label]="titulos[c.tipo]">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Curso</th>
-                    <th scope="col" class="n">Presenças</th>
-                    <th scope="col" class="n">Faltas</th>
-                    <th scope="col" class="n">Justificadas</th>
+                    <th scope="col" class="n">Média</th>
                     <th scope="col" class="n">Frequência</th>
+                    <th scope="col">Resultado</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (f of c.idiomas; track f.idioma) {
+                  @for (l of c.livros; track $index) {
                     <tr>
-                      <td>{{ f.idioma }}</td>
-                      <td class="n">{{ f.presencas }}</td>
-                      <td class="n">{{ f.faltas }}</td>
-                      <td class="n">{{ f.justificadas }}</td>
-                      <td class="n">{{ porcento(f.percentual) }}</td>
+                      <td>{{ l.ano }}</td>
+                      <td>{{ l.idioma }}</td>
+                      <td>{{ livro(l) }}</td>
+                      <td class="n">{{ l.media | nota }}</td>
+                      <td class="n">{{ porcento(l.percentual) }}</td>
+                      <td>{{ l.resultado === 'APROVADO' ? 'Aprovação' : 'Reprovação' }}</td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
-            <p class="nota">Faltas justificadas não entram no cálculo da frequência.</p>
+          } @else {
+            <p>Ainda não há livro concluído registrado.</p>
           }
-          @case ('HISTORICO') {
-            <dl class="aluno">
-              <div>
-                <dt>Aluno</dt>
-                <dd>
-                  <strong>{{ d.aluno.nome }}</strong>
-                </dd>
-              </div>
-              <div>
-                <dt>Código</dt>
-                <dd>{{ d.aluno.codigo }}</dd>
-              </div>
-              <div>
-                <dt>Nascimento</dt>
-                <dd>{{ curta(d.aluno.nascimento) }}</dd>
-              </div>
-              @if (d.aluno.cpf) {
-                <div>
-                  <dt>CPF</dt>
-                  <dd>{{ cpf() }}</dd>
-                </div>
+          @if (c.emCurso.length) {
+            <p>
+              Em andamento:
+              @for (l of c.emCurso; track $index) {
+                {{ l.idioma }}, {{ livro(l) }}{{ $last ? '.' : ';' }}
               }
-            </dl>
-            @if (c.livros.length) {
-              <div class="tabela" role="region" tabindex="0" [attr.aria-label]="titulos[c.tipo]">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Ano</th>
-                      <th scope="col">Curso</th>
-                      <th scope="col">Livro</th>
-                      <th scope="col" class="n">Média</th>
-                      <th scope="col" class="n">Frequência</th>
-                      <th scope="col">Resultado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (l of c.livros; track $index) {
-                      <tr>
-                        <td>{{ l.ano }}</td>
-                        <td>{{ l.idioma }}</td>
-                        <td>{{ livro(l) }}</td>
-                        <td class="n">{{ l.media | nota }}</td>
-                        <td class="n">{{ porcento(l.percentual) }}</td>
-                        <td>{{ l.resultado === 'APROVADO' ? 'Aprovação' : 'Reprovação' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            } @else {
-              <p>Ainda não há livro concluído registrado.</p>
-            }
-            @if (c.emCurso.length) {
-              <p>
-                Em andamento:
-                @for (l of c.emCurso; track $index) {
-                  {{ l.idioma }}, {{ livro(l) }}{{ $last ? '.' : ';' }}
-                }
-              </p>
-            }
+            </p>
           }
         }
-
-        <footer>
-          <p>{{ d.cidade ? d.cidade + ', ' : '' }}{{ longa(d.data) }}.</p>
-          <div class="assinatura">
-            <span>{{ d.assinatura.nome || 'Direção' }}</span>
-            @if (d.assinatura.nome && d.assinatura.cargo) {
-              <span>{{ d.assinatura.cargo }}</span>
-            }
-            <span>{{ d.escola.nome }}</span>
-          </div>
-          @if (d.escola.rodape) {
-            <p class="nota rodape">{{ d.escola.rodape }}</p>
-          }
-        </footer>
-      </article>
-    }
+      }
+    </cca-moldura>
   `,
   styleUrl: './folha.scss',
 })
 export class FolhaDocumento {
   readonly documento = input.required<Documento>();
   protected readonly titulos = TITULOS;
-  protected readonly demonstracao = ambiente.demonstracao;
+  protected readonly titulosDaFolha = TITULOS_DA_FOLHA;
+  protected readonly emIngles = EM_INGLES;
   protected readonly curta = curta;
-  protected readonly longa = longa;
+  protected readonly porExtenso = porExtenso;
   protected readonly cpf = computed(() => mascarar('cpf', this.documento().aluno.cpf));
   protected readonly identificacao = computed(() => {
     const { codigo, nascimento, cpf } = this.documento().aluno;
     return [`código ${codigo}`, `nascimento em ${curta(nascimento)}`, cpf && `CPF ${this.cpf()}`]
       .filter(Boolean)
       .join(', ');
+  });
+  protected readonly registro = computed(() => {
+    const { codigo, nascimento, cpf } = this.documento().aluno;
+    const nasceu = `born ${porExtenso(nascimento, 'en-US')}`;
+    return [`ID ${codigo}`, nasceu, cpf && `CPF ${this.cpf()}`].filter(Boolean).join(' · ');
+  });
+  /** O livro, no certificado; nos outros, os cursos do aluno. */
+  protected readonly faixa = computed(() => {
+    const c = this.documento().conteudo;
+    if (c.tipo === 'CONCLUSAO') return c.livro;
+    const cursos =
+      c.tipo === 'MATRICULA'
+        ? c.turmas
+        : c.tipo === 'FREQUENCIA'
+          ? c.idiomas
+          : [...c.livros, ...c.emCurso];
+    return [...new Set(cursos.map((x) => x.idioma))].join(' e ');
+  });
+  protected readonly longo = computed(() => {
+    const c = this.documento().conteudo;
+    return c.tipo === 'HISTORICO' && c.livros.length > 8;
   });
   protected readonly livro = (l: LivroCursado) => (l.nivel ? `${l.livro} (${l.nivel})` : l.livro);
   protected readonly porcento = (v: number | null) => (v === null ? '–' : `${Math.round(v)}%`);
