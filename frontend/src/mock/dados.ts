@@ -1,0 +1,321 @@
+import type { DocumentoGravado } from './documentos';
+import { resultadosIniciais } from './resultados-iniciais';
+import {
+  CargoEditavel,
+  expandir,
+  RegistroMudanca,
+  RegraCargo,
+} from '../app/features/usuarios/modelos';
+import {
+  Configuracao,
+  configuracaoInicial,
+  Regras,
+  REGRAS_PADRAO,
+} from '../app/features/configuracoes/modelos';
+import { Movimento } from '../app/shared/modelos-pessoa';
+import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/modelos';
+import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/modelos';
+import { Colaborador } from '../app/features/equipe/modelos';
+import { aulasIniciais } from './aulas-iniciais';
+import { AnoLetivo } from '../app/features/ano-letivo/modelos';
+import { PreferenciasPainel } from '../app/features/painel/modelos';
+import type { NotificacaoGravada } from './avisar';
+import type { ComunicadoGravado } from './comunicados';
+import { comunicadosIniciais } from './comunicados-iniciais';
+import { TipoAviso } from '../app/features/notificacoes/modelos';
+import type { ArquivoGravado } from './arquivos';
+import type { EventoGravado } from './calendario';
+import { eventosIniciais } from './eventos-iniciais';
+import type { PlanoGravado } from './planejamento';
+import { planosIniciais } from './planos-iniciais';
+import type { ResultadoGravado } from './ano-letivo';
+import type { AulaGravada, CorrecaoGravada } from './frequencia';
+import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
+import { notasIniciais } from './notas-iniciais';
+import { pessoasIniciais } from './pessoas-iniciais';
+import type { TurmaGravada } from './turmas';
+import { turmasIniciais } from './turmas-iniciais';
+import { Avaliacao, Criterio, IdiomaEnsino, Livro } from '../app/features/materiais/modelos';
+
+/** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
+export const MARCADOR = 'CCA_API_SIMULADA';
+
+/** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
+export interface AlunoGravado extends Omit<
+  Aluno,
+  'responsaveis' | 'turmas' | 'frequencia' | 'notas' | 'restrito'
+> {
+  responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
+    responsavelId: number;
+  })[];
+}
+
+/** As turmas do professor vêm do módulo de turmas, não do cadastro dele. */
+export type ColaboradorGravado = Omit<Colaborador, 'turmas'>;
+
+export interface UsuarioSimulado {
+  /** Cadastro da pessoa em `equipe`. */
+  colaboradorId: number;
+  nome: string;
+  email: string;
+  senha: string;
+  cargo: Cargo;
+  tentativas: number;
+  bloqueado: boolean;
+  ativo: boolean;
+  /** Senha entregue pela direção: precisa ser trocada na primeira entrada. */
+  provisoria: boolean;
+  senhaDesde: string;
+  /** Só na simulação ficam legíveis; o servidor guarda apenas o hash. */
+  senhasAnteriores: string[];
+  ultimoAcesso: string | null;
+  movimentos: Movimento[];
+  preferencias: Preferencias;
+  /** Escolhas do dashboard; sem elas vale o padrão do cargo. */
+  painel?: PreferenciasPainel;
+  /** Tipos de notificação que a pessoa não quer receber. */
+  avisosDesligados?: TipoAviso[];
+}
+export interface Banco {
+  versao: number;
+  usuarios: UsuarioSimulado[];
+  livros: Livro[];
+  alunos: AlunoGravado[];
+  proximoAluno: number;
+  responsaveis: Responsavel[];
+  equipe: ColaboradorGravado[];
+  turmas: TurmaGravada[];
+  aulas: AulaGravada[];
+  correcoes: CorrecaoGravada[];
+  planos: PlanoGravado[];
+  avaliacoes: AvaliacaoGravada[];
+  notas: NotaGravada[];
+  /** Toda mudança de nota já lançada, para auditoria. */
+  alteracoes: AlteracaoGravada[];
+  observacoes: ObservacaoGravada[];
+  anos: AnoLetivo[];
+  eventos: EventoGravado[];
+  arquivos: ArquivoGravado[];
+  comunicados: ComunicadoGravado[];
+  notificacoes: NotificacaoGravada[];
+  resultados: ResultadoGravado[];
+  documentos: DocumentoGravado[];
+  parametros: Regras;
+  cargos: Record<CargoEditavel, RegraCargo>;
+  configuracao: Omit<Configuracao, 'regras' | 'idiomas'>;
+  idiomas: IdiomaEnsino[];
+  /** Quem mudou o quê nas permissões (`cargo:X`) e em cada seção das configurações. */
+  mudancas: (RegistroMudanca & { onde: string })[];
+  sessao: string | null;
+}
+
+export const VERSAO_BANCO = 15;
+const SENHA = 'demo-cca-2027';
+const usuario = (
+  colaboradorId: number,
+  nome: string,
+  conta: string,
+  cargo: Cargo,
+): UsuarioSimulado => ({
+  colaboradorId,
+  nome,
+  email: `${conta}@demo.example`,
+  senha: SENHA,
+  cargo,
+  tentativas: 0,
+  bloqueado: false,
+  ativo: true,
+  provisoria: false,
+  senhaDesde: new Date().toISOString(),
+  senhasAnteriores: [],
+  ultimoAcesso: null,
+  movimentos: [],
+  preferencias: PREFERENCIAS_PADRAO,
+});
+
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const idiomasIniciais = (): IdiomaEnsino[] =>
+  ['Inglês', 'Espanhol'].map((nome) => ({ nome, niveis: [...CEFR], ativo: true }));
+
+const criterio = (nome: string, pontos: number, minimo: number | null = null): Criterio => ({
+  nome,
+  pontos,
+  minimo,
+});
+const avaliacao = (
+  unidades: number | null,
+  unidadesPorProva: number | null,
+  criterios: Criterio[],
+): Avaliacao => ({
+  versao: 1,
+  unidades,
+  unidadesPorProva,
+  mediaMinima: 60,
+  criterios,
+});
+// Regras informadas pela escola em 27/12/2026. O nível CEFR de cada livro é sugestão, a conferir por ela.
+const interchange = () =>
+  avaliacao(16, 2, [
+    criterio('Prova escrita', 25, 16),
+    criterio('Prova oral', 25),
+    criterio('Thematic Class', 20),
+    criterio('Workbook', 15),
+    criterio('Participação', 15),
+  ]);
+const passages = () =>
+  avaliacao(12, 1, [
+    criterio('Prova escrita', 50, 20),
+    criterio('Prova oral', 25),
+    criterio('Thematic Class', 10),
+    criterio('Workbook', 10),
+    criterio('Participação', 5),
+  ]);
+
+function livrosIniciais(): Livro[] {
+  const livro = (id: number, nome: string, colecao: string, resto: Partial<Livro>): Livro => ({
+    id,
+    nome,
+    colecao,
+    idioma: 'Inglês',
+    nivel: null,
+    publico: 'GERAL',
+    editora: '',
+    descricao: '',
+    // Números de exemplo, a trocar pelos da escola. O espanhol fica sem, de propósito.
+    paginas: colecao === 'Interchange' ? 150 : colecao === 'Passages' ? 140 : null,
+    proximoId: null,
+    disponivel: true,
+    ativo: null,
+    rascunho: null,
+    ...resto,
+  });
+  return [
+    livro(1, 'Interchange Intro', 'Interchange', {
+      nivel: 'A1',
+      proximoId: 2,
+      ativo: interchange(),
+    }),
+    livro(2, 'Interchange 1', 'Interchange', { nivel: 'A2', proximoId: 3, ativo: interchange() }),
+    livro(3, 'Interchange 2', 'Interchange', { nivel: 'B1', proximoId: 4, ativo: interchange() }),
+    livro(4, 'Interchange 3', 'Interchange', { nivel: 'B1', proximoId: 5, ativo: interchange() }),
+    livro(5, 'Passages 1', 'Passages', { nivel: 'B2', proximoId: 6, ativo: passages() }),
+    livro(6, 'Passages 2', 'Passages', { nivel: 'C1', ativo: passages() }),
+    ...['I', 'II', 'III'].map((v, i) =>
+      livro([7, 10, 11][i], `Guess What ${v}`, 'Guess What', {
+        publico: 'INFANTIL',
+        proximoId: [10, 11, null][i],
+        rascunho: avaliacao(null, null, [criterio('Prova escrita', 20)]),
+      }),
+    ),
+    ...['Starter', 'I', 'II'].map((v, i) =>
+      livro([8, 12, 13][i], `Global Changer ${v}`, 'Global Changer', {
+        publico: 'INFANTIL',
+        proximoId: [12, 13, null][i],
+        rascunho: avaliacao(null, null, [criterio('Prova escrita', 60)]),
+      }),
+    ),
+    ...['A1', 'A2.1', 'A2.2', 'B1.1', 'B1.2'].map((v, i) =>
+      livro([9, 14, 15, 16, 17][i], `Espacio Joven ${v}`, 'Espacio Joven', {
+        idioma: 'Espanhol',
+        nivel: v.slice(0, 2),
+        proximoId: [14, 15, 16, 17, null][i],
+      }),
+    ),
+  ];
+}
+
+export const bancoInicial = (): Banco => {
+  const pessoas = pessoasIniciais();
+  const livros = livrosIniciais();
+  const turmas = turmasIniciais(pessoas.alunos, pessoas.equipe);
+  for (const t of turmas) t.avaliacao = livros.find((l) => l.id === t.livroId)!.ativo;
+  return {
+    versao: VERSAO_BANCO,
+    sessao: null,
+    usuarios: [
+      usuario(4, 'Helena Prado', 'direcao', 'DIRECAO'),
+      usuario(5, 'Marcos Teles', 'coordenacao', 'COORDENACAO'),
+      usuario(6, 'Lívia Rocha', 'secretaria', 'SECRETARIA'),
+      usuario(1, 'Daniel Nunes', 'professor', 'PROFESSOR'),
+    ],
+    livros,
+    ...pessoas,
+    turmas,
+    ...aulasIniciais({ turmas, equipe: pessoas.equipe }),
+    planos: planosIniciais({ turmas, livros, equipe: pessoas.equipe }),
+    ...notasIniciais(turmas),
+    alteracoes: [],
+    observacoes: [],
+    // O ano inteiro, para a demonstração funcionar em qualquer data.
+    anos: [0, 1].map((n) => {
+      const ano = new Date().getFullYear() + n;
+      return { ano, inicio: `${ano}-01-01`, fim: `${ano}-12-31` };
+    }),
+    eventos: eventosIniciais(),
+    arquivos: [],
+    comunicados: comunicadosIniciais({ id: 4, nome: 'Helena Prado' }),
+    notificacoes: [],
+    resultados: resultadosIniciais(pessoas.alunos, livros),
+    documentos: [],
+    parametros: { ...REGRAS_PADRAO },
+    cargos: structuredClone(CARGOS_PADRAO),
+    configuracao: configuracaoInicial(),
+    idiomas: idiomasIniciais(),
+    mudancas: [],
+  };
+};
+
+const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
+const consulta = (...modulos: string[]) =>
+  [...modulos, 'materiais', 'calendario', 'comunicados', 'champions'].map((m) => `${m}:ver`);
+
+/** Ponto de partida de cada cargo. A direção pode mudar em Usuários e permissões. */
+export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
+  COORDENACAO: {
+    alcance: 'TODOS',
+    permissoes: [
+      ...consulta(...CONSULTA_ACADEMICA, 'professores', 'planejamento', 'relatorios'),
+      'meta:editar',
+      'calendario:editar',
+      'fechamento:revisar',
+      'notas:reabrir',
+      'notas:lancar',
+      'boletim:observar',
+      'chamada:aprovar',
+      'planejamento:comentar',
+      'ausencias:registrar',
+      'materiais:editar',
+    ],
+  },
+  SECRETARIA: {
+    alcance: 'TODOS',
+    permissoes: [
+      ...consulta(...CONSULTA_ACADEMICA, 'professores', 'funcionarios', 'documentos', 'relatorios'),
+      'comunicados:editar',
+      'alunos:editar',
+      'turmas:editar',
+      'professores:editar',
+      'funcionarios:editar',
+      'ausencias:registrar',
+      'calendario:editar',
+      'faltas:justificar',
+      'materiais:editar',
+    ],
+  },
+  PROFESSOR: {
+    alcance: 'PROPRIAS_TURMAS',
+    permissoes: [
+      ...consulta(...CONSULTA_ACADEMICA, 'planejamento'),
+      'meta:editar',
+      'chamada:registrar',
+      'planejamento:editar',
+      'notas:lancar',
+      'boletim:observar',
+      'faltas:justificar',
+    ],
+  },
+};
+
+/** O que a pessoa pode fazer agora, pelo cargo dela. */
+export const permissoesDe = (b: Banco, u: { cargo: Cargo }): Record<string, Escopo> =>
+  expandir(u.cargo, u.cargo === 'DIRECAO' ? undefined : b.cargos[u.cargo]);
