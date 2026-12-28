@@ -1,5 +1,16 @@
 # Testes
 
+## Fase 3, dashboard e alertas (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 128 aprovados |
+| Chromium, computador, tablet e celular | 231 fluxos: 228 na bateria completa e 3 depois de ajustar o texto procurado no teste, em nova execução do arquivo |
+| Motor do Safari | 31 fluxos aprovados, incluindo gráficos, personalizar e restaurar |
+| Build de produção | Aprovado, sem código de simulação |
+
+No Safari, a ordem dos cartões foi testada pelos botões; o arrastar foi testado só no Chromium, com mouse. Não testado: iPhone físico, Firefox e leitor de tela real.
+
 ## Fase 3, planejamento de aulas (28/12/2026)
 
 | Verificação | Resultado |

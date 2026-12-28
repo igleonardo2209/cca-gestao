@@ -113,7 +113,9 @@ test('menu funciona por teclado', async ({ page, isMobile }) => {
 });
 
 const PAGINAS = [
-  ['/dashboard', 'Espacio Joven'],
+  ['/dashboard', 'Alunos por idioma'],
+  ['/alunos/em-risco', 'Quando cada alerta aparece'],
+  ['/aniversariantes', 'Turma ou setor'],
   ['/materiais', 'Passages 2'],
   ['/materiais/1', 'Total completo'],
   ['/materiais/novo', 'Dados do livro'],

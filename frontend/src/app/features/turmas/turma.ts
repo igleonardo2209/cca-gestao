@@ -19,9 +19,11 @@ import { ConflitosService } from './conflitos';
 import { JanelaInicio, JanelaSubstituicao, JanelaTransferir } from './janelas';
 import { AlunoDaTurma, Substituicao, Turma } from './modelos';
 import { TurmasService } from './turmas.service';
+import { ListaRisco } from '../painel/lista-risco';
 
 @Component({
   imports: [
+    ListaRisco,
     CabecalhoPagina,
     DataLocalPipe,
     Estado,

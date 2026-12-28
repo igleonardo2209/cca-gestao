@@ -19,9 +19,9 @@ Consultadas nos registros oficiais em 27/12/2026 e testadas juntas (ver [TESTING
 | Angular, CLI e Material/CDK | 22.3 |
 | TypeScript | 6.0 (é a faixa que o Angular 22 instala; a 7 ainda não serve) |
 | Transloco (idiomas) | 8.4 |
-| ECharts / ngx-echarts | 6.1 / 22.0 |
+| ECharts (sem ngx-echarts, ver D32) | 6.1 |
 | FullCalendar | 7.2 |
-| angular-gridster2 (dashboard) | 22.3 |
+| angular-gridster2 | não usado, ver D32 |
 | Vitest / Playwright | 5 / a instalada no ambiente |
 | Java | 21 LTS |
 | Spring Boot | 4.2.1 (Spring 7.1, Security 7.2, Hibernate 7.4, Flyway 12.11) |
@@ -172,3 +172,18 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Cada edição guarda o texto anterior dos campos que mudaram.
 - Aviso de planejamento não preenchido: aulas de hoje e dos seis dias seguintes, só de turma ativa, com alunos e dentro do ano letivo. O prazo de 7 dias é nosso e irá para Configurações. Fica na página inicial e no módulo; a central de notificações vem na Fase 4.
 - Na chamada, o planejado aparece só para consulta. O conteúdo ministrado continua em campos próprios, sem comparação automática.
+
+### D32 — Dashboard e alertas
+- Gráficos com ECharts em um componente próprio, sem ngx-echarts: só barras e linha, carregados quando o primeiro gráfico aparece. Todo gráfico tem a mesma informação em tabela, com links, para teclado e leitor de tela.
+- Reordenar com o arrastar do Angular CDK, já instalado, em vez de gridster2. Os botões de mover fazem o mesmo que arrastar. Tamanhos fixos: pequeno, médio e grande.
+- Cartões, ordem, tamanhos e atalhos são de cada pessoa. O padrão muda por cargo; o professor começa com o que é da rotina dele. Só aparecem cartões que o cargo pode ver. No banco, cabem em `usuario.preferencias`.
+- Os filtros dos gráficos ficam no endereço da página. O período vale só para frequência, aprovação e evolução.
+- Alertas, só de alunos em turmas ativas e no livro atual. Os limites são nossos, a confirmar com a escola:
+  - risco de reprovação: está em recuperação em alguma prova;
+  - média baixa: abaixo da mínima do livro;
+  - frequência baixa: a mesma regra do módulo de frequência, por idioma e no ano;
+  - várias notas baixas: duas ou mais avaliações abaixo da mínima, contando a melhor nota da recuperação;
+  - avaliação pendente: a turma já tem notas nela e o aluno não.
+- Aniversários mostram dia e mês, sem ano nem idade, e só de quem o cargo pode ver. Quem nasceu em 29/02 aparece em 28/02 nos anos comuns.
+- A evolução do número de alunos é refeita pelo histórico de cada aluno, sem tabela nova.
+- Próximos eventos e comunicados recentes entram no dashboard com os módulos deles, na Fase 4.

@@ -195,6 +195,30 @@ export function resultadosDoAluno(b: Banco, t: TurmaGravada, alunoId: number) {
   const porProva = provasDoAluno(b, t, alunoId);
   return { porProva, livro: resultadoDoLivro(porProva) };
 }
+/** O que pede atenção no livro atual. Pendente é a avaliação que a turma já tem e o aluno não. */
+export function atencaoNoLivro(b: Banco, t: TurmaGravada, alunoId: number) {
+  const { mediaMinima, criterios: pontos } = t.avaliacao!;
+  const resultados: ResultadoProva[] = [];
+  const criterios: { nome: string; percentual: number }[] = [];
+  let baixas = 0;
+  let pendentes = 0;
+  for (const prova of provasDe(t)) {
+    const doAluno = criteriosDoAluno(b, t, alunoId, prova);
+    const r = julgar(t, alunoId, prova, doAluno);
+    resultados.push(r);
+    if (r.situacao === 'DISPENSADA') continue;
+    doAluno.forEach((c, i) => {
+      if (c.valor !== null)
+        criterios.push({ nome: c.nome, percentual: (c.valor / pontos[i].pontos) * 100 });
+      for (const a of c.avaliacoes) {
+        const melhor = melhorDe(notaDe(b, a.id, alunoId));
+        if (melhor !== null) baixas += (melhor / a.maximo) * 100 < mediaMinima ? 1 : 0;
+        else pendentes += a.id !== null && b.notas.some((n) => n.avaliacaoId === a.id) ? 1 : 0;
+      }
+    });
+  }
+  return { ...resultadoDoLivro(resultados), criterios, baixas, pendentes };
+}
 const resultadoFinal = (b: Banco, t: TurmaGravada, alunoId: number) =>
   b.resultados.find((r) => r.turmaId === t.id && r.ciclo === t.ciclo && r.alunoId === alunoId);
 
@@ -225,7 +249,7 @@ export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
 const podeLancar = (t: TurmaGravada, u: UsuarioSimulado) =>
   !!t.avaliacao && 'notas:lancar' in PERMISSOES[u.cargo] && !travaDasNotas(t, u);
 
-function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
+export function painelDeNotas(b: Banco, turmas: TurmaGravada[]): PainelNotas {
   const hoje = hojeIso();
   const r: PainelNotas = { turmas: [], recuperacao: [] };
   for (const t of turmas.flatMap(ciclosDe).filter(emAberto)) {
@@ -619,7 +643,7 @@ export function rotasNotas(
 ): unknown {
   if (url === '/api/notas' && metodo === 'GET') {
     exigir('avaliacoes:ver');
-    return painel(b, turmasVisiveis(b, u));
+    return painelDeNotas(b, turmasVisiveis(b, u));
   }
   const rota = /^\/api\/turmas\/([\d-]+)\/(notas|boletins)(?:\/(\d+)(\/.+)?)?$/.exec(url);
   if (!rota) return undefined;

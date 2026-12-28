@@ -99,6 +99,10 @@
       </section>
     }
 
+    @if (x.situacao === 'ATIVA') {
+      <cca-lista-risco titulo="riscos.atencao" [turmaId]="x.id" />
+    }
+
     <section class="cartao pilha">
       <h2>{{ t('turmas.alunos_n', { n: atuais().length }) }}</h2>
       @if (podeEditar()) {

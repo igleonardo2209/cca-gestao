@@ -29,6 +29,8 @@ html {
   --sucesso: light-dark(#17694a, #6fd3a6);
   --aviso: light-dark(#8a5200, #f2be62);
   --erro: light-dark(#b3261e, #ff8a90);
+  /* Dados dos gráficos: azul da marca, validado nos dois temas. */
+  --grafico: light-dark(#2b5fd9, #5b8cf5);
   --contorno: light-dark(#7c8aa5, #7383a8);
   --menu: #061a5c;
   --menu-texto: #dce5ff;
@@ -219,6 +221,71 @@ h3 {
 }
 .itens .acoes {
   align-items: center;
+}
+/* Lista em que a linha inteira é um link. */
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linhas li + li {
+  border-top: 1px solid var(--linha);
+}
+.linhas a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.linhas a:hover {
+  background: var(--realce);
+}
+.linhas .texto {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.linhas .texto > .suave {
+  display: block;
+}
+.linhas cca-icone {
+  color: var(--suave);
+}
+/* Cartões do dashboard: pequeno, médio (metade) e grande (linha inteira). */
+.painel-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.painel-grade > * {
+  min-width: 0;
+}
+.painel-grade > .M,
+.painel-grade > .G {
+  grid-column: span 2;
+}
+.painel-grade > div > * > .cartao:only-child {
+  height: 100%;
+  box-sizing: border-box;
+  align-content: start;
+}
+.painel-grade > div > .cartao {
+  height: 100%;
+  box-sizing: border-box;
+  align-content: start;
+}
+@media (min-width: 1200px) {
+  .painel-grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .painel-grade > .G {
+    grid-column: span 4;
+  }
 }
 .dados {
   display: grid;

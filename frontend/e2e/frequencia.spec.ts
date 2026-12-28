@@ -144,7 +144,7 @@ test('secretaria justifica, sem fazer chamada; ficha mostra a frequência', asyn
   await expect(page.getByText('ainda não foi registrada pelo professor')).toBeVisible();
   await page.goto('/alunos/7');
   await expect(page.getByText(/Frequência no ano: \d/)).toBeVisible();
-  await expect(page.getByText('Frequência baixa')).toBeVisible();
+  await expect(page.getByText('Frequência baixa', { exact: true })).toBeVisible();
 });
 
 test('coordenação exclui registro lançado no dia errado', async ({ page }) => {

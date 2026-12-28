@@ -1,15 +1,15 @@
 # Progresso
 
-**Fase atual:** 3 em andamento. Atualizado em 28/12/2026.
+**Fase atual:** 3 concluída com dados simulados; próxima, 4. Atualizado em 28/12/2026.
 
 | Fase | Situação |
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
-| 3. Frontend acadêmico | Em andamento: livros, pessoas, turmas, horários, frequência, notas e ano letivo prontos com dados simulados |
+| 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
 | 4 a 10 | Não iniciadas |
 
-## Fase 3 em andamento
+## Fase 3
 
 Pronto com dados simulados: livros (cadastro, unidades, provas, critérios, prévia do boletim, sequência, ativação).
 
@@ -57,6 +57,15 @@ Planejamento de aulas, também com dados simulados:
 - Comentários e pedidos de ajuste da coordenação, com histórico das alterações.
 - Avisos de aulas sem planejamento e de ajustes na página inicial; o planejado aparece na chamada.
 
+Dashboard e alertas, também com dados simulados:
+- Números, alertas de desempenho e de frequência, lotação, aniversariantes, atividades recentes e atalhos.
+- Oito gráficos com filtros de período, idioma, turma e professor. Tocar em um dado abre os registros, quando há registros próprios.
+- Cada pessoa escolhe, reordena e redimensiona os cartões, com opção de voltar ao padrão.
+- Página de alunos em risco com filtros; os alertas aparecem também na ficha do aluno e na turma.
+- Aniversariantes do mês, com filtros e lista para imprimir.
+
+Falta no dashboard: próximos eventos e comunicados recentes, com os módulos deles, na Fase 4. Alunos em risco nos relatórios também ficam para a Fase 4.
+
 Falta em planejamento: aviso na central de notificações e anexos de material, na Fase 4.
 
 Falta em notas e ano letivo, porque depende de outros módulos: dados oficiais da escola no boletim (configurações), certificado do livro concluído (documentos), avisos de cada etapa (notificações).
@@ -68,13 +77,13 @@ Falta em pessoas, porque depende de outros módulos: anexos de justificativa; av
 A acertar no backend: a unidade inicial do aluno vale por livro da turma e ainda não está no modelo do banco; o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco.
 
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: dashboard.
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos.
 
 ## Relatório da Fase 2
 
 Pronto com dados simulados: login e bloqueio após 5 erros, sessão, menu e rotas por cargo, tema, idioma, tamanho do texto, troca de senha, materiais (consulta) e critérios de nota (edição completa).
 
-Pendente nos 16 módulos restantes do menu: cada um mostra uma página dizendo em que fase chega. O dashboard ainda é uma página inicial simples.
+Pendente nos 16 módulos restantes do menu: cada um mostra uma página dizendo em que fase chega.
 
 Limites conhecidos: não há tela para desbloquear conta (Fase 4; na demonstração, use "Restaurar dados"). Permissões por cargo ainda não são editáveis (Fase 4). Nada é gravado fora do navegador.
 
@@ -92,7 +101,7 @@ A v1 em Django segue intacta.
 ## Próximas atividades
 
 1. Confirmar R1, R3, R5 e R6 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Dashboard e alertas, que encerram a Fase 3.
+2. Fase 4, frontend administrativo, e confirmar com a escola as regras dos alertas (D32).
 
 ## Problemas encontrados
 

@@ -3,6 +3,8 @@ const conf = (f) => (v) => f.tocar('botao', v, '[role=alertdialog]');
 const D = '[role=dialog]';
 const PAG = [
   '/dashboard',
+  '/alunos/em-risco',
+  '/aniversariantes',
   '/materiais',
   '/materiais/1',
   '/materiais/novo',
@@ -444,4 +446,25 @@ T['planejamento: planejar, comentar e ajustar'] = async (f) => {
   await f.tocar('botao', 'Salvar planejamento');
   await f.achar('texto', 'Ajustada');
   await f.ok('ajustada');
+};
+
+T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
+  await f.entrar('Direção');
+  await f.achar('titulo', 'Alunos por turma');
+  await f.ok('dashboard');
+  await f.conta('cca-grafico svg', null, 7);
+  await f.foto('dashboard');
+  await f.tocar('botao', 'Personalizar');
+  await f.tocar('botao', 'Remover: Alunos inativos');
+  await f.tocar('botao', 'Mover para depois: Alunos ativos');
+  await f.ok('personalizar');
+  await f.foto('dashboard-personalizar');
+  await f.tocar('botao', 'Salvar');
+  await f.achar('texto', 'Dashboard salvo.');
+  await f.tocar('botao', 'Personalizar');
+  await f.achar('botao', 'Adicionar: Alunos inativos');
+  await f.tocar('botao', 'Restaurar padrão');
+  await f.tocar('botao', 'Restaurar padrão', '[role=alertdialog]');
+  await f.achar('texto', 'Dashboard padrão restaurado.');
+  await f.ok('restaurado');
 };

@@ -87,16 +87,20 @@ export const noLivro = (b: Banco, livros: TurmaGravada[], alunoId: number): Tota
       .flatMap((a) => a.presencas.filter((p) => p.alunoId === alunoId).map((p) => p.situacao)),
   );
 
+/** A mesma conta do módulo de frequência: o idioma todo, no ano corrente. */
+export const frequenciaNoAno = (b: Banco, alunoId: number, idioma: string): Totais =>
+  doAluno(b, alunoId, idioma, ...doPeriodo(new Date().getFullYear()));
+
 /** Totais do ano corrente. O professor só recebe os idiomas em que dá aula ao aluno. */
 export function frequenciaDoAluno(b: Banco, alunoId: number): FrequenciaIdioma[] {
   const u = b.usuarios.find((x) => x.email === b.sessao)!;
-  const [de, ate] = doPeriodo(new Date().getFullYear());
+  const [de] = doPeriodo(new Date().getFullYear());
   const idiomas = new Set(
     turmasVisiveis(b, u)
       .filter((t) => t.vinculos.some((v) => v.alunoId === alunoId && (!v.fim || v.fim >= de)))
       .map((t) => t.idioma),
   );
-  return [...idiomas].map((idioma) => ({ idioma, ...doAluno(b, alunoId, idioma, de, ate) }));
+  return [...idiomas].map((idioma) => ({ idioma, ...frequenciaNoAno(b, alunoId, idioma) }));
 }
 
 /** Sem período, mostra o ano corrente. */

@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -30,6 +30,7 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
   template: `
     <ng-container *transloco="let t">
       <cca-cabecalho-pagina [titulo]="t('modulos.alunos')" [descricao]="t('alunos.descricao')">
+        <a mat-stroked-button routerLink="em-risco">{{ t('riscos.titulo') }}</a>
         @if (sessao.pode('alunos:editar')) {
           <a mat-stroked-button routerLink="importacao">{{ t('importacao.titulo') }}</a>
         }
@@ -57,7 +58,7 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
             <select matNativeControl #s (change)="situacao.set(s.value)">
               <option value="">{{ t('alunos.todas') }}</option>
               @for (x of situacoes; track x) {
-                <option [value]="x">{{ t('alunos.' + x) }}</option>
+                <option [value]="x" [selected]="x === situacao()">{{ t('alunos.' + x) }}</option>
               }
             </select>
           </mat-form-field>
@@ -66,7 +67,7 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
             <select matNativeControl #i (change)="idioma.set(i.value)">
               <option value="">{{ t('alunos.todos') }}</option>
               @for (x of idiomas(); track x) {
-                <option [value]="x">{{ x }}</option>
+                <option [value]="x" [selected]="x === idioma()">{{ x }}</option>
               }
             </select>
           </mat-form-field>
@@ -107,8 +108,11 @@ export class Alunos {
   protected readonly restrito = !this.sessao.alcancaTodos('alunos:ver');
   protected readonly tom: Record<string, 'sucesso' | 'neutro' | 'aviso'> = TOM_SITUACAO;
   protected readonly situacoes: SituacaoAluno[] = ['ATIVO', 'INATIVO', 'DESISTENTE'];
-  protected readonly situacao = signal('');
-  protected readonly idioma = signal('');
+  /** Vêm do endereço, quando se chega por um número ou gráfico do dashboard. */
+  readonly situacaoInicial = input<string>(undefined, { alias: 'situacao' });
+  readonly idiomaInicial = input<string>(undefined, { alias: 'idioma' });
+  protected readonly situacao = linkedSignal(() => this.situacaoInicial() ?? '');
+  protected readonly idioma = linkedSignal(() => this.idiomaInicial() ?? '');
 
   protected readonly dados = resource({
     loader: async () => {

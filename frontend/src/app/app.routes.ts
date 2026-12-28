@@ -60,7 +60,13 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+        canDeactivate: confirmaSaida,
+        loadComponent: () => import('./features/painel/painel').then((m) => m.PaginaPainel),
+      },
+      {
+        path: 'aniversariantes',
+        loadComponent: () =>
+          import('./features/painel/aniversariantes').then((m) => m.Aniversariantes),
       },
       { path: 'conta', loadComponent: () => import('./features/conta/conta').then((m) => m.Conta) },
       {
@@ -85,6 +91,11 @@ export const routes: Routes = [
           {
             path: '',
             loadComponent: () => import('./features/alunos/alunos').then((m) => m.Alunos),
+          },
+          {
+            path: 'em-risco',
+            canActivate: [exigePermissao('avaliacoes:ver')],
+            loadComponent: () => import('./features/painel/riscos').then((m) => m.Riscos),
           },
           {
             path: 'importacao',

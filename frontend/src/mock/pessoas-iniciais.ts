@@ -87,7 +87,17 @@ export function pessoasIniciais() {
       exigeNivelamento: false,
       percursos,
       nivelamentos: [],
-      movimentos: [inicio(entrada)],
+      movimentos: [
+        inicio(entrada),
+        ...(situacao === 'ATIVO'
+          ? []
+          : [
+              {
+                ...inicio(`${ano - 1}-11-10`),
+                tipo: situacao === 'INATIVO' ? 'INATIVACAO' : 'DESISTENCIA',
+              },
+            ]),
+      ],
       responsaveis: menor
         ? [
             {

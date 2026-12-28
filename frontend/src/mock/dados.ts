@@ -3,6 +3,7 @@ import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/m
 import { Colaborador } from '../app/features/equipe/modelos';
 import { aulasIniciais } from './aulas-iniciais';
 import { AnoLetivo } from '../app/features/ano-letivo/modelos';
+import { PreferenciasPainel } from '../app/features/painel/modelos';
 import type { PlanoGravado } from './planejamento';
 import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
@@ -40,6 +41,8 @@ export interface UsuarioSimulado {
   tentativas: number;
   bloqueado: boolean;
   preferencias: Preferencias;
+  /** Escolhas do dashboard; sem elas vale o padrão do cargo. */
+  painel?: PreferenciasPainel;
 }
 export interface Banco {
   versao: number;
@@ -64,7 +67,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 9;
+export const VERSAO_BANCO = 10;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,

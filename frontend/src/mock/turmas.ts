@@ -137,7 +137,7 @@ export function turmasDoProfessor(b: Banco, id: number): TurmaDoProfessor[] {
     ]);
 }
 
-function resumo(b: Banco, t: TurmaGravada): TurmaResumo {
+export function resumoDaTurma(b: Banco, t: TurmaGravada): TurmaResumo {
   const {
     vinculos: _v,
     substituicoes,
@@ -169,7 +169,7 @@ function resumo(b: Banco, t: TurmaGravada): TurmaResumo {
 
 function detalhe(b: Banco, t: TurmaGravada): Turma {
   return {
-    ...resumo(b, t),
+    ...resumoDaTurma(b, t),
     provas: provasDe(t),
     livros: ciclosDe(t).map((c) => ({
       chave: chaveDe(c),
@@ -620,7 +620,7 @@ export function rotasTurmas(
   exigir('turmas:ver');
   const visiveis = turmasVisiveis(b, u);
   if (url === '/api/turmas') {
-    if (metodo === 'GET') return visiveis.map((t) => resumo(b, t));
+    if (metodo === 'GET') return visiveis.map((t) => resumoDaTurma(b, t));
     exigir('turmas:editar');
     return detalhe(b, gravar(b, corpo as DadosTurma, null, u));
   }
