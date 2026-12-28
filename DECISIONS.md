@@ -1,0 +1,199 @@
+# Decisões técnicas
+
+Formato: decisão, motivo e o que se abre mão. Situação: **aceita**, salvo indicação.
+
+### D01 — Código novo ao lado da v1 em Django
+`frontend/`, `backend/` e `infra/` neste repositório. A v1 fica intacta na raiz como referência de regras.
+Removê-la é uma ação destrutiva e depende de confirmação. Os dados não migram automaticamente: a v1 usa outro modelo (SQLite, cursos e matrículas).
+A escola respondeu às perguntas da Fase 1 sem pedir outro repositório; segue-se neste até indicação contrária.
+
+### D02 — Monólito modular, uma aplicação
+Um backend Spring Boot com módulos internos e um PostgreSQL. São até 50 usuários e 300 alunos: microsserviços, filas e cache
+distribuído só trariam custo. Limites entre módulos são verificados por teste (ArchUnit), o que permite separar algo no futuro.
+
+### D03 — Versões
+Consultadas nos registros oficiais em 27/12/2026 e testadas juntas (ver [TESTING.md](TESTING.md)).
+
+| Parte | Versão |
+| --- | --- |
+| Angular, CLI e Material/CDK | 22.3 |
+| TypeScript | 6.0 (é a faixa que o Angular 22 instala; a 7 ainda não serve) |
+| Transloco (idiomas) | 8.4 |
+| ECharts (sem ngx-echarts, ver D32) | 6.1 |
+| FullCalendar | não usado, ver D33 |
+| angular-gridster2 | não usado, ver D32 |
+| Vitest / Playwright | 5 / a instalada no ambiente |
+| Java | 21 LTS |
+| Spring Boot | 4.2.1 (Spring 7.1, Security 7.2, Hibernate 7.4, Flyway 12.11) |
+| PostgreSQL | 16 ou superior |
+
+### D04 — Simulação por HTTP falso, com contrato único
+Na Etapa 1 os serviços Angular já fazem chamadas HTTP reais para `/api`. Um interceptor responde com dados fictícios e regras simuladas,
+tudo em `frontend/src/mock/`. Na integração, o interceptor sai e os serviços ficam. `npm run build` falha se a simulação for parar no build de produção.
+Custo: algumas regras são escritas duas vezes, uma delas descartável.
+
+### D05 — Sessão em cookie, não JWT
+Frontend e API na mesma origem. Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, com sessão no PostgreSQL e token CSRF.
+Permite encerrar sessões na hora (troca de senha, bloqueio, desligamento) e não deixa credencial ao alcance de scripts.
+Senhas em Argon2id. 2FA por TOTP com segredo cifrado. Bloqueio após 5 erros, com comando de emergência no servidor.
+Um portal ou app futuro poderá usar tokens, com outro filtro de segurança.
+
+### D06 — Permissão = ação + escopo
+Código como `nota:lancar`, com escopo `TODOS` ou `PROPRIAS_TURMAS`. O backend decide sempre; o frontend só esconde o que não se aplica.
+Não delegáveis: reabrir notas (direção e coordenação); autorizar exceções, confirmar encerramento e gerir permissões (direção).
+
+### D07 — "Percurso" é a unidade acadêmica
+Percurso = aluno + idioma. Livro atual, vínculos, notas, frequência e resultado pertencem a ele. Isso torna os idiomas independentes por construção.
+
+### D08 — Vínculo com turma e horários protegidos pelo banco
+Vínculo tem início e fim, então o histórico nunca é sobrescrito. O PostgreSQL impede professor em dois lugares ao mesmo tempo, dois vínculos ativos no
+mesmo idioma e aluno em turma de outro idioma, mesmo com dois cadastros simultâneos. Exceções exigem uma autorização registrada.
+Vagas, disponibilidade e choque de horário do aluno são verificados no serviço, com bloqueio de linha durante a gravação.
+
+### D09 — Cálculo de notas
+A avaliação pertence ao **livro**: quantidade de unidades, unidades por prova e critérios. Isso gera as lacunas do boletim, e cada uma vale 100 pontos.
+
+1. Nota considerada = maior entre a original e todas as recuperações.
+2. Nota do critério na lacuna = média das avaliações dele ali, cada uma como fração do seu máximo, ponderada pelo peso, vezes os pontos do critério.
+3. Total da lacuna = soma dos critérios. Há recuperação se ficar abaixo do mínimo (60) ou se um critério ficar abaixo do seu mínimo. Repete-se até passar.
+4. Média do livro = média das lacunas (a confirmar: R1). Comparações usam o valor arredondado para 2 casas, o mesmo do boletim.
+5. Critério sem nota não vale zero: a média aparece como **parcial** e o fechamento fica bloqueado até completar.
+
+A avaliação tem versão, congelada na turma. Só fica ativa com unidades definidas e critérios somando 100, garantido também pelo banco. Tudo em `BigDecimal`/`numeric`.
+
+### D10 — Frequência: uma situação por aluno e chamada
+É o mínimo que sustenta percentual, período, aprovação e auditoria. Totais são calculados, não gravados, e viram fotografia no fechamento.
+Percentual = presenças ÷ (presenças + faltas sem justificativa). Alerta abaixo de 70%, configurável.
+
+### D11 — Correção de chamada por solicitação
+O professor propõe, a coordenação aprova ou recusa, e a chamada só muda na aprovação. Há no máximo uma solicitação pendente por chamada. Justificar falta é operação separada e não passa por aprovação.
+
+### D12 — Fechamento por turma, confirmação do ano
+Professor finaliza → coordenação revisa → direção confirma. A confirmação grava `resultado_livro` com cópia de tudo que vai para o histórico e define o próximo livro, numa única transação. Reabrir exige motivo e desfaz as etapas daquela turma.
+
+### D13 — LGPD
+Exclusão vira anonimização, porque o registro acadêmico precisa continuar íntegro. A auditoria só aceita inserção e mascara CPF, telefone, e-mail e endereço.
+Leitura de dado sensível é registrada. Prazos de retenção precisam de validação jurídica da escola.
+
+### D14 — Backups
+Diário e semanal, retenção de 90 dias, cifrados, em conta separada da aplicação. Um backup só conta como concluído depois de conferido. Mensalmente, uma restauração automática em banco temporário comprova que ele funciona. Restaurar nunca sobrescreve o banco em uso.
+
+### D15 — Interface
+Angular Material com tema próprio. Vermelho da marca só em identidade e destaque. Cores e contrastes em [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+Gráficos, calendário e editor do dashboard são carregados por rota: juntos na carga inicial, passaram do limite de 1 MB no teste.
+
+### D16 — Notificações por SSE
+O fluxo é só servidor → navegador, então Server-Sent Events bastam e reconectam sozinhos. WebSocket seria mais do que o necessário.
+
+### D17 — PDF e Excel no backend
+PDF por HTML → PDF (openhtmltopdf) e XLSX por Apache POI, o que garante permissão e números iguais aos da tela. Na Etapa 1, a simulação usa a impressão do navegador para PDF e gera a planilha no navegador.
+
+### D18 — Filiais futuras
+`unidade` existe desde já, ligada a turmas e colaboradores, com um único registro. Não há telas de filial nesta versão.
+
+### D19 — Nuvem
+Requisitos: região no Brasil, container gerenciado, PostgreSQL gerenciado com recuperação pontual e armazenamento de objetos. **Situação: proposta.**
+Recomendo Google Cloud em São Paulo (Cloud Run, Cloud SQL, Cloud Storage), pela operação simples e reversão por revisão. O armazenamento fica atrás de uma interface, então AWS segue possível.
+Decisão e custos na Fase 9.
+
+### D20 — Livro é a unidade de progressão
+A escola certifica cada livro concluído e classifica níveis pelo CEFR. Vários livros podem estar no mesmo nível, então quem avança é o livro: `livro.proximo_livro_id`, com o nível derivado dele. Substitui a progressão por nível proposta antes.
+
+### D21 — Fonte e ícones servidos pelo próprio sistema
+Public Sans e ícones do Material Design (`@mdi/js`, só os usados). Nada é carregado de terceiros, por privacidade e para funcionar em redes restritas. Substitui a fonte do sistema operacional prevista antes.
+
+### D22 — Critérios antecipados para a Fase 2
+A pedido da escola, a tela de critérios entrou antes do restante do catálogo. Serviu também para provar tabela, formulário, confirmação e permissões num fluxo real.
+
+### D23 — Pessoas
+- Responsável tem cadastro próprio; o aluno guarda só o vínculo (parentesco, principal, recebe comunicados). Editar o contato vale para todos os alunos ligados.
+- Menor de 18 anos exige responsável principal com telefone. É leitura nossa, a confirmar com a escola (R5).
+- Aluno repetido é o de mesmo CPF ou, sem CPF, mesmo nome e data de nascimento. O sistema recusa e indica o cadastro existente.
+- Inativar ou registrar desistência interrompe todos os idiomas. Ao voltar, cada idioma é retomado separadamente, com teste.
+- Professor sem turma não vê alunos: a API filtra pelo escopo `PROPRIAS_TURMAS`.
+
+### D24 — Planilhas
+`read-excel-file` e `write-excel-file`, carregadas só quando usadas. Quem lê e confere é a API (hoje a simulada, na Etapa 2 o backend com POI); a tela só mostra o resultado. A confirmação confere tudo de novo antes de gravar.
+
+### D25 — Turmas, conflitos e exceções
+- A API devolve todos os conflitos de uma vez (409 `conflitos`). Reenviar com `autorizar` exige `excecoes:autorizar`, só da direção, e registra cada tipo dispensado no histórico da turma.
+- Ao editar, confere só o que mudou: uma exceção já autorizada não é pedida de novo.
+- Conflitos valem dentro do mesmo ano letivo. Aulas encostadas não conflitam. Professor sem disponibilidade cadastrada não gera conflito de disponibilidade.
+- A turma guarda uma cópia da avaliação do livro ao ser criada. Se o livro ainda não tem avaliação, recebe a primeira que for ativada.
+- Transferência só entre turmas do mesmo livro. Trocar de livro exige sair da turma antes.
+- "Quase lotada" a partir de 80% das vagas. É valor nosso, a confirmar (R6).
+
+### D26 — "Sua próxima aula" (pedido da escola)
+A página inicial do professor mostrará a próxima aula, calculada dos horários das turmas e das substituições. Ao abri-la, ele faz a chamada e registra o conteúdo ministrado na mesma tela. Salvar a chamada marca a aula como dada. O conteúdo ministrado segue separado do planejamento, como pede a seção 20. Entra junto com a frequência.
+
+### D27 — Frequência na prática
+- Quem estava na turma na data entra na chamada. Quem saiu naquele dia já não entra.
+- O percentual é do aluno no idioma e no ano: quem troca de turma leva a sua frequência.
+- O conteúdo ministrado é opcional ao salvar a chamada e pode ser completado depois, sem aprovação.
+- Aceita aula fora do dia normal da turma (reposição), com um aviso. Não aceita data futura.
+- O substituto registra só as aulas do período dele. Se ele esquecer, a pendência volta ao titular.
+- Quem pode aprovar (coordenação e direção) corrige na hora. O pedido guarda o que muda, de que valor para qual.
+- Aula lançada no dia errado é excluída só por coordenação ou direção, com registro no histórico da turma.
+
+### D28 — Notas na prática
+- Cada critério nasce com uma avaliação padrão, que vale os pontos dele e só é gravada com a primeira nota. Evita cadastrar 40 avaliações por turma.
+- Critério abaixo do mínimo põe em recuperação na hora; total abaixo da média, só com a prova completa. No primeiro caso só aquele critério é refeito; no segundo, qualquer um.
+- Quem troca de turma traz as notas do mesmo livro e ano, até receber nota no mesmo critério e prova na turma nova.
+- A gravação envia a nota que a tela mostrava. Se outra pessoa mudou antes, nada é gravado.
+- Alterar ou apagar nota e lançar ou desfazer recuperação ficam registrados.
+- Coordenação também lança notas, por gerenciar avaliações (seção 11). Secretaria só consulta e imprime.
+- O boletim não diz aprovado nem reprovado antes do fechamento do ano.
+
+### D29 — Ano letivo na prática
+Parte substituída pela D30: o fechamento é do livro, não do ano, e a turma não encerra.
+- Reprovado é quem termina com alguma prova em recuperação (escola, 28/12/2026). Nota obrigatória faltando impede o fechamento, não reprova.
+- Unidades anteriores à entrada na turma são opcionais. O sistema sugere a prova em que a turma está; a secretaria e a direção mudam por aluno. Opcional sem nota não falta nem entra na média; com nota, conta como as outras. Na transferência, a unidade inicial vai junto.
+- Finalizar trava as notas de todos. Antes da confirmação, reabrir devolve ao professor. Depois dela, só coordenação e direção mudam notas e refazem as etapas.
+- Reabrir uma turma confirmada não devolve os alunos a ela: eles ficam onde estão, e a nova confirmação ajusta o livro. Quem já está em outra turma ou mudou de livro não é movido, e a tela lista os nomes. Detalha a C16.
+- Encerrar a turma à mão continua possível e não gera resultado. Serve para turma cancelada ou livro sem avaliação.
+- Mínimos e média são por livro, em Materiais didáticos, editáveis por direção, coordenação e secretaria. Mudança ativada vale para turmas criadas depois.
+- Não há períodos de avaliação no ano: a escola avalia por unidades.
+
+### D30 — Turma permanente
+Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fechamento.
+- A turma é sempre a mesma: código, nome, emoji, professor, horários e alunos. O que muda é o livro. Cada livro guarda as próprias notas, observações, chamadas, critérios e fechamento.
+- O fechamento é por livro, quando ele termina, e não pelo calendário. Quem não termina até dezembro continua no mesmo livro no ano seguinte. O resultado entra no ano em que foi confirmado.
+- Confirmado o resultado, a turma passa para o próximo livro da sequência com quem foi aprovado. No último livro, o curso termina e a turma encerra.
+- Reprovado sai da turma e fica no mesmo livro, para entrar em outra, porque a regra da escola é repetir o livro. Se ninguém passar, a turma recomeça o livro junta. A saída do reprovado foi confirmada pela escola em 28/12/2026; a turma que recomeça junta é interpretação nossa.
+- Reabrir um livro anterior não tira a turma do livro atual. Se um aprovado vira reprovado e ainda não tem nota no livro novo, ele sai da turma e volta ao anterior; com nota, a tela lista o nome para conferência.
+- Turma com alunos não encerra à mão. Para cancelar uma, os alunos são retirados ou transferidos antes.
+- Endereços: `/avaliacoes/3` é o livro atual da turma 3 e `/avaliacoes/3-1` é o primeiro que ela fechou.
+- Conflitos de horário não olham mais o ano, porque a turma continua. O nome não repete entre turmas ativas.
+- O emoji é opcional e aceita qualquer um; a tela sugere 32. Repetir é permitido.
+
+### D31 — Planejamento de aulas
+- Um planejamento por turma e dia, escrito pelo professor titular, por quem substitui nesse dia ou pela direção. A coordenação lê, comenta e pede ajuste. A secretaria não tem acesso, como no pedido original.
+- Não há aprovação. Um pedido de ajuste é atendido quando o planejamento é editado por quem já viu o pedido. Se o pedido chegar enquanto a pessoa escreve, ele continua em aberto.
+- Cada edição guarda o texto anterior dos campos que mudaram.
+- Aviso de planejamento não preenchido: aulas de hoje e dos seis dias seguintes, só de turma ativa, com alunos e dentro do ano letivo. O prazo de 7 dias é nosso e irá para Configurações. Fica na página inicial e no módulo; a central de notificações vem na Fase 4.
+- Na chamada, o planejado aparece só para consulta. O conteúdo ministrado continua em campos próprios, sem comparação automática.
+
+### D32 — Dashboard e alertas
+- Gráficos com ECharts em um componente próprio, sem ngx-echarts: só barras e linha, carregados quando o primeiro gráfico aparece. Todo gráfico tem a mesma informação em tabela, com links, para teclado e leitor de tela.
+- Reordenar com o arrastar do Angular CDK, já instalado, em vez de gridster2. Os botões de mover fazem o mesmo que arrastar. Tamanhos fixos: pequeno, médio e grande.
+- Cartões, ordem, tamanhos e atalhos são de cada pessoa. O padrão muda por cargo; o professor começa com o que é da rotina dele. Só aparecem cartões que o cargo pode ver. No banco, cabem em `usuario.preferencias`.
+- Os filtros dos gráficos ficam no endereço da página. O período vale só para frequência, aprovação e evolução.
+- Alertas, só de alunos em turmas ativas e no livro atual. Os limites são nossos, a confirmar com a escola:
+  - risco de reprovação: está em recuperação em alguma prova;
+  - média baixa: abaixo da mínima do livro;
+  - frequência baixa: a mesma regra do módulo de frequência, por idioma e no ano;
+  - várias notas baixas: duas ou mais avaliações abaixo da mínima, contando a melhor nota da recuperação;
+  - avaliação pendente: a turma já tem notas nela e o aluno não.
+- Aniversários mostram dia e mês, sem ano nem idade, e só de quem o cargo pode ver. Quem nasceu em 29/02 aparece em 28/02 nos anos comuns.
+- A evolução do número de alunos é refeita pelo histórico de cada aluno, sem tabela nova.
+- Próximos eventos e comunicados recentes entram no dashboard com os módulos deles, na Fase 4.
+
+### D33 — Calendário e anexos
+- Visões próprias (mês, semana, dia e lista) em vez do FullCalendar: precisamos só ler e abrir eventos, com o visual e a acessibilidade do resto do sistema. No celular, o mês mostra pontos e a lista embaixo.
+- Feriado e recesso, da escola toda ou de algumas turmas, são de dia inteiro e fazem o sistema não esperar aula: somem de "Sua próxima aula", das aulas sem registro e dos avisos de planejamento. Registrar uma aula nesse dia continua permitido, para reposição.
+- Início e término do ano letivo aparecem no calendário a partir do cadastro de anos, sem cópia.
+- Filtrar por turma ou idioma mantém os eventos de toda a escola, que valem para ela também.
+- O professor vê os eventos gerais e os das próprias turmas; em evento de várias turmas, só o nome das dele.
+- Evento excluído sai das telas e fica registrado para a auditoria.
+- Anexos: até 5 por evento, 10 MB cada, PDF, JPG, PNG, DOCX, XLSX ou PPTX. Abrem só para quem vê o evento. Envio que não foi salvo em nenhum registro é descartado depois de um dia. Os limites são nossos. Na simulação ficam no navegador, que guarda poucos megabytes.
+- Já vêm os feriados nacionais de data fixa. Os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) e os da cidade são cadastrados pela escola.
