@@ -30,6 +30,7 @@
       >
         <cca-icone [desenho]="larga() && !recolhido() ? icones.recolher : icones.abrir" />
       </button>
+      <cca-busca-geral />
       @if (demonstracao) {
         <span class="demo">{{ t('demo.faixa') }}</span>
       }
@@ -76,12 +77,13 @@
             @if (s.foto) {
               <cca-avatar [nome]="s.nome" dono="equipe" [id]="s.colaboradorId" [foto]="s.foto" />
             } @else {
-              <cca-icone [desenho]="icones.conta" />
+              <span class="sem-foto"><cca-icone [desenho]="icones.conta" /></span>
             }
             <span class="quem"
               ><strong>{{ s.nome }}</strong
               ><small>{{ t('cargos.' + s.cargo) }}</small></span
             >
+            <cca-icone class="abre" [desenho]="icones.abre" />
           </span>
         </button>
         <mat-menu #conta="matMenu">
@@ -92,6 +94,7 @@
       }
     </header>
     <main #conteudo tabindex="-1">
+      <div class="londres" aria-hidden="true"></div>
       <router-outlet />
     </main>
   </div>

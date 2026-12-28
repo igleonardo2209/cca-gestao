@@ -44,7 +44,7 @@ test('rever pelo menu, ir a um assunto e abrir a tela', async ({ page, isMobile 
   await entrarComo(page, 'Direção');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   if (isMobile) await page.getByRole('button', { name: 'Abrir menu' }).click();
-  await page.getByRole('button', { name: 'Ver tutorial' }).click();
+  await page.getByRole('button', { name: 'Central de ajuda' }).click();
   const janela = page.getByRole('dialog', { name: 'Tutorial' });
   await janela
     .getByLabel('Ir para o assunto')
@@ -54,7 +54,7 @@ test('rever pelo menu, ir a um assunto e abrir a tela', async ({ page, isMobile 
   await janela.getByRole('button', { name: 'Abrir esta tela' }).click();
   await expect(page).toHaveURL(/documentos/);
   await page.getByRole('button', { name: /Helena Prado/ }).click();
-  await page.getByRole('menuitem', { name: 'Ver tutorial' }).click();
+  await page.getByRole('menuitem', { name: 'Central de ajuda' }).click();
   await expect(janela.getByRole('heading', { name: /Boas-vindas/ })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(janela).toHaveCount(0);

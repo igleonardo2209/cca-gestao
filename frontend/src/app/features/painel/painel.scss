@@ -1,7 +1,6 @@
 .filtros-graficos {
   display: grid;
   gap: 12px;
-  margin-top: 12px;
 }
 .filtros-graficos .filtros {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));

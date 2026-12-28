@@ -13,16 +13,19 @@ test('números e gráficos levam aos registros', async ({ page }) => {
   await expect(page.locator('main').getByText('Ana Clara Moura')).toHaveCount(0);
   await page.goBack();
 
-  // Toque na barra do Espanhol: a segunda do primeiro gráfico.
-  const idiomas = page.locator('cca-cartao-grafico', { hasText: 'Alunos por idioma' });
-  const barra = idiomas.locator('svg path[fill]').filter({ visible: true });
-  await expect(barra.first()).toBeVisible();
-  const caixa = (await idiomas.locator('.tela').boundingBox())!;
-  await idiomas.locator('.tela').click({
-    position: { x: caixa.width * 0.35, y: caixa.height * 0.72 },
-  });
+  const idiomas = page.locator('cca-cartao-grafico', { hasText: 'Matrículas por idioma' });
+  await expect(idiomas.locator('li').first()).toHaveText(/Inglês\s*18 alunos\s*72%/);
+  await idiomas.getByRole('link', { name: 'Espanhol' }).click();
   await expect(page).toHaveURL(/\/alunos\?situacao=ATIVO&idioma=Espanhol$/);
   await expect(page.getByLabel('Idioma estudado')).toHaveValue('Espanhol');
+  await page.goBack();
+
+  // Toque na primeira barra do gráfico de turmas.
+  const barras = page.locator('cca-cartao-grafico', { hasText: 'Alunos por turma' });
+  await expect(barras.locator('svg path[fill]').filter({ visible: true }).first()).toBeVisible();
+  const caixa = (await barras.locator('.tela').boundingBox())!;
+  await barras.locator('.tela').click({ position: { x: caixa.width * 0.5, y: 18 } });
+  await expect(page).toHaveURL(/\/turmas\/\d+$/);
   await page.goBack();
 
   // Pelo teclado, a tabela tem os mesmos links.
@@ -39,6 +42,7 @@ test('filtros dos gráficos ficam no endereço', async ({ page }) => {
   await turmas.getByText('Ver em tabela').click();
   const linhas = turmas.locator('tbody tr');
   await expect(linhas).toHaveCount(6);
+  await page.getByRole('button', { name: 'Filtrar gráficos' }).click();
   await page.locator('main').getByLabel('Idioma', { exact: true }).selectOption('Espanhol');
   await expect(linhas).toHaveCount(1);
   await page.getByLabel('Período', { exact: true }).selectOption('Este ano');
@@ -131,4 +135,16 @@ test('aniversariantes: mês, filtros e lista para imprimir', async ({ page }) =>
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByLabel('Mês')).toBeHidden();
   await expect(page.locator('main').getByText('Daniel Nunes')).toBeVisible();
+});
+
+test('evolução: o período muda no próprio cartão', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  const evolucao = page.locator('cca-cartao-grafico', { hasText: 'Evolução de matrículas' });
+  await expect(evolucao.getByRole('combobox')).toHaveValue('180');
+  await evolucao.getByText('Ver em tabela').click();
+  await expect(evolucao.locator('tbody tr')).toHaveCount(6);
+  await expect(evolucao.locator('tbody tr').last()).toHaveText(/Mar\s*22 alunos/);
+  await evolucao.getByRole('combobox').selectOption('Últimos 12 meses');
+  await expect(page).toHaveURL(/periodo=365/);
+  await expect(evolucao.locator('tbody tr')).toHaveCount(13);
 });

@@ -28,7 +28,7 @@ import { DonoFoto, FotosService } from './fotos.service';
       font-weight: 700;
       line-height: 1;
       color: #fff;
-      background: #2447a8;
+      background: #0b2687;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }

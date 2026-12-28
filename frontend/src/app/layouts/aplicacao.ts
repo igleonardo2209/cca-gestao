@@ -15,7 +15,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
-  mdiAccountCircle,
+  mdiAccountCircleOutline,
+  mdiChevronDown,
   mdiMenu,
   mdiMenuOpen,
   mdiTranslate,
@@ -32,12 +33,14 @@ import { Avatar } from '../shared/avatar';
 import { Icone } from '../shared/icone';
 import { Sino } from '../features/notificacoes/sino';
 import { TutorialService } from '../features/tutorial/tutorial';
+import { BuscaGeral } from './busca-geral';
 import { MenuLateral } from './menu-lateral';
 
 @Component({
   imports: [
     A11yModule,
     Avatar,
+    BuscaGeral,
     Icone,
     MatButtonModule,
     MatMenuModule,
@@ -64,7 +67,8 @@ export class Aplicacao {
     idioma: mdiTranslate,
     sol: mdiWeatherSunny,
     lua: mdiWeatherNight,
-    conta: mdiAccountCircle,
+    conta: mdiAccountCircleOutline,
+    abre: mdiChevronDown,
   };
 
   private readonly telas = toSignal(

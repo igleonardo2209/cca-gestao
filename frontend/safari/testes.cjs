@@ -489,7 +489,7 @@ T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
   await f.entrar('Direção');
   await f.achar('titulo', 'Alunos por turma');
   await f.ok('dashboard');
-  await f.conta('cca-grafico svg', null, 7);
+  await f.conta('cca-grafico svg', null, 6);
   await f.foto('dashboard');
   await f.tocar('botao', 'Personalizar');
   await f.tocar('botao', 'Remover: Alunos inativos');
@@ -504,6 +504,15 @@ T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
   await f.tocar('botao', 'Restaurar padrão', '[role=alertdialog]');
   await f.achar('texto', 'Dashboard padrão restaurado.');
   await f.ok('restaurado');
+};
+
+T['busca geral: achar aluno pelo topo'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.tocar('botao', 'Abrir a busca geral');
+  await f.escrever('Busca geral', 'bruno sales');
+  await f.tocar('opcao', /Bruno Sales/);
+  await f.achar('titulo', 'Bruno Sales');
+  await f.ok('ficha');
 };
 
 T['calendario: criar evento de turma, ver no dia e excluir'] = async (f) => {
@@ -814,7 +823,7 @@ T['tutorial: rever pelo menu'] = async (f) => {
   await f.espera(400);
   await f.ok('menu com o botão');
   await f.foto('tutorial-menu');
-  await f.tocar('botao', 'Ver tutorial');
+  await f.tocar('botao', 'Central de ajuda');
   await f.achar('texto', 'Passo 1 de 9');
   await f.ok('primeiro passo');
   for (let i = 0; i < 8; i++) {

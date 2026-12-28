@@ -2,7 +2,7 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { mdiChevronRight } from '@mdi/js';
+import { mdiAccountAlert, mdiChevronRight } from '@mdi/js';
 import { PreferenciasService } from '../../core/preferencias.service';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
@@ -48,10 +48,11 @@ import { PainelService } from './painel.service';
               </button></cca-estado
             >
           } @else {
-            <ul class="linhas">
+            <ul class="linhas quadros">
               @for (a of visiveis(); track a.alunoId + '-' + a.turmaId) {
                 <li>
                   <a [routerLink]="destino(a)">
+                    <span class="selo"><cca-icone [desenho]="pessoa" /></span>
                     <span class="texto">
                       <strong>{{ alunoId() ? a.turma : a.nome }}</strong>
                       <span class="suave">{{ detalhe(a) }}</span>
@@ -81,6 +82,9 @@ import { PainelService } from './painel.service';
     </ng-container>
   `,
   styles: `
+    .selo cca-icone {
+      color: var(--azul);
+    }
     :host:empty {
       display: none;
     }
@@ -101,6 +105,7 @@ export class ListaRisco {
   readonly limite = input(0);
 
   protected readonly idioma = computed(() => this.preferencias().idioma);
+  protected readonly pessoa = mdiAccountAlert;
   protected readonly seta = mdiChevronRight;
   protected readonly tons = TOM_MOTIVO;
   protected readonly dados = resource({

@@ -1,14 +1,16 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { PreferenciasService } from '../../core/preferencias.service';
 import { Grafico, PontoGrafico } from '../../shared/grafico';
 import { PercentualPipe } from '../frequencia/percentual';
-import { DadosGraficos, IdGrafico, Ponto } from './modelos';
+import { DadosGraficos, IdGrafico, Periodo, PERIODOS, Ponto } from './modelos';
+import { Rosca } from './rosca';
 
 interface Forma {
   linha?: boolean;
+  rosca?: boolean;
   percentual?: boolean;
   /** Eixo até 100, ou mais quando algum valor passa disso. */
   cem?: boolean;
@@ -21,6 +23,7 @@ const daTurma = (p: Ponto) => ({ rota: ['/turmas', p.chave!] });
 const FORMAS: Record<IdGrafico, Forma> = {
   idiomas: {
     modulo: 'alunos',
+    rosca: true,
     ponto: (p) => ({ rota: ['/alunos'], filtro: { situacao: 'ATIVO', idioma: p.chave } }),
   },
   turmas: { modulo: 'turmas', ponto: daTurma },
@@ -38,7 +41,7 @@ const FORMAS: Record<IdGrafico, Forma> = {
 
 @Component({
   selector: 'cca-cartao-grafico',
-  imports: [Grafico, MatButtonModule, RouterLink, TranslocoDirective],
+  imports: [Grafico, MatButtonModule, Rosca, RouterLink, TranslocoDirective],
   providers: [PercentualPipe],
   template: `
     <section class="cartao pilha" *transloco="let t">
@@ -47,14 +50,30 @@ const FORMAS: Record<IdGrafico, Forma> = {
           <h2>{{ titulo() }}</h2>
           <p class="suave">
             {{ t('grafico.ajuda_' + tipo())
-            }}{{ forma().periodo ? ' ' + t('painel.no_periodo') : '' }}
+            }}{{ forma().periodo && tipo() !== 'evolucao' ? ' ' + t('painel.no_periodo') : '' }}
           </p>
         </div>
-        <a mat-stroked-button [routerLink]="'/' + forma().modulo"
-          >{{ t('painel.abrir') }}<span class="so-leitor">: {{ titulo() }}</span></a
-        >
+        @if (tipo() === 'evolucao') {
+          <select
+            #p
+            [attr.aria-label]="t('painel.periodo') + ': ' + titulo()"
+            (change)="periodoChange.emit($any(p.value))"
+          >
+            @for (x of periodos; track x) {
+              <option [value]="x" [selected]="x === periodo()">
+                {{ t('painel.periodo_' + x) }}
+              </option>
+            }
+          </select>
+        } @else {
+          <a mat-stroked-button [routerLink]="'/' + forma().modulo"
+            >{{ t('painel.abrir') }}<span class="so-leitor">: {{ titulo() }}</span></a
+          >
+        }
       </div>
-      @if (pontos().length) {
+      @if (pontos().length && forma().rosca) {
+        <cca-rosca [pontos]="pontos()" />
+      } @else if (pontos().length) {
         <cca-grafico
           [titulo]="titulo()"
           [tipo]="forma().linha ? 'linha' : 'barras'"
@@ -71,13 +90,25 @@ const FORMAS: Record<IdGrafico, Forma> = {
   `,
   styles: `
     section {
+      container-type: inline-size;
       height: 100%;
       box-sizing: border-box;
       align-content: start;
     }
-    .topo {
-      flex-wrap: nowrap;
-      align-items: flex-start;
+    .topo p {
+      font-size: 0.875rem;
+    }
+    select {
+      flex: none;
+      min-height: 44px;
+      max-width: 60%;
+      padding: 0 10px;
+      border: 1px solid var(--contorno);
+      border-radius: 8px;
+      background: var(--superficie);
+      color: var(--texto);
+      font: inherit;
+      font-size: 1rem;
     }
     .vazio {
       padding: 32px 0;
@@ -94,6 +125,9 @@ export class CartaoGrafico {
   private readonly idioma = computed(() => this.preferencias().idioma);
   readonly tipo = input.required<IdGrafico>();
   readonly dados = input.required<DadosGraficos>();
+  readonly periodo = input.required<Periodo>();
+  readonly periodoChange = output<Periodo>();
+  protected readonly periodos = PERIODOS;
 
   protected readonly forma = computed(() => FORMAS[this.tipo()]);
   protected readonly titulo = computed(() => {
@@ -111,7 +145,11 @@ export class CartaoGrafico {
       valor: p.valor,
       texto: percentual
         ? this.percentual.transform(p.valor)
-        : (p.valor?.toLocaleString(this.idioma()) ?? '–'),
+        : this.tipo() === 'evolucao'
+          ? this.t.translate(p.valor === 1 ? 'grafico.alunos_1' : 'grafico.alunos_n', {
+              n: p.valor,
+            })
+          : (p.valor?.toLocaleString(this.idioma()) ?? '–'),
       ...(p.chave && ponto?.(p)),
     }));
   });
@@ -129,13 +167,17 @@ export class CartaoGrafico {
   });
 
   private data(iso: string): string {
-    return new Date(`${iso}T00:00:00Z`)
+    // Com treze meses, o primeiro e o último têm o mesmo nome.
+    const comAno = this.dados().series.evolucao.length > 12;
+    const texto = new Date(`${iso}T00:00:00Z`)
       .toLocaleDateString(this.idioma(), {
         timeZone: 'UTC',
         ...(this.dados().intervalo === 'mes'
-          ? { month: 'short', year: '2-digit' }
+          ? { month: 'short', ...(comAno && { year: '2-digit' }) }
           : { day: '2-digit', month: '2-digit' }),
       })
-      .replace('.', '');
+      .replace('.', '')
+      .replace(' de ', '/');
+    return texto[0].toUpperCase() + texto.slice(1);
   }
 }

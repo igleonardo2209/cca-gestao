@@ -139,6 +139,7 @@ function painel(b: Banco, u: UsuarioSimulado): Painel {
   const visiveis = turmasVisiveis(b, u);
   const turmas = ativas(visiveis);
   const alunos = alunosVisiveis(b, u);
+  const fimDoMes = somarDias(`${hojeIso().slice(0, 7)}-01`, -1);
   const n = (s: AlunoGravado['situacao']) => alunos.filter((a) => a.situacao === s).length;
   return {
     preferencias: u.painel ?? null,
@@ -148,6 +149,10 @@ function painel(b: Banco, u: UsuarioSimulado): Painel {
       desistentes: n('DESISTENTE'),
       turmas: turmas.length,
       emRisco: new Set(emRisco(b, turmas).map((a) => a.alunoId)).size,
+      mesPassado: {
+        ativos: alunos.filter((a) => ativoEm(a, fimDoMes)).length,
+        turmas: visiveis.filter((t) => turmaAtivaEm(t, fimDoMes)).length,
+      },
     },
     lotacao: turmas
       .map((t) => resumoDaTurma(b, t))
@@ -179,6 +184,10 @@ function painel(b: Banco, u: UsuarioSimulado): Painel {
 
 function inicioDo(periodo: Periodo, hoje: string): string {
   if (periodo === 'ano') return `${hoje.slice(0, 4)}-01-01`;
+  if (periodo === '180') {
+    const [ano, mes] = hoje.split('-').map(Number);
+    return new Date(Date.UTC(ano, mes - 6, 1)).toISOString().slice(0, 10);
+  }
   if (periodo === '365') return `${Number(hoje.slice(0, 4)) - 1}${hoje.slice(4, 7)}-01`;
   return somarDias(hoje, 1 - Number(periodo));
 }
@@ -207,8 +216,14 @@ function ativoEm(a: AlunoGravado, data: string): boolean {
   return mudancas.length ? !MUDANCAS[mudancas[0].tipo] : a.situacao === 'ATIVO';
 }
 
+function turmaAtivaEm(t: TurmaGravada, data: string): boolean {
+  if ((t.anteriores[0] ?? t).cicloInicio > data) return false;
+  const fim = t.movimentos.find((m) => m.tipo === 'ENCERRAMENTO');
+  return fim ? hojeIso(new Date(fim.em)) > data : t.situacao === 'ATIVA';
+}
+
 function graficos(b: Banco, u: UsuarioSimulado, q: URLSearchParams): DadosGraficos {
-  const periodo = (q.get('periodo') ?? '90') as Periodo;
+  const periodo = (q.get('periodo') ?? '180') as Periodo;
   exigirValido(PERIODOS.includes(periodo));
   const [idioma, turma, professor] = ['idioma', 'turma', 'professor'].map((c) => q.get(c) ?? '');
   const filtradas = turmasVisiveis(b, u).filter(
@@ -224,7 +239,7 @@ function graficos(b: Banco, u: UsuarioSimulado, q: URLSearchParams): DadosGrafic
 
   const hoje = hojeIso();
   const de = inicioDo(periodo, hoje);
-  const mensal = periodo === 'ano' || periodo === '365';
+  const mensal = periodo === '180' || periodo === 'ano' || periodo === '365';
   const partes = intervalos(de, hoje, mensal);
 
   const porIdioma = new Map<string, Set<number>>();

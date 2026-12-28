@@ -76,7 +76,7 @@ test('tema, idioma e tamanho são de cada usuário', async ({ page }) => {
   await page.getByRole('button', { name: /Helena Prado/ }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await page.getByRole('button', { name: 'Teacher' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Daniel' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Olá, Daniel!' })).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/escuro/);
 });
 
@@ -112,8 +112,24 @@ test('menu funciona por teclado', async ({ page, isMobile }) => {
   }
 });
 
+test('busca do topo respeita o cargo e abre o registro', async ({ page, isMobile }) => {
+  await entrarComo(page, 'Professor');
+  if (isMobile) await page.getByRole('button', { name: 'Abrir a busca geral' }).click();
+  const busca = page.getByRole('combobox', { name: 'Busca geral' });
+  await busca.fill('intro tarde');
+  await expect(page.getByRole('option', { name: /Intro Tarde/ })).toBeVisible();
+  await semProblemas(page);
+  // Aluno de turma de outra pessoa não aparece.
+  await busca.fill('Daniela Freitas');
+  await expect(page.getByRole('option')).toHaveText(/Nada encontrado/);
+  await busca.fill('gabriela');
+  await page.getByRole('option', { name: /Gabriela Souto/ }).click();
+  await expect(page.getByRole('heading', { name: 'Gabriela Souto' })).toBeVisible();
+  await expect(page).toHaveURL(/\/alunos\/\d+$/);
+});
+
 const PAGINAS = [
-  ['/dashboard', 'Alunos por idioma'],
+  ['/dashboard', 'Matrículas por idioma'],
   ['/alunos/em-risco', 'Quando cada alerta aparece'],
   ['/calendario', 'Toda a escola'],
   ['/calendario?visao=semana', 'Toda a escola'],

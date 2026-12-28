@@ -20,24 +20,40 @@ html.escuro {
 
 /* Tokens documentados em docs/DESIGN_SYSTEM.md */
 html {
-  --fundo: light-dark(#f5f7fb, #0b1226);
-  --superficie: light-dark(#ffffff, #131d38);
-  --realce: light-dark(#e9eefb, #1d2a4d);
-  --linha: light-dark(#dbe1ee, #2a3759);
-  --texto: light-dark(#14203a, #e6ecfa);
-  --suave: light-dark(#52607a, #a6b3cf);
-  --primaria: light-dark(#0a35a8, #8fb0ff);
+  --fundo: light-dark(#f6f7fc, #0a1024);
+  --superficie: light-dark(#ffffff, #121b36);
+  --realce: light-dark(#e9f0fd, #1c2a50);
+  --linha: light-dark(#d8dfee, #2a3759);
+  --texto: light-dark(#0a1030, #e6ecfa);
+  --suave: light-dark(#4a556f, #a6b3cf);
+  --primaria: light-dark(#0b2687, #8fb0ff);
   --sobre-primaria: light-dark(#ffffff, #0b1226);
-  --marca: light-dark(#d0121f, #ff8a90);
+  --marca: light-dark(#cb0a20, #ff8a90);
   --sucesso: light-dark(#17694a, #6fd3a6);
   --aviso: light-dark(#8a5200, #f2be62);
-  --erro: light-dark(#b3261e, #ff8a90);
-  /* Dados dos gráficos: azul da marca, validado nos dois temas. */
-  --grafico: light-dark(#2b5fd9, #5b8cf5);
-  --contorno: light-dark(#7c8aa5, #7383a8);
-  --menu: #061a5c;
-  --menu-texto: #dce5ff;
-  --menu-marca: #ff4d57;
+  --erro: light-dark(#b5121b, #ff8a90);
+  /* Dados dos gráficos: azul e vermelho da marca, conferidos para daltonismo nos dois temas. */
+  --grafico: light-dark(#0b2f8f, #5b8cf5);
+  --grafico-2: light-dark(#d0121f, #e5484d);
+  --contorno: light-dark(#75829f, #7383a8);
+  --menu: #051740;
+  --menu-texto: #f1f4ff;
+  --menu-ativo: #cb0a20;
+
+  /* Quatro tons para cartões e avisos: fundo, selo do ícone e traço. */
+  --vermelho-fundo: light-dark(#fdeff1, #2c1626);
+  --vermelho-selo: light-dark(#fadde1, #4a1f30);
+  --vermelho: light-dark(#cb0a20, #ff8a90);
+  --azul-fundo: light-dark(#ebf2fe, #14254c);
+  --azul-selo: light-dark(#d7e5fc, #1f3a74);
+  --azul: light-dark(#0b3aa8, #8fb0ff);
+  --roxo-fundo: light-dark(#f3f1fd, #211e47);
+  --roxo-selo: light-dark(#e6e2fb, #352e6c);
+  --roxo: light-dark(#4a2ba8, #b9a6ff);
+  --laranja-fundo: light-dark(#fdf2e6, #32240f);
+  --laranja-selo: light-dark(#fce6c9, #503815);
+  --laranja: light-dark(#c24a00, #f2a950);
+  --sombra: 0 1px 3px light-dark(#0a10300f, #0000);
 
   --mat-sys-primary: var(--primaria);
   --mat-sys-on-primary: var(--sobre-primaria);
@@ -107,16 +123,16 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 1.625rem;
-  line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h2 {
   font-size: 1.125rem;
   line-height: 1.35;
-  font-weight: 650;
+  font-weight: 700;
 }
 a {
   color: var(--primaria);
@@ -139,6 +155,7 @@ a {
   border: 1px solid var(--linha);
   border-radius: 12px;
   padding: 20px;
+  box-shadow: var(--sombra);
 }
 .pilha {
   display: grid;
@@ -391,6 +408,43 @@ td .mat-mdc-outlined-button {
 .mat-mdc-icon-button {
   min-height: 44px;
 }
+/* Botão de contorno: fundo da superfície, para continuar legível sobre a ilustração do topo. */
+.mat-mdc-outlined-button:not(:disabled) {
+  --mat-button-outlined-outline-color: var(--contorno);
+  background: var(--superficie);
+}
+.mat-mdc-outlined-button:not(:disabled):hover {
+  border-color: var(--primaria);
+}
+.mdc-button {
+  font-weight: 600 !important;
+}
+/* Título do cartão com o botão ao lado e, abaixo, a linha que separa da lista. */
+.painel-grade .cartao > .topo {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 44px;
+}
+.painel-grade .cartao.pilha {
+  gap: 14px;
+}
+.painel-grade h2 {
+  font-size: 1.1875rem;
+}
+.painel-grade .mat-mdc-outlined-button {
+  flex: none;
+}
+/* Ícone em um quadrado de cor suave. */
+.selo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--azul-selo);
+  color: var(--azul);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -424,7 +478,7 @@ td .mat-mdc-outlined-button {
 main > router-outlet + * {
   display: grid;
   gap: 20px;
-  max-width: 1200px;
+  max-width: 1480px;
   margin: 0 auto;
 }
 main > router-outlet + * > * {

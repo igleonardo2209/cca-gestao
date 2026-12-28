@@ -8,7 +8,8 @@ import { Component, input } from '@angular/core';
     :host {
       display: inline-block;
       padding: 2px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
+      background: var(--superficie);
       font-size: 0.8125rem;
       font-weight: 600;
       white-space: nowrap;

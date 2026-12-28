@@ -189,6 +189,8 @@ function cores(el: HTMLElement) {
     suave: ler('suave'),
     linha: ler('linha'),
     superficie: ler('superficie'),
+    fundo: ler('primaria'),
+    sobre: ler('sobre-primaria'),
   };
   amostra.remove();
   return r;
@@ -235,7 +237,7 @@ function opcoes(
     grid: {
       left: 0,
       right: barras ? letra * 4.5 : letra * 2,
-      top: referencia || !barras ? letra * 2 : 0,
+      top: barras ? (referencia ? letra * 2 : 0) : letra * 3.2,
       bottom: 4,
       outerBoundsMode: 'same' as const,
     },
@@ -264,17 +266,41 @@ function opcoes(
         data: pontos.map((p, i) => ({
           value: p.valor ?? '-',
           cursor: p.rota ? 'pointer' : 'default',
-          label: { show: barras || i === ultimo },
+          label: {
+            show: barras || i === ultimo,
+            // O último valor da linha em uma plaquinha, alinhada para não sair do desenho.
+            ...(!barras && {
+              color: cor.sobre,
+              backgroundColor: cor.fundo,
+              borderRadius: 6,
+              padding: [6, 10],
+              align: pontos.length > 1 ? ('right' as const) : ('center' as const),
+              offset: [pontos.length > 1 ? letra * 1.6 : 0, -4],
+            }),
+          },
         })),
         barMaxWidth: 20,
         symbol: 'circle',
-        symbolSize: 8,
+        symbolSize: 10,
         showSymbol: true,
         showAllSymbol: true,
-        lineStyle: { width: 2, color: cor.dado },
+        lineStyle: { width: 2.5, color: cor.dado },
+        ...(!barras && {
+          areaStyle: {
+            opacity: 0.28,
+            color: {
+              type: 'linear' as const,
+              ...{ x: 0, y: 0, x2: 0, y2: 1 },
+              colorStops: [
+                { offset: 0, color: cor.dado },
+                { offset: 1, color: cor.superficie },
+              ],
+            },
+          },
+        }),
         itemStyle: barras
           ? { color: cor.dado, borderRadius: [0, 4, 4, 0] }
-          : { color: cor.dado, borderColor: cor.superficie, borderWidth: 1 },
+          : { color: cor.superficie, borderColor: cor.dado, borderWidth: 2.5 },
         label: {
           ...fonte,
           fontWeight: 600 as const,

@@ -52,6 +52,17 @@ describe('dashboard', () => {
     expect(p.turmas.every((t) => t.professor === 'Daniel Nunes')).toBe(true);
   });
 
+  it('compara com o fim do mês passado', () => {
+    expect(painel().numeros.mesPassado).toEqual({ ativos: 22, turmas: 6 });
+    // Um aluno a menos hoje não muda como o mês passado terminou.
+    chamar('POST', 'alunos/2/situacao', { situacao: 'DESISTENTE' });
+    const n = painel().numeros;
+    expect([n.ativos, n.mesPassado.ativos]).toEqual([21, 22]);
+    vi.setSystemTime(new Date('2027-04-02T14:10:00'));
+    entrar('direcao');
+    expect(painel().numeros.mesPassado.ativos).toBe(21);
+  });
+
   it('gráficos respeitam filtros e o alcance de quem vê', () => {
     expect(serie('turmas')[0]).toEqual(['Intro Tarde', 4]);
     expect(serie('ocupacao')[0]).toEqual(['Interchange 1 Noite', 100]);
@@ -74,6 +85,7 @@ describe('dashboard', () => {
     expect(serie('evolucao', '?periodo=ano').map((p) => p[0])).toEqual([
       ...['2027-01-01', '2027-02-01', '2027-03-01'],
     ]);
+    expect(graficos().series.evolucao.map((p) => p.nome)[0]).toBe('2026-10-01');
     expect(graficos('?periodo=365').series.evolucao).toHaveLength(13);
   });
 

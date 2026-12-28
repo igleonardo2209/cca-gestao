@@ -13,12 +13,10 @@
     "OUTRO": "Other"
   },
   "grupos": {
-    "inicio": "Home",
+    "inicio": "Main menu",
     "pessoas": "People",
     "academico": "Academic",
-    "escola": "School",
-    "documentos": "Documents",
-    "administracao": "Administration"
+    "escola": "School"
   },
   "modulos": {
     "dashboard": "Dashboard",
@@ -242,7 +240,7 @@
     "de": "of"
   },
   "inicio": {
-    "ola": "Hello, {{nome}}",
+    "ola": "Hello, {{nome}}!",
     "descricao": "What needs attention today and how the school is doing.",
     "pendentes": "Books without an assessment",
     "sem_pendentes": "Every book has an assessment in use.",
@@ -1131,7 +1129,12 @@
     "sem_lotacao": "No class full or close to the limit.",
     "sem_atividades": "No activity yet.",
     "ver_calendario": "View calendar",
-    "sem_eventos": "No events in the next {{dias}} days."
+    "sem_eventos": "No events in the next {{dias}} days.",
+    "periodo_180": "Last 6 months",
+    "mes_anterior": "compared to last month",
+    "mes_igual": "Same as last month",
+    "turmas_n": "{{n}} classes",
+    "filtrar": "Filter charts"
   },
   "grafico": {
     "descricao": "Chart: {{titulo}}. The values are in the table that follows.",
@@ -1171,7 +1174,10 @@
     "vazio_medias": "No complete test yet.",
     "vazio_desempenho": "No grades entered yet.",
     "vazio_aprovacao": "No book closed in the period.",
-    "vazio_evolucao": "No students with these filters."
+    "vazio_evolucao": "No students with these filters.",
+    "centro": "enrollments",
+    "alunos_n": "{{n}} students",
+    "alunos_1": "1 student"
   },
   "riscos": {
     "titulo": "Students at risk",
@@ -1215,14 +1221,14 @@
     "desempenho_baixo": "Performance alerts",
     "frequencia_baixa": "Attendance alerts",
     "planejamento": "Pending lesson plans",
-    "grafico_idiomas": "Students by language",
+    "grafico_idiomas": "Enrollments by language",
     "grafico_turmas": "Students by class",
     "grafico_frequencia": "Attendance over time",
     "grafico_medias": "Averages by class",
     "grafico_desempenho": "Performance by criterion",
     "grafico_ocupacao": "Class occupancy",
     "grafico_aprovacao": "Pass and fail",
-    "grafico_evolucao": "Number of students over time",
+    "grafico_evolucao": "Enrollment trend",
     "lotacao": "Full or nearly full classes",
     "aniversariantes": "Birthdays today",
     "atividades": "Recent activity",
@@ -1230,7 +1236,7 @@
     "atalhos": "Shortcuts",
     "eventos": "Upcoming events",
     "andamento": "Class progress in the book",
-    "notificacoes": "New notifications",
+    "notificacoes": "Notifications and alerts",
     "comunicados": "Recent announcements"
   },
   "anexos": {
@@ -1374,7 +1380,8 @@
     "mudou": "The announcement has changed since then. Read it and confirm again.",
     "leituras": "Reading confirmations",
     "leituras_n": "{{n}} of {{total}} confirmed",
-    "versao_anterior": "Read before the edit"
+    "versao_anterior": "Read before the edit",
+    "publicado_em": "Published on {{data}}"
   },
   "notificacoes": {
     "titulo": "Notifications",
@@ -2169,7 +2176,7 @@
     "S_acesso": "System access"
   },
   "tutorial": {
-    "ver": "View tutorial",
+    "ver": "Help center",
     "passo": "Step {{n}} of {{total}}",
     "pular": "Skip tutorial",
     "voltar": "Back",
@@ -2227,7 +2234,17 @@
     "conta_2": "Turn on two-step verification to protect your access.",
     "conta_3": "See which devices you're signed in on.",
     "fim": "All set",
-    "fim_1": "To review, tap View tutorial at the bottom of the menu.",
+    "fim_1": "To review, tap Help center at the bottom of the menu.",
     "fim_2": "The same button appears when you tap your name at the top."
+  },
+  "busca_geral": {
+    "rotulo": "General search",
+    "dica": "Search student, class, announcement…",
+    "abrir": "Open general search",
+    "fechar": "Close general search",
+    "nada": "Nothing found for \"{{termo}}\".",
+    "alunos": "Students",
+    "turmas": "Classes",
+    "comunicados": "Announcements"
   }
 }

@@ -12,13 +12,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   mdiAccountAlert,
   mdiAccountGroup,
   mdiAccountOff,
   mdiChevronRight,
-  mdiGoogleClassroom,
+  mdiHumanMaleBoard,
 } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
@@ -88,6 +88,7 @@ import { Personalizar } from './personalizar';
 })
 export class PaginaPainel {
   private readonly servico = inject(PainelService);
+  private readonly t = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
@@ -101,7 +102,7 @@ export class PaginaPainel {
   protected readonly icones = {
     ativos: mdiAccountGroup,
     inativos: mdiAccountOff,
-    turmas: mdiGoogleClassroom,
+    turmas: mdiHumanMaleBoard,
     risco: mdiAccountAlert,
     seta: mdiChevronRight,
   };
@@ -123,12 +124,11 @@ export class PaginaPainel {
   // ───────────── Gráficos ─────────────
 
   protected readonly filtros = computed((): FiltrosGraficos => ({
-    periodo: PERIODOS.find((p) => p === this.periodo()) ?? '90',
+    periodo: PERIODOS.find((p) => p === this.periodo()) ?? '180',
     idioma: this.idioma() ?? '',
     turma: this.turma() ?? '',
     professor: this.professor() ?? '',
   }));
-  /** Os filtros aparecem logo antes do primeiro gráfico. */
   protected readonly primeiroGrafico = computed(
     () => this.escolha().itens.find((i) => i.id.startsWith('grafico_'))?.id,
   );
@@ -156,8 +156,15 @@ export class PaginaPainel {
   ]);
   protected readonly filtrado = computed(() => {
     const f = this.filtros();
-    return f.periodo !== '90' || !!(f.idioma || f.turma || f.professor);
+    return f.periodo !== '180' || !!(f.idioma || f.turma || f.professor);
   });
+
+  protected readonly verFiltros = signal<boolean | null>(null);
+  /** Abertos sozinhos quando o endereço já traz algum filtro. */
+  protected readonly mostraFiltros = computed(
+    () => !!this.primeiroGrafico() && (this.verFiltros() ?? this.filtrado()),
+  );
+  protected readonly emTurmas = (n: string) => this.t.translate('painel.turmas_n', { n });
 
   protected readonly graficoDe = (id: string) => id.replace('grafico_', '') as IdGrafico;
   protected readonly ehGrafico = (id: string) => id.startsWith('grafico_');

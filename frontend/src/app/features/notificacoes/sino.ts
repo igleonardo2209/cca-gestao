@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { mdiBell, mdiBellOutline } from '@mdi/js';
+import { mdiBellOutline } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
 import { DataLocalPipe } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
@@ -35,7 +35,7 @@ import { ICONE_AVISO, TextoAvisoPipe } from './texto-aviso';
           })
         "
       >
-        <cca-icone [desenho]="servico.naoLidas() ? icones.cheio : icones.vazio" />
+        <cca-icone [desenho]="icones.sino" />
         @if (servico.naoLidas(); as n) {
           <span class="contador" aria-hidden="true">{{ n > 99 ? '99+' : n }}</span>
         }
@@ -71,8 +71,8 @@ import { ICONE_AVISO, TextoAvisoPipe } from './texto-aviso';
       box-sizing: border-box;
       padding: 0 4px;
       border-radius: 9px;
-      background: var(--primaria);
-      color: var(--sobre-primaria);
+      background: #cb0a20;
+      color: #fff;
       font-size: 0.6875rem;
       font-weight: 700;
       line-height: 18px;
@@ -84,7 +84,7 @@ export class Sino {
   protected readonly servico = inject(NotificacoesService);
   private readonly avisos = inject(AvisosService);
   private readonly router = inject(Router);
-  protected readonly icones = { cheio: mdiBell, vazio: mdiBellOutline };
+  protected readonly icones = { sino: mdiBellOutline };
   protected readonly desenhos = ICONE_AVISO;
 
   protected async abrir(n: Notificacao): Promise<void> {

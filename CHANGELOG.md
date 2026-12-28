@@ -12,6 +12,9 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Visual novo em todo o sistema, no modelo enviado pela escola: menu, topo, faixa com ilustração, cartões coloridos, rosca por idioma e evolução em área.
+- Busca geral no topo: alunos, turmas e comunicados.
+- Dashboard: comparação de alunos e turmas com o mês anterior e período de 6 meses nos gráficos.
 - Boletim com a aparência do modelo enviado pela escola, em folha A4 deitada.
 - Livros: pontos e mínimo próprios em cada prova, como no Espacio Joven, sempre somando 100. O boletim mostra quanto cada nota valia.
 - Demonstração online, com dados fictícios, para a revisão da escola.

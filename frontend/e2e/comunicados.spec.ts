@@ -108,7 +108,7 @@ test('central: marcar, filtrar, marcar todas e preferências', async ({ page }) 
 
 test('dashboard mostra notificações novas e comunicados', async ({ page }) => {
   await entrarComo(page, 'Coordenação');
-  await expect(page.getByRole('heading', { name: 'Notificações novas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notificações e alertas' })).toBeVisible();
   await expect(page.locator('main cca-lista-notificacoes li').first()).toBeVisible();
   await expect(page.locator('main cca-lista-comunicados li')).toHaveCount(3);
   await semProblemas(page);

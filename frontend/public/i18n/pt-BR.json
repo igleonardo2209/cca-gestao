@@ -13,12 +13,10 @@
     "OUTRO": "Outro setor"
   },
   "grupos": {
-    "inicio": "Início",
+    "inicio": "Menu principal",
     "pessoas": "Pessoas",
     "academico": "Acadêmico",
-    "escola": "Escola",
-    "documentos": "Documentos",
-    "administracao": "Administração"
+    "escola": "Escola"
   },
   "modulos": {
     "dashboard": "Dashboard",
@@ -242,7 +240,7 @@
     "de": "de"
   },
   "inicio": {
-    "ola": "Olá, {{nome}}",
+    "ola": "Olá, {{nome}}!",
     "descricao": "O que pede atenção hoje e como a escola está indo.",
     "pendentes": "Livros sem avaliação definida",
     "sem_pendentes": "Todos os livros têm avaliação em uso.",
@@ -1131,7 +1129,12 @@
     "sem_lotacao": "Nenhuma turma lotada ou perto do limite.",
     "sem_atividades": "Nenhuma atividade ainda.",
     "ver_calendario": "Ver calendário",
-    "sem_eventos": "Nenhum evento nos próximos {{dias}} dias."
+    "sem_eventos": "Nenhum evento nos próximos {{dias}} dias.",
+    "periodo_180": "Últimos 6 meses",
+    "mes_anterior": "em relação ao mês anterior",
+    "mes_igual": "Igual ao mês anterior",
+    "turmas_n": "{{n}} turmas",
+    "filtrar": "Filtrar gráficos"
   },
   "grafico": {
     "descricao": "Gráfico: {{titulo}}. Os valores estão na tabela a seguir.",
@@ -1171,7 +1174,10 @@
     "vazio_medias": "Nenhuma prova completa ainda.",
     "vazio_desempenho": "Nenhuma nota lançada ainda.",
     "vazio_aprovacao": "Nenhum livro fechado no período.",
-    "vazio_evolucao": "Nenhum aluno com estes filtros."
+    "vazio_evolucao": "Nenhum aluno com estes filtros.",
+    "centro": "matrículas",
+    "alunos_n": "{{n}} alunos",
+    "alunos_1": "1 aluno"
   },
   "riscos": {
     "titulo": "Alunos em risco",
@@ -1215,14 +1221,14 @@
     "desempenho_baixo": "Alertas de desempenho",
     "frequencia_baixa": "Alertas de frequência",
     "planejamento": "Planejamentos pendentes",
-    "grafico_idiomas": "Alunos por idioma",
+    "grafico_idiomas": "Matrículas por idioma",
     "grafico_turmas": "Alunos por turma",
     "grafico_frequencia": "Frequência por período",
     "grafico_medias": "Médias por turma",
     "grafico_desempenho": "Desempenho por critério",
     "grafico_ocupacao": "Ocupação das turmas",
     "grafico_aprovacao": "Aprovação e reprovação",
-    "grafico_evolucao": "Evolução do número de alunos",
+    "grafico_evolucao": "Evolução de matrículas",
     "lotacao": "Turmas lotadas ou quase",
     "aniversariantes": "Aniversariantes de hoje",
     "atividades": "Atividades recentes",
@@ -1230,7 +1236,7 @@
     "atalhos": "Atalhos",
     "eventos": "Próximos eventos",
     "andamento": "Andamento das turmas no livro",
-    "notificacoes": "Notificações novas",
+    "notificacoes": "Notificações e alertas",
     "comunicados": "Comunicados recentes"
   },
   "anexos": {
@@ -1374,7 +1380,8 @@
     "mudou": "O comunicado mudou depois disso. Leia e confirme de novo.",
     "leituras": "Confirmações de leitura",
     "leituras_n": "{{n}} de {{total}} confirmaram",
-    "versao_anterior": "Leu antes da edição"
+    "versao_anterior": "Leu antes da edição",
+    "publicado_em": "Publicado em {{data}}"
   },
   "notificacoes": {
     "titulo": "Notificações",
@@ -2169,7 +2176,7 @@
     "S_acesso": "Acesso ao sistema"
   },
   "tutorial": {
-    "ver": "Ver tutorial",
+    "ver": "Central de ajuda",
     "passo": "Passo {{n}} de {{total}}",
     "pular": "Pular tutorial",
     "voltar": "Voltar",
@@ -2227,7 +2234,17 @@
     "conta_2": "Ligue a verificação em duas etapas para proteger seu acesso.",
     "conta_3": "Veja em quais aparelhos você está conectado.",
     "fim": "Tudo pronto",
-    "fim_1": "Para rever, toque em Ver tutorial, no fim do menu.",
+    "fim_1": "Para rever, toque em Central de ajuda, no fim do menu.",
     "fim_2": "O mesmo botão aparece ao tocar no seu nome, no topo."
+  },
+  "busca_geral": {
+    "rotulo": "Busca geral",
+    "dica": "Buscar aluno, turma, comunicado…",
+    "abrir": "Abrir a busca geral",
+    "fechar": "Fechar a busca geral",
+    "nada": "Nada encontrado para \"{{termo}}\".",
+    "alunos": "Alunos",
+    "turmas": "Turmas",
+    "comunicados": "Comunicados"
   }
 }

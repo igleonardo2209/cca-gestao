@@ -1,8 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { mdiPaperclip } from '@mdi/js';
+import { mdiChevronRight, mdiClockOutline, mdiMapMarkerOutline, mdiPaperclip } from '@mdi/js';
+import { PreferenciasService } from '../../core/preferencias.service';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
@@ -27,16 +28,28 @@ import { Evento, semAula } from './modelos';
       }
       <ng-template #dentro>
         @let e = evento();
-        <cca-icone [desenho]="icone()" />
+        @if (folhinha()) {
+          <span class="folhinha" aria-hidden="true"
+            ><span>{{ dia().mes }}</span
+            ><b>{{ dia().dia }}</b></span
+          >
+        } @else {
+          <cca-icone [desenho]="icone()" />
+        }
         <span class="texto">
           <strong>{{ e.id ? e.titulo : t('calendario.' + e.tipo) + ' ' + e.titulo }}</strong>
           <span class="suave">
-            @if (comData() || e.fim !== e.inicio) {
+            @if (folhinha() && e.fim === e.inicio) {
+              <span class="so-leitor">{{ e.inicio | dataLocal }}, </span>
+            } @else if (comData() || e.fim !== e.inicio) {
               {{ e.inicio | dataLocal }}
               @if (e.fim !== e.inicio) {
                 – {{ e.fim | dataLocal }}
               }
               ·
+            }
+            @if (folhinha()) {
+              <cca-icone class="mini" [desenho]="icones.hora" />
             }
             @if (e.horaInicio) {
               {{ e.horaInicio }}–{{ e.horaFim }}
@@ -45,7 +58,12 @@ import { Evento, semAula } from './modelos';
             }
           </span>
           @if (e.geral) {
-            <span class="suave">{{ t('calendario.geral') }}</span>
+            <span class="suave">
+              @if (folhinha()) {
+                <cca-icone class="mini" [desenho]="icones.onde" />
+              }
+              {{ t('calendario.geral') }}</span
+            >
           } @else {
             <span class="suave">
               @for (x of e.turmas; track x.id) {
@@ -68,6 +86,9 @@ import { Evento, semAula } from './modelos';
             </span>
           }
         </span>
+        @if (folhinha() && e.id) {
+          <cca-icone class="seta" [desenho]="icones.seta" />
+        }
       </ng-template>
     </ng-container>
   `,
@@ -93,6 +114,46 @@ import { Evento, semAula } from './modelos';
       border: 1px dashed var(--contorno);
       border-left: 4px dashed var(--primaria);
       background: var(--superficie);
+    }
+    .bloco.cartela {
+      gap: 16px;
+      align-items: center;
+      border: 1px solid var(--linha);
+      background: var(--superficie);
+    }
+    .cartela .texto {
+      flex: 1;
+    }
+    .bloco .seta {
+      color: var(--texto);
+    }
+    .folhinha {
+      flex: none;
+      display: grid;
+      width: 58px;
+      overflow: hidden;
+      border: 1px solid #cb0a20;
+      border-radius: 8px;
+      line-height: 1;
+      text-align: center;
+    }
+    .folhinha span {
+      padding: 5px 0;
+      background: #cb0a20;
+      color: #fff;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .folhinha b {
+      padding: 6px 0 7px;
+      font-size: 1.375rem;
+      font-weight: 800;
+    }
+    .mini {
+      width: 1.125rem;
+      height: 1.125rem;
+      vertical-align: -3px;
     }
     .suspende {
       border-left-color: var(--erro);
@@ -138,10 +199,28 @@ export class BlocoEvento {
   readonly evento = input.required<Evento>();
   /** Fora do calendário, o bloco mostra também o dia. */
   readonly comData = input(false);
+  /** No dashboard: o dia em uma folha de calendário, no lugar do ícone. */
+  readonly folhinha = input(false);
+  private readonly preferencias = inject(PreferenciasService).atual;
+  protected readonly dia = computed(() => {
+    const data = new Date(`${this.evento().inicio}T00:00:00Z`);
+    return {
+      dia: data.getUTCDate(),
+      mes: data
+        .toLocaleDateString(this.preferencias().idioma, { month: 'short', timeZone: 'UTC' })
+        .replace('.', ''),
+    };
+  });
+  protected readonly icones = {
+    hora: mdiClockOutline,
+    onde: mdiMapMarkerOutline,
+    seta: mdiChevronRight,
+  };
   protected readonly clipe = mdiPaperclip;
   protected readonly suspende = computed(() => semAula(this.evento().tipo));
   protected readonly icone = computed(() => ICONE_TIPO[this.evento().tipo]);
   protected readonly classe = computed(
-    () => `bloco${this.evento().geral ? '' : ' turma'}${this.suspende() ? ' suspende' : ''}`,
+    () =>
+      `bloco${this.evento().geral ? '' : ' turma'}${this.folhinha() ? ' cartela' : ''}${this.suspende() ? ' suspende' : ''}`,
   );
 }

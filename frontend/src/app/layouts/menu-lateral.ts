@@ -9,6 +9,7 @@ import { Icone } from '../shared/icone';
 
 @Component({
   selector: 'cca-menu-lateral',
+  host: { '[class.estreito]': 'recolhido()' },
   imports: [Icone, MatTooltipModule, RouterLink, RouterLinkActive, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
@@ -16,99 +17,143 @@ import { Icone } from '../shared/icone';
         @if (recolhido()) {
           <img src="marca/aguia.webp" alt="" width="44" height="28" />
         } @else {
-          <img src="marca/logo.webp" alt="" width="168" height="61" />
+          <img src="marca/logo.webp" alt="" width="176" height="64" />
         }
       </a>
       <nav [attr.aria-label]="t('menu.principal')">
         @for (g of sessao.menu(); track g.id) {
-          @if (!recolhido()) {
-            <h2>{{ t('grupos.' + g.id) }}</h2>
-          } @else {
-            <hr />
-          }
-          <ul>
-            @for (i of g.itens; track i.id) {
-              <li>
-                <a
-                  [routerLink]="i.rota"
-                  routerLinkActive="atual"
-                  ariaCurrentWhenActive="page"
-                  (click)="navegou.emit()"
-                  [matTooltip]="t('modulos.' + i.id)"
-                  [matTooltipDisabled]="!recolhido()"
-                  matTooltipPosition="right"
-                >
-                  <cca-icone [desenho]="i.icone" />
-                  <span [class.so-leitor]="recolhido()">{{ t('modulos.' + i.id) }}</span>
-                </a>
-              </li>
+          <section>
+            @if (!recolhido()) {
+              <h2>{{ t('grupos.' + g.id) }}</h2>
+            } @else {
+              <hr />
             }
-          </ul>
+            <ul>
+              @for (i of g.itens; track i.id) {
+                <li>
+                  <a
+                    [routerLink]="i.rota"
+                    #link
+                    routerLinkActive="atual"
+                    (isActiveChange)="$event && mostrar(link)"
+                    ariaCurrentWhenActive="page"
+                    (click)="navegou.emit()"
+                    [matTooltip]="t('modulos.' + i.id)"
+                    [matTooltipDisabled]="!recolhido()"
+                    matTooltipPosition="right"
+                  >
+                    <cca-icone [desenho]="i.icone" />
+                    <span [class.so-leitor]="recolhido()">{{ t('modulos.' + i.id) }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
         }
       </nav>
       <button
         type="button"
-        class="tutorial"
+        class="ajuda"
         [matTooltip]="t('tutorial.ver')"
         [matTooltipDisabled]="!recolhido()"
         matTooltipPosition="right"
         (click)="navegou.emit(); tutorial.abrir()"
       >
-        <cca-icone [desenho]="ajuda" />
+        <cca-icone [desenho]="icone" />
         <span [class.so-leitor]="recolhido()">{{ t('tutorial.ver') }}</span>
       </button>
+      <svg class="onda" viewBox="0 0 268 34" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0 6C60 34 130 40 180 24S246 4 268 2V6C240 12 214 26 170 34H70C44 32 20 24 0 18Z"
+          fill="#cb0a20"
+        />
+        <path d="M150 34C196 24 226 6 268 2V-1C226 4 196 18 128 34Z" fill="#fff" />
+      </svg>
     </ng-container>
   `,
   styles: `
     :host {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       height: 100%;
-      background: var(--menu);
+      background: linear-gradient(#061a49, var(--menu) 40%);
       color: var(--menu-texto);
+    }
+    /* A águia ao fundo, como na capa da escola. */
+    :host(:not(.estreito))::before {
+      content: '';
+      position: absolute;
+      inset: auto 14px 92px;
+      z-index: -1;
+      aspect-ratio: 708 / 435;
+      background: url('/marca/aguia-fundo.webp') center / contain no-repeat;
+      opacity: 0.09;
     }
     .marca {
       display: grid;
       place-items: center;
-      height: 92px;
+      height: 104px;
       flex: none;
     }
-    .tutorial {
+    :host(.estreito) .marca {
+      height: 84px;
+    }
+    .ajuda {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
       flex: none;
       min-height: 44px;
-      margin: 8px 12px 12px;
-      padding: 0 12px;
-      border: 1px solid #4a5f9f;
+      margin: 10px 20px 14px;
+      padding: 0 14px;
+      border: 1px solid #8f9cc4;
       border-radius: 10px;
-      background: none;
+      background: #0d2150cc;
       color: inherit;
       font: inherit;
+      font-size: 0.9375rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .tutorial:hover {
-      background: #ffffff1a;
+    :host(.estreito) .ajuda {
+      margin-inline: 14px;
+      padding: 0 11px;
+    }
+    .ajuda:hover {
+      background: #ffffff24;
+    }
+    .onda {
+      flex: none;
+      display: block;
+      width: 100%;
+      height: 34px;
     }
     nav {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 0 12px 24px;
+      padding: 0 16px 16px;
       scrollbar-width: thin;
       scrollbar-color: #4a5f9f transparent;
     }
     h2 {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      margin: 16px 12px 4px;
-      color: #a9bbee;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 14px 12px 6px;
+      color: #c3ccea;
+    }
+    section:first-child h2 {
+      margin-top: 0;
+    }
+    section + section + section {
+      margin-top: 10px;
+      border-top: 1px solid #ffffff2e;
     }
     hr {
       border: 0;
-      border-top: 1px solid #2a3f85;
-      margin: 8px 4px;
+      margin: 8px 0;
     }
     ul {
       list-style: none;
@@ -118,25 +163,32 @@ import { Icone } from '../shared/icone';
     li a {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 44px;
-      padding: 0 12px;
+      gap: 14px;
+      min-height: 38px;
+      padding: 0 4px 0 12px;
       border-radius: 8px;
       color: inherit;
       text-decoration: none;
       font-size: 0.9375rem;
-      box-shadow: inset 0 0 0 var(--menu-marca);
+      font-weight: 600;
+    }
+    :host(.estreito) li a {
+      padding: 0 10px;
+    }
+    @media (pointer: coarse) {
+      li a {
+        min-height: 44px;
+      }
     }
     li a:hover {
-      background: #ffffff14;
+      background: #ffffff1a;
     }
     li a.atual {
-      background: #ffffff24;
+      background: var(--menu-ativo);
       color: #fff;
-      font-weight: 600;
-      box-shadow: inset 4px 0 0 var(--menu-marca);
     }
-    a:focus-visible {
+    a:focus-visible,
+    button:focus-visible {
       outline-color: #fff;
       outline-offset: -3px;
     }
@@ -149,7 +201,12 @@ import { Icone } from '../shared/icone';
 export class MenuLateral {
   protected readonly sessao = inject(SessaoService);
   protected readonly tutorial = inject(TutorialService);
-  protected readonly ajuda = mdiHelpCircleOutline;
+  protected readonly icone = mdiHelpCircleOutline;
   readonly recolhido = input(false);
   readonly navegou = output();
+
+  /** Em telas baixas o menu rola: o item da página atual precisa aparecer. */
+  protected mostrar(link: HTMLElement): void {
+    link.scrollIntoView?.({ block: 'nearest' });
+  }
 }

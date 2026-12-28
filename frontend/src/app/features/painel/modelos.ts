@@ -76,6 +76,8 @@ export interface Painel {
     desistentes: number;
     turmas: number;
     emRisco: number;
+    /** Como estava no fim do mês passado. */
+    mesPassado: { ativos: number; turmas: number };
   };
   lotacao: TurmaCheia[];
   aniversariantes: Aniversariante[];
@@ -89,7 +91,7 @@ export interface Painel {
   turmas: { id: number; nome: string; idioma: string; professorId: number; professor: string }[];
 }
 
-export const PERIODOS = ['30', '90', 'ano', '365'] as const;
+export const PERIODOS = ['30', '90', '180', 'ano', '365'] as const;
 export type Periodo = (typeof PERIODOS)[number];
 export interface FiltrosGraficos {
   periodo: Periodo;

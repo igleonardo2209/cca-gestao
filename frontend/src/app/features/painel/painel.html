@@ -2,8 +2,20 @@
   <cca-cabecalho-pagina
     [titulo]="t('inicio.ola', { nome: primeiroNome() })"
     [descricao]="t('inicio.descricao')"
+    [aoLado]="true"
   >
     @if (dados() && !rascunho()) {
+      @if (primeiroGrafico()) {
+        <button
+          mat-stroked-button
+          type="button"
+          aria-controls="filtros"
+          [attr.aria-expanded]="mostraFiltros()"
+          (click)="verFiltros.set(!mostraFiltros())"
+        >
+          {{ t('painel.filtrar') }}
+        </button>
+      }
       <button mat-stroked-button type="button" (click)="personalizar()">
         {{ t('painel.personalizar') }}
       </button>
@@ -21,67 +33,72 @@
     />
   } @else if (dados()) {
     @let d = dados()!;
+    @if (mostraFiltros()) {
+      <section id="filtros" class="cartao filtros-graficos" aria-labelledby="filtros-graficos">
+        <h2 id="filtros-graficos">{{ t('painel.filtros') }}</h2>
+        <div class="filtros">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('painel.periodo') }}</mat-label>
+            <select matNativeControl #p (change)="filtrar({ periodo: p.value })">
+              @for (x of periodos; track x) {
+                <option [value]="x" [selected]="x === filtros().periodo">
+                  {{ t('painel.periodo_' + x) }}
+                </option>
+              }
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('livros.idioma') }}</mat-label>
+            <select matNativeControl #l (change)="filtrar({ idioma: l.value || null })">
+              <option value="">{{ t('alunos.todos') }}</option>
+              @for (x of idiomas(); track x) {
+                <option [value]="x" [selected]="x === filtros().idioma">{{ x }}</option>
+              }
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('turmas.turma') }}</mat-label>
+            <select matNativeControl #m (change)="filtrar({ turma: m.value || null })">
+              <option value="">{{ t('alunos.todas') }}</option>
+              @for (x of d.turmas; track x.id) {
+                <option [value]="x.id" [selected]="x.id === +filtros().turma">
+                  {{ x.nome }}
+                </option>
+              }
+            </select>
+          </mat-form-field>
+          @if (professores().length > 1) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('riscos.professor') }}</mat-label>
+              <select matNativeControl #o (change)="filtrar({ professor: o.value || null })">
+                <option value="">{{ t('alunos.todos') }}</option>
+                @for (x of professores(); track x[0]) {
+                  <option [value]="x[0]" [selected]="x[0] === +filtros().professor">
+                    {{ x[1] }}
+                  </option>
+                }
+              </select>
+            </mat-form-field>
+          }
+          @if (filtrado()) {
+            <button class="limpar" mat-stroked-button type="button" (click)="limpar()">
+              {{ t('painel.limpar') }}
+            </button>
+          }
+        </div>
+      </section>
+    }
     <div class="painel-grade">
       @for (i of escolha().itens; track i.id) {
-        @if (i.id === primeiroGrafico()) {
-          <section class="G filtros-graficos" aria-labelledby="filtros-graficos">
-            <h2 id="filtros-graficos">{{ t('painel.filtros') }}</h2>
-            <div class="filtros">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>{{ t('painel.periodo') }}</mat-label>
-                <select matNativeControl #p (change)="filtrar({ periodo: p.value })">
-                  @for (x of periodos; track x) {
-                    <option [value]="x" [selected]="x === filtros().periodo">
-                      {{ t('painel.periodo_' + x) }}
-                    </option>
-                  }
-                </select>
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>{{ t('livros.idioma') }}</mat-label>
-                <select matNativeControl #l (change)="filtrar({ idioma: l.value || null })">
-                  <option value="">{{ t('alunos.todos') }}</option>
-                  @for (x of idiomas(); track x) {
-                    <option [value]="x" [selected]="x === filtros().idioma">{{ x }}</option>
-                  }
-                </select>
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>{{ t('turmas.turma') }}</mat-label>
-                <select matNativeControl #m (change)="filtrar({ turma: m.value || null })">
-                  <option value="">{{ t('alunos.todas') }}</option>
-                  @for (x of d.turmas; track x.id) {
-                    <option [value]="x.id" [selected]="x.id === +filtros().turma">
-                      {{ x.nome }}
-                    </option>
-                  }
-                </select>
-              </mat-form-field>
-              @if (professores().length > 1) {
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>{{ t('riscos.professor') }}</mat-label>
-                  <select matNativeControl #o (change)="filtrar({ professor: o.value || null })">
-                    <option value="">{{ t('alunos.todos') }}</option>
-                    @for (x of professores(); track x[0]) {
-                      <option [value]="x[0]" [selected]="x[0] === +filtros().professor">
-                        {{ x[1] }}
-                      </option>
-                    }
-                  </select>
-                </mat-form-field>
-              }
-              @if (filtrado()) {
-                <button class="limpar" mat-stroked-button type="button" (click)="limpar()">
-                  {{ t('painel.limpar') }}
-                </button>
-              }
-            </div>
-          </section>
-        }
         <div [class]="i.tamanho">
           @if (ehGrafico(i.id)) {
             @if (series(); as s) {
-              <cca-cartao-grafico [tipo]="graficoDe(i.id)" [dados]="s" />
+              <cca-cartao-grafico
+                [tipo]="graficoDe(i.id)"
+                [dados]="s"
+                [periodo]="filtros().periodo"
+                (periodoChange)="filtrar({ periodo: $event })"
+              />
             } @else {
               <section class="cartao">
                 <h2>{{ t('cartoes.' + i.id) }}</h2>
@@ -103,9 +120,11 @@
               }
               @case ('ativos') {
                 <cca-numero
+                  tom="vermelho"
                   [icone]="icones.ativos"
                   [rotulo]="t('cartoes.ativos')"
                   [valor]="d.numeros.ativos"
+                  [antes]="d.numeros.mesPassado.ativos"
                   rota="/alunos"
                   [filtro]="{ situacao: 'ATIVO' }"
                 />
@@ -122,14 +141,18 @@
               }
               @case ('turmas_ativas') {
                 <cca-numero
+                  tom="roxo"
                   [icone]="icones.turmas"
                   [rotulo]="t('cartoes.turmas_ativas')"
                   [valor]="d.numeros.turmas"
+                  [antes]="d.numeros.mesPassado.turmas"
+                  [unidade]="emTurmas"
                   rota="/turmas"
                 />
               }
               @case ('em_risco') {
                 <cca-numero
+                  tom="laranja"
                   [icone]="icones.risco"
                   [rotulo]="t('cartoes.em_risco')"
                   [valor]="d.numeros.emRisco"
@@ -209,7 +232,7 @@
                     }}</a>
                   </div>
                   @if (notificacoes.recentes().length) {
-                    <cca-lista-notificacoes [itens]="notificacoes.recentes()" />
+                    <cca-lista-notificacoes [itens]="notificacoes.recentes()" [resumida]="true" />
                   } @else if (notificacoes.central()) {
                     <p class="suave">{{ t('notificacoes.em_dia') }}</p>
                   }
@@ -224,7 +247,7 @@
                     }}</a>
                   </div>
                   @if (d.comunicados.length) {
-                    <cca-lista-comunicados [comunicados]="d.comunicados" />
+                    <cca-lista-comunicados [comunicados]="d.comunicados" [resumida]="true" />
                   } @else {
                     <p class="suave">{{ t('comunicados.vazio') }}</p>
                   }
@@ -239,8 +262,8 @@
                     }}</a>
                   </div>
                   <div class="eventos">
-                    @for (e of d.eventos; track $index) {
-                      <cca-bloco-evento [evento]="e" [comData]="true" />
+                    @for (e of d.eventos.slice(0, 3); track $index) {
+                      <cca-bloco-evento [evento]="e" [comData]="true" [folhinha]="true" />
                     } @empty {
                       <p class="suave">{{ t('painel.sem_eventos', { dias: d.diasEventos }) }}</p>
                     }
