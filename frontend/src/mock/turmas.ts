@@ -1,3 +1,4 @@
+import { Passo } from '../app/features/ano-letivo/modelos';
 import { Avaliacao } from '../app/features/materiais/modelos';
 import {
   Conflito,
@@ -13,12 +14,15 @@ import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Horario, Movimento } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
+import { desdeDe, provaAtual, provasDe } from './regras-turma';
 
 interface Vinculo {
   alunoId: number;
   inicio: string;
   fim: string | null;
   saida: Saida | null;
+  /** Primeira prova obrigatória, a partir de 1. As anteriores são opcionais para quem entrou depois. */
+  desde: number;
 }
 export interface TurmaGravada extends DadosTurma {
   id: number;
@@ -29,7 +33,21 @@ export interface TurmaGravada extends DadosTurma {
   vinculos: Vinculo[];
   substituicoes: (DadosSubstituicao & { id: number; titularId: number; por: string })[];
   movimentos: Movimento[];
+  fechamento: {
+    finalizada: Passo | null;
+    revisada: Passo | null;
+    confirmada: Passo | null;
+    reaberta: boolean;
+    conferir: string[];
+  };
 }
+export const FECHAMENTO_VAZIO = {
+  finalizada: null,
+  revisada: null,
+  confirmada: null,
+  reaberta: false,
+  conferir: [],
+};
 
 export const anotar = (
   alvo: { movimentos: Movimento[] },
@@ -96,7 +114,7 @@ export function turmasDoProfessor(b: Banco, id: number): TurmaDoProfessor[] {
 }
 
 function resumo(b: Banco, t: TurmaGravada): TurmaResumo {
-  const { vinculos: _v, substituicoes, movimentos: _m, avaliacao, ...dados } = t;
+  const { vinculos: _v, substituicoes, movimentos: _m, fechamento: _f, avaliacao, ...dados } = t;
   const livro = b.livros.find((l) => l.id === t.livroId)!;
   const hoje = hojeIso();
   const s = substituicoes.find((x) => x.inicio <= hoje && x.fim >= hoje);
@@ -118,10 +136,11 @@ function resumo(b: Banco, t: TurmaGravada): TurmaResumo {
 function detalhe(b: Banco, t: TurmaGravada): Turma {
   return {
     ...resumo(b, t),
+    provas: provasDe(t),
     alunos: t.vinculos
-      .map(({ alunoId, inicio, fim, saida }) => {
+      .map(({ alunoId, inicio, fim, saida, desde }) => {
         const { id, codigo, nome } = b.alunos.find((a) => a.id === alunoId)!;
-        return { id, codigo, nome, inicio, fim, saida };
+        return { id, codigo, nome, inicio, fim, saida, desde };
       })
       .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
     substituicoes: t.substituicoes
@@ -268,7 +287,7 @@ function gravar(
       livro?.idioma === d.idioma &&
       (livro.disponivel || atual?.livroId === livro.id) &&
       professor?.ativo &&
-      [este, este + 1, atual?.ano].includes(d.ano) &&
+      (d.ano === atual?.ano || (d.ano >= este && b.anos.some((a) => a.ano === d.ano))) &&
       Number.isInteger(d.capacidade) &&
       d.capacidade > 0 &&
       d.capacidade <= 100 &&
@@ -310,6 +329,7 @@ function gravar(
       vinculos: [],
       substituicoes: [],
       movimentos: [],
+      fechamento: structuredClone(FECHAMENTO_VAZIO),
     };
     anotar(nova, u.nome, 'CADASTRO');
     registrar(nova);
@@ -367,7 +387,14 @@ function entrar(
     u,
   );
   registrar(t);
-  t.vinculos.push({ alunoId, inicio: hojeIso(), fim: null, saida: null });
+  // Quem chega com o livro em andamento não precisa das notas das unidades que não fez.
+  t.vinculos.push({
+    alunoId,
+    inicio: hojeIso(),
+    fim: null,
+    saida: null,
+    desde: provaAtual(b, t),
+  });
   anotar(t, u.nome, 'ALUNO_ENTROU', { aluno: aluno.nome });
   anotar(aluno, u.nome, 'TURMA_ENTRADA', { turma: t.nome });
 }
@@ -394,7 +421,13 @@ function transferir(
   );
   registrar(destino);
   Object.assign(vinculo, { fim: hojeIso(), saida: 'TRANSFERENCIA' });
-  destino.vinculos.push({ alunoId, inicio: hojeIso(), fim: null, saida: null });
+  destino.vinculos.push({
+    alunoId,
+    inicio: hojeIso(),
+    fim: null,
+    saida: null,
+    desde: Math.min(vinculo.desde, Math.max(1, provasDe(destino).length)),
+  });
   const aluno = b.alunos.find((a) => a.id === alunoId)!;
   anotar(origem, u.nome, 'ALUNO_SAIU', { aluno: aluno.nome });
   anotar(destino, u.nome, 'ALUNO_ENTROU', { aluno: aluno.nome });
@@ -418,7 +451,21 @@ export function sairDasTurmas(
       }
 }
 
-function encerrar(b: Banco, t: TurmaGravada, por: string): void {
+/** Desde que unidades as notas do aluno são obrigatórias. */
+function mudarInicio(b: Banco, t: TurmaGravada, alunoId: number, desde: number, por: string): void {
+  const v = ativos(t).find((x) => x.alunoId === alunoId);
+  if (!v) throw new Falha(404, 'nao_encontrado');
+  const provas = provasDe(t);
+  exigirValido(Number.isInteger(desde) && provas[desde - 1]);
+  if (desde === desdeDe(t, alunoId)) return;
+  v.desde = desde;
+  anotar(t, por, 'UNIDADE_INICIAL', {
+    aluno: b.alunos.find((a) => a.id === alunoId)!.nome,
+    unidades: provas[desde - 1],
+  });
+}
+
+export function encerrar(b: Banco, t: TurmaGravada, por: string): void {
   if (t.situacao === 'ENCERRADA') throw new Falha(409, 'turma_encerrada');
   for (const v of ativos(t)) {
     Object.assign(v, { fim: hojeIso(), saida: 'ENCERRAMENTO' });
@@ -505,6 +552,9 @@ export function rotasTurmas(
       break;
     case 'POST alunos':
       entrar(b, t, e.alunoId, !!e.autorizar, u);
+      break;
+    case 'PUT alunos':
+      mudarInicio(b, t, Number(rota[3]), (corpo as { desde: number }).desde, u.nome);
       break;
     case 'POST transferencias':
       transferir(b, t, e.alunoId, e.destinoId, !!e.autorizar, u);

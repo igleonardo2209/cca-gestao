@@ -146,7 +146,8 @@ a {
 .mat-mdc-dialog-content.pilha {
   display: grid;
   gap: 16px;
-  padding-top: 8px;
+  /* O Material zera este espaço depois do título, e cortaria o rótulo do primeiro campo. */
+  padding-top: 8px !important;
 }
 .mat-mdc-dialog-content.pilha mat-form-field {
   width: 100%;

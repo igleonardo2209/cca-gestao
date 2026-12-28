@@ -103,9 +103,13 @@
                   <button
                     mat-button
                     (click)="abrirIdioma(p.idioma)"
-                    [attr.aria-label]="t('alunos.retomar') + ': ' + p.idioma"
+                    [attr.aria-label]="
+                      t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') +
+                      ': ' +
+                      p.idioma
+                    "
                   >
-                    {{ t('alunos.retomar') }}
+                    {{ t(p.situacao === 'CONCLUIDO' ? 'alunos.outro_livro' : 'alunos.retomar') }}
                   </button>
                 }
               }
@@ -133,7 +137,12 @@
                   >{{ x.livro }} · {{ x.professor }} · {{ x.inicio | dataLocal }} –
                   {{ x.fim | dataLocal }} · {{ t('saidas.' + x.saida) }}</span
                 >
-                @if (x.saida !== 'TRANSFERENCIA' && notas(x.id)) {
+                @if (x.saida !== 'TRANSFERENCIA' && notas(x.id); as n) {
+                  @if (n.resultado) {
+                    <cca-etiqueta [tom]="tomResultado[n.resultado]">{{
+                      t('fechamento.' + n.resultado)
+                    }}</cca-etiqueta>
+                  }
                   <a [routerLink]="['/avaliacoes', x.id, 'boletim', a.id]">{{
                     t('boletim.titulo')
                   }}</a>

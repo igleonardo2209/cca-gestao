@@ -142,7 +142,10 @@ function mudarSituacao(b: Banco, a: AlunoGravado, nova: SituacaoAluno, por: stri
   exigirValido(['ATIVO', 'INATIVO', 'DESISTENTE'].includes(nova));
   if (nova === a.situacao) return;
   if (nova === 'ATIVO') a.exigeNivelamento = true;
-  else a.percursos.forEach((p) => (p.situacao = 'INTERROMPIDO'));
+  else
+    a.percursos
+      .filter((p) => p.situacao === 'EM_CURSO')
+      .forEach((p) => (p.situacao = 'INTERROMPIDO'));
   a.situacao = nova;
   if (nova !== 'ATIVO') sairDasTurmas(b, a, null, 'INTERRUPCAO', por);
   mover(a, por, { ATIVO: 'RETORNO', INATIVO: 'INATIVACAO', DESISTENTE: 'DESISTENCIA' }[nova]);
@@ -160,7 +163,7 @@ function definirIdioma(b: Banco, a: AlunoGravado, e: IdiomaEnviado, por: string)
   if (!e.teste) {
     if (a.exigeNivelamento || percurso?.situacao === 'INTERROMPIDO')
       throw new Falha(409, 'nivelamento_obrigatorio');
-    if (percurso) throw new Falha(409, 'idioma_em_curso');
+    if (percurso?.situacao === 'EM_CURSO') throw new Falha(409, 'idioma_em_curso');
   } else {
     const t = e.teste;
     exigirValido(

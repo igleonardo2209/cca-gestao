@@ -80,7 +80,11 @@
               </th>
               @for (r of b.resultados; track $index) {
                 <td class="n" [class.baixa]="r.situacao === 'RECUPERACAO'">
-                  {{ r.total | nota }}
+                  @if (r.situacao === 'DISPENSADA') {
+                    <abbr class="suave" [title]="t('notas.DISPENSADA')">op</abbr>
+                  } @else {
+                    {{ r.total | nota }}
+                  }
                   @if (r.situacao === 'PARCIAL') {
                     <abbr [title]="t('notas.PARCIAL')">…</abbr>
                   } @else if (r.situacao === 'RECUPERACAO') {
@@ -92,7 +96,12 @@
           </tbody>
         </table>
       </div>
-      <p class="suave legenda">{{ t('boletim.legenda', { media: b.mediaMinima }) }}</p>
+      <p class="suave legenda">
+        {{ t('boletim.legenda', { media: b.mediaMinima }) }}
+        @if (temOpcional()) {
+          {{ t('boletim.legenda_opcional') }}
+        }
+      </p>
 
       <dl class="dados resumo">
         <div>
@@ -111,7 +120,13 @@
         <div>
           <dt>{{ t('notas.situacao') }}</dt>
           <dd>
-            <cca-etiqueta [tom]="tons[b.situacao]">{{ t('notas.' + b.situacao) }}</cca-etiqueta>
+            @if (b.resultado) {
+              <cca-etiqueta [tom]="tonsResultado[b.resultado]">{{
+                t('fechamento.' + b.resultado)
+              }}</cca-etiqueta>
+            } @else {
+              <cca-etiqueta [tom]="tons[b.situacao]">{{ t('notas.' + b.situacao) }}</cca-etiqueta>
+            }
           </dd>
         </div>
       </dl>

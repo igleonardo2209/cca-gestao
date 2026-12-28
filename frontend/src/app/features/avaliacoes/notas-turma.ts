@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
+import { FechamentoDaTurma } from '../ano-letivo/fechamento';
 import { AvaliacoesService } from './avaliacoes.service';
 import { TOM_LIVRO } from './modelos';
 import { NotaPipe } from './nota';
@@ -15,6 +16,7 @@ import { NotaPipe } from './nota';
     CabecalhoPagina,
     Estado,
     Etiqueta,
+    FechamentoDaTurma,
     MatButtonModule,
     NotaPipe,
     RouterLink,
@@ -80,11 +82,15 @@ import { NotaPipe } from './nota';
                         </th>
                         @for (r of a.provas; track $index) {
                           <td class="n" [class]="r.situacao">
-                            {{ r.total | nota }}
+                            @if (r.situacao !== 'DISPENSADA') {
+                              {{ r.total | nota }}
+                            }
                             @if (r.situacao === 'RECUPERACAO') {
                               <abbr [title]="t('notas.RECUPERACAO')">R</abbr>
                             } @else if (r.situacao === 'PARCIAL') {
                               <abbr [title]="t('notas.PARCIAL')">…</abbr>
+                            } @else if (r.situacao === 'DISPENSADA') {
+                              <abbr class="suave" [title]="t('notas.DISPENSADA')">op</abbr>
                             }
                           </td>
                         }
@@ -106,6 +112,7 @@ import { NotaPipe } from './nota';
               <p class="suave">{{ t('turmas.sem_alunos') }}</p>
             }
           </section>
+          <cca-fechamento [turmaId]="x.id" (mudou)="pagina.reload()" />
         }
       } @else if (pagina.error()) {
         <cca-estado tipo="erro"

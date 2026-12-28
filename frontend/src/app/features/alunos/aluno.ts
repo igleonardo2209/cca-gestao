@@ -11,6 +11,7 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, idade, MascaraPipe } from '../../shared/formatos';
+import { TOM_RESULTADO } from '../ano-letivo/modelos';
 import { NotaPipe } from '../avaliacoes/nota';
 import { PercentualPipe } from '../frequencia/percentual';
 import { HorariosPipe } from '../../shared/horarios';
@@ -61,6 +62,7 @@ export class FichaAluno {
 
   protected readonly podeEditar = inject(SessaoService).pode('alunos:editar');
   protected readonly tom = TOM_SITUACAO;
+  protected readonly tomResultado = TOM_RESULTADO;
   protected readonly enderecoTexto = enderecoTexto;
   protected readonly idade = idade;
   protected readonly ocupado = signal(false);

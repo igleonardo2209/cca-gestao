@@ -1,5 +1,16 @@
 # Testes
 
+## Executados na Fase 3, ano letivo (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 101 aprovados, 15 deles de ano letivo, unidades opcionais e mínimos por livro |
+| Navegador | 198 aprovados: 66 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari | 28 fluxos aprovados, incluindo fechamento, reabertura e datas do ano |
+| Build de produção | Aprovado, sem código de simulação |
+
+O fechamento foi testado com o livro encurtado para uma prova. Um iPhone físico não foi testado.
+
 ## Executados na Fase 3, avaliações e notas (28/12/2026)
 
 | Verificação | Resultado |

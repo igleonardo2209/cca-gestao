@@ -148,7 +148,9 @@ export class JanelaIdioma {
   protected readonly obrigatorio = computed(
     () =>
       this.d.aluno.exigeNivelamento ||
-      this.d.aluno.percursos.some((p) => p.idioma === this.valores().idioma),
+      this.d.aluno.percursos.some(
+        (p) => p.idioma === this.valores().idioma && p.situacao !== 'CONCLUIDO',
+      ),
   );
   protected readonly comTeste = computed(() => this.obrigatorio() || !!this.valores().fezTeste);
   protected readonly livros = computed(() =>

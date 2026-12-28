@@ -56,7 +56,9 @@ export function resultadoDaProva(notas: NotaCriterio[], mediaMinima: number): Re
   };
 }
 
-export function resultadoDoLivro(provas: ResultadoProva[]): ResultadoLivro {
+/** Prova dispensada não falta nem entra na média. */
+export function resultadoDoLivro(todas: ResultadoProva[]): ResultadoLivro {
+  const provas = todas.filter((p) => p.situacao !== 'DISPENSADA');
   const completas = provas.filter((p) => p.completa);
   const parcial = completas.length < provas.length;
   return {

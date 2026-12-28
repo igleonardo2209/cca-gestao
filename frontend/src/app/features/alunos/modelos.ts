@@ -54,7 +54,8 @@ export interface Nivelamento {
 export interface Percurso {
   idioma: string;
   livroId: number;
-  situacao: 'EM_CURSO' | 'INTERROMPIDO';
+  /** Concluído: aprovado no último livro da sequência. */
+  situacao: 'EM_CURSO' | 'INTERROMPIDO' | 'CONCLUIDO';
 }
 export interface DadosAluno {
   nome: string;

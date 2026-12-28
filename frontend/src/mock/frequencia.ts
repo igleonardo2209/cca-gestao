@@ -16,6 +16,7 @@ import {
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
+import { dentroDoAno } from './regras-turma';
 import { anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AulaGravada extends ConteudoAula {
@@ -155,6 +156,7 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
         // Terminada a substituição, o substituto não vê mais a turma: a pendência volta ao titular.
         return (s && s.fim >= hoje ? s.substitutoId : t.professorId) === u.colaboradorId;
       })
+      .filter((t) => dentroDoAno(b, t.ano, data))
       .filter((t) => !b.aulas.some((a) => a.turmaId === t.id && a.data === data))
       .flatMap((t) => {
         const horarios = aulasNoDia(t, data).sort((x, y) => x.inicio.localeCompare(y.inicio));
@@ -439,7 +441,10 @@ export function rotasFrequencia(
   if (!t) throw new Falha(404, 'nao_encontrado');
   const [, , data, acao] = rota;
   if (!data) return metodo === 'GET' ? listar(b, t, u) : undefined;
-  if (!dataValida(data) || data.slice(0, 4) !== String(t.ano))
+  if (
+    !dataValida(data) ||
+    !(dentroDoAno(b, t.ano, data) || b.aulas.some((a) => a.turmaId === t.id && a.data === data))
+  )
     throw new Falha(404, 'nao_encontrado');
   if (metodo === 'GET' && !acao) return detalhe(b, t, data, u);
 

@@ -143,3 +143,12 @@ A página inicial do professor mostrará a próxima aula, calculada dos horário
 - Alterar ou apagar nota e lançar ou desfazer recuperação ficam registrados.
 - Coordenação também lança notas, por gerenciar avaliações (seção 11). Secretaria só consulta e imprime.
 - O boletim não diz aprovado nem reprovado antes do fechamento do ano.
+
+### D29 — Ano letivo na prática
+- Reprovado é quem termina com alguma prova em recuperação (escola, 28/12/2026). Nota obrigatória faltando impede o fechamento, não reprova.
+- Unidades anteriores à entrada na turma são opcionais. O sistema sugere a prova em que a turma está; a secretaria e a direção mudam por aluno. Opcional sem nota não falta nem entra na média; com nota, conta como as outras. Na transferência, a unidade inicial vai junto.
+- Finalizar trava as notas de todos. Antes da confirmação, reabrir devolve ao professor. Depois dela, só coordenação e direção mudam notas e refazem as etapas.
+- Reabrir uma turma confirmada não devolve os alunos a ela: eles ficam onde estão, e a nova confirmação ajusta o livro. Quem já está em outra turma ou mudou de livro não é movido, e a tela lista os nomes. Detalha a C16.
+- Encerrar a turma à mão continua possível e não gera resultado. Serve para turma cancelada ou livro sem avaliação.
+- Mínimos e média são por livro, em Materiais didáticos, editáveis por direção, coordenação e secretaria. Mudança ativada vale para turmas criadas depois.
+- Não há períodos de avaliação no ano: a escola avalia por unidades.

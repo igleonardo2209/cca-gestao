@@ -13,6 +13,7 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { conferir, confirmarSaida, TEXTO } from '../../shared/formularios';
 import { grupoHorario, HorariosPipe, ListaHorarios } from '../../shared/horarios';
+import { AnoLetivoService } from '../ano-letivo/ano-letivo.service';
 import { EquipeService } from '../equipe/equipe.service';
 import { LivrosService } from '../materiais/livros.service';
 import { ConflitosService } from './conflitos';
@@ -39,6 +40,7 @@ export class TurmaForm {
   private readonly servico = inject(TurmasService);
   private readonly livrosServico = inject(LivrosService);
   private readonly equipe = inject(EquipeService);
+  private readonly anosServico = inject(AnoLetivoService);
   private readonly conflitos = inject(ConflitosService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
@@ -51,12 +53,13 @@ export class TurmaForm {
   protected readonly pagina = resource({
     params: () => this.id() ?? 'nova',
     loader: async ({ params }) => {
-      const [livros, professores, turma] = await Promise.all([
+      const [livros, professores, anos, turma] = await Promise.all([
         this.livrosServico.listar(),
         this.equipe.listar('professores'),
+        this.anosServico.listar(),
         params === 'nova' ? null : this.servico.obter(Number(params)),
       ]);
-      return { livros, professores, turma };
+      return { livros, professores, anos, turma };
     },
   });
   protected readonly dados = computed(() =>
@@ -103,7 +106,12 @@ export class TurmaForm {
     return !!l && !l.ativo;
   });
   protected readonly anos = computed(() =>
-    [...new Set([this.dados()?.turma?.ano ?? this.este, this.este, this.este + 1])].sort(),
+    [
+      ...new Set([
+        ...(this.dados()?.turma ? [this.dados()!.turma!.ano] : []),
+        ...(this.dados()?.anos ?? []).map((a) => a.ano).filter((a) => a >= this.este),
+      ]),
+    ].sort(),
   );
 
   constructor() {

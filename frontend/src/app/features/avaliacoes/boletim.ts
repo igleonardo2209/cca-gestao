@@ -1,4 +1,13 @@
-import { Component, ElementRef, inject, input, resource, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -11,6 +20,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, hojeIso } from '../../shared/formatos';
 import { conferir, confirmarSaida, TEXTO } from '../../shared/formularios';
 import { PercentualPipe } from '../frequencia/percentual';
+import { TOM_RESULTADO } from '../ano-letivo/modelos';
 import { AvaliacoesService } from './avaliacoes.service';
 import { Boletim, TOM_LIVRO } from './modelos';
 import { NotaPipe } from './nota';
@@ -42,6 +52,7 @@ export class PaginaBoletim {
   readonly alunoId = input.required<string>();
 
   protected readonly tons = TOM_LIVRO;
+  protected readonly tonsResultado = TOM_RESULTADO;
   protected readonly hoje = hojeIso();
   protected readonly ocupado = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({ texto: ['', TEXTO] });
@@ -49,6 +60,12 @@ export class PaginaBoletim {
     params: () => ({ turmaId: Number(this.turmaId()), alunoId: Number(this.alunoId()) }),
     loader: ({ params }) => this.servico.boletim(params.turmaId, params.alunoId),
   });
+
+  protected readonly temOpcional = computed(
+    () =>
+      this.pagina.hasValue() &&
+      this.pagina.value().resultados.some((r) => r.situacao === 'DISPENSADA'),
+  );
 
   protected imprimir(): void {
     window.print();

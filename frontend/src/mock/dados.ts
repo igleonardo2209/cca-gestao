@@ -2,6 +2,8 @@ import { Cargo, Escopo, Preferencias, PREFERENCIAS_PADRAO } from '../app/core/mo
 import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/modelos';
 import { Colaborador } from '../app/features/equipe/modelos';
 import { aulasIniciais } from './aulas-iniciais';
+import { AnoLetivo } from '../app/features/ano-letivo/modelos';
+import type { ResultadoGravado } from './ano-letivo';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
 import { notasIniciais } from './notas-iniciais';
@@ -53,11 +55,13 @@ export interface Banco {
   /** Toda mudança de nota já lançada, para auditoria. */
   alteracoes: AlteracaoGravada[];
   observacoes: ObservacaoGravada[];
+  anos: AnoLetivo[];
+  resultados: ResultadoGravado[];
   parametros: { alertaOcupacao: number; alertaFrequencia: number };
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 6;
+export const VERSAO_BANCO = 7;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -175,6 +179,12 @@ export const bancoInicial = (): Banco => {
     ...notasIniciais(turmas),
     alteracoes: [],
     observacoes: [],
+    // O ano inteiro, para a demonstração funcionar em qualquer data.
+    anos: [0, 1].map((n) => {
+      const ano = new Date().getFullYear() + n;
+      return { ano, inicio: `${ano}-01-01`, fim: `${ano}-12-31` };
+    }),
+    resultados: [],
     parametros: { alertaOcupacao: 80, alertaFrequencia: 70 },
   };
 };
@@ -196,6 +206,10 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   DIRECAO: {
     ...EDITA_CADASTROS,
     'excecoes:autorizar': 'TODOS',
+    'ano:editar': 'TODOS',
+    'fechamento:revisar': 'TODOS',
+    'fechamento:confirmar': 'TODOS',
+    'notas:reabrir': 'TODOS',
     'chamada:registrar': 'TODOS',
     'notas:lancar': 'TODOS',
     'boletim:observar': 'TODOS',
@@ -217,6 +231,8 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   COORDENACAO: {
+    'fechamento:revisar': 'TODOS',
+    'notas:reabrir': 'TODOS',
     'notas:lancar': 'TODOS',
     'boletim:observar': 'TODOS',
     'chamada:aprovar': 'TODOS',

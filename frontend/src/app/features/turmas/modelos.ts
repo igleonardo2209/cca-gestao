@@ -34,6 +34,8 @@ export interface AlunoDaTurma {
   inicio: string;
   fim: string | null;
   saida: Saida | null;
+  /** Primeira prova obrigatória, a partir de 1. As anteriores são opcionais. */
+  desde: number;
 }
 export interface DadosSubstituicao {
   substitutoId: number;
@@ -48,6 +50,8 @@ export interface Substituicao extends DadosSubstituicao {
   por: string;
 }
 export interface Turma extends TurmaResumo {
+  /** Provas do livro, pelas unidades que cobrem. Vazio sem avaliação. */
+  provas: string[];
   alunos: AlunoDaTurma[];
   substituicoes: Substituicao[];
   movimentos: Movimento[];

@@ -20,6 +20,8 @@ export class TurmasService {
     firstValueFrom(this.http.put<Turma>(`/api/turmas/${id}`, { ...t, autorizar }));
   incluirAluno = (id: number, alunoId: number, autorizar: boolean) =>
     firstValueFrom(this.http.post<Turma>(`/api/turmas/${id}/alunos`, { alunoId, autorizar }));
+  mudarInicio = (id: number, alunoId: number, desde: number) =>
+    firstValueFrom(this.http.put<Turma>(`/api/turmas/${id}/alunos/${alunoId}`, { desde }));
   retirarAluno = (id: number, alunoId: number) =>
     firstValueFrom(this.http.delete<Turma>(`/api/turmas/${id}/alunos/${alunoId}`));
   transferir = (id: number, alunoId: number, destinoId: number, autorizar: boolean) =>

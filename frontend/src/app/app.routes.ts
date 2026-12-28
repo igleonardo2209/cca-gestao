@@ -174,6 +174,11 @@ export const routes: Routes = [
               import('./features/avaliacoes/avaliacoes').then((m) => m.PainelDeNotas),
           },
           {
+            path: 'ano-letivo',
+            loadComponent: () =>
+              import('./features/ano-letivo/ano-letivo').then((m) => m.PaginaAnoLetivo),
+          },
+          {
             path: ':turmaId',
             loadComponent: () =>
               import('./features/avaliacoes/notas-turma').then((m) => m.NotasDeUmaTurma),

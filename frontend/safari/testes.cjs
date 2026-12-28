@@ -28,6 +28,7 @@ const PAG = [
   '/avaliacoes',
   '/avaliacoes/1',
   '/avaliacoes/1/1',
+  '/avaliacoes/ano-letivo',
   '/avaliacoes/1/boletim/7',
   '/planejamento',
   '/nada',
@@ -364,4 +365,43 @@ T['notas: lançar, recuperar e boletim'] = async (f) => {
   await f.conta('.folha .itens li', null, 1);
   await f.ok('boletim');
   await f.foto('boletim');
+};
+
+T['ano letivo: unidade inicial e fechamento'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/turmas/1');
+  await f.tocar('botao', 'Unidade inicial: Ana Clara Moura');
+  await f.achar('texto', /ficam opcionais/, D);
+  await f.ok('unidade inicial');
+  await f.foto('unidade-inicial');
+  await f.tocar('botao', 'Salvar unidade', D);
+  // Encurta o livro da turma para uma prova só, que já tem todas as notas.
+  await f.d.executeScript(
+    `const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA'));
+     b.turmas[0].avaliacao.unidades = 2;
+     localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));`,
+  );
+  await f.ir('/avaliacoes/1');
+  await f.achar('texto', 'Resultado previsto');
+  await f.ok('fechamento');
+  await f.foto('fechamento');
+  for (const acao of ['Finalizar notas', 'Concluir revisão', 'Confirmar resultado']) {
+    await f.tocar('botao', acao);
+    await f.achar('botao', acao, '[role=alertdialog]');
+    await f.ok(acao);
+    await f.tocar('botao', acao, '[role=alertdialog]');
+  }
+  await f.achar('texto', 'Resultado final');
+  await f.foto('fechado');
+  await f.tocar('botao', 'Reabrir notas');
+  await f.escrever('Motivo', 'Nota trocada', D);
+  await f.ok('reabrir');
+  await f.foto('reabrir');
+  await f.tocar('botao', 'Reabrir notas', D);
+  await f.achar('texto', /Turma reaberta/);
+  await f.ir('/avaliacoes/ano-letivo');
+  await f.tocar('botao', 'Mudar datas');
+  await f.achar('campo', 'Início das aulas', D);
+  await f.ok('datas do ano');
+  await f.foto('ano-letivo');
 };

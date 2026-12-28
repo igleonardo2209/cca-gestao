@@ -1,5 +1,5 @@
 import type { AlunoGravado, ColaboradorGravado } from './dados';
-import type { TurmaGravada } from './turmas';
+import { FECHAMENTO_VAZIO, type TurmaGravada } from './turmas';
 
 /** Turmas de exemplo, coerentes com os livros e horários das pessoas fictícias. */
 export function turmasIniciais(
@@ -36,8 +36,10 @@ export function turmasIniciais(
         inicio: alunos.find((a) => a.id === alunoId)!.entrada,
         fim: null,
         saida: null,
+        desde: 1,
       })),
       substituicoes: [],
+      fechamento: structuredClone(FECHAMENTO_VAZIO),
       movimentos: [
         { tipo: 'CADASTRO', dados: {}, em: `${ano}-02-01T12:00:00.000Z`, por: 'Lívia Rocha' },
       ],

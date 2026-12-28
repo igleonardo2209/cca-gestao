@@ -11,7 +11,7 @@ import {
   RecuperacaoEnviada,
   ResultadoProva,
 } from '../app/features/avaliacoes/modelos';
-import { Criterio, lacunas } from '../app/features/materiais/modelos';
+import { Criterio } from '../app/features/materiais/modelos';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import {
   arredondar,
@@ -23,6 +23,7 @@ import {
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { doAluno } from './frequencia';
+import { desdeDe, emAberto, provasDe, travaDasNotas } from './regras-turma';
 import { TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AvaliacaoGravada extends DadosAvaliacao {
@@ -58,7 +59,6 @@ export interface ObservacaoGravada {
 
 type Avaliacao = Omit<AvaliacaoGravada, 'id' | 'professorId'> & { id: number | null };
 
-const provasDe = (t: TurmaGravada) => lacunas(t.avaliacao?.unidades, t.avaliacao?.unidadesPorProva);
 const doTurma = (b: Banco, t: TurmaGravada, prova: string) =>
   b.avaliacoes.filter((a) => a.turmaId === t.id && a.prova === prova);
 const notaDe = (b: Banco, avaliacaoId: number | null, alunoId: number) =>
@@ -69,7 +69,7 @@ const nomeDe = (b: Banco, id: number) => b.equipe.find((c) => c.id === id)!.nome
 const livroDe = (b: Banco, t: TurmaGravada) => b.livros.find((l) => l.id === t.livroId)!;
 
 /** Quem está na turma; na encerrada, quem ficou até o fim. */
-const alunosDe = (b: Banco, t: TurmaGravada) =>
+export const alunosDe = (b: Banco, t: TurmaGravada) =>
   [
     ...new Set(
       t.vinculos
@@ -154,10 +154,25 @@ function criteriosDoAluno(
     };
   });
 }
-const provaDoAluno = (b: Banco, t: TurmaGravada, alunoId: number, prova: string): ResultadoProva =>
-  resultadoDaProva(criteriosDoAluno(b, t, alunoId, prova), t.avaliacao!.mediaMinima);
+/** Prova anterior à entrada do aluno, sem nenhuma nota, não é cobrada. Se alguém lançar nota, ela conta. */
+function julgar(
+  t: TurmaGravada,
+  alunoId: number,
+  prova: string,
+  criterios: CriterioDoAluno[],
+): ResultadoProva {
+  const r = resultadoDaProva(criterios, t.avaliacao!.mediaMinima);
+  const opcional = provasDe(t).indexOf(prova) + 1 < desdeDe(t, alunoId);
+  return opcional && r.situacao === 'SEM_NOTAS' ? { ...r, situacao: 'DISPENSADA' } : r;
+}
 const provasDoAluno = (b: Banco, t: TurmaGravada, alunoId: number) =>
-  provasDe(t).map((p) => provaDoAluno(b, t, alunoId, p));
+  provasDe(t).map((p) => julgar(t, alunoId, p, criteriosDoAluno(b, t, alunoId, p)));
+export function resultadosDoAluno(b: Banco, t: TurmaGravada, alunoId: number) {
+  const porProva = provasDoAluno(b, t, alunoId);
+  return { porProva, livro: resultadoDoLivro(porProva) };
+}
+const resultadoFinal = (b: Banco, t: TurmaGravada, alunoId: number) =>
+  b.resultados.find((r) => r.turmaId === t.id && r.alunoId === alunoId)?.resultado ?? null;
 
 /** Um resumo por turma em que o aluno esteve; a transferida segue na turma nova. */
 export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
@@ -167,18 +182,22 @@ export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
       (t) =>
         t.avaliacao && t.vinculos.some((v) => v.alunoId === alunoId && v.saida !== 'TRANSFERENCIA'),
     )
-    .map((t) => ({ turmaId: t.id, ...resultadoDoLivro(provasDoAluno(b, t, alunoId)) }));
+    .map((t) => ({
+      turmaId: t.id,
+      ...resultadosDoAluno(b, t, alunoId).livro,
+      resultado: resultadoFinal(b, t, alunoId),
+    }));
 }
 
 // ───────────── Telas ─────────────
 
 const podeLancar = (t: TurmaGravada, u: UsuarioSimulado) =>
-  t.situacao === 'ATIVA' && !!t.avaliacao && 'notas:lancar' in PERMISSOES[u.cargo];
+  !!t.avaliacao && 'notas:lancar' in PERMISSOES[u.cargo] && !travaDasNotas(t, u);
 
 function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
   const hoje = hojeIso();
   const r: PainelNotas = { turmas: [], recuperacao: [] };
-  for (const t of turmas.filter((x) => x.situacao === 'ATIVA')) {
+  for (const t of turmas.filter(emAberto)) {
     const alunos = t.avaliacao ? alunosDe(b, t) : [];
     const provas = provasDe(t);
     const medias: number[] = [];
@@ -192,11 +211,12 @@ function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
     for (const { id, codigo, nome } of alunos) {
       const resultados = provas.map((p, i) => {
         const criterios = criteriosDoAluno(b, t, id, p);
-        if (comecadas[i])
+        const r = julgar(t, id, p, criterios);
+        if (comecadas[i] && r.situacao !== 'DISPENSADA')
           faltando += criterios
             .flatMap((c) => c.avaliacoes)
             .filter((a) => (!a.data || a.data <= hoje) && !notaDe(b, a.id, id)).length;
-        return resultadoDaProva(criterios, t.avaliacao!.mediaMinima);
+        return r;
       });
       const { media } = resultadoDoLivro(resultados);
       if (media !== null) medias.push(media);
@@ -295,7 +315,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
     }),
     alunos: alunosDe(b, t).map(({ id, codigo, nome }) => {
       const doAlunoNaProva = criteriosDoAluno(b, t, id, prova);
-      const r = resultadoDaProva(doAlunoNaProva, mediaMinima);
+      const r = julgar(t, id, prova, doAlunoNaProva);
       return {
         id,
         codigo,
@@ -324,9 +344,9 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
   const livro = livroDe(b, t);
   const provas = provasDe(t);
   const colunas = provas.map((p) => criteriosDoAluno(b, t, id, p));
-  const resultados = colunas.map((c) => resultadoDaProva(c, t.avaliacao!.mediaMinima));
+  const resultados = colunas.map((c, i) => julgar(t, id, provas[i], c));
   const usadas = new Set(colunas.flat().flatMap((c) => c.avaliacoes.map((a) => a.id)));
-  const observar = 'boletim:observar' in PERMISSOES[u.cargo] && t.situacao === 'ATIVA';
+  const observar = 'boletim:observar' in PERMISSOES[u.cargo] && emAberto(t);
   const todas = PERMISSOES[u.cargo]['boletim:observar'] === 'TODOS';
   return {
     aluno: { id, codigo, nome },
@@ -352,6 +372,7 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
     })),
     resultados,
     ...resultadoDoLivro(resultados),
+    resultado: resultadoFinal(b, t, id),
     frequencia: doAluno(b, id, t.idioma, t.ano),
     observacoes: b.observacoes
       .filter((o) => o.alunoId === id && o.turmaId === t.id)
@@ -575,7 +596,7 @@ export function rotasNotas(
     if (metodo === 'GET' && !resto) return boletim(b, t, alunoId, u);
     if (!observacao) return undefined;
     exigir('boletim:observar');
-    if (t.situacao === 'ENCERRADA') throw new Falha(409, 'turma_encerrada');
+    if (!emAberto(t)) throw new Falha(409, 'turma_encerrada');
     if (metodo === 'POST' && !observacao[1]) {
       const texto = (corpo as { texto: string }).texto.trim();
       exigirValido(texto && texto.length <= 500);
@@ -604,7 +625,8 @@ export function rotasNotas(
   if (metodo === 'GET' && !resto) return lancamento(b, t, n, u);
 
   exigir('notas:lancar');
-  if (t.situacao === 'ENCERRADA') throw new Falha(409, 'turma_encerrada');
+  const trava = travaDasNotas(t, u);
+  if (trava) throw trava;
   const avaliacao = /^\/avaliacoes\/(\d+)$/.exec(resto);
   const desfazer = /^\/recuperacoes\/(\d+)\/(\d+)$/.exec(resto);
   if (metodo === 'PUT' && !resto) lancar(b, t, prova, corpo as NotaEnviada[], u);

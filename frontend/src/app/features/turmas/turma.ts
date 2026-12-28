@@ -16,7 +16,7 @@ import { DataLocalPipe } from '../../shared/formatos';
 import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { ConflitosService } from './conflitos';
-import { JanelaSubstituicao, JanelaTransferir } from './janelas';
+import { JanelaInicio, JanelaSubstituicao, JanelaTransferir } from './janelas';
 import { AlunoDaTurma, Substituicao, Turma } from './modelos';
 import { TurmasService } from './turmas.service';
 
@@ -125,12 +125,15 @@ export class FichaTurma {
   protected transferir(aluno: AlunoDaTurma): Promise<void> {
     return this.abrir(JanelaTransferir, { turma: this.turma()!, aluno }, 'turmas.transferido');
   }
+  protected unidadeInicial(aluno: AlunoDaTurma): Promise<void> {
+    return this.abrir(JanelaInicio, { turma: this.turma()!, aluno }, 'turmas.unidade_salva');
+  }
   protected substituir(): Promise<void> {
     return this.abrir(JanelaSubstituicao, this.turma()!, 'substituicoes.salva');
   }
 
   private async abrir(
-    tipo: typeof JanelaTransferir | typeof JanelaSubstituicao,
+    tipo: typeof JanelaTransferir | typeof JanelaSubstituicao | typeof JanelaInicio,
     data: unknown,
     aviso: string,
   ): Promise<void> {

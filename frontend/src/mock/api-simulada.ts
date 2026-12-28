@@ -3,6 +3,7 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/com
 import { catchError, delay, dematerialize, from, materialize, throwError } from 'rxjs';
 import { Sessao } from '../app/core/modelos';
 import { Banco, bancoInicial, MARCADOR, PERMISSOES, UsuarioSimulado, VERSAO_BANCO } from './dados';
+import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
 import { rotasEquipe } from './equipe';
 import { Falha } from './falha';
@@ -84,6 +85,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasLivros(b, metodo, url, corpo, exigir) ??
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??
     rotasEquipe(b, metodo, url, corpo, exigir, u) ??
+    rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??
     rotasNotas(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);

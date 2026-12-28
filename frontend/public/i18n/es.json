@@ -151,7 +151,11 @@
     "nota_com_recuperacao": "Esta nota tiene recuperación. Deshaga la recuperación antes de borrar la nota.",
     "sem_recuperacao": "Esta evaluación no está en recuperación. Recargue la página.",
     "avaliacao_com_notas": "Esta evaluación ya tiene notas.",
-    "maximo_menor_que_nota": "Ya existe una nota {{nota}} en esta evaluación. El máximo no puede ser menor."
+    "maximo_menor_que_nota": "Ya existe una nota {{nota}} en esta evaluación. El máximo no puede ser menor.",
+    "turma_finalizada": "Las notas de este grupo ya fueron finalizadas. La coordinación puede reabrirlas.",
+    "fechamento_pendente": "Todavía hay alumnos con notas pendientes: {{n}}.",
+    "fechamento_sem_alunos": "El grupo no tiene alumnos.",
+    "ano_repetido": "Este año lectivo ya existe."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -288,7 +292,8 @@
     "passado": "Escriba una fecha válida, hasta hoy.",
     "ordem": "Debe ser después del inicio.",
     "minutos": "De 1 a 600 minutos.",
-    "nota": "Número con hasta 2 decimales, dentro del máximo."
+    "nota": "Número con hasta 2 decimales, dentro del máximo.",
+    "fora_do_ano": "La fecha debe ser del año lectivo."
   },
   "dias": {
     "1": "Lunes",
@@ -364,7 +369,9 @@
     "desistencia_texto": "Los idiomas en curso se interrumpen. El historial se conserva y el alumno puede volver después.",
     "reativar": "Reactivar alumno",
     "reativar_titulo": "¿Reactivar a {{nome}}?",
-    "reativar_texto": "El código y el historial siguen iguales. Antes de volver a un idioma, el alumno hace una nueva prueba de nivel."
+    "reativar_texto": "El código y el historial siguen iguales. Antes de volver a un idioma, el alumno hace una nueva prueba de nivel.",
+    "CONCLUIDO": "Concluido",
+    "outro_livro": "Elegir otro libro"
   },
   "nivelamento": {
     "titulo": "Prueba de nivel",
@@ -525,7 +532,14 @@
     "ENCERRAMENTO": "Grupo cerrado",
     "SUBSTITUICAO": "Sustitución registrada: {{substituto}}",
     "SUBSTITUICAO_REMOVIDA": "Sustitución quitada",
-    "AULA_EXCLUIDA": "Registro de la clase del {{data}} eliminado"
+    "AULA_EXCLUIDA": "Registro de la clase del {{data}} eliminado",
+    "UNIDADE_INICIAL": "{{aluno}}: notas desde las unidades {{unidades}}",
+    "FECHAMENTO_FINALIZAR": "Notas del año finalizadas",
+    "FECHAMENTO_REVISAR": "Resultados del año revisados",
+    "FECHAMENTO_CONFIRMAR": "Resultado del año confirmado",
+    "FECHAMENTO_REABERTO": "Notas reabiertas: {{motivo}}",
+    "APROVADO": "Aprobado en {{livro}} ({{ano}})",
+    "REPROVADO": "Reprobado en {{livro}} ({{ano}})"
   },
   "dias_curtos": {
     "1": "Lun",
@@ -590,13 +604,20 @@
     "transferido": "Alumno transferido.",
     "encerrar": "Cerrar grupo",
     "encerrar_titulo": "¿Cerrar {{nome}}?",
-    "encerrar_texto": "Los alumnos quedan libres para entrar en otro grupo y el historial se conserva. No se puede reabrir.",
+    "encerrar_texto": "Cierra sin aprobar ni reprobar a nadie. Para eso, use el cierre del año, en Notas. Los alumnos quedan libres para otro grupo y se mantiene el historial. No se puede reabrir.",
     "encerrada_aviso": "Grupo cerrado.",
     "nenhuma": "Ningún grupo.",
     "anteriores": "Grupos anteriores",
     "aluno_sem_turma": "Sin grupo.",
     "sem_vaga": "Sin grupo. No hay grupo de este libro con plazas.",
-    "colocar": "Colocar en {{nome}}"
+    "colocar": "Colocar en {{nome}}",
+    "notas_desde": "Notas desde las unidades {{unidades}}",
+    "unidade_inicial": "Unidad inicial",
+    "unidade_titulo": "Unidad inicial de {{nome}}",
+    "unidade_campo": "Notas obligatorias desde las unidades",
+    "unidade_ajuda": "Las unidades anteriores quedan opcionales: no aparecen como pendientes ni entran en el promedio. Si reciben nota, cuentan.",
+    "unidade_salvar": "Guardar unidad",
+    "unidade_salva": "Unidad inicial guardada."
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",
@@ -752,7 +773,7 @@
     "escolha_ver": "Ver notas",
     "unidades_ajuda": "Elija las unidades de la prueba.",
     "resultados": "Resultados del grupo",
-    "legenda_grade": "Cada prueba vale 100 y el mínimo es {{media}}. R: en recuperación. …: aún faltan notas.",
+    "legenda_grade": "Cada prueba vale 100, y el promedio para aprobar es {{media}}. R: en recuperación. …: aún faltan notas. op: opcional, de antes de que el alumno entrara.",
     "media_ajuda": "El promedio considera solo las pruebas con todas las notas registradas.",
     "prova": "Unidades {{unidades}}",
     "regra": "Mínimo {{media}}.",
@@ -805,7 +826,8 @@
     "excluir_texto": "{{nome}} aún no tiene notas.",
     "excluida": "Evaluación eliminada.",
     "situacao": "Situación",
-    "detalhes": "Descripción"
+    "detalhes": "Descripción",
+    "DISPENSADA": "Opcional"
   },
   "boletim": {
     "titulo": "Boletín",
@@ -828,6 +850,67 @@
     "observacao_removida": "Observación quitada.",
     "alteracoes": "Cambios de notas",
     "original": "Nota original",
-    "tentativa": "Recuperación {{n}}"
+    "tentativa": "Recuperación {{n}}",
+    "legenda_opcional": "op: unidades de antes de que el alumno entrara al grupo."
+  },
+  "anos": {
+    "titulo": "Año lectivo",
+    "descricao": "Fechas del año y cierre de cada grupo.",
+    "novo": "Nuevo año lectivo",
+    "editar_titulo": "Fechas de {{ano}}",
+    "mudar": "Cambiar fechas",
+    "inicio": "Inicio de las clases",
+    "fim": "Fin de las clases",
+    "ajuda": "Fuera de estas fechas el sistema no espera clases ni acepta asistencia.",
+    "salvar": "Guardar año lectivo",
+    "salvo": "Año lectivo {{ano}} guardado.",
+    "periodo": "Del {{inicio}} al {{fim}}",
+    "aprovados": "Aprobados",
+    "reprovados": "Reprobados",
+    "pendentes": "Faltan notas",
+    "tabela_ajuda": "Aprobados y reprobados son una previsión hasta que la dirección confirme.",
+    "sem_turmas": "Ningún grupo en este año."
+  },
+  "fechamento": {
+    "titulo": "Cierre del año",
+    "descricao": "El profesor finaliza las notas, la coordinación revisa y la dirección confirma.",
+    "etapa": "Etapa",
+    "ABERTA": "Notas abiertas",
+    "FINALIZADA": "Esperando revisión",
+    "REVISADA": "Esperando confirmación",
+    "CONFIRMADA": "Año cerrado",
+    "sem_resultado": "Cerrado sin resultado",
+    "passo_finalizada": "Notas finalizadas",
+    "passo_revisada": "Resultados revisados",
+    "passo_confirmada": "Resultado confirmado",
+    "falta": "Todavía no",
+    "reaberta": "Grupo reabierto. Solo coordinación y dirección pueden cambiar las notas.",
+    "conferir": "El libro no cambió para: {{nomes}}. Ya pasaron a otro grupo o cambiaron de libro; revise la ficha.",
+    "resultado": "Resultado final",
+    "previsto": "Resultado previsto",
+    "avanca": "avanza a {{proximo}}",
+    "fica": "sigue en {{livro}}",
+    "conclui": "concluye {{livro}}, el último de la secuencia",
+    "faltam": "Faltan notas en las unidades: {{provas}}",
+    "pendentes": "Para continuar, complete las notas. Alumnos con notas pendientes: {{n}}.",
+    "APROVADO": "Aprobado",
+    "REPROVADO": "Reprobado",
+    "acao_FINALIZAR": "Finalizar notas",
+    "acao_REVISAR": "Concluir revisión",
+    "acao_CONFIRMAR": "Confirmar resultado",
+    "titulo_FINALIZAR": "¿Finalizar las notas de este grupo?",
+    "titulo_REVISAR": "¿Concluir la revisión?",
+    "titulo_CONFIRMAR": "¿Confirmar el resultado final?",
+    "texto_FINALIZAR": "Las notas quedan bloqueadas. Para cambiarlas después, la coordinación debe reabrirlas. Quien esté en recuperación será reprobado. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}.",
+    "texto_REVISAR": "La dirección podrá confirmar el resultado. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}.",
+    "texto_CONFIRMAR": "El grupo se cierra. Aprobados que avanzan de libro: {{aprovados}}. Reprobados que siguen en el mismo: {{reprovados}}.",
+    "feito_FINALIZAR": "Notas finalizadas.",
+    "feito_REVISAR": "Revisión concluida.",
+    "feito_CONFIRMAR": "Resultado confirmado.",
+    "reabrir": "Reabrir notas",
+    "reabrir_titulo": "¿Reabrir las notas de este grupo?",
+    "reabrir_texto": "El profesor puede volver a cambiar las notas, y el cierre empieza de nuevo.",
+    "reabrir_confirmada": "El resultado final se deshace y el cierre empieza de nuevo. Solo coordinación y dirección pueden cambiar las notas. Los alumnos quedan donde están hasta la nueva confirmación.",
+    "reaberta_aviso": "Notas reabiertas."
   }
 }

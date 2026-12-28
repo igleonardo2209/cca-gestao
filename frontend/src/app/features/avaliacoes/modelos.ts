@@ -1,12 +1,14 @@
+import { Resultado } from '../ano-letivo/modelos';
 import { Totais } from '../frequencia/modelos';
 
-/** Uma prova do livro (lacuna do boletim) para um aluno. */
-export type SituacaoProva = 'SEM_NOTAS' | 'PARCIAL' | 'ATINGIU' | 'RECUPERACAO';
+/** Uma prova do livro (lacuna do boletim) para um aluno. Dispensada: de antes de ele entrar na turma. */
+export type SituacaoProva = 'SEM_NOTAS' | 'PARCIAL' | 'ATINGIU' | 'RECUPERACAO' | 'DISPENSADA';
 /** O livro inteiro. Aprovado ou reprovado só existe depois do fechamento do ano. */
 export type SituacaoLivro = 'SEM_NOTAS' | 'EM_ANDAMENTO' | 'EM_RECUPERACAO' | 'MEDIA_ATINGIDA';
 
 export const TOM_PROVA = {
   SEM_NOTAS: 'neutro',
+  DISPENSADA: 'neutro',
   PARCIAL: 'neutro',
   ATINGIU: 'sucesso',
   RECUPERACAO: 'erro',
@@ -172,6 +174,8 @@ export interface Boletim extends ResultadoLivro {
     notas: { valor: number | null; completa: boolean; recuperacao: boolean }[];
   }[];
   resultados: ResultadoProva[];
+  /** Só depois de a direção confirmar o fechamento. */
+  resultado: Resultado | null;
   frequencia: Totais;
   observacoes: { id: number; texto: string; por: string; em: string; podeRemover: boolean }[];
   podeObservar: boolean;
@@ -181,4 +185,5 @@ export interface Boletim extends ResultadoLivro {
 /** Resumo do livro na ficha do aluno. */
 export interface NotasDoAluno extends ResultadoLivro {
   turmaId: number;
+  resultado: Resultado | null;
 }

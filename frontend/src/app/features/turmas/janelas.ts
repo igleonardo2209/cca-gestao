@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AvisosService } from '../../core/avisos.service';
 import { Campo } from '../../shared/campo';
 import { Estado } from '../../shared/estado';
 import { hojeIso, validaData } from '../../shared/formatos';
@@ -16,7 +17,6 @@ import { AlunoDaTurma, Turma } from './modelos';
 import { TurmasService } from './turmas.service';
 
 const COMUNS = [
-  Estado,
   MatButtonModule,
   MatDialogModule,
   MatFormFieldModule,
@@ -33,7 +33,7 @@ const ESTILO = `
 
 /** Troca de turma. Só oferece turmas ativas do mesmo livro. */
 @Component({
-  imports: [...COMUNS, HorariosPipe],
+  imports: [...COMUNS, Estado, HorariosPipe],
   styles: ESTILO,
   template: `
     <form *transloco="let t" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
@@ -103,8 +103,60 @@ export class JanelaTransferir {
   }
 }
 
+/** A partir de que unidades as notas do aluno são cobradas. */
 @Component({
-  imports: [...COMUNS, Campo],
+  imports: COMUNS,
+  styles: ESTILO,
+  template: `
+    <form *transloco="let t" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <h2 mat-dialog-title>{{ t('turmas.unidade_titulo', { nome: d.aluno.nome }) }}</h2>
+      <mat-dialog-content class="pilha">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('turmas.unidade_campo') }}</mat-label>
+          <select matNativeControl formControlName="desde">
+            @for (p of d.turma.provas; track p; let i = $index) {
+              <option [ngValue]="i + 1">{{ p }}</option>
+            }
+          </select>
+        </mat-form-field>
+        <p class="suave">{{ t('turmas.unidade_ajuda') }}</p>
+      </mat-dialog-content>
+      <mat-dialog-actions align="end">
+        <button mat-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+        <button mat-flat-button [disabled]="salvando()">{{ t('turmas.unidade_salvar') }}</button>
+      </mat-dialog-actions>
+    </form>
+  `,
+})
+export class JanelaInicio {
+  protected readonly d = inject<{ turma: Turma; aluno: AlunoDaTurma }>(MAT_DIALOG_DATA);
+  private readonly ref = inject<MatDialogRef<JanelaInicio, Turma>>(MatDialogRef);
+  private readonly servico = inject(TurmasService);
+  private readonly avisos = inject(AvisosService);
+  protected readonly salvando = signal(false);
+  protected readonly form = inject(FormBuilder).nonNullable.group({ desde: [this.d.aluno.desde] });
+
+  protected async salvar(): Promise<void> {
+    if (this.salvando()) return;
+    this.salvando.set(true);
+    try {
+      this.ref.close(
+        await this.servico.mudarInicio(
+          this.d.turma.id,
+          this.d.aluno.id,
+          this.form.getRawValue().desde,
+        ),
+      );
+    } catch (e) {
+      this.avisos.erro(e);
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+}
+
+@Component({
+  imports: [...COMUNS, Campo, Estado],
   styles: ESTILO,
   template: `
     <form *transloco="let t" [formGroup]="form" (ngSubmit)="salvar()" novalidate>

@@ -6,7 +6,7 @@
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
-| 3. Frontend acadêmico | Em andamento: livros, pessoas, turmas, horários, frequência e notas prontos com dados simulados |
+| 3. Frontend acadêmico | Em andamento: livros, pessoas, turmas, horários, frequência, notas e ano letivo prontos com dados simulados |
 | 4 a 10 | Não iniciadas |
 
 ## Fase 3 em andamento
@@ -42,7 +42,14 @@ Avaliações e notas, também com dados simulados:
 - Boletim com logo, notas, recuperações, frequência e observações, impresso ou salvo em PDF pelo navegador.
 - Mudanças de notas registradas e visíveis para coordenação e direção.
 
-Falta em notas, porque depende de outros módulos: aprovado ou reprovado, fechamento e reabertura (ano letivo); dados oficiais da escola no boletim (configurações).
+Ano letivo, também com dados simulados:
+- Cadastro de anos, com início e fim. Turma só em ano cadastrado; fora das datas não se espera aula nem se aceita chamada.
+- Fechamento por turma: professor finaliza, coordenação revisa, direção confirma. Não anda com nota obrigatória faltando.
+- Aprovado avança para o próximo livro, ou conclui o idioma no último. Quem termina em recuperação é reprovado e fica no mesmo livro.
+- Reabertura com motivo, pela coordenação ou direção.
+- Unidade inicial por aluno: as anteriores à entrada na turma são opcionais.
+
+Falta em notas e ano letivo, porque depende de outros módulos: dados oficiais da escola no boletim (configurações), certificado do livro concluído (documentos), avisos de cada etapa (notificações).
 
 Falta em turmas, porque depende de outros módulos: avisos de substituição e de mudança de horário (notificações), substituição no calendário, notas que acompanham a transferência e tela para o percentual de "quase lotada" (hoje 80%, fixo nos dados simulados).
 
@@ -51,7 +58,7 @@ Falta em pessoas, porque depende de outros módulos: anexos de justificativa; av
 A acertar no backend: o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco; turma de livro sem avaliação é aceita na tela, mas `turma.esquema_id` é obrigatório no banco.
 
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: ano letivo, ano letivo, planejamento e dashboard.
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois:, ano letivo, planejamento e dashboard.
 
 ## Relatório da Fase 2
 
@@ -75,7 +82,7 @@ A v1 em Django segue intacta.
 ## Próximas atividades
 
 1. Confirmar R1 a R6 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Ano letivo: fechamento por turma, revisão, confirmação da direção e avanço para o próximo livro.
+2. Planejamento de aulas, com acompanhamento da coordenação.
 
 ## Problemas encontrados
 

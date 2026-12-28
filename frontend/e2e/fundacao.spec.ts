@@ -122,6 +122,7 @@ const PAGINAS = [
   ['/frequencia', 'Correções para aprovar'],
   ['/avaliacoes', 'Notas faltando'],
   ['/avaliacoes/1', 'Resultados da turma'],
+  ['/avaliacoes/ano-letivo', 'Datas do ano'],
   ['/avaliacoes/1/1', 'Avaliações desta prova'],
   ['/avaliacoes/3/boletim/3', 'Média parcial'],
   ['/frequencia/3', 'Aulas dadas'],

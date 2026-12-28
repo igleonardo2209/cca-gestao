@@ -25,7 +25,9 @@ import { NotaPipe } from './nota';
   ],
   template: `
     <ng-container *transloco="let t">
-      <cca-cabecalho-pagina [titulo]="t('modulos.avaliacoes')" [descricao]="t('notas.descricao')" />
+      <cca-cabecalho-pagina [titulo]="t('modulos.avaliacoes')" [descricao]="t('notas.descricao')">
+        <a mat-stroked-button routerLink="ano-letivo">{{ t('anos.titulo') }}</a>
+      </cca-cabecalho-pagina>
       @if (pagina.hasValue()) {
         @let d = pagina.value();
         <section class="pilha">

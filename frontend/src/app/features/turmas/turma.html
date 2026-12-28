@@ -101,9 +101,24 @@
               <span class="suave"
                 >{{ a.codigo }} · {{ t('turmas.desde') }} {{ a.inicio | dataLocal }}</span
               >
+              @if (a.desde > 1 && x.provas.length) {
+                <span class="suave">{{
+                  t('turmas.notas_desde', { unidades: x.provas[a.desde - 1] })
+                }}</span>
+              }
             </span>
             @if (podeEditar()) {
               <span class="acoes">
+                @if (x.provas.length) {
+                  <button
+                    mat-button
+                    [disabled]="ocupado()"
+                    (click)="unidadeInicial(a)"
+                    [attr.aria-label]="t('turmas.unidade_inicial') + ': ' + a.nome"
+                  >
+                    {{ t('turmas.unidade_inicial') }}
+                  </button>
+                }
                 <button
                   mat-button
                   [disabled]="ocupado()"
