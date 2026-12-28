@@ -1,0 +1,40 @@
+# Validação do frontend (Fase 5)
+
+**Situação:** varredura técnica concluída em 28/12/2026. Falta a revisão da escola.
+Tudo com dados simulados: "pronto" aqui não quer dizer protegido nem gravado em servidor.
+
+## Varredura técnica
+
+| O que foi conferido | Como | Resultado |
+| --- | --- | --- |
+| Navegação | Robô seguiu os links com os quatro cargos, em computador, tablet ou celular | 80 tipos de tela na direção, 64 na secretaria, 50 na coordenação e 26 no professor. Nenhum link quebrado, erro ou acesso negado |
+| Botões sem ação | O robô procurou, em cada tela, botão sem resposta ao toque | Nenhum |
+| Largura | Sobra lateral em cada tela | Nenhuma |
+| Idiomas | Texto em português esquecido, chave sem tradução (secretaria em espanhol, direção em inglês) | Só o que é em português de propósito: documentos oficiais (D40) e textos digitados |
+| Formulários | 23 formulários enviados em branco, em tela de celular | Todos mostram o que falta e levam o foco ao campo. O de documentos só tem opções de marcar |
+| Permissões | 187 operações da API simulada, sem entrar e com cada cargo | Batem com as regras. Sem entrar, tudo é recusado. Professor em turma alheia recebe "não encontrado" |
+| Fluxos | 405 testes de tela (computador, tablet e celular) e 49 no motor do Safari | 402 passaram na bateria completa. Os 3 restantes eram um mesmo teste, que não previa o tutorial; corrigido e repetido |
+
+A conferência de permissões virou teste permanente (`src/mock/permissoes-api.spec.ts`) e é a base do teste de autorização do servidor.
+
+**Não conferido:** iPhone de verdade, Firefox, leitor de tela real, impressão em papel, arquivo aberto no Excel, leitura do QR code por aplicativo.
+
+## Para o servidor (Fase 6)
+
+- Validar o formato de tudo que chega. A simulação confia nas telas e quebra com corpo incompleto.
+- Conferir a permissão antes dos dados, em toda rota.
+
+## Revisão da escola
+
+| Quem | O que fazer | Aprovado? |
+| --- | --- | --- |
+| Secretaria | Cadastrar aluno com responsável, montar turma, incluir aluno, emitir declaração | |
+| Professor | Abrir a próxima aula, fazer a chamada, registrar páginas, lançar notas, planejar | |
+| Coordenação | Aprovar correção, comentar planejamento, revisar notas, ver relatórios | |
+| Direção | Dashboard, confirmar livro, usuários e permissões, configurações, segurança | |
+
+Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
+
+## Ajustes pedidos
+
+Nenhum ainda.

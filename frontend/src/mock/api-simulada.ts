@@ -1,0 +1,236 @@
+import { rotasNotas } from './notas';
+import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { catchError, delay, dematerialize, from, materialize, throwError } from 'rxjs';
+import { Sessao } from '../app/core/modelos';
+import {
+  Banco,
+  bancoInicial,
+  MARCADOR,
+  permissoesDe,
+  UsuarioSimulado,
+  VERSAO_BANCO,
+} from './dados';
+import { rotasDocumentos } from './documentos';
+import { rotasAnoLetivo } from './ano-letivo';
+import { rotasAlunos } from './alunos';
+import { rotasAndamento } from './andamento';
+import { abrirArquivo, enviarArquivo, lerArquivo } from './arquivos';
+import { avisar, comPermissao, liberado } from './avisar';
+import { eventosVisiveis, rotasCalendario } from './calendario';
+import { comunicadosVisiveis, rotasComunicados } from './comunicados';
+import { rotasNotificacoes } from './notificacoes';
+import { rotasEquipe } from './equipe';
+import { Falha } from './falha';
+import { fotoDe, rotasFotos } from './fotos';
+import { rotasFrequencia } from './frequencia';
+import { lerPlanilha, modeloPlanilha } from './planilha';
+import { rotasLivros } from './livros';
+import { rotasPainel } from './painel';
+import { rotasPlanejamento } from './planejamento';
+import {
+  anotarNegado,
+  conferirSessoes,
+  encerrarSessoes,
+  entrar,
+  entrarComCodigo,
+  rotasConta,
+  rotasSeguranca,
+  sair,
+  usuarioDaSessao,
+} from './acessos';
+import { auditar, auditarConsulta, fotografar } from './auditoria';
+import { rotasBackups } from './backups';
+import { rotasLgpd } from './lgpd';
+import { rotasRelatorios } from './relatorios';
+import { rotasTurmas } from './turmas';
+import { rotasConfiguracoes } from './configuracoes';
+import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
+
+const CHAVE = MARCADOR;
+
+export function lerBanco(): Banco {
+  try {
+    const b = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Banco | null;
+    if (b?.versao === VERSAO_BANCO) return b;
+  } catch {
+    // Conteúdo ilegível: recomeça com os dados de exemplo.
+  }
+  return bancoInicial();
+}
+
+const paraSessao = (b: Banco, u: UsuarioSimulado): Sessao => ({
+  colaboradorId: u.colaboradorId,
+  foto: fotoDe(b, 'equipe', u.colaboradorId),
+  nome: u.nome,
+  email: u.email,
+  cargo: u.cargo,
+  permissoes: permissoesDe(b, u),
+  preferencias: u.preferencias,
+  trocarSenha: trocaPendente(b, u),
+  parametros: {
+    mediaPadrao: b.parametros.mediaPadrao,
+    vagasPadrao: b.parametros.vagasPadrao,
+    senhaMinimo: b.configuracao.seguranca.senhaMinimo,
+  },
+});
+
+/** Regras do servidor, simuladas. Somem na Fase 7, quando a API de verdade entrar. */
+export function responder(b: Banco, metodo: string, url: string, corpo: unknown): unknown {
+  const chamada = `${metodo} ${url}`;
+
+  if (chamada === 'GET /api/demo/contas')
+    // Só as contas de exemplo: as que a direção criar ficam com a senha entregue à pessoa.
+    return b.usuarios.slice(0, 4).map(({ email, senha, cargo }) => ({ email, senha, cargo }));
+  if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, bancoInicial());
+
+  if (chamada === 'POST /api/sessao') {
+    const { email, senha } = corpo as { email: string; senha: string };
+    const u = entrar(b, email, senha);
+    return u ? paraSessao(b, u) : { etapa: 'CODIGO' };
+  }
+  if (chamada === 'POST /api/sessao/codigo')
+    return paraSessao(b, entrarComCodigo(b, (corpo as { codigo: string }).codigo));
+
+  const u = usuarioDaSessao(b);
+  const antes = metodo === 'GET' ? null : fotografar(b);
+  try {
+    const resposta = atenderPessoa(b, metodo, url, corpo, u);
+    if (antes) auditar(b, antes, u);
+    auditarConsulta(b, chamada, u);
+    return resposta;
+  } catch (e) {
+    if (e instanceof Falha && e.status === 403 && e.codigo === 'sem_permissao') anotarNegado(b, u);
+    throw e;
+  }
+}
+
+function atenderPessoa(
+  b: Banco,
+  metodo: string,
+  url: string,
+  corpo: unknown,
+  u: UsuarioSimulado,
+): unknown {
+  const chamada = `${metodo} ${url}`;
+  const exigir = (p: string) => {
+    if (!(p in permissoesDe(b, u))) throw new Falha(403, 'sem_permissao');
+  };
+
+  switch (chamada) {
+    case 'GET /api/sessao':
+      return paraSessao(b, u);
+    case 'DELETE /api/sessao':
+      sair(b, u);
+      return null;
+    case 'PUT /api/conta/preferencias':
+      u.preferencias = corpo as UsuarioSimulado['preferencias'];
+      return null;
+    case 'PUT /api/conta/senha': {
+      const { atual, nova } = corpo as { atual: string; nova: string };
+      if (atual !== u.senha) throw new Falha(400, 'senha_atual_incorreta');
+      if (nova === u.senha) throw new Falha(400, 'senha_repetida');
+      const { senhaMinimo, senhasLembradas } = b.configuracao.seguranca;
+      if (nova.length < senhaMinimo) throw new Falha(400, 'dados_invalidos');
+      if (senhasLembradas && u.senhasAnteriores.slice(-senhasLembradas).includes(nova))
+        throw new Falha(400, 'senha_usada');
+      definirSenha(u, nova, false);
+      encerrarSessoes(b, u, b.sessaoId);
+      return null;
+    }
+  }
+
+  if (trocaPendente(b, u)) throw new Falha(403, 'trocar_senha');
+
+  const daConta = rotasConta(b, metodo, url, corpo, u);
+  if (daConta !== undefined) return daConta;
+  if (chamada === 'POST /api/arquivos') return enviarArquivo(b, corpo, u);
+  const arquivo = /^GET \/api\/arquivos\/(\d+)$/.exec(chamada);
+  if (arquivo)
+    return abrirArquivo(b, Number(arquivo[1]), u, [
+      ...eventosVisiveis(b, u),
+      ...comunicadosVisiveis(b, u),
+    ]);
+
+  const resposta =
+    rotasLivros(b, metodo, url, corpo, exigir) ??
+    rotasAlunos(b, metodo, url, corpo, exigir, u) ??
+    rotasEquipe(b, metodo, url, corpo, exigir, u) ??
+    rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??
+    rotasNotas(b, metodo, url, corpo, exigir, u) ??
+    rotasPainel(b, metodo, url, corpo, exigir, u) ??
+    rotasAndamento(b, metodo, url, corpo, exigir, u) ??
+    rotasComunicados(b, metodo, url, corpo, exigir, u) ??
+    rotasNotificacoes(b, metodo, url, corpo, exigir, u) ??
+    rotasCalendario(b, metodo, url, corpo, exigir, u) ??
+    rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
+    rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
+    rotasBackups(b, metodo, url, corpo, exigir, u) ??
+    rotasLgpd(b, metodo, url, corpo, exigir, u) ??
+    rotasSeguranca(b, metodo, url, corpo, exigir, u) ??
+    rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
+    rotasFotos(b, metodo, url, corpo, exigir, u) ??
+    rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
+    rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
+    rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
+    rotasTurmas(b, metodo, url, corpo, exigir, u);
+  if (resposta === undefined) throw new Falha(404, 'nao_encontrado');
+  return resposta;
+}
+
+/** O navegador guarda poucos megabytes; o limite só existe na simulação. */
+function gravarBanco(b: Banco): void {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(b));
+  } catch {
+    throw new Falha(507, 'armazenamento_cheio');
+  }
+}
+
+function paraBlob(dataUrl: string): Blob {
+  const [cabecalho, dados] = dataUrl.split(',');
+  const bytes = Uint8Array.from(atob(dados), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: /^data:([^;]*)/.exec(cabecalho)![1] });
+}
+
+async function atender(
+  metodo: string,
+  url: string,
+  corpo: unknown,
+): Promise<HttpResponse<unknown>> {
+  // Ler o arquivo é assíncrono: resolve antes de abrir o banco, para não gravar uma cópia velha por cima.
+  const entrada =
+    corpo instanceof FormData
+      ? await (url === '/api/arquivos' ? lerArquivo : lerPlanilha)(corpo.get('arquivo') as File)
+      : structuredClone(corpo);
+  if (metodo === 'GET' && url === '/api/alunos/importacao/modelo')
+    return new HttpResponse({ status: 200, body: await modeloPlanilha() });
+  const banco = lerBanco();
+  conferirSessoes(banco, url !== '/api/notificacoes');
+  try {
+    const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
+    gravarBanco(banco);
+    if (metodo === 'GET' && /^\/api\/(arquivos|fotos\/\w+)\/\d+$/.test(url))
+      return new HttpResponse({ status: 200, body: paraBlob(body as string) });
+    return new HttpResponse({ status: 200, body });
+  } catch (e) {
+    // Também na falha: tentativas de login erradas precisam ficar registradas.
+    if (e instanceof Falha && e.codigo !== 'armazenamento_cheio') gravarBanco(banco);
+    throw e;
+  }
+}
+
+export const apiSimulada: HttpInterceptorFn = (req, next) => {
+  if (!req.url.startsWith('/api/')) return next(req);
+  return from(atender(req.method, req.url, req.body)).pipe(
+    catchError((e: unknown) => {
+      if (!(e instanceof Falha)) console.error('[api simulada]', e);
+      const { status, codigo, dados } = e instanceof Falha ? e : new Falha(500, 'servidor');
+      return throwError(
+        () => new HttpErrorResponse({ status, url: req.url, error: { status, codigo, dados } }),
+      );
+    }),
+    materialize(),
+    delay(250),
+    dematerialize(),
+  );
+};

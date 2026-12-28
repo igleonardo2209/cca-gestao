@@ -1,0 +1,226 @@
+import { expect, Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import writeXlsxFile from 'write-excel-file/node';
+import { entrarComo, semProblemas } from './apoio';
+
+const anos = (n: number) => `${new Date().getFullYear() - n}-01-15`;
+const confirmar = (page: Page, nome: string) =>
+  page.getByRole('alertdialog').getByRole('button', { name: nome }).click();
+
+test('cadastra menor, com responsável novo, e o irmão com o mesmo responsável', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/alunos');
+  await page.getByRole('link', { name: 'Novo aluno' }).click();
+  const salvar = page.getByRole('button', { name: 'Salvar aluno' });
+  await salvar.click();
+  await expect(page.getByText('Preencha este campo.')).toHaveCount(2);
+  await expect(page.getByLabel('Nome completo')).toBeFocused();
+
+  await page.getByLabel('Nome completo').fill('Lara Exemplo');
+  await page.getByLabel('Data de nascimento').fill(anos(10));
+  await expect(page.getByText('Menor de idade: informe um responsável')).toBeVisible();
+  await page.getByLabel('CPF').pressSequentially('12345678900');
+  await expect(page.getByLabel('CPF')).toHaveValue('123.456.789-00');
+  await salvar.click();
+  await expect(page.getByText('CPF inválido. Confira os números.')).toBeVisible();
+  await page.getByLabel('CPF').fill('');
+  await salvar.click();
+  await expect(page.getByText('precisa de responsável principal com telefone')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Adicionar responsável novo' }).click();
+  const resp = page.getByRole('group', { name: 'Responsável 1' });
+  await expect(resp.getByLabel('Nome completo')).toBeFocused();
+  await resp.getByLabel('Nome completo').fill('Rosa Exemplo');
+  await resp.getByLabel('Telefone').pressSequentially('11900001234');
+  await expect(resp.getByLabel('Telefone')).toHaveValue('(11) 90000-1234');
+  await resp.getByLabel('Parentesco').selectOption('Mãe');
+  await expect(resp.getByLabel('Responsável principal')).toBeChecked();
+  await semProblemas(page);
+  await salvar.click();
+  await expect(page.getByRole('heading', { name: 'Lara Exemplo' })).toBeVisible();
+  await expect(page.locator('main').getByText('CCA0025').first()).toBeVisible();
+
+  await page.goto('/alunos/novo');
+  await page.getByLabel('Nome completo').fill('Caio Exemplo');
+  await page.getByLabel('Data de nascimento').fill(anos(8));
+  await page.getByLabel('Procurar responsável já cadastrado').pressSequentially('rosa ex');
+  await page.getByRole('option', { name: /Rosa Exemplo.*Lara Exemplo/ }).click();
+  await page
+    .getByRole('group', { name: 'Responsável 1' })
+    .getByLabel('Parentesco')
+    .selectOption('Mãe');
+  await salvar.click();
+  await page.getByRole('link', { name: 'Editar: Rosa Exemplo' }).click();
+  await expect(page.locator('main li').getByRole('link')).toHaveText([
+    'Lara Exemplo',
+    'Caio Exemplo',
+  ]);
+  await page.getByLabel('Telefone').fill('(11) 90000-9876');
+  await page.getByRole('button', { name: 'Salvar responsável' }).click();
+  // A busca acha o aluno pelo telefone do responsável, sem pontuação.
+  await page.getByRole('link', { name: 'Voltar aos alunos' }).click();
+  await expect(page.getByRole('heading', { name: 'Alunos', exact: true })).toBeVisible();
+  await page.getByLabel('Buscar').fill('11900009876');
+  await expect(page.locator('tbody tr')).toHaveCount(2);
+});
+
+test('desistência, retorno e novo nivelamento', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/alunos/1');
+  await page.getByRole('button', { name: 'Registrar desistência' }).click();
+  await confirmar(page, 'Registrar desistência');
+  await expect(page.getByText('Interrompido', { exact: true })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Definir idioma' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reativar aluno' }).click();
+  await confirmar(page, 'Reativar aluno');
+  await expect(page.getByText('Precisa de novo teste de nivelamento')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Retomar: Inglês' }).click();
+  const janela = page.getByRole('dialog');
+  await expect(janela.getByText('o teste de nivelamento é obrigatório')).toBeVisible();
+  await janela.getByRole('button', { name: 'Salvar idioma' }).click();
+  await expect(janela.getByText('Preencha este campo.').first()).toBeVisible();
+  await janela.getByLabel('Nível identificado').selectOption('B2');
+  await expect(janela.getByLabel('Livro')).toHaveValue(/5/);
+  await janela.getByLabel('Resultado').fill('82%');
+  await janela.getByLabel('Responsável pelo teste').fill('Marcos Teles');
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Salvar idioma' }).click();
+  await expect(janela).toHaveCount(0);
+  await expect(page.getByText('Teste de nivelamento de Inglês: B2')).toBeVisible();
+  await expect(page.getByText('Inglês: começou no livro Passages 1')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retomar: Espanhol' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('main').getByText('CCA0001').first()).toBeVisible();
+  await expect(page.getByText('Voltou à escola')).toBeVisible();
+});
+
+test('começa um segundo idioma sem teste', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/alunos/2');
+  await page.getByRole('button', { name: 'Definir idioma' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByLabel('Idioma').selectOption('Espanhol');
+  await janela.getByLabel('Livro').selectOption('Espacio Joven A1 (A1)');
+  await janela.getByRole('button', { name: 'Salvar idioma' }).click();
+  await expect(page.getByRole('button', { name: 'Interromper: Espanhol' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Interromper: Inglês' })).toBeVisible();
+});
+
+test('importa planilha: modelo, conferência, erros e resultado', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/alunos/importacao');
+  const [baixado] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Baixar planilha modelo' }).click(),
+  ]);
+  const enviar = (buffer: Buffer) =>
+    page.getByLabel('Planilha preenchida').setInputFiles({
+      name: 'alunos.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer,
+    });
+  // O próprio modelo precisa ser aceito.
+  await enviar(readFileSync(await baixado.path()));
+  await expect(page.getByText('Prontos para importar: 1 de 1.')).toBeVisible();
+
+  await enviar(Buffer.from('isto não é planilha'));
+  await expect(page.getByText('Não foi possível ler o arquivo.')).toBeVisible();
+
+  const t = (value: string) => ({ value, type: String });
+  const data = (value: Date) => ({ value, type: Date, format: 'dd/mm/yyyy' });
+  await enviar(
+    await writeXlsxFile([
+      [t('Nome completo'), t('Data de nascimento'), t('CPF')],
+      [t('Planilha Um'), data(new Date('1990-05-31T00:00:00Z')), null],
+      [t('Planilha Dois'), t('31/02/1990'), null],
+      [t('Planilha Um'), t('31/05/1990'), null],
+      [t('Planilha Menor'), t(`15/01/${new Date().getFullYear() - 9}`), null],
+    ]).toBuffer(),
+  );
+  await expect(page.getByText('Prontos para importar: 1 de 4.')).toBeVisible();
+  const linhas = page.locator('tbody tr');
+  await expect(linhas.nth(0)).toContainText('31/05/1990');
+  await expect(linhas.nth(1)).toContainText('Data de nascimento inválida.');
+  await expect(linhas.nth(2)).toContainText('Repetido na planilha.');
+  await expect(linhas.nth(3)).toContainText('Menor de idade sem responsável');
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Importar alunos (1)' }).click();
+  await expect(page.getByText('Alunos importados: 1')).toBeVisible();
+  await expect(page.getByText('Linhas não importadas: 3.')).toBeVisible();
+  await page.goto('/alunos');
+  await page.getByLabel('Buscar').fill('planilha');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+});
+
+test('professor: cadastro com horários e registro de atraso', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/professores/novo');
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await expect(page.getByText('Marque pelo menos um idioma.')).toBeVisible();
+  await page.getByLabel('Nome completo').fill('Nina Exemplo');
+  await page.getByLabel('Espanhol').check();
+  await page.getByRole('button', { name: 'Adicionar horário' }).click();
+  const horario = page.getByRole('group', { name: 'Horário 1' });
+  await horario.getByLabel('Dia').selectOption('Sábado');
+  await horario.getByLabel('Início').fill('10:00');
+  await horario.getByLabel('Fim').fill('09:00');
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await expect(page.getByText('Precisa ser depois do início.')).toBeVisible();
+  await horario.getByLabel('Fim').fill('12:00');
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await expect(page.locator('main').getByText('PROF004').first()).toBeVisible();
+  await expect(page.getByText('10:00–12:00')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Registrar ausência' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByLabel('Tipo').selectOption('Atraso');
+  await janela.getByRole('button', { name: 'Registrar ausência' }).click();
+  await expect(janela.getByText('De 1 a 600 minutos.')).toBeVisible();
+  await janela.getByLabel('Minutos de atraso').fill('15');
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Registrar ausência' }).click();
+  await expect(page.getByText('(15 min)')).toBeVisible();
+  await page.getByRole('button', { name: /^Remover: Atraso/ }).click();
+  await confirmar(page, 'Remover');
+  await expect(page.getByText('Registro de ausência removido')).toBeVisible();
+});
+
+test('funcionário: troca de cargo fica no histórico e saída sem salvar avisa', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/funcionarios');
+  await page.getByRole('link', { name: 'Abrir ficha: Lívia Rocha' }).click();
+  await page.getByRole('link', { name: 'Editar dados' }).click();
+  await page.getByLabel('Cargo').selectOption('Coordenação');
+  await page.getByRole('link', { name: 'Cancelar' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await expect(page.getByText('Cargo alterado para Coordenação')).toBeVisible();
+});
+
+test('coordenação consulta sem editar; professor não vê alunos de outras turmas', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Coordenação');
+  await page.goto('/alunos/1');
+  await expect(page.getByRole('heading', { name: 'Ana Clara Moura' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Editar dados' })).toHaveCount(0);
+  await page.goto('/alunos/1/editar');
+  await expect(page.locator('main h1')).toHaveText('Acesso não permitido');
+  await page.goto('/professores/1');
+  await expect(page.getByRole('button', { name: 'Registrar ausência' })).toBeVisible();
+
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('CCA_TUTORIAL_VISTO', '1');
+  });
+  await entrarComo(page, 'Professor');
+  await page.goto('/alunos');
+  await expect(page.locator('tbody tr')).toHaveCount(9);
+  await page.goto('/alunos/5');
+  await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  await page.goto('/alunos/responsaveis');
+  await expect(page.locator('main h1')).toHaveText('Acesso não permitido');
+});
