@@ -1,0 +1,93 @@
+<ng-container *transloco="let t">
+  <button class="pular" type="button" (click)="focarConteudo()">{{ t('menu.pular') }}</button>
+
+  @if (!celular()) {
+    <aside [class.recolhido]="recolhido()"><cca-menu-lateral [recolhido]="recolhido()" /></aside>
+  }
+  @if (gaveta()) {
+    <div class="fundo" (click)="gaveta.set(false)"></div>
+    <div
+      class="gaveta"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="t('menu.principal')"
+      cdkTrapFocus
+      cdkTrapFocusAutoCapture
+    >
+      <cca-menu-lateral (navegou)="gaveta.set(false)" />
+    </div>
+  }
+
+  <div class="area">
+    <header>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="alternarMenu()"
+        [attr.aria-label]="
+          t(larga() && !recolhido() ? 'menu.recolher' : larga() ? 'menu.expandir' : 'menu.abrir')
+        "
+      >
+        <cca-icone [desenho]="larga() && !recolhido() ? icones.recolher : icones.abrir" />
+      </button>
+      @if (demonstracao) {
+        <span class="demo">{{ t('demo.faixa') }}</span>
+      }
+      <span class="espaco"></span>
+
+      <cca-sino />
+      <button
+        mat-icon-button
+        type="button"
+        (click)="preferir({ tema: preferencias().tema === 'claro' ? 'escuro' : 'claro' })"
+        [attr.aria-label]="
+          t(
+            preferencias().tema === 'claro' ? 'preferencias.usar_escuro' : 'preferencias.usar_claro'
+          )
+        "
+      >
+        <cca-icone [desenho]="preferencias().tema === 'claro' ? icones.lua : icones.sol" />
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        class="idioma"
+        [matMenuTriggerFor]="idioma"
+        [attr.aria-label]="t('preferencias.idioma')"
+      >
+        <cca-icone [desenho]="icones.idioma" />
+      </button>
+      <mat-menu #idioma="matMenu">
+        @for (i of idiomas; track i.codigo) {
+          <button
+            mat-menu-item
+            [attr.lang]="i.codigo"
+            [attr.aria-current]="preferencias().idioma === i.codigo"
+            (click)="preferir({ idioma: i.codigo })"
+          >
+            {{ i.nome }}{{ preferencias().idioma === i.codigo ? ' ✓' : '' }}
+          </button>
+        }
+      </mat-menu>
+
+      @if (sessao.atual(); as s) {
+        <button mat-button type="button" class="usuario" [matMenuTriggerFor]="conta">
+          <span class="linha">
+            <cca-icone [desenho]="icones.conta" />
+            <span class="quem"
+              ><strong>{{ s.nome }}</strong
+              ><small>{{ t('cargos.' + s.cargo) }}</small></span
+            >
+          </span>
+        </button>
+        <mat-menu #conta="matMenu">
+          <a mat-menu-item routerLink="/conta">{{ t('conta.titulo') }}</a>
+          <button mat-menu-item (click)="sair()">{{ t('conta.sair') }}</button>
+        </mat-menu>
+      }
+    </header>
+    <main #conteudo tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</ng-container>
