@@ -40,7 +40,7 @@ docs/                     análise, design system, modelo de dados, manuais
 ```
 
 Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,
-`planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `champions`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
+`planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
 
 Regras verificadas por teste: `dominio` não conhece web; controller não acessa repository; entidade JPA não sai na API;
 um módulo só usa a camada `aplicacao` de outro. Regras puras, como o cálculo de notas, não dependem do Spring.
@@ -142,4 +142,4 @@ Mudanças de banco são sempre compatíveis com a versão anterior (primeiro adi
 | Filiais | `unidade` em turmas e colaboradores |
 | Portais externos | Usuário separado das pessoas; novo tipo de acesso e escopo "próprio aluno" |
 | Financeiro | Novo módulo ligado a aluno e vínculo |
-| CCA Champions completo | Pontos por lançamento; novas regras apenas geram lançamentos |
+| CCA Champions | Novo módulo ligado às turmas, com pontos por lançamento |

@@ -9,7 +9,6 @@ export const TIPOS_EVENTO = [
   'REUNIAO_PAIS',
   'REUNIAO_PEDAGOGICA',
   'PRAZO',
-  'CHAMPIONS',
   'OUTRO',
 ] as const;
 /** Início e fim do ano letivo vêm do cadastro de anos; não são gravados como evento. */

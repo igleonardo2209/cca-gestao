@@ -298,7 +298,7 @@ CREATE TABLE turma (                   -- permanente: muda de livro em turma_liv
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   unidade_id bigint NOT NULL REFERENCES unidade,
   codigo varchar(20) NOT NULL UNIQUE, nome text NOT NULL,
-  emoji varchar(32),                    -- representa a turma no CCA Champions
+  emoji varchar(32),                    -- identifica a turma nas telas
   ano_inicio int NOT NULL,
   idioma_id bigint NOT NULL REFERENCES idioma,
   professor_id bigint NOT NULL REFERENCES professor,
@@ -507,23 +507,6 @@ CREATE TABLE documento_emitido (       -- guarda o registro da emissão, não o 
   conteudo jsonb NOT NULL,             -- o que o documento dizia no dia, para a segunda via sair igual
   resultado_livro_id bigint REFERENCES resultado_livro ON DELETE SET NULL, -- certificado sem resultado aprovado não vale mais
   emitido_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now()
-);
-
--- ───────────── CCA Champions (estrutura inicial) ─────────────
-CREATE TABLE champions_temporada (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  nome text NOT NULL UNIQUE, inicio date NOT NULL, fim date NOT NULL, encerrada boolean NOT NULL DEFAULT false
-);
-CREATE TABLE champions_participante (
-  temporada_id bigint REFERENCES champions_temporada, turma_id bigint REFERENCES turma,
-  PRIMARY KEY (temporada_id, turma_id)
-);
-CREATE TABLE champions_pontuacao (     -- classificação = soma; estorno = lançamento negativo
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  temporada_id bigint NOT NULL, turma_id bigint NOT NULL,
-  pontos int NOT NULL, descricao text NOT NULL, evento_id bigint REFERENCES evento,
-  lancado_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (temporada_id, turma_id) REFERENCES champions_participante
 );
 
 -- ───────────── LGPD e operação ─────────────

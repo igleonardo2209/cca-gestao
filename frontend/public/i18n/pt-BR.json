@@ -33,7 +33,6 @@
     "materiais": "Materiais didáticos",
     "calendario": "Calendário acadêmico",
     "comunicados": "Comunicados",
-    "champions": "CCA Champions",
     "documentos": "Documentos acadêmicos",
     "relatorios": "Relatórios",
     "usuarios": "Usuários e permissões",
@@ -206,7 +205,6 @@
   "pendente": {
     "fase": "Chega na Fase {{fase}}",
     "titulo": "Este módulo será construído na Fase {{fase}}",
-    "champions": "Temporadas, turmas participantes, pontuação e classificação.",
     "seguranca": "Registro de acessos, auditoria, backups e solicitações da LGPD."
   },
   "sair": {
@@ -670,7 +668,7 @@
     "ano_inicio": "Ano de início",
     "ano_ajuda": "A turma continua nos anos seguintes.",
     "emoji": "Emoji da turma",
-    "emoji_ajuda": "Opcional. Representa a turma no CCA Champions.",
+    "emoji_ajuda": "Opcional. Ajuda a reconhecer a turma nas telas.",
     "emoji_usar": "Usar {{emoji}}",
     "emoji_outro": "Outro emoji",
     "livros": "Livros da turma",
@@ -1228,7 +1226,6 @@
     "REUNIAO_PAIS": "Reunião de pais e responsáveis",
     "REUNIAO_PEDAGOGICA": "Reunião pedagógica",
     "PRAZO": "Prazo administrativo",
-    "CHAMPIONS": "CCA Champions",
     "OUTRO": "Outro"
   },
   "andamento": {
@@ -1453,7 +1450,6 @@
     "comunicados:ver": "Ler comunicados",
     "comunicados:editar": "Publicar comunicados",
     "comunicados:leituras": "Ver quem confirmou a leitura",
-    "champions:ver": "Ver o CCA Champions",
     "documentos:ver": "Emitir documentos acadêmicos",
     "relatorios:ver": "Ver relatórios",
     "usuarios:ver": "Gerenciar usuários e permissões",

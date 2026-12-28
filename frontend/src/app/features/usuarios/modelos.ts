@@ -117,7 +117,6 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'comunicados:leituras' },
   ),
   grupo('mural', ver('mural')),
-  grupo('champions', ver('champions')),
   grupo('documentos', ver('documentos', TODAS)),
   grupo('relatorios', ver('relatorios', TODAS)),
   grupo('usuarios', ver('usuarios', { somente: [] })),

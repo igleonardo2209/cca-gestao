@@ -33,7 +33,6 @@
     "materiais": "Course materials",
     "calendario": "Academic calendar",
     "comunicados": "Announcements",
-    "champions": "CCA Champions",
     "documentos": "Academic documents",
     "relatorios": "Reports",
     "usuarios": "Users and permissions",
@@ -206,7 +205,6 @@
   "pendente": {
     "fase": "Arrives in Phase {{fase}}",
     "titulo": "This module will be built in Phase {{fase}}",
-    "champions": "Seasons, participating classes, scores and ranking.",
     "seguranca": "Access log, audit trail, backups and data privacy requests."
   },
   "sair": {
@@ -670,7 +668,7 @@
     "ano_inicio": "Starting year",
     "ano_ajuda": "The class continues in the following years.",
     "emoji": "Class emoji",
-    "emoji_ajuda": "Optional. Represents the class in CCA Champions.",
+    "emoji_ajuda": "Optional. Helps people recognize the class on screen.",
     "emoji_usar": "Use {{emoji}}",
     "emoji_outro": "Another emoji",
     "livros": "Class books",
@@ -1228,7 +1226,6 @@
     "REUNIAO_PAIS": "Parents' meeting",
     "REUNIAO_PEDAGOGICA": "Teachers' meeting",
     "PRAZO": "Administrative deadline",
-    "CHAMPIONS": "CCA Champions",
     "OUTRO": "Other"
   },
   "andamento": {
@@ -1453,7 +1450,6 @@
     "comunicados:ver": "Read announcements",
     "comunicados:editar": "Publish announcements",
     "comunicados:leituras": "See who confirmed reading",
-    "champions:ver": "View CCA Champions",
     "documentos:ver": "Issue academic documents",
     "relatorios:ver": "View reports",
     "usuarios:ver": "Manage users and permissions",

@@ -47,7 +47,7 @@ O menu tem 18 módulos, agrupados e filtrados por permissão:
 | Início | Dashboard |
 | Pessoas | Alunos, Professores, Funcionários |
 | Acadêmico | Turmas, Horários, Frequência, Avaliações e notas, Planejamento de aulas, Materiais didáticos |
-| Escola | Calendário acadêmico, Comunicados, CCA Champions |
+| Escola | Calendário acadêmico, Comunicados, Mural |
 | Documentos | Documentos acadêmicos, Relatórios |
 | Administração | Usuários e permissões, Configurações, Segurança e auditoria |
 

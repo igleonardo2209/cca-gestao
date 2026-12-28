@@ -72,11 +72,5 @@ export function eventosIniciais(): EventoGravado[] {
       horaInicio: '18:30',
       horaFim: '20:00',
     }),
-    evento({
-      tipo: 'CHAMPIONS',
-      titulo: 'CCA Champions: abertura da temporada',
-      inicio: em(12),
-      fim: em(14),
-    }),
   ].map((e, i) => ({ ...e, id: i + 1, por: 'Lívia Rocha', em: `${em(-10)}T15:00:00.000Z` }));
 }

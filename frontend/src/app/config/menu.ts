@@ -16,7 +16,6 @@ import {
   mdiImageMultiple,
   mdiPencilRuler,
   mdiShieldCheck,
-  mdiTrophy,
   mdiViewDashboard,
 } from '@mdi/js';
 
@@ -70,7 +69,6 @@ export const MENU: GrupoMenu[] = [
       item('calendario', mdiCalendarMonth, 4, true),
       item('comunicados', mdiBullhorn, 4, true),
       item('mural', mdiImageMultiple, 4, true),
-      item('champions', mdiTrophy, 4),
     ],
   },
   {

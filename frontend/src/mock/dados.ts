@@ -111,7 +111,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 16;
+export const VERSAO_BANCO = 17;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -270,9 +270,7 @@ export const bancoInicial = (): Banco => {
 
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
 const consulta = (...modulos: string[]) =>
-  [...modulos, 'materiais', 'calendario', 'comunicados', 'mural', 'champions'].map(
-    (m) => `${m}:ver`,
-  );
+  [...modulos, 'materiais', 'calendario', 'comunicados', 'mural'].map((m) => `${m}:ver`);
 
 /** Ponto de partida de cada cargo. A direção pode mudar em Usuários e permissões. */
 export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {

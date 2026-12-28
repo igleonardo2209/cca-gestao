@@ -29,7 +29,7 @@ Fotos de perfil e mural, com dados simulados.
 
 Relatórios, com dados simulados: 16 relatórios com filtros, impressão e Excel.
 
-Falta: CCA Champions, auditoria e LGPD.
+Falta: auditoria e LGPD. O CCA Champions foi adiado (D43).
 
 ## Fase 3
 
@@ -70,7 +70,7 @@ Ano letivo, também com dados simulados:
 - A turma é permanente: confirmado o resultado, passa para o próximo livro com os aprovados e só encerra no último. Sem terminar o livro, continua nele no ano seguinte.
 - Quem termina em recuperação é reprovado, fica no mesmo livro e sai da turma.
 - Notas, boletins e resultados dos livros anteriores ficam na turma e na ficha do aluno.
-- Nome e emoji da turma, para o CCA Champions.
+- Nome e emoji da turma.
 - Reabertura com motivo, pela coordenação ou direção.
 - Unidade inicial por aluno: as anteriores à entrada na turma são opcionais.
 

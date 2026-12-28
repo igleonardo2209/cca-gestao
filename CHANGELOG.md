@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Removido
+- CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
+
 ### Adicionado
 - Relatórios: 16 relatórios de alunos, frequência, notas, turmas e professores, com filtros, impressão ou PDF e Excel. A folha tem o mesmo visual das declarações e do certificado.
 - Foto de perfil de alunos, professores, funcionários e de quem usa o sistema, com enquadramento antes de salvar. Mural de fotos por função e por turma, com filtros e impressão.

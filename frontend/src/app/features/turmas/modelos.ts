@@ -11,7 +11,7 @@ export interface LivroDaTurma {
 }
 export interface DadosTurma {
   nome: string;
-  /** Um emoji, ou vazio. Representa a turma no CCA Champions. */
+  /** Um emoji, ou vazio. Identifica a turma nas telas. */
   emoji: string;
   idioma: string;
   livroId: number;

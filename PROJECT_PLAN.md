@@ -50,7 +50,6 @@ catálogo → pessoas → turmas e horários → frequência → avaliações �
 | Q | Notificações (24) | Central, contador, preferências, tempo real | todos |
 | R | Relatórios (25) | 5 famílias, 9 filtros, PDF, XLSX e impressão | B a L |
 | S | Dados institucionais e configurações (27, 28) | Todos os parâmetros da seção 28 | — |
-| T | CCA Champions (26) | Temporadas, participantes, pontuação, classificação, histórico | E, N |
 | U | Usuários e permissões (11) | Matriz por cargo, limites não delegáveis | G |
 | V | Segurança e auditoria (29, 30, 31) | Acessos, desbloqueio, 2FA, consulta da auditoria, backups | U |
 | W | LGPD (32) | Solicitações, exportação, anonimização, consentimento, retenção | B, V |

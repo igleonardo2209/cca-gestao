@@ -270,3 +270,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - A aula conta para quem a deu: o substituto, no período dele.
 - Livros feitos antes de a turma existir no sistema entram sem turma.
 - A folha tem o visual dos documentos (`moldura.scss`). As páginas são montadas pelo sistema, que mede as linhas no tamanho do papel: cada uma recebe cantos, logo, cabeçalho da tabela e número. Na tela aparecem até 150 linhas; a impressão leva todas.
+
+### D43 — CCA Champions adiado
+- A pedido da escola, o módulo sai desta versão e será feito no futuro. Saíram o item do menu, a permissão, o tipo de evento e as tabelas do modelo. Nenhuma tela dele chegou a ser feita.
+- Nome e emoji da turma ficam: identificam a turma em todo o sistema.

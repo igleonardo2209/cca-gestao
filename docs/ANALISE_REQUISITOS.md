@@ -82,4 +82,4 @@ Podem ser revistos sem custo relevante até a Fase 6.
 
 Financeiro, portal de alunos e responsáveis, matrícula e rematrícula, ocorrências disciplinares, observações pedagógicas gerais
 sobre alunos, documentos pessoais digitalizados, e-mail de comunicados ou notificações, comparação automática entre planejamento e
-conteúdo, e regras competitivas do CCA Champions.
+conteúdo, e CCA Champions (adiado a pedido da escola).
