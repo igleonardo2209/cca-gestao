@@ -6,7 +6,8 @@
     "build": "ng build && node scripts/conferir-producao.mjs",
     "build:demonstracao": "ng build -c demonstracao",
     "test": "ng test --watch=false",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "safari": "ng build -c demonstracao --output-path safari/site && node safari/rodar.cjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -33,8 +34,10 @@
     "@angular/compiler-cli": "^22.3.0",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "selenium-webdriver": "^4.55.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   }

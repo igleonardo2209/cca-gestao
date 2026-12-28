@@ -43,8 +43,9 @@ export type GrupoPresenca = ReturnType<typeof grupoPresenca>;
       <div class="itens">
         @for (g of lista().controls; track g) {
           @let c = g.controls;
-          <fieldset>
-            <legend>{{ c.nome.value }}</legend>
+          <!-- Não é fieldset: o Safari desenha a legenda em cima da borda. -->
+          <div class="aluno" role="group" [attr.aria-labelledby]="'aluno-' + c.alunoId.value">
+            <strong [id]="'aluno-' + c.alunoId.value">{{ c.nome.value }}</strong>
             <div class="opcoes">
               @for (s of situacoes; track s) {
                 <label class="opcao" [class]="s" [class.marcada]="c.situacao.value === s">
@@ -68,26 +69,21 @@ export type GrupoPresenca = ReturnType<typeof grupoPresenca>;
                 [controle]="c.justificativa"
               />
             }
-          </fieldset>
+          </div>
         }
       </div>
     </div>
   `,
   styles: `
-    fieldset {
+    .aluno {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 4px 16px;
       align-items: center;
-      margin: 0;
       padding: 10px 0;
-      border: 0;
       border-top: 1px solid var(--linha);
     }
-    legend {
-      float: left;
-      padding: 0;
-      font-weight: 600;
+    .aluno strong {
       overflow-wrap: anywhere;
     }
     .opcoes {
@@ -128,7 +124,7 @@ export type GrupoPresenca = ReturnType<typeof grupoPresenca>;
       margin-top: 8px;
     }
     @media (max-width: 767px) {
-      fieldset {
+      .aluno {
         grid-template-columns: minmax(0, 1fr);
       }
       .opcoes {

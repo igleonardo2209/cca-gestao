@@ -28,6 +28,7 @@ import { CampoMascara, Mascara } from './formatos';
       } @else {
         <input
           matInput
+          [class.data-vazia]="tipo() === 'date' && !controle().value"
           [type]="tipo()"
           [formControl]="controle()"
           [ccaMascara]="mascara()"

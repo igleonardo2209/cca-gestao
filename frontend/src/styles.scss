@@ -57,6 +57,35 @@ html,
 body {
   height: 100%;
 }
+html {
+  /* Sem isto, o iPhone aumenta o texto ao girar a tela. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* O Safari centraliza datas e horas, e o campo de arquivo não encolhe sozinho. */
+input::-webkit-date-and-time-value {
+  text-align: start;
+  min-height: 1.5em;
+}
+input:is([type='date'], [type='time'], [type='file']) {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Vazio, o Safari mostra a data de hoje, como se já estivesse preenchido. */
+input.data-vazia:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+/* Ajuda ou erro de duas linhas empurra o próximo campo, em vez de ficar por cima dele. */
+.mat-mdc-form-field-subscript-wrapper.mat-mdc-form-field-bottom-align {
+  display: grid;
+
+  &::before,
+  > .mat-mdc-form-field-hint-wrapper,
+  > .mat-mdc-form-field-error-wrapper {
+    grid-area: 1 / 1;
+    position: static;
+  }
+}
 body {
   margin: 0;
   background: var(--fundo);

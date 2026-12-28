@@ -26,11 +26,23 @@
     <div class="filtros">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ t('ausencias.de') }}</mat-label>
-        <input matInput type="date" [value]="de()" (change)="data($event, 'de')" />
+        <input
+          matInput
+          type="date"
+          [class.data-vazia]="!de()"
+          [value]="de()"
+          (change)="data($event, 'de')"
+        />
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ t('ausencias.ate') }}</mat-label>
-        <input matInput type="date" [value]="ate()" (change)="data($event, 'ate')" />
+        <input
+          matInput
+          type="date"
+          [class.data-vazia]="!ate()"
+          [value]="ate()"
+          (change)="data($event, 'ate')"
+        />
       </mat-form-field>
     </div>
     <p class="suave">{{ t('frequencia.periodo_ajuda') }}</p>

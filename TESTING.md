@@ -9,7 +9,15 @@
 | Build de produção | Aprovado, sem código de simulação |
 
 A verificação de telas passou a medir também se algo sai da borda dos cartões.
-Não testado: Safari, Firefox, aparelhos físicos e leitor de tela real.
+Não testado: iPhone físico, Firefox e leitor de tela real.
+
+### Safari (28/12/2026)
+
+24 fluxos aprovados no WebKit 2.52, o motor do Safari, em versão Linux: todas as telas em claro e escuro, em 320, 390, 440 px e deitado, com acessibilidade, sobra lateral, campos que dariam zoom e erros do navegador. Rodar com `npm run safari` (Ubuntu, com `webkit2gtk-driver` e `xvfb`).
+
+Corrigido: nome do aluno em cima da linha na chamada; data vazia mostrando a data de hoje; campo de arquivo saindo do cartão; ajuda de duas linhas por cima do campo seguinte; aviso de "salvo" cobrindo o último botão.
+
+Não é o Safari do iPhone: teclado virtual, seletor de data do iOS, toque e barra de endereço só se confirmam no aparelho. O download da planilha foi conferido pelo arquivo gerado, não pelo salvamento.
 
 ## Executados na Fase 3, turmas e horários (27/12/2026)
 

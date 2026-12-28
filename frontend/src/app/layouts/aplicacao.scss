@@ -97,7 +97,8 @@ main {
     padding: 0 8px;
   }
   main {
-    padding: 20px 16px 40px;
+    /* Folga embaixo para o aviso de "salvo" não cobrir o último botão. */
+    padding: 20px 16px 96px;
   }
   .quem {
     position: absolute;
