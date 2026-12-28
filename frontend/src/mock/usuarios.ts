@@ -1,3 +1,4 @@
+import { fotoDe } from './fotos';
 import {
   cabe,
   CargoEditavel,
@@ -60,6 +61,7 @@ export const historicoDe = (b: Banco, onde: string) =>
 const resumo = (b: Banco, x: UsuarioSimulado): UsuarioResumo => ({
   id: x.colaboradorId,
   nome: x.nome,
+  foto: fotoDe(b, 'equipe', x.colaboradorId),
   email: x.email,
   cargo: x.cargo,
   situacao: !liberado(b, x) ? 'DESATIVADO' : x.bloqueado ? 'BLOQUEADO' : 'ATIVO',

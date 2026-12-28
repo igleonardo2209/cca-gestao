@@ -1,3 +1,4 @@
+import { fotoDe } from './fotos';
 import {
   Aluno,
   DadosAluno,
@@ -65,6 +66,7 @@ function expandir(b: Banco, a: AlunoGravado, restrito = false): Aluno {
   return {
     ...a,
     ...(restrito && { cpf: '', endereco: ENDERECO_VAZIO, observacao: '' }),
+    foto: fotoDe(b, 'alunos', a.id),
     restrito,
     turmas: turmasDoAluno(b, a.id),
     frequencia: frequenciaDoAluno(b, a.id),

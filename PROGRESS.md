@@ -25,6 +25,8 @@ Usuários, permissões e configurações, com dados simulados. O segundo fator f
 
 Documentos acadêmicos, com dados simulados: declarações, certificado e histórico.
 
+Fotos de perfil e mural, com dados simulados.
+
 Falta: relatórios, CCA Champions, auditoria e LGPD.
 
 ## Fase 3

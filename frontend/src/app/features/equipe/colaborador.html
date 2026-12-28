@@ -9,6 +9,14 @@
         <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
       }
     </cca-cabecalho-pagina>
+    <cca-foto-perfil
+      [nome]="c.nome"
+      dono="equipe"
+      [id]="c.id"
+      [foto]="c.foto"
+      (fotoChange)="trocarFoto()"
+      [editavel]="sessao.pode(tipo() + ':editar') || c.id === sessao.atual()?.colaboradorId"
+    />
     <div class="situacao">
       <cca-etiqueta [tom]="c.ativo ? 'sucesso' : 'neutro'">{{
         t(c.ativo ? 'equipe.ativo' : 'equipe.inativo')

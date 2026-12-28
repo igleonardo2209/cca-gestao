@@ -1,3 +1,4 @@
+import { FotoPerfil } from '../../shared/foto-perfil';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -28,6 +29,7 @@ import { ListaRisco } from '../painel/lista-risco';
 
 @Component({
   imports: [
+    FotoPerfil,
     ListaRisco,
     CabecalhoPagina,
     DataLocalPipe,
@@ -170,6 +172,11 @@ export class FichaAluno {
     }
   }
 
+  /** Relê a ficha: a linha do tempo também ganhou um registro. */
+  protected async trocarFoto(): Promise<void> {
+    const aluno = await this.servico.obter(Number(this.id())).catch(() => null);
+    if (aluno) this.pagina.update((p) => p && { ...p, aluno });
+  }
   private trocar(aluno: Aluno): void {
     this.pagina.update((p) => p && { ...p, aluno });
     this.avisos.sucesso('alunos.atualizado');

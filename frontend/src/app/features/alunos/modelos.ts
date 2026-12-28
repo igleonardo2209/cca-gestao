@@ -71,6 +71,8 @@ export interface DadosAluno {
 }
 export interface Aluno extends DadosAluno {
   id: number;
+  /** Versão da foto de perfil; 0 quando não há. */
+  foto: number;
   codigo: string;
   situacao: SituacaoAluno;
   /** Voltou depois de parar: precisa de teste antes de seguir em qualquer idioma. */

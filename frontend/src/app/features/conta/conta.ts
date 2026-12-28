@@ -5,10 +5,11 @@ import { IDIOMAS, Preferencias, TAMANHOS_TEXTO, Tema } from '../../core/modelos'
 import { PreferenciasService } from '../../core/preferencias.service';
 import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
+import { FotoPerfil } from '../../shared/foto-perfil';
 import { FormSenha } from './form-senha';
 
 @Component({
-  imports: [CabecalhoPagina, FormSenha, TranslocoDirective],
+  imports: [CabecalhoPagina, FormSenha, FotoPerfil, TranslocoDirective],
   templateUrl: './conta.html',
   styleUrl: './conta.scss',
 })

@@ -55,8 +55,10 @@
         <ul class="itens">
           @for (x of a.alunos; track x.id) {
             <li>
-              <span
-                ><strong>{{ x.nome }}</strong> <span class="suave">{{ x.codigo }}</span></span
+              <span class="pessoa"
+                ><cca-avatar [nome]="x.nome" dono="alunos" [id]="x.id" [foto]="x.foto" /><span
+                  ><strong>{{ x.nome }}</strong> <span class="suave">{{ x.codigo }}</span></span
+                ></span
               >
             </li>
           }
@@ -113,11 +115,14 @@
           <ul class="itens">
             @for (x of a.alunos; track x.id) {
               <li>
-                <span>
-                  <strong>{{ x.nome }}</strong>
-                  @if (x.justificativa) {
-                    <span class="suave">{{ x.justificativa }}</span>
-                  }
+                <span class="pessoa">
+                  <cca-avatar [nome]="x.nome" dono="alunos" [id]="x.id" [foto]="x.foto" />
+                  <span>
+                    <strong>{{ x.nome }}</strong>
+                    @if (x.justificativa) {
+                      <span class="suave">{{ x.justificativa }}</span>
+                    }
+                  </span>
                 </span>
                 <span class="acoes">
                   @if (x.situacao === 'AUSENTE' && a.podeJustificar) {

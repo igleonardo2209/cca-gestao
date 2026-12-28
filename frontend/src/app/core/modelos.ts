@@ -24,6 +24,9 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
 };
 
 export interface Sessao {
+  /** Cadastro da pessoa na equipe. */
+  colaboradorId: number;
+  foto: number;
   nome: string;
   email: string;
   cargo: Cargo;

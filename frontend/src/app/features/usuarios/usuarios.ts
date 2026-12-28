@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { Component, inject, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -13,6 +14,7 @@ import { UsuariosService } from './usuarios.service';
 /** Quem pode entrar no sistema. */
 @Component({
   imports: [
+    Avatar,
     CabecalhoPagina,
     Celula,
     DataLocalPipe,
@@ -44,7 +46,11 @@ import { UsuariosService } from './usuarios.service';
           [titulo]="t('modulos.usuarios')"
         >
           <ng-template ccaCelula="nome" let-x
-            ><strong>{{ x.nome }}</strong></ng-template
+            ><span class="pessoa"
+              ><cca-avatar [nome]="x.nome" dono="equipe" [id]="x.id" [foto]="x.foto" /><strong>{{
+                x.nome
+              }}</strong></span
+            ></ng-template
           >
           <ng-template ccaCelula="ultimo" let-x>{{
             x.ultimoAcesso ? (x.ultimoAcesso | dataLocal) : t('usuarios.nunca')

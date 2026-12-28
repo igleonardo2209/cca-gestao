@@ -1,3 +1,4 @@
+import { fotoDe } from './fotos';
 import {
   Ausencia,
   CARGOS,
@@ -193,7 +194,11 @@ function atender(
 }
 
 export function rotasEquipe(...args: Parameters<typeof atender>): unknown {
-  const completo = (c: ColaboradorGravado) => ({ ...c, turmas: turmasDoProfessor(args[0], c.id) });
+  const completo = (c: ColaboradorGravado) => ({
+    ...c,
+    foto: fotoDe(args[0], 'equipe', c.id),
+    turmas: turmasDoProfessor(args[0], c.id),
+  });
   const r = atender(...args) as ColaboradorGravado | ColaboradorGravado[] | undefined;
   return Array.isArray(r) ? r.map(completo) : r && completo(r);
 }

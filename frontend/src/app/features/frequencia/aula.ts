@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import {
@@ -32,6 +33,7 @@ import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from
 /** Uma aula: antes de salvar, chamada e conteúdo juntos; depois, consulta, conteúdo e correção. */
 @Component({
   imports: [
+    Avatar,
     CabecalhoPagina,
     Campo,
     CamposPlano,

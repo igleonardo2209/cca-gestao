@@ -14,6 +14,7 @@ export interface UsuarioResumo {
   /** O mesmo do cadastro da pessoa na equipe. */
   id: number;
   nome: string;
+  foto: number;
   email: string;
   cargo: Cargo;
   situacao: SituacaoAcesso;
@@ -115,6 +116,7 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'comunicados:editar' },
     { codigo: 'comunicados:leituras' },
   ),
+  grupo('mural', ver('mural')),
   grupo('champions', ver('champions')),
   grupo('documentos', ver('documentos', TODAS)),
   grupo('relatorios', ver('relatorios', TODAS)),

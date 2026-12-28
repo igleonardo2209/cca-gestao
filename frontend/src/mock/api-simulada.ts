@@ -21,6 +21,7 @@ import { comunicadosVisiveis, rotasComunicados } from './comunicados';
 import { rotasNotificacoes } from './notificacoes';
 import { rotasEquipe } from './equipe';
 import { Falha } from './falha';
+import { fotoDe, rotasFotos } from './fotos';
 import { rotasFrequencia } from './frequencia';
 import { lerPlanilha, modeloPlanilha } from './planilha';
 import { rotasLivros } from './livros';
@@ -44,6 +45,8 @@ export function lerBanco(): Banco {
 }
 
 const paraSessao = (b: Banco, u: UsuarioSimulado): Sessao => ({
+  colaboradorId: u.colaboradorId,
+  foto: fotoDe(b, 'equipe', u.colaboradorId),
   nome: u.nome,
   email: u.email,
   cargo: u.cargo,
@@ -143,6 +146,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
+    rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
     rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
@@ -181,7 +185,7 @@ async function atender(
   try {
     const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
     gravarBanco(banco);
-    if (/^\/api\/arquivos\/\d+$/.test(url))
+    if (metodo === 'GET' && /^\/api\/(arquivos|fotos\/\w+)\/\d+$/.test(url))
       return new HttpResponse({ status: 200, body: paraBlob(body as string) });
     return new HttpResponse({ status: 200, body });
   } catch (e) {

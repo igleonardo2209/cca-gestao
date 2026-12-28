@@ -4,6 +4,20 @@
     [descricao]="sessao.atual()?.nome + ' · ' + sessao.atual()?.email"
   />
 
+  @if (sessao.atual(); as s) {
+    <section class="cartao pilha">
+      <h2>{{ t('fotos.titulo') }}</h2>
+      <cca-foto-perfil
+        [nome]="s.nome"
+        dono="equipe"
+        [id]="s.colaboradorId"
+        [foto]="s.foto"
+        [editavel]="true"
+      />
+      <p class="suave">{{ t('fotos.onde') }}</p>
+    </section>
+  }
+
   <section class="cartao pilha">
     <h2>{{ t('preferencias.titulo') }}</h2>
     <fieldset>

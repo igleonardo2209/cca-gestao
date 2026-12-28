@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Avatar } from '../../shared/avatar';
 import { Campo } from '../../shared/campo';
 import { Presenca, PresencaAluno, SITUACOES } from './modelos';
 
@@ -22,6 +23,7 @@ export const grupoPresenca = (fb: FormBuilder, a: PresencaAluno) =>
     {
       alunoId: fb.nonNullable.control(a.id),
       nome: fb.nonNullable.control(a.nome),
+      foto: fb.nonNullable.control(a.foto),
       situacao: fb.control<Presenca | null>(a.situacao, Validators.required),
       justificativa: fb.nonNullable.control(a.justificativa),
     },
@@ -32,7 +34,7 @@ export type GrupoPresenca = ReturnType<typeof grupoPresenca>;
 /** Presente, ausente ou justificado, um toque por aluno. */
 @Component({
   selector: 'cca-lista-chamada',
-  imports: [Campo, MatButtonModule, ReactiveFormsModule, TranslocoDirective],
+  imports: [Avatar, Campo, MatButtonModule, ReactiveFormsModule, TranslocoDirective],
   template: `
     <div class="pilha" *transloco="let t">
       <div>
@@ -45,7 +47,15 @@ export type GrupoPresenca = ReturnType<typeof grupoPresenca>;
           @let c = g.controls;
           <!-- Não é fieldset: o Safari desenha a legenda em cima da borda. -->
           <div class="aluno" role="group" [attr.aria-labelledby]="'aluno-' + c.alunoId.value">
-            <strong [id]="'aluno-' + c.alunoId.value">{{ c.nome.value }}</strong>
+            <span class="pessoa">
+              <cca-avatar
+                [nome]="c.nome.value"
+                dono="alunos"
+                [id]="c.alunoId.value"
+                [foto]="c.foto.value"
+              />
+              <strong [id]="'aluno-' + c.alunoId.value">{{ c.nome.value }}</strong>
+            </span>
             <div class="opcoes">
               @for (s of situacoes; track s) {
                 <label class="opcao" [class]="s" [class.marcada]="c.situacao.value === s">

@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -24,6 +25,7 @@ import { ListaRisco } from '../painel/lista-risco';
 
 @Component({
   imports: [
+    Avatar,
     AndamentoTurma,
     ListaRisco,
     CabecalhoPagina,
@@ -74,6 +76,7 @@ export class FichaTurma {
     this.pagina.hasValue() ? this.pagina.value() : undefined,
   );
   private readonly turma = computed(() => this.dados()?.turma);
+  protected readonly podeMural = inject(SessaoService).pode('mural:ver');
   protected readonly podeEditar = computed(
     () => this.permissao && this.turma()?.situacao === 'ATIVA',
   );

@@ -5,6 +5,7 @@ const PAG = [
   '/dashboard',
   '/alunos/em-risco',
   '/aniversariantes',
+  '/mural',
   '/calendario',
   '/calendario?visao=semana',
   '/calendario?visao=lista',
@@ -643,6 +644,44 @@ T['configurações: escola, documentos, regras e idiomas'] = async (f) => {
   await f.ok('idiomas');
   await f.ir('/configuracoes/seguranca');
   await f.ok('senhas');
+};
+
+T['fotos: enquadrar, salvar, mural e própria conta'] = async (f) => {
+  await f.entrar('Direção');
+  const escolher = () =>
+    f.d.executeAsyncScript(`const fim=arguments[0];const c=document.createElement('canvas');
+    c.width=900;c.height=1200;const x=c.getContext('2d');x.fillStyle='#ffd6d6';x.fillRect(0,0,900,1200);
+    x.fillStyle='#a86d45';x.arc(450,400,220,0,7);x.fill();
+    c.toBlob(b=>{const d=new DataTransfer();d.items.add(new File([b],'foto.jpg',{type:'image/jpeg'}));
+    const e=document.querySelector('main input[type=file]');e.files=d.files;
+    e.dispatchEvent(new Event('change',{bubbles:true}));fim()},'image/jpeg')`);
+  const imagem = (onde) =>
+    f.d.wait(
+      () =>
+        f.d.executeScript(
+          `return [...document.querySelectorAll(arguments[0])].some(i=>i.complete&&i.naturalWidth===320)`,
+          onde + ' cca-avatar img',
+        ),
+      8000,
+    );
+  await f.ir('/alunos/1');
+  await escolher();
+  await f.achar('texto', 'Ajustar a foto');
+  await f.ok('recorte');
+  await f.foto('foto-recorte');
+  await f.tocar('botao', 'Usar esta foto', D);
+  await f.achar('texto', 'Foto salva.');
+  await imagem('main');
+  await f.ir('/mural?turma=1');
+  await imagem('main');
+  await f.ok('mural da turma');
+  await f.foto('mural-turma');
+  await f.ir('/conta');
+  await escolher();
+  await f.tocar('botao', 'Usar esta foto', D);
+  await imagem('header');
+  await f.ok('conta');
+  await f.foto('conta-foto');
 };
 
 T['documentos: declaração, certificado e histórico'] = async (f) => {

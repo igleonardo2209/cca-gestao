@@ -252,3 +252,11 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Assinatura sempre à mão, em espaço próprio. Nada de assinatura digitalizada.
 - Na demonstração, todo documento sai marcado como sem validade.
 - Até existir o servidor, o PDF sai pela impressão do navegador (D17).
+
+### D41 — Fotos de perfil e mural
+- Uma foto por cadastro de aluno ou de colaborador. Quem usa o sistema usa a do próprio cadastro na equipe.
+- Quem edita o cadastro troca a foto. Cada pessoa também troca a própria, em Minha conta. O histórico guarda quem trocou e quando, sem a imagem.
+- A foto é recortada em quadrado e reduzida no aparelho (320 px, JPEG). O arquivo original e seus metadados, como o local, não são enviados.
+- O mural é interno e mostra só pessoas ativas: nome, foto, função e turma. O alcance é o do cargo: o professor vê a equipe e os alunos das turmas dele.
+- Módulo próprio (`mural:ver`), liberado de início para todos os cargos.
+- Foto de aluno, quase sempre menor, é dado pessoal: o registro da autorização do responsável entra na etapa de LGPD. No servidor, a imagem só sai para quem pode ver a pessoa e nunca por endereço público.

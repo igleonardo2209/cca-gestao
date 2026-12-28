@@ -38,7 +38,8 @@
     "relatorios": "Relatórios",
     "usuarios": "Usuários e permissões",
     "configuracoes": "Configurações",
-    "seguranca": "Segurança e auditoria"
+    "seguranca": "Segurança e auditoria",
+    "mural": "Mural"
   },
   "menu": {
     "principal": "Menu principal",
@@ -183,7 +184,8 @@
     "documento_sem_turma": "Este aluno não está em nenhuma turma ativa.",
     "documento_sem_aulas": "Não há aulas registradas nesse período.",
     "documento_sem_conclusao": "Este livro não consta como concluído com aprovação.",
-    "documento_sem_historico": "Este aluno ainda não tem histórico."
+    "documento_sem_historico": "Este aluno ainda não tem histórico.",
+    "foto_invalida": "Use uma foto JPG, PNG ou WebP."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -585,7 +587,9 @@
     "DOCUMENTO_MATRICULA": "Emissão: declaração de matrícula {{numero}}",
     "DOCUMENTO_FREQUENCIA": "Emissão: declaração de frequência {{numero}}",
     "DOCUMENTO_CONCLUSAO": "Emissão: certificado de conclusão {{numero}}",
-    "DOCUMENTO_HISTORICO": "Emissão: histórico escolar {{numero}}"
+    "DOCUMENTO_HISTORICO": "Emissão: histórico escolar {{numero}}",
+    "FOTO": "Foto atualizada",
+    "FOTO_REMOVIDA": "Foto removida"
   },
   "dias_curtos": {
     "1": "Seg",
@@ -1455,7 +1459,8 @@
     "relatorios:ver": "Ver relatórios",
     "usuarios:ver": "Gerenciar usuários e permissões",
     "configuracoes:ver": "Alterar configurações",
-    "seguranca:ver": "Ver segurança e auditoria"
+    "seguranca:ver": "Ver segurança e auditoria",
+    "mural:ver": "Ver o mural de fotos"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -1593,5 +1598,42 @@
     "emitir_ajuda": "Confira a prévia abaixo. Depois de emitido, o documento recebe um número e não muda mais.",
     "periodo_invalido": "Confira as datas: o início vem antes do fim, e o fim não passa de hoje.",
     "pronto": "Documento emitido. Já pode imprimir."
+  },
+  "fotos": {
+    "titulo": "Foto de perfil",
+    "adicionar": "Adicionar foto",
+    "trocar": "Trocar foto",
+    "remover": "Remover foto",
+    "ajustar": "Ajustar a foto",
+    "ajuda": "Arraste a foto ou use os controles para centralizar o rosto.",
+    "zoom": "Aproximar",
+    "horizontal": "Mover para os lados",
+    "vertical": "Mover para cima ou para baixo",
+    "usar": "Usar esta foto",
+    "salva": "Foto salva.",
+    "removida": "Foto removida.",
+    "remover_titulo": "Remover a foto?",
+    "remover_texto": "{{nome}} volta a aparecer com as iniciais do nome.",
+    "onde": "Aparece no topo do sistema e no mural da escola."
+  },
+  "mural": {
+    "descricao": "As pessoas ativas da escola. A foto é adicionada na ficha de cada uma.",
+    "imprimir": "Imprimir mural",
+    "mostrar": "Mostrar",
+    "todos": "Todos",
+    "turma": "Turma",
+    "todas": "Todas",
+    "buscar": "Buscar por nome",
+    "sem_foto": "Só quem está sem foto",
+    "ninguem": "Ninguém com estes filtros.",
+    "sem_turma": "Alunos sem turma",
+    "professor": "Professor",
+    "ver": "Ver mural",
+    "DIRECAO": "Direção",
+    "COORDENACAO": "Coordenação",
+    "SECRETARIA": "Secretaria",
+    "OUTRO": "Outros funcionários",
+    "PROFESSOR": "Professores",
+    "ALUNO": "Alunos"
   }
 }

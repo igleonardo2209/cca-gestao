@@ -20,6 +20,7 @@ import { AvisosService } from '../core/avisos.service';
 import { IDIOMAS, Preferencias } from '../core/modelos';
 import { PreferenciasService } from '../core/preferencias.service';
 import { SessaoService } from '../core/sessao.service';
+import { Avatar } from '../shared/avatar';
 import { Icone } from '../shared/icone';
 import { Sino } from '../features/notificacoes/sino';
 import { MenuLateral } from './menu-lateral';
@@ -27,6 +28,7 @@ import { MenuLateral } from './menu-lateral';
 @Component({
   imports: [
     A11yModule,
+    Avatar,
     Icone,
     MatButtonModule,
     MatMenuModule,

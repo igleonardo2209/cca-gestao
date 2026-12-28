@@ -15,6 +15,14 @@
       }
     </cca-cabecalho-pagina>
 
+    <cca-foto-perfil
+      [nome]="a.nome"
+      dono="alunos"
+      [id]="a.id"
+      [foto]="a.foto"
+      (fotoChange)="trocarFoto()"
+      [editavel]="podeEditar"
+    />
     <div class="situacao">
       <cca-etiqueta [tom]="tom[a.situacao]">{{ t('alunos.' + a.situacao) }}</cca-etiqueta>
       @if (a.exigeNivelamento) {

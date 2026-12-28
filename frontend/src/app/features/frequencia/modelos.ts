@@ -78,6 +78,7 @@ export interface AulaEnviada extends ConteudoAula {
 }
 export interface PresencaAluno {
   id: number;
+  foto: number;
   codigo: string;
   nome: string;
   situacao: Presenca | null;

@@ -13,6 +13,7 @@ import {
   mdiCog,
   mdiGoogleClassroom,
   mdiHumanMaleBoard,
+  mdiImageMultiple,
   mdiPencilRuler,
   mdiShieldCheck,
   mdiTrophy,
@@ -68,6 +69,7 @@ export const MENU: GrupoMenu[] = [
     itens: [
       item('calendario', mdiCalendarMonth, 4, true),
       item('comunicados', mdiBullhorn, 4, true),
+      item('mural', mdiImageMultiple, 4, true),
       item('champions', mdiTrophy, 4),
     ],
   },

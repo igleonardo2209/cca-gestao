@@ -12,6 +12,11 @@
       @if (!x.semAvaliacao) {
         <a mat-stroked-button [routerLink]="['/avaliacoes', x.id]">{{ t('notas.titulo') }}</a>
       }
+      @if (podeMural && x.situacao === 'ATIVA') {
+        <a mat-stroked-button routerLink="/mural" [queryParams]="{ turma: x.id }">{{
+          t('mural.ver')
+        }}</a>
+      }
       @if (podeEditar()) {
         <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
       }
@@ -137,16 +142,19 @@
       <ul class="itens">
         @for (a of atuais(); track a.id) {
           <li>
-            <span>
-              <a class="ir" [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
-              <span class="suave"
-                >{{ a.codigo }} · {{ t('turmas.desde') }} {{ a.inicio | dataLocal }}</span
-              >
-              @if (a.desde > 1 && x.provas.length) {
-                <span class="suave">{{
-                  t('turmas.notas_desde', { unidades: x.provas[a.desde - 1] })
-                }}</span>
-              }
+            <span class="pessoa">
+              <cca-avatar [nome]="a.nome" dono="alunos" [id]="a.id" [foto]="a.foto" />
+              <span>
+                <a class="ir" [routerLink]="['/alunos', a.id]">{{ a.nome }}</a>
+                <span class="suave"
+                  >{{ a.codigo }} · {{ t('turmas.desde') }} {{ a.inicio | dataLocal }}</span
+                >
+                @if (a.desde > 1 && x.provas.length) {
+                  <span class="suave">{{
+                    t('turmas.notas_desde', { unidades: x.provas[a.desde - 1] })
+                  }}</span>
+                }
+              </span>
             </span>
             @if (podeEditar()) {
               <span class="acoes">

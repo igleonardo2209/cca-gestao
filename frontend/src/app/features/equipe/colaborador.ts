@@ -1,3 +1,4 @@
+import { FotoPerfil } from '../../shared/foto-perfil';
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,6 +21,7 @@ import { Ausencia, Colaborador, TipoEquipe } from './modelos';
 
 @Component({
   imports: [
+    FotoPerfil,
     CabecalhoPagina,
     DataLocalPipe,
     Estado,
@@ -91,6 +93,11 @@ export class FichaColaborador {
     }
   }
 
+  /** Relê a ficha: a linha do tempo também ganhou um registro. */
+  protected async trocarFoto(): Promise<void> {
+    const c = await this.servico.obter(this.tipo(), Number(this.id())).catch(() => null);
+    if (c) this.pagina.set(c);
+  }
   private trocar(c: Colaborador, aviso: string): void {
     this.pagina.set(c);
     this.avisos.sucesso(aviso);

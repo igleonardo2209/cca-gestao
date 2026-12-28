@@ -119,6 +119,7 @@ const PAGINAS = [
   ['/calendario?visao=semana', 'Toda a escola'],
   ['/calendario/novo', 'Para quem é'],
   ['/aniversariantes', 'Turma ou setor'],
+  ['/mural', 'Intro Tarde'],
   ['/materiais', 'Passages 2'],
   ['/materiais/1', 'Total completo'],
   ['/materiais/novo', 'Dados do livro'],

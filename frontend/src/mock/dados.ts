@@ -1,3 +1,4 @@
+import type { FotoGravada } from './fotos';
 import type { DocumentoGravado } from './documentos';
 import { resultadosIniciais } from './resultados-iniciais';
 import {
@@ -43,7 +44,7 @@ export const MARCADOR = 'CCA_API_SIMULADA';
 /** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
 export interface AlunoGravado extends Omit<
   Aluno,
-  'responsaveis' | 'turmas' | 'frequencia' | 'notas' | 'restrito'
+  'responsaveis' | 'turmas' | 'frequencia' | 'notas' | 'restrito' | 'foto'
 > {
   responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
     responsavelId: number;
@@ -51,7 +52,7 @@ export interface AlunoGravado extends Omit<
 }
 
 /** As turmas do professor vêm do módulo de turmas, não do cadastro dele. */
-export type ColaboradorGravado = Omit<Colaborador, 'turmas'>;
+export type ColaboradorGravado = Omit<Colaborador, 'turmas' | 'foto'>;
 
 export interface UsuarioSimulado {
   /** Cadastro da pessoa em `equipe`. */
@@ -100,6 +101,7 @@ export interface Banco {
   notificacoes: NotificacaoGravada[];
   resultados: ResultadoGravado[];
   documentos: DocumentoGravado[];
+  fotos: FotoGravada[];
   parametros: Regras;
   cargos: Record<CargoEditavel, RegraCargo>;
   configuracao: Omit<Configuracao, 'regras' | 'idiomas'>;
@@ -109,7 +111,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 15;
+export const VERSAO_BANCO = 16;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -257,6 +259,7 @@ export const bancoInicial = (): Banco => {
     notificacoes: [],
     resultados: resultadosIniciais(pessoas.alunos, livros),
     documentos: [],
+    fotos: [],
     parametros: { ...REGRAS_PADRAO },
     cargos: structuredClone(CARGOS_PADRAO),
     configuracao: configuracaoInicial(),
@@ -267,7 +270,9 @@ export const bancoInicial = (): Banco => {
 
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
 const consulta = (...modulos: string[]) =>
-  [...modulos, 'materiais', 'calendario', 'comunicados', 'champions'].map((m) => `${m}:ver`);
+  [...modulos, 'materiais', 'calendario', 'comunicados', 'mural', 'champions'].map(
+    (m) => `${m}:ver`,
+  );
 
 /** Ponto de partida de cada cargo. A direção pode mudar em Usuários e permissões. */
 export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {

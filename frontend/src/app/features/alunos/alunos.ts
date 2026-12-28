@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,6 +17,7 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
 
 @Component({
   imports: [
+    Avatar,
     CabecalhoPagina,
     Celula,
     Estado,
@@ -79,7 +81,11 @@ import { Aluno, SituacaoAluno, TOM_SITUACAO } from './modelos';
           [termos]="termos"
         >
           <ng-template ccaCelula="nome" let-a
-            ><strong>{{ a.nome }}</strong></ng-template
+            ><span class="pessoa"
+              ><cca-avatar [nome]="a.nome" dono="alunos" [id]="a.id" [foto]="a.foto" /><strong>{{
+                a.nome
+              }}</strong></span
+            ></ng-template
           >
           <ng-template ccaCelula="situacao" let-a>
             <cca-etiqueta [tom]="tom[$any(a.situacao)]">{{

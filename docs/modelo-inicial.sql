@@ -248,6 +248,16 @@ BEGIN
 END $$;
 CREATE TRIGGER aluno_codigo_tg BEFORE INSERT OR UPDATE ON aluno
   FOR EACH ROW EXECUTE FUNCTION aluno_codigo();
+CREATE TABLE foto_perfil (             -- já recortada e reduzida; o arquivo original não é guardado
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  aluno_id bigint UNIQUE REFERENCES aluno ON DELETE CASCADE,
+  colaborador_id bigint UNIQUE REFERENCES colaborador ON DELETE CASCADE,
+  versao integer NOT NULL DEFAULT 1,    -- muda a cada troca
+  chave_objeto text NOT NULL UNIQUE,
+  tamanho integer NOT NULL CHECK (tamanho BETWEEN 1 AND 300000),
+  enviado_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
+  CHECK (num_nonnulls(aluno_id, colaborador_id) = 1)
+);
 CREATE INDEX aluno_nome_ix ON aluno (nome_busca text_pattern_ops);
 CREATE TABLE responsavel (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

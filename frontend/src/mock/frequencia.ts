@@ -1,3 +1,4 @@
+import { fotoDe } from './fotos';
 import {
   Aula,
   AulaEnviada,
@@ -287,6 +288,7 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
         const p = a?.presencas.find((x) => x.alunoId === alunoId);
         return {
           id,
+          foto: fotoDe(b, 'alunos', id),
           codigo,
           nome,
           situacao: p?.situacao ?? null,

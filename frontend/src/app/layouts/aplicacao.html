@@ -73,7 +73,11 @@
       @if (sessao.atual(); as s) {
         <button mat-button type="button" class="usuario" [matMenuTriggerFor]="conta">
           <span class="linha">
-            <cca-icone [desenho]="icones.conta" />
+            @if (s.foto) {
+              <cca-avatar [nome]="s.nome" dono="equipe" [id]="s.colaboradorId" [foto]="s.foto" />
+            } @else {
+              <cca-icone [desenho]="icones.conta" />
+            }
             <span class="quem"
               ><strong>{{ s.nome }}</strong
               ><small>{{ t('cargos.' + s.cargo) }}</small></span

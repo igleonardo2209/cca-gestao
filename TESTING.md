@@ -1,5 +1,29 @@
 # Testes
 
+## Fase 4, documentos acadêmicos (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 205 aprovados |
+| Navegador (`npm run e2e`) | 324 aprovados: 108 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari, em tela de iPhone | 42 aprovados |
+| Build de produção | Sem código de simulação |
+| Modelo do banco em PostgreSQL 16 vazio | Criado sem erros |
+| PDF | Uma página A4 por documento, também com nome longo, textos no limite e histórico de 12 livros |
+
+Não testado: impressão em papel, iPhone físico, Firefox, leitor de tela real.
+
+## Fase 4, usuários, permissões e configurações (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários (`npm test`) | 196 aprovados |
+| Navegador (`npm run e2e`) | 308 aprovados e 1 reprovado, no Chromium |
+| Motor do Safari, em tela de iPhone | 41 aprovados |
+| Build de produção | Sem código de simulação |
+
+O teste reprovado mostrou um defeito do dashboard: mover um cartão logo depois de arrastar outro embaralhava a ordem. Corrigido na etapa de documentos, em que a bateria completa passou.
+
 ## Fase 4, comunicados e notificações (28/12/2026)
 
 | Verificação | Resultado |

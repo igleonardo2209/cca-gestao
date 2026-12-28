@@ -1,3 +1,4 @@
+import { Avatar } from '../../shared/avatar';
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ import { Colaborador, TipoEquipe } from './modelos';
 /** Lista de professores ou de funcionários, conforme a rota. */
 @Component({
   imports: [
+    Avatar,
     CabecalhoPagina,
     Celula,
     Estado,
@@ -49,7 +51,11 @@ import { Colaborador, TipoEquipe } from './modelos';
           [termos]="termos"
         >
           <ng-template ccaCelula="nome" let-c
-            ><strong>{{ c.nome }}</strong></ng-template
+            ><span class="pessoa"
+              ><cca-avatar [nome]="c.nome" dono="equipe" [id]="c.id" [foto]="c.foto" /><strong>{{
+                c.nome
+              }}</strong></span
+            ></ng-template
           >
           <ng-template ccaCelula="situacao" let-c>
             <cca-etiqueta [tom]="c.ativo ? 'sucesso' : 'neutro'">{{

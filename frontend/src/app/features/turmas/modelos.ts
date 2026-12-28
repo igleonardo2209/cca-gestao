@@ -38,6 +38,7 @@ export interface TurmaResumo extends DadosTurma {
 }
 export interface AlunoDaTurma {
   id: number;
+  foto: number;
   codigo: string;
   nome: string;
   inicio: string;

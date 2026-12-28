@@ -38,7 +38,8 @@
     "relatorios": "Reports",
     "usuarios": "Users and permissions",
     "configuracoes": "Settings",
-    "seguranca": "Security and audit"
+    "seguranca": "Security and audit",
+    "mural": "Photo wall"
   },
   "menu": {
     "principal": "Main menu",
@@ -183,7 +184,8 @@
     "documento_sem_turma": "This student is not in any active class.",
     "documento_sem_aulas": "There are no recorded lessons in this period.",
     "documento_sem_conclusao": "This book is not recorded as completed with a pass.",
-    "documento_sem_historico": "This student has no academic record yet."
+    "documento_sem_historico": "This student has no academic record yet.",
+    "foto_invalida": "Use a JPG, PNG or WebP photo."
   },
   "tabela": {
     "buscar": "Search",
@@ -585,7 +587,9 @@
     "DOCUMENTO_MATRICULA": "Issued: enrollment statement {{numero}}",
     "DOCUMENTO_FREQUENCIA": "Issued: attendance statement {{numero}}",
     "DOCUMENTO_CONCLUSAO": "Issued: certificate of completion {{numero}}",
-    "DOCUMENTO_HISTORICO": "Issued: transcript {{numero}}"
+    "DOCUMENTO_HISTORICO": "Issued: transcript {{numero}}",
+    "FOTO": "Photo updated",
+    "FOTO_REMOVIDA": "Photo removed"
   },
   "dias_curtos": {
     "1": "Mon",
@@ -1455,7 +1459,8 @@
     "relatorios:ver": "View reports",
     "usuarios:ver": "Manage users and permissions",
     "configuracoes:ver": "Change settings",
-    "seguranca:ver": "View security and audit"
+    "seguranca:ver": "View security and audit",
+    "mural:ver": "View the photo wall"
   },
   "historico": {
     "titulo": "Change history",
@@ -1593,5 +1598,42 @@
     "emitir_ajuda": "Check the preview below. Once issued, the document gets a number and no longer changes. The document text is always in Portuguese.",
     "periodo_invalido": "Check the dates: the start comes before the end, and the end is not after today.",
     "pronto": "Document issued. Ready to print."
+  },
+  "fotos": {
+    "titulo": "Profile photo",
+    "adicionar": "Add photo",
+    "trocar": "Change photo",
+    "remover": "Remove photo",
+    "ajustar": "Adjust the photo",
+    "ajuda": "Drag the photo or use the controls to center the face.",
+    "zoom": "Zoom in",
+    "horizontal": "Move sideways",
+    "vertical": "Move up or down",
+    "usar": "Use this photo",
+    "salva": "Photo saved.",
+    "removida": "Photo removed.",
+    "remover_titulo": "Remove the photo?",
+    "remover_texto": "{{nome}} will be shown with initials again.",
+    "onde": "Shown at the top of the system and on the school photo wall."
+  },
+  "mural": {
+    "descricao": "People active at the school. Photos are added on each person’s record.",
+    "imprimir": "Print photo wall",
+    "mostrar": "Show",
+    "todos": "Everyone",
+    "turma": "Class",
+    "todas": "All",
+    "buscar": "Search by name",
+    "sem_foto": "Only people without a photo",
+    "ninguem": "No one matches these filters.",
+    "sem_turma": "Students without a class",
+    "professor": "Teacher",
+    "ver": "View photo wall",
+    "DIRECAO": "Management",
+    "COORDENACAO": "Coordination",
+    "SECRETARIA": "Front office",
+    "OUTRO": "Other staff",
+    "PROFESSOR": "Teachers",
+    "ALUNO": "Students"
   }
 }

@@ -1,3 +1,4 @@
+import { fotoDe } from './fotos';
 import { Passo, Resultado } from '../app/features/ano-letivo/modelos';
 import { Avaliacao } from '../app/features/materiais/modelos';
 import {
@@ -184,7 +185,7 @@ function detalhe(b: Banco, t: TurmaGravada): Turma {
     alunos: t.vinculos
       .map(({ alunoId, inicio, fim, saida, desde }) => {
         const { id, codigo, nome } = b.alunos.find((a) => a.id === alunoId)!;
-        return { id, codigo, nome, inicio, fim, saida, desde };
+        return { id, foto: fotoDe(b, 'alunos', id), codigo, nome, inicio, fim, saida, desde };
       })
       .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
     substituicoes: t.substituicoes

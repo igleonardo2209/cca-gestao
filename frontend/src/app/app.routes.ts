@@ -252,6 +252,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'mural',
+        canActivate: [exigePermissao('mural:ver')],
+        loadComponent: () => import('./features/mural/mural').then((m) => m.PaginaMural),
+      },
+      {
         path: 'comunicados',
         canActivate: [exigePermissao('comunicados:ver')],
         children: [

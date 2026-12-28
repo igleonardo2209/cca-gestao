@@ -34,6 +34,8 @@ export interface DadosColaborador {
 }
 export interface Colaborador extends DadosColaborador {
   id: number;
+  /** Versão da foto de perfil; 0 quando não há. */
+  foto: number;
   codigo: string;
   tipo: TipoEquipe;
   ausencias: Ausencia[];
