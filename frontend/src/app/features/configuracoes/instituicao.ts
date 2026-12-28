@@ -134,6 +134,8 @@ import { SecaoConfiguracao } from './secao';
   styles: `
     .logo {
       justify-self: start;
+      align-self: start;
+      width: fit-content;
       max-width: 100%;
       box-sizing: border-box;
       padding: 12px 20px;
@@ -146,7 +148,9 @@ import { SecaoConfiguracao } from './secao';
     }
     img {
       display: block;
-      max-width: min(100%, 240px);
+      width: auto;
+      height: auto;
+      max-width: 200px;
       max-height: 120px;
     }
   `,

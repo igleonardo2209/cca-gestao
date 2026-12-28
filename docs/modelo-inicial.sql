@@ -15,8 +15,9 @@ CREATE TABLE unidade (
 );
 CREATE TABLE instituicao (
   id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  cnpj varchar(14), razao_social text, nome_fantasia text NOT NULL,
-  endereco text, telefone text, email text, responsavel_legal text,
+  cnpj varchar(14) CHECK (cnpj ~ '^[0-9A-Z]{12}[0-9]{2}$'), razao_social text, nome_fantasia text NOT NULL,
+  endereco text, telefone text, email text, responsavel_legal text, cargo_responsavel text,
+  logo bytea, logo_tipo text CHECK (logo_tipo IN ('image/png','image/jpeg','image/webp')),
   cabecalho_documentos text, rodape_documentos text, informacoes text,
   opcoes_documentos jsonb NOT NULL DEFAULT '{}'
 );
@@ -46,7 +47,8 @@ CREATE TABLE colaborador_historico (
 CREATE TABLE perfil (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   codigo text NOT NULL UNIQUE,          -- DIRECAO, COORDENACAO, SECRETARIA, PROFESSOR
-  nome text NOT NULL, protegido boolean NOT NULL DEFAULT false
+  nome text NOT NULL, protegido boolean NOT NULL DEFAULT false,  -- direção: tem tudo e não se edita
+  alcance text NOT NULL DEFAULT 'TODOS' CHECK (alcance IN ('TODOS','PROPRIAS_TURMAS'))
 );
 CREATE TABLE permissao (
   codigo text PRIMARY KEY,              -- ex.: aluno:editar
@@ -55,7 +57,6 @@ CREATE TABLE permissao (
 );
 CREATE TABLE perfil_permissao (
   perfil_id bigint REFERENCES perfil, permissao_codigo text REFERENCES permissao,
-  escopo text NOT NULL DEFAULT 'TODOS' CHECK (escopo IN ('TODOS','PROPRIAS_TURMAS')),
   PRIMARY KEY (perfil_id, permissao_codigo)
 );
 CREATE TABLE usuario (
@@ -67,7 +68,7 @@ CREATE TABLE usuario (
   trocar_senha boolean NOT NULL DEFAULT true,
   tentativas_falhas smallint NOT NULL DEFAULT 0, bloqueado_em timestamptz,
   totp_segredo_cifrado bytea, totp_ativo boolean NOT NULL DEFAULT false,
-  ativo boolean NOT NULL DEFAULT true,
+  ativo boolean NOT NULL DEFAULT true, ultimo_acesso timestamptz,
   preferencias jsonb NOT NULL DEFAULT '{}'  -- idioma, tema, texto, dashboard, notificações
 );
 CREATE UNIQUE INDEX usuario_email_uk ON usuario (lower(email));

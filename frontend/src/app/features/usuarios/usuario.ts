@@ -130,7 +130,9 @@ import { UsuariosService } from './usuarios.service';
             <button mat-flat-button [disabled]="ocupado()">{{ t('usuarios.salvar') }}</button>
           </div>
         </form>
-        <cca-linha-do-tempo [movimentos]="x.movimentos" />
+        @if (x.movimentos.length) {
+          <cca-linha-do-tempo [movimentos]="x.movimentos" />
+        }
       } @else if (pagina.error()) {
         <cca-estado tipo="erro"
           ><button mat-stroked-button type="button" (click)="pagina.reload()">
