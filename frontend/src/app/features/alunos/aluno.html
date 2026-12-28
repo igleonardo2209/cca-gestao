@@ -47,11 +47,11 @@
                 }
               }
               @if (turmaAtual(p.idioma); as x) {
-                @if (notas(x.id); as n) {
+                @if (notas(x.chave); as n) {
                   <span class="suave"
                     >{{ t(n.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}:
                     {{ n.media | nota }} ·
-                    <a [routerLink]="['/avaliacoes', x.id, 'boletim', a.id]">{{
+                    <a [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
                       t('boletim.titulo')
                     }}</a></span
                   >
@@ -126,26 +126,46 @@
           }}</a>
         </div>
       }
+      @if (livrosFeitos().length) {
+        <h3>{{ t('alunos.livros_feitos') }}</h3>
+        <ul class="itens">
+          @for (n of livrosFeitos(); track n.chave) {
+            <li>
+              <span>
+                <strong>{{ n.livro }}</strong>
+                <span class="suave"
+                  >{{ n.turma }} · {{ t('notas.media') }}: {{ n.media | nota }} ·
+                  <a [routerLink]="['/avaliacoes', n.chave, 'boletim', a.id]">{{
+                    t('boletim.titulo')
+                  }}</a></span
+                >
+              </span>
+              @if (n.resultado) {
+                <cca-etiqueta [tom]="tomResultado[n.resultado]">{{
+                  t('fechamento.' + n.resultado)
+                }}</cca-etiqueta>
+              }
+            </li>
+          }
+        </ul>
+      }
       @if (anteriores().length) {
         <h3>{{ t('turmas.anteriores') }}</h3>
         <ul class="itens">
           @for (x of anteriores(); track $index) {
             <li>
               <span>
-                <strong>{{ x.nome }} ({{ x.ano }})</strong>
+                <strong>{{ x.nome }}</strong>
                 <span class="suave"
                   >{{ x.livro }} · {{ x.professor }} · {{ x.inicio | dataLocal }} –
                   {{ x.fim | dataLocal }} · {{ t('saidas.' + x.saida) }}</span
                 >
-                @if (x.saida !== 'TRANSFERENCIA' && notas(x.id); as n) {
-                  @if (n.resultado) {
-                    <cca-etiqueta [tom]="tomResultado[n.resultado]">{{
-                      t('fechamento.' + n.resultado)
-                    }}</cca-etiqueta>
+                @if (x.saida !== 'TRANSFERENCIA' && notas(x.chave); as n) {
+                  @if (!n.fechado) {
+                    <a [routerLink]="['/avaliacoes', x.chave, 'boletim', a.id]">{{
+                      t('boletim.titulo')
+                    }}</a>
                   }
-                  <a [routerLink]="['/avaliacoes', x.id, 'boletim', a.id]">{{
-                    t('boletim.titulo')
-                  }}</a>
                 }
               </span>
             </li>

@@ -1,5 +1,17 @@
 # Testes
 
+## Executados na Fase 3, turma permanente (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 106 aprovados, incluindo mudança de livro, virada do ano, livro refeito, fim do curso e reabertura de livro anterior |
+| Navegador | 201 aprovados: 67 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari | 29 fluxos aprovados, incluindo mudança de livro e escolha do emoji |
+| Build de produção | Aprovado, sem código de simulação |
+| Modelo do banco | Carregado sem erro no PostgreSQL 16 |
+
+O fechamento na tela foi testado com o livro encurtado para uma prova. Um iPhone físico não foi testado.
+
 ## Executados na Fase 3, ano letivo (28/12/2026)
 
 | Verificação | Resultado |

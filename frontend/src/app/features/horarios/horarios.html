@@ -14,16 +14,6 @@
     >
   } @else {
     <div class="filtros">
-      @if (anos().length > 1) {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ t('turmas.ano') }}</mat-label>
-          <select matNativeControl #y (change)="filtrar('ano', y.value)">
-            @for (a of anos(); track a) {
-              <option [value]="a" [selected]="a === anoAtual()">{{ a }}</option>
-            }
-          </select>
-        </mat-form-field>
-      }
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ t('livros.idioma') }}</mat-label>
         <select matNativeControl #i (change)="filtrar('idioma', i.value)">
@@ -86,7 +76,12 @@
                     [class.outro]="b.item.idioma !== idiomas()[0]"
                   >
                     <span class="numero">{{ b.inicio }}–{{ b.fim }}</span>
-                    <strong>{{ b.item.nome }}</strong>
+                    <strong>
+                      @if (b.item.emoji) {
+                        <span aria-hidden="true">{{ b.item.emoji }} </span>
+                      }
+                      {{ b.item.nome }}</strong
+                    >
                     <span>{{ b.item.substituto?.nome ?? b.item.professor }}</span>
                     @if (b.item.substituto) {
                       <em>{{ t('horarios.substituindo') }}</em>

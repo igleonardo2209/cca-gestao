@@ -22,13 +22,24 @@ import {
 } from './calculo-notas';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
-import { doAluno } from './frequencia';
-import { desdeDe, emAberto, provasDe, travaDasNotas } from './regras-turma';
+import { noLivro } from './frequencia';
+import {
+  chaveDe,
+  ciclosDe,
+  desdeDe,
+  diaLetivo,
+  emAberto,
+  porChave,
+  provasDe,
+  travaDasNotas,
+} from './regras-turma';
 import { TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AvaliacaoGravada extends DadosAvaliacao {
   id: number;
   turmaId: number;
+  /** Livro da turma (`TurmaGravada.ciclo`). */
+  ciclo: number;
   /** Unidades cobertas, como "1-2". */
   prova: string;
   professorId: number;
@@ -52,6 +63,7 @@ export interface ObservacaoGravada {
   id: number;
   alunoId: number;
   turmaId: number;
+  ciclo: number;
   texto: string;
   por: string;
   em: string;
@@ -60,12 +72,13 @@ export interface ObservacaoGravada {
 type Avaliacao = Omit<AvaliacaoGravada, 'id' | 'professorId'> & { id: number | null };
 
 const doTurma = (b: Banco, t: TurmaGravada, prova: string) =>
-  b.avaliacoes.filter((a) => a.turmaId === t.id && a.prova === prova);
+  b.avaliacoes.filter((a) => a.turmaId === t.id && a.ciclo === t.ciclo && a.prova === prova);
 const notaDe = (b: Banco, avaliacaoId: number | null, alunoId: number) =>
   b.notas.find((n) => n.avaliacaoId === avaliacaoId && n.alunoId === alunoId);
 const melhorDe = (n?: NotaGravada) => (n ? Math.max(...n.tentativas.map((x) => x.valor)) : null);
 const maiorId = (lista: { id: number }[]) => Math.max(0, ...lista.map((x) => x.id));
 const nomeDe = (b: Banco, id: number) => b.equipe.find((c) => c.id === id)!.nome;
+const raiz = (b: Banco, t: TurmaGravada) => b.turmas.find((x) => x.id === t.id)!;
 const livroDe = (b: Banco, t: TurmaGravada) => b.livros.find((l) => l.id === t.livroId)!;
 
 /** Quem está na turma; na encerrada, quem ficou até o fim. */
@@ -84,6 +97,7 @@ export const alunosDe = (b: Banco, t: TurmaGravada) =>
 const padrao = (t: TurmaGravada, prova: string, c: Criterio): Avaliacao => ({
   id: null,
   turmaId: t.id,
+  ciclo: t.ciclo,
   prova,
   criterio: c.nome,
   nome: c.nome,
@@ -102,6 +116,20 @@ function avaliacoesDe(b: Banco, t: TurmaGravada, prova: string): Avaliacao[] {
 
 // ───────────── Cálculo por aluno ─────────────
 
+/** Turmas do mesmo livro de onde o aluno veio, da mais recente para a mais antiga. */
+function origens(b: Banco, t: TurmaGravada, alunoId: number): TurmaGravada[] {
+  return b.turmas
+    .filter((x) => x.id !== t.id)
+    .flatMap(ciclosDe)
+    .filter((x) => x.livroId === t.livroId)
+    .flatMap((x) =>
+      x.vinculos
+        .filter((v) => v.alunoId === alunoId && ['TRANSFERENCIA', 'RETIRADA'].includes(v.saida!))
+        .map((v) => ({ x, inicio: v.inicio })),
+    )
+    .sort((x, y) => y.inicio.localeCompare(x.inicio) || y.x.id - x.x.id)
+    .map(({ x }) => x);
+}
 /** A nota é do aluno no livro: quem troca de turma traz as suas, até receber nota na turma nova. */
 function trazidas(
   b: Banco,
@@ -110,13 +138,7 @@ function trazidas(
   prova: string,
   criterio: string,
 ): Avaliacao[] {
-  const outras = b.turmas
-    .filter((x) => x.id !== t.id && x.livroId === t.livroId && x.ano === t.ano)
-    .flatMap((x) =>
-      x.vinculos.filter((v) => v.alunoId === alunoId).map((v) => ({ x, inicio: v.inicio })),
-    )
-    .sort((x, y) => y.inicio.localeCompare(x.inicio) || y.x.id - x.x.id);
-  for (const { x } of outras) {
+  for (const x of origens(b, t, alunoId)) {
     const comNota = doTurma(b, x, prova).filter(
       (a) => a.criterio === criterio && notaDe(b, a.id, alunoId),
     );
@@ -124,6 +146,8 @@ function trazidas(
   }
   return [];
 }
+export const frequenciaNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
+  noLivro(b, [t, ...origens(b, t, alunoId)], alunoId);
 
 interface CriterioDoAluno extends NotaCriterio {
   avaliacoes: Avaliacao[];
@@ -172,21 +196,28 @@ export function resultadosDoAluno(b: Banco, t: TurmaGravada, alunoId: number) {
   return { porProva, livro: resultadoDoLivro(porProva) };
 }
 const resultadoFinal = (b: Banco, t: TurmaGravada, alunoId: number) =>
-  b.resultados.find((r) => r.turmaId === t.id && r.alunoId === alunoId)?.resultado ?? null;
+  b.resultados.find((r) => r.turmaId === t.id && r.ciclo === t.ciclo && r.alunoId === alunoId);
 
-/** Um resumo por turma em que o aluno esteve; a transferida segue na turma nova. */
+/** Um resumo por livro que o aluno fez em cada turma; o transferido segue na turma nova. */
 export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
   const u = b.usuarios.find((x) => x.email === b.sessao)!;
   return turmasVisiveis(b, u)
+    .flatMap(ciclosDe)
     .filter(
       (t) =>
         t.avaliacao && t.vinculos.some((v) => v.alunoId === alunoId && v.saida !== 'TRANSFERENCIA'),
     )
-    .map((t) => ({
-      turmaId: t.id,
-      ...resultadosDoAluno(b, t, alunoId).livro,
-      resultado: resultadoFinal(b, t, alunoId),
-    }));
+    .map((t) => {
+      const final = resultadoFinal(b, t, alunoId);
+      return {
+        chave: chaveDe(t),
+        turma: t.nome,
+        livro: livroDe(b, t).nome,
+        ...resultadosDoAluno(b, t, alunoId).livro,
+        resultado: final?.resultado ?? null,
+        fechado: !!t.passado || !!final,
+      };
+    });
 }
 
 // ───────────── Telas ─────────────
@@ -197,7 +228,7 @@ const podeLancar = (t: TurmaGravada, u: UsuarioSimulado) =>
 function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
   const hoje = hojeIso();
   const r: PainelNotas = { turmas: [], recuperacao: [] };
-  for (const t of turmas.filter(emAberto)) {
+  for (const t of turmas.flatMap(ciclosDe).filter(emAberto)) {
     const alunos = t.avaliacao ? alunosDe(b, t) : [];
     const provas = provasDe(t);
     const medias: number[] = [];
@@ -227,7 +258,7 @@ function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
           id,
           codigo,
           nome,
-          turmaId: t.id,
+          turmaId: chaveDe(t),
           turma: t.nome,
           prova: i + 1,
           unidades: provas[i],
@@ -239,6 +270,8 @@ function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
     }
     r.turmas.push({
       id: t.id,
+      chave: chaveDe(t),
+      emoji: t.emoji,
       nome: t.nome,
       livro: livroDe(b, t).nome,
       professor: nomeDe(b, t.professorId),
@@ -253,8 +286,13 @@ function painel(b: Banco, turmas: TurmaGravada[]): PainelNotas {
 
 function grade(b: Banco, t: TurmaGravada, u: UsuarioSimulado): NotasDaTurma {
   return {
-    id: t.id,
+    chave: chaveDe(t),
     nome: t.nome,
+    livros: ciclosDe(raiz(b, t)).map((c) => ({
+      chave: chaveDe(c),
+      livro: livroDe(b, c).nome,
+      atual: !c.passado,
+    })),
     livro: livroDe(b, t).nome,
     professor: nomeDe(b, t.professorId),
     provas: provasDe(t),
@@ -297,7 +335,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
   const { criterios, mediaMinima } = t.avaliacao!;
   const avaliacoes = avaliacoesDe(b, t, prova);
   return {
-    turmaId: t.id,
+    turmaId: chaveDe(t),
     turma: t.nome,
     livro: livroDe(b, t).nome,
     prova: n,
@@ -305,7 +343,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
     mediaMinima,
     criterios,
     podeLancar: podeLancar(t, u),
-    avaliacoes: avaliacoes.map(({ turmaId: _t, prova: _p, ...a }): AvaliacaoTurma => {
+    avaliacoes: avaliacoes.map(({ turmaId: _t, ciclo: _c, prova: _p, ...a }): AvaliacaoTurma => {
       const gravada = b.avaliacoes.find((x) => x.id === a.id);
       return {
         ...a,
@@ -346,17 +384,18 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
   const colunas = provas.map((p) => criteriosDoAluno(b, t, id, p));
   const resultados = colunas.map((c, i) => julgar(t, id, provas[i], c));
   const usadas = new Set(colunas.flat().flatMap((c) => c.avaliacoes.map((a) => a.id)));
+  const final = resultadoFinal(b, t, id);
   const observar = 'boletim:observar' in PERMISSOES[u.cargo] && emAberto(t);
   const todas = PERMISSOES[u.cargo]['boletim:observar'] === 'TODOS';
   return {
     aluno: { id, codigo, nome },
-    turmaId: t.id,
+    turmaId: chaveDe(t),
     turma: t.nome,
     idioma: t.idioma,
     livro: livro.nome,
     nivel: livro.nivel,
     professor: nomeDe(b, t.professorId),
-    ano: t.ano,
+    ano: final?.ano ?? Math.max(t.ano, new Date().getFullYear()),
     mediaMinima: t.avaliacao.mediaMinima,
     provas,
     criterios: t.avaliacao.criterios.map((c, i) => ({
@@ -372,11 +411,11 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
     })),
     resultados,
     ...resultadoDoLivro(resultados),
-    resultado: resultadoFinal(b, t, id),
-    frequencia: doAluno(b, id, t.idioma, t.ano),
+    resultado: final?.resultado ?? null,
+    frequencia: frequenciaNoLivro(b, t, id),
     observacoes: b.observacoes
-      .filter((o) => o.alunoId === id && o.turmaId === t.id)
-      .map(({ alunoId: _a, turmaId: _t, ...o }) => ({
+      .filter((o) => o.alunoId === id && o.turmaId === t.id && o.ciclo === t.ciclo)
+      .map(({ alunoId: _a, turmaId: _t, ciclo: _c, ...o }) => ({
         ...o,
         podeRemover: observar && (todas || o.por === u.nome),
       })),
@@ -410,6 +449,7 @@ function criar(
     ...d,
     id: maiorId(b.avaliacoes) + 1,
     turmaId: t.id,
+    ciclo: t.ciclo,
     prova,
     professorId: u.cargo === 'PROFESSOR' ? u.colaboradorId : t.professorId,
   };
@@ -478,7 +518,7 @@ function recuperar(
     notaValida(e.valor, alvo.maximo) &&
       dataValida(e.data) &&
       e.data <= hojeIso() &&
-      e.data.slice(0, 4) === String(t.ano),
+      diaLetivo(b, e.data),
   );
   const nota = notaDe(b, e.avaliacaoId, e.alunoId)!;
   nota.tentativas.push({ valor: e.valor, data: e.data });
@@ -517,7 +557,7 @@ function desfazerRecuperacao(
   });
 }
 
-function conferirAvaliacao(t: TurmaGravada, d: DadosAvaliacao): DadosAvaliacao {
+function conferirAvaliacao(b: Banco, t: TurmaGravada, d: DadosAvaliacao): DadosAvaliacao {
   exigirValido(
     d.nome.trim() &&
       t.avaliacao!.criterios.some((c) => c.nome === d.criterio) &&
@@ -527,7 +567,7 @@ function conferirAvaliacao(t: TurmaGravada, d: DadosAvaliacao): DadosAvaliacao {
       d.peso > 0 &&
       d.peso <= 100 &&
       doisDecimais(d.peso) &&
-      (d.data === null || (dataValida(d.data) && d.data.slice(0, 4) === String(t.ano))),
+      (d.data === null || (dataValida(d.data) && diaLetivo(b, d.data))),
   );
   const { criterio, data, maximo, peso } = d;
   return { criterio, data, maximo, peso, nome: d.nome.trim(), descricao: d.descricao.trim() };
@@ -541,7 +581,7 @@ function novaAvaliacao(
   e: DadosAvaliacao & { padrao: boolean },
   u: UsuarioSimulado,
 ): void {
-  const d = conferirAvaliacao(t, e);
+  const d = conferirAvaliacao(b, t, e);
   const vazio = !doTurma(b, t, prova).some((a) => a.criterio === d.criterio);
   if (e.padrao && !vazio) throw new Falha(409, 'conflito');
   if (!e.padrao && vazio)
@@ -559,7 +599,7 @@ function novaAvaliacao(
   criar(b, t, prova, d, u);
 }
 function editarAvaliacao(b: Banco, t: TurmaGravada, a: AvaliacaoGravada, e: DadosAvaliacao): void {
-  const d = conferirAvaliacao(t, e);
+  const d = conferirAvaliacao(b, t, e);
   const notas = b.notas.filter((n) => n.avaliacaoId === a.id);
   if (notas.length && d.criterio !== a.criterio) throw new Falha(409, 'avaliacao_com_notas');
   if (notas.length && d.data && d.data > hojeIso())
@@ -581,11 +621,10 @@ export function rotasNotas(
     exigir('avaliacoes:ver');
     return painel(b, turmasVisiveis(b, u));
   }
-  const rota = /^\/api\/turmas\/(\d+)\/(notas|boletins)(?:\/(\d+)(\/.+)?)?$/.exec(url);
+  const rota = /^\/api\/turmas\/([\d-]+)\/(notas|boletins)(?:\/(\d+)(\/.+)?)?$/.exec(url);
   if (!rota) return undefined;
   exigir('avaliacoes:ver');
-  const t = turmasVisiveis(b, u).find((x) => x.id === Number(rota[1]));
-  if (!t) throw new Falha(404, 'nao_encontrado');
+  const t = porChave(turmasVisiveis(b, u), rota[1]);
   const [, , tipo, numero, resto = ''] = rota;
   if (!numero) return tipo === 'notas' && metodo === 'GET' ? grade(b, t, u) : undefined;
 
@@ -604,6 +643,7 @@ export function rotasNotas(
         id: maiorId(b.observacoes) + 1,
         alunoId,
         turmaId: t.id,
+        ciclo: t.ciclo,
         texto,
         por: u.nome,
         em: new Date().toISOString(),

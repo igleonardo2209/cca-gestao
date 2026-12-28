@@ -20,7 +20,7 @@ const trocarPara = async (page: Page, cargo: string) => {
   });
   await entrarComo(page, cargo);
 };
-const fechamento = (page: Page) => page.getByRole('region', { name: 'Fechamento do ano' });
+const fechamento = (page: Page) => page.getByRole('region', { name: 'Fechamento do livro' });
 const etapa = async (page: Page, acao: string) => {
   await fechamento(page).getByRole('button', { name: acao }).click();
   await semProblemas(page);
@@ -50,14 +50,37 @@ test('professor finaliza, coordenação revisa, direção confirma e o aluno ava
 
   await trocarPara(page, 'Direção');
   await page.goto('/avaliacoes/1');
-  await etapa(page, 'Confirmar resultado');
-  await expect(fechamento(page)).toContainText('Resultado final');
+  await fechamento(page).getByRole('button', { name: 'Confirmar resultado' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText(
+    'A turma continua a mesma e passa para Interchange 1.',
+  );
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmar resultado' }).click();
+  // Mesma turma, livro novo e ainda sem notas.
+  await expect(page.getByRole('heading', { name: 'Notas de Intro Tarde' })).toBeVisible();
+  await expect(page.locator('cca-cabecalho-pagina')).toContainText('Interchange 1');
+  await expect(fechamento(page)).toContainText('Notas em aberto');
   await semProblemas(page);
-  await page.goto('/avaliacoes/1/boletim/7');
+  await page.getByRole('link', { name: 'Interchange Intro (anterior)' }).click();
+  await expect(fechamento(page)).toContainText('Resultado final');
+  await expect(fechamento(page)).toContainText('Livro fechado');
+  await semProblemas(page);
+  await page.goto('/avaliacoes/1-1/boletim/7');
   await expect(page.locator('.folha')).toContainText('Reprovado');
+
+  await page.goto('/turmas/1');
+  await expect(page.getByText('Ativa', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Alunos (3)' })).toBeVisible();
+  await expect(page.getByText('Livro atual')).toBeVisible();
+  await expect(page.getByText('Reprovado, a turma mudou de livro')).toBeVisible();
+  await expect(
+    page.getByText('Mudou de livro: de Interchange Intro para Interchange 1'),
+  ).toBeVisible();
+  await semProblemas(page);
+
   await page.goto('/alunos/1');
   await expect(page.getByText('Aprovado em Interchange Intro (2027)')).toBeVisible();
-  await expect(page.locator('main')).toContainText('Interchange 1');
+  await expect(page.getByRole('heading', { name: 'Livros anteriores' })).toBeVisible();
+  await expect(page.locator('main').getByRole('link', { name: 'Intro Tarde' })).toBeVisible();
   await semProblemas(page);
 });
 
@@ -76,7 +99,7 @@ test('reabrir exige motivo e volta ao começo', async ({ page }) => {
   await expect(janela).toHaveCount(0);
   await expect(fechamento(page)).toContainText('Notas em aberto');
   await page.goto('/turmas/1');
-  await expect(page.getByText('Notas reabertas: Nota trocada')).toBeVisible();
+  await expect(page.getByText('Notas de Interchange Intro reabertas: Nota trocada')).toBeVisible();
 });
 
 test('quem entra depois tem as unidades anteriores opcionais, e a secretaria pode mudar', async ({
@@ -117,8 +140,10 @@ test('direção cadastra um ano letivo e ele aparece ao criar turma', async ({ p
   await janela.getByRole('button', { name: 'Salvar ano letivo' }).click();
   await expect(janela).toHaveCount(0);
   await page.getByLabel('Ano letivo').selectOption('2029');
-  await expect(page.getByText('Nenhuma turma neste ano.')).toBeVisible();
+  await expect(page.getByText('Nenhum livro fechado neste ano.')).toBeVisible();
   await expect(page.getByText('De 01/02/2029 a 10/12/2029')).toBeVisible();
   await page.goto('/turmas/nova');
-  await expect(page.getByLabel('Ano letivo').getByRole('option', { name: '2029' })).toHaveCount(1);
+  await expect(page.getByLabel('Ano de início').getByRole('option', { name: '2029' })).toHaveCount(
+    1,
+  );
 });

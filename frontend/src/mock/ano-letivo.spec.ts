@@ -1,7 +1,7 @@
 import { Aluno } from '../app/features/alunos/modelos';
 import { AnoLetivo, DetalheAno, Fechamento } from '../app/features/ano-letivo/modelos';
 import { Boletim, Lancamento, NotasDaTurma, PainelNotas } from '../app/features/avaliacoes/modelos';
-import { MinhasAulas } from '../app/features/frequencia/modelos';
+import { Aula, MinhasAulas } from '../app/features/frequencia/modelos';
 import { Turma } from '../app/features/turmas/modelos';
 import { responder } from './api-simulada';
 import { Banco, bancoInicial } from './dados';
@@ -23,8 +23,9 @@ const falha = (acao: () => unknown): string => {
 const aluno = (id: number) => chamar<Aluno>('GET', `alunos/${id}`);
 const livroDo = (id: number, idioma = 'Inglês') =>
   b.alunos.find((a) => a.id === id)!.percursos.find((p) => p.idioma === idioma)!;
-const avancar = (acao: string, turma = 1) => chamar('POST', `turmas/${turma}/fechamento`, { acao });
-const reabrir = (turma = 1, motivo = 'Nota trocada') =>
+const avancar = (acao: string, turma: number | string = 1) =>
+  chamar('POST', `turmas/${turma}/fechamento`, { acao });
+const reabrir = (turma: number | string = 1, motivo = 'Nota trocada') =>
   chamar('POST', `turmas/${turma}/fechamento/reabrir`, { motivo });
 
 /** Completa as notas que faltam, todas acima do mínimo. */
@@ -54,7 +55,7 @@ function completar(turmaId = 1): void {
   });
 }
 /** Professor, coordenação e direção, cada um na sua etapa. */
-function fechar(turma = 1): Fechamento {
+function fechar(turma: number | string = 1): Fechamento {
   entrar('professor');
   avancar('FINALIZAR', turma);
   entrar('coordenacao');
@@ -71,7 +72,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-describe('fechamento do ano', () => {
+describe('fechamento do livro', () => {
   it('não anda com nota faltando e diz quais unidades faltam', () => {
     const f = chamar('GET', 'turmas/1/fechamento');
     expect(f.alunos[0].resultado).toBeNull();
@@ -93,29 +94,118 @@ describe('fechamento do ano', () => {
     expect(avancar('REVISAR').etapa).toBe('REVISADA');
     expect(falha(() => avancar('CONFIRMAR'))).toBe('sem_permissao');
     entrar('direcao');
-    expect(avancar('CONFIRMAR')).toMatchObject({ etapa: 'CONFIRMADA', acao: null, conferir: [] });
+    expect(avancar('CONFIRMAR')).toMatchObject({ etapa: 'ABERTA', livro: 'Interchange 1' });
+    expect(chamar('GET', 'turmas/1-1/fechamento')).toMatchObject({
+      etapa: 'CONFIRMADA',
+      acao: null,
+      conferir: [],
+      passado: true,
+    });
   });
 
-  it('aprovado avança de livro; quem termina em recuperação é reprovado e fica no mesmo', () => {
+  it('a turma continua a mesma e muda de livro com quem passou; o reprovado sai e fica no mesmo', () => {
     completar();
-    const f = fechar();
-    const r = Object.fromEntries(f.alunos.map((a) => [a.id, a.resultado]));
+    const antes = structuredClone(b.turmas[0]);
+    fechar();
+    const r = Object.fromEntries(
+      chamar('GET', 'turmas/1-1/fechamento').alunos.map((a) => [a.id, a.resultado]),
+    );
     expect(r).toMatchObject({ 1: 'APROVADO', 7: 'REPROVADO' });
+    const { id, codigo, nome, emoji, professorId, horarios } = antes;
+    expect(b.turmas[0]).toMatchObject({
+      ...{ id, codigo, nome, emoji, professorId, horarios },
+      situacao: 'ATIVA',
+      livroId: 2,
+      ciclo: 2,
+    });
+    const t = chamar<Turma>('GET', 'turmas/1');
+    expect(t.livros.map((l) => [l.chave, l.livro, l.atual])).toEqual([
+      ['1-1', 'Interchange Intro', false],
+      ['1', 'Interchange 1', true],
+    ]);
+    expect(t.alunos.find((a) => a.id === 7)!.saida).toBe('REPROVACAO');
+    expect(t.alunos.find((a) => a.id === 1)!.fim).toBeNull();
     expect(livroDo(1)).toMatchObject({ livroId: 2, situacao: 'EM_CURSO' });
     expect(livroDo(7)).toMatchObject({ livroId: 1, situacao: 'EM_CURSO' });
-    expect(b.turmas[0].situacao).toBe('ENCERRADA');
-    expect(chamar<Boletim>('GET', 'turmas/1/boletins/7').resultado).toBe('REPROVADO');
-    expect(aluno(1).notas.find((n) => n.turmaId === 1)!.resultado).toBe('APROVADO');
     expect(aluno(1).movimentos.some((m) => m.tipo === 'APROVADO')).toBe(true);
     // O espanhol da mesma aluna não muda.
     expect(livroDo(1, 'Espanhol')).toMatchObject({ livroId: 9, situacao: 'EM_CURSO' });
-    expect(aluno(1).turmas.find((t) => t.id === 5)!.fim).toBeNull();
+    expect(aluno(1).turmas.find((x) => x.id === 5)!.fim).toBeNull();
   });
 
-  it('no último livro, aprovar conclui o idioma, e dá para começar outro livro sem novo teste', () => {
-    b.livros.find((l) => l.id === 1)!.proximoId = null;
+  it('o livro novo começa sem notas, e o anterior guarda notas, boletim e frequência', () => {
+    completar();
+    const url = 'turmas/1/boletins';
+    const { criterios, frequencia, livro } = chamar<Boletim>('GET', `${url}/1`);
+    expect(frequencia.presencas).toBeGreaterThan(0);
+    fechar();
+    const novo = chamar<Boletim>('GET', `${url}/1`);
+    expect(novo).toMatchObject({
+      livro: 'Interchange 1',
+      resultado: null,
+      frequencia: { presencas: 0 },
+    });
+    expect(novo.resultados.every((x) => x.situacao === 'SEM_NOTAS')).toBe(true);
+    expect(chamar<Boletim>('GET', 'turmas/1-1/boletins/1')).toMatchObject({
+      ...{ criterios, frequencia, livro },
+      resultado: 'APROVADO',
+      ano: 2027,
+    });
+    expect(chamar<Boletim>('GET', 'turmas/1-1/boletins/7').resultado).toBe('REPROVADO');
+    expect(falha(() => chamar('GET', `${url}/7`))).toBe('nao_encontrado');
+    expect(falha(() => chamar('PUT', 'turmas/1-1/notas/1', []))).toBe('turma_encerrada');
+    expect(aluno(1).notas.filter((n) => n.turma === 'Intro Tarde')).toMatchObject([
+      { chave: '1-1', livro: 'Interchange Intro', resultado: 'APROVADO', fechado: true },
+      { chave: '1', livro: 'Interchange 1', resultado: null, fechado: false },
+    ]);
+  });
+
+  it('sem terminar o livro, a turma continua nele no ano seguinte', () => {
+    vi.setSystemTime(new Date('2028-02-09T14:10:00'));
+    entrar('professor');
+    expect(chamar<MinhasAulas>('GET', 'aulas/minhas').proxima).toMatchObject({ turmaId: 1 });
+    const notas = chamar<NotasDaTurma>('GET', 'turmas/1/notas');
+    expect(notas).toMatchObject({ livro: 'Interchange Intro', podeLancar: true });
+    expect(notas.alunos[0].provas[0].total).not.toBeNull();
     completar();
     fechar();
+    expect(b.turmas[0]).toMatchObject({ livroId: 2, situacao: 'ATIVA' });
+    // O resultado entra no ano em que o livro terminou, com as aulas dos dois anos.
+    expect(b.resultados[0]).toMatchObject({ ano: 2028 });
+    expect(b.resultados[0].presencas).toBeGreaterThan(0);
+    const doAno = (n: number) => chamar<DetalheAno>('GET', `anos/${n}`).turmas.map((t) => t.chave);
+    expect(doAno(2028)).toContain('1-1');
+    expect(doAno(2027)).toEqual([]);
+  });
+
+  it('se ninguém passa, a turma continua junta e recomeça o livro', () => {
+    completar();
+    const l = chamar<Lancamento>('GET', 'turmas/1/notas/1');
+    chamar(
+      'PUT',
+      'turmas/1/notas/1',
+      l.alunos
+        .filter((a) => a.celulas[0].valor! > 5)
+        .map((a) => ({
+          avaliacaoId: l.avaliacoes[0].id,
+          criterio: 'Prova escrita',
+          alunoId: a.id,
+          anterior: a.celulas[0].valor,
+          valor: 5,
+        })),
+    );
+    fechar();
+    expect(b.turmas[0]).toMatchObject({ livroId: 1, ciclo: 2, situacao: 'ATIVA' });
+    const { alunos } = chamar<NotasDaTurma>('GET', 'turmas/1/notas');
+    expect(alunos).toHaveLength(4);
+    expect(alunos.every((a) => a.media === null)).toBe(true);
+  });
+
+  it('a turma só encerra quando termina o último livro, e o aluno pode começar outro', () => {
+    b.livros.find((l) => l.id === 1)!.proximoId = null;
+    completar();
+    expect(fechar()).toMatchObject({ etapa: 'CONFIRMADA' });
+    expect(b.turmas[0].situacao).toBe('ENCERRADA');
     expect(livroDo(1).situacao).toBe('CONCLUIDO');
     chamar('POST', 'alunos/1/idiomas', { idioma: 'Inglês', livroId: 5, teste: null });
     expect(livroDo(1)).toMatchObject({ livroId: 5, situacao: 'EM_CURSO' });
@@ -135,19 +225,30 @@ describe('fechamento do ano', () => {
     expect(falha(() => chamar('PUT', 'turmas/1/notas/1', []))).toBe('aceitou');
   });
 
-  it('reaberta depois de confirmada: só coordenação e direção mexem, e o livro segue o novo resultado', () => {
+  it('livro anterior reaberto: só coordenação e direção mexem, e a turma não sai do livro atual', () => {
     completar();
     fechar();
-    reabrir();
-    expect(chamar<Boletim>('GET', 'turmas/1/boletins/7').resultado).toBeNull();
+    // O aluno 19 já tem nota no livro novo: o sistema avisa e não o move.
+    const novo = chamar<Lancamento>('GET', 'turmas/1/notas/1');
+    chamar('PUT', 'turmas/1/notas/1', [
+      {
+        avaliacaoId: null,
+        criterio: novo.avaliacoes[0].criterio,
+        alunoId: 19,
+        anterior: null,
+        valor: 20,
+      },
+    ]);
+    reabrir('1-1');
+    expect(chamar<Boletim>('GET', 'turmas/1-1/boletins/7').resultado).toBeNull();
     entrar('professor');
-    expect(falha(() => chamar('PUT', 'turmas/1/notas/1', []))).toBe('sem_permissao');
-    expect(chamar('GET', 'turmas/1/fechamento').acao).toBeNull();
+    expect(falha(() => chamar('PUT', 'turmas/1-1/notas/1', []))).toBe('sem_permissao');
+    expect(chamar('GET', 'turmas/1-1/fechamento').acao).toBeNull();
 
     entrar('coordenacao');
-    const l = chamar<Lancamento>('GET', 'turmas/1/notas/1');
+    const l = chamar<Lancamento>('GET', 'turmas/1-1/notas/1');
     const mudar = (alunoId: number, valor: number) =>
-      chamar('PUT', 'turmas/1/notas/1', [
+      chamar('PUT', 'turmas/1-1/notas/1', [
         {
           avaliacaoId: l.avaliacoes[0].id,
           criterio: 'Prova escrita',
@@ -159,30 +260,36 @@ describe('fechamento do ano', () => {
     mudar(7, 20);
     mudar(1, 5);
     mudar(19, 5);
-    // O aluno 19 já entrou na turma do livro seguinte: o sistema avisa e não o move.
-    b.turmas[1].vinculos.push({
-      alunoId: 19,
-      inicio: '2027-03-10',
-      fim: null,
-      saida: null,
-      desde: 1,
-    });
-    avancar('FINALIZAR');
-    avancar('REVISAR');
+    avancar('FINALIZAR', '1-1');
+    avancar('REVISAR', '1-1');
     entrar('direcao');
-    const f = avancar('CONFIRMAR');
+    const f = avancar('CONFIRMAR', '1-1');
     expect(livroDo(7).livroId).toBe(2);
+    // Reprovado depois, sem notas no livro novo: volta ao anterior e sai da turma.
     expect(livroDo(1).livroId).toBe(1);
+    expect(b.turmas[0].vinculos.find((v) => v.alunoId === 1)!.fim).not.toBeNull();
     expect(livroDo(19).livroId).toBe(2);
     expect(f.conferir).toEqual([b.alunos.find((a) => a.id === 19)!.nome]);
     expect(b.resultados.filter((r) => r.turmaId === 1)).toHaveLength(f.alunos.length);
+    expect(b.turmas[0]).toMatchObject({ livroId: 2, ciclo: 2, situacao: 'ATIVA' });
   });
 
-  it('turma encerrada à mão fica sem resultado e não entra no fechamento', () => {
-    chamar('POST', 'turmas/1/encerrar');
-    expect(chamar('GET', 'turmas/1/fechamento')).toMatchObject({ semResultado: true, acao: null });
-    expect(falha(() => avancar('FINALIZAR'))).toBe('turma_encerrada');
-    expect(livroDo(1).livroId).toBe(1);
+  it('chamada de um dia do livro anterior continua contando para ele', () => {
+    completar();
+    fechar();
+    vi.setSystemTime(new Date('2027-03-17T14:10:00'));
+    entrar('professor');
+    const url = 'turmas/1/aulas/2027-03-10';
+    const alunos = chamar<Aula>('GET', url).alunos;
+    chamar('POST', url, {
+      presencas: alunos.map((a) => ({ alunoId: a.id, situacao: 'PRESENTE', justificativa: '' })),
+      conteudo: 'Revisão',
+      atividades: '',
+      observacao: '',
+    });
+    expect(chamar<Aula>('GET', url).livro).toBe('Interchange Intro');
+    expect(b.aulas.at(-1)!.ciclo).toBe(1);
+    expect(chamar<Aula>('GET', 'turmas/1/aulas/2027-03-17').livro).toBe('Interchange 1');
   });
 });
 
@@ -235,7 +342,7 @@ describe('unidades anteriores à entrada do aluno', () => {
     expect(falha(() => mudar(1))).toBe('sem_permissao');
   });
 
-  it('aluno que fez só o que é obrigatório fecha o ano, e a dispensa não vira zero', () => {
+  it('aluno que fez só o que é obrigatório fecha o livro, e a dispensa não vira zero', () => {
     incluir();
     chamar('PUT', 'turmas/1/alunos/21', { desde: 8 });
     completarSo21();
@@ -307,10 +414,21 @@ describe('anos letivos', () => {
 
   it('turma só em ano cadastrado; o professor vê só as próprias', () => {
     const { avaliacao: _a, ...base } = b.turmas[5];
-    expect(falha(() => chamar('POST', 'turmas', { ...base, ano: 2029 }))).toBe('dados_invalidos');
+    expect(falha(() => chamar('POST', 'turmas', { ...base, nome: 'Nova', ano: 2029 }))).toBe(
+      'dados_invalidos',
+    );
     chamar('POST', 'anos', ano(2029));
-    expect(falha(() => chamar('POST', 'turmas', { ...base, ano: 2029 }))).toBe('aceitou');
-    expect(chamar<DetalheAno>('GET', 'anos/2027').turmas).toHaveLength(6);
+    expect(
+      falha(() =>
+        chamar('POST', 'turmas', {
+          ...base,
+          nome: 'Nova',
+          ano: 2029,
+          autorizar: true,
+        }),
+      ),
+    ).toBe('aceitou');
+    expect(chamar<DetalheAno>('GET', 'anos/2027').turmas).toHaveLength(7);
     entrar('professor');
     expect(chamar<DetalheAno>('GET', 'anos/2027').turmas).toHaveLength(3);
   });

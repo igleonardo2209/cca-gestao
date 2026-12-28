@@ -44,8 +44,11 @@ Avaliações e notas, também com dados simulados:
 
 Ano letivo, também com dados simulados:
 - Cadastro de anos, com início e fim. Turma só em ano cadastrado; fora das datas não se espera aula nem se aceita chamada.
-- Fechamento por turma: professor finaliza, coordenação revisa, direção confirma. Não anda com nota obrigatória faltando.
-- Aprovado avança para o próximo livro, ou conclui o idioma no último. Quem termina em recuperação é reprovado e fica no mesmo livro.
+- Fechamento por livro: professor finaliza, coordenação revisa, direção confirma. Não anda com nota obrigatória faltando.
+- A turma é permanente: confirmado o resultado, passa para o próximo livro com os aprovados e só encerra no último. Sem terminar o livro, continua nele no ano seguinte.
+- Quem termina em recuperação é reprovado, fica no mesmo livro e sai da turma.
+- Notas, boletins e resultados dos livros anteriores ficam na turma e na ficha do aluno.
+- Nome e emoji da turma, para o CCA Champions.
 - Reabertura com motivo, pela coordenação ou direção.
 - Unidade inicial por aluno: as anteriores à entrada na turma são opcionais.
 
@@ -55,10 +58,10 @@ Falta em turmas, porque depende de outros módulos: avisos de substituição e d
 
 Falta em pessoas, porque depende de outros módulos: anexos de justificativa; aviso à direção sobre faltas; histórico de permissões.
 
-A acertar no backend: o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco; turma de livro sem avaliação é aceita na tela, mas `turma.esquema_id` é obrigatório no banco.
+A acertar no backend: a unidade inicial do aluno vale por livro da turma e ainda não está no modelo do banco; o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco.
 
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois:, ano letivo, planejamento e dashboard.
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: planejamento e dashboard.
 
 ## Relatório da Fase 2
 

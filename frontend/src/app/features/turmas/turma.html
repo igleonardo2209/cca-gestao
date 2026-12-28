@@ -1,7 +1,10 @@
 <ng-container *transloco="let t">
   @if (dados()) {
     @let x = dados()!.turma;
-    <cca-cabecalho-pagina [titulo]="x.nome" [descricao]="x.codigo + ' · ' + x.ano">
+    <cca-cabecalho-pagina
+      [titulo]="x.emoji ? x.emoji + ' ' + x.nome : x.nome"
+      [descricao]="x.codigo"
+    >
       <a mat-stroked-button routerLink="/turmas">{{ t('turmas.voltar') }}</a>
       <a mat-stroked-button [routerLink]="['/frequencia', x.id]">{{
         t('frequencia.aulas_e_presenca')
@@ -58,6 +61,10 @@
           <dd>{{ x.idioma }}</dd>
         </div>
         <div>
+          <dt>{{ t('turmas.ano_inicio') }}</dt>
+          <dd>{{ x.ano }}</dd>
+        </div>
+        <div>
           <dt>{{ t('turmas.vagas') }}</dt>
           <dd>
             {{ t('turmas.vagas_de', { n: x.vagas, total: x.capacidade }) }}
@@ -65,6 +72,32 @@
         </div>
       </dl>
     </section>
+
+    @if (x.livros.length > 1) {
+      <section class="cartao pilha">
+        <h2>{{ t('turmas.livros') }}</h2>
+        <ul class="itens">
+          @for (l of x.livros; track l.chave) {
+            <li>
+              <strong>{{ l.livro }}</strong>
+              <span class="acoes">
+                @if (l.atual) {
+                  <cca-etiqueta tom="sucesso">{{ t('turmas.livro_atual') }}</cca-etiqueta>
+                }
+                @if (!l.semAvaliacao) {
+                  <a
+                    mat-button
+                    [routerLink]="['/avaliacoes', l.chave]"
+                    [attr.aria-label]="t('notas.abrir') + ': ' + l.livro"
+                    >{{ t('notas.abrir') }}</a
+                  >
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     <section class="cartao pilha">
       <h2>{{ t('turmas.alunos_n', { n: atuais().length }) }}</h2>
@@ -202,11 +235,15 @@
 
     <cca-linha-do-tempo [movimentos]="x.movimentos" />
     @if (podeEditar()) {
-      <div class="acoes">
-        <button mat-stroked-button [disabled]="ocupado()" (click)="encerrar()">
-          {{ t('turmas.encerrar') }}
-        </button>
-      </div>
+      @if (atuais().length) {
+        <p class="suave">{{ t('turmas.encerrar_ajuda') }}</p>
+      } @else {
+        <div class="acoes">
+          <button mat-stroked-button [disabled]="ocupado()" (click)="encerrar()">
+            {{ t('turmas.encerrar') }}
+          </button>
+        </div>
+      }
     }
   } @else if (pagina.isLoading()) {
     <cca-estado tipo="carregando" />

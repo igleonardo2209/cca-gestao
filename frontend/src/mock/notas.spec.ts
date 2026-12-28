@@ -9,6 +9,7 @@ import {
 import { responder } from './api-simulada';
 import { arredondar, notaDoCriterio, resultadoDaProva, resultadoDoLivro } from './calculo-notas';
 import { Banco, bancoInicial } from './dados';
+import { encerrar } from './turmas';
 
 let b: Banco;
 const chamar = <T = Lancamento>(metodo: string, url: string, corpo: unknown = null) =>
@@ -326,16 +327,16 @@ describe('notas na API simulada', () => {
 
   it('turma encerrada fica só para consulta', () => {
     entrar('direcao');
-    chamar('POST', 'turmas/1/encerrar');
+    encerrar(b, b.turmas[0], 'Teste');
     expect(chamar<NotasDaTurma>('GET', 'turmas/1/notas').alunos).toHaveLength(4);
     expect(falha(() => lancar(1, [20]))).toBe('turma_encerrada');
   });
 
   it('a ficha do aluno resume o livro; o professor só vê o das turmas dele', () => {
     expect(chamar<Aluno>('GET', 'alunos/7').notas).toMatchObject([
-      { turmaId: 1, situacao: 'EM_RECUPERACAO', parcial: true },
+      { chave: '1', fechado: false, situacao: 'EM_RECUPERACAO', parcial: true },
     ]);
     entrar('direcao');
-    expect(chamar<Aluno>('GET', 'alunos/5').notas[0].turmaId).toBe(4);
+    expect(chamar<Aluno>('GET', 'alunos/5').notas[0].chave).toBe('4');
   });
 });

@@ -92,12 +92,15 @@ export class FichaAluno {
       (f) => f.idioma === idioma && f.presencas + f.faltas + f.justificadas > 0,
     );
   }
-  protected notas(turmaId: number) {
-    return this.dados()?.aluno.notas.find((n) => n.turmaId === turmaId);
+  protected notas(chave: string) {
+    return this.dados()?.aluno.notas.find((n) => n.chave === chave);
   }
   protected turmaAtual(idioma: string) {
     return this.dados()?.aluno.turmas.find((x) => !x.fim && x.idioma === idioma);
   }
+  protected readonly livrosFeitos = computed(
+    () => this.dados()?.aluno.notas.filter((n) => n.fechado) ?? [],
+  );
   protected readonly anteriores = computed(
     () => this.dados()?.aluno.turmas.filter((x) => x.fim) ?? [],
   );

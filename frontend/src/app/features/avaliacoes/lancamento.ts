@@ -65,7 +65,7 @@ export class LancamentoDeNotas {
   protected readonly tons = TOM_PROVA;
   protected readonly ocupado = signal(false);
   protected readonly pagina = resource({
-    params: () => ({ turmaId: Number(this.turmaId()), prova: Number(this.prova()) }),
+    params: () => ({ turmaId: this.turmaId(), prova: Number(this.prova()) }),
     loader: ({ params }) => this.servico.prova(params.turmaId, params.prova),
   });
   /** O formulário é refeito junto com os dados, para a tela nunca mostrar um sem o outro. */
@@ -180,12 +180,12 @@ export class LancamentoDeNotas {
 
   private async executar(
     aviso: string,
-    acao: (turmaId: number, prova: number) => Promise<Lancamento>,
+    acao: (turmaId: string, prova: number) => Promise<Lancamento>,
   ): Promise<void> {
     if (this.ocupado()) return;
     this.ocupado.set(true);
     try {
-      this.pagina.set(await acao(Number(this.turmaId()), Number(this.prova())));
+      this.pagina.set(await acao(this.turmaId(), Number(this.prova())));
       this.form.markAsPristine();
       this.avisos.sucesso(aviso);
     } catch (e) {

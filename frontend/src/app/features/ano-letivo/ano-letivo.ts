@@ -71,8 +71,8 @@ import { AnoLetivo, TOM_ETAPA, TurmaNoAno } from './modelos';
                 @if (x.semAvaliacao) {
                   <cca-etiqueta>{{ t('notas.sem_criterios') }}</cca-etiqueta>
                 } @else {
-                  <cca-etiqueta [tom]="x.semResultado ? 'neutro' : tons[etapa(x)]">{{
-                    t('fechamento.' + (x.semResultado ? 'sem_resultado' : x.etapa))
+                  <cca-etiqueta [tom]="tons[etapa(x)]">{{
+                    t('fechamento.' + x.etapa)
                   }}</cca-etiqueta>
                 }
               </ng-template>
@@ -80,7 +80,7 @@ import { AnoLetivo, TOM_ETAPA, TurmaNoAno } from './modelos';
                 @if (x.semAvaliacao) {
                   {{ x.nome }}
                 } @else {
-                  <a [routerLink]="['/avaliacoes', x.id]">{{ x.nome }}</a>
+                  <a [routerLink]="['/avaliacoes', x.chave]">{{ x.nome }}</a>
                 }
               </ng-template>
             </cca-tabela>
@@ -135,7 +135,7 @@ export class PaginaAnoLetivo {
   });
   protected readonly colunas: Coluna<TurmaNoAno>[] = [
     { id: 'nome', rotulo: 'turmas.turma', valor: (x) => x.nome },
-    { id: 'livro', rotulo: 'livros.nome', valor: (x) => x.livro, secundaria: true },
+    { id: 'livro', rotulo: 'livros.nome', valor: (x) => x.livro },
     { id: 'professor', rotulo: 'turmas.professor', valor: (x) => x.professor, secundaria: true },
     { id: 'etapa', rotulo: 'fechamento.etapa', valor: (x) => x.etapa },
     { id: 'aprovados', rotulo: 'anos.aprovados', valor: (x) => x.aprovados, numerica: true },

@@ -32,6 +32,18 @@ import { NotaPipe } from './nota';
         >
           <a mat-stroked-button routerLink="/avaliacoes">{{ t('notas.voltar') }}</a>
         </cca-cabecalho-pagina>
+        @if (x.livros.length > 1) {
+          <nav class="livros" [attr.aria-label]="t('turmas.livros')">
+            @for (l of x.livros; track l.chave) {
+              <a
+                mat-stroked-button
+                [routerLink]="['/avaliacoes', l.chave]"
+                [attr.aria-current]="l.chave === x.chave ? 'page' : null"
+                >{{ l.livro }}{{ l.atual ? '' : ' (' + t('turmas.livro_anterior') + ')' }}</a
+              >
+            }
+          </nav>
+        }
         @if (x.semAvaliacao) {
           <p class="cartao">{{ t('turmas.sem_avaliacao') }}</p>
         } @else {
@@ -112,7 +124,7 @@ import { NotaPipe } from './nota';
               <p class="suave">{{ t('turmas.sem_alunos') }}</p>
             }
           </section>
-          <cca-fechamento [turmaId]="x.id" (mudou)="pagina.reload()" />
+          <cca-fechamento [turmaId]="x.chave" (mudou)="pagina.reload()" />
         }
       } @else if (pagina.error()) {
         <cca-estado tipo="erro"
@@ -126,6 +138,14 @@ import { NotaPipe } from './nota';
     </ng-container>
   `,
   styles: `
+    .livros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .livros [aria-current] {
+      background: var(--realce);
+    }
     .provas {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
@@ -189,7 +209,7 @@ export class NotasDeUmaTurma {
   readonly turmaId = input.required<string>();
   protected readonly tons = TOM_LIVRO;
   protected readonly pagina = resource({
-    params: () => Number(this.turmaId()),
+    params: () => this.turmaId(),
     loader: ({ params }) => this.servico.turma(params),
   });
 }

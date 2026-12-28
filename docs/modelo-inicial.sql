@@ -282,21 +282,33 @@ CREATE TABLE nivelamento (
 );
 
 -- ───────────── Turmas e horários ─────────────
-CREATE TABLE turma (
+CREATE TABLE turma (                   -- permanente: muda de livro em turma_livro
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   unidade_id bigint NOT NULL REFERENCES unidade,
   codigo varchar(20) NOT NULL UNIQUE, nome text NOT NULL,
-  ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
+  emoji varchar(32),                    -- representa a turma no CCA Champions
+  ano_inicio int NOT NULL,
   idioma_id bigint NOT NULL REFERENCES idioma,
-  livro_id bigint NOT NULL,
-  esquema_id bigint NOT NULL REFERENCES esquema_avaliacao,  -- versão congelada para o ano
   professor_id bigint NOT NULL REFERENCES professor,
   capacidade int NOT NULL CHECK (capacidade > 0),
   situacao text NOT NULL DEFAULT 'ATIVA' CHECK (situacao IN ('ATIVA','ENCERRADA','CANCELADA')),
-  UNIQUE (id, idioma_id), UNIQUE (id, esquema_id), UNIQUE (id, professor_id),
+  UNIQUE (id, idioma_id), UNIQUE (id, professor_id)
+);
+CREATE UNIQUE INDEX turma_nome_ix ON turma (unidade_id, lower(nome)) WHERE situacao = 'ATIVA';
+CREATE TABLE turma_livro (             -- um livro da turma; pode atravessar o ano
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  turma_id bigint NOT NULL, idioma_id bigint NOT NULL,
+  ordem int NOT NULL CHECK (ordem > 0),
+  livro_id bigint NOT NULL,
+  esquema_id bigint,                    -- versão congelada; vazio enquanto o livro não tem avaliação
+  professor_id bigint NOT NULL REFERENCES professor,  -- titular; fica como estava no fim do livro
+  inicio date NOT NULL, fim date CHECK (fim >= inicio),
+  UNIQUE (turma_id, ordem), UNIQUE (id, turma_id), UNIQUE (id, esquema_id),
+  FOREIGN KEY (turma_id, idioma_id) REFERENCES turma (id, idioma_id),
   FOREIGN KEY (livro_id, idioma_id) REFERENCES livro (id, idioma_id),
   FOREIGN KEY (esquema_id, livro_id) REFERENCES esquema_avaliacao (id, livro_id)
 );
+CREATE UNIQUE INDEX turma_livro_atual_ix ON turma_livro (turma_id) WHERE fim IS NULL;
 CREATE TABLE turma_horario (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   turma_id bigint NOT NULL,
@@ -316,7 +328,7 @@ CREATE TABLE vinculo_turma (           -- aluno na turma; não é um fluxo de ma
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   percurso_id bigint NOT NULL, turma_id bigint NOT NULL, idioma_id bigint NOT NULL,
   inicio date NOT NULL, fim date,
-  saida text CHECK (saida IN ('TRANSFERENCIA','INTERRUPCAO','ENCERRAMENTO')),
+  saida text CHECK (saida IN ('TRANSFERENCIA','INTERRUPCAO','RETIRADA','REPROVACAO','ENCERRAMENTO')),
   excecao_id bigint REFERENCES excecao_autorizada,
   FOREIGN KEY (percurso_id, idioma_id) REFERENCES percurso (id, idioma_id),
   FOREIGN KEY (turma_id, idioma_id) REFERENCES turma (id, idioma_id),
@@ -339,8 +351,10 @@ CREATE TABLE substituicao (
 CREATE TABLE chamada (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   turma_id bigint NOT NULL REFERENCES turma, data date NOT NULL,
+  turma_livro_id bigint NOT NULL,       -- livro em que a turma estava: a frequência do boletim é a dele
   registrada_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (turma_id, data)
+  UNIQUE (turma_id, data),
+  FOREIGN KEY (turma_livro_id, turma_id) REFERENCES turma_livro (id, turma_id)
 );
 CREATE TABLE presenca (
   chamada_id bigint REFERENCES chamada, vinculo_id bigint REFERENCES vinculo_turma,
@@ -363,14 +377,14 @@ CREATE UNIQUE INDEX uma_alteracao_pendente ON chamada_alteracao (chamada_id) WHE
 -- ───────────── Avaliações e notas ─────────────
 CREATE TABLE avaliacao (                -- um critério numa lacuna, para a turma
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  turma_id bigint NOT NULL, esquema_id bigint NOT NULL,
+  turma_livro_id bigint NOT NULL, esquema_id bigint NOT NULL,
   lacuna_id bigint NOT NULL, criterio_id bigint NOT NULL,
   nome text NOT NULL, descricao text, data date NOT NULL,
   pontuacao_maxima numeric(6,2) NOT NULL CHECK (pontuacao_maxima > 0),
   peso numeric(6,2) NOT NULL DEFAULT 1 CHECK (peso > 0),  -- entre avaliações do mesmo critério e lacuna
   professor_id bigint NOT NULL REFERENCES professor,
   UNIQUE (id, pontuacao_maxima),
-  FOREIGN KEY (turma_id, esquema_id) REFERENCES turma (id, esquema_id),
+  FOREIGN KEY (turma_livro_id, esquema_id) REFERENCES turma_livro (id, esquema_id),
   FOREIGN KEY (lacuna_id, esquema_id) REFERENCES lacuna (id, esquema_id),
   FOREIGN KEY (criterio_id, esquema_id) REFERENCES criterio (id, esquema_id)
 );
@@ -393,23 +407,23 @@ CREATE TABLE boletim_observacao (
   percurso_id bigint NOT NULL REFERENCES percurso, ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
   texto text NOT NULL, autor_id bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now()
 );
-CREATE TABLE fechamento_turma (
-  turma_id bigint PRIMARY KEY REFERENCES turma,
+CREATE TABLE fechamento_livro (
+  turma_livro_id bigint PRIMARY KEY REFERENCES turma_livro,
   finalizada_por bigint REFERENCES usuario, finalizada_em timestamptz,
   revisada_por bigint REFERENCES usuario, revisada_em timestamptz,
   reaberta_por bigint REFERENCES usuario, reaberta_em timestamptz, motivo_reabertura text
 );
-CREATE TABLE resultado_anual (         -- fotografia do ano: não muda se turma/material mudarem depois
+CREATE TABLE resultado_livro (         -- fotografia do fim do livro; o ano é o da confirmação
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   percurso_id bigint NOT NULL REFERENCES percurso, ano_letivo_id bigint NOT NULL REFERENCES ano_letivo,
-  turma_id bigint NOT NULL REFERENCES turma, nivel_id bigint NOT NULL REFERENCES nivel,
+  turma_livro_id bigint NOT NULL REFERENCES turma_livro, nivel_id bigint NOT NULL REFERENCES nivel,
   livro_id bigint NOT NULL REFERENCES livro, professor_id bigint NOT NULL REFERENCES professor,
   media numeric(5,2) NOT NULL CHECK (media BETWEEN 0 AND 100),
   presencas int NOT NULL, faltas int NOT NULL, justificadas int NOT NULL,
   resultado text NOT NULL CHECK (resultado IN ('APROVADO','REPROVADO')),
   proximo_livro_id bigint REFERENCES livro, detalhe jsonb NOT NULL,
   confirmado_por bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (percurso_id, ano_letivo_id)
+  UNIQUE (percurso_id, turma_livro_id)
 );
 
 -- ───────────── Planejamento pedagógico ─────────────

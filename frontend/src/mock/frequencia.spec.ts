@@ -9,6 +9,7 @@ import {
 } from '../app/features/frequencia/modelos';
 import { responder } from './api-simulada';
 import { Banco, bancoInicial } from './dados';
+import { encerrar } from './turmas';
 
 let b: Banco;
 const chamar = <T = Aula>(metodo: string, url: string, corpo: unknown = null) =>
@@ -63,8 +64,10 @@ describe('frequência na API simulada', () => {
     ]);
   });
 
-  it('próxima aula não passa do ano letivo da turma', () => {
+  it('próxima aula segue para o ano seguinte, se ele já estiver cadastrado', () => {
     agora('10:00', '2027-12-31');
+    expect(minhas().proxima).toMatchObject({ turmaId: 1, data: '2028-01-03' });
+    b.anos = b.anos.filter((a) => a.ano === 2027);
     expect(minhas().proxima).toBeNull();
   });
 
@@ -223,7 +226,7 @@ describe('frequência na API simulada', () => {
       1, 2, 3,
     ]);
     entrar('secretaria');
-    chamar('POST', 'turmas/1/encerrar');
+    encerrar(b, b.turmas[0], 'Teste');
     entrar('professor');
     expect(chamar<AulasDaTurma>('GET', 'turmas/1/aulas').aulas.length).toBeGreaterThan(0);
     expect(falha(() => chamar('POST', `turmas/1/aulas/${HOJE}`, envio()))).toBe('turma_encerrada');

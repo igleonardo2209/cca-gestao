@@ -33,7 +33,6 @@ export class Horarios {
   protected readonly sessao = inject(SessaoService);
   protected readonly geral = this.sessao.alcancaTodos('horarios:ver');
 
-  readonly ano = input<string>();
   readonly idioma = input<string>();
   readonly professor = input<string>();
   readonly turma = input<string>();
@@ -48,30 +47,23 @@ export class Horarios {
       return { turmas: turmas.filter((t) => t.situacao === 'ATIVA'), alunos };
     },
   });
-  private readonly todas = computed(() =>
+  protected readonly turmas = computed(() =>
     this.pagina.hasValue() ? this.pagina.value().turmas : [],
   );
-  protected readonly anos = computed(() => [...new Set(this.todas().map((t) => t.ano))].sort());
-  protected readonly anoAtual = computed(() => {
-    const este = new Date().getFullYear();
-    return Number(this.ano()) || (this.anos().includes(este) ? este : (this.anos()[0] ?? este));
-  });
-  private readonly doAno = computed(() => this.todas().filter((t) => t.ano === this.anoAtual()));
-  protected readonly idiomas = computed(() => [...new Set(this.todas().map((t) => t.idioma))]);
+  protected readonly idiomas = computed(() => [...new Set(this.turmas().map((t) => t.idioma))]);
   protected readonly professores = computed(() =>
-    [...new Map(this.doAno().map((t) => [t.professorId, t.professor]))].sort((a, b) =>
+    [...new Map(this.turmas().map((t) => [t.professorId, t.professor]))].sort((a, b) =>
       a[1].localeCompare(b[1]),
     ),
   );
-  protected readonly turmas = this.doAno;
   protected readonly alunos = computed(() => {
-    const comTurma = new Set(this.doAno().flatMap((t) => t.alunoIds));
+    const comTurma = new Set(this.turmas().flatMap((t) => t.alunoIds));
     return (this.pagina.hasValue() ? this.pagina.value().alunos : []).filter((a) =>
       comTurma.has(a.id),
     );
   });
   protected readonly filtradas = computed(() =>
-    this.doAno().filter(
+    this.turmas().filter(
       (t) =>
         (!this.idioma() || t.idioma === this.idioma()) &&
         (!this.professor() || t.professorId === Number(this.professor())) &&
@@ -89,10 +81,8 @@ export class Horarios {
   );
 
   protected filtrar(campo: string, valor: string): void {
-    // Trocar de ano limpa o resto: professores, turmas e alunos são outros.
-    const extra = campo === 'ano' ? { professor: null, turma: null, aluno: null } : {};
     void this.router.navigate([], {
-      queryParams: { ...extra, [campo]: valor || null },
+      queryParams: { [campo]: valor || null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

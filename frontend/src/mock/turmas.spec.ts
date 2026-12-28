@@ -1,3 +1,4 @@
+import { emojiValido } from '../app/features/turmas/emoji';
 import { Aluno } from '../app/features/alunos/modelos';
 import { Conflito, DadosTurma, Turma, TurmaResumo } from '../app/features/turmas/modelos';
 import { hojeIso } from '../app/shared/formatos';
@@ -23,6 +24,7 @@ const ano = new Date().getFullYear();
 const h = (dia: number, inicio: string, fim: string) => ({ dia, inicio, fim });
 const turma = (t: Partial<DadosTurma> = {}): DadosTurma => ({
   nome: 'Nova',
+  emoji: '',
   idioma: 'Inglês',
   livroId: 4,
   professorId: 1,
@@ -114,7 +116,9 @@ describe('turmas na API simulada', () => {
     expect(tentar([h(6, '14:00', '15:00')])).toBe('PROFESSOR_INDISPONIVEL');
     expect(tentar([h(1, '15:30', '16:00')])).toBe('aceitou');
     // Em outro ano letivo, o mesmo horário está livre.
-    expect(tentar([h(1, '14:00', '15:00')], { ano: ano + 1, nome: 'Outro ano' })).toBe('aceitou');
+    expect(tentar([h(1, '14:00', '15:00')], { ano: ano + 1, nome: 'Outro ano' })).not.toBe(
+      'aceitou',
+    );
   });
 
   it('férias que ainda vão ocorrer impedem; as passadas, não', () => {
@@ -181,6 +185,7 @@ describe('turmas na API simulada', () => {
       falha(() =>
         chamar('PUT', 'turmas/5', {
           nome,
+          emoji: '',
           idioma,
           livroId,
           professorId: 2,
@@ -224,12 +229,14 @@ describe('turmas na API simulada', () => {
     ).toBe('aluno_em_turma');
   });
 
-  it('turma com alunos não muda de livro; encerrar libera os alunos e trava a turma', () => {
+  it('turma com alunos não muda de livro nem encerra; vazia, encerra e trava', () => {
     expect(falha(() => chamar('PUT', 'turmas/1', { ...turma(), nome: 'Intro Tarde' }))).toBe(
       'turma_com_alunos',
     );
-    const t = chamar('POST', 'turmas/1/encerrar');
-    expect(t.alunos.every((a) => a.saida === 'ENCERRAMENTO')).toBe(true);
+    expect(falha(() => chamar('POST', 'turmas/1/encerrar'))).toBe('turma_tem_alunos');
+    for (const { alunoId } of b.turmas[0].vinculos.filter((v) => !v.fim))
+      chamar('DELETE', `turmas/1/alunos/${alunoId}`);
+    expect(chamar('POST', 'turmas/1/encerrar').situacao).toBe('ENCERRADA');
     expect(falha(() => chamar('POST', 'turmas/1/alunos', { alunoId: 1 }))).toBe('turma_encerrada');
     expect(falha(() => chamar('PUT', 'turmas/1', turma({ livroId: 1 })))).toBe('turma_encerrada');
   });
@@ -296,5 +303,27 @@ describe('turmas na API simulada', () => {
       expect(falha(() => chamar('POST', 'turmas', turma()))).toBe('sem_permissao');
       expect(falha(() => chamar('POST', 'turmas/1/encerrar'))).toBe('sem_permissao');
     }
+  });
+});
+
+describe('nome e emoji da turma', () => {
+  it('aceita um emoji só, inclusive composto, ou nenhum', () => {
+    const bons = ['', '🦅', '🇧🇷', '👨‍👩‍👧', '⭐', '❤️', '1️⃣'];
+    expect(bons.filter((e) => !emojiValido(e))).toEqual([]);
+    expect(['A', '7', '🦅🦅', '🦅a', '<b>'].filter(emojiValido)).toEqual([]);
+  });
+
+  it('muda o nome e o emoji com alunos na turma; o nome não repete entre as ativas', () => {
+    b = bancoInicial();
+    entrar('secretaria');
+    const dados = { ...turma(), ...b.turmas[0] };
+    const t = chamar('PUT', 'turmas/1', { ...dados, nome: ' Águias  da CCA ', emoji: '🦅' });
+    expect(t).toMatchObject({ nome: 'Águias da CCA', emoji: '🦅' });
+    expect(falha(() => chamar('PUT', 'turmas/2', { ...b.turmas[1], nome: 'águias da cca' }))).toBe(
+      'turma_repetida',
+    );
+    expect(falha(() => chamar('PUT', 'turmas/1', { ...dados, emoji: 'oi' }))).toBe(
+      'dados_invalidos',
+    );
   });
 });

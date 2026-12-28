@@ -129,7 +129,7 @@
     "planilha_ilegivel": "The file could not be read. Upload an .xlsx spreadsheet.",
     "professor_idioma": "This teacher does not teach the class language.",
     "horarios_sobrepostos": "Some class times overlap.",
-    "turma_repetida": "There is already a class with that name this year.",
+    "turma_repetida": "There is already an active class with that name.",
     "turma_com_alunos": "The class has had students, so the book cannot change.",
     "turma_encerrada": "This class is closed.",
     "aluno_incompativel": "The student must be active, on this class’s book and without another class in the language.",
@@ -155,7 +155,8 @@
     "turma_finalizada": "The grades of this class are already finalized. Coordination can reopen them.",
     "fechamento_pendente": "There are still students with missing grades: {{n}}.",
     "fechamento_sem_alunos": "The class has no students.",
-    "ano_repetido": "This school year already exists."
+    "ano_repetido": "This school year already exists.",
+    "turma_tem_alunos": "The class has students. Remove or transfer all of them before closing."
   },
   "tabela": {
     "buscar": "Search",
@@ -293,7 +294,8 @@
     "ordem": "Must be after the start.",
     "minutos": "From 1 to 600 minutes.",
     "nota": "A number with up to 2 decimals, within the maximum.",
-    "fora_do_ano": "The date must be in the school year."
+    "fora_do_ano": "The date must be in the school year.",
+    "emoji": "Use a single emoji."
   },
   "dias": {
     "1": "Monday",
@@ -371,7 +373,8 @@
     "reativar_titulo": "Reactivate {{nome}}?",
     "reativar_texto": "The code and history stay the same. Before resuming a language, the student takes a new placement test.",
     "CONCLUIDO": "Completed",
-    "outro_livro": "Choose another book"
+    "outro_livro": "Choose another book",
+    "livros_feitos": "Previous books"
   },
   "nivelamento": {
     "titulo": "Placement test",
@@ -534,12 +537,14 @@
     "SUBSTITUICAO_REMOVIDA": "Substitution removed",
     "AULA_EXCLUIDA": "Record of the {{data}} class deleted",
     "UNIDADE_INICIAL": "{{aluno}}: grades from units {{unidades}} on",
-    "FECHAMENTO_FINALIZAR": "Year grades finalized",
-    "FECHAMENTO_REVISAR": "Year results reviewed",
-    "FECHAMENTO_CONFIRMAR": "Year result confirmed",
-    "FECHAMENTO_REABERTO": "Grades reopened: {{motivo}}",
+    "FECHAMENTO_FINALIZAR": "Grades for {{livro}} finalized",
+    "FECHAMENTO_REVISAR": "Results for {{livro}} reviewed",
+    "FECHAMENTO_CONFIRMAR": "Result for {{livro}} confirmed",
+    "FECHAMENTO_REABERTO": "Grades for {{livro}} reopened: {{motivo}}",
     "APROVADO": "Passed {{livro}} ({{ano}})",
-    "REPROVADO": "Failed {{livro}} ({{ano}})"
+    "REPROVADO": "Failed {{livro}} ({{ano}})",
+    "LIVRO": "Changed book: from {{de}} to {{para}}",
+    "LIVRO_REPETIDO": "Restarted the book {{livro}}"
   },
   "dias_curtos": {
     "1": "Mon",
@@ -550,7 +555,7 @@
     "6": "Sat"
   },
   "turmas": {
-    "descricao": "Search by class, code, book, level, teacher or year.",
+    "descricao": "Search by class, code, book, level or teacher.",
     "nova": "New class",
     "turma": "Class",
     "nome": "Class name",
@@ -577,7 +582,7 @@
     "n_vagas": "places: {{n}}",
     "capacidade": "Student limit",
     "capacidade_faixa": "Whole number from 1 to 100.",
-    "livro_preso": "Cannot change once the class has had students.",
+    "livro_preso": "Once the class has had students, the book only changes through the closing, in Grades.",
     "sem_avaliacao": "The book has no assessment set yet. The class works, but can only receive grades after that.",
     "horarios_aula": "Class times",
     "horarios_vazio": "Add at least one time.",
@@ -604,7 +609,7 @@
     "transferido": "Student transferred.",
     "encerrar": "Close class",
     "encerrar_titulo": "Close {{nome}}?",
-    "encerrar_texto": "Closes without passing or failing anyone. For that, use the year closing, in Grades. Students are free to join another class and the history is kept. This cannot be undone.",
+    "encerrar_texto": "The history is kept. This cannot be undone.",
     "encerrada_aviso": "Class closed.",
     "nenhuma": "No classes.",
     "anteriores": "Previous classes",
@@ -617,13 +622,24 @@
     "unidade_campo": "Grades required from units",
     "unidade_ajuda": "Earlier units become optional: they do not show as missing or count in the average. If graded, they count.",
     "unidade_salvar": "Save unit",
-    "unidade_salva": "Starting unit saved."
+    "unidade_salva": "Starting unit saved.",
+    "ano_inicio": "Starting year",
+    "ano_ajuda": "The class continues in the following years.",
+    "emoji": "Class emoji",
+    "emoji_ajuda": "Optional. Represents the class in CCA Champions.",
+    "emoji_usar": "Use {{emoji}}",
+    "emoji_outro": "Another emoji",
+    "livros": "Class books",
+    "livro_atual": "Current book",
+    "livro_anterior": "previous",
+    "encerrar_ajuda": "The class moves from one book to the next and only closes at the end of the course. To close it earlier, remove or transfer the students."
   },
   "saidas": {
     "TRANSFERENCIA": "Transferred",
     "INTERRUPCAO": "Interrupted studies",
     "RETIRADA": "Removed from the class",
-    "ENCERRAMENTO": "Class closed"
+    "ENCERRAMENTO": "Class closed",
+    "REPROVACAO": "Failed, the class changed books"
   },
   "substituicoes": {
     "titulo": "Substitutions",
@@ -855,7 +871,7 @@
   },
   "anos": {
     "titulo": "School year",
-    "descricao": "Year dates and closing status of each class.",
+    "descricao": "Year dates and book closings of each class.",
     "novo": "New school year",
     "editar_titulo": "Dates for {{ano}}",
     "mudar": "Change dates",
@@ -868,24 +884,24 @@
     "aprovados": "Passed",
     "reprovados": "Failed",
     "pendentes": "Missing grades",
-    "tabela_ajuda": "Passed and failed are a forecast until management confirms.",
-    "sem_turmas": "No classes in this year."
+    "tabela_ajuda": "Books closed this year or still in progress. Passed and failed are a forecast until management confirms.",
+    "sem_turmas": "No books closed in this year."
   },
   "fechamento": {
-    "titulo": "Year closing",
+    "titulo": "Book closing",
     "descricao": "The teacher finalizes the grades, coordination reviews and management confirms.",
     "etapa": "Stage",
     "ABERTA": "Grades open",
     "FINALIZADA": "Awaiting review",
     "REVISADA": "Awaiting confirmation",
-    "CONFIRMADA": "Year closed",
+    "CONFIRMADA": "Book closed",
     "sem_resultado": "Closed without result",
     "passo_finalizada": "Grades finalized",
     "passo_revisada": "Results reviewed",
     "passo_confirmada": "Result confirmed",
     "falta": "Not yet",
-    "reaberta": "Class reopened. Only coordination and management can change the grades.",
-    "conferir": "The book was not changed for: {{nomes}}. They already moved to another class or changed books; check their record.",
+    "reaberta": "Grades reopened. Only coordination and management can change them.",
+    "conferir": "The book was not changed for: {{nomes}}. They already moved to another class, already have grades in the new book or changed books; check their record.",
     "resultado": "Final result",
     "previsto": "Expected result",
     "avanca": "moves on to {{proximo}}",
@@ -903,7 +919,7 @@
     "titulo_CONFIRMAR": "Confirm the final result?",
     "texto_FINALIZAR": "Grades are locked. To change them later, coordination must reopen. Students still in retake will fail. Passed: {{aprovados}}. Failed: {{reprovados}}.",
     "texto_REVISAR": "Management will be able to confirm the result. Passed: {{aprovados}}. Failed: {{reprovados}}.",
-    "texto_CONFIRMAR": "The class is closed. Passed, moving to the next book: {{aprovados}}. Failed, staying in the same one: {{reprovados}}.",
+    "texto_CONFIRMAR": "The class stays the same and moves on to {{proximo}}. Passed, continuing with it: {{aprovados}}. Failed, leaving the class and staying in the same book to join another: {{reprovados}}.",
     "feito_FINALIZAR": "Grades finalized.",
     "feito_REVISAR": "Review completed.",
     "feito_CONFIRMAR": "Result confirmed.",
@@ -911,6 +927,9 @@
     "reabrir_titulo": "Reopen the grades of this class?",
     "reabrir_texto": "The teacher can change the grades again, and closing starts over.",
     "reabrir_confirmada": "The final result is undone and closing starts over. Only coordination and management can change the grades. Students stay where they are until the new confirmation.",
-    "reaberta_aviso": "Grades reopened."
+    "reaberta_aviso": "Grades reopened.",
+    "texto_CONFIRMAR_fim": "This is the last book in the sequence, so the course ends and the class is closed. Passed: {{aprovados}}. Failed: {{reprovados}}.",
+    "texto_CONFIRMAR_repete": "Nobody passed: {{reprovados}}. The class stays together and restarts the same book.",
+    "texto_CONFIRMAR_passado": "The class is already in another book and does not change. Passed: {{aprovados}}. Failed: {{reprovados}}."
   }
 }

@@ -61,7 +61,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 7;
+export const VERSAO_BANCO = 8;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,

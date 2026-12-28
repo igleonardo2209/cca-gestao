@@ -26,6 +26,7 @@ export function notasIniciais(turmas: Banco['turmas']): Pick<Banco, 'avaliacoes'
         avaliacoes.push({
           id,
           turmaId: t.id,
+          ciclo: 1,
           prova,
           criterio: c.nome,
           nome: c.nome,

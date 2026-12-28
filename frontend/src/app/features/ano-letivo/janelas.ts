@@ -34,7 +34,7 @@ const COMUNS = [Campo, MatButtonModule, MatDialogModule, ReactiveFormsModule, Tr
   `,
 })
 export class JanelaMotivo {
-  protected readonly d = inject<{ turmaId: number; confirmada: boolean }>(MAT_DIALOG_DATA);
+  protected readonly d = inject<{ turmaId: string; confirmada: boolean }>(MAT_DIALOG_DATA);
   private readonly ref = inject<MatDialogRef<JanelaMotivo, Fechamento>>(MatDialogRef);
   private readonly servico = inject(AnoLetivoService);
   private readonly avisos = inject(AvisosService);

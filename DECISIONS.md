@@ -69,7 +69,7 @@ Percentual = presenças ÷ (presenças + faltas sem justificativa). Alerta abaix
 O professor propõe, a coordenação aprova ou recusa, e a chamada só muda na aprovação. Há no máximo uma solicitação pendente por chamada. Justificar falta é operação separada e não passa por aprovação.
 
 ### D12 — Fechamento por turma, confirmação do ano
-Professor finaliza → coordenação revisa → direção confirma. A confirmação grava `resultado_anual` com cópia de tudo que vai para o histórico e define o próximo livro, numa única transação. Reabrir exige motivo e desfaz as etapas daquela turma.
+Professor finaliza → coordenação revisa → direção confirma. A confirmação grava `resultado_livro` com cópia de tudo que vai para o histórico e define o próximo livro, numa única transação. Reabrir exige motivo e desfaz as etapas daquela turma.
 
 ### D13 — LGPD
 Exclusão vira anonimização, porque o registro acadêmico precisa continuar íntegro. A auditoria só aceita inserção e mascara CPF, telefone, e-mail e endereço.
@@ -145,6 +145,7 @@ A página inicial do professor mostrará a próxima aula, calculada dos horário
 - O boletim não diz aprovado nem reprovado antes do fechamento do ano.
 
 ### D29 — Ano letivo na prática
+Parte substituída pela D30: o fechamento é do livro, não do ano, e a turma não encerra.
 - Reprovado é quem termina com alguma prova em recuperação (escola, 28/12/2026). Nota obrigatória faltando impede o fechamento, não reprova.
 - Unidades anteriores à entrada na turma são opcionais. O sistema sugere a prova em que a turma está; a secretaria e a direção mudam por aluno. Opcional sem nota não falta nem entra na média; com nota, conta como as outras. Na transferência, a unidade inicial vai junto.
 - Finalizar trava as notas de todos. Antes da confirmação, reabrir devolve ao professor. Depois dela, só coordenação e direção mudam notas e refazem as etapas.
@@ -152,3 +153,15 @@ A página inicial do professor mostrará a próxima aula, calculada dos horário
 - Encerrar a turma à mão continua possível e não gera resultado. Serve para turma cancelada ou livro sem avaliação.
 - Mínimos e média são por livro, em Materiais didáticos, editáveis por direção, coordenação e secretaria. Mudança ativada vale para turmas criadas depois.
 - Não há períodos de avaliação no ano: a escola avalia por unidades.
+
+### D30 — Turma permanente
+Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fechamento.
+- A turma é sempre a mesma: código, nome, emoji, professor, horários e alunos. O que muda é o livro. Cada livro guarda as próprias notas, observações, chamadas, critérios e fechamento.
+- O fechamento é por livro, quando ele termina, e não pelo calendário. Quem não termina até dezembro continua no mesmo livro no ano seguinte. O resultado entra no ano em que foi confirmado.
+- Confirmado o resultado, a turma passa para o próximo livro da sequência com quem foi aprovado. No último livro, o curso termina e a turma encerra.
+- Reprovado sai da turma e fica no mesmo livro, para entrar em outra, porque a regra da escola é repetir o livro. Se ninguém passar, a turma recomeça o livro junta. As duas consequências são interpretação nossa, a confirmar (R9).
+- Reabrir um livro anterior não tira a turma do livro atual. Se um aprovado vira reprovado e ainda não tem nota no livro novo, ele sai da turma e volta ao anterior; com nota, a tela lista o nome para conferência.
+- Turma com alunos não encerra à mão. Para cancelar uma, os alunos são retirados ou transferidos antes.
+- Endereços: `/avaliacoes/3` é o livro atual da turma 3 e `/avaliacoes/3-1` é o primeiro que ela fechou.
+- Conflitos de horário não olham mais o ano, porque a turma continua. O nome não repete entre turmas ativas.
+- O emoji é opcional e aceita qualquer um; a tela sugere 32. Repetir é permitido.

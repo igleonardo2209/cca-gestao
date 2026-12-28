@@ -130,7 +130,7 @@ export class FechamentoDaTurma {
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly janela = inject(MatDialog);
-  readonly turmaId = input.required<number>();
+  readonly turmaId = input.required<string>();
   /** As notas podem ter sido travadas ou liberadas. */
   readonly mudou = output<void>();
 
@@ -161,13 +161,21 @@ export class FechamentoDaTurma {
     return f.proximo ? 'fechamento.avanca' : 'fechamento.conclui';
   }
 
+  /** Confirmar também muda a turma de livro, então o aviso diz o que vai acontecer com ela. */
+  private textoDe(f: Fechamento, aprovados: number): string {
+    if (f.acao !== 'CONFIRMAR') return `fechamento.texto_${f.acao}`;
+    if (f.passado) return 'fechamento.texto_CONFIRMAR_passado';
+    if (!aprovados) return 'fechamento.texto_CONFIRMAR_repete';
+    return f.proximo ? 'fechamento.texto_CONFIRMAR' : 'fechamento.texto_CONFIRMAR_fim';
+  }
+
   protected async avancar(f: Fechamento): Promise<void> {
     const n = (r: string) => f.alunos.filter((a) => a.resultado === r).length;
     const ok = await this.confirmacao.perguntar({
       titulo: `fechamento.titulo_${f.acao}`,
-      texto: `fechamento.texto_${f.acao}`,
+      texto: this.textoDe(f, n('APROVADO')),
       confirmar: `fechamento.acao_${f.acao}`,
-      dados: { aprovados: n('APROVADO'), reprovados: n('REPROVADO') },
+      dados: { aprovados: n('APROVADO'), reprovados: n('REPROVADO'), proximo: f.proximo },
     });
     if (!ok) return;
     this.ocupado.set(true);

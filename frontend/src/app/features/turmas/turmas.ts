@@ -78,8 +78,13 @@ import { TurmasService } from './turmas.service';
         >
           <ng-template ccaCelula="nome" let-x
             ><span
-              ><strong>{{ x.nome }}</strong>
-              <small class="suave">{{ x.codigo }} · {{ x.ano }}</small></span
+              ><strong>
+                @if (x.emoji) {
+                  <span aria-hidden="true">{{ x.emoji }} </span>
+                }
+                {{ x.nome }}</strong
+              >
+              <small class="suave">{{ x.codigo }}</small></span
             ></ng-template
           >
           <ng-template ccaCelula="professor" let-x
@@ -148,7 +153,7 @@ export class Turmas {
     ),
   );
   protected readonly termos = (x: TurmaResumo) =>
-    `${x.codigo} ${x.idioma} ${x.nivel ?? ''} ${x.ano} ${x.substituto?.nome ?? ''}`;
+    `${x.codigo} ${x.idioma} ${x.nivel ?? ''} ${x.substituto?.nome ?? ''}`;
   protected readonly colunas: Coluna<TurmaResumo>[] = [
     { id: 'nome', rotulo: 'turmas.turma', valor: (x) => x.nome },
     { id: 'livro', rotulo: 'livros.nome', valor: (x) => x.livro, secundaria: true },

@@ -3,6 +3,7 @@
 ## Não publicado
 
 ### Adicionado
+- Turma permanente, que passa de um livro para o outro e guarda o histórico de cada um; emoji da turma.
 - Fase 3, ano letivo: anos com datas, fechamento em três etapas, aprovação, avanço de livro, reabertura e unidades opcionais para quem entra depois.
 - Fase 3, avaliações e notas: lançamento por unidade, recuperação até passar, médias, painel e boletim para impressão.
 - Testes no motor do Safari (`npm run safari`) e correções visuais para iPhone.
@@ -15,6 +16,7 @@
 - Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
 
 ### Alterado
+- O fechamento passa a ser do livro, não do ano, e não encerra mais a turma. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Professor passa a ver os alunos das próprias turmas. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Idioma de um livro não muda depois que ele tem turmas ou alunos.
 - Aviso de erro some quando a pessoa começa a corrigir: no celular, ele cobria o botão de salvar.

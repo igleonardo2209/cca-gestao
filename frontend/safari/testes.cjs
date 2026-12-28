@@ -391,17 +391,35 @@ T['ano letivo: unidade inicial e fechamento'] = async (f) => {
     await f.ok(acao);
     await f.tocar('botao', acao, '[role=alertdialog]');
   }
+  await f.achar('texto', /Resultado confirmado/);
+  await f.tocar('link', 'Interchange Intro (anterior)');
   await f.achar('texto', 'Resultado final');
+  await f.ok('livro fechado');
   await f.foto('fechado');
   await f.tocar('botao', 'Reabrir notas');
   await f.escrever('Motivo', 'Nota trocada', D);
   await f.ok('reabrir');
   await f.foto('reabrir');
   await f.tocar('botao', 'Reabrir notas', D);
-  await f.achar('texto', /Turma reaberta/);
+  await f.achar('texto', /Só coordenação e direção podem/);
+  await f.ir('/turmas/1');
+  await f.achar('texto', 'Livro atual');
+  await f.ok('livros da turma');
+  await f.foto('turma-livros');
   await f.ir('/avaliacoes/ano-letivo');
   await f.tocar('botao', 'Mudar datas');
   await f.achar('campo', 'Início das aulas', D);
   await f.ok('datas do ano');
   await f.foto('ano-letivo');
+};
+
+T['turma: nome e emoji'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/turmas/1/editar');
+  await f.tocar('botao', 'Usar 🚀');
+  await f.ok('emoji');
+  await f.foto('emoji');
+  await f.tocar('botao', 'Salvar turma');
+  await f.achar('titulo', '🚀 Intro Tarde');
+  await f.ok('turma com emoji');
 };

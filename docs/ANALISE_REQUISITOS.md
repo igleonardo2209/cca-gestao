@@ -39,7 +39,8 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | R5 | Aluno menor de idade precisa sempre de um responsável com telefone? | Sim, obrigatório. | Já em uso, Fase 3 |
 | R6 | A partir de quanto a turma conta como "quase lotada"? | 80% das vagas. | Já em uso, Fase 3 |
 | R7 | Quem entra no meio do livro precisa das notas das unidades anteriores? | **Respondida (28/12/2026):** são opcionais. | Pronto, Fase 3 |
-| R8 | E se a turma não terminar o livro até o fim do ano? | O fechamento fica bloqueado enquanto faltar nota obrigatória. | Já em uso, Fase 3 |
+| R8 | E se a turma não terminar o livro até o fim do ano? | **Respondida (28/12/2026):** continua nele no ano seguinte. | Pronto, Fase 3 |
+| R9 | O aluno reprovado sai da turma quando ela muda de livro? E se ninguém passar? | Sai e fica no mesmo livro, para entrar em outra turma. Se ninguém passar, a turma recomeça o livro junta. | Já em uso, Fase 3 |
 
 ## 2. Contradições e como foram resolvidas
 
@@ -71,7 +72,7 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 Podem ser revistos sem custo relevante até a Fase 6.
 
 - Menor de 18 anos exige responsável principal com telefone, como na v1.
-- O avanço de nível ocorre no fechamento. A turma do ano seguinte é apenas sugerida, porque depende de vagas e horários.
+- O avanço ocorre no fechamento do livro, e a turma segue junta para o próximo (D30).
 - Transferência exige o mesmo livro (e, com ele, idioma, nível e material). As notas acompanham o aluno porque pertencem ao percurso dele, não à turma.
 - O substituto enxerga a turma só durante o período da substituição.
 - "Thematic Class" existe como critério e como evento de calendário, sem ligação automática entre os dois.

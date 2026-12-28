@@ -122,14 +122,37 @@ test('substituição aparece na turma e na lista, e pode ser removida', async ({
   await expect(page.getByText('Nenhuma substituição.')).toBeVisible();
 });
 
-test('encerrar libera os alunos e deixa a turma só para consulta', async ({ page }) => {
+test('turma com alunos não encerra; vazia, encerra e fica só para consulta', async ({ page }) => {
   await entrarComo(page, 'Secretaria');
   await page.goto('/turmas/1');
+  await expect(page.getByText('só encerra no fim do curso')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Encerrar turma' })).toHaveCount(0);
+  await page.goto('/turmas/6');
   await page.getByRole('button', { name: 'Encerrar turma' }).click();
   await confirmar(page, 'Encerrar turma');
-  await expect(page.getByRole('heading', { name: 'Alunos (0)' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Encerrar turma' })).toHaveCount(0);
+  await expect(page.getByText('Encerrada', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Editar dados' })).toHaveCount(0);
+});
+
+test('secretaria muda o nome e o emoji de uma turma que já tem alunos', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/turmas/1/editar');
+  await expect(page.getByLabel('Nome da turma')).toHaveValue('Intro Tarde');
+  await expect(page.getByRole('button', { name: 'Usar 🦅' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByLabel('Nome da turma').fill('Foguetes');
+  await page.getByLabel('Outro emoji').fill('abc');
+  await page.getByRole('button', { name: 'Salvar turma' }).click();
+  await expect(page.getByText('Use um único emoji.')).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Usar 🚀' }).click();
+  await expect(page.getByLabel('Outro emoji')).toHaveValue('🚀');
+  await page.getByRole('button', { name: 'Salvar turma' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '🚀 Foguetes' })).toBeVisible();
+  await page.goto('/turmas');
+  await expect(page.getByRole('row', { name: /Foguetes/ })).toContainText('🚀');
 });
 
 test('lista filtra por lotação e busca pelo nível', async ({ page }) => {

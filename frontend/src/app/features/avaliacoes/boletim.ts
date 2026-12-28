@@ -57,7 +57,7 @@ export class PaginaBoletim {
   protected readonly ocupado = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({ texto: ['', TEXTO] });
   protected readonly pagina = resource({
-    params: () => ({ turmaId: Number(this.turmaId()), alunoId: Number(this.alunoId()) }),
+    params: () => ({ turmaId: this.turmaId(), alunoId: Number(this.alunoId()) }),
     loader: ({ params }) => this.servico.boletim(params.turmaId, params.alunoId),
   });
 
@@ -93,12 +93,12 @@ export class PaginaBoletim {
 
   private async executar(
     aviso: string,
-    acao: (turmaId: number, alunoId: number) => Promise<Boletim>,
+    acao: (turmaId: string, alunoId: number) => Promise<Boletim>,
   ): Promise<boolean> {
     if (this.ocupado()) return false;
     this.ocupado.set(true);
     try {
-      this.pagina.set(await acao(Number(this.turmaId()), Number(this.alunoId())));
+      this.pagina.set(await acao(this.turmaId(), Number(this.alunoId())));
       this.avisos.sucesso(aviso);
       return true;
     } catch (e) {

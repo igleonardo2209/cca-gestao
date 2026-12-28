@@ -1,4 +1,4 @@
-import { Passo } from '../app/features/ano-letivo/modelos';
+import { Passo, Resultado } from '../app/features/ano-letivo/modelos';
 import { Avaliacao } from '../app/features/materiais/modelos';
 import {
   Conflito,
@@ -10,13 +10,14 @@ import {
   TurmaDoProfessor,
   TurmaResumo,
 } from '../app/features/turmas/modelos';
+import { emojiValido } from '../app/features/turmas/emoji';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Horario, Movimento } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
-import { desdeDe, provaAtual, provasDe } from './regras-turma';
+import { chaveDe, cicloNaData, ciclosDe, desdeDe, provaAtual, provasDe } from './regras-turma';
 
-interface Vinculo {
+export interface Vinculo {
   alunoId: number;
   inicio: string;
   fim: string | null;
@@ -24,6 +25,27 @@ interface Vinculo {
   /** Primeira prova obrigatória, a partir de 1. As anteriores são opcionais para quem entrou depois. */
   desde: number;
 }
+export interface FechamentoGravado {
+  finalizada: Passo | null;
+  revisada: Passo | null;
+  confirmada: Passo | null;
+  reaberta: boolean;
+  conferir: string[];
+  /** Resultado de cada aluno antes da reabertura: só quem mudou tem o livro ajustado. */
+  antes: Record<number, Resultado>;
+}
+/** Um livro que a turma já fechou, como estava no dia. */
+export interface CicloGravado {
+  ciclo: number;
+  livroId: number;
+  professorId: number;
+  avaliacao: Avaliacao | null;
+  fechamento: FechamentoGravado;
+  vinculos: Vinculo[];
+  cicloInicio: string;
+  cicloFim: string;
+}
+/** A turma é permanente: muda de livro e só encerra no fim do curso. Os campos daqui são do livro atual. */
 export interface TurmaGravada extends DadosTurma {
   id: number;
   codigo: string;
@@ -33,20 +55,21 @@ export interface TurmaGravada extends DadosTurma {
   vinculos: Vinculo[];
   substituicoes: (DadosSubstituicao & { id: number; titularId: number; por: string })[];
   movimentos: Movimento[];
-  fechamento: {
-    finalizada: Passo | null;
-    revisada: Passo | null;
-    confirmada: Passo | null;
-    reaberta: boolean;
-    conferir: string[];
-  };
+  fechamento: FechamentoGravado;
+  /** Conta os livros da turma, a partir de 1. */
+  ciclo: number;
+  cicloInicio: string;
+  anteriores: CicloGravado[];
+  /** Só na leitura de um livro anterior (`ciclosDe`). Nunca gravado. */
+  passado?: true;
 }
-export const FECHAMENTO_VAZIO = {
+export const FECHAMENTO_VAZIO: FechamentoGravado = {
   finalizada: null,
   revisada: null,
   confirmada: null,
   reaberta: false,
   conferir: [],
+  antes: {},
 };
 
 export const anotar = (
@@ -88,10 +111,11 @@ export const turmasDoAluno = (b: Banco, alunoId: number): TurmaDoAluno[] =>
         .filter((v) => v.alunoId === alunoId)
         .map(({ inicio, fim, saida }) => ({
           id: t.id,
+          chave: chaveDe(cicloNaData(t, fim)),
           nome: t.nome,
           idioma: t.idioma,
-          livro: b.livros.find((l) => l.id === t.livroId)!.nome,
-          professor: nomeDe(b, t.professorId),
+          livro: b.livros.find((l) => l.id === cicloNaData(t, fim).livroId)!.nome,
+          professor: nomeDe(b, cicloNaData(t, fim).professorId),
           ano: t.ano,
           horarios: t.horarios,
           inicio,
@@ -114,7 +138,17 @@ export function turmasDoProfessor(b: Banco, id: number): TurmaDoProfessor[] {
 }
 
 function resumo(b: Banco, t: TurmaGravada): TurmaResumo {
-  const { vinculos: _v, substituicoes, movimentos: _m, fechamento: _f, avaliacao, ...dados } = t;
+  const {
+    vinculos: _v,
+    substituicoes,
+    movimentos: _m,
+    fechamento: _f,
+    ciclo: _c,
+    cicloInicio: _i,
+    anteriores: _a,
+    avaliacao,
+    ...dados
+  } = t;
   const livro = b.livros.find((l) => l.id === t.livroId)!;
   const hoje = hojeIso();
   const s = substituicoes.find((x) => x.inicio <= hoje && x.fim >= hoje);
@@ -137,6 +171,12 @@ function detalhe(b: Banco, t: TurmaGravada): Turma {
   return {
     ...resumo(b, t),
     provas: provasDe(t),
+    livros: ciclosDe(t).map((c) => ({
+      chave: chaveDe(c),
+      livro: b.livros.find((l) => l.id === c.livroId)!.nome,
+      atual: !c.passado,
+      semAvaliacao: !c.avaliacao,
+    })),
     alunos: t.vinculos
       .map(({ alunoId, inicio, fim, saida, desde }) => {
         const { id, codigo, nome } = b.alunos.find((a) => a.id === alunoId)!;
@@ -175,19 +215,18 @@ function conflitosProfessor(
   b: Banco,
   professorId: number,
   horarios: Horario[],
-  ano: number,
   turmaId: number | null,
   periodo: Periodo | null,
 ): Conflito[] {
   const p = b.equipe.find((c) => c.id === professorId)!;
   const professor = p.nome;
-  // Sem período, vale para o ano todo, de hoje em diante.
-  const de = periodo?.inicio ?? (hojeIso() > `${ano}-01-01` ? hojeIso() : `${ano}-01-01`);
-  const ate = periodo?.fim ?? `${ano}-12-31`;
+  // Sem período, vale de hoje em diante: a turma continua de um ano para o outro.
+  const de = periodo?.inicio ?? hojeIso();
+  const ate = periodo?.fim ?? '9999-12-31';
   const noPeriodo = (x: Periodo) => x.inicio <= ate && x.fim >= de;
   const r: Conflito[] = [];
   for (const t of b.turmas) {
-    if (t.id === turmaId || t.situacao !== 'ATIVA' || t.ano !== ano) continue;
+    if (t.id === turmaId || t.situacao !== 'ATIVA') continue;
     const daAula =
       t.professorId === professorId ||
       t.substituicoes.some((s) => s.substitutoId === professorId && noPeriodo(s));
@@ -218,7 +257,6 @@ function conflitosAluno(
   b: Banco,
   alunoId: number,
   horarios: Horario[],
-  ano: number,
   ignorar: number[],
 ): Conflito[] {
   const aluno = b.alunos.find((a) => a.id === alunoId)!.nome;
@@ -227,7 +265,6 @@ function conflitosAluno(
       (t) =>
         !ignorar.includes(t.id) &&
         t.situacao === 'ATIVA' &&
-        t.ano === ano &&
         ativos(t).some((v) => v.alunoId === alunoId),
     )
     .flatMap((t) => {
@@ -270,7 +307,8 @@ function gravar(
   u: UsuarioSimulado,
 ): TurmaGravada {
   const d: DadosTurma = {
-    nome: e.nome.trim(),
+    nome: e.nome.trim().replace(/\s+/g, ' '),
+    emoji: e.emoji.trim(),
     idioma: e.idioma,
     livroId: e.livroId,
     professorId: e.professorId,
@@ -284,6 +322,7 @@ function gravar(
   const este = new Date().getFullYear();
   exigirValido(
     d.nome &&
+      emojiValido(d.emoji) &&
       livro?.idioma === d.idioma &&
       (livro.disponivel || atual?.livroId === livro.id) &&
       professor?.ativo &&
@@ -297,7 +336,11 @@ function gravar(
   if (!professor.idiomas.includes(d.idioma)) throw new Falha(409, 'professor_idioma');
   if (d.horarios.some((h, i) => d.horarios.some((x, j) => i < j && cruza(h, x))))
     throw new Falha(409, 'horarios_sobrepostos');
-  if (b.turmas.some((t) => t !== atual && t.ano === d.ano && t.nome === d.nome))
+  if (
+    b.turmas.some(
+      (t) => t !== atual && t.situacao === 'ATIVA' && t.nome.toLowerCase() === d.nome.toLowerCase(),
+    )
+  )
     throw new Falha(409, 'turma_repetida');
   if (atual?.vinculos.length && atual.livroId !== d.livroId)
     throw new Falha(409, 'turma_com_alunos');
@@ -305,15 +348,13 @@ function gravar(
   const mudou = (chave: keyof DadosTurma) =>
     !atual || JSON.stringify(atual[chave]) !== JSON.stringify(d[chave]);
   const conflitos: Conflito[] = [];
-  const horarioMudou = mudou('horarios') || mudou('ano');
+  const horarioMudou = mudou('horarios');
   // Só confere o que mudou: uma exceção já autorizada não volta a cada edição.
   if (horarioMudou || mudou('professorId'))
-    conflitos.push(
-      ...conflitosProfessor(b, d.professorId, d.horarios, d.ano, atual?.id ?? null, null),
-    );
+    conflitos.push(...conflitosProfessor(b, d.professorId, d.horarios, atual?.id ?? null, null));
   if (atual && horarioMudou)
     for (const v of ativos(atual))
-      conflitos.push(...conflitosAluno(b, v.alunoId, d.horarios, d.ano, [atual.id]));
+      conflitos.push(...conflitosAluno(b, v.alunoId, d.horarios, [atual.id]));
   if (atual && mudou('capacidade') && ativos(atual).length > d.capacidade)
     conflitos.push({ tipo: 'TURMA_LOTADA', dados: { turma: d.nome, capacidade: d.capacidade } });
   const registrar = resolver(conflitos, e.autorizar, u);
@@ -329,6 +370,9 @@ function gravar(
       vinculos: [],
       substituicoes: [],
       movimentos: [],
+      ciclo: 1,
+      cicloInicio: hojeIso(),
+      anteriores: [],
       fechamento: structuredClone(FECHAMENTO_VAZIO),
     };
     anotar(nova, u.nome, 'CADASTRO');
@@ -382,7 +426,7 @@ function entrar(
   const aluno = candidatos(b, t).find((a) => a.id === alunoId);
   if (!aluno) throw new Falha(409, 'aluno_incompativel');
   const registrar = resolver(
-    [...lotada(t), ...conflitosAluno(b, alunoId, t.horarios, t.ano, [t.id])],
+    [...lotada(t), ...conflitosAluno(b, alunoId, t.horarios, [t.id])],
     autorizar,
     u,
   );
@@ -412,10 +456,7 @@ function transferir(
   if (!destino || !vinculo || destino === origem) throw new Falha(404, 'nao_encontrado');
   if (destino.livroId !== origem.livroId) throw new Falha(409, 'aluno_incompativel');
   const registrar = resolver(
-    [
-      ...lotada(destino),
-      ...conflitosAluno(b, alunoId, destino.horarios, destino.ano, [origem.id, destino.id]),
-    ],
+    [...lotada(destino), ...conflitosAluno(b, alunoId, destino.horarios, [origem.id, destino.id])],
     autorizar,
     u,
   );
@@ -480,6 +521,52 @@ export function encerrar(b: Banco, t: TurmaGravada, por: string): void {
   anotar(t, por, 'ENCERRAMENTO');
 }
 
+/**
+ * A turma segue para outro livro com quem passou. O livro que terminou fica guardado como estava.
+ * Quem não passou sai, a não ser que ninguém tenha passado: aí a turma refaz o mesmo livro.
+ */
+export function mudarDeLivro(
+  b: Banco,
+  t: TurmaGravada,
+  livroId: number,
+  saem: number[],
+  por: string,
+): void {
+  const hoje = hojeIso();
+  const nome = (id: number) => b.livros.find((l) => l.id === id)!.nome;
+  t.anteriores.push({
+    ciclo: t.ciclo,
+    livroId: t.livroId,
+    professorId: t.professorId,
+    avaliacao: t.avaliacao,
+    fechamento: t.fechamento,
+    vinculos: ciclosDe(t)
+      .at(-1)!
+      .vinculos.map((v) => (v.fim ? { ...v } : { ...v, fim: hoje, saida: 'ENCERRAMENTO' })),
+    cicloInicio: t.cicloInicio,
+    cicloFim: hoje,
+  });
+  for (const v of ativos(t)) {
+    if (!saem.includes(v.alunoId)) {
+      v.desde = 1;
+      continue;
+    }
+    Object.assign(v, { fim: hoje, saida: 'REPROVACAO' });
+    const aluno = b.alunos.find((a) => a.id === v.alunoId)!;
+    anotar(t, por, 'ALUNO_SAIU', { aluno: aluno.nome });
+    anotar(aluno, por, 'TURMA_SAIDA', { turma: t.nome });
+  }
+  if (livroId === t.livroId) anotar(t, por, 'LIVRO_REPETIDO', { livro: nome(livroId) });
+  else anotar(t, por, 'LIVRO', { de: nome(t.livroId), para: nome(livroId) });
+  Object.assign(t, {
+    livroId,
+    avaliacao: structuredClone(b.livros.find((l) => l.id === livroId)!.ativo),
+    fechamento: structuredClone(FECHAMENTO_VAZIO),
+    ciclo: t.ciclo + 1,
+    cicloInicio: hoje,
+  });
+}
+
 /** Dias da semana (1 = segunda) que caem no período. */
 function diasDoPeriodo({ inicio, fim }: Periodo): Set<number> {
   const dias = new Set<number>();
@@ -507,7 +594,7 @@ function substituir(b: Banco, t: TurmaGravada, e: Enviado<DadosSubstituicao>, u:
   const dias = diasDoPeriodo(e);
   const aulas = t.horarios.filter((h) => dias.has(h.dia));
   if (!aulas.length) throw new Falha(409, 'sem_aula_no_periodo');
-  const registrar = resolver(conflitosProfessor(b, s.id, aulas, t.ano, t.id, e), e.autorizar, u);
+  const registrar = resolver(conflitosProfessor(b, s.id, aulas, t.id, e), e.autorizar, u);
   t.substituicoes.push({
     id: Math.max(0, ...t.substituicoes.map((x) => x.id)) + 1,
     substitutoId: s.id,
@@ -581,6 +668,8 @@ export function rotasTurmas(
       anotar(t, u.nome, 'SUBSTITUICAO_REMOVIDA');
       break;
     case 'POST encerrar':
+      // Com alunos, a turma só termina pelo fechamento do último livro.
+      if (ativos(t).length) throw new Falha(409, 'turma_tem_alunos');
       encerrar(b, t, u.nome);
       break;
     default:

@@ -1,13 +1,22 @@
 import { Horario, Movimento } from '../../shared/modelos-pessoa';
 
-export type Saida = 'TRANSFERENCIA' | 'INTERRUPCAO' | 'RETIRADA' | 'ENCERRAMENTO';
+export type Saida = 'TRANSFERENCIA' | 'INTERRUPCAO' | 'RETIRADA' | 'ENCERRAMENTO' | 'REPROVACAO';
 export type Lotacao = 'LIVRE' | 'QUASE' | 'LOTADA';
 
+/** Um livro da turma. `chave` é o endereço das notas dele. */
+export interface LivroDaTurma {
+  chave: string;
+  livro: string;
+  atual: boolean;
+}
 export interface DadosTurma {
   nome: string;
+  /** Um emoji, ou vazio. Representa a turma no CCA Champions. */
+  emoji: string;
   idioma: string;
   livroId: number;
   professorId: number;
+  /** Ano em que a turma começa. Ela continua nos seguintes. */
   ano: number;
   capacidade: number;
   horarios: Horario[];
@@ -52,6 +61,8 @@ export interface Substituicao extends DadosSubstituicao {
 export interface Turma extends TurmaResumo {
   /** Provas do livro, pelas unidades que cobrem. Vazio sem avaliação. */
   provas: string[];
+  /** Do primeiro ao atual. */
+  livros: (LivroDaTurma & { semAvaliacao: boolean })[];
   alunos: AlunoDaTurma[];
   substituicoes: Substituicao[];
   movimentos: Movimento[];
@@ -59,6 +70,8 @@ export interface Turma extends TurmaResumo {
 /** A passagem de um aluno por uma turma, na ficha dele. */
 export interface TurmaDoAluno {
   id: number;
+  /** Endereço das notas do livro que a turma usava. */
+  chave: string;
   nome: string;
   idioma: string;
   livro: string;

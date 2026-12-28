@@ -12,11 +12,11 @@ export class AnoLetivoService {
   criar = (a: AnoLetivo) => firstValueFrom(this.http.post<AnoLetivo>('/api/anos', a));
   gravar = (a: AnoLetivo) => firstValueFrom(this.http.put<AnoLetivo>(`/api/anos/${a.ano}`, a));
 
-  fechamento = (turmaId: number) =>
+  fechamento = (turmaId: string) =>
     firstValueFrom(this.http.get<Fechamento>(`/api/turmas/${turmaId}/fechamento`));
-  avancar = (turmaId: number, acao: AcaoFechamento) =>
+  avancar = (turmaId: string, acao: AcaoFechamento) =>
     firstValueFrom(this.http.post<Fechamento>(`/api/turmas/${turmaId}/fechamento`, { acao }));
-  reabrir = (turmaId: number, motivo: string) =>
+  reabrir = (turmaId: string, motivo: string) =>
     firstValueFrom(
       this.http.post<Fechamento>(`/api/turmas/${turmaId}/fechamento/reabrir`, { motivo }),
     );

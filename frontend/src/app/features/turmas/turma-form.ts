@@ -16,14 +16,17 @@ import { grupoHorario, HorariosPipe, ListaHorarios } from '../../shared/horarios
 import { AnoLetivoService } from '../ano-letivo/ano-letivo.service';
 import { EquipeService } from '../equipe/equipe.service';
 import { LivrosService } from '../materiais/livros.service';
+import { CampoEmoji } from './campo-emoji';
 import { ConflitosService } from './conflitos';
 import { DadosTurma } from './modelos';
+import { validaEmoji } from './emoji';
 import { TurmasService } from './turmas.service';
 
 @Component({
   imports: [
     CabecalhoPagina,
     Campo,
+    CampoEmoji,
     Estado,
     HorariosPipe,
     ListaHorarios,
@@ -67,6 +70,7 @@ export class TurmaForm {
   );
   protected readonly form = this.fb.group({
     nome: this.fb.nonNullable.control('', TEXTO),
+    emoji: this.fb.nonNullable.control('', validaEmoji),
     idioma: this.fb.nonNullable.control('', Validators.required),
     livroId: this.fb.control<number | null>(null, Validators.required),
     professorId: this.fb.control<number | null>(null, Validators.required),

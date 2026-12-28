@@ -1,9 +1,10 @@
 import { Resultado } from '../ano-letivo/modelos';
+import { LivroDaTurma } from '../turmas/modelos';
 import { Totais } from '../frequencia/modelos';
 
 /** Uma prova do livro (lacuna do boletim) para um aluno. Dispensada: de antes de ele entrar na turma. */
 export type SituacaoProva = 'SEM_NOTAS' | 'PARCIAL' | 'ATINGIU' | 'RECUPERACAO' | 'DISPENSADA';
-/** O livro inteiro. Aprovado ou reprovado só existe depois do fechamento do ano. */
+/** O livro inteiro. Aprovado ou reprovado só existe depois do fechamento do livro. */
 export type SituacaoLivro = 'SEM_NOTAS' | 'EM_ANDAMENTO' | 'EM_RECUPERACAO' | 'MEDIA_ATINGIDA';
 
 export const TOM_PROVA = {
@@ -73,7 +74,8 @@ export interface AlunoLancamento extends ResultadoProva {
   recuperaveis: Recuperavel[];
 }
 export interface Lancamento {
-  turmaId: number;
+  /** Turma e livro, como em `LivroDaTurma.chave`. */
+  turmaId: string;
   turma: string;
   livro: string;
   /** Posição da prova, a partir de 1. */
@@ -107,8 +109,9 @@ export interface AlunoDaGrade extends ResultadoLivro {
   provas: ResultadoProva[];
 }
 export interface NotasDaTurma {
-  id: number;
+  chave: string;
   nome: string;
+  livros: LivroDaTurma[];
   livro: string;
   professor: string;
   provas: string[];
@@ -120,6 +123,8 @@ export interface NotasDaTurma {
 }
 export interface TurmaNoPainel {
   id: number;
+  chave: string;
+  emoji: string;
   nome: string;
   livro: string;
   professor: string;
@@ -133,7 +138,8 @@ export interface AlunoEmRecuperacao {
   id: number;
   codigo: string;
   nome: string;
-  turmaId: number;
+  /** Turma e livro, como em `LivroDaTurma.chave`. */
+  turmaId: string;
   turma: string;
   prova: number;
   unidades: string;
@@ -158,7 +164,8 @@ export interface AlteracaoNota {
 }
 export interface Boletim extends ResultadoLivro {
   aluno: { id: number; codigo: string; nome: string };
-  turmaId: number;
+  /** Turma e livro, como em `LivroDaTurma.chave`. */
+  turmaId: string;
   turma: string;
   idioma: string;
   livro: string;
@@ -184,6 +191,10 @@ export interface Boletim extends ResultadoLivro {
 }
 /** Resumo do livro na ficha do aluno. */
 export interface NotasDoAluno extends ResultadoLivro {
-  turmaId: number;
+  chave: string;
+  turma: string;
+  livro: string;
+  /** A turma já passou deste livro, ou o curso terminou. */
+  fechado: boolean;
   resultado: Resultado | null;
 }

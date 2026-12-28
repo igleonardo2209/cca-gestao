@@ -16,14 +16,13 @@ export interface AnoLetivo {
   inicio: string;
   fim: string;
 }
+/** Um livro de uma turma: fechado naquele ano ou em andamento. */
 export interface TurmaNoAno {
-  id: number;
+  chave: string;
   nome: string;
   livro: string;
   professor: string;
   etapa: Etapa;
-  /** Encerrada sem passar pelo fechamento, então sem resultado final. */
-  semResultado: boolean;
   semAvaliacao: boolean;
   aprovados: number;
   reprovados: number;
@@ -54,6 +53,8 @@ export interface Fechamento {
   confirmada: Passo | null;
   /** Reaberta depois de confirmada: só coordenação e direção mexem nas notas. */
   reaberta: boolean;
+  /** A turma já está em outro livro. */
+  passado: boolean;
   semResultado: boolean;
   livro: string;
   proximo: string | null;

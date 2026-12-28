@@ -38,6 +38,14 @@ import { NotaPipe } from './nota';
             [titulo]="t('modulos.turmas')"
             [buscavel]="false"
           >
+            <ng-template ccaCelula="nome" let-x
+              ><span>
+                @if (x.emoji) {
+                  <span aria-hidden="true">{{ x.emoji }} </span>
+                }
+                {{ x.nome }}</span
+              ></ng-template
+            >
             <ng-template ccaCelula="media" let-x>{{ x.media | nota }}</ng-template>
             <ng-template ccaCelula="acao" let-x>
               @if (x.semAvaliacao) {
@@ -45,7 +53,7 @@ import { NotaPipe } from './nota';
               } @else {
                 <a
                   mat-stroked-button
-                  [routerLink]="[x.id]"
+                  [routerLink]="[x.chave]"
                   [attr.aria-label]="t('notas.abrir') + ': ' + x.nome"
                   >{{ t('notas.abrir') }}</a
                 >

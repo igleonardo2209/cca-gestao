@@ -129,7 +129,7 @@
     "planilha_ilegivel": "Não foi possível ler o arquivo. Envie uma planilha .xlsx.",
     "professor_idioma": "Este professor não leciona o idioma da turma.",
     "horarios_sobrepostos": "Há horários da turma que se sobrepõem.",
-    "turma_repetida": "Já existe uma turma com esse nome neste ano.",
+    "turma_repetida": "Já existe uma turma ativa com esse nome.",
     "turma_com_alunos": "A turma já teve alunos, então o livro não pode mudar.",
     "turma_encerrada": "Esta turma está encerrada.",
     "aluno_incompativel": "O aluno precisa estar ativo, no livro desta turma e sem outra turma no idioma.",
@@ -155,7 +155,8 @@
     "turma_finalizada": "As notas desta turma já foram finalizadas. A coordenação pode reabrir.",
     "fechamento_pendente": "Ainda há alunos com notas faltando: {{n}}.",
     "fechamento_sem_alunos": "A turma não tem alunos.",
-    "ano_repetido": "Este ano letivo já existe."
+    "ano_repetido": "Este ano letivo já existe.",
+    "turma_tem_alunos": "A turma tem alunos. Retire ou transfira todos antes de encerrar."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -293,7 +294,8 @@
     "ordem": "Precisa ser depois do início.",
     "minutos": "De 1 a 600 minutos.",
     "nota": "Número com até 2 casas, dentro do máximo.",
-    "fora_do_ano": "A data precisa ser do ano letivo."
+    "fora_do_ano": "A data precisa ser do ano letivo.",
+    "emoji": "Use um único emoji."
   },
   "dias": {
     "1": "Segunda-feira",
@@ -371,7 +373,8 @@
     "reativar_titulo": "Reativar {{nome}}?",
     "reativar_texto": "O código e o histórico continuam os mesmos. Antes de voltar a um idioma, o aluno faz um novo teste de nivelamento.",
     "CONCLUIDO": "Concluído",
-    "outro_livro": "Escolher outro livro"
+    "outro_livro": "Escolher outro livro",
+    "livros_feitos": "Livros anteriores"
   },
   "nivelamento": {
     "titulo": "Teste de nivelamento",
@@ -534,12 +537,14 @@
     "SUBSTITUICAO_REMOVIDA": "Substituição removida",
     "AULA_EXCLUIDA": "Registro da aula de {{data}} excluído",
     "UNIDADE_INICIAL": "{{aluno}}: notas a partir das unidades {{unidades}}",
-    "FECHAMENTO_FINALIZAR": "Notas do ano finalizadas",
-    "FECHAMENTO_REVISAR": "Resultados do ano revisados",
-    "FECHAMENTO_CONFIRMAR": "Resultado do ano confirmado",
-    "FECHAMENTO_REABERTO": "Notas reabertas: {{motivo}}",
+    "FECHAMENTO_FINALIZAR": "Notas de {{livro}} finalizadas",
+    "FECHAMENTO_REVISAR": "Resultados de {{livro}} revisados",
+    "FECHAMENTO_CONFIRMAR": "Resultado de {{livro}} confirmado",
+    "FECHAMENTO_REABERTO": "Notas de {{livro}} reabertas: {{motivo}}",
     "APROVADO": "Aprovado em {{livro}} ({{ano}})",
-    "REPROVADO": "Reprovado em {{livro}} ({{ano}})"
+    "REPROVADO": "Reprovado em {{livro}} ({{ano}})",
+    "LIVRO": "Mudou de livro: de {{de}} para {{para}}",
+    "LIVRO_REPETIDO": "Recomeçou o livro {{livro}}"
   },
   "dias_curtos": {
     "1": "Seg",
@@ -550,7 +555,7 @@
     "6": "Sáb"
   },
   "turmas": {
-    "descricao": "Busque por turma, código, livro, nível, professor ou ano.",
+    "descricao": "Busque por turma, código, livro, nível ou professor.",
     "nova": "Nova turma",
     "turma": "Turma",
     "nome": "Nome da turma",
@@ -577,7 +582,7 @@
     "n_vagas": "vagas: {{n}}",
     "capacidade": "Limite de alunos",
     "capacidade_faixa": "Número inteiro de 1 a 100.",
-    "livro_preso": "Não muda depois que a turma teve alunos.",
+    "livro_preso": "Depois que a turma teve alunos, o livro só muda pelo fechamento, em Notas.",
     "sem_avaliacao": "O livro ainda não tem avaliação definida. A turma funciona, mas só recebe notas depois disso.",
     "horarios_aula": "Horários das aulas",
     "horarios_vazio": "Adicione pelo menos um horário.",
@@ -604,7 +609,7 @@
     "transferido": "Aluno transferido.",
     "encerrar": "Encerrar turma",
     "encerrar_titulo": "Encerrar {{nome}}?",
-    "encerrar_texto": "Encerra sem aprovar nem reprovar ninguém. Para isso, use o fechamento do ano, em Notas. Os alunos ficam livres para outra turma e o histórico é mantido. Não dá para reabrir.",
+    "encerrar_texto": "O histórico é mantido. Não dá para reabrir.",
     "encerrada_aviso": "Turma encerrada.",
     "nenhuma": "Nenhuma turma.",
     "anteriores": "Turmas anteriores",
@@ -617,13 +622,24 @@
     "unidade_campo": "Notas obrigatórias a partir das unidades",
     "unidade_ajuda": "As unidades anteriores ficam opcionais: não aparecem como faltando nem entram na média. Se receberem nota, contam.",
     "unidade_salvar": "Salvar unidade",
-    "unidade_salva": "Unidade inicial salva."
+    "unidade_salva": "Unidade inicial salva.",
+    "ano_inicio": "Ano de início",
+    "ano_ajuda": "A turma continua nos anos seguintes.",
+    "emoji": "Emoji da turma",
+    "emoji_ajuda": "Opcional. Representa a turma no CCA Champions.",
+    "emoji_usar": "Usar {{emoji}}",
+    "emoji_outro": "Outro emoji",
+    "livros": "Livros da turma",
+    "livro_atual": "Livro atual",
+    "livro_anterior": "anterior",
+    "encerrar_ajuda": "A turma segue de um livro para o outro e só encerra no fim do curso. Para encerrar antes, retire ou transfira os alunos."
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",
     "INTERRUPCAO": "Interrompeu os estudos",
     "RETIRADA": "Retirado da turma",
-    "ENCERRAMENTO": "Turma encerrada"
+    "ENCERRAMENTO": "Turma encerrada",
+    "REPROVACAO": "Reprovado, a turma mudou de livro"
   },
   "substituicoes": {
     "titulo": "Substituições",
@@ -855,7 +871,7 @@
   },
   "anos": {
     "titulo": "Ano letivo",
-    "descricao": "Datas do ano e fechamento de cada turma.",
+    "descricao": "Datas do ano e fechamento dos livros de cada turma.",
     "novo": "Novo ano letivo",
     "editar_titulo": "Datas de {{ano}}",
     "mudar": "Mudar datas",
@@ -868,24 +884,24 @@
     "aprovados": "Aprovados",
     "reprovados": "Reprovados",
     "pendentes": "Faltam notas",
-    "tabela_ajuda": "Aprovados e reprovados são uma previsão até a direção confirmar.",
-    "sem_turmas": "Nenhuma turma neste ano."
+    "tabela_ajuda": "Livros fechados neste ano ou ainda em andamento. Aprovados e reprovados são uma previsão até a direção confirmar.",
+    "sem_turmas": "Nenhum livro fechado neste ano."
   },
   "fechamento": {
-    "titulo": "Fechamento do ano",
+    "titulo": "Fechamento do livro",
     "descricao": "O professor finaliza as notas, a coordenação revisa e a direção confirma.",
     "etapa": "Etapa",
     "ABERTA": "Notas em aberto",
     "FINALIZADA": "Aguardando revisão",
     "REVISADA": "Aguardando confirmação",
-    "CONFIRMADA": "Ano fechado",
+    "CONFIRMADA": "Livro fechado",
     "sem_resultado": "Encerrada sem resultado",
     "passo_finalizada": "Notas finalizadas",
     "passo_revisada": "Resultados revisados",
     "passo_confirmada": "Resultado confirmado",
     "falta": "Ainda não",
-    "reaberta": "Turma reaberta. Só coordenação e direção podem mudar as notas.",
-    "conferir": "O livro não foi alterado para: {{nomes}}. Já seguiram para outra turma ou mudaram de livro; confira na ficha.",
+    "reaberta": "Notas reabertas. Só coordenação e direção podem mudá-las.",
+    "conferir": "O livro não foi alterado para: {{nomes}}. Já seguiram para outra turma, já têm notas no livro novo ou mudaram de livro; confira na ficha.",
     "resultado": "Resultado final",
     "previsto": "Resultado previsto",
     "avanca": "avança para {{proximo}}",
@@ -903,7 +919,7 @@
     "titulo_CONFIRMAR": "Confirmar o resultado final?",
     "texto_FINALIZAR": "As notas ficam travadas. Para mudar depois, a coordenação precisa reabrir. Quem está em recuperação será reprovado. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}.",
     "texto_REVISAR": "A direção poderá confirmar o resultado. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}.",
-    "texto_CONFIRMAR": "A turma é encerrada. Aprovados avançam de livro: {{aprovados}}. Reprovados continuam no mesmo: {{reprovados}}.",
+    "texto_CONFIRMAR": "A turma continua a mesma e passa para {{proximo}}. Aprovados seguem com ela: {{aprovados}}. Reprovados saem da turma e ficam no mesmo livro, para entrar em outra: {{reprovados}}.",
     "feito_FINALIZAR": "Notas finalizadas.",
     "feito_REVISAR": "Revisão concluída.",
     "feito_CONFIRMAR": "Resultado confirmado.",
@@ -911,6 +927,9 @@
     "reabrir_titulo": "Reabrir as notas desta turma?",
     "reabrir_texto": "O professor volta a poder mudar as notas, e o fechamento recomeça.",
     "reabrir_confirmada": "O resultado final é desfeito e o fechamento recomeça. Só coordenação e direção podem mudar as notas. Os alunos ficam onde estão até a nova confirmação.",
-    "reaberta_aviso": "Notas reabertas."
+    "reaberta_aviso": "Notas reabertas.",
+    "texto_CONFIRMAR_fim": "Este é o último livro da sequência, então o curso termina e a turma é encerrada. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}.",
+    "texto_CONFIRMAR_repete": "Ninguém foi aprovado: {{reprovados}}. A turma continua junta e recomeça o mesmo livro.",
+    "texto_CONFIRMAR_passado": "A turma já está em outro livro e não muda. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}."
   }
 }

@@ -34,6 +34,7 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
       if (!presencas.length) return;
       aulas.push({
         turmaId: t.id,
+        ciclo: 1,
         data,
         presencas,
         conteudo: `Unidade ${Math.floor(n / 2) + 1}: vocabulário e conversação`,

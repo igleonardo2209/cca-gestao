@@ -16,11 +16,13 @@ import {
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
-import { dentroDoAno } from './regras-turma';
+import { cicloNaData, diaLetivo } from './regras-turma';
 import { anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AulaGravada extends ConteudoAula {
   turmaId: number;
+  /** Livro em que a turma estava (`TurmaGravada.ciclo`). */
+  ciclo: number;
   data: string;
   presencas: PresencaEnviada[];
   por: string;
@@ -49,7 +51,7 @@ export const somarDias = (data: string, dias: number): string => {
 };
 const diaDaSemana = (data: string) => new Date(`${data}T00:00:00Z`).getUTCDay();
 export const aulasNoDia = (t: TurmaGravada, data: string) =>
-  data.slice(0, 4) === String(t.ano) ? t.horarios.filter((h) => h.dia === diaDaSemana(data)) : [];
+  data.slice(0, 4) >= String(t.ano) ? t.horarios.filter((h) => h.dia === diaDaSemana(data)) : [];
 const substituicaoEm = (t: TurmaGravada, data: string) =>
   t.substituicoes.find((s) => s.inicio <= data && s.fim >= data);
 
@@ -69,18 +71,11 @@ function totais(b: Banco, situacoes: Presenca[]): Totais {
   };
 }
 
+const doPeriodo = (ano: number) => [`${ano}-01-01`, `${ano}-12-31`] as const;
+
 /** A frequência é do aluno no idioma: quem troca de turma leva a sua. */
-export function doAluno(
-  b: Banco,
-  alunoId: number,
-  idioma: string,
-  ano: number,
-  de = '',
-  ate = '9',
-): Totais {
-  const turmas = new Set(
-    b.turmas.filter((t) => t.idioma === idioma && t.ano === ano).map((t) => t.id),
-  );
+function doAluno(b: Banco, alunoId: number, idioma: string, de: string, ate: string): Totais {
+  const turmas = new Set(b.turmas.filter((t) => t.idioma === idioma).map((t) => t.id));
   return totais(
     b,
     b.aulas
@@ -88,20 +83,33 @@ export function doAluno(
       .flatMap((a) => a.presencas.filter((p) => p.alunoId === alunoId).map((p) => p.situacao)),
   );
 }
+/** Só as aulas de um livro, mesmo que ele passe de um ano para o outro. */
+export const noLivro = (b: Banco, livros: TurmaGravada[], alunoId: number): Totais =>
+  totais(
+    b,
+    b.aulas
+      .filter((a) => livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo))
+      .flatMap((a) => a.presencas.filter((p) => p.alunoId === alunoId).map((p) => p.situacao)),
+  );
 
 /** Totais do ano corrente. O professor só recebe os idiomas em que dá aula ao aluno. */
 export function frequenciaDoAluno(b: Banco, alunoId: number): FrequenciaIdioma[] {
   const u = b.usuarios.find((x) => x.email === b.sessao)!;
-  const ano = new Date().getFullYear();
+  const [de, ate] = doPeriodo(new Date().getFullYear());
   const idiomas = new Set(
     turmasVisiveis(b, u)
-      .filter((t) => t.ano === ano && t.vinculos.some((v) => v.alunoId === alunoId))
+      .filter((t) => t.vinculos.some((v) => v.alunoId === alunoId && (!v.fim || v.fim >= de)))
       .map((t) => t.idioma),
   );
-  return [...idiomas].map((idioma) => ({ idioma, ...doAluno(b, alunoId, idioma, ano) }));
+  return [...idiomas].map((idioma) => ({ idioma, ...doAluno(b, alunoId, idioma, de, ate) }));
 }
 
-function painel(b: Banco, turmas: TurmaGravada[], de?: string, ate?: string): PainelFrequencia {
+/** Sem período, mostra o ano corrente. */
+function painel(b: Banco, turmas: TurmaGravada[], inicio?: string, fim?: string): PainelFrequencia {
+  const [primeiro, ultimo] = doPeriodo(new Date().getFullYear());
+  // Com só uma ponta informada, a outra fica aberta.
+  const de = inicio ?? (fim ? '' : primeiro);
+  const ate = fim ?? (inicio ? '9' : ultimo);
   const ativas = turmas.filter((t) => t.situacao === 'ATIVA');
   const alunos = ativas.flatMap((t) =>
     t.vinculos
@@ -115,7 +123,7 @@ function painel(b: Banco, turmas: TurmaGravada[], de?: string, ate?: string): Pa
           turmaId: t.id,
           turma: t.nome,
           idioma: t.idioma,
-          ...doAluno(b, id, t.idioma, t.ano, de, ate),
+          ...doAluno(b, id, t.idioma, de, ate),
         };
       }),
   );
@@ -123,9 +131,7 @@ function painel(b: Banco, turmas: TurmaGravada[], de?: string, ate?: string): Pa
     limite: b.parametros.alertaFrequencia,
     alunos,
     turmas: ativas.map((t) => {
-      const aulas = b.aulas.filter(
-        (a) => a.turmaId === t.id && a.data >= (de ?? '') && a.data <= (ate ?? '9'),
-      );
+      const aulas = b.aulas.filter((a) => a.turmaId === t.id && a.data >= de && a.data <= ate);
       return {
         id: t.id,
         nome: t.nome,
@@ -156,7 +162,7 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
         // Terminada a substituição, o substituto não vê mais a turma: a pendência volta ao titular.
         return (s && s.fim >= hoje ? s.substitutoId : t.professorId) === u.colaboradorId;
       })
-      .filter((t) => dentroDoAno(b, t.ano, data))
+      .filter(() => diaLetivo(b, data))
       .filter((t) => !b.aulas.some((a) => a.turmaId === t.id && a.data === data))
       .flatMap((t) => {
         const horarios = aulasNoDia(t, data).sort((x, y) => x.inicio.localeCompare(y.inicio));
@@ -231,7 +237,7 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
   return {
     turmaId: t.id,
     turma: t.nome,
-    livro: b.livros.find((l) => l.id === t.livroId)!.nome,
+    livro: b.livros.find((l) => l.id === cicloNaData(t, data).livroId)!.nome,
     horarios: t.horarios,
     data,
     registro: a ? { por: a.por, em: a.em } : null,
@@ -293,6 +299,7 @@ function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: U
     throw new Falha(409, 'chamada_desatualizada');
   b.aulas.push({
     turmaId: t.id,
+    ciclo: cicloNaData(t, data).ciclo,
     data,
     presencas: e.presencas.map(conferirPresenca),
     ...lerConteudo(e),
@@ -443,7 +450,10 @@ export function rotasFrequencia(
   if (!data) return metodo === 'GET' ? listar(b, t, u) : undefined;
   if (
     !dataValida(data) ||
-    !(dentroDoAno(b, t.ano, data) || b.aulas.some((a) => a.turmaId === t.id && a.data === data))
+    !(
+      (diaLetivo(b, data) && data.slice(0, 4) >= String(t.ano)) ||
+      b.aulas.some((a) => a.turmaId === t.id && a.data === data)
+    )
   )
     throw new Falha(404, 'nao_encontrado');
   if (metodo === 'GET' && !acao) return detalhe(b, t, data, u);
