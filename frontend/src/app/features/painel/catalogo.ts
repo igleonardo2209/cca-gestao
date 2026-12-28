@@ -1,0 +1,82 @@
+import { SessaoService } from '../../core/sessao.service';
+import { GRAFICOS, ItemPainel, PreferenciasPainel, Tamanho } from './modelos';
+
+interface ItemCatalogo {
+  id: string;
+  /** Do padrão para os outros. */
+  tamanhos: Tamanho[];
+  pode: (s: SessaoService) => boolean;
+}
+const professor = (s: SessaoService) => !s.alcancaTodos('turmas:ver');
+const sempre = () => true;
+const numero = (id: string, pode: ItemCatalogo['pode'] = sempre): ItemCatalogo => ({
+  id,
+  tamanhos: ['P', 'M'],
+  pode,
+});
+const lista = (id: string, pode: ItemCatalogo['pode'] = sempre): ItemCatalogo => ({
+  id,
+  tamanhos: ['M', 'G'],
+  pode,
+});
+
+/** Tudo que o dashboard sabe mostrar, na ordem padrão. O texto vem de `cartoes.<id>`. */
+export const CATALOGO: ItemCatalogo[] = [
+  {
+    id: 'proxima_aula',
+    tamanhos: ['G', 'M'],
+    pode: (s) => s.pode('chamada:registrar') && professor(s),
+  },
+  numero('ativos'),
+  numero('inativos', (s) => s.alcancaTodos('alunos:ver')),
+  numero('turmas_ativas'),
+  numero('em_risco'),
+  lista('desempenho_baixo'),
+  lista('frequencia_baixa'),
+  { id: 'planejamento', tamanhos: ['G', 'M'], pode: (s) => s.pode('planejamento:ver') },
+  ...GRAFICOS.map((g) => lista(`grafico_${g}`)),
+  lista('lotacao'),
+  lista('aniversariantes'),
+  lista('atividades'),
+  lista('livros', (s) => s.pode('materiais:editar')),
+  { id: 'atalhos', tamanhos: ['G', 'M'], pode: sempre },
+];
+
+const ATALHOS = [
+  ...['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes', 'planejamento'],
+  ...['professores', 'materiais'],
+];
+/** O professor começa com o que é da rotina dele; o resto ele pode adicionar. */
+const FORA_DO_PROFESSOR = new Set([
+  ...['turmas_ativas', 'lotacao', 'atividades', 'grafico_idiomas', 'grafico_turmas'],
+  ...['grafico_ocupacao', 'grafico_evolucao', 'grafico_aprovacao'],
+]);
+
+export const disponiveis = (s: SessaoService): ItemCatalogo[] => CATALOGO.filter((i) => i.pode(s));
+
+export function padrao(s: SessaoService): PreferenciasPainel {
+  return {
+    itens: disponiveis(s)
+      .filter((i) => !professor(s) || !FORA_DO_PROFESSOR.has(i.id))
+      .map(({ id, tamanhos }) => ({
+        id,
+        tamanho: professor(s) && tamanhos[0] === 'P' ? 'M' : tamanhos[0],
+      })),
+    atalhos: ATALHOS.filter((a) => s.pode(`${a}:ver`)),
+  };
+}
+
+/** Descarta o que saiu do sistema ou que o cargo deixou de alcançar. */
+export function escolhidos(p: PreferenciasPainel | null, s: SessaoService): PreferenciasPainel {
+  if (!p) return padrao(s);
+  const pode = new Map(disponiveis(s).map((i) => [i.id, i]));
+  return {
+    itens: p.itens
+      .filter((i) => pode.has(i.id))
+      .map((i): ItemPainel => {
+        const { tamanhos } = pode.get(i.id)!;
+        return tamanhos.includes(i.tamanho) ? i : { ...i, tamanho: tamanhos[0] };
+      }),
+    atalhos: p.atalhos.filter((a) => s.pode(`${a}:ver`)),
+  };
+}

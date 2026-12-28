@@ -1,0 +1,61 @@
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ConfirmacaoService } from './confirmacao';
+import {
+  mascarar,
+  soDigitos,
+  validaCep,
+  validaCpf,
+  validaPassado,
+  validaTelefone,
+} from './formatos';
+import { Endereco, ENDERECO_VAZIO } from './modelos-pessoa';
+
+export const TEXTO = [Validators.required, Validators.pattern(/\S/)];
+
+/** Marca os erros e leva o foco ao primeiro campo com problema. */
+export function conferir(form: FormGroup, raiz: ParentNode = document): boolean {
+  form.markAllAsTouched();
+  if (form.valid) return true;
+  raiz.querySelector<HTMLElement>('form :is(input, select, textarea).ng-invalid')?.focus();
+  return false;
+}
+
+export const confirmarSaida = (form: FormGroup, confirmacao: ConfirmacaoService) =>
+  !form.dirty ||
+  confirmacao.perguntar({
+    titulo: 'sair.titulo',
+    texto: 'sair.texto',
+    confirmar: 'sair.confirmar',
+  });
+
+export const grupoEndereco = (fb: FormBuilder) =>
+  fb.nonNullable.group({ ...ENDERECO_VAZIO, cep: ['', validaCep] as [string, typeof validaCep] });
+
+/** Campos comuns a aluno, professor e funcionário. */
+export const camposPessoa = (fb: FormBuilder) => ({
+  nome: fb.nonNullable.control('', TEXTO),
+  cpf: fb.nonNullable.control('', validaCpf),
+  nascimento: fb.nonNullable.control('', validaPassado),
+  telefone: fb.nonNullable.control('', validaTelefone),
+  email: fb.nonNullable.control('', Validators.email),
+  endereco: grupoEndereco(fb),
+});
+
+interface ComMascara {
+  cpf?: string;
+  telefone: string;
+  endereco?: Endereco;
+}
+/** Do formato gravado (só dígitos) para o que a pessoa vê no formulário. */
+export function paraFormulario<T extends ComMascara>(p: T): T {
+  const r = { ...p, telefone: mascarar('telefone', p.telefone) };
+  if (p.cpf !== undefined) r.cpf = mascarar('cpf', p.cpf);
+  if (p.endereco) r.endereco = { ...p.endereco, cep: mascarar('cep', p.endereco.cep) };
+  return r;
+}
+export function paraEnvio<T extends ComMascara>(p: T): T {
+  const r = { ...p, telefone: soDigitos(p.telefone) };
+  if (p.cpf !== undefined) r.cpf = soDigitos(p.cpf);
+  if (p.endereco) r.endereco = { ...p.endereco, cep: soDigitos(p.endereco.cep) };
+  return r;
+}

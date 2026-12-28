@@ -1,0 +1,121 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('modulos.frequencia')"
+    [descricao]="t('frequencia.descricao')"
+  />
+  @if (podeAprovar) {
+    <section class="cartao pilha">
+      <h2>{{ t('frequencia.a_aprovar') }}</h2>
+      @if (correcoes.hasValue()) {
+        @if (correcoes.value().length) {
+          <cca-lista-correcoes
+            [correcoes]="correcoes.value()"
+            [podeAprovar]="true"
+            [comTurma]="true"
+            (decidida)="atualizar()"
+          />
+        } @else {
+          <p class="suave">{{ t('frequencia.nada_a_aprovar') }}</p>
+        }
+      } @else {
+        <cca-estado [tipo]="correcoes.error() ? 'erro' : 'carregando'" />
+      }
+    </section>
+  }
+  <div>
+    <div class="filtros">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('ausencias.de') }}</mat-label>
+        <input
+          matInput
+          type="date"
+          [class.data-vazia]="!de()"
+          [value]="de()"
+          (change)="data($event, 'de')"
+        />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('ausencias.ate') }}</mat-label>
+        <input
+          matInput
+          type="date"
+          [class.data-vazia]="!ate()"
+          [value]="ate()"
+          (change)="data($event, 'ate')"
+        />
+      </mat-form-field>
+    </div>
+    <p class="suave">{{ t('frequencia.periodo_ajuda') }}</p>
+  </div>
+  @if (periodoInvertido()) {
+    <p class="erro" role="alert">{{ t('frequencia.periodo_invertido') }}</p>
+  } @else if (dados()) {
+    @let d = dados()!;
+    <section class="pilha">
+      <h2>{{ t('modulos.turmas') }}</h2>
+      <cca-tabela
+        [colunas]="colunasTurma"
+        [linhas]="d.turmas"
+        [titulo]="t('modulos.turmas')"
+        [buscavel]="false"
+      >
+        <ng-template ccaCelula="percentual" let-x>{{ x.percentual | percentual }}</ng-template>
+        <ng-template ccaCelula="acao" let-x>
+          <a
+            mat-stroked-button
+            [routerLink]="[x.id]"
+            [attr.aria-label]="t('frequencia.ver_aulas') + ': ' + x.nome"
+            >{{ t('frequencia.ver_aulas') }}</a
+          >
+        </ng-template>
+      </cca-tabela>
+    </section>
+    <section class="pilha">
+      <div>
+        <h2>{{ t('modulos.alunos') }}</h2>
+        <p class="suave">{{ t('frequencia.regra', { limite: d.limite }) }}</p>
+      </div>
+      <div class="filtros">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ t('turmas.turma') }}</mat-label>
+          <select matNativeControl #f (change)="turma.set(+f.value)">
+            <option value="0">{{ t('alunos.todas') }}</option>
+            @for (x of d.turmas; track x.id) {
+              <option [value]="x.id" [selected]="x.id === turma()">{{ x.nome }}</option>
+            }
+          </select>
+        </mat-form-field>
+        <label class="opcao">
+          <input type="checkbox" #s [checked]="soAlerta()" (change)="soAlerta.set(s.checked)" />
+          {{ t('frequencia.so_alerta') }}
+        </label>
+      </div>
+      <cca-tabela
+        [colunas]="colunasAluno"
+        [linhas]="alunos()"
+        [titulo]="t('modulos.alunos')"
+        [termos]="termos"
+      >
+        <ng-template ccaCelula="nome" let-x
+          ><a [routerLink]="['/alunos', x.id]">{{ x.nome }}</a></ng-template
+        >
+        <ng-template ccaCelula="percentual" let-x
+          ><span class="situacao"
+            >{{ x.percentual | percentual }}
+            @if (x.alerta) {
+              <cca-etiqueta tom="erro">{{ t('frequencia.baixa') }}</cca-etiqueta>
+            }
+          </span></ng-template
+        >
+      </cca-tabela>
+    </section>
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>

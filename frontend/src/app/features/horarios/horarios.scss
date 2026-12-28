@@ -1,0 +1,97 @@
+/* No celular e no tablet, uma lista por dia. No computador, a mesma marcação vira grade. */
+.grade-semana {
+  --hora: 5.25rem;
+  display: grid;
+  gap: 20px;
+}
+.horas {
+  display: none;
+}
+h2 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+li a {
+  display: grid;
+  align-content: start;
+  padding: 8px 10px;
+  height: 100%;
+  border-left: 4px solid var(--primaria);
+  border-radius: 6px;
+  background: var(--realce);
+  color: var(--texto);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+li a:hover {
+  outline: 2px solid var(--primaria);
+}
+li a.outro {
+  border-color: var(--marca);
+}
+em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--aviso);
+}
+@media (min-width: 1200px) {
+  .grade-semana {
+    grid-template-columns: 3.25rem repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+  .horas {
+    display: block;
+    padding-top: 2.5rem;
+  }
+  .horas span {
+    display: block;
+    height: var(--hora);
+    font-size: 0.8125rem;
+    color: var(--suave);
+    transform: translateY(-0.6em);
+  }
+  section {
+    border-left: 1px solid var(--linha);
+  }
+  h2 {
+    height: 2.5rem;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 0.875rem;
+  }
+  ul {
+    display: block;
+    position: relative;
+    height: calc(var(--horas) * var(--hora));
+    background: repeating-linear-gradient(var(--linha) 0 1px, transparent 1px var(--hora));
+  }
+  li {
+    position: absolute;
+    top: calc(var(--topo) * var(--hora));
+    height: calc(var(--altura) * var(--hora));
+    left: calc(var(--faixa) * 100% / var(--faixas));
+    width: calc(100% / var(--faixas));
+    padding: 1px 3px;
+  }
+  li a {
+    overflow: hidden;
+  }
+  li a:is(:hover, :focus-visible) {
+    height: auto;
+    min-height: 100%;
+    position: relative;
+    z-index: 1;
+  }
+  section p {
+    display: none;
+  }
+}
