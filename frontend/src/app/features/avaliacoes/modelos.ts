@@ -1,3 +1,4 @@
+import { ResumoTarefas } from '../frequencia/tarefas';
 import { DadosDoCartao } from '../turmas/modelos';
 import { Papel } from '../configuracoes/modelos';
 import { Resultado } from '../ano-letivo/modelos';
@@ -73,6 +74,8 @@ export interface AlunoLancamento extends ResultadoProva {
   nome: string;
   /** Na mesma ordem de `Lancamento.avaliacoes`. */
   celulas: Celula[];
+  /** Tarefas de casa no livro, só para consulta. */
+  tarefas: ResumoTarefas | null;
   recuperaveis: Recuperavel[];
 }
 /** Como o professor dividiu, nesta prova, os pontos que o livro deixa livres. */
@@ -211,4 +214,5 @@ export interface NotasDoAluno extends ResultadoLivro {
   /** A turma já passou deste livro, ou o curso terminou. */
   fechado: boolean;
   resultado: Resultado | null;
+  tarefas: ResumoTarefas | null;
 }

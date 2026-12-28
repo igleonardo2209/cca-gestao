@@ -1,3 +1,4 @@
+import { resumoTarefas } from './tarefas';
 import {
   AlunoLancamento,
   AvaliacaoTurma,
@@ -157,6 +158,8 @@ function trazidas(
   }
   return [];
 }
+const tarefasNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
+  resumoTarefas(b, [t, ...origens(b, t, alunoId)], alunoId);
 export const frequenciaNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
   noLivro(b, [t, ...origens(b, t, alunoId)], alunoId);
 
@@ -262,6 +265,7 @@ export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
         ...resultadosDoAluno(b, t, alunoId).livro,
         resultado: final?.resultado ?? null,
         fechado: !!t.passado || !!final,
+        tarefas: tarefasNoLivro(b, t, alunoId),
       };
     });
 }
@@ -445,6 +449,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
         codigo,
         nome,
         ...r,
+        tarefas: tarefasNoLivro(b, t, id),
         celulas: avaliacoes.map((a, i) => {
           const nota = notaDe(b, a.id, id);
           const c = doAlunoNaProva.find((x) => x.nome === a.criterio)!;

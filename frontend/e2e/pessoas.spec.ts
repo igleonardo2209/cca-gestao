@@ -283,3 +283,39 @@ test('professores e funcionários em cartões: busca pela turma, lista e ficha',
   );
   await semProblemas(page);
 });
+
+test('observações do professor: escrever, editar, excluir e quem não vê', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/alunos/1');
+  const secao = page.getByRole('region', { name: 'Observações do professor' });
+  await expect(secao.getByRole('listitem')).toHaveCount(2);
+  await secao.getByRole('button', { name: 'Escrever observação' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByRole('button', { name: 'Salvar observação' }).click();
+  await expect(janela.getByText('Preencha este campo.')).toBeVisible();
+  await janela.getByLabel('Observação').fill('Pediu ajuda com o past simple.');
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Salvar observação' }).click();
+  await expect(janela).toHaveCount(0);
+  const nova = secao.getByRole('listitem').first();
+  await expect(nova).toContainText('Pediu ajuda com o past simple.');
+  await expect(nova).toContainText('Daniel Nunes');
+  await nova.getByRole('button', { name: /^Editar observação/ }).click();
+  await janela.getByLabel('Observação').fill('Já domina o past simple.');
+  await janela.getByRole('button', { name: 'Salvar observação' }).click();
+  await expect(nova).toContainText('Já domina o past simple.');
+  await expect(nova).toContainText('editada em');
+  await semProblemas(page);
+  await nova.getByRole('button', { name: /^Excluir observação/ }).click();
+  await confirmar(page, 'Excluir observação');
+  await expect(secao.getByRole('listitem')).toHaveCount(2);
+
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('CCA_TUTORIAL_VISTO', '1');
+  });
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/alunos/1');
+  await expect(page.getByRole('heading', { name: 'Responsáveis' })).toBeVisible();
+  await expect(secao).toHaveCount(0);
+});

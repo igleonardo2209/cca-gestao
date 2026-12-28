@@ -23,6 +23,14 @@
       }
     </div>
 
+    @if (a.tarefaAnterior?.podeConferir) {
+      <div>
+        <button mat-stroked-button type="button" (click)="irParaTarefa()">
+          {{ t('tarefas.conferir') }}
+        </button>
+      </div>
+    }
+
     @if (a.planejado || a.podePlanejar) {
       <section class="cartao pilha">
         <div class="topo">
@@ -185,6 +193,10 @@
               <dt>{{ t('frequencia.observacao') }}</dt>
               <dd>{{ a.observacao || '–' }}</dd>
             </div>
+            <div>
+              <dt>{{ t('tarefas.proxima') }}</dt>
+              <dd>{{ a.tarefa || t('tarefas.nenhuma') }}</dd>
+            </div>
           </dl>
         }
       </section>
@@ -195,6 +207,10 @@
           </button>
         </div>
       }
+    }
+
+    @if (a.tarefaAnterior; as tarefa) {
+      <cca-conferencia-tarefa [turmaId]="a.turmaId" [data]="a.data" [tarefa]="tarefa" />
     }
 
     <ng-template #camposConteudo>
@@ -234,6 +250,13 @@
         [maximo]="1000"
         ajuda="frequencia.observacao_ajuda"
         [controle]="c.observacao"
+      />
+      <cca-campo
+        rotulo="tarefas.proxima"
+        [linhas]="2"
+        [maximo]="500"
+        ajuda="tarefas.proxima_ajuda"
+        [controle]="c.tarefa"
       />
     </ng-template>
   } @else if (pagina.isLoading()) {

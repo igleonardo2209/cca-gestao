@@ -13,11 +13,17 @@ GET /alunos                                      DCSP
 POST /alunos                                     DS
 GET /alunos/1                                    DCSP
 PUT /alunos/1                                    DS
+GET /alunos/1/anotacoes                          DCP
+POST /alunos/1/anotacoes                         DCP
+DELETE /alunos/1/anotacoes/1                     DCP
+PUT /alunos/1/anotacoes/1                        P
 POST /alunos/1/idiomas                           DS
 POST /alunos/1/idiomas/interromper               DS
 DELETE /alunos/1/imagem                          DS
 POST /alunos/1/imagem                            DS
 POST /alunos/1/situacao                          DS
+GET /alunos/5/anotacoes                          DC
+POST /alunos/5/anotacoes                         DC
 GET /alunos/5                                    DCS
 POST /alunos/importacao                          DS
 POST /alunos/importacao/confirmar                DS
@@ -135,6 +141,7 @@ DELETE /turmas/1/aulas/{dia}                     DC
 GET /turmas/1/aulas/{dia}                        DCSP
 POST /turmas/1/aulas/{dia}                       DP
 PUT /turmas/1/aulas/{dia}/conteudo               DP
+PUT /turmas/1/aulas/{dia}/tarefa                 DP
 POST /turmas/1/aulas/{dia}/correcoes             DCP
 POST /turmas/1/aulas/{dia}/justificativas        DSP
 GET /turmas/1/boletins/{aluno}                   DCSP
@@ -169,6 +176,7 @@ DELETE /turmas/4/aulas/{dia}                     DC
 GET /turmas/4/aulas/{dia}                        DCS
 POST /turmas/4/aulas/{dia}                       D
 PUT /turmas/4/aulas/{dia}/conteudo               D
+PUT /turmas/4/aulas/{dia}/tarefa                 D
 POST /turmas/4/aulas/{dia}/correcoes             DC
 POST /turmas/4/aulas/{dia}/justificativas        DS
 GET /turmas/4/boletins/{aluno}                   DCS

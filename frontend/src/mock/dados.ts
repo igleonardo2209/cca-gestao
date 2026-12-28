@@ -37,6 +37,7 @@ import { eventosIniciais } from './eventos-iniciais';
 import type { PlanoGravado } from './planejamento';
 import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
+import type { AnotacaoGravada } from './anotacoes';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
 import { notasIniciais } from './notas-iniciais';
@@ -103,6 +104,8 @@ export interface Banco {
   /** Toda mudança de nota já lançada, para auditoria. */
   alteracoes: AlteracaoGravada[];
   observacoes: ObservacaoGravada[];
+  /** Observações internas sobre alunos. As de `observacoes` saem no boletim. */
+  anotacoes: AnotacaoGravada[];
   anos: AnoLetivo[];
   eventos: EventoGravado[];
   arquivos: ArquivoGravado[];
@@ -132,7 +135,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 19;
+export const VERSAO_BANCO = 20;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -224,7 +227,18 @@ const espacio = (volume: string): Avaliacao => {
 
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
-  if (b.versao !== 18) return null;
+  if (b.versao === 18) provasDoEspacio(b);
+  else if (b.versao !== 19) return null;
+  b.anotacoes = [];
+  for (const a of b.aulas) Object.assign(a, { tarefa: '', entregas: [] });
+  // Quem já escolheu as permissões dos cargos mantém as suas e ganha só as novas.
+  for (const cargo of ['COORDENACAO', 'PROFESSOR'] as const)
+    if (b.cargos[cargo].permissoes.includes('alunos:ver'))
+      b.cargos[cargo].permissoes.push(...ANOTACOES);
+  b.versao = VERSAO_BANCO;
+  return b;
+}
+function provasDoEspacio(b: Banco): void {
   for (const volume of Object.keys(PROVAS_ESPACIO)) {
     const livro = b.livros.find((l) => l.nome === `Espacio Joven ${volume}`);
     // Quem já definiu a avaliação por conta própria fica com a sua.
@@ -234,8 +248,6 @@ export function migrar(b: Banco): Banco | null {
       if (t.livroId === livro.id && t.situacao === 'ATIVA')
         t.avaliacao ??= structuredClone(livro.ativo);
   }
-  b.versao = VERSAO_BANCO;
-  return b;
 }
 
 function livrosIniciais(): Livro[] {
@@ -292,6 +304,22 @@ function livrosIniciais(): Livro[] {
   ];
 }
 
+const anotacoesIniciais = (): AnotacaoGravada[] => {
+  const ha = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString();
+  const nota = (id: number, autorId: number, dias: number, texto: string): AnotacaoGravada => ({
+    id,
+    alunoId: 1,
+    autorId,
+    texto,
+    em: ha(dias),
+    editadaEm: null,
+  });
+  return [
+    nota(1, 1, 12, 'Participa bem da conversação. Precisa de apoio na escrita.'),
+    nota(2, 5, 5, 'Conversa com a família: vão reservar um horário fixo para a tarefa de casa.'),
+  ];
+};
+
 export const bancoInicial = (): Banco => {
   const pessoas = pessoasIniciais();
   const livros = livrosIniciais();
@@ -320,6 +348,7 @@ export const bancoInicial = (): Banco => {
     ...notasIniciais(turmas),
     alteracoes: [],
     observacoes: [],
+    anotacoes: anotacoesIniciais(),
     // O ano inteiro, para a demonstração funcionar em qualquer data.
     anos: [0, 1].map((n) => {
       const ano = new Date().getFullYear() + n;
@@ -340,6 +369,7 @@ export const bancoInicial = (): Banco => {
   };
 };
 
+const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
 const consulta = (...modulos: string[]) =>
   [...modulos, 'materiais', 'calendario', 'comunicados', 'mural'].map((m) => `${m}:ver`);
@@ -350,6 +380,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
     alcance: 'TODOS',
     permissoes: [
       ...consulta(...CONSULTA_ACADEMICA, 'professores', 'planejamento', 'relatorios'),
+      ...ANOTACOES,
       'meta:editar',
       'calendario:editar',
       'fechamento:revisar',
@@ -381,6 +412,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
     alcance: 'PROPRIAS_TURMAS',
     permissoes: [
       ...consulta(...CONSULTA_ACADEMICA, 'planejamento'),
+      ...ANOTACOES,
       'meta:editar',
       'chamada:registrar',
       'planejamento:editar',

@@ -95,6 +95,11 @@ export const COLECOES: Record<string, Colecao> = {
     pessoa: aluno,
     texto: (b, x) => turma(b, x['turmaId']),
   },
+  anotacoes: {
+    modulo: 'alunos',
+    pessoa: aluno,
+    rota: (x) => `/alunos/${x['alunoId']}`,
+  },
   resultados: {
     modulo: 'avaliacoes',
     chave: (x) => `${x['alunoId']}-${x['turmaId']}-${x['ciclo']}`,
@@ -152,7 +157,7 @@ export const UNICOS_NOMES = Object.keys(UNICOS);
 
 /** Mudam sozinhos ou já dizem quem e quando em outro lugar. */
 export const IGNORADOS = new Set(
-  'id codigo em por movimentos versao colaboradorId ultimoAcesso senhaDesde senhasAnteriores preferencias painel avisosDesligados edicoes leituras'.split(
+  'id codigo em por movimentos versao colaboradorId ultimoAcesso senhaDesde senhasAnteriores preferencias painel avisosDesligados editadaEm edicoes leituras'.split(
     ' ',
   ),
 );
@@ -174,6 +179,7 @@ const codigo = (b: Banco, id: unknown) =>
 const LISTAS: Record<string, (b: Banco, x: Item) => string | null> = {
   vinculos: (b, x) => (x['fim'] ? null : codigo(b, x['alunoId'])),
   presencas: (b, x) => `${codigo(b, x['alunoId'])}: ${x['situacao']}`,
+  entregas: (b, x) => `${codigo(b, x['alunoId'])}: ${x['situacao']}`,
   tentativas: (_, x) => String(x['valor']),
 };
 const REFERENCIAS: Record<string, (b: Banco, id: unknown) => string | undefined> = {

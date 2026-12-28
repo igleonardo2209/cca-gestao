@@ -362,3 +362,14 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - As três listas usam o mesmo cartão (`cca-cartao-pessoa`); cada tela põe suas linhas. Professor: idiomas, turmas, telefone e e-mail. Funcionário: cargo, setor, telefone e e-mail.
 - A busca de professores passou a achar também pelo nome da turma, que agora aparece no cartão.
 - Na ficha, foto, situação e dados pessoais ficam juntos no topo, como na do aluno.
+
+### D58 — Tarefa de casa e observações do professor sobre o aluno
+Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, entram nesta versão.
+- **Tarefa:** quem registra a aula escreve a tarefa para a próxima. Na aula seguinte, marca por aluno: fez, em parte ou não fez. Sem marcação não conta contra o aluno; "todos fizeram" pula quem faltou.
+- A conferência é salva à parte da chamada, em qualquer ordem, e só vale para a tarefa da última aula registrada antes daquele dia.
+- A ficha e o lançamento de notas mostram a contagem no livro. **O sistema não calcula a nota de workbook**: a escola não definiu essa regra, e o professor continua decidindo.
+- **Observações:** ficam na ficha do aluno, com autor e data. São internas: não vão para boletim, documentos nem relatórios. As do boletim (`boletim:observar`) continuam separadas.
+- Permissões novas, `anotacoes:ver` e `anotacoes:escrever`. De fábrica: professor (só alunos das próprias turmas), coordenação e direção. A secretaria não vê, por privilégio mínimo; a direção pode mudar. A confirmar com a escola.
+- O professor lê também o que os colegas escreveram sobre um aluno seu. Só o autor edita; excluir, o autor ou quem alcança todos os alunos.
+- A auditoria registra quem criou, mudou ou excluiu, sem o texto. A cópia da LGPD inclui as observações, e a anonimização as apaga.
+- Os dados da demonstração são atualizados sem recomeçar do zero. Cargo que já vê alunos ganha as permissões novas (professor e coordenação).

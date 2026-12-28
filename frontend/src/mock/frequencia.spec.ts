@@ -36,6 +36,7 @@ const envio = (situacoes: Record<number, Presenca> = {}, x = {}) => ({
   conteudo: '',
   atividades: '',
   observacao: '',
+  tarefa: '',
   ...x,
 });
 const minhas = () => chamar<MinhasAulas>('GET', 'aulas/minhas');
@@ -91,7 +92,7 @@ describe('frequência na API simulada', () => {
     expect(a.registro!.por).toBe('Daniel Nunes');
     expect(situacao(a, 7)).toBe('AUSENTE');
     expect(falha(() => chamar('POST', `turmas/1/aulas/${HOJE}`, envio()))).toBe('aula_registrada');
-    const c = { conteudo: ' Unidade 3 ', atividades: '', observacao: '' };
+    const c = { conteudo: ' Unidade 3 ', atividades: '', observacao: '', tarefa: '' };
     expect(chamar('PUT', `turmas/1/aulas/${HOJE}/conteudo`, c).conteudo).toBe('Unidade 3');
   });
 

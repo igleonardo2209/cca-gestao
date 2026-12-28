@@ -80,6 +80,6 @@ Podem ser revistos sem custo relevante até a Fase 6.
 
 ## 4. Fora do escopo desta versão
 
-Financeiro, portal de alunos e responsáveis, matrícula e rematrícula, ocorrências disciplinares, observações pedagógicas gerais
+Financeiro, portal de alunos e responsáveis, matrícula e rematrícula, ocorrências disciplinares, observações pedagógicas gerais (incluídas depois, D58)
 sobre alunos, documentos pessoais digitalizados, e-mail de comunicados ou notificações, comparação automática entre planejamento e
 conteúdo, e CCA Champions (adiado a pedido da escola).

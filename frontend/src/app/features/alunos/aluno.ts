@@ -24,6 +24,7 @@ import { MedidaCartao } from '../turmas/medida-cartao';
 import { TurmaResumo } from '../turmas/modelos';
 import { tomDoIdioma } from '../turmas/tom-idioma';
 import { TurmasService } from '../turmas/turmas.service';
+import { ListaAnotacoes } from './anotacoes';
 import { AlunosService } from './alunos.service';
 import { DadosJanelaIdioma, JanelaIdioma } from './janela-idioma';
 import { Aluno, Percurso, SituacaoAluno, TOM_SITUACAO } from './modelos';
@@ -34,6 +35,7 @@ import { ListaRisco } from '../painel/lista-risco';
   imports: [
     AutorizacaoDeImagem,
     FotoPerfil,
+    ListaAnotacoes,
     ListaRisco,
     CabecalhoPagina,
     DataLocalPipe,
@@ -63,6 +65,7 @@ export class FichaAluno {
   readonly id = input.required<string>();
 
   protected readonly podeEditar = inject(SessaoService).pode('alunos:editar');
+  protected readonly podeAnotacoes = inject(SessaoService).pode('anotacoes:ver');
   protected readonly podeDocumentos = inject(SessaoService).pode('documentos:ver');
   protected readonly tom = TOM_SITUACAO;
   protected readonly tomDoIdioma = tomDoIdioma;
@@ -98,6 +101,10 @@ export class FichaAluno {
   }
   protected notas(chave: string) {
     return this.dados()?.aluno.notas.find((n) => n.chave === chave);
+  }
+  protected tarefas(chave: string) {
+    const r = this.notas(chave)?.tarefas;
+    return r && { ...r, total: r.feitas + r.parte + r.naoFeitas };
   }
   protected turmaAtual(idioma: string) {
     return this.dados()?.aluno.turmas.find((x) => !x.fim && x.idioma === idioma);

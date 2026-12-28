@@ -20,6 +20,8 @@ import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { avisar, comPermissao, darBaixa, retirarAvisos } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { lerPaginas, paginasNaAula } from './paginas';
+import type { EntregaEnviada } from '../app/features/frequencia/tarefas';
+import { conferirTarefa, tarefaAnterior } from './tarefas';
 import { cicloNaData, diaLetivo } from './regras-turma';
 import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
@@ -29,6 +31,8 @@ export interface AulaGravada extends ConteudoAula {
   ciclo: number;
   data: string;
   presencas: PresencaEnviada[];
+  /** Conferência da `tarefa` desta aula, feita na aula seguinte. */
+  entregas: EntregaEnviada[];
   por: string;
   em: string;
 }
@@ -278,6 +282,8 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
     conteudo: a?.conteudo ?? '',
     atividades: a?.atividades ?? '',
     observacao: a?.observacao ?? '',
+    tarefa: a?.tarefa ?? '',
+    tarefaAnterior: tarefaAnterior(b, t.id, data, ids, podeRegistrar(b, t, data, u)),
     paginas: a?.paginas ?? null,
     alunos: ids
       .map((alunoId) => {
@@ -308,11 +314,18 @@ function conferirPresenca(p: PresencaEnviada): PresencaEnviada {
   );
   return { alunoId: p.alunoId, situacao: p.situacao, justificativa };
 }
+const MAX_TAREFA = 500;
+function lerTarefa(v: string): string {
+  const texto = v.trim();
+  exigirValido(texto.length <= MAX_TAREFA);
+  return texto;
+}
 const lerConteudo = (b: Banco, t: TurmaGravada, e: ConteudoAula): ConteudoAula => ({
   paginas: lerPaginas(b, t, e.paginas),
   conteudo: e.conteudo.trim(),
   atividades: e.atividades.trim(),
   observacao: e.observacao.trim(),
+  tarefa: lerTarefa(e.tarefa),
 });
 
 function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: UsuarioSimulado) {
@@ -335,6 +348,7 @@ function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: U
     ciclo: livro.ciclo,
     data,
     presencas: e.presencas.map(conferirPresenca),
+    entregas: [],
     ...lerConteudo(b, livro, e),
     por: u.nome,
     em: new Date().toISOString(),
@@ -463,6 +477,7 @@ function listar(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AulasDaTurma {
           faltas,
           justificadas,
           conteudo: a.conteudo,
+          tarefa: a.tarefa,
           paginas: a.paginas,
           por: a.por,
           correcaoPendente: !!pendente(b, a),
@@ -526,6 +541,13 @@ export function rotasFrequencia(
     return detalhe(b, t, data, u);
   }
   const a = b.aulas.find((x) => x.turmaId === t.id && x.data === data);
+  // A conferência não depende da chamada: o professor faz na ordem que preferir.
+  if (metodo === 'PUT' && acao === 'tarefa') {
+    exigirRegistro();
+    const alunos = a ? a.presencas.map((p) => p.alunoId) : naData(t, data);
+    conferirTarefa(b, t.id, data, alunos, corpo as Parameters<typeof conferirTarefa>[4]);
+    return detalhe(b, t, data, u);
+  }
   if (!a) throw new Falha(404, 'nao_encontrado');
   switch (`${metodo} ${acao ?? ''}`) {
     case 'PUT conteudo':

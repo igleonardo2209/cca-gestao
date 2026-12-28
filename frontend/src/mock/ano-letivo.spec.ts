@@ -290,6 +290,7 @@ describe('fechamento do livro', () => {
       conteudo: 'Revisão',
       atividades: '',
       observacao: '',
+      tarefa: '',
     });
     expect(chamar<Aula>('GET', url).livro).toBe('Interchange Intro');
     expect(b.aulas.at(-1)!.ciclo).toBe(1);

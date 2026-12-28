@@ -922,3 +922,22 @@ T['tutorial: rever pelo menu'] = async (f) => {
   await f.tocar('botao', 'Começar a usar');
   await f.achar('titulo', /^Olá/);
 };
+
+T['tarefa de casa e observações do professor'] = async (f) => {
+  await f.entrar('Professor');
+  await f.ir('/frequencia/1/2027-03-10');
+  await f.tocar('botao', 'Conferir tarefa de casa');
+  await f.tocar('botao', 'Marcar que todos fizeram');
+  await f.ok('conferência');
+  await f.foto('tarefa');
+  await f.tocar('botao', 'Salvar conferência');
+  await f.achar('texto', 'Tarefa conferida.');
+  await f.ir('/alunos/1');
+  await f.tocar('botao', 'Escrever observação');
+  await f.escrever('Observação', 'Participou bem hoje.');
+  await f.ok('janela da observação');
+  await f.foto('observacao');
+  await f.tocar('botao', 'Salvar observação', D);
+  await f.achar('texto', 'Participou bem hoje.');
+  await f.ok('ficha com observações');
+};

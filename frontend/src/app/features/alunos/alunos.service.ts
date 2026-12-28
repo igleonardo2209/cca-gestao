@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { Anotacoes } from './anotacoes-modelos';
 import {
   Aluno,
   DadosAluno,
@@ -27,6 +28,18 @@ export class AlunosService {
     firstValueFrom(this.http.post<Aluno>(`/api/alunos/${id}/idiomas`, e));
   interromperIdioma = (id: number, idioma: string) =>
     firstValueFrom(this.http.post<Aluno>(`/api/alunos/${id}/idiomas/interromper`, { idioma }));
+
+  anotacoes = (id: number) =>
+    firstValueFrom(this.http.get<Anotacoes>(`/api/alunos/${id}/anotacoes`));
+  /** Sem `anotacao`, cria uma nova. */
+  gravarAnotacao = (id: number, texto: string, anotacao?: number) =>
+    firstValueFrom(
+      anotacao
+        ? this.http.put<Anotacoes>(`/api/alunos/${id}/anotacoes/${anotacao}`, { texto })
+        : this.http.post<Anotacoes>(`/api/alunos/${id}/anotacoes`, { texto }),
+    );
+  excluirAnotacao = (id: number, anotacao: number) =>
+    firstValueFrom(this.http.delete<Anotacoes>(`/api/alunos/${id}/anotacoes/${anotacao}`));
 
   responsaveis = () => firstValueFrom(this.http.get<ResponsavelComAlunos[]>('/api/responsaveis'));
   responsavel = (id: number) =>

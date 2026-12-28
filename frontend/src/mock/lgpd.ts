@@ -269,6 +269,20 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
     b.observacoes.filter((o) => o.alunoId === id).map((o) => [o.em.slice(0, 10), o.texto]),
   );
   incluir(
+    'tarefas',
+    ['data', 'turmaId', 'situacao'],
+    b.aulas.flatMap((x) =>
+      x.entregas
+        .filter((e) => e.alunoId === id)
+        .map((e) => [x.data, b.turmas.find((t) => t.id === x.turmaId)!.nome, e.situacao]),
+    ),
+  );
+  incluir(
+    'anotacoes',
+    ['data', 'texto'],
+    b.anotacoes.filter((o) => o.alunoId === id).map((o) => [o.em.slice(0, 10), o.texto]),
+  );
+  incluir(
     'resultados',
     ['ano', 'livro', 'media', 'resultado'],
     b.resultados.filter((r) => r.alunoId === id).map((r) => [r.ano, r.livro, r.media, r.resultado]),
@@ -337,6 +351,7 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
     b.fotos = b.fotos.filter((f) => !(f.dono === 'alunos' && f.id === id));
     b.consentimentos = b.consentimentos.filter((c) => c.alunoId !== id);
     b.observacoes = b.observacoes.filter((o) => o.alunoId !== id);
+    b.anotacoes = b.anotacoes.filter((o) => o.alunoId !== id);
     for (const p of b.aulas.flatMap((x) => x.presencas)) if (p.alunoId === id) p.justificativa = '';
     for (const m of b.correcoes.flatMap((x) => x.mudancas))
       if (m.alunoId === id) m.justificativa = '';

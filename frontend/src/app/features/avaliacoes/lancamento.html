@@ -96,6 +96,9 @@
                   </label>
                 }
               </div>
+              @if (a.tarefas; as r) {
+                <p class="suave">{{ t('tarefas.no_livro') }}: {{ t('tarefas.resumo', r) }}</p>
+              }
               @if (a.abaixo.length) {
                 <p class="erro">
                   {{ t('notas.abaixo_minimo', { criterios: a.abaixo.join(', ') }) }}

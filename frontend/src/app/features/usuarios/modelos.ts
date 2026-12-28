@@ -65,12 +65,18 @@ const T = { porTurma: true } as const;
 const TODAS = { todasTurmas: true } as const;
 const grupo = (modulo: string, consulta: Permissao, ...acoes: Permissao[]) => ({
   modulo,
-  permissoes: [consulta, ...acoes.map((a) => ({ ...a, requer: consulta.codigo }))],
+  permissoes: [consulta, ...acoes.map((a) => ({ requer: consulta.codigo, ...a }))],
 });
 
 /** Tudo o que se pode permitir. O texto vem de `permissoes.<código>`. */
 export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
-  grupo('alunos', ver('alunos', T), { codigo: 'alunos:editar', ...TODAS }),
+  grupo(
+    'alunos',
+    ver('alunos', T),
+    { codigo: 'alunos:editar', ...TODAS },
+    { codigo: 'anotacoes:ver', ...T },
+    { codigo: 'anotacoes:escrever', ...T, requer: 'anotacoes:ver' },
+  ),
   grupo(
     'professores',
     ver('professores'),

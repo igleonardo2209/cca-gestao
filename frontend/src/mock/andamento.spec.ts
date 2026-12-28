@@ -33,6 +33,7 @@ const aula = (data: string, paginas: Paginas | null) =>
     conteudo: '',
     atividades: '',
     observacao: '',
+    tarefa: '',
     paginas,
   });
 const ver = () => chamar('GET', 'turmas/1/andamento');
@@ -151,6 +152,7 @@ it('a aula sugere continuar de onde parou, e corrigir as páginas refaz a conta'
     conteudo: '',
     atividades: '',
     observacao: '',
+    tarefa: '',
     paginas: { de: 1, ate: 3 },
   });
   expect(ver().feitas).toBe(3);

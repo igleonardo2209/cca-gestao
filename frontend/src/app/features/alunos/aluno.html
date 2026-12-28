@@ -135,6 +135,15 @@
                   }
                 </cca-medida-cartao>
               }
+              @if (tarefas(x.chave); as r) {
+                <cca-medida-cartao
+                  [rotulo]="t('tarefas.no_livro')"
+                  [valor]="t('tarefas.fez_de', { n: r.feitas, total: r.total })"
+                  [barra]="(r.feitas / r.total) * 100"
+                >
+                  {{ t('tarefas.restante', r) }}
+                </cca-medida-cartao>
+              }
               <div class="turma">
                 <strong>{{ t('alunos.turma') }}</strong>
                 <a class="ir" [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
@@ -264,6 +273,10 @@
         </ul>
       }
     </section>
+
+    @if (podeAnotacoes) {
+      <cca-anotacoes [alunoId]="a.id" [nome]="a.nome" />
+    }
 
     <section class="cartao pilha">
       <h2>{{ t('responsaveis.titulo') }}</h2>

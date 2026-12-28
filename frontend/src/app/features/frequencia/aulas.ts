@@ -63,6 +63,9 @@ import { FrequenciaService } from './frequencia.service';
                         t('andamento.paginas', { n: intervalo(a.paginas) })
                       }}</span>
                     }
+                    @if (a.tarefa) {
+                      <span class="suave">{{ t('tarefas.titulo') }}: {{ a.tarefa }}</span>
+                    }
                     <span class="suave">{{ t('frequencia.contagem', a) }}</span>
                     <span class="suave">{{ a.data | dataLocal }} · {{ a.por }}</span>
                     @if (a.correcaoPendente) {

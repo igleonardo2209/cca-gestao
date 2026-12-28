@@ -20,8 +20,12 @@ export function conferir(form: FormGroup, raiz: ParentNode = document): boolean 
   return false;
 }
 
-export const confirmarSaida = (form: FormGroup, confirmacao: ConfirmacaoService) =>
-  !form.dirty ||
+export const confirmarSaida = (
+  form: FormGroup,
+  confirmacao: ConfirmacaoService,
+  outraMudanca = false,
+) =>
+  (!form.dirty && !outraMudanca) ||
   confirmacao.perguntar({
     titulo: 'sair.titulo',
     texto: 'sair.texto',

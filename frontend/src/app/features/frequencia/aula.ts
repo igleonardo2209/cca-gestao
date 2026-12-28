@@ -1,6 +1,15 @@
 import { Avatar } from '../../shared/avatar';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -23,6 +32,7 @@ import { conferir, confirmarSaida } from '../../shared/formularios';
 import { HorariosPipe } from '../../shared/horarios';
 import { intervalo, MAX_PAGINAS, numero } from '../andamento/modelos';
 import { CamposPlano } from '../planejamento/campos-plano';
+import { ConferenciaTarefa } from './conferencia-tarefa';
 import { DataAulaPipe } from './data-aula';
 import { FrequenciaService } from './frequencia.service';
 import { JanelaJustificar } from './janela-justificar';
@@ -37,6 +47,7 @@ import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from
     CabecalhoPagina,
     Campo,
     CamposPlano,
+    ConferenciaTarefa,
     DataAulaPipe,
     DataLocalPipe,
     Estado,
@@ -86,6 +97,7 @@ export class PaginaAula {
       conteudo: this.fb.nonNullable.control(''),
       atividades: this.fb.nonNullable.control(''),
       observacao: this.fb.nonNullable.control(''),
+      tarefa: this.fb.nonNullable.control(''),
       paginaDe: this.fb.control<number | null>(null, (c) => this.validarPagina(c)),
       paginaAte: this.fb.control<number | null>(null, (c) => this.validarPagina(c)),
     }),
@@ -109,12 +121,13 @@ export class PaginaAula {
     this.mostrada = a.turmaId + a.data;
     this.form.controls.presencas.clear();
     for (const x of a.alunos) this.form.controls.presencas.push(grupoPresenca(this.fb, x));
-    const { conteudo, atividades, observacao } = a;
+    const { conteudo, atividades, observacao, tarefa } = a;
     this.form.reset({
       conteudo: {
         conteudo,
         atividades,
         observacao,
+        tarefa,
         // Antes de registrar, já propõe continuar de onde a turma parou.
         paginaDe: a.paginas?.de ?? (a.registro ? null : a.livroPaginas.proxima),
         paginaAte: a.paginas?.ate ?? null,
@@ -247,5 +260,13 @@ export class PaginaAula {
     }
   }
 
-  podeSair = () => confirmarSaida(this.form, this.confirmacao);
+  private readonly conferencia = viewChild(ConferenciaTarefa);
+  protected irParaTarefa(): void {
+    const secao = document.getElementById('tarefa');
+    secao?.focus({ preventScroll: true });
+    secao?.scrollIntoView();
+  }
+
+  podeSair = () =>
+    confirmarSaida(this.form, this.confirmacao, this.conferencia()?.mudou() ?? false);
 }

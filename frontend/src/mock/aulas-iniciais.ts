@@ -44,12 +44,25 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
         conteudo: `Unidade ${Math.floor(n / 2) + 1}: vocabulário e conversação`,
         atividades: 'Exercícios do livro e diálogo em duplas',
         observacao: '',
+        tarefa: `Exercícios da página ${pagina}`,
+        entregas: [],
         paginas: { de, ate: pagina },
         por: b.equipe.find((c) => c.id === t.professorId)!.nome,
         em: `${data}T21:00:00.000Z`,
       });
     });
   }
+  // Cada tarefa foi conferida na aula seguinte; a última de cada turma ainda espera.
+  aulas.forEach((a, i) => {
+    const seguinte = aulas[i + 1];
+    if (seguinte?.turmaId !== a.turmaId) return;
+    a.entregas = seguinte.presencas
+      .filter((p) => p.situacao === 'PRESENTE')
+      .map(({ alunoId }) => {
+        const n = (alunoId * 3 + i) % 7;
+        return { alunoId, situacao: n === 0 ? 'NAO_FEZ' : n === 1 ? 'PARTE' : 'FEZ' };
+      });
+  });
   const ultima = aulas.filter((a) => a.turmaId === 3).at(-1);
   const p = ultima?.presencas.find((x) => x.situacao === 'PRESENTE');
   return {

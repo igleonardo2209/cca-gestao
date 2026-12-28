@@ -40,6 +40,7 @@ import {
   usuarioDaSessao,
 } from './acessos';
 import { auditar, auditarConsulta, fotografar } from './auditoria';
+import { rotasAnotacoes } from './anotacoes';
 import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
 import { rotasRelatorios } from './relatorios';
@@ -156,6 +157,7 @@ function atenderPessoa(
 
   const resposta =
     rotasLivros(b, metodo, url, corpo, exigir) ??
+    rotasAnotacoes(b, metodo, url, corpo, exigir, u) ??
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??
     rotasEquipe(b, metodo, url, corpo, exigir, u) ??
     rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??

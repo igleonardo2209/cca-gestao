@@ -1,4 +1,5 @@
 import { Paginas } from '../andamento/modelos';
+import { TarefaAnterior } from './tarefas';
 import { DadosPlano } from '../planejamento/modelos';
 import { DadosDoCartao } from '../turmas/modelos';
 import { Horario } from '../../shared/modelos-pessoa';
@@ -62,6 +63,8 @@ export interface ConteudoAula {
   conteudo: string;
   atividades: string;
   observacao: string;
+  /** Tarefa de casa para a aula seguinte. */
+  tarefa: string;
   /** Páginas do livro feitas na aula. */
   paginas: Paginas | null;
 }
@@ -106,6 +109,8 @@ export interface Aula extends ConteudoAula {
   foraDoDia: boolean;
   /** O que foi planejado, só para consulta: o conteúdo ministrado é registrado à parte. */
   planejado: DadosPlano | null;
+  /** Tarefa da aula anterior, para conferir nesta. */
+  tarefaAnterior: TarefaAnterior | null;
   /** `proxima` é `null` quando o livro acabou. */
   livroPaginas: {
     total: number | null;
@@ -126,6 +131,7 @@ export interface AulaResumo {
   faltas: number;
   justificadas: number;
   conteudo: string;
+  tarefa: string;
   paginas: Paginas | null;
   por: string;
   correcaoPendente: boolean;

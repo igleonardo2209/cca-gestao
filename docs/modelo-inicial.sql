@@ -514,6 +514,20 @@ CREATE TABLE conteudo_ministrado (     -- separado do planejamento, sem compara�
   CHECK ((pagina_inicial IS NULL) = (pagina_final IS NULL)), CHECK (pagina_final >= pagina_inicial),
   autor_id bigint NOT NULL REFERENCES usuario, UNIQUE (turma_id, data)
 );
+ALTER TABLE conteudo_ministrado ADD COLUMN tarefa text CHECK (length(tarefa) <= 500);  -- para a aula seguinte
+CREATE TABLE tarefa_entrega (          -- conferida na aula seguinte; sem linha = não conferida
+  conteudo_id bigint NOT NULL REFERENCES conteudo_ministrado ON DELETE CASCADE,
+  aluno_id bigint NOT NULL REFERENCES aluno,
+  situacao text NOT NULL CHECK (situacao IN ('FEZ', 'PARTE', 'NAO_FEZ')),
+  PRIMARY KEY (conteudo_id, aluno_id)
+);
+CREATE TABLE aluno_anotacao (          -- interna; a que sai no boletim é boletim_observacao
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  aluno_id bigint NOT NULL REFERENCES aluno, autor_id bigint NOT NULL REFERENCES usuario,
+  texto text NOT NULL CHECK (length(texto) BETWEEN 1 AND 1000),
+  em timestamptz NOT NULL DEFAULT now(), editada_em timestamptz
+);
+CREATE INDEX aluno_anotacao_ix ON aluno_anotacao (aluno_id, em DESC);
 
 -- ───────────── Comunicação, calendário e documentos ─────────────
 CREATE TABLE evento (

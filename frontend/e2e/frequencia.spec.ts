@@ -188,3 +188,61 @@ test('frequência em cartões: percentual do período, alerta e a lista de antes
   await primeiro.getByRole('link').click();
   await expect(page.getByRole('heading', { name: 'Aulas de Intro Tarde' })).toBeVisible();
 });
+
+test('tarefa de casa: confere a da aula anterior sem perder a chamada e deixa a próxima', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Professor');
+  await page.goto(`/frequencia/1/${HOJE}`);
+  await page.getByRole('button', { name: 'Marcar todos como presentes' }).click();
+  await page.getByRole('button', { name: 'Conferir tarefa de casa' }).click();
+  const tarefa = page.getByRole('region', { name: 'Conferir tarefa de casa' });
+  await expect(tarefa).toBeFocused();
+  await expect(tarefa.getByText(/^Exercícios da página/)).toBeVisible();
+  await tarefa.getByRole('button', { name: 'Marcar que todos fizeram' }).click();
+  const ana = tarefa.getByRole('group', { name: 'Ana Clara Moura' });
+  await ana.getByRole('button', { name: 'Em parte' }).click();
+  await expect(ana.getByRole('button', { name: 'Em parte' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(ana.getByRole('button', { name: 'Fez', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  const marina = tarefa.getByRole('group', { name: 'Marina Couto' });
+  await marina.getByRole('button', { name: 'Fez', exact: true }).click();
+  await semProblemas(page);
+
+  // Salvar a chamada não apaga a conferência em andamento.
+  await page.getByLabel('Tarefa de casa para a próxima aula').fill('Página 42');
+  await page.getByRole('button', { name: 'Salvar aula' }).click();
+  await expect(page.getByText('Aula dada', { exact: true })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Em parte' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.locator('main').getByRole('link', { name: 'Ver aulas' }).click();
+  const aviso = page.getByRole('alertdialog');
+  await aviso.getByRole('button', { name: 'Cancelar' }).click();
+  await tarefa.getByRole('button', { name: 'Salvar conferência' }).click();
+  await expect(page.getByText('Tarefa conferida.')).toBeVisible();
+
+  await page.reload();
+  await expect(ana.getByRole('button', { name: 'Em parte' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(marina.locator('[aria-pressed=true]')).toHaveCount(0);
+  await page.locator('main').getByRole('link', { name: 'Ver aulas' }).click();
+  await expect(page.getByText('Tarefa de casa: Página 42')).toBeVisible();
+
+  // Aparece como consulta ao lançar notas e na ficha.
+  await page.goto('/avaliacoes/1/1');
+  await expect(
+    page.getByText(/^Tarefa de casa no livro: fez: \d+, em parte: \d+/).first(),
+  ).toBeVisible();
+  await page.goto('/alunos/1');
+  await expect(page.getByText('Tarefa de casa no livro').first()).toBeVisible();
+  await semProblemas(page);
+});
