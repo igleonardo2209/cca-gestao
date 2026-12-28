@@ -48,6 +48,8 @@ test('certificado e histórico a partir da ficha, em uma página de papel', asyn
   await page.getByRole('radio', { name: /Certificado/ }).check();
   await expect(folha(page).getByText(/has successfully completed the book/)).toBeVisible();
   await page.getByRole('button', { name: 'Emitir e numerar' }).click();
+  // O número só existe depois de emitir; o resto do texto já está na prévia.
+  await expect(folha(page).getByText('No. 0001/2027')).toBeVisible();
   await expect(folha(page).getByText(/on December 10, 2026/)).toBeVisible();
   await semProblemas(page);
   // O texto do documento continua em português com a tela em inglês.
