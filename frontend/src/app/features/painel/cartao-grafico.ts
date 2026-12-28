@@ -101,7 +101,7 @@ const FORMAS: Record<IdGrafico, Forma> = {
     select {
       flex: none;
       min-height: 44px;
-      max-width: 60%;
+      max-width: 100%;
       padding: 0 10px;
       border: 1px solid var(--contorno);
       border-radius: 8px;

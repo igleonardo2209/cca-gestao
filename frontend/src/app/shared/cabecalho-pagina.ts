@@ -60,7 +60,7 @@ const moduloDe = (url: string) =>
       background: var(--marca);
     }
     .descricao {
-      max-width: min(60ch, 50%);
+      max-width: min(60ch, 44%);
       font-size: 1.0625rem;
       color: var(--suave);
     }

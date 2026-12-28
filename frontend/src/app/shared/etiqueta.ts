@@ -12,6 +12,7 @@ import { Component, input } from '@angular/core';
       background: var(--superficie);
       font-size: 0.8125rem;
       font-weight: 600;
+      max-width: 100%;
       white-space: nowrap;
       border: 1px solid currentColor;
       color: var(--suave);

@@ -434,6 +434,11 @@ td .mat-mdc-outlined-button {
 .painel-grade .mat-mdc-outlined-button {
   flex: none;
 }
+@media (max-width: 479px) {
+  .painel-grade .cartao > .topo {
+    flex-wrap: wrap;
+  }
+}
 /* Ícone em um quadrado de cor suave. */
 .selo {
   display: grid;

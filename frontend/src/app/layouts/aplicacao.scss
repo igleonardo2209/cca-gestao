@@ -157,7 +157,13 @@ main > :not(.londres) {
     padding: 0 6px;
   }
   header {
-    padding: 0 8px;
+    gap: 0;
+    padding: 0 6px;
+  }
+  .demo {
+    margin-left: 4px;
+    line-height: 1.15;
+    white-space: normal;
   }
   main {
     /* Folga embaixo para o aviso de "salvo" não cobrir o último botão. */
@@ -172,8 +178,8 @@ main > :not(.londres) {
   }
 }
 
-/* Tela estreita: o idioma continua em Minha conta. */
-@media (max-width: 479px) {
+/* Tela muito estreita: o idioma continua em Minha conta. */
+@media (max-width: 379px) {
   .idioma {
     display: none;
   }

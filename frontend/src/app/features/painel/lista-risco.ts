@@ -82,6 +82,11 @@ import { PainelService } from './painel.service';
     </ng-container>
   `,
   styles: `
+    @media (max-width: 399px) {
+      .selo {
+        display: none;
+      }
+    }
     .selo cca-icone {
       color: var(--azul);
     }
