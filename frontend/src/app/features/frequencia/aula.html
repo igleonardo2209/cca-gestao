@@ -23,6 +23,22 @@
       }
     </div>
 
+    @if (a.planejado || a.podePlanejar) {
+      <section class="cartao pilha">
+        <div class="topo">
+          <h2>{{ t('planejamento.plano') }}</h2>
+          <a mat-button [routerLink]="['/planejamento', a.turmaId, a.data]">{{
+            t(a.planejado ? 'planejamento.abrir_plano' : 'planejamento.planejar_aula')
+          }}</a>
+        </div>
+        @if (a.planejado) {
+          <cca-campos-plano [plano]="a.planejado" />
+        } @else {
+          <p class="suave">{{ t('planejamento.nao_planejada') }}</p>
+        }
+      </section>
+    }
+
     @if (!a.registro && (a.futura || !a.podeRegistrar || !a.alunos.length)) {
       <section class="cartao pilha">
         <p>

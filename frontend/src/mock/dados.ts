@@ -3,6 +3,8 @@ import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/m
 import { Colaborador } from '../app/features/equipe/modelos';
 import { aulasIniciais } from './aulas-iniciais';
 import { AnoLetivo } from '../app/features/ano-letivo/modelos';
+import type { PlanoGravado } from './planejamento';
+import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
@@ -50,6 +52,7 @@ export interface Banco {
   turmas: TurmaGravada[];
   aulas: AulaGravada[];
   correcoes: CorrecaoGravada[];
+  planos: PlanoGravado[];
   avaliacoes: AvaliacaoGravada[];
   notas: NotaGravada[];
   /** Toda mudança de nota já lançada, para auditoria. */
@@ -61,7 +64,7 @@ export interface Banco {
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 8;
+export const VERSAO_BANCO = 9;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -146,15 +149,27 @@ function livrosIniciais(): Livro[] {
     livro(4, 'Interchange 3', 'Interchange', { nivel: 'B1', proximoId: 5, ativo: interchange() }),
     livro(5, 'Passages 1', 'Passages', { nivel: 'B2', proximoId: 6, ativo: passages() }),
     livro(6, 'Passages 2', 'Passages', { nivel: 'C1', ativo: passages() }),
-    livro(7, 'Guess What', 'Guess What', {
-      publico: 'INFANTIL',
-      rascunho: avaliacao(null, null, [criterio('Prova escrita', 20)]),
-    }),
-    livro(8, 'Game Changer', 'Game Changer', {
-      publico: 'INFANTIL',
-      rascunho: avaliacao(null, null, [criterio('Prova escrita', 60)]),
-    }),
-    livro(9, 'Espacio Joven', 'Espacio Joven', { idioma: 'Espanhol' }),
+    ...['I', 'II', 'III'].map((v, i) =>
+      livro([7, 10, 11][i], `Guess What ${v}`, 'Guess What', {
+        publico: 'INFANTIL',
+        proximoId: [10, 11, null][i],
+        rascunho: avaliacao(null, null, [criterio('Prova escrita', 20)]),
+      }),
+    ),
+    ...['Starter', 'I', 'II'].map((v, i) =>
+      livro([8, 12, 13][i], `Global Changer ${v}`, 'Global Changer', {
+        publico: 'INFANTIL',
+        proximoId: [12, 13, null][i],
+        rascunho: avaliacao(null, null, [criterio('Prova escrita', 60)]),
+      }),
+    ),
+    ...['A1', 'A2.1', 'A2.2', 'B1.1', 'B1.2'].map((v, i) =>
+      livro([9, 14, 15, 16, 17][i], `Espacio Joven ${v}`, 'Espacio Joven', {
+        idioma: 'Espanhol',
+        nivel: v.slice(0, 2),
+        proximoId: [14, 15, 16, 17, null][i],
+      }),
+    ),
   ];
 }
 
@@ -176,6 +191,7 @@ export const bancoInicial = (): Banco => {
     ...pessoas,
     turmas,
     ...aulasIniciais({ turmas, equipe: pessoas.equipe }),
+    planos: planosIniciais({ turmas, livros, equipe: pessoas.equipe }),
     ...notasIniciais(turmas),
     alteracoes: [],
     observacoes: [],
@@ -214,6 +230,8 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'notas:lancar': 'TODOS',
     'boletim:observar': 'TODOS',
     'chamada:aprovar': 'TODOS',
+    'planejamento:editar': 'TODOS',
+    'planejamento:comentar': 'TODOS',
     'faltas:justificar': 'TODOS',
     ...modulos(
       'TODOS',
@@ -236,6 +254,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'notas:lancar': 'TODOS',
     'boletim:observar': 'TODOS',
     'chamada:aprovar': 'TODOS',
+    'planejamento:comentar': 'TODOS',
     'ausencias:registrar': 'TODOS',
     ...modulos('TODOS', ...GERAIS, ...ACADEMICO, 'professores', 'planejamento', 'relatorios'),
     'materiais:editar': 'TODOS',
@@ -256,6 +275,7 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   },
   PROFESSOR: {
     'chamada:registrar': 'PROPRIAS_TURMAS',
+    'planejamento:editar': 'PROPRIAS_TURMAS',
     'notas:lancar': 'PROPRIAS_TURMAS',
     'boletim:observar': 'PROPRIAS_TURMAS',
     'faltas:justificar': 'PROPRIAS_TURMAS',

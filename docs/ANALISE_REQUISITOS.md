@@ -8,7 +8,7 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | # | Tema | Resposta | Como ficou |
 | --- | --- | --- | --- |
 | P1 | Critérios | Interchange 25/25/20/15/15. Passages: escrita 50, oral 25, Thematic Class 10, Workbook 10, participação 5. | Ativos na demonstração. |
-| P1 | Guess What, Game Changer, Espacio Joven | A definir depois, pelo próprio sistema. | Tela de critérios pronta. Sem somar 100, o material não recebe notas. |
+| P1 | Guess What, Global Changer (no pedido original, "Game Changer"), Espacio Joven | A definir depois, pelo próprio sistema. | Tela de critérios pronta. Sem somar 100, o material não recebe notas. |
 | P2 | Recuperação | Total abaixo de 60, **ou** prova escrita abaixo de 16 (Interchange) ou de 20 (Passages). | Mínimo opcional por critério, editável. |
 | P3 | Períodos | Não há bimestre nem semestre: a avaliação é por unidades do livro. | Ver segunda rodada. |
 | P4 | Espanhol | Espacio Joven. | Quinto material inicial. |
@@ -26,7 +26,7 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | Unidades | Cada lacuna do boletim vale 100 pontos. Interchange: uma prova a cada 2 unidades (1-2 a 15-16). Passages: uma por unidade, 12 no total. | Quantidade de unidades e unidades por prova no cadastro do livro. |
 | Forma de avaliação | Cada livro tem a sua, e a escola precisa cadastrá-la. | Avaliação pertence ao livro, não à coleção. Pode ser copiada de outro livro. |
 | Recuperação | O aluno faz até passar. | Sem limite de tentativas; vale a maior nota. Substitui a regra 7 da seção 35 (uma por avaliação). |
-| Sequência | Interchange Intro, 1, 2, 3, Passages 1, 2. Guess What e Game Changer são exceções, para crianças. | "Próximo livro" em cada cadastro; os infantis ficam fora da sequência. |
+| Sequência | Interchange Intro, 1, 2, 3, Passages 1, 2. Guess What e Global Changer são exceções, para crianças. | "Próximo livro" em cada cadastro; os infantis ficam fora da sequência. |
 
 ### Ainda a confirmar
 
@@ -35,12 +35,12 @@ Leitura crítica da especificação: onde ela se contradiz, onde falta uma regra
 | R1 | A média final do livro é a média simples das lacunas? | Sim. | Avaliações, Fase 3 |
 | R2 | Se a recuperação vai até passar, quando um aluno é reprovado? | **Respondida (28/12/2026):** quando termina o ano em recuperação. | Pronto, Fase 3 |
 | R3 | O nível CEFR sugerido para cada livro está certo? Intro A1, 1 A2, 2 B1, 3 B1, Passages 1 B2, 2 C1. | Sugestão minha, editável no cadastro. | Turmas, Fase 3 |
-| R4 | Quais volumes de Guess What, Game Changer e Espacio Joven a escola usa, e em que ordem? | Um cadastro de cada, sem unidades nem sequência. | Turmas, Fase 3 |
+| R4 | Quais volumes de Guess What, Global Changer e Espacio Joven a escola usa, e em que ordem? | **Respondida (28/12/2026):** Guess What I, II, III; Global Changer Starter, I, II; Espacio Joven A1, A2.1, A2.2, B1.1, B1.2. Faltam unidades e critérios (P1). | Pronto, Fase 3 |
 | R5 | Aluno menor de idade precisa sempre de um responsável com telefone? | Sim, obrigatório. | Já em uso, Fase 3 |
 | R6 | A partir de quanto a turma conta como "quase lotada"? | 80% das vagas. | Já em uso, Fase 3 |
 | R7 | Quem entra no meio do livro precisa das notas das unidades anteriores? | **Respondida (28/12/2026):** são opcionais. | Pronto, Fase 3 |
 | R8 | E se a turma não terminar o livro até o fim do ano? | **Respondida (28/12/2026):** continua nele no ano seguinte. | Pronto, Fase 3 |
-| R9 | O aluno reprovado sai da turma quando ela muda de livro? E se ninguém passar? | Sai e fica no mesmo livro, para entrar em outra turma. Se ninguém passar, a turma recomeça o livro junta. | Já em uso, Fase 3 |
+| R9 | O aluno reprovado sai da turma quando ela muda de livro? | **Respondida (28/12/2026):** sai. Se ninguém passar, a turma recomeça o livro junta (nossa interpretação). | Pronto, Fase 3 |
 
 ## 2. Contradições e como foram resolvidas
 

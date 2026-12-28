@@ -103,7 +103,7 @@ test('começa um segundo idioma sem teste', async ({ page }) => {
   await page.getByRole('button', { name: 'Definir idioma' }).click();
   const janela = page.getByRole('dialog');
   await janela.getByLabel('Idioma').selectOption('Espanhol');
-  await janela.getByLabel('Livro').selectOption('Espacio Joven');
+  await janela.getByLabel('Livro').selectOption('Espacio Joven A1 (A1)');
   await janela.getByRole('button', { name: 'Salvar idioma' }).click();
   await expect(page.getByRole('button', { name: 'Interromper: Espanhol' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Interromper: Inglês' })).toBeVisible();

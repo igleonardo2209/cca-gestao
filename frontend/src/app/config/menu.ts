@@ -59,7 +59,7 @@ export const MENU: GrupoMenu[] = [
       item('horarios', mdiClockOutline, 3, true),
       item('frequencia', mdiCheckboxMarkedCirclePlusOutline, 3, true),
       item('avaliacoes', mdiPencilRuler, 3, true),
-      item('planejamento', mdiClipboardTextClock, 3),
+      item('planejamento', mdiClipboardTextClock, 3, true),
       item('materiais', mdiBookOpenPageVariant, 3, true),
     ],
   },

@@ -52,6 +52,13 @@ Ano letivo, também com dados simulados:
 - Reabertura com motivo, pela coordenação ou direção.
 - Unidade inicial por aluno: as anteriores à entrada na turma são opcionais.
 
+Planejamento de aulas, também com dados simulados:
+- Semana por turma e situação; planejamento de cada aula com conteúdo, objetivos, atividades e material.
+- Comentários e pedidos de ajuste da coordenação, com histórico das alterações.
+- Avisos de aulas sem planejamento e de ajustes na página inicial; o planejado aparece na chamada.
+
+Falta em planejamento: aviso na central de notificações e anexos de material, na Fase 4.
+
 Falta em notas e ano letivo, porque depende de outros módulos: dados oficiais da escola no boletim (configurações), certificado do livro concluído (documentos), avisos de cada etapa (notificações).
 
 Falta em turmas, porque depende de outros módulos: avisos de substituição e de mudança de horário (notificações), substituição no calendário, notas que acompanham a transferência e tela para o percentual de "quase lotada" (hoje 80%, fixo nos dados simulados).
@@ -61,7 +68,7 @@ Falta em pessoas, porque depende de outros módulos: anexos de justificativa; av
 A acertar no backend: a unidade inicial do aluno vale por livro da turma e ainda não está no modelo do banco; o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco.
 
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: planejamento e dashboard.
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: dashboard.
 
 ## Relatório da Fase 2
 
@@ -84,8 +91,8 @@ A v1 em Django segue intacta.
 
 ## Próximas atividades
 
-1. Confirmar R1 a R6 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Planejamento de aulas, com acompanhamento da coordenação.
+1. Confirmar R1, R3, R5 e R6 da [análise](docs/ANALISE_REQUISITOS.md).
+2. Dashboard e alertas, que encerram a Fase 3.
 
 ## Problemas encontrados
 

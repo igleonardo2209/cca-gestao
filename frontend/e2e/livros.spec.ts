@@ -14,14 +14,14 @@ test('cadastra um livro novo, com unidades, provas e critérios próprios', asyn
   await expect(page.getByText('Informe a coleção.')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Livro' })).toBeFocused();
 
-  await page.getByRole('textbox', { name: 'Livro' }).fill('Espacio Joven A1');
+  await page.getByRole('textbox', { name: 'Livro' }).fill('Espacio Joven B2');
   await page.getByLabel('Coleção').fill('Espacio Joven');
   await page.getByLabel('Idioma', { exact: true }).last().selectOption('Espanhol');
-  await page.getByLabel('Nível CEFR').selectOption('A1');
+  await page.getByLabel('Nível CEFR').selectOption('B2');
   // O próximo livro só pode ser do mesmo idioma.
   await expect(page.getByLabel('Próximo livro').getByRole('option')).toHaveText([
     'Nenhum',
-    'Espacio Joven',
+    ...['A1', 'A2.1', 'A2.2', 'B1.1', 'B1.2'].map((v) => `Espacio Joven ${v}`),
   ]);
 
   const ativar = page.getByRole('button', { name: 'Salvar e ativar avaliação' });
@@ -52,10 +52,10 @@ test('cadastra um livro novo, com unidades, provas e critérios próprios', asyn
     .getByRole('button', { name: 'Salvar e ativar avaliação' })
     .click();
   await expect(page.getByText('Avaliação em uso, versão 1')).toBeVisible();
-  await expect(page).toHaveURL(/materiais\/10$/);
+  await expect(page).toHaveURL(/materiais\/18$/);
   await semProblemas(page);
   await page.reload();
-  await expect(page.getByLabel('Nível CEFR')).toHaveValue(/A1/);
+  await expect(page.getByLabel('Nível CEFR')).toHaveValue(/B2/);
   await expect(page.getByLabel('Quantidade de unidades')).toHaveValue('10');
 });
 
@@ -70,7 +70,7 @@ test('boletim do Interchange tem 8 lacunas e o do Passages tem 12', async ({ pag
 
 test('copia a avaliação de outro livro para completar um infantil', async ({ page }) => {
   await entrarComo(page, 'Coordenação');
-  await page.getByRole('link', { name: 'Definir avaliação: Guess What' }).click();
+  await page.getByRole('link', { name: 'Definir avaliação: Guess What I', exact: true }).click();
   await expect(page.getByText('Faltam 80')).toBeVisible();
   await page.getByLabel('Copiar avaliação de outro livro').selectOption('Passages 1');
   await expect(page.getByText('Total completo')).toBeVisible();
@@ -86,11 +86,11 @@ test('muda a sequência e impede que ela volte ao começo', async ({ page }) => 
   await page.getByLabel('Próximo livro').selectOption('Interchange Intro');
   await page.getByRole('button', { name: 'Salvar livro' }).click();
   await expect(page.getByText('faria a sequência de livros voltar')).toBeVisible();
-  await page.getByLabel('Próximo livro').selectOption('Game Changer');
+  await page.getByLabel('Próximo livro').selectOption('Global Changer Starter');
   await page.getByRole('button', { name: 'Salvar livro' }).click();
   await expect(page.getByText('Livro salvo.')).toBeVisible();
   await page.getByRole('link', { name: 'Voltar aos livros' }).click();
-  await expect(page.locator('ol li').last()).toHaveText('Game Changer');
+  await expect(page.locator('ol').first().locator('li').last()).toHaveText('Global Changer II');
 });
 
 test('avisa antes de perder alterações e permite descartar o rascunho', async ({ page }) => {

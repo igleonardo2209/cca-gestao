@@ -1,7 +1,6 @@
 import { lacunas } from '../app/features/materiais/modelos';
-import { hojeIso } from '../app/shared/formatos';
+import { hojeIso, somarDias } from '../app/shared/formatos';
 import type { Banco } from './dados';
-import { somarDias } from './frequencia';
 import type { AvaliacaoGravada, NotaGravada } from './notas';
 
 /**

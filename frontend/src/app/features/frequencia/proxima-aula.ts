@@ -41,15 +41,20 @@ import { FrequenciaService } from './frequencia.service';
                 </p>
               }
             </div>
-            @if (a.data === hoje) {
-              <a mat-flat-button [routerLink]="['/frequencia', a.turmaId, a.data]">{{
-                t('frequencia.abrir')
+            <div class="acoes">
+              @if (a.data === hoje) {
+                <a mat-flat-button [routerLink]="['/frequencia', a.turmaId, a.data]">{{
+                  t('frequencia.abrir')
+                }}</a>
+              } @else {
+                <a mat-stroked-button [routerLink]="['/frequencia', a.turmaId, a.data]">{{
+                  t('frequencia.ver_aula')
+                }}</a>
+              }
+              <a mat-stroked-button [routerLink]="['/planejamento', a.turmaId, a.data]">{{
+                t(a.planejada ? 'planejamento.ver' : 'planejamento.planejar_aula')
               }}</a>
-            } @else {
-              <a mat-stroked-button [routerLink]="['/frequencia', a.turmaId, a.data]">{{
-                t('frequencia.ver_aula')
-              }}</a>
-            }
+            </div>
           </div>
         } @else {
           <p>{{ t('frequencia.sem_proxima') }}</p>

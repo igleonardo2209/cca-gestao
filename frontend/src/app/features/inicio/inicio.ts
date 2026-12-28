@@ -8,6 +8,7 @@ import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
 import { ProximaAula } from '../frequencia/proxima-aula';
 import { LivrosService } from '../materiais/livros.service';
+import { PendenciasDePlano } from '../planejamento/pendencias';
 
 /** Página inicial da Fase 2. O dashboard com indicadores e gráficos entra na Fase 3. */
 @Component({
@@ -16,6 +17,7 @@ import { LivrosService } from '../materiais/livros.service';
     Estado,
     Icone,
     MatButtonModule,
+    PendenciasDePlano,
     ProximaAula,
     RouterLink,
     TranslocoDirective,
@@ -29,6 +31,10 @@ import { LivrosService } from '../materiais/livros.service';
 
       @if (sessao.pode('chamada:registrar') && !sessao.alcancaTodos('chamada:registrar')) {
         <cca-proxima-aula />
+      }
+
+      @if (sessao.pode('planejamento:ver')) {
+        <cca-pendencias-plano />
       }
 
       @if (sessao.pode('materiais:editar')) {

@@ -1,5 +1,16 @@
 # Testes
 
+## Fase 3, planejamento de aulas (28/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Regras (Vitest) | 115 aprovados |
+| Chromium, computador, tablet e celular | 210 fluxos aprovados; 3 deles depois de corrigir o texto esperado no teste, em nova execução do arquivo |
+| Motor do Safari | 30 fluxos aprovados, incluindo planejar, comentar e pedir ajuste |
+| Modelo do banco | 62 tabelas criadas em PostgreSQL 16 |
+
+Não testado: iPhone físico, Firefox e leitor de tela real.
+
 ## Executados na Fase 3, turma permanente (28/12/2026)
 
 | Verificação | Resultado |

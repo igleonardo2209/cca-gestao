@@ -39,6 +39,12 @@ export function mascarar(tipo: Mascara, valor: string | null | undefined): strin
 export function hojeIso(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+/** Soma dias a uma data AAAA-MM-DD. */
+export const somarDias = (data: string, dias: number): string => {
+  const d = new Date(`${data}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+};
 export function dataValida(v: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const d = new Date(`${v}T00:00:00Z`);

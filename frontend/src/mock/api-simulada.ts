@@ -10,6 +10,7 @@ import { Falha } from './falha';
 import { rotasFrequencia } from './frequencia';
 import { lerPlanilha, modeloPlanilha } from './planilha';
 import { rotasLivros } from './livros';
+import { rotasPlanejamento } from './planejamento';
 import { rotasTurmas } from './turmas';
 
 const CHAVE = MARCADOR;
@@ -87,6 +88,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasEquipe(b, metodo, url, corpo, exigir, u) ??
     rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??
     rotasNotas(b, metodo, url, corpo, exigir, u) ??
+    rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');

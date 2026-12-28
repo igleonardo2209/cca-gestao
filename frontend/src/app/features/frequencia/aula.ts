@@ -15,6 +15,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { conferir, confirmarSaida } from '../../shared/formularios';
 import { HorariosPipe } from '../../shared/horarios';
+import { CamposPlano } from '../planejamento/campos-plano';
 import { DataAulaPipe } from './data-aula';
 import { FrequenciaService } from './frequencia.service';
 import { JanelaJustificar } from './janela-justificar';
@@ -27,6 +28,7 @@ import { Aula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from './modelos';
   imports: [
     CabecalhoPagina,
     Campo,
+    CamposPlano,
     DataAulaPipe,
     DataLocalPipe,
     Estado,

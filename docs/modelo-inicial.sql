@@ -432,12 +432,18 @@ CREATE TABLE planejamento (
   turma_id bigint NOT NULL REFERENCES turma, data date NOT NULL,
   conteudo text NOT NULL, objetivos text, atividades text, material text,
   situacao text NOT NULL DEFAULT 'REGISTRADO' CHECK (situacao IN ('REGISTRADO','AJUSTE_SOLICITADO','AJUSTADO')),
-  autor_id bigint NOT NULL REFERENCES usuario, UNIQUE (turma_id, data)
+  autor_id bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (turma_id, data)
 );
 CREATE TABLE planejamento_comentario (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   planejamento_id bigint NOT NULL REFERENCES planejamento, texto text NOT NULL,
   pede_ajuste boolean NOT NULL DEFAULT false,
+  autor_id bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE planejamento_edicao (     -- texto anterior dos campos que mudaram
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  planejamento_id bigint NOT NULL REFERENCES planejamento, antes jsonb NOT NULL,
   autor_id bigint NOT NULL REFERENCES usuario, em timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE conteudo_ministrado (     -- separado do planejamento, sem comparação automática

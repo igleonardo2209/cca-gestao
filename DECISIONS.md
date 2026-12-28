@@ -159,9 +159,16 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - A turma é sempre a mesma: código, nome, emoji, professor, horários e alunos. O que muda é o livro. Cada livro guarda as próprias notas, observações, chamadas, critérios e fechamento.
 - O fechamento é por livro, quando ele termina, e não pelo calendário. Quem não termina até dezembro continua no mesmo livro no ano seguinte. O resultado entra no ano em que foi confirmado.
 - Confirmado o resultado, a turma passa para o próximo livro da sequência com quem foi aprovado. No último livro, o curso termina e a turma encerra.
-- Reprovado sai da turma e fica no mesmo livro, para entrar em outra, porque a regra da escola é repetir o livro. Se ninguém passar, a turma recomeça o livro junta. As duas consequências são interpretação nossa, a confirmar (R9).
+- Reprovado sai da turma e fica no mesmo livro, para entrar em outra, porque a regra da escola é repetir o livro. Se ninguém passar, a turma recomeça o livro junta. A saída do reprovado foi confirmada pela escola em 28/12/2026; a turma que recomeça junta é interpretação nossa.
 - Reabrir um livro anterior não tira a turma do livro atual. Se um aprovado vira reprovado e ainda não tem nota no livro novo, ele sai da turma e volta ao anterior; com nota, a tela lista o nome para conferência.
 - Turma com alunos não encerra à mão. Para cancelar uma, os alunos são retirados ou transferidos antes.
 - Endereços: `/avaliacoes/3` é o livro atual da turma 3 e `/avaliacoes/3-1` é o primeiro que ela fechou.
 - Conflitos de horário não olham mais o ano, porque a turma continua. O nome não repete entre turmas ativas.
 - O emoji é opcional e aceita qualquer um; a tela sugere 32. Repetir é permitido.
+
+### D31 — Planejamento de aulas
+- Um planejamento por turma e dia, escrito pelo professor titular, por quem substitui nesse dia ou pela direção. A coordenação lê, comenta e pede ajuste. A secretaria não tem acesso, como no pedido original.
+- Não há aprovação. Um pedido de ajuste é atendido quando o planejamento é editado por quem já viu o pedido. Se o pedido chegar enquanto a pessoa escreve, ele continua em aberto.
+- Cada edição guarda o texto anterior dos campos que mudaram.
+- Aviso de planejamento não preenchido: aulas de hoje e dos seis dias seguintes, só de turma ativa, com alunos e dentro do ano letivo. O prazo de 7 dias é nosso e irá para Configurações. Fica na página inicial e no módulo; a central de notificações vem na Fase 4.
+- Na chamada, o planejado aparece só para consulta. O conteúdo ministrado continua em campos próprios, sem comparação automática.

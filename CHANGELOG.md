@@ -3,6 +3,8 @@
 ## Não publicado
 
 ### Adicionado
+- Fase 3, planejamento de aulas: semana, planejamento por aula, comentários, ajustes, histórico e avisos.
+- Volumes e sequência de Guess What, Global Changer e Espacio Joven.
 - Turma permanente, que passa de um livro para o outro e guarda o histórico de cada um; emoji da turma.
 - Fase 3, ano letivo: anos com datas, fechamento em três etapas, aprovação, avanço de livro, reabertura e unidades opcionais para quem entra depois.
 - Fase 3, avaliações e notas: lançamento por unidade, recuperação até passar, médias, painel e boletim para impressão.
@@ -16,6 +18,7 @@
 - Fase 1: análise de requisitos, plano, arquitetura, decisões, design system e modelo inicial do banco.
 
 ### Alterado
+- "Game Changer" passa a "Global Changer". Seus dados de demonstração voltam ao estado inicial nesta versão.
 - O fechamento passa a ser do livro, não do ano, e não encerra mais a turma. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Professor passa a ver os alunos das próprias turmas. Seus dados de demonstração voltam ao estado inicial nesta versão.
 - Idioma de um livro não muda depois que ele tem turmas ou alunos.

@@ -31,6 +31,7 @@ const PAG = [
   '/avaliacoes/ano-letivo',
   '/avaliacoes/1/boletim/7',
   '/planejamento',
+  '/planejamento/1/2027-03-10',
   '/nada',
 ];
 for (const tema of ['claro', 'escuro'])
@@ -422,4 +423,25 @@ T['turma: nome e emoji'] = async (f) => {
   await f.tocar('botao', 'Salvar turma');
   await f.achar('titulo', '🚀 Intro Tarde');
   await f.ok('turma com emoji');
+};
+
+T['planejamento: planejar, comentar e ajustar'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/planejamento');
+  await f.achar('titulo', 'Planejamentos pendentes');
+  await f.ok('semana');
+  await f.foto('planejamento-semana');
+  await f.ir('/planejamento/1/2027-03-15');
+  await f.escrever('Conteúdo planejado', 'Unidade 3: rotina');
+  await f.tocar('botao', 'Salvar planejamento');
+  await f.achar('texto', /Planejada por/);
+  await f.escrever('Comentário', 'Inclua uma atividade de escuta.');
+  await f.tocar('botao', 'Pedir ajuste');
+  await f.achar('texto', 'Pede ajuste');
+  await f.ok('ajuste');
+  await f.foto('planejamento-ajuste');
+  await f.escrever('Objetivos', 'Falar da rotina.');
+  await f.tocar('botao', 'Salvar planejamento');
+  await f.achar('texto', 'Ajustada');
+  await f.ok('ajustada');
 };

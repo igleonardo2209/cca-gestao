@@ -13,7 +13,7 @@ import {
   SITUACOES,
   Totais,
 } from '../app/features/frequencia/modelos';
-import { dataValida, hojeIso } from '../app/shared/formatos';
+import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { Banco, PERMISSOES, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { cicloNaData, diaLetivo } from './regras-turma';
@@ -44,15 +44,10 @@ export interface CorrecaoGravada {
 const DIAS_SEM_REGISTRO = 7;
 const DIAS_A_FRENTE = 14;
 
-export const somarDias = (data: string, dias: number): string => {
-  const d = new Date(`${data}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + dias);
-  return d.toISOString().slice(0, 10);
-};
 const diaDaSemana = (data: string) => new Date(`${data}T00:00:00Z`).getUTCDay();
 export const aulasNoDia = (t: TurmaGravada, data: string) =>
   data.slice(0, 4) >= String(t.ano) ? t.horarios.filter((h) => h.dia === diaDaSemana(data)) : [];
-const substituicaoEm = (t: TurmaGravada, data: string) =>
+export const substituicaoEm = (t: TurmaGravada, data: string) =>
   t.substituicoes.find((s) => s.inicio <= data && s.fim >= data);
 
 // ───────────── Totais ─────────────
@@ -178,6 +173,7 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
             inicio: horarios[0].inicio,
             fim: horarios.at(-1)!.fim,
             alunos,
+            planejada: b.planos.some((p) => p.turmaId === t.id && p.data === data),
             substituindo: t.professorId !== u.colaboradorId,
           },
         ];
@@ -200,15 +196,20 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
 // ───────────── Uma aula ─────────────
 
 /** Quem estava na turma no dia. Quem saiu naquela data já não entra. */
-const naData = (t: TurmaGravada, data: string) => [
+export const naData = (t: TurmaGravada, data: string) => [
   ...new Set(
     t.vinculos.filter((v) => v.inicio <= data && (!v.fim || v.fim > data)).map((v) => v.alunoId),
   ),
 ];
 
 /** Titular, em qualquer data; substituto, só no período dele; direção, sempre. */
-function podeRegistrar(t: TurmaGravada, data: string, u: UsuarioSimulado): boolean {
-  const escopo = PERMISSOES[u.cargo]['chamada:registrar'];
+export function alcancaAula(
+  t: TurmaGravada,
+  data: string,
+  u: UsuarioSimulado,
+  permissao: string,
+): boolean {
+  const escopo = PERMISSOES[u.cargo][permissao];
   return (
     t.situacao === 'ATIVA' &&
     (escopo === 'TODOS' ||
@@ -219,6 +220,9 @@ function podeRegistrar(t: TurmaGravada, data: string, u: UsuarioSimulado): boole
           ))))
   );
 }
+
+const podeRegistrar = (t: TurmaGravada, data: string, u: UsuarioSimulado) =>
+  alcancaAula(t, data, u, 'chamada:registrar');
 
 function lerCorrecao(b: Banco, c: CorrecaoGravada): Correcao {
   return {
@@ -233,6 +237,9 @@ function lerCorrecao(b: Banco, c: CorrecaoGravada): Correcao {
 
 function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): Aula {
   const a = b.aulas.find((x) => x.turmaId === t.id && x.data === data);
+  const plano =
+    'planejamento:ver' in PERMISSOES[u.cargo] &&
+    b.planos.find((p) => p.turmaId === t.id && p.data === data);
   const ids = a ? a.presencas.map((p) => p.alunoId) : naData(t, data);
   return {
     turmaId: t.id,
@@ -246,6 +253,15 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
     podeRegistrar: podeRegistrar(t, data, u),
     podeJustificar: t.situacao === 'ATIVA' && 'faltas:justificar' in PERMISSOES[u.cargo],
     podeAprovar: t.situacao === 'ATIVA' && 'chamada:aprovar' in PERMISSOES[u.cargo],
+    planejado: plano
+      ? {
+          conteudo: plano.conteudo,
+          objetivos: plano.objetivos,
+          atividades: plano.atividades,
+          material: plano.material,
+        }
+      : null,
+    podePlanejar: alcancaAula(t, data, u, 'planejamento:editar'),
     conteudo: a?.conteudo ?? '',
     atividades: a?.atividades ?? '',
     observacao: a?.observacao ?? '',

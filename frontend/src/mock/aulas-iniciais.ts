@@ -1,6 +1,6 @@
-import { hojeIso } from '../app/shared/formatos';
+import { hojeIso, somarDias } from '../app/shared/formatos';
 import type { Banco } from './dados';
-import { AulaGravada, aulasNoDia, CorrecaoGravada, somarDias } from './frequencia';
+import { AulaGravada, aulasNoDia, CorrecaoGravada } from './frequencia';
 
 /** Quatro semanas de chamadas de exemplo, até ontem. A última da turma 1 fica sem registro, de propósito. */
 export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {

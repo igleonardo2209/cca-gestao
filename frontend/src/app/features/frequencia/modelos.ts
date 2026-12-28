@@ -1,3 +1,4 @@
+import { DadosPlano } from '../planejamento/modelos';
 import { Horario } from '../../shared/modelos-pessoa';
 
 export const SITUACOES = ['PRESENTE', 'AUSENTE', 'JUSTIFICADO'] as const;
@@ -49,6 +50,7 @@ export interface AulaPrevista {
   inicio: string;
   fim: string;
   alunos: number;
+  planejada: boolean;
   /** A turma é de outro professor. */
   substituindo: boolean;
 }
@@ -101,6 +103,9 @@ export interface Aula extends ConteudoAula {
   futura: boolean;
   /** A data não é um dia normal de aula desta turma. */
   foraDoDia: boolean;
+  /** O que foi planejado, só para consulta: o conteúdo ministrado é registrado à parte. */
+  planejado: DadosPlano | null;
+  podePlanejar: boolean;
   podeRegistrar: boolean;
   podeJustificar: boolean;
   podeAprovar: boolean;

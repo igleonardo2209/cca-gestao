@@ -197,6 +197,22 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'planejamento',
+        canActivate: [exigePermissao('planejamento:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/planejamento/semana').then((m) => m.SemanaDePlanejamento),
+          },
+          {
+            path: ':turmaId/:data',
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/planejamento/plano').then((m) => m.PaginaPlano),
+          },
+        ],
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },
