@@ -3,6 +3,8 @@ import { Aluno, Responsavel, VinculoResponsavel } from '../app/features/alunos/m
 import { Colaborador } from '../app/features/equipe/modelos';
 import { aulasIniciais } from './aulas-iniciais';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
+import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
+import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { turmasIniciais } from './turmas-iniciais';
@@ -14,7 +16,7 @@ export const MARCADOR = 'CCA_API_SIMULADA';
 /** No banco o vínculo guarda só a referência; nome e contato vêm do cadastro do responsável. */
 export interface AlunoGravado extends Omit<
   Aluno,
-  'responsaveis' | 'turmas' | 'frequencia' | 'restrito'
+  'responsaveis' | 'turmas' | 'frequencia' | 'notas' | 'restrito'
 > {
   responsaveis: (Pick<VinculoResponsavel, 'parentesco' | 'principal' | 'recebeComunicados'> & {
     responsavelId: number;
@@ -46,11 +48,16 @@ export interface Banco {
   turmas: TurmaGravada[];
   aulas: AulaGravada[];
   correcoes: CorrecaoGravada[];
+  avaliacoes: AvaliacaoGravada[];
+  notas: NotaGravada[];
+  /** Toda mudança de nota já lançada, para auditoria. */
+  alteracoes: AlteracaoGravada[];
+  observacoes: ObservacaoGravada[];
   parametros: { alertaOcupacao: number; alertaFrequencia: number };
   sessao: string | null;
 }
 
-export const VERSAO_BANCO = 5;
+export const VERSAO_BANCO = 6;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -165,6 +172,9 @@ export const bancoInicial = (): Banco => {
     ...pessoas,
     turmas,
     ...aulasIniciais({ turmas, equipe: pessoas.equipe }),
+    ...notasIniciais(turmas),
+    alteracoes: [],
+    observacoes: [],
     parametros: { alertaOcupacao: 80, alertaFrequencia: 70 },
   };
 };
@@ -187,6 +197,8 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     ...EDITA_CADASTROS,
     'excecoes:autorizar': 'TODOS',
     'chamada:registrar': 'TODOS',
+    'notas:lancar': 'TODOS',
+    'boletim:observar': 'TODOS',
     'chamada:aprovar': 'TODOS',
     'faltas:justificar': 'TODOS',
     ...modulos(
@@ -205,6 +217,8 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
     'materiais:editar': 'TODOS',
   },
   COORDENACAO: {
+    'notas:lancar': 'TODOS',
+    'boletim:observar': 'TODOS',
     'chamada:aprovar': 'TODOS',
     'ausencias:registrar': 'TODOS',
     ...modulos('TODOS', ...GERAIS, ...ACADEMICO, 'professores', 'planejamento', 'relatorios'),
@@ -226,6 +240,8 @@ export const PERMISSOES: Record<Cargo, Record<string, Escopo>> = {
   },
   PROFESSOR: {
     'chamada:registrar': 'PROPRIAS_TURMAS',
+    'notas:lancar': 'PROPRIAS_TURMAS',
+    'boletim:observar': 'PROPRIAS_TURMAS',
     'faltas:justificar': 'PROPRIAS_TURMAS',
     ...modulos('TODOS', ...GERAIS),
     ...modulos('PROPRIAS_TURMAS', ...ACADEMICO, 'planejamento'),

@@ -3,6 +3,7 @@
 ## Não publicado
 
 ### Adicionado
+- Fase 3, avaliações e notas: lançamento por unidade, recuperação até passar, médias, painel e boletim para impressão.
 - Testes no motor do Safari (`npm run safari`) e correções visuais para iPhone.
 - Fase 3, frequência: "Sua próxima aula" para o professor, chamada com conteúdo ministrado, correção com aprovação, justificativas, painel e alertas.
 - Fase 3, turmas e horários: vagas, transferências, conflitos com exceção da direção, substituições e grade semanal.

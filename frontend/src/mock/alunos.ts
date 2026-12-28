@@ -15,6 +15,7 @@ import { ENDERECO_VAZIO } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, IDIOMAS_ENSINO, PERMISSOES, UsuarioSimulado } from './dados';
 import { emailValido, exigirValido, Falha, semAcento } from './falha';
 import { frequenciaDoAluno } from './frequencia';
+import { notasDoAluno } from './notas';
 import { alunosVisiveis, sairDasTurmas, turmasDoAluno } from './turmas';
 
 const telefoneValido = (v: string) => !v || [10, 11].includes(v.length);
@@ -67,6 +68,7 @@ function expandir(b: Banco, a: AlunoGravado, restrito = false): Aluno {
     restrito,
     turmas: turmasDoAluno(b, a.id),
     frequencia: frequenciaDoAluno(b, a.id),
+    notas: notasDoAluno(b, a.id),
     responsaveis: a.responsaveis.map((v): VinculoResponsavel => {
       const { nome, telefone, email } = b.responsaveis.find((r) => r.id === v.responsavelId)!;
       return { ...v, nome, telefone, email };

@@ -164,6 +164,34 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'avaliacoes',
+        canActivate: [exigePermissao('avaliacoes:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/avaliacoes/avaliacoes').then((m) => m.PainelDeNotas),
+          },
+          {
+            path: ':turmaId',
+            loadComponent: () =>
+              import('./features/avaliacoes/notas-turma').then((m) => m.NotasDeUmaTurma),
+          },
+          {
+            path: ':turmaId/boletim/:alunoId',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/avaliacoes/boletim').then((m) => m.PaginaBoletim),
+          },
+          {
+            path: ':turmaId/:prova',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/avaliacoes/lancamento').then((m) => m.LancamentoDeNotas),
+          },
+        ],
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },

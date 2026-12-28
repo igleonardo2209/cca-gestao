@@ -65,10 +65,12 @@ export const validaData = (c: AbstractControl): ValidationErrors | null =>
 
 @Directive({
   selector: 'input[ccaMascara]',
-  host: { '(input)': 'formatar()', '[attr.inputmode]': "ccaMascara() ? 'numeric' : null" },
+  host: { '(input)': 'formatar()', '[attr.inputmode]': "ccaMascara() ? 'numeric' : teclado()" },
 })
 export class CampoMascara {
   readonly ccaMascara = input<Mascara>();
+  /** `inputmode` quando não há máscara. */
+  readonly teclado = input<string | null>(null);
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly controle = inject(NgControl);
 

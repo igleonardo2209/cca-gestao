@@ -108,3 +108,21 @@ main {
     clip-path: inset(50%);
   }
 }
+
+/* No papel, só o conteúdo: a altura fixa cortaria a impressão na primeira tela. */
+@media print {
+  :host,
+  .area {
+    display: block;
+    height: auto;
+  }
+  main {
+    overflow: visible;
+    padding: 0;
+  }
+  aside,
+  header,
+  .pular {
+    display: none;
+  }
+}

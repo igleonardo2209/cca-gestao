@@ -69,7 +69,7 @@ function totais(b: Banco, situacoes: Presenca[]): Totais {
 }
 
 /** A frequência é do aluno no idioma: quem troca de turma leva a sua. */
-function doAluno(
+export function doAluno(
   b: Banco,
   alunoId: number,
   idioma: string,

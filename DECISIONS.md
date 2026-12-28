@@ -134,3 +134,12 @@ A página inicial do professor mostrará a próxima aula, calculada dos horário
 - O substituto registra só as aulas do período dele. Se ele esquecer, a pendência volta ao titular.
 - Quem pode aprovar (coordenação e direção) corrige na hora. O pedido guarda o que muda, de que valor para qual.
 - Aula lançada no dia errado é excluída só por coordenação ou direção, com registro no histórico da turma.
+
+### D28 — Notas na prática
+- Cada critério nasce com uma avaliação padrão, que vale os pontos dele e só é gravada com a primeira nota. Evita cadastrar 40 avaliações por turma.
+- Critério abaixo do mínimo põe em recuperação na hora; total abaixo da média, só com a prova completa. No primeiro caso só aquele critério é refeito; no segundo, qualquer um.
+- Quem troca de turma traz as notas do mesmo livro e ano, até receber nota no mesmo critério e prova na turma nova.
+- A gravação envia a nota que a tela mostrava. Se outra pessoa mudou antes, nada é gravado.
+- Alterar ou apagar nota e lançar ou desfazer recuperação ficam registrados.
+- Coordenação também lança notas, por gerenciar avaliações (seção 11). Secretaria só consulta e imprime.
+- O boletim não diz aprovado nem reprovado antes do fechamento do ano.

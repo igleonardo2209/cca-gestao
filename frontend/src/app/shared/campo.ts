@@ -33,6 +33,7 @@ import { CampoMascara, Mascara } from './formatos';
           [formControl]="controle()"
           [ccaMascara]="mascara()"
           [attr.maxlength]="maximo()"
+          [teclado]="decimal() ? 'decimal' : null"
         />
       }
       @if (ajuda()) {
@@ -56,6 +57,8 @@ export class Campo {
   readonly tipo = input<'text' | 'email' | 'date' | 'time' | 'number'>('text');
   readonly mascara = input<Mascara>();
   readonly maximo = input(120);
+  /** Teclado de números com vírgula no celular. */
+  readonly decimal = input(false);
   readonly ajuda = input('');
   /** Com valor, vira um campo de várias linhas. */
   readonly linhas = input<number>();

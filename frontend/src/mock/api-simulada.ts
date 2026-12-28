@@ -1,3 +1,4 @@
+import { rotasNotas } from './notas';
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { catchError, delay, dematerialize, from, materialize, throwError } from 'rxjs';
 import { Sessao } from '../app/core/modelos';
@@ -83,6 +84,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     rotasLivros(b, metodo, url, corpo, exigir) ??
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??
     rotasEquipe(b, metodo, url, corpo, exigir, u) ??
+    rotasNotas(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');

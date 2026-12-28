@@ -47,6 +47,18 @@
                 }
               }
               @if (turmaAtual(p.idioma); as x) {
+                @if (notas(x.id); as n) {
+                  <span class="suave"
+                    >{{ t(n.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}:
+                    {{ n.media | nota }} ·
+                    <a [routerLink]="['/avaliacoes', x.id, 'boletim', a.id]">{{
+                      t('boletim.titulo')
+                    }}</a></span
+                  >
+                  @if (n.situacao === 'EM_RECUPERACAO') {
+                    <cca-etiqueta tom="erro">{{ t('notas.EM_RECUPERACAO') }}</cca-etiqueta>
+                  }
+                }
                 <span class="suave"
                   ><a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a> · {{ x.professor }} ·
                   {{ x.horarios | horarios }}</span
@@ -121,6 +133,11 @@
                   >{{ x.livro }} · {{ x.professor }} · {{ x.inicio | dataLocal }} –
                   {{ x.fim | dataLocal }} · {{ t('saidas.' + x.saida) }}</span
                 >
+                @if (x.saida !== 'TRANSFERENCIA' && notas(x.id)) {
+                  <a [routerLink]="['/avaliacoes', x.id, 'boletim', a.id]">{{
+                    t('boletim.titulo')
+                  }}</a>
+                }
               </span>
             </li>
           }

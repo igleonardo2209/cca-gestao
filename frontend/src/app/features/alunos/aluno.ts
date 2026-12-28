@@ -11,6 +11,7 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, idade, MascaraPipe } from '../../shared/formatos';
+import { NotaPipe } from '../avaliacoes/nota';
 import { PercentualPipe } from '../frequencia/percentual';
 import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
@@ -33,6 +34,7 @@ import { Aluno, Percurso, SituacaoAluno, TOM_SITUACAO } from './modelos';
     PercentualPipe,
     LinhaDoTempo,
     MascaraPipe,
+    NotaPipe,
     MatButtonModule,
     RouterLink,
     TranslocoDirective,
@@ -87,6 +89,9 @@ export class FichaAluno {
     return this.dados()?.aluno.frequencia.find(
       (f) => f.idioma === idioma && f.presencas + f.faltas + f.justificadas > 0,
     );
+  }
+  protected notas(turmaId: number) {
+    return this.dados()?.aluno.notas.find((n) => n.turmaId === turmaId);
   }
   protected turmaAtual(idioma: string) {
     return this.dados()?.aluno.turmas.find((x) => !x.fim && x.idioma === idioma);

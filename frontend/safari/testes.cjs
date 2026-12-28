@@ -26,6 +26,10 @@ const PAG = [
   '/frequencia/3',
   '/frequencia/1/2027-03-10',
   '/avaliacoes',
+  '/avaliacoes/1',
+  '/avaliacoes/1/1',
+  '/avaliacoes/1/boletim/7',
+  '/planejamento',
   '/nada',
 ];
 for (const tema of ['claro', 'escuro'])
@@ -303,7 +307,7 @@ for (const [nome, w, h] of [
     T[`tamanho ${nome} ${m + 1}`] = async (f) => {
       await f.entrar('Direção');
       await f.tamanho(w, h);
-      for (const p of PAG.slice(m * 13, m * 13 + 13)) {
+      for (const p of PAG.slice(m * 15, m * 15 + 15)) {
         await f.ir(p);
         await f.ok(nome + ' ' + p);
         if (
@@ -317,3 +321,47 @@ for (const [nome, w, h] of [
           await f.foto(nome + p.replace(/\//g, '-'));
       }
     };
+
+T['notas: lançar, recuperar e boletim'] = async (f) => {
+  const campo = (aluno, i) =>
+    f.d.executeScript(
+      `return [...document.querySelectorAll('.aluno')].find(x=>x.querySelector('strong').textContent.trim()===arguments[0]).querySelectorAll('input')[arguments[1]]`,
+      aluno,
+      i,
+    );
+  await f.entrar('Professor');
+  await f.ir('/avaliacoes/1');
+  await f.tocar('link', 'Unidades 5-6');
+  await f.achar('titulo', 'Unidades 5-6');
+  await (await campo('Ana Clara Moura', 0)).sendKeys('30');
+  await f.tocar('botao', 'Salvar notas');
+  await f.achar('texto', 'De 0 a 25, até 2 casas.');
+  await f.ok('nota inválida');
+  for (const [i, v] of ['12,5', '20', '18', '14', '15'].entries()) {
+    const e = await campo('Ana Clara Moura', i);
+    await e.clear();
+    await e.sendKeys(v);
+  }
+  await f.tocar('botao', 'Salvar notas');
+  await f.achar('texto', 'Abaixo do mínimo em: Prova escrita');
+  await f.ok('lançamento');
+  await f.foto('lancamento');
+  await f.tocar('botao', 'Lançar recuperação: Ana Clara Moura');
+  await f.escrever('Nota da recuperação', '18,5', D);
+  await f.ok('recuperação');
+  await f.foto('recuperacao');
+  await f.tocar('botao', 'Salvar recuperação', D);
+  await f.achar('texto', /Recuperação 1: 18,5/);
+  await f.tocar('botao', 'Editar: Workbook');
+  await f.achar('campo', 'Nota máxima', D);
+  await f.ok('avaliação');
+  await f.foto('avaliacao');
+  await f.tocar('botao', 'Cancelar', D);
+  await f.ir('/avaliacoes/1/boletim/1');
+  await f.achar('titulo', 'Boletim');
+  await f.escrever('Observação', 'Boa evolução.');
+  await f.tocar('botao', 'Acrescentar observação');
+  await f.conta('.folha .itens li', null, 1);
+  await f.ok('boletim');
+  await f.foto('boletim');
+};

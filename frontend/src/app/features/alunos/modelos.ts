@@ -1,4 +1,5 @@
 import { Endereco, Movimento } from '../../shared/modelos-pessoa';
+import { NotasDoAluno } from '../avaliacoes/modelos';
 import { FrequenciaIdioma } from '../frequencia/modelos';
 import { TurmaDoAluno } from '../turmas/modelos';
 
@@ -79,6 +80,8 @@ export interface Aluno extends DadosAluno {
   turmas: TurmaDoAluno[];
   /** Totais do ano, por idioma. */
   frequencia: FrequenciaIdioma[];
+  /** Andamento do livro em cada turma. */
+  notas: NotasDoAluno[];
   /** Professor recebe só o necessário: sem CPF, endereço nem observação administrativa. */
   restrito: boolean;
   movimentos: Movimento[];

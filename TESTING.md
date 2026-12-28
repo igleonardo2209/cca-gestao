@@ -1,5 +1,17 @@
 # Testes
 
+## Executados na Fase 3, avaliações e notas (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 86 aprovados, 23 deles de notas |
+| Navegador | 186 aprovados: 62 fluxos em computador, tablet e celular, no Chromium |
+| Motor do Safari | 27 fluxos aprovados, incluindo lançamento, recuperação e boletim |
+| PDF do boletim | Uma página A4 com 8 e com 12 provas, conferido no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+A impressão pelo Safari não foi testada: o motor usado aqui não gera PDF.
+
 ## Executados na Fase 3, frequência (28/12/2026)
 
 | Verificação | Resultado |

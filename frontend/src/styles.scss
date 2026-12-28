@@ -142,6 +142,15 @@ a {
 .pilha > * {
   min-width: 0;
 }
+/* O Material usa bloco aqui, o que tiraria o espaço entre os campos da janela. */
+.mat-mdc-dialog-content.pilha {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+}
+.mat-mdc-dialog-content.pilha mat-form-field {
+  width: 100%;
+}
 .acoes {
   display: flex;
   flex-wrap: wrap;
@@ -242,6 +251,26 @@ h3 {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impressão: só o conteúdo, claro e sem a moldura do sistema, que tem altura fixa e rolagem própria. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  html.escuro {
+    color-scheme: light;
+  }
+  html,
+  body {
+    height: auto;
+    background: #fff;
+  }
+  .cdk-overlay-container,
+  .nao-imprime {
+    display: none !important;
   }
 }
 
