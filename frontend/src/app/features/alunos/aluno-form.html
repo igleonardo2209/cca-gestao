@@ -1,0 +1,174 @@
+<ng-container *transloco="let t">
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (dados(); as d) {
+    <cca-cabecalho-pagina
+      [titulo]="d.aluno ? t('alunos.editar', { nome: d.aluno.nome }) : t('alunos.novo')"
+      [descricao]="d.aluno ? d.aluno.codigo : t('alunos.novo_ajuda')"
+    />
+    <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <section class="cartao pilha">
+        <h2>{{ t('pessoas.dados') }}</h2>
+        <div class="grade">
+          <cca-campo rotulo="pessoas.nome" [controle]="form.controls.nome" />
+          <cca-campo
+            rotulo="pessoas.nascimento"
+            tipo="date"
+            [controle]="form.controls.nascimento"
+          />
+          <cca-campo
+            rotulo="pessoas.cpf"
+            mascara="cpf"
+            [maximo]="14"
+            [controle]="form.controls.cpf"
+          />
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('pessoas.genero') }}</mat-label>
+            <select matNativeControl formControlName="genero">
+              <option value="">{{ t('pessoas.nao_informado') }}</option>
+              @for (g of ['F', 'M', 'O']; track g) {
+                <option [value]="g">{{ t('pessoas.genero_' + g) }}</option>
+              }
+            </select>
+          </mat-form-field>
+          <cca-campo
+            rotulo="pessoas.telefone"
+            mascara="telefone"
+            [maximo]="15"
+            [controle]="form.controls.telefone"
+          />
+          <cca-campo rotulo="pessoas.email" tipo="email" [controle]="form.controls.email" />
+          <cca-campo rotulo="alunos.entrada" tipo="date" [controle]="form.controls.entrada" />
+          <cca-campo
+            rotulo="alunos.observacao"
+            ajuda="alunos.observacao_ajuda"
+            [maximo]="300"
+            [controle]="form.controls.observacao"
+          />
+        </div>
+      </section>
+
+      <section class="cartao pilha">
+        <h2>{{ t('pessoas.endereco') }}</h2>
+        <cca-campos-endereco [grupo]="form.controls.endereco" />
+      </section>
+
+      <section class="cartao pilha">
+        <div>
+          <h2>{{ t('responsaveis.titulo') }}</h2>
+          <p [class.suave]="!menor()" role="status">
+            {{ t(menor() ? 'responsaveis.menor' : 'responsaveis.ajuda') }}
+          </p>
+        </div>
+        <mat-form-field appearance="outline" class="busca">
+          <mat-label>{{ t('responsaveis.procurar') }}</mat-label>
+          <input
+            matInput
+            #campo
+            [matAutocomplete]="lista"
+            (input)="procura.set(campo.value)"
+            autocomplete="off"
+          />
+          <mat-hint>{{ t('responsaveis.procurar_ajuda') }}</mat-hint>
+        </mat-form-field>
+        <mat-autocomplete
+          #lista="matAutocomplete"
+          (optionSelected)="vincular($event.option.value, campo)"
+        >
+          @for (r of encontrados(); track r.id) {
+            <mat-option [value]="r"
+              >{{ r.nome }} · {{ r.telefone | mascara: 'telefone' }}
+              @if (r.alunos.length) {
+                · {{ nomes(r) }}
+              }
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <div formArrayName="responsaveis" class="pilha">
+          @for (l of linhas; track l; let i = $index) {
+            <div
+              class="responsavel"
+              role="group"
+              [id]="'responsavel-' + i"
+              [formGroupName]="i"
+              [attr.aria-label]="t('responsaveis.item', { numero: i + 1 })"
+            >
+              <div class="topo">
+                <strong>{{
+                  l.controls.nome.value || t('responsaveis.item', { numero: i + 1 })
+                }}</strong>
+                <button mat-stroked-button type="button" (click)="remover(i)">
+                  {{ t('responsaveis.remover') }}
+                </button>
+              </div>
+              @if (l.controls.responsavelId.value) {
+                <p class="suave">
+                  {{ l.controls.telefone.value }}
+                  @if (l.controls.email.value) {
+                    · {{ l.controls.email.value }}
+                  }
+                  <br />{{ t('responsaveis.ja_cadastrado') }}
+                </p>
+              }
+              <div class="grade">
+                @if (!l.controls.responsavelId.value) {
+                  <cca-campo rotulo="pessoas.nome" [controle]="l.controls.nome" />
+                  <cca-campo
+                    rotulo="pessoas.telefone"
+                    mascara="telefone"
+                    [maximo]="15"
+                    [controle]="l.controls.telefone"
+                  />
+                  <cca-campo rotulo="pessoas.email" tipo="email" [controle]="l.controls.email" />
+                }
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ t('responsaveis.parentesco') }}</mat-label>
+                  <select matNativeControl formControlName="parentesco">
+                    <option value=""></option>
+                    @for (p of parentescos; track p) {
+                      <option [value]="p">{{ t('parentescos.' + p) }}</option>
+                    }
+                  </select>
+                  <mat-error>{{ t('campos.required') }}</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="opcoes">
+                <label class="opcao"
+                  ><input
+                    type="radio"
+                    name="principal"
+                    [checked]="l.controls.principal.value"
+                    (change)="tornarPrincipal(i)"
+                  />{{ t('responsaveis.principal') }}</label
+                >
+                <label class="opcao"
+                  ><input type="checkbox" formControlName="recebeComunicados" />{{
+                    t('responsaveis.recebe')
+                  }}</label
+                >
+              </div>
+            </div>
+          }
+        </div>
+        <div>
+          <button mat-stroked-button type="button" id="incluir" (click)="incluir()">
+            {{ t('responsaveis.incluir') }}
+          </button>
+        </div>
+      </section>
+
+      <div class="acoes">
+        <button mat-flat-button [disabled]="salvando()">{{ t('alunos.salvar') }}</button>
+        <a mat-stroked-button [routerLink]="d.aluno ? ['/alunos', d.aluno.id] : '/alunos'">{{
+          t('acoes.cancelar')
+        }}</a>
+      </div>
+    </form>
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>
