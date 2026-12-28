@@ -31,7 +31,7 @@ export interface TurmaGravada extends DadosTurma {
   movimentos: Movimento[];
 }
 
-const anotar = (
+export const anotar = (
   alvo: { movimentos: Movimento[] },
   por: string,
   tipo: string,

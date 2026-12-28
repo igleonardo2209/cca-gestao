@@ -3,6 +3,9 @@
     @let x = dados()!.turma;
     <cca-cabecalho-pagina [titulo]="x.nome" [descricao]="x.codigo + ' · ' + x.ano">
       <a mat-stroked-button routerLink="/turmas">{{ t('turmas.voltar') }}</a>
+      <a mat-stroked-button [routerLink]="['/frequencia', x.id]">{{
+        t('frequencia.aulas_e_presenca')
+      }}</a>
       @if (podeEditar()) {
         <a mat-flat-button routerLink="editar">{{ t('alunos.editar_dados') }}</a>
       }

@@ -1,5 +1,16 @@
 # Testes
 
+## Executados na Fase 3, frequência (28/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Unitários | 63 aprovados, 14 deles das regras de frequência |
+| Navegador | 162 aprovados: 54 fluxos em computador, tablet e celular, no Chromium |
+| Build de produção | Aprovado, sem código de simulação |
+
+A verificação de telas passou a medir também se algo sai da borda dos cartões.
+Não testado: Safari, Firefox, aparelhos físicos e leitor de tela real.
+
 ## Executados na Fase 3, turmas e horários (27/12/2026)
 
 | Verificação | Resultado |

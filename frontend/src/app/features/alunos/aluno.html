@@ -37,6 +37,15 @@
                   · {{ n }}
                 }
               </span>
+              @if (frequencia(p.idioma); as f) {
+                <span class="suave"
+                  >{{ t('frequencia.no_ano') }}: {{ f.percentual | percentual }} ·
+                  {{ t('frequencia.contagem', f) }}</span
+                >
+                @if (f.alerta) {
+                  <cca-etiqueta tom="erro">{{ t('frequencia.baixa') }}</cca-etiqueta>
+                }
+              }
               @if (turmaAtual(p.idioma); as x) {
                 <span class="suave"
                   ><a [routerLink]="['/turmas', x.id]">{{ x.nome }}</a> · {{ x.professor }} ·

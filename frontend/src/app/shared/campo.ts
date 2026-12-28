@@ -18,13 +18,22 @@ import { CampoMascara, Mascara } from './formatos';
   template: `
     <mat-form-field appearance="outline" *transloco="let t">
       <mat-label>{{ t(rotulo()) }}</mat-label>
-      <input
-        matInput
-        [type]="tipo()"
-        [formControl]="controle()"
-        [ccaMascara]="mascara()"
-        [attr.maxlength]="maximo()"
-      />
+      @if (linhas()) {
+        <textarea
+          matInput
+          [rows]="linhas()!"
+          [formControl]="controle()"
+          [attr.maxlength]="maximo()"
+        ></textarea>
+      } @else {
+        <input
+          matInput
+          [type]="tipo()"
+          [formControl]="controle()"
+          [ccaMascara]="mascara()"
+          [attr.maxlength]="maximo()"
+        />
+      }
       @if (ajuda()) {
         <mat-hint>{{ t(ajuda()) }}</mat-hint>
       }
@@ -47,6 +56,8 @@ export class Campo {
   readonly mascara = input<Mascara>();
   readonly maximo = input(120);
   readonly ajuda = input('');
+  /** Com valor, vira um campo de várias linhas. */
+  readonly linhas = input<number>();
 
   constructor() {
     const tela = inject(ChangeDetectorRef);

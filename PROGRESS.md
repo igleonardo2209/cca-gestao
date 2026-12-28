@@ -1,12 +1,12 @@
 # Progresso
 
-**Fase atual:** 3 em andamento. Atualizado em 27/12/2026.
+**Fase atual:** 3 em andamento. Atualizado em 28/12/2026.
 
 | Fase | Situação |
 | --- | --- |
 | 1. Planejamento e arquitetura | Concluída |
 | 2. Fundação do frontend | Pronta com dados simulados |
-| 3. Frontend acadêmico | Em andamento: livros, pessoas, turmas e horários prontos com dados simulados |
+| 3. Frontend acadêmico | Em andamento: livros, pessoas, turmas, horários e frequência prontos com dados simulados |
 | 4 a 10 | Não iniciadas |
 
 ## Fase 3 em andamento
@@ -26,14 +26,22 @@ Turmas e horários, também com dados simulados:
 - Grade semanal da escola, por idioma, professor, turma ou aluno.
 - Ficha do aluno sugere turmas do livro dele com vaga. O professor vê só as próprias turmas e alunos, sem CPF, endereço nem observação administrativa.
 
+Frequência, também com dados simulados:
+- "Sua próxima aula" na página inicial do professor, com as aulas dos últimos 7 dias que ficaram sem chamada.
+- Tela da aula: chamada e conteúdo ministrado juntos. Salvar a chamada marca a aula como dada.
+- Correção do professor com aprovação da coordenação; justificativa de falta sem aprovação; exclusão de aula lançada no dia errado, com registro na turma.
+- Painel por turma e por aluno, com período e alerta abaixo de 70%. A ficha do aluno mostra a frequência por idioma.
+
+Falta em frequência, porque depende de outros módulos: desconsiderar feriados e recessos na próxima aula e nas aulas sem registro (calendário); avisar a coordenação de pedidos e o professor da decisão (notificações); tela para mudar o percentual de alerta (configurações; hoje 70%, fixo nos dados simulados).
+
 Falta em turmas, porque depende de outros módulos: avisos de substituição e de mudança de horário (notificações), substituição no calendário, notas que acompanham a transferência e tela para o percentual de "quase lotada" (hoje 80%, fixo nos dados simulados).
 
-Falta em pessoas, porque depende de outros módulos: notas e frequência na ficha do aluno; anexos de justificativa; aviso à direção sobre faltas; histórico de permissões.
+Falta em pessoas, porque depende de outros módulos: notas na ficha do aluno; anexos de justificativa; aviso à direção sobre faltas; histórico de permissões.
 
 A acertar no backend: o responsável pelo teste de nivelamento é texto livre na tela e `colaborador` no modelo do banco; o atraso é em minutos na tela e um intervalo no banco; turma de livro sem avaliação é aceita na tela, mas `turma.esquema_id` é obrigatório no banco.
 
 
-Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: frequência com a "próxima aula", avaliações, ano letivo, planejamento e dashboard.
+Falta no catálogo: tela para idiomas e níveis (hoje fixos nos dados simulados), títulos das unidades e anexos. Depois: avaliações, ano letivo, planejamento e dashboard.
 
 ## Relatório da Fase 2
 
@@ -57,7 +65,7 @@ A v1 em Django segue intacta.
 ## Próximas atividades
 
 1. Confirmar R1 a R6 da [análise](docs/ANALISE_REQUISITOS.md).
-2. Frequência, começando pela "Sua próxima aula" na página inicial do professor (pedido da escola): abrir a aula, marcar presença, registrar o que foi ensinado e deixar a aula marcada como dada.
+2. Avaliações e notas: lançamento por lacuna, recuperação, médias, pendências e boletim.
 
 ## Problemas encontrados
 

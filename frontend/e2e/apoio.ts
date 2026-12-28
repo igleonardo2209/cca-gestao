@@ -23,7 +23,7 @@ export async function semProblemas(page: Page) {
   );
   const sobra = await page.evaluate(() =>
     Math.max(
-      ...[document.documentElement, ...document.querySelectorAll('main')].map(
+      ...[document.documentElement, ...document.querySelectorAll('main, main .cartao')].map(
         (e) => e.scrollWidth - e.clientWidth,
       ),
     ),

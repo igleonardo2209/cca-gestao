@@ -61,6 +61,7 @@ test('cadastra menor, com responsável novo, e o irmão com o mesmo responsável
   await page.getByRole('button', { name: 'Salvar responsável' }).click();
   // A busca acha o aluno pelo telefone do responsável, sem pontuação.
   await page.getByRole('link', { name: 'Voltar aos alunos' }).click();
+  await expect(page.getByRole('heading', { name: 'Alunos', exact: true })).toBeVisible();
   await page.getByLabel('Buscar').fill('11900009876');
   await expect(page.locator('tbody tr')).toHaveCount(2);
 });

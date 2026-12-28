@@ -143,6 +143,27 @@ export const routes: Routes = [
         canActivate: [exigePermissao('horarios:ver')],
         loadComponent: () => import('./features/horarios/horarios').then((m) => m.Horarios),
       },
+      {
+        path: 'frequencia',
+        canActivate: [exigePermissao('frequencia:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/frequencia/frequencia').then((m) => m.PainelDeFrequencia),
+          },
+          {
+            path: ':turmaId',
+            loadComponent: () =>
+              import('./features/frequencia/aulas').then((m) => m.AulasDeUmaTurma),
+          },
+          {
+            path: ':turmaId/:data',
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/frequencia/aula').then((m) => m.PaginaAula),
+          },
+        ],
+      },
       ...pendentes,
       { path: 'sem-permissao', ...mensagem('sem_permissao') },
       { path: '**', ...mensagem('nao_encontrado') },

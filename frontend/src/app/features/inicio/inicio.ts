@@ -6,17 +6,30 @@ import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
+import { ProximaAula } from '../frequencia/proxima-aula';
 import { LivrosService } from '../materiais/livros.service';
 
 /** Página inicial da Fase 2. O dashboard com indicadores e gráficos entra na Fase 3. */
 @Component({
-  imports: [CabecalhoPagina, Estado, Icone, MatButtonModule, RouterLink, TranslocoDirective],
+  imports: [
+    CabecalhoPagina,
+    Estado,
+    Icone,
+    MatButtonModule,
+    ProximaAula,
+    RouterLink,
+    TranslocoDirective,
+  ],
   template: `
     <ng-container *transloco="let t">
       <cca-cabecalho-pagina
         [titulo]="t('inicio.ola', { nome: primeiroNome() })"
         [descricao]="t('inicio.descricao')"
       />
+
+      @if (sessao.pode('chamada:registrar') && !sessao.alcancaTodos('chamada:registrar')) {
+        <cca-proxima-aula />
+      }
 
       @if (sessao.pode('materiais:editar')) {
         <section class="cartao pilha">

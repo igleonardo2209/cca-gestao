@@ -1,4 +1,5 @@
 import { Endereco, Movimento } from '../../shared/modelos-pessoa';
+import { FrequenciaIdioma } from '../frequencia/modelos';
 import { TurmaDoAluno } from '../turmas/modelos';
 
 export type SituacaoAluno = 'ATIVO' | 'INATIVO' | 'DESISTENTE';
@@ -76,6 +77,8 @@ export interface Aluno extends DadosAluno {
   nivelamentos: Nivelamento[];
   /** Atuais primeiro, depois as anteriores. */
   turmas: TurmaDoAluno[];
+  /** Totais do ano, por idioma. */
+  frequencia: FrequenciaIdioma[];
   /** Professor recebe só o necessário: sem CPF, endereço nem observação administrativa. */
   restrito: boolean;
   movimentos: Movimento[];

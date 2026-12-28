@@ -125,3 +125,12 @@ A pedido da escola, a tela de critérios entrou antes do restante do catálogo. 
 
 ### D26 — "Sua próxima aula" (pedido da escola)
 A página inicial do professor mostrará a próxima aula, calculada dos horários das turmas e das substituições. Ao abri-la, ele faz a chamada e registra o conteúdo ministrado na mesma tela. Salvar a chamada marca a aula como dada. O conteúdo ministrado segue separado do planejamento, como pede a seção 20. Entra junto com a frequência.
+
+### D27 — Frequência na prática
+- Quem estava na turma na data entra na chamada. Quem saiu naquele dia já não entra.
+- O percentual é do aluno no idioma e no ano: quem troca de turma leva a sua frequência.
+- O conteúdo ministrado é opcional ao salvar a chamada e pode ser completado depois, sem aprovação.
+- Aceita aula fora do dia normal da turma (reposição), com um aviso. Não aceita data futura.
+- O substituto registra só as aulas do período dele. Se ele esquecer, a pendência volta ao titular.
+- Quem pode aprovar (coordenação e direção) corrige na hora. O pedido guarda o que muda, de que valor para qual.
+- Aula lançada no dia errado é excluída só por coordenação ou direção, com registro no histórico da turma.

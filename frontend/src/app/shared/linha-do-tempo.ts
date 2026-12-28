@@ -7,6 +7,7 @@ import { Movimento } from './modelos-pessoa';
 @Component({
   selector: 'cca-linha-do-tempo',
   imports: [DataLocalPipe, TranslocoDirective],
+  providers: [DataLocalPipe],
   template: `
     <section class="cartao pilha" *transloco="let t">
       <h2>{{ t('pessoas.historico') }}</h2>
@@ -47,11 +48,13 @@ import { Movimento } from './modelos-pessoa';
 })
 export class LinhaDoTempo {
   private readonly t = inject(TranslocoService);
+  private readonly data = inject(DataLocalPipe);
   readonly movimentos = input.required<Movimento[]>();
   protected readonly ordem = computed(() => [...this.movimentos()].reverse());
 
   protected dados(m: Movimento): Record<string, string> {
-    const { cargo, conflito } = m.dados;
+    const { cargo, conflito, data } = m.dados;
+    if (data) return { data: this.data.transform(data) };
     if (cargo) return { cargo: this.t.translate(`cargos.${cargo}`) };
     if (conflito) return { conflito: this.t.translate(`conflitos.curto_${conflito}`) };
     return m.dados;
