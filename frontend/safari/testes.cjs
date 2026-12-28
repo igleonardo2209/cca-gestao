@@ -95,6 +95,30 @@ T['conta: idioma, tema, tamanho'] = async (f) => {
   }
   await f.foto('grande');
 };
+T['livro: valores próprios em cada prova'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/materiais/1');
+  await f.escrever('Quantidade de unidades', '4');
+  await f.tocar('texto', 'Cada prova tem seus próprios valores');
+  await f.achar('grupo', 'Unidade 3-4');
+  const campos = await f.d.executeScript(
+    `return [...document.querySelectorAll('[role=group][aria-label="Unidade 3-4"] input')]`,
+  );
+  // Escrita, mínimo da escrita e oral: 25/16/25 passam a 40/24/10.
+  for (const [i, v] of [
+    [0, '40'],
+    [1, '24'],
+    [2, '10'],
+  ]) {
+    await campos[i].clear();
+    await campos[i].sendKeys(v);
+  }
+  await f.ok('livro com valores por prova');
+  await f.foto('livro-prova');
+  await f.tocar('botao', 'Salvar e ativar avaliação');
+  await conf(f)('Salvar e ativar avaliação');
+  await f.achar('texto', 'Avaliação em uso, versão 2');
+};
 T['livro: criar e ativar avaliação'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/materiais/novo');

@@ -344,7 +344,16 @@
     "descartar": "Discard draft",
     "descartar_titulo": "Discard the assessment draft?",
     "descartar_texto": "Changes that were not activated will be lost.",
-    "descartado": "Draft discarded."
+    "descartado": "Draft discarded.",
+    "cada_prova": "Each test has its own values",
+    "criterios_ajuda_prova": "Set the criteria here and, below, how much each one is worth in each test. Each test adds up to 100 points.",
+    "tem_minimo": "Has a minimum score",
+    "valores_prova": "Values for each test",
+    "prova": "Unit {{unidades}}",
+    "minimo_de": "Minimum in {{nome}}",
+    "minimo_curto": "min. {{minimo}}",
+    "regra_minimo_prova": "the grade in {{nome}} is below that test's minimum.",
+    "ativar_ajuda_prova": "You can save now and activate later, once each test adds up to 100 and has its minimums filled in."
   },
   "campos": {
     "required": "Fill in this field.",

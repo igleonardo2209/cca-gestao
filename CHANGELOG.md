@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Livros: pontos e mínimo próprios em cada prova, como no Espacio Joven, sempre somando 100. O boletim mostra quanto cada nota valia.
 - Demonstração online, com dados fictícios, para a revisão da escola.
 - Tutorial na primeira entrada, conforme o cargo, com botão para rever quando quiser.
 - Segurança: verificação em duas etapas, aparelhos conectados, tempo de sessão, registro de acessos, alertas e auditoria com antes e depois.

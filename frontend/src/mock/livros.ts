@@ -1,10 +1,25 @@
-import { Avaliacao, lacunas, Livro, LivroEnviado } from '../app/features/materiais/modelos';
+import {
+  Avaliacao,
+  Criterio,
+  criteriosNaProva,
+  lacunas,
+  Livro,
+  LivroEnviado,
+  ValorNaProva,
+} from '../app/features/materiais/modelos';
 import { MAX_PAGINAS } from '../app/features/andamento/modelos';
 import { Banco } from './dados';
 import { Falha } from './falha';
 
+const valorValido = (c: ValorNaProva) =>
+  (c.pontos === null || (c.pontos > 0 && c.pontos <= 100)) &&
+  (c.minimo === null || (c.minimo > 0 && c.minimo <= (c.pontos ?? 100)));
+const somar = (criterios: Criterio[]) =>
+  criterios.reduce((s, c) => s + Math.round(c.pontos * 100), 0) / 100;
+
 function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
-  const { criterios, mediaMinima, unidades, unidadesPorProva } = l.avaliacao;
+  const { criterios, mediaMinima, unidades, unidadesPorProva, porProva } = l.avaliacao;
+  const provas = lacunas(unidades, unidadesPorProva);
   const idioma = b.idiomas.find((i) => i.nome === l.idioma);
   const nomes = criterios.map((c) => c.nome.trim().toLowerCase());
   const proximo = b.livros.find((x) => x.id === l.proximoId);
@@ -22,13 +37,11 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
     (unidades === null || lacunas(unidades, unidadesPorProva ?? 1).length > 0) &&
     (unidadesPorProva === null ||
       lacunas(unidades ?? unidadesPorProva, unidadesPorProva).length > 0) &&
-    criterios.every(
-      (c) =>
-        c.nome.trim() &&
-        c.pontos > 0 &&
-        c.pontos <= 100 &&
-        (c.minimo === null || (c.minimo > 0 && c.minimo <= c.pontos)),
-    );
+    criterios.every((c) => c.nome.trim()) &&
+    (porProva
+      ? porProva.length === provas.length &&
+        porProva.every((p) => p.length === criterios.length && p.every(valorValido))
+      : criterios.every((c) => c.pontos && valorValido(c)));
   if (!valido) throw new Falha(400, 'dados_invalidos');
 
   const igual = (x: string) => x.trim().toLowerCase() === l.nome.trim().toLowerCase();
@@ -47,9 +60,12 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
     throw new Falha(400, 'dados_invalidos');
 
   if (!l.ativar) return;
-  if (!lacunas(unidades, unidadesPorProva).length) throw new Falha(409, 'sem_unidades');
-  const total = criterios.reduce((s, c) => s + Math.round(c.pontos * 100), 0) / 100;
-  if (total !== 100) throw new Falha(409, 'total_diferente_100', { total });
+  if (!provas.length) throw new Falha(409, 'sem_unidades');
+  if (porProva?.flat().some((c) => c.pontos === null)) throw new Falha(400, 'dados_invalidos');
+  for (const i of provas.keys()) {
+    const total = somar(criteriosNaProva({ ...l.avaliacao, versao: 0 }, i));
+    if (total !== 100) throw new Falha(409, 'total_diferente_100', { total });
+  }
 }
 
 function gravarLivro(b: Banco, enviado: LivroEnviado, atual: Livro | null): Livro {
@@ -89,7 +105,8 @@ const resumo = (a: Avaliacao) => [
   a.unidades,
   a.unidadesPorProva,
   a.mediaMinima,
-  a.criterios.map((c) => [c.nome, c.pontos, c.minimo]),
+  a.criterios.map((c) => (a.porProva ? c.nome : [c.nome, c.pontos, c.minimo])),
+  a.porProva?.map((p) => p.map((c) => [c.pontos, c.minimo])) ?? null,
 ];
 
 /** Devolve `undefined` quando a chamada não é deste módulo. */

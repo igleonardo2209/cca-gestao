@@ -395,6 +395,121 @@ describe('mínimos configurados pela administração', () => {
     expect(regra(nova.id)).toEqual([70, 12, 12]);
     expect(regra(1)).toEqual([60, 16, null]);
   });
+
+  describe('cada prova com os próprios valores', () => {
+    const v = (pontos: number | null, minimo: number | null = null) => ({ pontos, minimo });
+    const gravar = (porProva: ReturnType<typeof v>[][], ativar = true) => {
+      const {
+        id,
+        ativo: _a,
+        rascunho: _r,
+        ...dados
+      } = structuredClone(b.livros.find((l) => l.id === 9)!);
+      return chamar('PUT', `livros/${id}`, {
+        ...dados,
+        ativar,
+        avaliacao: {
+          unidades: 2,
+          unidadesPorProva: 1,
+          mediaMinima: 60,
+          criterios: ['Prova escrita', 'Prova oral'].map((nome) => ({ nome, ...v(0) })),
+          porProva,
+        },
+      });
+    };
+    beforeEach(() => entrar('secretaria'));
+
+    it('cada uma precisa somar 100, com o mínimo dentro dos pontos', () => {
+      const recusa = (p: ReturnType<typeof v>[][], ativar = true) => falha(() => gravar(p, ativar));
+      expect(
+        recusa([
+          [v(30), v(70)],
+          [v(45), v(50)],
+        ]),
+      ).toBe('total_diferente_100');
+      expect(recusa([[v(30), v(70)]])).toBe('dados_invalidos');
+      expect(
+        recusa([
+          [v(30, 31), v(70)],
+          [v(45), v(55)],
+        ]),
+      ).toBe('dados_invalidos');
+      expect(
+        recusa([
+          [v(null), v(100)],
+          [v(45), v(55)],
+        ]),
+      ).toBe('dados_invalidos');
+      // Rascunho pode ficar pela metade.
+      expect(
+        recusa(
+          [
+            [v(null), v(70)],
+            [v(null), v(null)],
+          ],
+          false,
+        ),
+      ).toBe('aceitou');
+      expect(
+        recusa([
+          [v(30, 18), v(70)],
+          [v(45, 27), v(55)],
+        ]),
+      ).toBe('aceitou');
+    });
+
+    it('lançamento, recuperação e boletim usam os valores daquela prova', () => {
+      gravar([
+        [v(30, 18), v(70)],
+        [v(45, 27), v(55)],
+      ]);
+      const { avaliacao: _a, ...base } = b.turmas[0];
+      const { id } = chamar<Turma>('POST', 'turmas', {
+        ...base,
+        nome: 'Espanhol Sábado',
+        idioma: 'Espanhol',
+        livroId: 9,
+        professorId: b.equipe.find((c) => c.idiomas?.includes('Espanhol'))!.id,
+        horarios: [{ dia: 5, inicio: '14:00', fim: '15:30' }],
+      });
+      const turma = b.turmas.find((t) => t.id === id)!;
+      turma.vinculos = [{ ...b.turmas[0].vinculos[0], alunoId: 1, fim: null }];
+      const lancar = (prova: number, valores: number[]) => {
+        const url = `turmas/${id}/notas/${prova}`;
+        const { avaliacoes } = chamar<Lancamento>('GET', url);
+        return chamar<Lancamento>(
+          'PUT',
+          url,
+          valores.map((valor, i) => ({
+            avaliacaoId: avaliacoes[i].id,
+            criterio: avaliacoes[i].criterio,
+            alunoId: 1,
+            anterior: null,
+            valor,
+          })),
+        );
+      };
+      entrar('direcao');
+      // A mesma nota passa na unidade 1 e fica abaixo do mínimo na 2.
+      const um = lancar(1, [20, 60]);
+      const dois = lancar(2, [20, 50]);
+      expect(um.avaliacoes.map((a) => a.maximo)).toEqual([30, 70]);
+      expect(dois.avaliacoes.map((a) => a.maximo)).toEqual([45, 55]);
+      expect(um.alunos[0]).toMatchObject({ total: 80, situacao: 'ATINGIU' });
+      expect(dois.alunos[0]).toMatchObject({
+        total: 70,
+        situacao: 'RECUPERACAO',
+        abaixo: ['Prova escrita'],
+      });
+      expect(falha(() => lancar(2, [46, 50]))).not.toBe('aceitou');
+      const [escrita] = chamar<Boletim>('GET', `turmas/${id}/boletins/1`).criterios;
+      expect(escrita.pontos).toBeNull();
+      expect(escrita.notas.map((n) => [n.ate, n.valor])).toEqual([
+        [30, 20],
+        [45, 20],
+      ]);
+    });
+  });
 });
 
 describe('anos letivos', () => {

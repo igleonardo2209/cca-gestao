@@ -178,9 +178,9 @@ export interface Boletim extends ResultadoLivro {
   provas: string[];
   criterios: {
     nome: string;
-    pontos: number;
-    minimo: number | null;
-    notas: { valor: number | null; completa: boolean; recuperacao: boolean }[];
+    /** Vazio quando cada prova tem o próprio valor, em `notas.ate`. */
+    pontos: number | null;
+    notas: { ate: number | null; valor: number | null; completa: boolean; recuperacao: boolean }[];
   }[];
   resultados: ResultadoProva[];
   /** Só depois de a direção confirmar o fechamento. */

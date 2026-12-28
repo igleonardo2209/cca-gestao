@@ -344,7 +344,16 @@
     "descartar": "Descartar rascunho",
     "descartar_titulo": "Descartar o rascunho da avaliação?",
     "descartar_texto": "As mudanças não ativadas serão perdidas.",
-    "descartado": "Rascunho descartado."
+    "descartado": "Rascunho descartado.",
+    "cada_prova": "Cada prova tem seus próprios valores",
+    "criterios_ajuda_prova": "Defina os critérios aqui e, abaixo, quanto cada um vale em cada prova. Cada prova soma 100 pontos.",
+    "tem_minimo": "Tem nota mínima",
+    "valores_prova": "Valores de cada prova",
+    "prova": "Unidade {{unidades}}",
+    "minimo_de": "Mínimo em {{nome}}",
+    "minimo_curto": "mín. {{minimo}}",
+    "regra_minimo_prova": "tirar menos que o mínimo daquela prova em {{nome}}.",
+    "ativar_ajuda_prova": "Dá para salvar agora e ativar depois, quando cada prova somar 100 e tiver os mínimos preenchidos."
   },
   "campos": {
     "required": "Preencha este campo.",

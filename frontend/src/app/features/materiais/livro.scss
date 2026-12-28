@@ -24,6 +24,59 @@ form.pilha,
 .linha button {
   margin-top: 4px;
 }
+.linha.so-nome {
+  grid-template-columns: minmax(0, 1fr) auto 48px;
+}
+.linha .opcao {
+  min-height: 56px;
+}
+.provas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.prova {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.soma {
+  color: var(--aviso);
+  font-weight: 600;
+}
+.soma.completo {
+  color: var(--sucesso);
+}
+.soma.excesso {
+  color: var(--erro);
+}
+.valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.valor {
+  min-width: 0;
+  display: flex;
+  flex: 1 1 150px;
+  gap: 8px;
+}
+.valor mat-form-field {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+.valor:has(mat-form-field + mat-form-field) {
+  flex-basis: 260px;
+}
 .total {
   display: grid;
   gap: 8px;
@@ -81,10 +134,17 @@ dd {
   font-weight: 600;
 }
 @media (max-width: 767px) {
+  .valor,
+  .valor:has(mat-form-field + mat-form-field) {
+    flex-basis: 100%;
+  }
   .linha {
     grid-template-columns: 1fr 1fr 48px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--linha);
+  }
+  .linha.so-nome {
+    grid-template-columns: minmax(0, 1fr) 48px;
   }
   .nome {
     grid-column: 1 / -1;

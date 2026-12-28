@@ -1,4 +1,4 @@
-import { lacunas } from '../app/features/materiais/modelos';
+import { criteriosNaProva, lacunas } from '../app/features/materiais/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import type { Banco } from './dados';
 import type { AvaliacaoGravada, NotaGravada } from './notas';
@@ -14,10 +14,9 @@ export function notasIniciais(turmas: Banco['turmas']): Pick<Banco, 'avaliacoes'
   for (const t of turmas) {
     if (!t.avaliacao || !t.vinculos.length) continue;
     const [primeira, segunda] = lacunas(t.avaliacao.unidades, t.avaliacao.unidadesPorProva);
-    const { criterios } = t.avaliacao;
     for (const [prova, dias, quais] of [
-      [primeira, 14, criterios],
-      [segunda, 3, criterios.slice(0, 2)],
+      [primeira, 14, criteriosNaProva(t.avaliacao, 0)],
+      [segunda, 3, criteriosNaProva(t.avaliacao, 1).slice(0, 2)],
     ] as const)
       for (const [i, c] of quais.entries()) {
         const id = avaliacoes.length + 1;

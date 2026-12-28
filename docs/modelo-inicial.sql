@@ -200,6 +200,15 @@ CREATE TABLE criterio (
   ordem int NOT NULL,
   UNIQUE (esquema_id, nome), UNIQUE (id, esquema_id)
 );
+-- Só quando cada prova tem os próprios valores (D50). Sem linhas, valem os do critério em todas as lacunas.
+CREATE TABLE criterio_lacuna (
+  lacuna_id bigint NOT NULL, criterio_id bigint NOT NULL, esquema_id bigint NOT NULL,
+  pontos numeric(5,2) NOT NULL CHECK (pontos > 0 AND pontos <= 100),
+  minimo numeric(5,2) CHECK (minimo > 0 AND minimo <= pontos),
+  PRIMARY KEY (lacuna_id, criterio_id),
+  FOREIGN KEY (lacuna_id, esquema_id) REFERENCES lacuna (id, esquema_id),
+  FOREIGN KEY (criterio_id, esquema_id) REFERENCES criterio (id, esquema_id)
+);
 CREATE FUNCTION exigir_total_100() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE alvo bigint; total numeric;
 BEGIN
@@ -207,6 +216,19 @@ BEGIN
   ELSIF TG_OP = 'DELETE' THEN alvo := OLD.esquema_id;
   ELSE alvo := NEW.esquema_id; END IF;
   IF EXISTS (SELECT 1 FROM esquema_avaliacao WHERE id = alvo AND situacao = 'ATIVO') THEN
+    IF EXISTS (SELECT 1 FROM criterio_lacuna WHERE esquema_id = alvo) THEN
+      -- A primeira lacuna que não soma 100; todo critério precisa de valor em toda lacuna.
+      SELECT coalesce(sum(cl.pontos), 0) INTO total
+        FROM lacuna l CROSS JOIN criterio c
+        LEFT JOIN criterio_lacuna cl ON cl.lacuna_id = l.id AND cl.criterio_id = c.id
+        WHERE l.esquema_id = alvo AND c.esquema_id = alvo
+        GROUP BY l.id HAVING coalesce(sum(cl.pontos), 0) <> 100 OR count(cl.pontos) < count(*) LIMIT 1;
+      IF FOUND THEN
+        RAISE EXCEPTION 'há prova do esquema % que não soma 100 ou está incompleta', alvo
+          USING ERRCODE = 'check_violation';
+      END IF;
+      RETURN NULL;
+    END IF;
     SELECT coalesce(sum(pontos), 0) INTO total FROM criterio WHERE esquema_id = alvo;
     IF total <> 100 THEN
       RAISE EXCEPTION 'critérios do esquema % somam %, e precisam somar 100', alvo, total
@@ -216,6 +238,8 @@ BEGIN
   RETURN NULL;
 END $$;
 CREATE CONSTRAINT TRIGGER esquema_total_100 AFTER INSERT OR UPDATE ON esquema_avaliacao
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exigir_total_100();
+CREATE CONSTRAINT TRIGGER criterio_lacuna_total_100 AFTER INSERT OR UPDATE OR DELETE ON criterio_lacuna
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exigir_total_100();
 CREATE CONSTRAINT TRIGGER criterio_total_100 AFTER INSERT OR UPDATE OR DELETE ON criterio
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exigir_total_100();

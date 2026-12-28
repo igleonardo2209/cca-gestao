@@ -166,12 +166,20 @@
         <section class="cartao pilha">
           <div>
             <h2>{{ t('livros.criterios') }}</h2>
-            <p class="suave">{{ t('livros.criterios_ajuda') }}</p>
+            <p class="suave">
+              {{ t(cadaProva() ? 'livros.criterios_ajuda_prova' : 'livros.criterios_ajuda') }}
+            </p>
           </div>
+          <label class="opcao"
+            ><input type="checkbox" formControlName="cadaProva" />{{
+              t('livros.cada_prova')
+            }}</label
+          >
           <div class="linhas" formArrayName="criterios">
             @for (linha of linhas; track linha; let i = $index) {
               <div
                 class="linha"
+                [class.so-nome]="cadaProva()"
                 role="group"
                 [formGroupName]="i"
                 [attr.aria-label]="t('livros.item', { numero: i + 1 })"
@@ -181,32 +189,40 @@
                   <input matInput [id]="'criterio-' + i" formControlName="nome" maxlength="60" />
                   <mat-error>{{ t('livros.nome_vazio') }}</mat-error>
                 </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ t('livros.pontos') }}</mat-label>
-                  <input
-                    matInput
-                    type="number"
-                    inputmode="decimal"
-                    min="0"
-                    max="100"
-                    step="0.5"
-                    formControlName="pontos"
-                  />
-                  <mat-error>{{ t('livros.pontos_faixa') }}</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ t('livros.minimo') }}</mat-label>
-                  <input
-                    matInput
-                    type="number"
-                    inputmode="decimal"
-                    min="0"
-                    step="0.5"
-                    formControlName="minimo"
-                  />
-                  <mat-hint>{{ t('livros.opcional') }}</mat-hint>
-                  <mat-error>{{ t('livros.minimo_faixa') }}</mat-error>
-                </mat-form-field>
+                @if (cadaProva()) {
+                  <label class="opcao"
+                    ><input type="checkbox" formControlName="temMinimo" />{{
+                      t('livros.tem_minimo')
+                    }}</label
+                  >
+                } @else {
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t('livros.pontos') }}</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      formControlName="pontos"
+                    />
+                    <mat-error>{{ t('livros.pontos_faixa') }}</mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t('livros.minimo') }}</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="0.5"
+                      formControlName="minimo"
+                    />
+                    <mat-hint>{{ t('livros.opcional') }}</mat-hint>
+                    <mat-error>{{ t('livros.minimo_faixa') }}</mat-error>
+                  </mat-form-field>
+                }
                 <button
                   mat-icon-button
                   type="button"
@@ -229,21 +245,87 @@
             </button>
           </div>
 
-          <div class="total" [class.completo]="falta() === 0" [class.excesso]="falta() < 0">
-            <p role="status">
-              <strong class="numero">{{ t('livros.total', { total: total() }) }}</strong>
-              <span>{{
-                falta() === 0
-                  ? t('livros.completo')
-                  : falta() > 0
-                    ? t('livros.faltam', { pontos: falta() })
-                    : t('livros.sobram', { pontos: -falta() })
-              }}</span>
-            </p>
-            <div class="barra" aria-hidden="true">
-              <div [style.width.%]="total() > 100 ? 100 : total()"></div>
+          @if (cadaProva()) {
+            <div class="provas" formArrayName="criterios">
+              <h3>{{ t('livros.valores_prova') }}</h3>
+              @for (p of lacunas(); track $index; let i = $index) {
+                <div
+                  class="prova"
+                  role="group"
+                  [attr.aria-label]="t('livros.prova', { unidades: p })"
+                >
+                  <p class="titulo">
+                    <strong>{{ t('livros.prova', { unidades: p }) }}</strong>
+                    <span
+                      class="soma numero"
+                      role="status"
+                      [class.completo]="totais()![i] === 100"
+                      [class.excesso]="totais()![i] > 100"
+                      >{{ t('livros.total', { total: totais()![i] }) }}</span
+                    >
+                  </p>
+                  <div class="valores">
+                    @for (linha of linhas; track linha; let j = $index) {
+                      @if (linha.controls.provas.controls[i]; as valor) {
+                        <div class="valor" [formGroup]="valor">
+                          <mat-form-field appearance="outline">
+                            <mat-label>{{
+                              linha.value.nome || t('livros.item', { numero: j + 1 })
+                            }}</mat-label>
+                            <input
+                              matInput
+                              type="number"
+                              inputmode="decimal"
+                              min="0"
+                              max="100"
+                              step="0.5"
+                              formControlName="pontos"
+                            />
+                            <mat-error>{{ t('livros.pontos_faixa') }}</mat-error>
+                          </mat-form-field>
+                          @if (linha.value.temMinimo) {
+                            <mat-form-field appearance="outline">
+                              <mat-label>{{ t('livros.minimo') }}</mat-label>
+                              <input
+                                matInput
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="0.5"
+                                formControlName="minimo"
+                                [attr.aria-label]="
+                                  t('livros.minimo_de', { nome: linha.value.nome || j + 1 })
+                                "
+                              />
+                              <mat-error>{{ t('livros.minimo_faixa') }}</mat-error>
+                            </mat-form-field>
+                          }
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="suave">{{ t('livros.sem_lacunas') }}</p>
+              }
             </div>
-          </div>
+          } @else {
+            <div class="total" [class.completo]="falta() === 0" [class.excesso]="falta() < 0">
+              <p role="status">
+                <strong class="numero">{{ t('livros.total', { total: total() }) }}</strong>
+                <span>{{
+                  falta() === 0
+                    ? t('livros.completo')
+                    : falta() > 0
+                      ? t('livros.faltam', { pontos: falta() })
+                      : t('livros.sobram', { pontos: -falta() })
+                }}</span>
+              </p>
+              <div class="barra" aria-hidden="true">
+                <div [style.width.%]="total() > 100 ? 100 : total()"></div>
+              </div>
+            </div>
+          }
           <mat-form-field appearance="outline" class="media">
             <mat-label>{{ t('livros.media') }}</mat-label>
             <input
@@ -279,7 +361,17 @@
             </button>
           }
         </div>
-        <p class="suave">{{ t(completa() ? 'livros.salvar_ajuda' : 'livros.ativar_ajuda') }}</p>
+        <p class="suave">
+          {{
+            t(
+              completa()
+                ? 'livros.salvar_ajuda'
+                : cadaProva()
+                  ? 'livros.ativar_ajuda_prova'
+                  : 'livros.ativar_ajuda'
+            )
+          }}
+        </p>
       </form>
     } @else if (livro(); as l) {
       <section class="cartao">
@@ -338,6 +430,7 @@
           [colunas]="lacunas()"
           [linhas]="linhasPrevia()"
           [total]="total()"
+          [totais]="totais()"
           [media]="media()"
         />
       </section>
@@ -348,7 +441,14 @@
     <ul>
       <li>{{ t('livros.regra_total', { media: media() }) }}</li>
       @for (c of comMinimo(); track $index) {
-        <li>{{ t('livros.regra_minimo', { minimo: c.minimo, nome: c.nome }) }}</li>
+        <li>
+          {{
+            t(c.porProva ? 'livros.regra_minimo_prova' : 'livros.regra_minimo', {
+              minimo: c.minimo,
+              nome: c.nome,
+            })
+          }}
+        </li>
       }
     </ul>
     <p class="suave">{{ t('livros.regra_ate_passar') }}</p>

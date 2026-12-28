@@ -11,7 +11,7 @@ import {
   RecuperacaoEnviada,
   ResultadoProva,
 } from '../app/features/avaliacoes/modelos';
-import { Criterio } from '../app/features/materiais/modelos';
+import { Criterio, criteriosNaProva } from '../app/features/materiais/modelos';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import {
   arredondar,
@@ -94,6 +94,10 @@ export const alunosDe = (b: Banco, t: TurmaGravada) =>
     .map((id) => b.alunos.find((a) => a.id === id)!)
     .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
 
+/** O que cada critério vale nesta prova. */
+const criteriosNa = (t: TurmaGravada, prova: string): Criterio[] =>
+  criteriosNaProva(t.avaliacao!, provasDe(t).indexOf(prova));
+
 /** Cada critério tem ao menos uma avaliação: a padrão vale os próprios pontos dele. */
 const padrao = (t: TurmaGravada, prova: string, c: Criterio): Avaliacao => ({
   id: null,
@@ -109,7 +113,7 @@ const padrao = (t: TurmaGravada, prova: string, c: Criterio): Avaliacao => ({
 });
 function avaliacoesDe(b: Banco, t: TurmaGravada, prova: string): Avaliacao[] {
   const existentes = doTurma(b, t, prova);
-  return t.avaliacao!.criterios.flatMap((c) => {
+  return criteriosNa(t, prova).flatMap((c) => {
     const proprias = existentes.filter((a) => a.criterio === c.nome);
     return proprias.length ? proprias : [padrao(t, prova, c)];
   });
@@ -161,7 +165,7 @@ function criteriosDoAluno(
   prova: string,
 ): CriterioDoAluno[] {
   const daTurma = avaliacoesDe(b, t, prova);
-  return t.avaliacao!.criterios.map((c) => {
+  return criteriosNa(t, prova).map((c) => {
     const proprias = daTurma.filter((a) => a.criterio === c.nome);
     const outras = proprias.some((a) => notaDe(b, a.id, alunoId))
       ? []
@@ -198,12 +202,13 @@ export function resultadosDoAluno(b: Banco, t: TurmaGravada, alunoId: number) {
 }
 /** O que pede atenção no livro atual. Pendente é a avaliação que a turma já tem e o aluno não. */
 export function atencaoNoLivro(b: Banco, t: TurmaGravada, alunoId: number) {
-  const { mediaMinima, criterios: pontos } = t.avaliacao!;
+  const { mediaMinima } = t.avaliacao!;
   const resultados: ResultadoProva[] = [];
   const criterios: { nome: string; percentual: number }[] = [];
   let baixas = 0;
   let pendentes = 0;
   for (const prova of provasDe(t)) {
+    const pontos = criteriosNa(t, prova);
     const doAluno = criteriosDoAluno(b, t, alunoId, prova);
     const r = julgar(t, alunoId, prova, doAluno);
     resultados.push(r);
@@ -357,7 +362,7 @@ function recuperaveis(
 function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): Lancamento {
   const provas = provasDe(t);
   const prova = provas[n - 1];
-  const { criterios, mediaMinima } = t.avaliacao!;
+  const { mediaMinima } = t.avaliacao!;
   const avaliacoes = avaliacoesDe(b, t, prova);
   return {
     turmaId: chaveDe(t),
@@ -366,7 +371,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
     prova: n,
     provas,
     mediaMinima,
-    criterios,
+    criterios: criteriosNa(t, prova),
     podeLancar: podeLancar(b, t, u),
     avaliacoes: avaliacoes.map(({ turmaId: _t, ciclo: _c, prova: _p, ...a }): AvaliacaoTurma => {
       const gravada = b.avaliacoes.find((x) => x.id === a.id);
@@ -425,8 +430,10 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
     mediaMinima: t.avaliacao.mediaMinima,
     provas,
     criterios: t.avaliacao.criterios.map((c, i) => ({
-      ...c,
-      notas: colunas.map((linhas) => ({
+      nome: c.nome,
+      pontos: t.avaliacao!.porProva ? null : c.pontos,
+      notas: colunas.map((linhas, p) => ({
+        ate: t.avaliacao!.porProva?.[p][i].pontos ?? null,
         valor: linhas[i].valor,
         completa: linhas[i].completa,
         recuperacao: linhas[i].avaliacoes.some((a) => {
@@ -618,7 +625,7 @@ function novaAvaliacao(
       padrao(
         t,
         prova,
-        t.avaliacao!.criterios.find((c) => c.nome === d.criterio)!,
+        criteriosNa(t, prova).find((c) => c.nome === d.criterio)!,
       ),
       u,
     );

@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  resource,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -32,12 +41,17 @@ import {
   LivroEnviado,
   MAX_UNIDADES,
   Publico,
+  ValorNaProva,
 } from './modelos';
-import { PreviaBoletim } from './previa-boletim';
+import { LinhaPrevia, PreviaBoletim } from './previa-boletim';
 
 const PONTOS = [Validators.required, Validators.min(0.01), Validators.max(100)];
 const INTEIRO = [Validators.min(1), Validators.max(MAX_UNIDADES), Validators.pattern(/^\d+$/)];
+const PONTOS_DA_PROVA = [Validators.min(0.01), Validators.max(100)];
 const TEXTO = [Validators.required, Validators.pattern(/\S/)];
+
+const somar = (pontos: (number | null)[]): number =>
+  pontos.reduce<number>((s, p) => s + Math.round((p ?? 0) * 100), 0) / 100;
 
 function minimoAteOsPontos(g: AbstractControl): ValidationErrors | null {
   const minimo = g.get('minimo')!;
@@ -140,6 +154,7 @@ export class PaginaLivro {
       unidades: this.fb.control<number | null>(null, INTEIRO),
       unidadesPorProva: this.fb.control<number | null>(null, INTEIRO),
       mediaMinima: this.fb.control<number | null>(this.mediaPadrao, PONTOS),
+      cadaProva: this.fb.nonNullable.control(false),
       criterios: this.fb.array([this.linha()], nomesDiferentes),
     },
     { validators: provaCabeNoLivro },
@@ -154,30 +169,57 @@ export class PaginaLivro {
   protected readonly lacunas = computed(() =>
     lacunas(this.valores().unidades, this.valores().unidadesPorProva),
   );
+  private readonly quantasProvas = computed(() => this.lacunas().length);
   protected readonly sobra = computed(() => {
     const { unidades, unidadesPorProva } = this.valores();
     return this.lacunas().length > 0 && unidades! % unidadesPorProva! !== 0;
   });
+  protected readonly cadaProva = computed(() => !!this.valores().cadaProva);
   protected readonly linhasPrevia = computed(() =>
-    (this.valores().criterios ?? []).map((c) => ({
+    (this.valores().criterios ?? []).map((c): LinhaPrevia => ({
       nome: c.nome ?? '',
       pontos: c.pontos ?? null,
       minimo: c.minimo ?? null,
+      porProva: this.cadaProva()
+        ? this.lacunas().map((_, i) => ({
+            pontos: c.provas?.[i]?.pontos ?? null,
+            minimo: (c.temMinimo && c.provas?.[i]?.minimo) || null,
+          }))
+        : null,
     })),
   );
-  protected readonly total = computed(
-    () => this.linhasPrevia().reduce((s, c) => s + Math.round((c.pontos ?? 0) * 100), 0) / 100,
+  protected readonly total = computed(() => somar(this.linhasPrevia().map((c) => c.pontos)));
+  /** Soma de cada prova, quando cada uma tem os próprios valores. */
+  protected readonly totais = computed(() =>
+    this.cadaProva()
+      ? this.lacunas().map((_, i) => somar(this.linhasPrevia().map((c) => c.porProva![i].pontos)))
+      : null,
   );
   protected readonly falta = computed(() => Math.round((100 - this.total()) * 100) / 100);
   protected readonly media = computed(() => this.valores().mediaMinima ?? 0);
   protected readonly comMinimo = computed(() =>
-    this.linhasPrevia().filter((c) => c.minimo && c.nome),
+    this.linhasPrevia().filter((c) => c.nome && (c.minimo || c.porProva?.some((p) => p.minimo))),
   );
-  protected readonly completa = computed(() => this.falta() === 0 && this.lacunas().length > 0);
+  protected readonly completa = computed(() => {
+    const totais = this.totais();
+    if (!totais) return this.falta() === 0 && this.lacunas().length > 0;
+    // Mínimo marcado e esquecido em uma prova não pode passar em silêncio.
+    const semMinimo = (this.valores().criterios ?? []).some(
+      (c, i) => c.temMinimo && this.linhasPrevia()[i].porProva!.some((p) => !p.minimo),
+    );
+    return totais.length > 0 && totais.every((x) => x === 100) && !semMinimo;
+  });
 
   constructor() {
     effect(() => {
-      if (this.dados()) this.preencher(this.livro());
+      const livro = this.livro();
+      // Sem isto, cada tecla digitada recarregaria o formulário.
+      if (this.dados()) untracked(() => this.preencher(livro));
+    });
+    effect(() => {
+      const quantas = this.quantasProvas();
+      const cadaProva = this.cadaProva();
+      untracked(() => this.ajustarProvas(quantas, cadaProva));
     });
   }
 
@@ -199,6 +241,7 @@ export class PaginaLivro {
 
   protected incluir(): void {
     this.form.controls.criterios.push(this.linha());
+    this.ajustarProvas(this.lacunas().length, this.cadaProva());
     this.form.markAsDirty();
     setTimeout(() => document.getElementById(`criterio-${this.linhas.length - 1}`)?.focus());
   }
@@ -227,7 +270,7 @@ export class PaginaLivro {
       }))
     )
       return;
-    const { unidades, unidadesPorProva, mediaMinima, criterios, ...dados } =
+    const { unidades, unidadesPorProva, mediaMinima, criterios, cadaProva, ...dados } =
       this.form.getRawValue();
     const envio: LivroEnviado = {
       ...dados,
@@ -235,7 +278,14 @@ export class PaginaLivro {
         unidades,
         unidadesPorProva,
         mediaMinima: mediaMinima!,
-        criterios: criterios as Criterio[],
+        criterios: criterios.map(({ nome, pontos, minimo }) => ({
+          nome,
+          pontos: pontos ?? 0,
+          minimo,
+        })),
+        porProva: cadaProva
+          ? this.lacunas().map((_, i) => this.linhasPrevia().map((c) => c.porProva![i]))
+          : null,
       },
       ativar,
     };
@@ -326,20 +376,64 @@ export class PaginaLivro {
   private preencherAvaliacao(a: Avaliacao | null): void {
     const lista = this.form.controls.criterios;
     lista.clear({ emitEvent: false });
-    for (const c of a?.criterios ?? []) lista.push(this.linha(c), { emitEvent: false });
+    for (const [i, c] of (a?.criterios ?? []).entries())
+      lista.push(
+        this.linha(
+          c,
+          a!.porProva?.map((p) => p[i]),
+        ),
+        { emitEvent: false },
+      );
     this.form.patchValue({
+      cadaProva: !!a?.porProva,
       unidades: a?.unidades ?? null,
       unidadesPorProva: a?.unidadesPorProva ?? null,
       mediaMinima: a?.mediaMinima ?? this.mediaPadrao,
     });
+    this.ajustarProvas(this.lacunas().length, !!a?.porProva);
   }
 
-  private linha(c?: Criterio) {
+  /**
+   * Deixa valendo só os campos do modo escolhido. Prova que sobra fica guardada, desligada: quem apaga
+   * a quantidade de unidades para corrigir não perde o que digitou.
+   */
+  private ajustarProvas(quantas: number, cadaProva: boolean): void {
+    const ligar = (c: AbstractControl, sim: boolean) => {
+      if (sim && c.disabled) c.enable({ emitEvent: false });
+      else if (!sim && c.enabled) c.disable({ emitEvent: false });
+    };
+    for (const { controls: c } of this.linhas) {
+      if (cadaProva)
+        while (c.provas.length < quantas)
+          // Começa com o valor que o critério já tinha: só se muda o que é diferente.
+          c.provas.push(this.valor({ pontos: c.pontos.value, minimo: c.minimo.value }), {
+            emitEvent: false,
+          });
+      ligar(c.pontos, !cadaProva);
+      ligar(c.minimo, !cadaProva);
+      c.provas.controls.forEach((p, i) => ligar(p, cadaProva && i < quantas));
+    }
+    this.form.updateValueAndValidity();
+  }
+
+  private valor(v: ValorNaProva) {
+    return this.fb.group(
+      {
+        pontos: this.fb.control<number | null>(v.pontos, PONTOS_DA_PROVA),
+        minimo: this.fb.control<number | null>(v.minimo),
+      },
+      { validators: minimoAteOsPontos },
+    );
+  }
+
+  private linha(c?: Criterio, provas?: ValorNaProva[]) {
     return this.fb.group(
       {
         nome: this.fb.nonNullable.control(c?.nome ?? '', [...TEXTO, Validators.maxLength(60)]),
-        pontos: this.fb.control<number | null>(c?.pontos ?? null, PONTOS),
+        pontos: this.fb.control<number | null>(c?.pontos || null, PONTOS),
         minimo: this.fb.control<number | null>(c?.minimo ?? null),
+        temMinimo: this.fb.nonNullable.control(!!(c?.minimo || provas?.some((p) => p.minimo))),
+        provas: this.fb.array((provas ?? []).map((p) => this.valor(p))),
       },
       { validators: minimoAteOsPontos },
     );

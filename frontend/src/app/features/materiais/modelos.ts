@@ -4,6 +4,11 @@ export interface Criterio {
   /** Abaixo deste valor o aluno fica em recuperação naquela lacuna, mesmo com o total acima da média. */
   minimo: number | null;
 }
+/** Quanto um critério vale em uma prova. No rascunho pode faltar. */
+export interface ValorNaProva {
+  pontos: number | null;
+  minimo: number | null;
+}
 /** Forma de avaliação de um livro: define as colunas (lacunas) e as linhas (critérios) do boletim. */
 export interface Avaliacao {
   versao: number;
@@ -11,7 +16,15 @@ export interface Avaliacao {
   unidadesPorProva: number | null;
   mediaMinima: number;
   criterios: Criterio[];
+  /** Valores próprios de cada prova, por [prova][critério]. Sem isto, valem os do critério em todas. */
+  porProva?: ValorNaProva[][] | null;
 }
+/** Os critérios como valem em uma prova, contada a partir de 0. Única fonte de pontos e mínimos. */
+export const criteriosNaProva = (a: Avaliacao, prova: number): Criterio[] =>
+  a.criterios.map((c, i) => {
+    const valor = a.porProva?.[prova]?.[i];
+    return valor ? { nome: c.nome, pontos: valor.pontos ?? 0, minimo: valor.minimo } : c;
+  });
 export type Publico = 'GERAL' | 'INFANTIL';
 export interface DadosLivro {
   nome: string;

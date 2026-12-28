@@ -57,13 +57,19 @@
             @for (c of b.criterios; track c.nome) {
               <tr>
                 <th scope="row">
-                  {{ c.nome }} <small>{{ t('notas.ate', { n: c.pontos | nota }) }}</small>
+                  {{ c.nome }}
+                  @if (c.pontos !== null) {
+                    <small>{{ t('notas.ate', { n: c.pontos | nota }) }}</small>
+                  }
                 </th>
                 @for (n of c.notas; track $index) {
                   <td class="n">
                     {{ n.valor | nota }}
                     @if (n.recuperacao) {
                       <abbr [title]="t('boletim.recuperacao')">R</abbr>
+                    }
+                    @if (n.ate !== null) {
+                      <small class="ate">{{ t('notas.ate', { n: n.ate | nota }) }}</small>
                     }
                   </td>
                 }

@@ -68,6 +68,57 @@ test('boletim do Interchange tem 8 lacunas e o do Passages tem 12', async ({ pag
   await expect(colunas(page)).toHaveCount(13);
 });
 
+test('Espacio Joven: cada unidade tem o valor e o mínimo da própria prova', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/materiais/9');
+  await page.getByLabel('Quantidade de unidades').fill('2');
+  await page.getByLabel('Unidades por prova').fill('1');
+  await page.getByLabel('Cada prova tem seus próprios valores').check();
+  while (await page.getByRole('button', { name: /^Remover critério/ }).count())
+    await page
+      .getByRole('button', { name: /^Remover critério/ })
+      .first()
+      .click();
+  for (const [n, nome] of [
+    [1, 'Prova escrita'],
+    [2, 'Prova oral'],
+  ] as const) {
+    await page.getByRole('button', { name: 'Adicionar critério' }).click();
+    await criterio(page, n).getByRole('textbox').fill(nome);
+  }
+  await criterio(page, 1).getByLabel('Tem nota mínima').check();
+  const prova = (n: number) => page.getByRole('group', { name: `Unidade ${n}`, exact: true });
+  const ativar = page.getByRole('button', { name: 'Salvar e ativar avaliação' });
+  const preencher = async (n: number, escrita: string, minimo: string, oral: string) => {
+    await prova(n).getByLabel('Prova escrita', { exact: true }).fill(escrita);
+    await prova(n).getByLabel('Mínimo em Prova escrita').fill(minimo);
+    await prova(n).getByLabel('Prova oral').fill(oral);
+  };
+  await preencher(1, '30', '18', '70');
+  await expect(prova(1)).toContainText('100 de 100 pontos');
+  await preencher(2, '45', '27', '50');
+  await expect(prova(2)).toContainText('95 de 100 pontos');
+  await expect(ativar).toBeDisabled();
+  await prova(2).getByLabel('Prova oral').fill('55');
+  // Apagar a quantidade para corrigir não perde o que já foi digitado.
+  await page.getByLabel('Quantidade de unidades').fill('');
+  await expect(prova(2)).toBeHidden();
+  await page.getByLabel('Quantidade de unidades').fill('2');
+  await expect(prova(2).getByLabel('Prova escrita', { exact: true })).toHaveValue('45');
+  await semProblemas(page);
+  await ativar.click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Salvar e ativar avaliação' })
+    .click();
+  await expect(page.getByText('Avaliação em uso, versão 1')).toBeVisible();
+  await page.reload();
+  await expect(prova(2).getByLabel('Mínimo em Prova escrita')).toHaveValue('27');
+  await expect(
+    page.getByText('tirar menos que o mínimo daquela prova em Prova escrita.'),
+  ).toBeVisible();
+});
+
 test('copia a avaliação de outro livro para completar um infantil', async ({ page }) => {
   await entrarComo(page, 'Coordenação');
   await page.getByRole('link', { name: 'Definir avaliação: Guess What I', exact: true }).click();

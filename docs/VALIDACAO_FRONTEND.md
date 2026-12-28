@@ -37,4 +37,6 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 ## Ajustes pedidos
 
-Nenhum ainda.
+| Pedido | O que foi feito | Decisão |
+| --- | --- | --- |
+| No Espacio Joven, a prova escrita de cada unidade vale um valor diferente | O livro pode ter pontos e mínimo próprios em cada prova, sempre somando 100. Faltam os valores reais, que a escola preenche | D50 |

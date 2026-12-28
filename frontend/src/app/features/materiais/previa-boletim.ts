@@ -1,10 +1,13 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ValorNaProva } from './modelos';
 
 export interface LinhaPrevia {
   nome: string;
   pontos: number | null;
   minimo: number | null;
+  /** Quando cada prova tem os próprios valores. */
+  porProva: ValorNaProva[] | null;
 }
 
 /** Mostra as lacunas do boletim do livro: uma coluna por prova, uma linha por critério. */
@@ -35,25 +38,36 @@ export interface LinhaPrevia {
             <tr>
               <th scope="row">
                 {{ l.nome }}
-                <small>{{
-                  t(l.minimo ? 'livros.vale_minimo' : 'livros.vale', {
-                    pontos: l.pontos ?? 0,
-                    minimo: l.minimo,
-                  })
-                }}</small>
+                @if (!l.porProva) {
+                  <small>{{
+                    t(l.minimo ? 'livros.vale_minimo' : 'livros.vale', {
+                      pontos: l.pontos ?? 0,
+                      minimo: l.minimo,
+                    })
+                  }}</small>
+                }
               </th>
-              @for (c of colunas(); track c) {
-                <td></td>
+              @for (c of colunas(); track c; let i = $index) {
+                <td class="lacuna">
+                  @if (l.porProva?.[i]; as v) {
+                    <span class="suave">{{ v.pontos ?? '–' }}</span>
+                    @if (v.minimo) {
+                      <small>{{ t('livros.minimo_curto', { minimo: v.minimo }) }}</small>
+                    }
+                  }
+                </td>
               }
             </tr>
           }
           <tr class="total">
             <th scope="row">
               {{ t('livros.total_lacuna') }}
-              <small>{{ t('livros.vale_minimo', { pontos: total(), minimo: media() }) }}</small>
+              <small>{{
+                t('livros.vale_minimo', { pontos: totais() ? 100 : total(), minimo: media() })
+              }}</small>
             </th>
-            @for (c of colunas(); track c) {
-              <td></td>
+            @for (c of colunas(); track c; let i = $index) {
+              <td class="lacuna">{{ totais()?.[i] }}</td>
             }
           </tr>
         </tbody>
@@ -121,4 +135,6 @@ export class PreviaBoletim {
   readonly linhas = input.required<LinhaPrevia[]>();
   readonly total = input.required<number>();
   readonly media = input.required<number>();
+  /** Soma de cada prova, quando cada uma tem os próprios valores. */
+  readonly totais = input<number[] | null>(null);
 }

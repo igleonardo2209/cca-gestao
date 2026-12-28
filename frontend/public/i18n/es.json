@@ -344,7 +344,16 @@
     "descartar": "Descartar borrador",
     "descartar_titulo": "¿Descartar el borrador de la evaluación?",
     "descartar_texto": "Los cambios no activados se perderán.",
-    "descartado": "Borrador descartado."
+    "descartado": "Borrador descartado.",
+    "cada_prova": "Cada prueba tiene sus propios valores",
+    "criterios_ajuda_prova": "Defina los criterios aquí y, abajo, cuánto vale cada uno en cada prueba. Cada prueba suma 100 puntos.",
+    "tem_minimo": "Tiene nota mínima",
+    "valores_prova": "Valores de cada prueba",
+    "prova": "Unidad {{unidades}}",
+    "minimo_de": "Mínimo en {{nome}}",
+    "minimo_curto": "mín. {{minimo}}",
+    "regra_minimo_prova": "saca menos que el mínimo de esa prueba en {{nome}}.",
+    "ativar_ajuda_prova": "Puede guardar ahora y activar después, cuando cada prueba sume 100 y tenga los mínimos completos."
   },
   "campos": {
     "required": "Complete este campo.",

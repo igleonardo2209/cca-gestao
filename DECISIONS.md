@@ -307,3 +307,11 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Fica fora dos buscadores (`X-Robots-Tag`) e com política de segurança de conteúdo fechada (`frontend/demonstracao/_headers`).
 - Não há servidor: cada navegador guarda os próprios dados, e quem tem o link entra pelas contas de exemplo. **Nunca** usar dados reais.
 - Não é a hospedagem oficial, que será escolhida na Fase 9.
+
+### D50 — Valores próprios em cada prova
+- Pedido da escola na revisão: no Espacio Joven, a prova escrita de cada unidade vale um valor diferente. A unidade continua valendo 100, e os outros critérios mudam junto.
+- O livro escolhe entre um valor por critério (Interchange, Passages) e um valor por critério **em cada prova**, com mínimo opcional também por prova. Vale para qualquer livro.
+- Só ativa quando toda prova soma 100 e, no critério marcado com mínimo, toda prova tem o seu. O rascunho pode ficar pela metade.
+- `criteriosNaProva` é a única fonte de pontos e mínimos: lançamento, recuperação, boletim e relatórios passam por ela. No banco, `criterio_lacuna`.
+- Turmas em andamento continuam com a avaliação em que começaram, como já era (D09).
+- O número D49 é da base do servidor, na branch dela.

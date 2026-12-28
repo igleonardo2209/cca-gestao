@@ -298,7 +298,12 @@ describe('notas na API simulada', () => {
   it('boletim marca a recuperação, traz a frequência e guarda observações de quem escreveu', () => {
     const url = 'turmas/3/boletins/3';
     const x = chamar<Boletim>('GET', url);
-    expect(x.criterios[0].notas[0]).toEqual({ valor: 19, completa: true, recuperacao: true });
+    expect(x.criterios[0].notas[0]).toEqual({
+      ate: null,
+      valor: 19,
+      completa: true,
+      recuperacao: true,
+    });
     expect(x).toMatchObject({ parcial: true, situacao: 'EM_ANDAMENTO', alteracoes: null });
     expect(x.frequencia.presencas).toBeGreaterThan(0);
     expect(falha(() => chamar('POST', `${url}/observacoes`, { texto: ' ' }))).toBe(
