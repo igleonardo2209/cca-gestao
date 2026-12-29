@@ -12,36 +12,6 @@
   </div>
 
   <main>
-    <div class="aparencia">
-      <div class="idiomas" role="group" [attr.aria-label]="t('preferencias.idioma')">
-        @for (i of idiomas; track i.codigo) {
-          <button
-            type="button"
-            [attr.lang]="i.codigo"
-            [attr.aria-label]="i.nome"
-            [title]="i.nome"
-            [attr.aria-pressed]="preferencias().idioma === i.codigo"
-            (click)="sessao.preferir({ idioma: i.codigo })"
-          >
-            <span aria-hidden="true">{{ bandeiras[i.codigo] }}</span>
-          </button>
-        }
-      </div>
-      <button
-        mat-icon-button
-        type="button"
-        class="tema"
-        [attr.aria-label]="
-          t(
-            preferencias().tema === 'claro' ? 'preferencias.usar_escuro' : 'preferencias.usar_claro'
-          )
-        "
-        (click)="sessao.preferir({ tema: preferencias().tema === 'claro' ? 'escuro' : 'claro' })"
-      >
-        <cca-icone [desenho]="preferencias().tema === 'claro' ? icones.lua : icones.sol" />
-      </button>
-    </div>
-
     @if (etapa() === 'senha') {
       <form class="quadro" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
         <div>
@@ -123,6 +93,41 @@
         <p class="suave ajuda">{{ t('login.codigo_ajuda') }}</p>
       </form>
     }
+
+    <div class="aparencia">
+      <div class="idiomas" role="group" [attr.aria-label]="t('preferencias.idioma')">
+        @for (i of idiomas; track i.codigo) {
+          <button
+            type="button"
+            [attr.lang]="i.codigo"
+            [attr.aria-label]="i.nome"
+            [title]="i.nome"
+            [attr.aria-pressed]="preferencias().idioma === i.codigo"
+            (click)="sessao.preferir({ idioma: i.codigo })"
+          >
+            <img
+              [src]="'marca/bandeira-' + bandeiras[i.codigo] + '.svg'"
+              alt=""
+              width="64"
+              height="64"
+            />
+          </button>
+        }
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        class="tema"
+        [attr.aria-label]="
+          t(
+            preferencias().tema === 'claro' ? 'preferencias.usar_escuro' : 'preferencias.usar_claro'
+          )
+        "
+        (click)="sessao.preferir({ tema: preferencias().tema === 'claro' ? 'escuro' : 'claro' })"
+      >
+        <cca-icone [desenho]="preferencias().tema === 'claro' ? icones.lua : icones.sol" />
+      </button>
+    </div>
 
     @if (contas().length && etapa() === 'senha') {
       <section class="demo" aria-labelledby="demo-titulo">
