@@ -300,7 +300,9 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 ### D47 — Tutorial
 - Abre sozinho na primeira entrada, depois da troca da senha provisória. Mostra só o que o cargo da pessoa usa, conforme as permissões.
 - Visto ou pulado, fica gravado na conta, não no aparelho. Para rever: "Ver tutorial" no fim do menu e no menu do nome.
-- Módulo novo acrescenta seu passo em `features/tutorial/passos.ts`, com texto nos três idiomas.
+- É um passeio pelas telas reais (`cca-guia`): escurece tudo, destaca o item e o item do menu, e explica ao lado. Nada é acionado de verdade durante o passeio.
+- "Explicar esta tela" aparece para quem já viu o tutorial. Sair no meio deixa a pessoa na tela; terminar volta para onde ela estava.
+- Módulo novo acrescenta seu assunto em `features/tutorial/passos.ts`, com o seletor do que destacar e texto nos três idiomas. Item não encontrado: destaca o título da tela, e o teste `e2e/tutorial.spec.ts` falha.
 
 ### D48 — Demonstração online
 - Para a revisão da escola, a versão com dados fictícios vai para o Cloudflare Workers (plano gratuito), a partir da branch `demonstracao`. Só ela é publicada.

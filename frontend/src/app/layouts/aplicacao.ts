@@ -33,6 +33,7 @@ import { SessaoService } from '../core/sessao.service';
 import { Avatar } from '../shared/avatar';
 import { Icone } from '../shared/icone';
 import { Sino } from '../features/notificacoes/sino';
+import { Guia } from '../features/tutorial/guia';
 import { TutorialService } from '../features/tutorial/tutorial';
 import { BuscaGeral } from './busca-geral';
 import { MenuLateral } from './menu-lateral';
@@ -42,6 +43,7 @@ import { MenuLateral } from './menu-lateral';
     A11yModule,
     Avatar,
     BuscaGeral,
+    Guia,
     Icone,
     MatButtonModule,
     MatMenuModule,

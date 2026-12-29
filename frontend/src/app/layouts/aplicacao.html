@@ -40,6 +40,7 @@
       <button
         mat-icon-button
         type="button"
+        class="aparencia"
         (click)="preferir({ tema: preferencias().tema === 'claro' ? 'escuro' : 'claro' })"
         [attr.aria-label]="
           t(
@@ -52,7 +53,7 @@
       <button
         mat-icon-button
         type="button"
-        class="idioma"
+        class="idioma aparencia"
         [matMenuTriggerFor]="idioma"
         [attr.aria-label]="t('preferencias.idioma')"
       >
@@ -98,4 +99,9 @@
       <router-outlet />
     </main>
   </div>
+  @if (tutorial.aberto()) {
+    @defer (on immediate) {
+      <cca-guia />
+    }
+  }
 </ng-container>

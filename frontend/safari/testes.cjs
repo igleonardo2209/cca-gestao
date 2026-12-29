@@ -1000,15 +1000,22 @@ T['tutorial: rever pelo menu'] = async (f) => {
   await f.ok('menu com o botão');
   await f.foto('tutorial-menu');
   await f.tocar('botao', 'Central de ajuda');
-  await f.achar('texto', 'Passo 1 de 9');
-  await f.ok('primeiro passo');
-  for (let i = 0; i < 8; i++) {
+  await f.achar('titulo', /^Boas-vindas/);
+  await f.ok('abertura');
+  await f.foto('tutorial-abertura');
+  await f.tocar('botao', 'Começar o passeio');
+  const total = Number((await (await f.achar('texto', /^Passo 1 de/)).getText()).split(' ')[3]);
+  await f.ok('primeira parada');
+  await f.foto('tutorial-menu-destaque');
+  for (let i = 1; i < total; i++) {
     await f.tocar('botao', 'Próximo', D);
-    await f.espera(150);
-    if (i === 1) await f.foto('tutorial-aula');
+    await f.espera(450);
+    await f.achar('texto', `Passo ${i + 1} de ${total}`);
+    await f.achar('.foco');
+    if (i === 8) await f.foto('tutorial-turma');
   }
-  await f.achar('texto', 'Tudo pronto');
-  await f.ok('último passo');
+  await f.achar('titulo', 'Tudo pronto');
+  await f.ok('última parada');
   await f.tocar('botao', 'Começar a usar');
   await f.achar('titulo', /^Olá/);
 };

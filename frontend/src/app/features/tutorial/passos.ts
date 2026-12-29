@@ -9,7 +9,6 @@ import {
   mdiFileSign,
   mdiFlagCheckered,
   mdiGoogleClassroom,
-  mdiHandWave,
   mdiHumanMaleBoard,
   mdiMenu,
   mdiPencilRuler,
@@ -17,110 +16,201 @@ import {
 } from '@mdi/js';
 import { Escopo } from '../../core/modelos';
 
+interface RegraParada {
+  /** Tela onde fica; vazio vale para qualquer uma. */
+  rota?: string;
+  /** Seletores do que destacar, em ordem de preferência. O texto é `tutorial.<assunto>_<n>`. */
+  alvo: string[];
+  permissao?: string;
+}
 interface Regra {
   id: string;
   icone: string;
-  /** Tela que o passo explica. */
-  rota?: string;
   /** Só para quem alcança isto. */
   alcance?: [permissao: string, escopo: Escopo];
-  /** Permissão exigida por cada frase; vazio vale para todos. Textos em `tutorial.<id>_<n>`. */
-  frases: string[];
+  paradas: RegraParada[];
 }
-export interface Passo {
+export interface Parada {
+  assunto: string;
+  /** Chave de tradução. */
+  texto: string;
+  rota?: string;
+  alvo: string[];
+}
+export interface Assunto {
   id: string;
   icone: string;
-  rota?: string;
-  /** Chaves de tradução. */
-  frases: string[];
+  paradas: Parada[];
 }
 
-const PASSOS: Regra[] = [
-  { id: 'bemvindo', icone: mdiHandWave, frases: ['', ''] },
-  { id: 'menu', icone: mdiMenu, frases: ['', '', ''] },
+const ASSUNTOS: Regra[] = [
+  {
+    id: 'menu',
+    icone: mdiMenu,
+    paradas: [
+      { alvo: ['aside nav', 'header > button:first-child'] },
+      { alvo: ['cca-busca-geral'] },
+      { alvo: ['cca-sino'] },
+      { alvo: ['header .aparencia'] },
+      { alvo: ['header .usuario'] },
+    ],
+  },
   {
     id: 'aula',
     icone: mdiHumanMaleBoard,
-    rota: '/dashboard',
     alcance: ['chamada:registrar', 'PROPRIAS_TURMAS'],
-    frases: ['', '', ''],
+    paradas: [
+      { rota: '/dashboard', alvo: ['cca-proxima-aula'] },
+      { rota: '/frequencia', alvo: ['main li:first-child > cca-cartao-turma'] },
+    ],
   },
   {
     id: 'dashboard',
     icone: mdiViewDashboard,
-    rota: '/dashboard',
     alcance: ['alunos:ver', 'TODOS'],
-    frases: ['', ''],
+    paradas: [
+      { rota: '/dashboard', alvo: ['.painel-grade > div:nth-child(-n + 4)'] },
+      { rota: '/dashboard', alvo: ['main .personalizar'] },
+    ],
   },
   {
     id: 'pessoas',
     icone: mdiAccountGroup,
-    rota: '/alunos',
-    frases: ['alunos:editar', 'alunos:editar', 'professores:ver'],
+    paradas: [
+      { rota: '/alunos', alvo: ['main a[href="/alunos/novo"]'], permissao: 'alunos:editar' },
+      { rota: '/alunos', alvo: ['main a[href="/alunos/importacao"]'], permissao: 'alunos:editar' },
+      { rota: '/alunos', alvo: ['main li:first-child cca-cartao-aluno'] },
+      { rota: '/professores', alvo: ['main li:first-child cca-cartao-colaborador'] },
+    ],
   },
   {
     id: 'matriculas',
     icone: mdiFileSign,
-    rota: '/matriculas',
-    frases: ['matriculas:editar', 'matriculas:ver', 'matriculas:editar'],
+    paradas: [
+      {
+        rota: '/matriculas',
+        alvo: ['main a[href="/matriculas/novo"]'],
+        permissao: 'matriculas:editar',
+      },
+      {
+        rota: '/matriculas',
+        alvo: ['main .numeros', 'main section[aria-labelledby="titulo-renovar"]'],
+      },
+      {
+        rota: '/matriculas',
+        alvo: ['main section[aria-labelledby="titulo-contratos"]'],
+        permissao: 'matriculas:editar',
+      },
+    ],
   },
   {
     id: 'turmas',
     icone: mdiGoogleClassroom,
-    rota: '/turmas',
-    frases: ['turmas:editar', 'turmas:editar', 'turmas:editar'],
+    paradas: [
+      { rota: '/turmas', alvo: ['main a[href="/turmas/nova"]'], permissao: 'turmas:editar' },
+      { rota: '/turmas', alvo: ['main li:first-child > cca-cartao-turma'] },
+      { rota: '/horarios', alvo: ['main .grade-semana'] },
+    ],
   },
   {
     id: 'frequencia',
     icone: mdiCheckboxMarkedCirclePlusOutline,
-    rota: '/frequencia',
-    frases: ['frequencia:ver', 'frequencia:ver', 'chamada:aprovar'],
+    paradas: [
+      { rota: '/frequencia', alvo: ['main section.pilha:last-of-type'] },
+      { rota: '/frequencia', alvo: ['main a[href="/frequencia/reposicoes"]'] },
+      {
+        rota: '/frequencia',
+        alvo: ['main section.cartao:first-of-type'],
+        permissao: 'chamada:aprovar',
+      },
+    ],
   },
   {
     id: 'notas',
     icone: mdiPencilRuler,
-    rota: '/avaliacoes',
-    frases: ['notas:lancar', 'avaliacoes:ver', 'avaliacoes:ver'],
+    paradas: [
+      {
+        rota: '/avaliacoes',
+        alvo: ['main li:first-child > cca-cartao-turma'],
+        permissao: 'notas:lancar',
+      },
+      { rota: '/avaliacoes', alvo: ['main li:first-child > cca-cartao-turma'] },
+      { rota: '/avaliacoes', alvo: ['main section.pilha:last-of-type'] },
+    ],
   },
   {
     id: 'planejamento',
     icone: mdiClipboardTextClock,
-    rota: '/planejamento',
-    frases: ['planejamento:editar', 'planejamento:editar', 'planejamento:comentar'],
+    paradas: [
+      { rota: '/planejamento', alvo: ['main cca-pendencias-plano'] },
+      {
+        rota: '/planejamento',
+        alvo: ['main cca-pendencias-plano ~ section.pilha'],
+        permissao: 'planejamento:editar',
+      },
+      {
+        rota: '/planejamento',
+        alvo: ['main cca-pendencias-plano ~ section.pilha'],
+        permissao: 'planejamento:comentar',
+      },
+    ],
   },
   {
     id: 'escola',
     icone: mdiCalendarMonth,
-    rota: '/calendario',
-    frases: ['calendario:ver', 'comunicados:ver', 'mural:ver'],
+    paradas: [
+      { rota: '/calendario', alvo: ['main .visoes'] },
+      { rota: '/comunicados', alvo: ['main cca-lista-comunicados'] },
+      { rota: '/mural', alvo: ['main section.cartao:first-of-type'] },
+    ],
   },
   {
     id: 'documentos',
     icone: mdiCertificate,
-    rota: '/documentos',
-    frases: ['documentos:ver', 'relatorios:ver'],
+    paradas: [
+      { rota: '/documentos', alvo: ['main a[href="/documentos/novo"]'] },
+      { rota: '/relatorios', alvo: ['main section.cartao:first-of-type'] },
+    ],
   },
   {
     id: 'administracao',
     icone: mdiCog,
-    rota: '/usuarios',
-    frases: ['usuarios:ver', 'configuracoes:ver', 'seguranca:ver'],
+    paradas: [
+      { rota: '/usuarios', alvo: ['main a[href="/usuarios/novo"]'] },
+      { rota: '/usuarios', alvo: ['main a[href="/usuarios/permissoes"]'] },
+      { rota: '/configuracoes', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/seguranca', alvo: ['main section.cartao:first-of-type'] },
+    ],
   },
-  { id: 'conta', icone: mdiAccountCircle, rota: '/conta', frases: ['', '', ''] },
-  { id: 'fim', icone: mdiFlagCheckered, frases: ['', ''] },
+  {
+    id: 'conta',
+    icone: mdiAccountCircle,
+    paradas: [
+      { rota: '/conta', alvo: ['main cca-foto-perfil'] },
+      { rota: '/conta', alvo: ['main cca-seguranca-conta section:first-of-type'] },
+      { rota: '/conta', alvo: ['main cca-seguranca-conta section:last-of-type'] },
+    ],
+  },
+  {
+    id: 'fim',
+    icone: mdiFlagCheckered,
+    paradas: [{ alvo: ['aside .ajuda', 'header .usuario'] }],
+  },
 ];
 
-/** Cada pessoa vê só o que o cargo dela usa. */
-export function passosPara(permissoes: Record<string, Escopo>): Passo[] {
-  return PASSOS.filter((p) => !p.alcance || permissoes[p.alcance[0]] === p.alcance[1])
-    .map(({ id, icone, rota, frases }) => ({
+/** Cada pessoa vê só o que o cargo dela usa, e só telas que ela pode abrir. */
+export function assuntosPara(permissoes: Record<string, Escopo>): Assunto[] {
+  const abre = (rota?: string) =>
+    !rota || rota === '/conta' || `${rota.slice(1)}:ver` in permissoes;
+  return ASSUNTOS.filter((a) => !a.alcance || permissoes[a.alcance[0]] === a.alcance[1])
+    .map(({ id, icone, paradas }) => ({
       id,
       icone,
-      // Sem acesso à tela, o passo explica mas não oferece abrir.
-      rota: rota === '/conta' || `${rota?.slice(1)}:ver` in permissoes ? rota : undefined,
-      frases: frases.flatMap((permissao, i) =>
-        !permissao || permissao in permissoes ? [`tutorial.${id}_${i + 1}`] : [],
+      paradas: paradas.flatMap(({ rota, alvo, permissao }, i) =>
+        abre(rota) && (!permissao || permissao in permissoes)
+          ? [{ assunto: id, texto: `tutorial.${id}_${i + 1}`, rota, alvo }]
+          : [],
       ),
     }))
-    .filter((p) => p.frases.length);
+    .filter((a) => a.paradas.length);
 }

@@ -8,6 +8,9 @@
 - Relatórios: os filtros, que podem ter nome de aluno, não vão mais no endereço da consulta.
 - Em produção, o registro de erros do navegador não leva dados pessoais.
 
+### Tutorial guiado
+- O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
+
 ### Corrigido
 - Folha dos relatórios: linhas podiam passar do fim da página quando uma coluna tinha a largura exata do texto.
 - Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.

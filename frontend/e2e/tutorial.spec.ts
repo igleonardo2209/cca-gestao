@@ -1,4 +1,4 @@
-import { expect, Page, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
 
 /** Recarregar antes de a escolha ser gravada mostraria o tutorial de novo. */
@@ -7,34 +7,81 @@ const gravado = (page: Page) =>
     Object.values(localStorage).some((v) => v.includes('"tutorialVisto":true')),
   );
 
+/** Confere a parada atual: destaca um item de verdade, à vista, e o balão não o cobre. */
+async function conferirParada(page: Page, janela: Locator, n: number, total: number) {
+  await expect(janela.getByText(`Passo ${n} de ${total}`)).toBeVisible();
+  await expect(janela.getByRole('heading')).toBeFocused();
+  // Lê os dois no mesmo instante, depois que a tela por trás para de se mexer.
+  const medir = () =>
+    page.evaluate(() =>
+      ['.foco', '.balao'].map((s) => {
+        const r = document.querySelector(s)?.getBoundingClientRect();
+        return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+      }),
+    );
+  let caixas = await medir();
+  await expect
+    .poll(
+      async () => {
+        const antes = JSON.stringify(caixas);
+        caixas = await medir();
+        return !!caixas[0] && JSON.stringify(caixas) === antes;
+      },
+      { intervals: [130] },
+    )
+    .toBe(true);
+  const nome = `parada ${n}: ${await janela.locator('p').innerText()}`;
+  const [f, b] = caixas.map((c) => c!);
+  const tela = page.viewportSize()!;
+  expect(Math.min(f.width, f.height), nome).toBeGreaterThan(24);
+  for (const c of [f, b]) {
+    expect(c.x, nome).toBeGreaterThanOrEqual(0);
+    expect(c.y, nome).toBeGreaterThanOrEqual(0);
+    expect(c.x + c.width, nome).toBeLessThanOrEqual(tela.width);
+    expect(c.y + c.height, nome).toBeLessThanOrEqual(tela.height);
+  }
+  const cobre =
+    f.x < b.x + b.width && b.x < f.x + f.width && f.y < b.y + b.height && b.y < f.y + f.height;
+  expect(cobre, `${nome} (balão sobre o destaque)`).toBe(false);
+  // Sem achar o item, o passeio destaca o título da tela: aqui isso é erro.
+  const titulo = await page.locator('main h1').boundingBox();
+  const noTitulo =
+    !!titulo &&
+    f.y <= titulo.y &&
+    f.y + f.height >= titulo.y + titulo.height &&
+    f.x <= titulo.x &&
+    f.x + f.width > titulo.x;
+  expect(noTitulo, `${nome} (item não encontrado)`).toBe(false);
+}
+
 test.describe('primeira entrada', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('aparece sozinho, percorre tudo e não volta a aparecer', async ({ page }) => {
-    await page.goto('/entrar');
-    await page.getByRole('button', { name: 'Professor', exact: true }).click();
-    const janela = page.getByRole('dialog', { name: 'Tutorial' });
-    await expect(janela.getByRole('heading', { name: 'Boas-vindas, Daniel' })).toBeVisible();
-    await expect(janela.getByText('Passo 1 de 9')).toBeVisible();
-    await semProblemas(page);
-    await janela.getByRole('button', { name: 'Próximo' }).click();
-    await expect(janela.getByRole('heading', { name: 'Como se orientar' })).toBeFocused();
-    await janela.getByRole('button', { name: 'Voltar' }).click();
-    for (let i = 0; i < 8; i++) {
-      await janela.getByRole('button', { name: 'Próximo' }).click();
-      const sobra = await janela
-        .locator('mat-dialog-content')
-        .evaluate((e) => e.scrollWidth - e.clientWidth);
-      expect(sobra, `passo ${i + 2}`).toBeLessThanOrEqual(0);
-    }
-    await expect(janela.getByText('Administração')).toHaveCount(0);
-    await janela.getByRole('button', { name: 'Começar a usar' }).click();
-    await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
-    await gravado(page);
-    await page.reload();
-    await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
-    await expect(janela).toHaveCount(0);
-  });
+  for (const cargo of ['Professor', 'Direção', 'Secretaria', 'Coordenação'])
+    test(`passeio completo: ${cargo}`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.goto('/entrar');
+      await page.getByRole('button', { name: cargo, exact: true }).click();
+      const janela = page.getByRole('dialog', { name: 'Tutorial' });
+      await expect(janela.getByRole('heading', { name: /^Boas-vindas/ })).toBeFocused();
+      await expect(janela.getByRole('button', { name: 'Explicar esta tela' })).toHaveCount(0);
+      await semProblemas(page);
+      await janela.getByRole('button', { name: 'Começar o passeio' }).click();
+      const total = Number((await janela.getByText(/^Passo 1 de/).innerText()).split(' ')[3]);
+      for (let n = 1; n <= total; n++) {
+        await conferirParada(page, janela, n, total);
+        if (n === 1) await semProblemas(page);
+        await janela
+          .getByRole('button', { name: n < total ? 'Próximo' : 'Começar a usar' })
+          .click();
+      }
+      await expect(janela).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+      await gravado(page);
+      await page.reload();
+      await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+      await expect(janela).toHaveCount(0);
+    });
 
   test('pular também conta como visto', async ({ page }) => {
     await page.goto('/entrar');
@@ -48,19 +95,43 @@ test.describe('primeira entrada', () => {
   });
 });
 
-test('rever pelo menu, ir a um assunto e abrir a tela', async ({ page, isMobile }) => {
+test('explicar a tela atual, ir a um assunto e ficar nele', async ({ page, isMobile }) => {
   await entrarComo(page, 'Direção');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/turmas');
   if (isMobile) await page.getByRole('button', { name: 'Abrir menu' }).click();
   await page.getByRole('button', { name: 'Central de ajuda' }).click();
   const janela = page.getByRole('dialog', { name: 'Tutorial' });
-  await janela
-    .getByLabel('Ir para o assunto')
-    .selectOption({ label: '11. Documentos e relatórios' });
-  await expect(janela.getByText(/saem em PDF ou Excel/)).toBeVisible();
-  await semProblemas(page);
-  await janela.getByRole('button', { name: 'Abrir esta tela' }).click();
+  await janela.getByRole('button', { name: 'Explicar esta tela' }).click();
+  await expect(janela.getByText(/monta uma turma nova/)).toBeVisible();
+  // Tocar no item destacado também avança, sem acionar o botão de verdade.
+  await page.locator('.foco').click();
+  await expect(janela.getByText(/Toque na turma para ver os alunos/)).toBeVisible();
+  await expect(page).toHaveURL(/turmas$/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(janela.getByText(/monta uma turma nova/)).toBeVisible();
+
+  // Cada texto fala do quadro certo, mesmo com dois quadros parecidos na tela.
+  await janela.getByRole('button', { name: 'Assuntos' }).click();
+  await janela.getByRole('button', { name: 'Planejamento de aulas' }).click();
+  await janela.getByRole('button', { name: 'Próximo' }).click();
+  await expect(janela.getByText(/As aulas da semana/)).toBeVisible();
+  await expect
+    .poll(async () => {
+      const f = await page.locator('.foco').boundingBox();
+      const h = await page
+        .getByRole('heading', { name: /^Semana de/, includeHidden: true })
+        .boundingBox();
+      return !!f && !!h && h.y >= f.y && h.y < f.y + f.height;
+    })
+    .toBe(true);
+
+  await janela.getByRole('button', { name: 'Assuntos' }).click();
+  await janela.getByRole('button', { name: 'Documentos e relatórios' }).click();
+  await expect(janela.getByText(/emite declarações/)).toBeVisible();
+  await janela.getByRole('button', { name: 'Pular tutorial' }).click();
+  await expect(janela).toHaveCount(0);
   await expect(page).toHaveURL(/documentos/);
+
   await page.getByRole('button', { name: /Helena Prado/ }).click();
   await page.getByRole('menuitem', { name: 'Central de ajuda' }).click();
   await expect(janela.getByRole('heading', { name: /Boas-vindas/ })).toBeFocused();
