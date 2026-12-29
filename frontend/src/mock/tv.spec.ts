@@ -42,7 +42,7 @@ beforeEach(() => {
 
 describe('conta da TV', () => {
   it('vê só a tela e não alcança mais nada, nem o que os outros cargos têm em comum', () => {
-    const s = entrar('tv') as { permissoes: object };
+    const s = entrar('painel') as { permissoes: object };
     expect(s.permissoes).toEqual({ 'tv:exibir': 'TODOS' });
     expect(tela().hoje).toBe(HOJE);
     for (const url of [
@@ -79,7 +79,7 @@ describe('conta da TV', () => {
   });
 
   it('continua ligada por dias, e cai na hora quando a direção desativa', () => {
-    entrar('tv');
+    entrar('painel');
     const ontem = new Date(Date.now() - 20 * 3_600_000).toISOString();
     Object.assign(b.sessoes[0], { inicio: ontem, ultimo: ontem });
     conferirSessoes(b, true);
@@ -101,7 +101,7 @@ describe('o que a tela mostra', () => {
 
   it('aniversariantes do mês com dois nomes, sem idade, e o de hoje marcado', () => {
     nascer(1);
-    entrar('tv');
+    entrar('painel');
     const p = tela().aniversariantes.find((x) => x.dono === 'alunos' && x.id === 1)!;
     expect(p).toMatchObject({ hoje: true, dia: Number(HOJE.slice(8)) });
     expect(p.nome).toBe(doisNomes(b.alunos.find((a) => a.id === 1)!.nome));
@@ -118,7 +118,7 @@ describe('o que a tela mostra', () => {
     const outro = HOJE.slice(5, 7) === '01' ? '02-10' : '01-10';
     nascer(2, outro);
     for (const id of [1, 2]) b.fotos.push({ dono: 'alunos', id, versao: 9, conteudo: 'foto' });
-    entrar('tv');
+    entrar('painel');
     const foto = (id: number) => falha(() => chamar('GET', `tv/fotos/alunos/${id}`));
     const versao = () =>
       tela().aniversariantes.find((x) => x.dono === 'alunos' && x.id === 1)!.foto;
@@ -156,7 +156,7 @@ describe('o que a tela mostra', () => {
     evento('PRAZO', 'Fechar notas');
     evento('REUNIAO_PEDAGOGICA', 'Reunião interna');
     evento('OUTRO', 'Só do Canadá', [1]);
-    entrar('tv');
+    entrar('painel');
     const titulos = tela().eventos.map((e) => e.titulo);
     expect(titulos).toContain('Feira');
     for (const t of ['Fechar notas', 'Reunião interna', 'Só do Canadá'])

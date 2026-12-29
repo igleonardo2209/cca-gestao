@@ -26,6 +26,23 @@ test('a conta da TV abre direto na tela e não chega ao resto do sistema', async
   await expect(page).toHaveURL(/\/entrar/);
 });
 
+test('entrando com e-mail e senha, o painel só mostra: sem menu e sem nada para alterar', async ({
+  page,
+}) => {
+  await page.goto('/entrar');
+  await page.getByLabel('E-mail').fill('painel@demo.example');
+  await page.getByLabel('Senha', { exact: true }).fill('demo-cca-2027');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page).toHaveURL(/\/paineis\/tela/);
+  await painel(page, 'champions', 'Top 3');
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page.getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  // Desligar e ligar a TV não pede a senha de novo.
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/paineis\/tela/);
+});
+
 for (const [id, titulo] of [
   ['aniversariantes', 'Aniversariantes do mês'],
   ['avisos', 'Avisos'],

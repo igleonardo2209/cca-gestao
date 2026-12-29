@@ -315,7 +315,7 @@ export function migrar(b: Banco): Banco | null {
   b.versao = VERSAO_BANCO;
   return b;
 }
-const usuarioTv = () => usuario(PRIMEIRA_TV, 'Painel da recepção', 'tv', 'PAINEL');
+const usuarioTv = () => usuario(PRIMEIRA_TV, 'Painel da recepção', 'painel', 'PAINEL');
 const DA_TV = ['tv:ver', 'champions:ver', 'champions:lancar'];
 /** Quem já escolheu as permissões dos cargos mantém as suas e ganha só as novas. */
 function comTv(b: Banco): void {

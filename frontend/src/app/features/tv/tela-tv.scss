@@ -168,7 +168,10 @@ header {
     height: 4px;
   }
   @include sem-movimento {
-    visibility: hidden;
+    background: none;
+    i {
+      display: none;
+    }
   }
 }
 @keyframes enche {

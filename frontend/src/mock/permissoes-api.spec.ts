@@ -1,7 +1,7 @@
 import { responder } from './api-simulada';
 import { bancoInicial } from './dados';
 
-const CARGOS = { D: 'direcao', C: 'coordenacao', S: 'secretaria', P: 'professor', T: 'tv' };
+const CARGOS = { D: 'direcao', C: 'coordenacao', S: 'secretaria', P: 'professor', T: 'painel' };
 type Letra = keyof typeof CARGOS;
 
 /**

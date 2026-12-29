@@ -53,7 +53,7 @@ import { rotasConfiguracoes } from './configuracoes';
 import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
-const CONTAS_DEMO = ['direcao', 'coordenacao', 'secretaria', 'professor', 'tv'].map(
+const CONTAS_DEMO = ['direcao', 'coordenacao', 'secretaria', 'professor', 'painel'].map(
   (c) => `${c}@demo.example`,
 );
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
