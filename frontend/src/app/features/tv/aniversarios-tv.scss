@@ -146,20 +146,20 @@ li {
   }
 }
 ul.poucos {
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
   @include em-pe {
-    grid-template-rows: none;
+    grid-template: none / 1fr;
   }
   li {
     padding: u(1) u(2);
     gap: u(1.8);
   }
   strong {
-    font-size: u(2.1);
+    font-size: u(2.8);
     white-space: normal;
   }
   span {
-    font-size: u(1.5);
+    font-size: u(1.8);
   }
   b {
     font-size: u(4.4);

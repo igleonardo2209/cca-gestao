@@ -60,9 +60,7 @@ export class AniversariosTv {
       .slice(0, 4),
   );
   /** Com pouca gente, cartões grandes no lugar de uma lista com a tela vazia. */
-  protected readonly poucos = computed(
-    () => this.pessoas().length <= (this.deHoje().length ? 4 : 6),
-  );
+  protected readonly poucos = computed(() => !this.deHoje().length && this.todos().length <= 4);
   protected readonly mes = computed(() =>
     new Date(`${this.hoje()}T12:00:00`).toLocaleDateString(this.preferencias().idioma, {
       month: 'long',

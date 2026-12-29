@@ -36,6 +36,11 @@ for (const [id, titulo] of [
     await ligarTv(page);
     await painel(page, id, titulo);
     await semProblemas(page);
+    // Nenhum nome cortado com reticências.
+    const cortados = await page
+      .locator('cca-aniversarios-tv strong')
+      .evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+    expect(cortados).toEqual([]);
   });
 
 test('as telas trocam sozinhas, param na pausa e passam à mão', async ({ page }) => {
