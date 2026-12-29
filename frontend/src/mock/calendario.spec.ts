@@ -10,7 +10,7 @@ import { Painel } from '../app/features/painel/modelos';
 import { AulaPlanejada } from '../app/features/planejamento/modelos';
 import { Anexo } from '../app/shared/anexos.service';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 let b: Banco;
 const chamar = <T = Evento>(metodo: string, url: string, corpo: unknown = null) =>
@@ -46,7 +46,7 @@ const titulos = (l: Evento[]) => l.map((e) => e.titulo);
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('secretaria');
 });
 afterEach(() => vi.useRealTimers());

@@ -10,7 +10,7 @@ import {
 } from '../app/features/usuarios/modelos';
 import { cnpjValido, mascarar } from '../app/shared/formatos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 let b: Banco;
 const chamar = <T = Usuario>(metodo: string, url: string, corpo: unknown = null) =>
@@ -35,7 +35,7 @@ const SECRETARIA = 6;
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('direcao');
 });
 afterEach(() => vi.useRealTimers());

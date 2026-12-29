@@ -8,7 +8,7 @@ import {
 } from '../app/features/avaliacoes/modelos';
 import { responder } from './api-simulada';
 import { arredondar, notaDoCriterio, resultadoDaProva, resultadoDoLivro } from './calculo-notas';
-import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { Banco, bancoDeExemplos, migrar, VERSAO_BANCO } from './dados';
 import { comDivisaoDoProfessor } from './espacio-dividido';
 import { encerrar } from './turmas';
 
@@ -112,7 +112,7 @@ describe('notas na API simulada', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(`${HOJE}T14:10:00`));
-    b = bancoInicial();
+    b = bancoDeExemplos();
     entrar('professor');
   });
   afterEach(() => vi.useRealTimers());

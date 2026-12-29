@@ -19,7 +19,11 @@ export default defineConfig({
       origins: [
         {
           origin: ENDERECO,
-          localStorage: [{ name: 'CCA_TUTORIAL_VISTO', value: '1' }],
+          localStorage: [
+            { name: 'CCA_TUTORIAL_VISTO', value: '1' },
+            // Pessoas e turmas fictícias. Sem isto, o sistema abre só com o cadastro da escola.
+            { name: 'CCA_EXEMPLOS', value: '1' },
+          ],
         },
       ],
     },

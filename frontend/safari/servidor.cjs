@@ -12,7 +12,7 @@ const tipos = {
   '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml',
 };
-const relogio = `<script>(()=>{localStorage.CCA_TUTORIAL_VISTO='1';const D=Date,t=new D('2027-03-10T14:10:00').getTime();window.Date=class extends D{constructor(...a){a.length?super(...a):super(t)}static now(){return t}};window.__erros=[];addEventListener('error',e=>__erros.push(String(e.message)));addEventListener('unhandledrejection',e=>__erros.push(String(e.reason)));const c=console.error;console.error=(...a)=>{__erros.push(a.map(String).join(' '));c(...a)}})()</script>`;
+const relogio = `<script>(()=>{localStorage.CCA_TUTORIAL_VISTO='1';if(!localStorage.SO_ESCOLA)localStorage.CCA_EXEMPLOS='1';const D=Date,t=new D('2027-03-10T14:10:00').getTime();window.Date=class extends D{constructor(...a){a.length?super(...a):super(t)}static now(){return t}};window.__erros=[];addEventListener('error',e=>__erros.push(String(e.message)));addEventListener('unhandledrejection',e=>__erros.push(String(e.reason)));const c=console.error;console.error=(...a)=>{__erros.push(a.map(String).join(' '));c(...a)}})()</script>`;
 const servidor = http.createServer((q, r) => {
   if (q.url === '/__fone') {
     r.setHeader('content-type', 'text/html');

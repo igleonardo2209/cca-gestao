@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { ambiente } from '../../config/ambiente';
+import { ConfirmacaoService } from '../../shared/confirmacao';
 import { AvisosService } from '../../core/avisos.service';
 import { paraErroApi } from '../../core/erros';
 import { Cargo, IDIOMAS } from '../../core/modelos';
@@ -43,6 +44,7 @@ export class Login {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly avisos = inject(AvisosService);
+  private readonly confirmacao = inject(ConfirmacaoService);
   protected readonly sessao = inject(SessaoService);
   protected readonly preferencias = inject(PreferenciasService).atual;
   protected readonly idiomas = IDIOMAS;
@@ -135,6 +137,12 @@ export class Login {
   }
 
   protected async restaurar(): Promise<void> {
+    const sim = await this.confirmacao.perguntar({
+      titulo: 'demo.restaurar_titulo',
+      texto: 'demo.restaurar_texto',
+      confirmar: 'demo.restaurar',
+    });
+    if (!sim) return;
     await firstValueFrom(this.http.post('/api/demo/restaurar', null));
     await this.listarContas();
     this.erro.set('');

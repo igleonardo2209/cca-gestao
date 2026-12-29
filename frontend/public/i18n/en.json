@@ -71,11 +71,13 @@
     "identificacao_invalida": "Enter your email or username."
   },
   "demo": {
-    "faixa": "Sample data",
+    "faixa": "Demonstration",
     "titulo": "Demo",
-    "texto": "All data is fictitious and stays in this browser. Sign in as:",
-    "restaurar": "Reset demo data",
-    "restaurado": "Demo data reset."
+    "texto": "What you enter stays in this browser only. To test with students, use made-up data. Sign in with one of the roles:",
+    "restaurar": "Delete everything and start over",
+    "restaurado": "The system is back to the start.",
+    "restaurar_titulo": "Delete everything?",
+    "restaurar_texto": "Everything entered in this browser will be lost. Only the school's classes and teachers remain."
   },
   "preferencias": {
     "titulo": "Preferences",

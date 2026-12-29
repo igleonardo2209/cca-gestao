@@ -6,7 +6,7 @@ import {
   Titular,
 } from '../app/features/seguranca/privacidade';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 let b: Banco;
 const SENHA = 'demo-cca-2027';
@@ -28,7 +28,7 @@ const menorCom = () => b.alunos.find((a) => a.responsaveis.length && a.nasciment
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('direcao');
 });
 afterEach(() => vi.useRealTimers());

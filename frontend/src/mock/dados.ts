@@ -52,7 +52,7 @@ import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { PAISES, turmasIniciais } from './turmas-iniciais';
-import { turmasDaEscola } from './turmas-escola';
+import { soDaEscola } from './sem-exemplos';
 import {
   Avaliacao,
   Criterio,
@@ -331,7 +331,6 @@ function comGerador(b: Banco): void {
     const t = b.turmas.find((x) => antigo && `${x.emoji} ${x.nome}` === antigo);
     if (t && !b.turmas.some((x) => x.nome === nome)) Object.assign(t, { emoji, nome });
   });
-  turmasDaEscola(b);
   completarFeriados(b.eventos);
   Object.assign(b, { materiaisPedidos: [], pedidosLivros: [] });
   for (const { permissoes } of Object.values(b.cargos)) permissoes.push(...GERADOR);
@@ -631,11 +630,8 @@ export const bancoDeExemplos = (): Banco => {
   exemplosDaTv(b);
   return b;
 };
-export const bancoInicial = (): Banco => {
-  const b = bancoDeExemplos();
-  turmasDaEscola(b);
-  return b;
-};
+/** O que a escola encontra: as turmas e os professores dela, sem nada inventado. */
+export const bancoInicial = (): Banco => soDaEscola(bancoDeExemplos(), bancoDeExemplos());
 
 const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];

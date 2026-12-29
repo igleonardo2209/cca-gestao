@@ -4,6 +4,7 @@ import { catchError, delay, dematerialize, from, materialize, throwError } from 
 import { Sessao } from '../app/core/modelos';
 import {
   Banco,
+  bancoDeExemplos,
   bancoInicial,
   MARCADOR,
   permissoesDe,
@@ -47,6 +48,7 @@ import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
 import { rotasGerador } from './gerador';
+import { soDaEscola } from './sem-exemplos';
 import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
@@ -61,16 +63,20 @@ const CONTAS_DEMO = [
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
 const DA_TV = /^(GET \/api\/(sessao|tv(\/fotos\/\w+\/\d+)?)|DELETE \/api\/sessao)$/;
 
+/** Os testes de tela usam pessoas e turmas fictícias, com situações variadas. */
+const comExemplos = () => !!localStorage.getItem('CCA_EXEMPLOS');
+const novoBanco = () => (comExemplos() ? bancoDeExemplos() : bancoInicial());
+
 export function lerBanco(): Banco {
   try {
     const b = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Banco | null;
     if (b?.versao === VERSAO_BANCO) return b;
     const migrado = b && migrar(b);
-    if (migrado) return migrado;
+    if (migrado) return comExemplos() ? migrado : soDaEscola(migrado, bancoDeExemplos());
   } catch {
-    // Conteúdo ilegível: recomeça com os dados de exemplo.
+    // Conteúdo ilegível: recomeça do início.
   }
-  return bancoInicial();
+  return novoBanco();
 }
 
 const paraSessao = (b: Banco, u: UsuarioSimulado): Sessao => ({
@@ -98,7 +104,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     return b.usuarios
       .filter((u) => CONTAS_DEMO.includes(u.email))
       .map(({ email, senha, cargo }) => ({ email, senha, cargo }));
-  if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, bancoInicial());
+  if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, novoBanco());
 
   if (chamada === 'POST /api/sessao') {
     const { email, senha } = corpo as { email: string; senha: string };

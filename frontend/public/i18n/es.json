@@ -71,11 +71,13 @@
     "identificacao_invalida": "Escriba su correo o nombre de usuario."
   },
   "demo": {
-    "faixa": "Datos ficticios",
+    "faixa": "Demostración",
     "titulo": "Demostración",
-    "texto": "Los datos son ficticios y quedan solo en este navegador. Entra con uno de los cargos:",
-    "restaurar": "Restaurar datos de demostración",
-    "restaurado": "Datos de demostración restaurados."
+    "texto": "Lo que registre queda solo en este navegador. Para probar con alumnos, use datos inventados. Entre con uno de los cargos:",
+    "restaurar": "Borrar todo y empezar de nuevo",
+    "restaurado": "El sistema volvió al inicio.",
+    "restaurar_titulo": "¿Borrar todo?",
+    "restaurar_texto": "Se perderá lo registrado en este navegador. Quedan solo los grupos y profesores de la escuela."
   },
   "preferencias": {
     "titulo": "Preferencias",

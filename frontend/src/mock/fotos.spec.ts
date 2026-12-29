@@ -2,7 +2,7 @@ import { Sessao } from '../app/core/modelos';
 import { Aluno } from '../app/features/alunos/modelos';
 import { Mural } from '../app/features/mural/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 const IMAGEM = 'data:image/jpeg;base64,/9j/4AAQ';
 let b: Banco;
@@ -22,7 +22,7 @@ const enviar = (dono: string, id: number, imagem = IMAGEM) =>
   chamar<{ foto: number }>('PUT', `fotos/${dono}/${id}`, { imagem });
 
 beforeEach(() => {
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('direcao');
 });
 

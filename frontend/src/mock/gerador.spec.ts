@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { PainelGerador } from '../app/features/gerador/modelos';
 import { emojiValido } from '../app/features/turmas/emoji';
 import { responder } from './api-simulada';
-import { Banco, bancoDeExemplos, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { Banco, bancoDeExemplos, bancoInicial } from './dados';
 import { feriadosDe } from './eventos-iniciais';
-import { LIVRO_A_DEFINIR } from './turmas-escola';
+import { LIVRO_A_DEFINIR, turmasDaEscola } from './turmas-escola';
 
 let b: Banco;
 const chamar = <T = PainelGerador>(metodo: string, url: string, corpo: unknown = null) =>
@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 describe('turmas da escola', () => {
-  const daEscola = () => b.turmas.filter((t) => t.id > 7);
+  const daEscola = () => b.turmas;
   it('46 turmas, cada uma com o professor do arquivo da escola', () => {
     const porProfessor = new Map<string, string[]>();
     for (const t of daEscola()) {
@@ -55,25 +55,6 @@ describe('turmas da escola', () => {
     chamar('PUT', `turmas/${nevada.id}`, { ...dados, livroId: 2, horarios });
     expect(b.turmas.find((t) => t.id === nevada.id)).toMatchObject({ livroId: 2, horarios });
   });
-
-  it('da versão 29: entram uma vez só, e as de exemplo trocam de nome', () => {
-    const velho = bancoDeExemplos();
-    velho.versao = 29;
-    Object.assign(velho.turmas[0], { emoji: '🇨🇦', nome: 'Canadá' });
-    Object.assign(velho.turmas[1], { emoji: '⭐', nome: 'Nevada' });
-    velho.eventos = velho.eventos.filter((e) => e.titulo !== 'Carnaval');
-    const usuarios = velho.usuarios.length;
-    for (const c of Object.values(velho.cargos))
-      c.permissoes = c.permissoes.filter((p) => !p.startsWith('gerador'));
-    const novo = migrar(velho)!;
-    expect(novo.versao).toBe(VERSAO_BANCO);
-    expect(novo.turmas[0].nome).toBe('Colômbia');
-    expect(novo.turmas.filter((t) => /^nevada$/i.test(t.nome))).toHaveLength(1);
-    expect(novo.turmas).toHaveLength(7 + 45);
-    expect(novo.eventos.filter((e) => e.titulo === 'Carnaval')).toHaveLength(4);
-    expect(novo.usuarios).toHaveLength(usuarios);
-    expect(novo.cargos.PROFESSOR.permissoes).toContain('gerador:ver');
-  });
 });
 
 it('feriados móveis e do Distrito Federal', () => {
@@ -89,6 +70,10 @@ it('feriados móveis e do Distrito Federal', () => {
 });
 
 describe('gerador de documentos', () => {
+  beforeEach(() => {
+    b = bancoDeExemplos();
+    turmasDaEscola(b);
+  });
   const material = { nome: 'Cartolina', quantidade: '3', professor: 'Bia' };
   it('todos os cargos alcançam; o professor só com as próprias turmas e alunos', () => {
     for (const conta of ['direcao', 'coordenacao', 'secretaria']) {

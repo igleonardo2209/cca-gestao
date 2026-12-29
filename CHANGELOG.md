@@ -16,6 +16,7 @@
 - Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.
 
 ### Removido
+- Pessoas, turmas e registros fictícios. O sistema abre só com as turmas e os professores da escola.
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado

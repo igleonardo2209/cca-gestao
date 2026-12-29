@@ -68,8 +68,8 @@ test('visões, navegação e filtros', async ({ page }) => {
   await page.getByRole('button', { name: 'Lista', exact: true }).click();
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Mês seguinte' }).click();
   await expect(page.getByRole('heading', { name: 'Julho de 2027' })).toBeVisible();
-  // O recesso aparece em cada um dos 13 dias.
-  await expect(evento(page, /Recesso de julho.*Sem aula/)).toHaveCount(13);
+  // O recesso aparece em cada um dos 28 dias.
+  await expect(evento(page, /Recesso de julho.*Sem aula/)).toHaveCount(28);
   await semProblemas(page);
   await page.getByRole('button', { name: 'Hoje', exact: true }).click();
   await page.getByRole('button', { name: 'Mês', exact: true }).click();

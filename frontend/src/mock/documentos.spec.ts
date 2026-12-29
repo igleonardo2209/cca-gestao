@@ -7,7 +7,7 @@ import {
   OpcoesDocumento,
 } from '../app/features/documentos/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { Banco, bancoDeExemplos, migrar, VERSAO_BANCO } from './dados';
 
 let b: Banco;
 const chamar = <T = Documento>(metodo: string, url: string, corpo: unknown = null) =>
@@ -31,7 +31,7 @@ const opcoes = (id: number) => chamar<OpcoesDocumento>('GET', `documentos/opcoes
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('secretaria');
 });
 afterEach(() => vi.useRealTimers());

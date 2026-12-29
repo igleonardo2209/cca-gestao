@@ -3,7 +3,7 @@ import { PainelFrequencia } from '../app/features/frequencia/modelos';
 import { AlunoEmRisco } from '../app/features/painel/modelos';
 import { Relatorio, RELATORIOS } from '../app/features/relatorios/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 let b: Banco;
 const chamar = <T>(metodo: string, url: string, corpo: unknown = null) =>
@@ -29,7 +29,7 @@ const resumo = (r: Relatorio, id: string) => r.resumo.find((x) => x.id === id)!.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('direcao');
 });
 afterEach(() => vi.useRealTimers());

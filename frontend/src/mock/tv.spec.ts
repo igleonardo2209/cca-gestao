@@ -12,7 +12,7 @@ import { hojeIso, somarDias } from '../app/shared/formatos';
 import { conferirSessoes } from './acessos';
 import { responder } from './api-simulada';
 import { doisNomes, segundaDe } from './champions';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 const HOJE = hojeIso();
 const SEMANA = segundaDe(HOJE);
@@ -39,7 +39,7 @@ const lancar = (turma: number, itens: Partial<ItemSemana>[], semana = HOJE) =>
   });
 
 beforeEach(() => {
-  b = bancoInicial();
+  b = bancoDeExemplos();
   b.championsPontos = [];
 });
 

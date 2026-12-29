@@ -486,5 +486,13 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Materiais e solicitações de livros ficam guardados para a equipe. O professor só apaga o que ele mesmo pediu. Os pedidos de livro entram na exportação da LGPD e somem na anonimização.
 - Não vieram: entrada pelo Firebase, lista de equipe e cópia de segurança do arquivo, porque o sistema já tem as dele.
 - As folhas em espanhol mantêm o dourado escolhido pela escola, que tem pouco contraste na tela. Em inglês, três textos pequenos ficaram mais escuros que no original para dar leitura.
-- **Turmas:** 46 cadastradas, com os cinco professores do arquivo (só o primeiro nome). O arquivo não traz livro, horário nem alunos: ficam em branco, com o livro "Livro a definir". As três de espanhol ficaram com a única pessoa que dá espanhol na lista, a confirmar. As turmas fictícias com nome repetido trocaram de país.
+- **Turmas:** 46 cadastradas, com os cinco professores do arquivo (só o primeiro nome). O arquivo não traz livro, horário nem alunos: ficam em branco, com o livro "Livro a definir". As três de espanhol ficaram com a única pessoa que dá espanhol na lista: a escola confirmou.
 - No servidor (Fase 7): tabelas de materiais e pedidos, e turma sem livro definido.
+
+### D72 — O sistema abre só com o cadastro da escola
+- Pedido da escola em 29/12/2026: sair com os dados fictícios e manter as turmas e os professores dela. Saíram alunos, responsáveis, professores, turmas, aulas, notas, contratos, comunicados, eventos, avisos, pontos, acessos e cópias de exemplo.
+- Continuam livros, critérios, feriados, recesso, dados e contrato da escola e as formas de pontuar. O total de páginas dos livros era um palpite e voltou a ficar em branco.
+- Os acessos prontos continuam, porque sem eles ninguém entra. As pessoas inventadas viraram "Direção CCA", "Coordenação CCA" e "Secretaria CCA"; o de professor mostra as turmas de Amanda.
+- Quem já usava o link perde os exemplos e fica com o que cadastrou ou renomeou. Aula, nota e presença de aluno de exemplo saem junto com ele. Todos entram de novo uma vez.
+- Voltar ao início agora pede confirmação, porque pode apagar cadastro de verdade.
+- Os testes seguem com as pessoas e turmas fictícias, que a escola não vê (`CCA_EXEMPLOS`), e há testes próprios do sistema vazio.

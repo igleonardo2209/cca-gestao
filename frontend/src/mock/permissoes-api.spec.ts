@@ -1,5 +1,5 @@
 import { responder } from './api-simulada';
-import { bancoInicial } from './dados';
+import { bancoDeExemplos } from './dados';
 
 const CARGOS = {
   D: 'direcao',
@@ -256,7 +256,7 @@ const linhas = MATRIZ.trim()
   });
 
 function tentar(op: string, conta?: string): string {
-  const b = bancoInicial();
+  const b = bancoDeExemplos();
   const [metodo, modelo, acao] = op.split(/[ #]/);
   const turma = b.turmas.find((t) => t.id === Number(/turmas\/(\d+)/.exec(modelo)?.[1]));
   const url = modelo

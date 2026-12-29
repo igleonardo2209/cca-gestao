@@ -8,7 +8,7 @@ import {
   Presenca,
 } from '../app/features/frequencia/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 import { encerrar } from './turmas';
 
 let b: Banco;
@@ -46,7 +46,7 @@ describe('frequência na API simulada', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     agora('14:10');
-    b = bancoInicial();
+    b = bancoDeExemplos();
     // Os testes avançam meses: a troca periódica de senha tem os próprios testes.
     b.configuracao.seguranca.senhaValidade = 0;
     b.correcoes = [];

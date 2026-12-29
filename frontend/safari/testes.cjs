@@ -1126,3 +1126,21 @@ T['gerador de documentos'] = async (f) => {
   await f.achar('botao', 'Apagar: Cartolina azul');
   await f.foto('gerador-materiais');
 };
+
+T['só com o cadastro da escola'] = async (f) => {
+  await f.ir('/entrar');
+  await f.d.executeScript("localStorage.SO_ESCOLA='1';localStorage.removeItem('CCA_EXEMPLOS')");
+  await f.tocar('botao', 'Apagar tudo e recomeçar');
+  await f.tocar('botao', 'Apagar tudo e recomeçar', '[role=alertdialog]');
+  await f.achar('texto', 'O sistema voltou ao início.');
+  await f.entrar('Direção');
+  await f.ok('início');
+  for (const rota of ['alunos', 'professores', 'turmas', 'turmas/1', 'frequencia', 'avaliacoes']) {
+    await f.ir('/' + rota);
+    await f.achar('titulo', null);
+    await f.ok(rota);
+  }
+  await f.ir('/turmas');
+  await f.achar('texto', 'Resultados: 46');
+  await f.foto('escola-turmas');
+};

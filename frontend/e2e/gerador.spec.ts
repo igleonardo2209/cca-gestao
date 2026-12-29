@@ -13,7 +13,7 @@ test('todos os cargos geram documentos, e a turma preenche o resto', async ({ pa
   await expect(folha).toContainText('INTERCHANGE INTRO');
   await semProblemas(page);
   // Professor não alcança turma de outra pessoa.
-  await expect(page.getByLabel('Turma', { exact: true })).not.toContainText('NEVADA');
+  await expect(page.getByLabel('Turma', { exact: true })).not.toContainText('Itália');
 });
 
 test('os dez documentos abrem nos dois idiomas, sem problema de acesso', async ({ page }) => {
@@ -30,24 +30,6 @@ test('os dez documentos abrem nos dois idiomas, sem problema de acesso', async (
       if (idioma === 'Inglês') await semProblemas(page);
     }
   }
-});
-
-test('turma da escola sai com o professor dela, e feriado some da folha', async ({ page }) => {
-  await entrarComo(page, 'Direção');
-  await page.goto('/gerador');
-  await page.getByLabel('Turma', { exact: true }).selectOption({ label: '❄️ NEVADA' });
-  await expect(page.getByLabel('Professor', { exact: true })).toHaveValue('Amanda');
-  await expect(page.getByText('Marque os dias de aula para completar a folha.')).toBeVisible();
-  await page.locator('.marca', { hasText: 'Ter' }).click();
-  await page.getByLabel('Ano', { exact: true }).fill('2027');
-  await page.getByLabel('Período', { exact: true }).selectOption('q1');
-  await page.getByText(/^Datas sem aula/).click();
-  const carnaval = page.getByRole('checkbox', { name: '09/02 Carnaval' });
-  await expect(carnaval).toBeChecked();
-  const marcas = page.locator('.pg').first().locator('th');
-  const antes = await marcas.count();
-  await carnaval.uncheck();
-  await expect(marcas).toHaveCount(antes + 1);
 });
 
 test('materiais e livros ficam guardados para a equipe', async ({ page }) => {
@@ -85,17 +67,4 @@ test('no papel sai só a folha', async ({ page, isMobile }) => {
     'latin1',
   );
   expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(paginas);
-});
-
-test('turma sem livro nem horário diz o que falta', async ({ page }) => {
-  await entrarComo(page, 'Secretaria');
-  await page.goto('/turmas');
-  await page.getByLabel('Buscar', { exact: true }).fill('NEVADA');
-  await expect(page.getByText('Resultados: 1')).toBeVisible();
-  await expect(page.getByText('Horário a definir')).toBeVisible();
-  await expect(page.getByText('Livro a definir')).toBeVisible();
-  await semProblemas(page);
-  await page.getByRole('link', { name: /NEVADA/ }).click();
-  await expect(page.getByRole('heading', { name: /NEVADA/ })).toBeVisible();
-  await semProblemas(page);
 });

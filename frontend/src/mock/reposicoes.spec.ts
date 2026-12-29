@@ -2,7 +2,7 @@ import { Aluno } from '../app/features/alunos/modelos';
 import { Aula, MinhasAulas, PainelFrequencia, Presenca } from '../app/features/frequencia/modelos';
 import { PainelReposicoes } from '../app/features/reposicoes/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { Banco, bancoDeExemplos, migrar, VERSAO_BANCO } from './dados';
 
 let b: Banco;
 const chamar = <T = PainelReposicoes>(metodo: string, url: string, corpo: unknown = null) =>
@@ -54,7 +54,7 @@ describe('reposição por aluno', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     agora(HOJE);
-    b = bancoInicial();
+    b = bancoDeExemplos();
     b.configuracao.seguranca.senhaValidade = 0;
     b.reposicoes = [];
     entrar('professor');

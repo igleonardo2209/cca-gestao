@@ -11,7 +11,7 @@ import pt from '../../public/i18n/pt-BR.json';
 import { aparelhoAtual, conferirSessoes } from './acessos';
 import { responder } from './api-simulada';
 import { auditar, COLECOES, FORA, IGNORADOS, UNICOS_NOMES } from './auditoria';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 import { codigoDe, conferirCodigo, passoDe, sha1 } from './totp';
 
 let b: Banco;
@@ -37,7 +37,7 @@ const auditoria = () => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
 });
 afterEach(() => vi.useRealTimers());
 

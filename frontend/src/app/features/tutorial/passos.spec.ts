@@ -1,9 +1,9 @@
 import pt from '../../../../public/i18n/pt-BR.json';
-import { bancoInicial, permissoesDe } from '../../../mock/dados';
+import { bancoDeExemplos, permissoesDe } from '../../../mock/dados';
 import { assuntosPara } from './passos';
 
 describe('tutorial', () => {
-  const b = bancoInicial();
+  const b = bancoDeExemplos();
   const de = (cargo: string) =>
     assuntosPara(
       permissoesDe(
