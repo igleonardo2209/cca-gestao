@@ -10,6 +10,7 @@ import {
 } from '../app/features/tv/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { proximoId } from './acessos';
+import { pontosDoClube } from './clube';
 import type { Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { TurmaGravada, turmasVisiveis } from './turmas';
@@ -44,7 +45,7 @@ const ativas = (l: TurmaGravada[]) => l.filter((t) => t.situacao === 'ATIVA');
 
 export function placarDe(b: Banco, periodo: Periodo, ano = hojeIso().slice(0, 4)): Placar {
   const turmas = ativas(b.turmas);
-  const pontos = b.championsPontos.filter(
+  const pontos = [...b.championsPontos, ...pontosDoClube(b)].filter(
     (p) =>
       turmas.some((t) => t.id === p.turmaId) &&
       (periodo === 'geral' || (p.semana.startsWith(ano) && trimestreDe(p.semana) === periodo)),
@@ -97,6 +98,7 @@ const daSemana = (b: Banco, semana: string, turmaId: number) =>
   b.championsPontos.filter((p) => p.semana === semana && p.turmaId === turmaId);
 
 function semanaDe(b: Banco, semana: string, u: UsuarioSimulado): SemanaChampions {
+  const doClube = pontosDoClube(b).filter((p) => p.semana === semana);
   return {
     semana,
     criterios: b.championsCriterios,
@@ -123,6 +125,18 @@ function semanaDe(b: Banco, semana: string, u: UsuarioSimulado): SemanaChampions
             alunoIds,
             pontos,
           })),
+          clube: b.championsCriterios.flatMap(({ id: criterioId }) => {
+            const l = doClube.filter((p) => p.turmaId === t.id && p.criterioId === criterioId);
+            return l.length
+              ? [
+                  {
+                    criterioId,
+                    quantidade: l.reduce((s, p) => s + p.quantidade, 0),
+                    pontos: l.reduce((s, p) => s + p.quantidade * p.pontos, 0),
+                  },
+                ]
+              : [];
+          }),
         };
       })
       .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
@@ -147,6 +161,9 @@ function lancar(
     const quantidade = alunoIds.length || i.quantidade;
     exigirValido(Number.isInteger(quantidade) && quantidade >= 0 && quantidade <= MAX_QUANTIDADE);
     const atual = daSemana(b, semana, turmaId).find((p) => p.criterioId === i.criterioId);
+    // À mão, só turma sem aluno cadastrado, ou para diminuir o que foi lançado antes da lista existir.
+    if (criterio.doClube && turma.alunos.length && quantidade > (atual?.quantidade ?? 0))
+      throw new Falha(409, 'pontos_do_clube');
     if (!quantidade) {
       b.championsPontos = b.championsPontos.filter((p) => p !== atual);
       continue;
@@ -206,6 +223,7 @@ export function rotasChampions(
   const c = b.championsCriterios.find((x) => x.id === Number(criterio[1]));
   if (!c) throw new Falha(404, 'nao_encontrado');
   if (metodo === 'PUT') Object.assign(c, conferirCriterio(corpo as CriterioChampions));
+  else if (metodo === 'DELETE' && c.doClube) throw new Falha(409, 'pontos_do_clube');
   else if (metodo === 'DELETE') b.championsCriterios = b.championsCriterios.filter((x) => x !== c);
   else return undefined;
   return b.championsCriterios;

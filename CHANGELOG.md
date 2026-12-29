@@ -28,6 +28,7 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Conversation Club: encontros, presença e vencedores da dinâmica. Os pontos vão sozinhos para a turma no CCA Champions.
 - Gerador de documentos: lista de presença, Conversation Club, diário, tabelas de notas, Thematic Class, folhas para aulas, materiais, solicitação de livros e calendário, em inglês e espanhol.
 - As 46 turmas da escola com seus professores; feriados móveis, do Distrito Federal e recesso de julho no Calendário.
 - Painéis para a TV: acesso próprio, com aniversariantes, avisos, CCA Champions e eventos se alternando.

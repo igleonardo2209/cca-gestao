@@ -69,6 +69,13 @@ function tirarExemplos(b: Banco, ex: Banco): Set<number> {
   b.championsPontos = b.championsPontos.filter(fica);
   for (const p of b.championsPontos) p.alunoIds = p.alunoIds.filter((id) => !alunos.has(id));
 
+  const encontros = new Set(ex.encontros.map((e) => `${e.data} ${e.tema}`));
+  b.encontros = b.encontros.filter((e) => !encontros.has(`${e.data} ${e.tema}`));
+  for (const e of b.encontros) {
+    e.presentes = e.presentes.filter(fica);
+    e.vencedores = e.vencedores.filter((id) => !alunos.has(id));
+  }
+
   const equipe = tirarProfessores(b, mesmo(ex.equipe));
   const pessoa = (tipo: string, id: number) =>
     ({ alunos, responsaveis, equipe })[tipo]?.has(id) ?? false;
@@ -94,6 +101,7 @@ function tirarProfessores(b: Banco, doExemplo: (c: ColaboradorGravado) => boolea
     ]),
     ...b.avaliacoes.map((a) => a.professorId),
     ...b.reposicoes.map((r) => r.professorId),
+    ...b.encontros.map((e) => e.professorId),
   ]);
   const saem = b.equipe.filter(
     (c) => c.tipo === 'professores' && doExemplo(c) && !usados.has(c.id),

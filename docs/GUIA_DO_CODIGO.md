@@ -90,6 +90,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Fechamento e troca de livro | `ano-letivo` | `ano-letivo.ts` |
 | Planejamento de aulas | `planejamento` | `planejamento.ts` |
 | Livros e critérios | `materiais` | `livros.ts` |
+| Conversation Club | `clube` | `clube.ts` |
 | CCA Champions | `champions` (lançar), `tv/champions.*` (painel) | `champions.ts` |
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
@@ -119,6 +120,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |
+| Pontos do Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |
 | Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
 | As 46 turmas e seus professores | `turmas-escola.ts` | D71 |
 

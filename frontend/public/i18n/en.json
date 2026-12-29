@@ -41,7 +41,8 @@
     "matriculas": "Enrollments",
     "tv": "Panels",
     "champions": "CCA Champions",
-    "gerador": "Document generator"
+    "gerador": "Document generator",
+    "clube": "Conversation Club"
   },
   "menu": {
     "principal": "Main menu",
@@ -256,7 +257,11 @@
     "contrato_cancelado": "This contract was cancelled.",
     "campo_desconhecido": "The system does not know these fields in brackets: {{campos}}.",
     "copia_tipo": "The copy must be a PDF, JPG or PNG.",
-    "usuario_em_uso": "This username is already used by another login."
+    "usuario_em_uso": "This username is already used by another login.",
+    "pontos_do_clube": "These points come from Conversation Club attendance.",
+    "encontro_repetido": "This teacher already has a session at this time.",
+    "encontro_com_presenca": "Attendance is already saved: the language can't change and the day can't be in the future.",
+    "encontro_futuro": "Attendance can only be taken on the day of the session or later."
   },
   "tabela": {
     "buscar": "Search",
@@ -1706,7 +1711,9 @@
     "champions:ver": "View CCA Champions",
     "champions:editar": "Change how to score in CCA Champions",
     "gerador:ver": "Generate and print class documents",
-    "gerador:editar": "Request materials and books in the generator"
+    "gerador:editar": "Request materials and books in the generator",
+    "clube:ver": "View Conversation Club",
+    "clube:marcar": "Create Conversation Club sessions and take attendance"
   },
   "historico": {
     "titulo": "Change history",
@@ -2258,7 +2265,11 @@
     "c_semana": "Week",
     "c_criterioId": "Way to score",
     "c_chegada": "Book arrival",
-    "c_entrega": "Book delivery"
+    "c_entrega": "Book delivery",
+    "c_tema": "Theme",
+    "c_presentes": "Present",
+    "c_vencedores": "Winners",
+    "c_doClube": "From Conversation Club"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2375,7 +2386,8 @@
     "S_acesso": "System access",
     "S_contratos": "Contracts",
     "S_champions": "CCA Champions",
-    "S_pedidos_livros": "Requested books"
+    "S_pedidos_livros": "Requested books",
+    "S_clube": "Conversation Club"
   },
   "tutorial": {
     "ver": "Help center",
@@ -2447,7 +2459,8 @@
     "conta_2": "Turn on two-step verification to protect your access.",
     "conta_3": "See which devices you are signed in on and sign out of those you do not use.",
     "fim_1": "To see the tutorial again, tap here. On a phone, tap your name and then Help center.",
-    "documentos_3": "Print attendance lists, diaries, grade sheets and the calendar here. Choose the class and the rest fills in."
+    "documentos_3": "Print attendance lists, diaries, grade sheets and the calendar here. Choose the class and the rest fills in.",
+    "escola_6": "In Conversation Club, create the session, search for the name and mark who came. The points go to CCA Champions on their own."
   },
   "busca_geral": {
     "rotulo": "General search",
@@ -2765,7 +2778,11 @@
     "remover_titulo": "Remove {{nome}}?",
     "remover_texto": "Points already entered still count.",
     "sem_criterios": "No ways to score yet.",
-    "trimestre_atual": "This quarter’s ranking"
+    "trimestre_atual": "This quarter’s ranking",
+    "do_clube": "{{n}} at this week's Conversation Club: +{{pontos}} points.",
+    "do_clube_nada": "Comes from Conversation Club attendance. Nothing this week.",
+    "abrir_clube": "Open Conversation Club",
+    "a_mao": "Entered by hand"
   },
   "gerador": {
     "descricao": "Lists, diaries, grade sheets and calendar ready to print.",
@@ -2846,5 +2863,48 @@
     "apagar": "Delete",
     "apagar_titulo": "Delete from the list?",
     "apagar_texto": "{{nome}} will be removed from the whole team's list."
+  },
+  "clube": {
+    "descricao": "Conversation classes with students from several classes. Attendance earns CCA Champions points.",
+    "novo": "New session",
+    "proximos": "Upcoming sessions",
+    "passados": "Past sessions",
+    "nenhum": "No sessions yet.",
+    "um_presente": "{{n}} present",
+    "n_presentes": "{{n}} present",
+    "falta_presenca": "Attendance missing",
+    "marcar_presenca": "Attendance",
+    "ver": "View",
+    "apagar": "Delete",
+    "apagar_titulo": "Delete this session?",
+    "apagar_texto": "It will be removed from the list.",
+    "apagar_com_pontos": "Attendance will be deleted, and this session's points will leave CCA Champions.",
+    "apagado": "Session deleted.",
+    "salvo": "Session saved.",
+    "salvar": "Save session",
+    "editar_titulo": "Edit session",
+    "editar_ajuda": "Attendance for this session is already saved, so the language can't change.",
+    "data": "Day",
+    "idioma": "Language",
+    "tema": "Theme (optional)",
+    "voltar": "See sessions",
+    "ainda_nao": "Attendance can be taken on the day of the session.",
+    "sem_alunos": "No class has registered students.",
+    "turma_vazia": "{{n}} class has no registered students yet and is not shown here. Its points can be entered as a number in CCA Champions.",
+    "turmas_vazias": "{{n}} classes have no registered students yet and are not shown here. Their points can be entered as a number in CCA Champions.",
+    "ir_champions": "Open CCA Champions",
+    "venceu_ajuda": "An activity winner earns {{n}} more points. There can be more than one.",
+    "venceu": "Won the activity",
+    "pontos": "Points for the classes",
+    "buscar": "Search student",
+    "buscar_dica": "Type a name. The search covers every class.",
+    "escolha": "Pick the student and attendance is saved right away. Each one earns {{n}} points for the class.",
+    "nao_achou": "No student with this name.",
+    "ja_marcado": "already marked",
+    "ninguem": "No one marked yet.",
+    "marcado": "{{nome}}'s attendance saved.",
+    "desmarcado": "{{nome}}'s attendance removed.",
+    "tirar": "Remove",
+    "presentes": "Present"
   }
 }

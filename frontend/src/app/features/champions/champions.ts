@@ -135,6 +135,7 @@ export class PaginaChampions {
   private readonly sessao = inject(SessaoService);
   protected readonly podeLancar = this.sessao.pode('champions:lancar');
   protected readonly podeEditar = this.sessao.pode('champions:editar');
+  protected readonly podeVerClube = this.sessao.pode('clube:ver');
   protected readonly podeVerPainel = this.sessao.pode('tv:ver');
   protected readonly hoje = hojeIso();
   protected readonly max = MAX;
@@ -170,7 +171,10 @@ export class PaginaChampions {
     if (!t) return 0;
     return this.pagina
       .value()!
-      .criterios.reduce((s, c) => s + this.itens()[c.id].quantidade * this.valor(t, c.id), 0);
+      .criterios.reduce(
+        (s, c) => s + this.itens()[c.id].quantidade * this.valor(t, c.id),
+        this.somadoNoClube(t),
+      );
   });
 
   /** O que já foi lançado mantém o valor daquela semana. */
@@ -181,7 +185,17 @@ export class PaginaChampions {
     );
   }
   protected somado(t: TurmaDaSemana): number {
-    return t.itens.reduce((s, i) => s + i.quantidade * i.pontos, 0);
+    return t.itens.reduce((s, i) => s + i.quantidade * i.pontos, 0) + this.somadoNoClube(t);
+  }
+  private somadoNoClube(t: TurmaDaSemana): number {
+    return t.clube.reduce((s, i) => s + i.pontos, 0);
+  }
+  protected doClube(t: TurmaDaSemana, criterioId: number) {
+    return t.clube.find((i) => i.criterioId === criterioId);
+  }
+  /** O que é do Conversation Club só se lança à mão em turma sem aluno cadastrado. */
+  protected aMao(t: TurmaDaSemana, c: CriterioChampions): boolean {
+    return !c.doClube || !t.alunos.length || t.itens.some((i) => i.criterioId === c.id);
   }
   protected async escolher(id: number): Promise<void> {
     if (id === this.turmaId() || !(await this.podeSair())) return;

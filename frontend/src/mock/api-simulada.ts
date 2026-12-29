@@ -47,6 +47,7 @@ import { rotasAnotacoes } from './anotacoes';
 import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
+import { rotasClube } from './clube';
 import { rotasGerador } from './gerador';
 import { soDaEscola } from './sem-exemplos';
 import { rotasTv } from './tv';
@@ -71,8 +72,11 @@ export function lerBanco(): Banco {
   try {
     const b = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Banco | null;
     if (b?.versao === VERSAO_BANCO) return b;
+    // A troca pelos dados da escola foi na versão 30 e só acontece uma vez.
+    const comFicticios = b && b.versao < 30;
     const migrado = b && migrar(b);
-    if (migrado) return comExemplos() ? migrado : soDaEscola(migrado, bancoDeExemplos());
+    if (migrado)
+      return comExemplos() || !comFicticios ? migrado : soDaEscola(migrado, bancoDeExemplos());
   } catch {
     // Conteúdo ilegível: recomeça do início.
   }
@@ -199,6 +203,7 @@ function atenderPessoa(
     rotasGerador(b, metodo, url, corpo, exigir, u) ??
     rotasTv(b, metodo, url, corpo, exigir, u) ??
     rotasChampions(b, metodo, url, corpo, exigir, u) ??
+    rotasClube(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??

@@ -1,0 +1,153 @@
+<ng-container *transloco="let t">
+  @if (dados(); as d) {
+    @let e = d.encontro;
+    <cca-cabecalho-pagina
+      [titulo]="e.tema || t('modulos.clube')"
+      [descricao]="
+        (e.data | dataLocal) +
+        ', ' +
+        e.inicio +
+        '–' +
+        e.fim +
+        ' · ' +
+        e.idioma +
+        ' · ' +
+        e.professor
+      "
+    >
+      <a mat-stroked-button routerLink="/conversation-club">{{ t('clube.voltar') }}</a>
+    </cca-cabecalho-pagina>
+    @if (e.podeMudar && !e.podeRegistrar) {
+      <p role="status">{{ t('clube.ainda_nao') }}</p>
+    }
+    @if (e.podeRegistrar) {
+      <section class="cartao pilha" aria-labelledby="titulo-marcar">
+        <div>
+          <h2 id="titulo-marcar">{{ t('clube.marcar_presenca') }}</h2>
+          <p class="suave">{{ t('clube.escolha', { n: d.pontos.presenca }) }}</p>
+        </div>
+        @if (d.alunos.length) {
+          <mat-form-field class="busca" appearance="outline">
+            <mat-label>{{ t('clube.buscar') }}</mat-label>
+            <input
+              matInput
+              #campo
+              type="text"
+              autocomplete="off"
+              enterkeyhint="done"
+              [matAutocomplete]="lista"
+              (input)="termo.set(campo.value)"
+            />
+            <mat-hint>{{ t('clube.buscar_dica') }}</mat-hint>
+            <mat-autocomplete
+              #lista="matAutocomplete"
+              autoActiveFirstOption
+              [aria-label]="t('clube.buscar')"
+              [displayWith]="vazio"
+              (optionSelected)="escolher($event)"
+            >
+              @for (a of achados(); track a.id) {
+                <mat-option [value]="a" [disabled]="a.marcado">
+                  <strong>{{ a.nome }}</strong>
+                  <span class="suave detalhe"
+                    ><span aria-hidden="true">{{ a.emoji }}</span> {{ a.turma }}
+                    @if (a.marcado) {
+                      · {{ t('clube.ja_marcado') }}
+                    }
+                  </span>
+                </mat-option>
+              }
+              @if (termo().trim() && !achados().length) {
+                <mat-option disabled>{{ t('clube.nao_achou') }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+        } @else {
+          <cca-estado tipo="vazio" [mensagem]="t('clube.sem_alunos')" />
+        }
+        @if (d.semAlunos) {
+          <p class="suave">
+            {{
+              t(d.semAlunos === 1 ? 'clube.turma_vazia' : 'clube.turmas_vazias', { n: d.semAlunos })
+            }}
+            @if (podeVerChampions) {
+              <a routerLink="/champions">{{ t('clube.ir_champions') }}</a>
+            }
+          </p>
+        }
+      </section>
+    }
+    <section class="cartao pilha" aria-labelledby="titulo-presentes">
+      <div>
+        <h2 id="titulo-presentes">{{ t('clube.presentes') }} ({{ d.presentes.length }})</h2>
+        @if (e.podeRegistrar && d.presentes.length) {
+          <p class="suave">{{ t('clube.venceu_ajuda', { n: d.pontos.vencedor }) }}</p>
+        }
+      </div>
+      <ul class="itens">
+        @for (a of presentes(); track a.id) {
+          <li>
+            <div>
+              <strong>{{ a.nome }}</strong>
+              <span class="suave"
+                ><span aria-hidden="true">{{ a.emoji }}</span> {{ a.turma }}</span
+              >
+            </div>
+            <span class="acoes">
+              @if (e.podeRegistrar) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [attr.aria-pressed]="a.venceu"
+                  [attr.aria-label]="t('clube.venceu') + ': ' + a.nome"
+                  (click)="trocarVitoria(a)"
+                >
+                  <span aria-hidden="true">{{ a.venceu ? '★' : '☆' }}</span> {{ t('clube.venceu') }}
+                </button>
+                <button
+                  mat-button
+                  type="button"
+                  [attr.aria-label]="t('clube.tirar') + ': ' + a.nome"
+                  (click)="tirar(a)"
+                >
+                  {{ t('clube.tirar') }}
+                </button>
+              } @else if (a.venceu) {
+                <span>★ {{ t('clube.venceu') }}</span>
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="suave">{{ t('clube.ninguem') }}</li>
+        }
+      </ul>
+    </section>
+    @if (pontos().length) {
+      <section class="cartao pilha" aria-labelledby="titulo-pontos">
+        <h2 id="titulo-pontos">{{ t('clube.pontos') }}</h2>
+        <ul class="itens">
+          @for (g of pontos(); track g.turmaId) {
+            <li>
+              <span
+                ><span aria-hidden="true">{{ g.emoji }}</span> {{ g.turma }}</span
+              >
+              <strong>{{ t('champions.n_pontos', { n: g.total }) }}</strong>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (naoExiste()) {
+    <cca-estado tipo="nao_encontrado"
+      ><a mat-stroked-button routerLink="/conversation-club">{{ t('clube.voltar') }}</a></cca-estado
+    >
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>

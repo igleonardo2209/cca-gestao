@@ -41,7 +41,8 @@
     "matriculas": "Matrículas",
     "tv": "Paneles",
     "champions": "CCA Champions",
-    "gerador": "Generador de documentos"
+    "gerador": "Generador de documentos",
+    "clube": "Conversation Club"
   },
   "menu": {
     "principal": "Menú principal",
@@ -256,7 +257,11 @@
     "contrato_cancelado": "Este contrato fue cancelado.",
     "campo_desconhecido": "El sistema no conoce estos campos entre corchetes: {{campos}}.",
     "copia_tipo": "La copia debe ser PDF, JPG o PNG.",
-    "usuario_em_uso": "Este nombre de usuario ya se usa en otro acceso."
+    "usuario_em_uso": "Este nombre de usuario ya se usa en otro acceso.",
+    "pontos_do_clube": "Estos puntos vienen de la asistencia al Conversation Club.",
+    "encontro_repetido": "Este profesor ya tiene un encuentro en este horario.",
+    "encontro_com_presenca": "La asistencia ya está guardada: el idioma no cambia y el día no puede ser futuro.",
+    "encontro_futuro": "La asistencia solo se puede marcar el día del encuentro o después."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1706,7 +1711,9 @@
     "champions:ver": "Ver CCA Champions",
     "champions:editar": "Cambiar las formas de sumar en CCA Champions",
     "gerador:ver": "Generar e imprimir documentos de clase",
-    "gerador:editar": "Pedir materiales y libros en el generador"
+    "gerador:editar": "Pedir materiales y libros en el generador",
+    "clube:ver": "Ver el Conversation Club",
+    "clube:marcar": "Crear encuentros del Conversation Club y marcar la asistencia"
   },
   "historico": {
     "titulo": "Historial de cambios",
@@ -2258,7 +2265,11 @@
     "c_semana": "Semana",
     "c_criterioId": "Forma de sumar",
     "c_chegada": "Llegada del libro",
-    "c_entrega": "Entrega del libro"
+    "c_entrega": "Entrega del libro",
+    "c_tema": "Tema",
+    "c_presentes": "Presentes",
+    "c_vencedores": "Ganadores",
+    "c_doClube": "Origen en Conversation Club"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2375,7 +2386,8 @@
     "S_acesso": "Acceso al sistema",
     "S_contratos": "Contratos",
     "S_champions": "CCA Champions",
-    "S_pedidos_livros": "Libros solicitados"
+    "S_pedidos_livros": "Libros solicitados",
+    "S_clube": "Conversation Club"
   },
   "tutorial": {
     "ver": "Centro de ayuda",
@@ -2447,7 +2459,8 @@
     "conta_2": "Activa la verificación en dos pasos para proteger tu acceso.",
     "conta_3": "Mira en qué dispositivos estás conectado y sal de los que no usas.",
     "fim_1": "Para volver a ver el tutorial, toca aquí. En el celular, toca tu nombre y luego el centro de ayuda.",
-    "documentos_3": "Aquí imprime lista de asistencia, diario, tabla de notas y calendario. Elija el grupo y el resto se completa."
+    "documentos_3": "Aquí imprime lista de asistencia, diario, tabla de notas y calendario. Elija el grupo y el resto se completa.",
+    "escola_6": "En Conversation Club, crea el encuentro, busca el nombre y marca quién vino. Los puntos van solos a CCA Champions."
   },
   "busca_geral": {
     "rotulo": "Búsqueda general",
@@ -2765,7 +2778,11 @@
     "remover_titulo": "¿Quitar {{nome}}?",
     "remover_texto": "Los puntos ya cargados siguen valiendo.",
     "sem_criterios": "Ninguna forma de sumar registrada.",
-    "trimestre_atual": "Clasificación de este trimestre"
+    "trimestre_atual": "Clasificación de este trimestre",
+    "do_clube": "{{n}} en el Conversation Club de esta semana: +{{pontos}} puntos.",
+    "do_clube_nada": "Viene de la asistencia al Conversation Club. Nada esta semana.",
+    "abrir_clube": "Abrir Conversation Club",
+    "a_mao": "Cargado a mano"
   },
   "gerador": {
     "descricao": "Listas, diarios, tablas de notas y calendario listos para imprimir.",
@@ -2846,5 +2863,48 @@
     "apagar": "Borrar",
     "apagar_titulo": "¿Borrar de la lista?",
     "apagar_texto": "{{nome}} sale de la lista de todo el equipo."
+  },
+  "clube": {
+    "descricao": "Clases de conversación con alumnos de varios grupos. La asistencia da puntos en CCA Champions.",
+    "novo": "Nuevo encuentro",
+    "proximos": "Próximos encuentros",
+    "passados": "Encuentros realizados",
+    "nenhum": "Ningún encuentro todavía.",
+    "um_presente": "{{n}} presente",
+    "n_presentes": "{{n}} presentes",
+    "falta_presenca": "Falta la asistencia",
+    "marcar_presenca": "Asistencia",
+    "ver": "Ver",
+    "apagar": "Eliminar",
+    "apagar_titulo": "¿Eliminar este encuentro?",
+    "apagar_texto": "Saldrá de la lista.",
+    "apagar_com_pontos": "Se borrará la asistencia, y los puntos de este encuentro saldrán de CCA Champions.",
+    "apagado": "Encuentro eliminado.",
+    "salvo": "Encuentro guardado.",
+    "salvar": "Guardar encuentro",
+    "editar_titulo": "Editar encuentro",
+    "editar_ajuda": "La asistencia de este encuentro ya está guardada. Por eso el idioma no cambia.",
+    "data": "Día",
+    "idioma": "Idioma",
+    "tema": "Tema (opcional)",
+    "voltar": "Ver encuentros",
+    "ainda_nao": "La asistencia se podrá marcar el día del encuentro.",
+    "sem_alunos": "Ningún grupo tiene alumnos registrados.",
+    "turma_vazia": "{{n}} grupo todavía no tiene alumnos registrados y no aparece aquí. Sus puntos se pueden cargar por cantidad en CCA Champions.",
+    "turmas_vazias": "{{n}} grupos todavía no tienen alumnos registrados y no aparecen aquí. Sus puntos se pueden cargar por cantidad en CCA Champions.",
+    "ir_champions": "Abrir CCA Champions",
+    "venceu_ajuda": "El ganador de la dinámica vale {{n}} puntos más. Puede ser más de uno.",
+    "venceu": "Ganó la dinámica",
+    "pontos": "Puntos para los grupos",
+    "buscar": "Buscar alumno",
+    "buscar_dica": "Escribe el nombre. La búsqueda abarca todos los grupos.",
+    "escolha": "Elige al alumno y la asistencia queda guardada. Cada una vale {{n}} puntos para el grupo.",
+    "nao_achou": "Ningún alumno con este nombre.",
+    "ja_marcado": "ya marcado",
+    "ninguem": "Nadie marcado todavía.",
+    "marcado": "Asistencia de {{nome}} guardada.",
+    "desmarcado": "Asistencia de {{nome}} quitada.",
+    "tirar": "Quitar",
+    "presentes": "Presentes"
   }
 }

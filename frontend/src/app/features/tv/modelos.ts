@@ -77,6 +77,8 @@ export interface CriterioChampions {
   id: number;
   nome: string;
   pontos: number;
+  /** Vem da presença no Conversation Club, não do lançamento à mão. */
+  doClube?: 'PRESENCA' | 'VENCEDOR';
 }
 /** Tudo o que a tela da recepção mostra, e nada além disso. */
 export interface TelaTv {
@@ -107,6 +109,8 @@ export interface TurmaDaSemana {
   professor: string;
   alunos: { id: number; nome: string }[];
   itens: (ItemSemana & { pontos: number })[];
+  /** O que veio do Conversation Club na semana. `pontos` já é o total. */
+  clube: { criterioId: number; quantidade: number; pontos: number }[];
 }
 export interface SemanaChampions {
   /** Segunda-feira. */

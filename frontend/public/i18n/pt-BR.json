@@ -41,7 +41,8 @@
     "matriculas": "Matrículas",
     "tv": "Painéis",
     "champions": "CCA Champions",
-    "gerador": "Gerador de documentos"
+    "gerador": "Gerador de documentos",
+    "clube": "Conversation Club"
   },
   "menu": {
     "principal": "Menu principal",
@@ -256,7 +257,11 @@
     "contrato_cancelado": "Este contrato foi cancelado.",
     "campo_desconhecido": "O sistema não conhece estes campos entre colchetes: {{campos}}.",
     "copia_tipo": "A cópia precisa ser PDF, JPG ou PNG.",
-    "usuario_em_uso": "Este nome de usuário já é usado em outro acesso."
+    "usuario_em_uso": "Este nome de usuário já é usado em outro acesso.",
+    "pontos_do_clube": "Estes pontos vêm da presença no Conversation Club.",
+    "encontro_repetido": "Este professor já tem um encontro neste horário.",
+    "encontro_com_presenca": "A presença já foi salva: o idioma não muda e o dia não pode ser futuro.",
+    "encontro_futuro": "A presença só pode ser marcada no dia do encontro ou depois."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1706,7 +1711,9 @@
     "champions:ver": "Ver o CCA Champions",
     "champions:editar": "Alterar as formas de pontuar do CCA Champions",
     "gerador:ver": "Gerar e imprimir documentos de aula",
-    "gerador:editar": "Pedir materiais e livros no gerador"
+    "gerador:editar": "Pedir materiais e livros no gerador",
+    "clube:ver": "Ver o Conversation Club",
+    "clube:marcar": "Criar encontros do Conversation Club e marcar a presença"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -2258,7 +2265,11 @@
     "c_semana": "Semana",
     "c_criterioId": "Forma de pontuar",
     "c_chegada": "Chegada do livro",
-    "c_entrega": "Entrega do livro"
+    "c_entrega": "Entrega do livro",
+    "c_tema": "Tema",
+    "c_presentes": "Presentes",
+    "c_vencedores": "Vencedores",
+    "c_doClube": "Origem no Conversation Club"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2375,7 +2386,8 @@
     "S_acesso": "Acesso ao sistema",
     "S_contratos": "Contratos",
     "S_champions": "CCA Champions",
-    "S_pedidos_livros": "Livros solicitados"
+    "S_pedidos_livros": "Livros solicitados",
+    "S_clube": "Conversation Club"
   },
   "tutorial": {
     "ver": "Central de ajuda",
@@ -2447,7 +2459,8 @@
     "conta_2": "Ligue a verificação em duas etapas para proteger seu acesso.",
     "conta_3": "Veja em quais aparelhos você está conectado e saia dos que não usa.",
     "fim_1": "Para rever o tutorial, toque aqui. No celular, toque no seu nome e depois em Central de ajuda.",
-    "documentos_3": "Aqui você imprime lista de presença, diário, tabela de notas e calendário. Escolha a turma e o resto se preenche."
+    "documentos_3": "Aqui você imprime lista de presença, diário, tabela de notas e calendário. Escolha a turma e o resto se preenche.",
+    "escola_6": "No Conversation Club, crie o encontro, pesquise o nome e marque quem veio. Os pontos vão sozinhos para o CCA Champions."
   },
   "busca_geral": {
     "rotulo": "Busca geral",
@@ -2765,7 +2778,11 @@
     "remover_titulo": "Remover {{nome}}?",
     "remover_texto": "Os pontos já lançados continuam valendo.",
     "sem_criterios": "Nenhuma forma de pontuar cadastrada.",
-    "trimestre_atual": "Classificação deste trimestre"
+    "trimestre_atual": "Classificação deste trimestre",
+    "do_clube": "{{n}} no Conversation Club desta semana: +{{pontos}} pontos.",
+    "do_clube_nada": "Vem da presença no Conversation Club. Nada nesta semana.",
+    "abrir_clube": "Abrir o Conversation Club",
+    "a_mao": "Lançado à mão"
   },
   "gerador": {
     "descricao": "Listas, diários, tabelas de notas e calendário prontos para imprimir.",
@@ -2846,5 +2863,48 @@
     "apagar": "Apagar",
     "apagar_titulo": "Apagar da lista?",
     "apagar_texto": "{{nome}} sai da lista de toda a equipe."
+  },
+  "clube": {
+    "descricao": "Aulas de conversação com alunos de várias turmas. A presença vira pontos no CCA Champions.",
+    "novo": "Novo encontro",
+    "proximos": "Próximos encontros",
+    "passados": "Encontros realizados",
+    "nenhum": "Nenhum encontro ainda.",
+    "um_presente": "{{n}} presente",
+    "n_presentes": "{{n}} presentes",
+    "falta_presenca": "Falta a presença",
+    "marcar_presenca": "Presença",
+    "ver": "Ver",
+    "apagar": "Excluir",
+    "apagar_titulo": "Excluir este encontro?",
+    "apagar_texto": "Ele sai da lista.",
+    "apagar_com_pontos": "A presença será apagada, e os pontos deste encontro saem do CCA Champions.",
+    "apagado": "Encontro excluído.",
+    "salvo": "Encontro salvo.",
+    "salvar": "Salvar encontro",
+    "editar_titulo": "Editar encontro",
+    "editar_ajuda": "A presença deste encontro já foi salva. Por isso o idioma não muda.",
+    "data": "Dia",
+    "idioma": "Idioma",
+    "tema": "Tema (opcional)",
+    "voltar": "Ver encontros",
+    "ainda_nao": "A presença poderá ser marcada no dia do encontro.",
+    "sem_alunos": "Nenhuma turma tem alunos cadastrados.",
+    "turma_vazia": "{{n}} turma ainda não tem alunos cadastrados e não aparece aqui. Os pontos dela podem ser lançados por quantidade no CCA Champions.",
+    "turmas_vazias": "{{n}} turmas ainda não têm alunos cadastrados e não aparecem aqui. Os pontos delas podem ser lançados por quantidade no CCA Champions.",
+    "ir_champions": "Abrir o CCA Champions",
+    "venceu_ajuda": "Vencedor da dinâmica vale mais {{n}} pontos. Pode ser mais de um.",
+    "venceu": "Venceu a dinâmica",
+    "pontos": "Pontos para as turmas",
+    "buscar": "Pesquisar aluno",
+    "buscar_dica": "Digite o nome. A busca olha todas as turmas.",
+    "escolha": "Escolha o aluno e a presença já fica salva. Cada uma vale {{n}} pontos para a turma.",
+    "nao_achou": "Nenhum aluno com este nome.",
+    "ja_marcado": "já marcado",
+    "ninguem": "Ninguém marcado ainda.",
+    "marcado": "Presença de {{nome}} salva.",
+    "desmarcado": "Presença de {{nome}} retirada.",
+    "tirar": "Tirar",
+    "presentes": "Presentes"
   }
 }

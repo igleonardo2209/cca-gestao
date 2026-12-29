@@ -46,6 +46,7 @@ import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
 import type { AnotacaoGravada } from './anotacoes';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
+import type { EncontroGravado } from './clube';
 import type { ReposicaoGravada } from './reposicoes';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
 import { notasIniciais } from './notas-iniciais';
@@ -62,7 +63,7 @@ import {
 } from '../app/features/materiais/modelos';
 import { AjustesTv, AvisoTv, CriterioChampions } from '../app/features/tv/modelos';
 import type { PontosGravados } from './champions';
-import { exemplosDaTv, tvInicial } from './tv-inicial';
+import { comClube, exemplosDaTv, tvInicial } from './tv-inicial';
 import { PRIMEIRA_TV } from './usuarios';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
@@ -139,6 +140,8 @@ export interface Banco {
   avisosTv: AvisoTv[];
   championsCriterios: CriterioChampions[];
   championsPontos: PontosGravados[];
+  /** Conversation Club. */
+  encontros: EncontroGravado[];
   /** Listas do gerador de documentos. */
   materiaisPedidos: MaterialGravado[];
   pedidosLivros: PedidoLivroGravado[];
@@ -166,7 +169,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 30;
+export const VERSAO_BANCO = 31;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -317,7 +320,8 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 27) comContratos(b);
   if (b.versao < 28) comPippa(b);
   if (b.versao < 29) comTv(b);
-  comGerador(b);
+  if (b.versao < 30) comGerador(b);
+  comClube(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -649,6 +653,8 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'reposicoes:marcar',
       'champions:ver',
       'champions:lancar',
+      'clube:ver',
+      'clube:marcar',
       'calendario:editar',
       'fechamento:revisar',
       'notas:reabrir',
@@ -681,6 +687,8 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'reposicoes:marcar',
       'champions:ver',
       'champions:lancar',
+      'clube:ver',
+      'clube:marcar',
       'materiais:editar',
       ...GERADOR,
     ],
@@ -699,6 +707,8 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'reposicoes:marcar',
       'champions:ver',
       'champions:lancar',
+      'clube:ver',
+      'clube:marcar',
       ...GERADOR,
     ],
   },

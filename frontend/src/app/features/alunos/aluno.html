@@ -282,6 +282,10 @@
       <cca-lista-reposicoes [alunoId]="a.id" [noPerfil]="true" (mudou)="pagina.reload()" />
     }
 
+    @if (podeClube) {
+      <cca-idas-aluno [alunoId]="a.id" />
+    }
+
     @if (podeAnotacoes) {
       <cca-anotacoes [alunoId]="a.id" [nome]="a.nome" />
     }

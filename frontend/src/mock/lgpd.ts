@@ -355,6 +355,13 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
       ]),
   );
   incluir(
+    'clube',
+    ['data', 'conteudo', 'resultado'],
+    b.encontros
+      .filter((e) => e.presentes.some((p) => p.alunoId === id))
+      .map((e) => [e.data, e.tema, e.vencedores.includes(id) ? 'VENCEU' : 'PRESENTE']),
+  );
+  incluir(
     'imagem',
     ['data', 'revogadaEm'],
     b.consentimentos.filter((c) => c.alunoId === id).map((c) => [c.data, c.revogadaEm]),

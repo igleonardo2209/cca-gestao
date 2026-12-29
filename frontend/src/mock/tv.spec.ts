@@ -41,6 +41,9 @@ const lancar = (turma: number, itens: Partial<ItemSemana>[], semana = HOJE) =>
 beforeEach(() => {
   b = bancoDeExemplos();
   b.championsPontos = [];
+  // O Conversation Club tem testes próprios; aqui, as três formas são lançadas à mão.
+  b.encontros = [];
+  for (const c of b.championsCriterios) delete c.doClube;
 });
 
 describe('conta da TV', () => {

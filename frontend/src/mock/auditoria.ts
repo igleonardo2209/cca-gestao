@@ -148,6 +148,11 @@ export const COLECOES: Record<string, Colecao> = {
     texto: (b, x) => `${b.turmas.find((t) => t.id === x['turmaId'])?.nome} · ${x['semana']}`,
     rota: () => '/champions',
   },
+  encontros: {
+    modulo: 'clube',
+    texto: (_, x) => [x['data'], x['tema']].filter(Boolean).join(' · '),
+    rota: (x) => `/conversation-club/${x['id']}`,
+  },
   fotos: {
     modulo: 'fotos',
     chave: (x) => `${x['dono']}-${x['id']}`,

@@ -138,6 +138,7 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'champions:lancar', ...T },
     { codigo: 'champions:editar' },
   ),
+  grupo('clube', ver('clube', T), { codigo: 'clube:marcar', ...T }),
   grupo('tv', ver('tv'), { codigo: 'tv:editar' }),
   grupo('mural', ver('mural')),
   grupo('documentos', ver('documentos', TODAS)),

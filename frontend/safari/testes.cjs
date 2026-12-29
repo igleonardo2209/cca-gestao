@@ -8,6 +8,8 @@ const PAG = [
   '/mural',
   '/paineis',
   '/champions',
+  '/conversation-club',
+  '/conversation-club/1',
   '/calendario',
   '/calendario?visao=semana',
   '/calendario?visao=lista',
@@ -1107,6 +1109,25 @@ T['avisos dos painéis e pontos do Champions'] = async (f) => {
   await f.foto('tv-pontos');
   await f.tocar('botao', 'Salvar pontos');
   await f.achar('texto', 'Pontos salvos.');
+};
+
+T['Conversation Club'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/conversation-club');
+  await f.ok('encontros');
+  await f.foto('clube-lista');
+  await f.tocar('botao', 'Novo encontro');
+  await f.ok('janela do encontro');
+  await f.foto('clube-janela');
+  await f.tocar('botao', 'Cancelar', D);
+  await f.ir('/conversation-club/5');
+  await f.escrever('Pesquisar aluno', 'gabri');
+  await f.tocar('texto', 'Gabriela Souto');
+  await f.achar('texto', 'Presença de Gabriela Souto salva.');
+  await f.tocar('botao', /Venceu a dinâmica/);
+  await f.achar('texto', '15 pontos');
+  await f.ok('presença');
+  await f.foto('clube-presenca');
 };
 
 T['gerador de documentos'] = async (f) => {

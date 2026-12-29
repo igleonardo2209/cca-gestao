@@ -303,6 +303,20 @@ export const routes: Routes = [
           import('./features/champions/champions').then((m) => m.PaginaChampions),
       },
       {
+        path: 'conversation-club',
+        canActivate: [exigePermissao('clube:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/clube/clube').then((m) => m.PaginaClube),
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./features/clube/encontro').then((m) => m.PaginaEncontro),
+          },
+        ],
+      },
+      {
         path: 'mural',
         canActivate: [exigePermissao('mural:ver')],
         loadComponent: () => import('./features/mural/mural').then((m) => m.PaginaMural),
