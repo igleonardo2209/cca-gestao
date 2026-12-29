@@ -29,6 +29,7 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Em Professores, cada turma é um botão com o emoji dela, que abre o perfil da turma. Vale no cartão e na ficha.
 - O dashboard cumprimenta com bom dia, boa tarde ou boa noite, conforme a hora, nos três idiomas.
 - Perfil "Coordenador/Professor": vê a escola toda e, nas próprias turmas, faz a chamada, justifica faltas e planeja. O perfil "Coordenação" continua igual. O link de teste tem um botão para cada um.
 - Conversation Club: encontros com alunos de todas as turmas. A presença é marcada pesquisando o nome do aluno e já fica salva; os pontos vão sozinhos para a turma no CCA Champions.

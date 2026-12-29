@@ -272,8 +272,15 @@ test('professores e funcionários em cartões: busca pela turma, lista e ficha',
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Abrir ficha: Renata Vilar' })).toBeVisible();
   await page.getByRole('button', { name: 'Cartões' }).click();
-  await cartoes.getByRole('link').click();
+  // Cada turma é um botão que abre o perfil dela; o resto do cartão abre a ficha.
+  await cartoes.getByRole('link', { name: 'Peru' }).click();
+  await expect(page).toHaveURL(/turmas\/\d+$/);
+  await expect(page.getByRole('heading', { name: /Peru/, level: 1 })).toBeVisible();
+  await page.goBack();
+  await page.getByLabel('Buscar').fill('peru');
+  await cartoes.getByText('Espanhol').click({ force: true });
   await expect(page).toHaveURL(/professores\/\d+$/);
+  await expect(page.locator('main').getByRole('link', { name: 'Peru' })).toBeVisible();
   await expect(page.locator('.perfil')).toContainText('Idiomas que leciona');
   await semProblemas(page);
 

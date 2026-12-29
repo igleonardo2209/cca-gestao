@@ -137,11 +137,17 @@ export function turmasDoProfessor(b: Banco, id: number): TurmaDoProfessor[] {
   const hoje = hojeIso();
   return b.turmas
     .filter((t) => t.situacao === 'ATIVA')
-    .flatMap(({ id: turmaId, nome, horarios, professorId, substituicoes }) => [
-      ...(professorId === id ? [{ id: turmaId, nome, horarios, substituicao: null }] : []),
+    .flatMap(({ id: turmaId, nome, emoji, horarios, professorId, substituicoes }) => [
+      ...(professorId === id ? [{ id: turmaId, nome, emoji, horarios, substituicao: null }] : []),
       ...substituicoes
         .filter((s) => s.substitutoId === id && s.fim >= hoje)
-        .map(({ inicio, fim }) => ({ id: turmaId, nome, horarios, substituicao: { inicio, fim } })),
+        .map(({ inicio, fim }) => ({
+          id: turmaId,
+          nome,
+          emoji,
+          horarios,
+          substituicao: { inicio, fim },
+        })),
     ]);
 }
 

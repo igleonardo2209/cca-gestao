@@ -15,12 +15,14 @@ import { DataLocalPipe, MascaraPipe } from '../../shared/formatos';
 import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { DIAS, enderecoTexto } from '../../shared/modelos-pessoa';
+import { BotaoTurma } from '../turmas/botao-turma';
 import { EquipeService } from './equipe.service';
 import { JanelaAusencia } from './janela-ausencia';
 import { Ausencia, Colaborador, TipoEquipe } from './modelos';
 
 @Component({
   imports: [
+    BotaoTurma,
     FotoPerfil,
     CabecalhoPagina,
     DataLocalPipe,

@@ -42,7 +42,7 @@ Matrícula e rematrícula com contrato (D68), reposição de aula (D66) e tarefa
 
 O CCA Champions tinha sido adiado (D43) e voltou com os painéis (D70).
 
-Saudação do dashboard conforme a hora.
+Turmas do professor como botões; saudação do dashboard conforme a hora.
 
 Dois perfis de coordenação: com e sem aulas (D75).
 

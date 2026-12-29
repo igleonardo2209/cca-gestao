@@ -100,6 +100,7 @@ export interface TurmaDoAluno {
 export interface TurmaDoProfessor {
   id: number;
   nome: string;
+  emoji: string;
   horarios: Horario[];
   /** Preenchido quando a turma é de outro professor. */
   substituicao: { inicio: string; fim: string } | null;

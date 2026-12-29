@@ -53,7 +53,7 @@ import { Icone } from './icone';
       border-color: var(--azul);
       box-shadow: 0 6px 18px light-dark(#0a10301f, #0006);
     }
-    article:focus-within:has(:focus-visible) {
+    article:has(.titulo a:focus-visible) {
       outline: 2px solid var(--primaria);
       outline-offset: 2px;
     }

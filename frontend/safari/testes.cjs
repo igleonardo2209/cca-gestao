@@ -204,6 +204,10 @@ T['professores e funcionários em cartões'] = async (f) => {
   await f.achar('texto', 'Resultados: 3');
   await f.ok('professores em cartões');
   await f.foto('professores-cartoes');
+  await f.tocar('link', 'Peru');
+  await f.achar('titulo', /Peru/);
+  await f.ok('turma aberta pelo cartão do professor');
+  await f.ir('/professores');
   await f.tocar('link', 'Renata Vilar');
   await f.achar('titulo', 'Renata Vilar');
   await f.ok('ficha do professor');

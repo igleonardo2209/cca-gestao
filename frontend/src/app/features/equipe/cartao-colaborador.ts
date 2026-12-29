@@ -10,13 +10,14 @@ import {
 import { CartaoPessoa } from '../../shared/cartao-pessoa';
 import { MascaraPipe } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
+import { BotaoTurma } from '../turmas/botao-turma';
 import { tomDoIdioma } from '../turmas/tom-idioma';
 import { Colaborador } from './modelos';
 
 /** Professor ou funcionário na lista. */
 @Component({
   selector: 'cca-cartao-colaborador',
-  imports: [CartaoPessoa, Icone, MascaraPipe, TranslocoDirective],
+  imports: [BotaoTurma, CartaoPessoa, Icone, MascaraPipe, TranslocoDirective],
   host: { style: 'display: block; height: 100%' },
   template: `
     @let c = colaborador();
@@ -39,12 +40,16 @@ import { Colaborador } from './modelos';
             }
           </span>
         </li>
-        <li [class.suave]="!turmas()">
+        <li [class.suave]="!turmas().length">
           <cca-icone [desenho]="icones.turmas" />
-          <span
-            ><span class="so-leitor">{{ t('modulos.turmas') }}: </span
-            >{{ turmas() || t('equipe.sem_turmas') }}</span
-          >
+          <span class="turmas"
+            ><span class="so-leitor">{{ t('modulos.turmas') }}: </span>
+            @for (x of turmas(); track x.id) {
+              <cca-botao-turma [turma]="x" />
+            } @empty {
+              {{ t('equipe.sem_turmas') }}
+            }
+          </span>
         </li>
       } @else {
         <li>
@@ -77,7 +82,8 @@ import { Colaborador } from './modelos';
     </cca-cartao-pessoa>
   `,
   styles: `
-    .idiomas {
+    .idiomas,
+    .turmas {
       display: flex;
       flex-wrap: wrap;
       gap: 4px 6px;
@@ -97,9 +103,8 @@ export class CartaoColaborador {
     telefone: mdiPhoneOutline,
     email: mdiEmailOutline,
   };
-  protected readonly turmas = computed(() =>
-    this.colaborador()
-      .turmas.map((x) => x.nome)
-      .join(', '),
-  );
+  /** Quem substitui mais de uma vez na mesma turma aparece uma vez só. */
+  protected readonly turmas = computed(() => [
+    ...new Map(this.colaborador().turmas.map((x) => [x.id, x])).values(),
+  ]);
 }

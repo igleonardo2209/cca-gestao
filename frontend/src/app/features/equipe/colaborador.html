@@ -110,7 +110,7 @@
           @for (x of c.turmas; track $index) {
             <li>
               <span>
-                <a class="ir" [routerLink]="['/turmas', x.id]">{{ x.nome }}</a>
+                <cca-botao-turma [turma]="x" />
                 <span class="suave">{{ x.horarios | horarios }}</span>
                 @if (x.substituicao; as s) {
                   <span class="suave"
