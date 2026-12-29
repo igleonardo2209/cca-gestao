@@ -313,10 +313,14 @@ describe('observações do professor sobre o aluno', () => {
     expect(listar().lista).toHaveLength(2);
   });
 
-  it('secretaria não vê, e o professor só alcança os próprios alunos', () => {
+  it('secretaria só lê, e o professor só alcança os próprios alunos', () => {
     expect(falha(() => chamar('GET', 'alunos/5/anotacoes'))).toBe('nao_encontrado');
     entrar('secretaria');
-    expect(falha(listar)).toBe('sem_permissao');
+    const { podeEscrever, lista } = listar();
+    expect(podeEscrever).toBe(false);
+    expect(lista).toHaveLength(2);
+    expect(lista.some((x) => x.podeEditar || x.podeExcluir)).toBe(false);
+    expect(falha(() => chamar('POST', 'alunos/1/anotacoes', { texto: 'x' }))).toBe('sem_permissao');
     // Não vaza pela ficha.
     expect(JSON.stringify(chamar('GET', 'alunos/1'))).not.toContain('Participa bem');
   });
@@ -401,5 +405,20 @@ describe('observações do professor sobre o aluno', () => {
     chamar('PUT', `${url}/conteudo`, { ...a, tarefaUnidade: 3 });
     const depois = chamar<Lancamento>('GET', 'turmas/1/notas/2');
     expect(depois.alunos.some((x) => x.celulas.some((c) => c.calculada !== null))).toBe(true);
+  });
+
+  it('da versão 21: secretaria passa a ver observações, livros infantis ganham 8 unidades e o resto fica', () => {
+    const antiga = structuredClone(b);
+    antiga.versao = 21;
+    antiga.cargos.SECRETARIA.permissoes = ['alunos:ver'];
+    const infantil = (x: Banco, id: number) => x.livros.find((l) => l.id === id)!;
+    infantil(antiga, 7).rascunho!.unidades = null;
+    infantil(antiga, 8).rascunho!.unidades = 10;
+    const aulas = structuredClone(antiga.aulas);
+    b = migrar(antiga)!;
+    expect(b.cargos.SECRETARIA.permissoes).toEqual(['alunos:ver', 'anotacoes:ver']);
+    expect([7, 8].map((id) => infantil(b, id).rascunho!.unidades)).toEqual([8, 10]);
+    // As unidades que os professores já escolheram continuam.
+    expect(b.aulas).toEqual(aulas);
   });
 });

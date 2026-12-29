@@ -284,7 +284,9 @@ test('professores e funcionários em cartões: busca pela turma, lista e ficha',
   await semProblemas(page);
 });
 
-test('observações do professor: escrever, editar, excluir e quem não vê', async ({ page }) => {
+test('observações do professor: escrever, editar, excluir, e a secretaria só lê', async ({
+  page,
+}) => {
   await entrarComo(page, 'Professor');
   await page.goto('/alunos/1');
   const secao = page.getByRole('region', { name: 'Observações do professor' });
@@ -316,6 +318,7 @@ test('observações do professor: escrever, editar, excluir e quem não vê', as
   });
   await entrarComo(page, 'Secretaria');
   await page.goto('/alunos/1');
-  await expect(page.getByRole('heading', { name: 'Responsáveis' })).toBeVisible();
-  await expect(secao).toHaveCount(0);
+  await expect(secao.getByRole('listitem')).toHaveCount(2);
+  await expect(secao.getByRole('button')).toHaveCount(0);
+  await semProblemas(page);
 });

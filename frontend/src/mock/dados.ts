@@ -135,7 +135,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 21;
+export const VERSAO_BANCO = 22;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -229,12 +229,16 @@ const espacio = (volume: string): Avaliacao => {
   };
 };
 
+/** Guess What e Global Changer, informado pela escola em 29/12/2026. Unidades por prova e critérios ainda faltam. */
+const UNIDADES_INFANTIS = 8;
+
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
   if (b.versao < 18 || b.versao >= VERSAO_BANCO) return null;
   if (b.versao === 18) provasDoEspacio(b);
   if (b.versao < 20) tarefasEAnotacoes(b);
-  notaPelasTarefas(b);
+  if (b.versao < 21) notaPelasTarefas(b);
+  secretariaELivrosInfantis(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -258,6 +262,15 @@ function notaPelasTarefas(b: Banco): void {
     const c = a?.criterios.find((x) => /^(workbook|libro de ejercicios)$/i.test(x.nome));
     if (c) c.tarefas = true;
   }
+}
+function secretariaELivrosInfantis(b: Banco): void {
+  const { permissoes } = b.cargos.SECRETARIA;
+  if (permissoes.includes('alunos:ver') && !permissoes.includes('anotacoes:ver'))
+    permissoes.push('anotacoes:ver');
+  // Quem já preencheu as unidades por conta própria fica com as suas.
+  for (const l of b.livros)
+    if (/^(Guess What|Global Changer)$/.test(l.colecao) && !l.ativo && l.rascunho)
+      l.rascunho.unidades ??= UNIDADES_INFANTIS;
 }
 function provasDoEspacio(b: Banco): void {
   for (const volume of Object.keys(PROVAS_ESPACIO)) {
@@ -304,14 +317,14 @@ function livrosIniciais(): Livro[] {
       livro([7, 10, 11][i], `Guess What ${v}`, 'Guess What', {
         publico: 'INFANTIL',
         proximoId: [10, 11, null][i],
-        rascunho: avaliacao(null, null, [criterio('Prova escrita', 20)]),
+        rascunho: avaliacao(UNIDADES_INFANTIS, null, [criterio('Prova escrita', 20)]),
       }),
     ),
     ...['Starter', 'I', 'II'].map((v, i) =>
       livro([8, 12, 13][i], `Global Changer ${v}`, 'Global Changer', {
         publico: 'INFANTIL',
         proximoId: [12, 13, null][i],
-        rascunho: avaliacao(null, null, [criterio('Prova escrita', 60)]),
+        rascunho: avaliacao(UNIDADES_INFANTIS, null, [criterio('Prova escrita', 60)]),
       }),
     ),
     ...['A1', 'A2.1', 'A2.2', 'B1.1', 'B1.2'].map((v, i) =>
@@ -418,6 +431,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
     alcance: 'TODOS',
     permissoes: [
       ...consulta(...CONSULTA_ACADEMICA, 'professores', 'funcionarios', 'documentos', 'relatorios'),
+      'anotacoes:ver',
       'comunicados:editar',
       'alunos:editar',
       'turmas:editar',

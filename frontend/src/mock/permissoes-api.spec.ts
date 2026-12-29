@@ -13,7 +13,7 @@ GET /alunos                                      DCSP
 POST /alunos                                     DS
 GET /alunos/1                                    DCSP
 PUT /alunos/1                                    DS
-GET /alunos/1/anotacoes                          DCP
+GET /alunos/1/anotacoes                          DCSP
 POST /alunos/1/anotacoes                         DCP
 DELETE /alunos/1/anotacoes/1                     DCP
 PUT /alunos/1/anotacoes/1                        P
@@ -22,7 +22,7 @@ POST /alunos/1/idiomas/interromper               DS
 DELETE /alunos/1/imagem                          DS
 POST /alunos/1/imagem                            DS
 POST /alunos/1/situacao                          DS
-GET /alunos/5/anotacoes                          DC
+GET /alunos/5/anotacoes                          DCS
 POST /alunos/5/anotacoes                         DC
 GET /alunos/5                                    DCS
 POST /alunos/importacao                          DS

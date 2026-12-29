@@ -369,7 +369,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - A conferência é salva à parte da chamada, em qualquer ordem, e só vale para a tarefa da última aula registrada antes daquele dia.
 - A ficha e o lançamento de notas mostram a contagem no livro. O sistema não calculava a nota de workbook; a escola definiu a regra em 29/12/2026 (D60).
 - **Observações:** ficam na ficha do aluno, com autor e data. São internas: não vão para boletim, documentos nem relatórios. As do boletim (`boletim:observar`) continuam separadas.
-- Permissões novas, `anotacoes:ver` e `anotacoes:escrever`. De fábrica: professor (só alunos das próprias turmas), coordenação e direção. A secretaria não vê, por privilégio mínimo; a direção pode mudar. A confirmar com a escola.
+- Permissões novas, `anotacoes:ver` e `anotacoes:escrever`. De fábrica: professor (só alunos das próprias turmas), coordenação e direção. A secretaria não vê, por privilégio mínimo; a direção pode mudar. A escola mudou isso na D61: a secretaria vê.
 - O professor lê também o que os colegas escreveram sobre um aluno seu. Só o autor edita; excluir, o autor ou quem alcança todos os alunos.
 - A auditoria registra quem criou, mudou ou excluiu, sem o texto. A cópia da LGPD inclui as observações, e a anonimização as apaga.
 - Os dados da demonstração são atualizados sem recomeçar do zero. Cargo que já vê alunos ganha as permissões novas (professor e coordenação).
@@ -392,3 +392,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - **Livro fechado não muda:** com as notas finalizadas, a tarefa que conta nelas não pode ser conferida, trocada de unidade nem excluída junto com a aula. Reabrir as notas libera.
 - O critério é escolhido no cadastro do livro, um por livro. Vem marcado em Workbook (Interchange e Passages) e em Libro de ejercicios (Espacio Joven), que usa os pontos que o professor deu a ele na divisão.
 - Tarefas registradas antes desta versão ficam sem unidade e não mudam nota nenhuma até alguém escolher.
+
+### D61 — Secretaria vê as observações; livros infantis com 8 unidades
+- Escola, 29/12/2026. A secretaria **vê** as observações do professor sobre o aluno (muda a D58), mas não escreve, edita nem exclui. A direção pode mudar em Usuários e permissões.
+- Guess What I, II e III e Global Changer Starter, I e II têm 8 unidades. Ficam em rascunho: faltam as unidades por prova, os critérios e se usam a nota pelas tarefas.

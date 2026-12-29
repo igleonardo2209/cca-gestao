@@ -141,6 +141,7 @@ test('copia a avaliação de outro livro para completar um infantil', async ({ p
   await entrarComo(page, 'Coordenação');
   await page.getByRole('link', { name: 'Definir avaliação: Guess What I', exact: true }).click();
   await expect(page.getByText('Faltam 80')).toBeVisible();
+  await expect(page.getByLabel('Quantidade de unidades')).toHaveValue('8');
   await page.getByLabel('Copiar avaliação de outro livro').selectOption('Passages 1');
   await expect(page.getByText('Total completo')).toBeVisible();
   await expect(colunas(page)).toHaveCount(13);
