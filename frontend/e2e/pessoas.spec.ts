@@ -215,6 +215,7 @@ test('coordenação consulta sem editar; professor não vê alunos de outras tur
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem('CCA_TUTORIAL_VISTO', '1');
+    localStorage.setItem('CCA_EXEMPLOS', '1');
   });
   await entrarComo(page, 'Professor');
   await page.goto('/alunos');
@@ -262,7 +263,7 @@ test('professores e funcionários em cartões: busca pela turma, lista e ficha',
   const cartoes = page.locator('cca-cartao-colaborador');
   await expect(cartoes).toHaveCount(3);
   await semProblemas(page);
-  await page.getByLabel('Buscar').fill('mexico');
+  await page.getByLabel('Buscar').fill('peru');
   await expect(cartoes).toHaveCount(1);
   await expect(cartoes).toContainText('Renata Vilar');
   await expect(cartoes).toContainText('Espanhol');
@@ -315,6 +316,7 @@ test('observações do professor: escrever, editar, excluir, e a secretaria só 
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem('CCA_TUTORIAL_VISTO', '1');
+    localStorage.setItem('CCA_EXEMPLOS', '1');
   });
   await entrarComo(page, 'Secretaria');
   await page.goto('/alunos/1');

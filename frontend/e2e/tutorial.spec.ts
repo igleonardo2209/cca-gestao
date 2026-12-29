@@ -57,6 +57,7 @@ async function conferirParada(page: Page, janela: Locator, n: number, total: num
 test.describe('primeira entrada', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
+  // Sem exemplos: o passeio precisa funcionar também antes do primeiro aluno.
   for (const cargo of ['Professor', 'Direção', 'Secretaria', 'Coordenação'])
     test(`passeio completo: ${cargo}`, async ({ page }) => {
       test.setTimeout(90_000);

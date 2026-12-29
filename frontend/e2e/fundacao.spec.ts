@@ -157,7 +157,7 @@ test('busca do topo respeita o cargo e abre o registro', async ({ page, isMobile
   await entrarComo(page, 'Professor');
   if (isMobile) await page.getByRole('button', { name: 'Abrir a busca geral' }).click();
   const busca = page.getByRole('combobox', { name: 'Busca geral' });
-  await busca.fill('canada');
+  await busca.fill('colombia');
   await expect(page.getByRole('option', { name: /Colômbia/ })).toBeVisible();
   await semProblemas(page);
   // Aluno de turma de outra pessoa não aparece.

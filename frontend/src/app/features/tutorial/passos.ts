@@ -44,6 +44,9 @@ export interface Assunto {
   paradas: Parada[];
 }
 
+/** Antes do primeiro cadastro, o passeio mostra onde a lista vai aparecer. */
+const VAZIO = 'main cca-estado[tipo="vazio"]';
+
 const ASSUNTOS: Regra[] = [
   {
     id: 'menu',
@@ -62,7 +65,7 @@ const ASSUNTOS: Regra[] = [
     alcance: ['chamada:registrar', 'PROPRIAS_TURMAS'],
     paradas: [
       { rota: '/dashboard', alvo: ['cca-proxima-aula'] },
-      { rota: '/frequencia', alvo: ['main li:first-child > cca-cartao-turma'] },
+      { rota: '/frequencia', alvo: ['main li:first-child > cca-cartao-turma', VAZIO] },
     ],
   },
   {
@@ -80,8 +83,11 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       { rota: '/alunos', alvo: ['main a[href="/alunos/novo"]'], permissao: 'alunos:editar' },
       { rota: '/alunos', alvo: ['main a[href="/alunos/importacao"]'], permissao: 'alunos:editar' },
-      { rota: '/alunos', alvo: ['main li:first-child cca-cartao-aluno'] },
-      { rota: '/professores', alvo: ['main li:first-child cca-cartao-colaborador'] },
+      {
+        rota: '/alunos',
+        alvo: ['main li:first-child cca-cartao-aluno', VAZIO],
+      },
+      { rota: '/professores', alvo: ['main li:first-child cca-cartao-colaborador', VAZIO] },
     ],
   },
   {
@@ -109,7 +115,7 @@ const ASSUNTOS: Regra[] = [
     icone: mdiGoogleClassroom,
     paradas: [
       { rota: '/turmas', alvo: ['main a[href="/turmas/nova"]'], permissao: 'turmas:editar' },
-      { rota: '/turmas', alvo: ['main li:first-child > cca-cartao-turma'] },
+      { rota: '/turmas', alvo: ['main li:first-child > cca-cartao-turma', VAZIO] },
       { rota: '/horarios', alvo: ['main .grade-semana'] },
     ],
   },
@@ -132,10 +138,10 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       {
         rota: '/avaliacoes',
-        alvo: ['main li:first-child > cca-cartao-turma'],
+        alvo: ['main li:first-child > cca-cartao-turma', VAZIO],
         permissao: 'notas:lancar',
       },
-      { rota: '/avaliacoes', alvo: ['main li:first-child > cca-cartao-turma'] },
+      { rota: '/avaliacoes', alvo: ['main li:first-child > cca-cartao-turma', VAZIO] },
       { rota: '/avaliacoes', alvo: ['main section.pilha:last-of-type'] },
     ],
   },
@@ -161,8 +167,8 @@ const ASSUNTOS: Regra[] = [
     icone: mdiCalendarMonth,
     paradas: [
       { rota: '/calendario', alvo: ['main .visoes'] },
-      { rota: '/comunicados', alvo: ['main cca-lista-comunicados'] },
-      { rota: '/mural', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/comunicados', alvo: ['main cca-lista-comunicados', VAZIO] },
+      { rota: '/mural', alvo: ['main section.cartao:first-of-type', VAZIO] },
       { rota: '/paineis', alvo: ['main form.cartao'] },
       { rota: '/champions', alvo: ['main section.cartao:first-of-type'] },
     ],
