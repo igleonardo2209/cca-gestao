@@ -7,6 +7,7 @@ interface ItemCatalogo {
   tamanhos: Tamanho[];
   pode: (s: SessaoService) => boolean;
 }
+/** Quem só alcança as próprias turmas. */
 const professor = (s: SessaoService) => !s.alcancaTodos('turmas:ver');
 const sempre = () => true;
 const numero = (id: string, pode: ItemCatalogo['pode'] = sempre): ItemCatalogo => ({
@@ -25,7 +26,7 @@ export const CATALOGO: ItemCatalogo[] = [
   {
     id: 'proxima_aula',
     tamanhos: ['G', 'M'],
-    pode: (s) => s.pode('chamada:registrar') && professor(s),
+    pode: (s) => s.pode('chamada:registrar') && !s.alcancaTodos('chamada:registrar'),
   },
   numero('ativos'),
   numero('inativos', (s) => s.alcancaTodos('alunos:ver')),

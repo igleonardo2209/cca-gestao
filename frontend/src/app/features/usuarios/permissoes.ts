@@ -16,6 +16,7 @@ import {
   Permissao,
   PERMISSOES,
   RegraCargo,
+  soNasProprias,
 } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
@@ -84,6 +85,8 @@ const texto = (r: RegraCargo) => JSON.stringify([r.alcance, [...r.permissoes].so
                       >{{ t('permissoes.' + p.codigo) }}
                       @if (p.todasTurmas && r.alcance !== 'TODOS') {
                         <small>{{ t('permissoes.exige_todas') }}</small>
+                      } @else if (soNasProprias(p) && r.alcance === 'TODOS') {
+                        <small>{{ t('permissoes.so_proprias') }}</small>
                       }
                     </span>
                   </label>
@@ -224,6 +227,9 @@ export class PaginaPermissoes {
   protected readonly exclusivas = computed(() => PERMISSOES.filter((p) => !this.permitida(p)));
   protected readonly possivel = (p: Permissao) =>
     cabe(p, this.cargo() as CargoEditavel, this.regra()!);
+
+  protected readonly soNasProprias = (p: Permissao) =>
+    soNasProprias(p.codigo, this.cargo() as CargoEditavel);
 
   /** Tira o que deixou de ter efeito depois da mudança. */
   private aplicar(r: RegraCargo): void {

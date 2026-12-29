@@ -58,7 +58,7 @@ import { SeloTurma } from './selo-turma';
                   </div>
                   <div class="datas">
                     @for (data of f.datas; track data) {
-                      @if (podeEditar) {
+                      @if (f.podePlanejar) {
                         <a [routerLink]="['/planejamento', f.turmaId, data]"
                           ><span class="so-leitor"
                             >{{ t('planejamento.planejar') }}: {{ f.turma }}, </span
@@ -171,6 +171,5 @@ export class PendenciasDePlano {
   private readonly sessao = inject(SessaoService);
   protected readonly seta = mdiChevronRight;
   protected readonly todas = this.sessao.alcancaTodos('planejamento:ver');
-  protected readonly podeEditar = this.sessao.pode('planejamento:editar');
   protected readonly pagina = resource({ loader: () => this.servico.pendencias() });
 }

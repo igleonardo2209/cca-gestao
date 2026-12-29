@@ -515,3 +515,12 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Nos textos em português, o nome vai no feminino: "a Conversation Club".
 - O painel aberto lê os pontos de novo a cada minuto. Na demonstração, só vê o que foi marcado no mesmo navegador; entre aparelhos, depende do servidor.
 - No servidor (Fase 7): tabelas de encontro e de presença no encontro.
+
+### D75 — Dois perfis de coordenação
+- Pedido da escola em 29/12/2026: um perfil para a coordenação que dá aula e outro para a que não dá.
+- "Coordenação" continua igual. "Coordenação que dá aula" (`COORDENACAO_PROFESSOR`) tem tudo da coordenação, na escola toda, e mais três permissões que valem **só nas próprias turmas**: fazer a chamada, justificar falta e planejar aula.
+- O limite das três fica no código (`DE_QUEM_DA_AULA`), porque o alcance do cargo é um só e o deste é a escola toda. A direção pode tirar qualquer uma, mas não estendê-las às outras turmas.
+- Exige ficha em Professores, como o cargo de professor: é ela que liga a pessoa às turmas.
+- O dashboard mostra a próxima aula e a Conversation Club de quem as dá. Os avisos de aula sem planejamento chegam só pelas próprias turmas.
+- Quem já usava o sistema recebe o cargo novo com as permissões que a escola tinha escolhido para a coordenação, mais as três.
+- No servidor (Fase 7): o cargo novo e o alcance por permissão.

@@ -61,7 +61,14 @@ export interface PlanoDaAula extends AulaPlanejada {
 export interface PendenciasPlano {
   /** Quantos dias à frente são conferidos, contando hoje. */
   dias: number;
-  faltam: { turmaId: number; turma: string; emoji: string; professor: string; datas: string[] }[];
+  faltam: {
+    turmaId: number;
+    turma: string;
+    emoji: string;
+    professor: string;
+    datas: string[];
+    podePlanejar: boolean;
+  }[];
   ajustes: AulaPlanejada[];
 }
 

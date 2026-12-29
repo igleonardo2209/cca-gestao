@@ -66,9 +66,10 @@ function conferirDoDia(b: Banco, u: UsuarioSimulado): void {
       });
     }
 
-  // Só para quem planeja. Coordenação e direção acompanham pelo quadro de pendências.
+  // Só para quem planeja, das próprias turmas. Coordenação e direção acompanham pelo quadro de pendências.
   if (permissoes['planejamento:editar'] === 'PROPRIAS_TURMAS') {
-    const faltam = pendencias(b, turmasVisiveis(b, u), u).faltam.flatMap((f) =>
+    const minhas = pendencias(b, turmasVisiveis(b, u), u).faltam.filter((f) => f.podePlanejar);
+    const faltam = minhas.flatMap((f) =>
       f.datas.filter((d) => d <= amanha).map((data) => ({ ...f, data })),
     );
     const chaveDe = (turmaId: number, data: string) => `falta-plano:${turmaId}:${data}`;

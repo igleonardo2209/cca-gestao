@@ -29,6 +29,7 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Perfil "Coordenação que dá aula": vê a escola toda e, nas próprias turmas, faz a chamada, justifica faltas e planeja. O perfil "Coordenação" continua igual.
 - Conversation Club: encontros com alunos de todas as turmas. A presença é marcada pesquisando o nome do aluno e já fica salva; os pontos vão sozinhos para a turma no CCA Champions.
 - Dashboard do professor: cartão "Sua Conversation Club", com os encontros que ele dá e o botão "Abrir Conversation Club".
 - Gerador de documentos: lista de presença, Conversation Club, diário, tabelas de notas, Thematic Class, folhas para aulas, materiais, solicitação de livros e calendário, em inglês e espanhol.

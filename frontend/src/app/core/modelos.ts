@@ -1,4 +1,11 @@
-export type Cargo = 'DIRECAO' | 'COORDENACAO' | 'SECRETARIA' | 'PROFESSOR' | 'PAINEL';
+export type Cargo =
+  | 'DIRECAO'
+  | 'COORDENACAO'
+  /** Coordena a escola toda e dá aula nas próprias turmas. */
+  | 'COORDENACAO_PROFESSOR'
+  | 'SECRETARIA'
+  | 'PROFESSOR'
+  | 'PAINEL';
 export type Escopo = 'TODOS' | 'PROPRIAS_TURMAS';
 export type Idioma = 'pt-BR' | 'en' | 'es';
 export type Tema = 'claro' | 'escuro';

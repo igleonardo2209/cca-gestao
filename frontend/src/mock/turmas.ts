@@ -93,14 +93,17 @@ const cruza = (a: Horario, c: Horario) => a.dia === c.dia && a.inicio < c.fim &&
 /** Turmas ao alcance do usuário. O substituto só enxerga a turma durante o período dele. */
 export function turmasVisiveis(b: Banco, u: UsuarioSimulado): TurmaGravada[] {
   if (permissoesDe(b, u)['turmas:ver'] === 'TODOS') return b.turmas;
+  return b.turmas.filter((t) => daTurma(t, u));
+}
+/** Titular, ou substituto hoje. */
+export function daTurma(t: TurmaGravada, u: UsuarioSimulado): boolean {
   const hoje = hojeIso();
-  return b.turmas.filter(
-    (t) =>
-      t.professorId === u.colaboradorId ||
-      (t.situacao === 'ATIVA' &&
-        t.substituicoes.some(
-          (s) => s.substitutoId === u.colaboradorId && s.inicio <= hoje && s.fim >= hoje,
-        )),
+  return (
+    t.professorId === u.colaboradorId ||
+    (t.situacao === 'ATIVA' &&
+      t.substituicoes.some(
+        (s) => s.substitutoId === u.colaboradorId && s.inicio <= hoje && s.fim >= hoje,
+      ))
   );
 }
 export function alunosVisiveis(b: Banco, u: UsuarioSimulado): AlunoGravado[] {

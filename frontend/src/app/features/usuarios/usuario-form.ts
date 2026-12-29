@@ -86,6 +86,7 @@ import { UsuariosService } from './usuarios.service';
                 <mat-error>{{ t('campos.required') }}</mat-error>
               </mat-form-field>
             </div>
+            <p class="suave">{{ t('usuarios.cargo_ajuda') }}</p>
             @if (direcao()) {
               <p role="status">{{ t('usuarios.aviso_direcao') }}</p>
             }

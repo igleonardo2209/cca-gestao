@@ -26,7 +26,7 @@ import { conferirTarefa, tarefaAnterior, tarefasDaTurma, travaDaTarefa } from '.
 import { cicloNaData, diaLetivo } from './regras-turma';
 import { encontrosDoProfessor } from './clube';
 import { reposicoesCom, soltarReposicoes } from './reposicoes';
-import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
+import { cartaoDaTurma, anotar, daTurma, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AulaGravada extends ConteudoAula {
   turmaId: number;
@@ -264,6 +264,11 @@ export function alcancaAula(
 const podeRegistrar = (b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado) =>
   alcancaAula(b, t, data, u, 'chamada:registrar');
 
+const podeJustificar = (b: Banco, t: TurmaGravada, u: UsuarioSimulado): boolean => {
+  const escopo = permissoesDe(b, u)['faltas:justificar'];
+  return escopo === 'TODOS' || (!!escopo && daTurma(t, u));
+};
+
 function lerCorrecao(b: Banco, c: CorrecaoGravada): Correcao {
   return {
     ...c,
@@ -312,7 +317,7 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
     futura: data > hojeIso(),
     foraDoDia: !aulasNoDia(t, data).length,
     podeRegistrar: podeRegistrar(b, t, data, u),
-    podeJustificar: t.situacao === 'ATIVA' && 'faltas:justificar' in permissoesDe(b, u),
+    podeJustificar: t.situacao === 'ATIVA' && podeJustificar(b, t, u),
     podeAprovar: t.situacao === 'ATIVA' && 'chamada:aprovar' in permissoesDe(b, u),
     planejado: plano
       ? {
@@ -652,7 +657,7 @@ export function rotasFrequencia(
       gravarConteudo(b, t, a, corpo as ConteudoAula, u);
       break;
     case 'POST justificativas': {
-      exigir('faltas:justificar');
+      if (!podeJustificar(b, t, u)) throw new Falha(403, 'sem_permissao');
       const e = corpo as { alunoId: number; texto: string };
       justificar(b, a, e.alunoId, e.texto);
       break;

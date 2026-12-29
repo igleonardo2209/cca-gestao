@@ -8,6 +8,7 @@
   "cargos": {
     "DIRECAO": "Management",
     "COORDENACAO": "Coordination",
+    "COORDENACAO_PROFESSOR": "Coordination, also teaching",
     "SECRETARIA": "Front office",
     "PROFESSOR": "Teacher",
     "OUTRO": "Other",
@@ -211,7 +212,7 @@
     "trocar_senha": "Change your password to continue. Refresh the page.",
     "senha_usada": "You have used this password before. Create another one.",
     "email_em_uso": "This e-mail is already used by another account.",
-    "cargo_exige_professor": "The teacher role requires a record under Teachers.",
+    "cargo_exige_professor": "This role requires a record under Teachers.",
     "proprio_acesso": "You cannot do this to your own access.",
     "ultima_direcao": "This is the only manager with access. Give management access to someone else first.",
     "conta_nao_bloqueada": "This account is not locked.",
@@ -1643,7 +1644,8 @@
     "tv_gerar_texto": "The TV is signed out now and comes back with the new password.",
     "tv_usuario": "Username",
     "tv_usuario_ajuda": "The panel signs in with it. E.g. ccapainelrecep.",
-    "tv_dados": "Username and role"
+    "tv_dados": "Username and role",
+    "cargo_ajuda": "\"Coordination, also teaching\" sees the whole school and, in their own classes, takes attendance and plans lessons. It requires a record under Teachers."
   },
   "permissoes": {
     "titulo": "Role permissions",
@@ -1713,7 +1715,8 @@
     "gerador:ver": "Generate and print class documents",
     "gerador:editar": "Request materials and books in the generator",
     "clube:ver": "View Conversation Club",
-    "clube:marcar": "Create Conversation Club sessions and take attendance"
+    "clube:marcar": "Create Conversation Club sessions and take attendance",
+    "so_proprias": "Only in classes the person teaches"
   },
   "historico": {
     "titulo": "Change history",

@@ -5,6 +5,7 @@ import {
   CargoEditavel,
   CARGOS_DE_ACESSO,
   CARGOS_EDITAVEIS,
+  daAula,
   ComSenha,
   DadosAcesso,
   Mudanca,
@@ -98,11 +99,10 @@ function conferirAcesso(
     throw new Falha(409, d.cargo === 'PAINEL' ? 'usuario_em_uso' : 'email_em_uso');
   return email;
 }
-/** O professor só enxerga as turmas que são dele: o cargo depende do cadastro de professor. */
+/** Quem dá aula chega às turmas dele pela ficha: o cargo depende do cadastro de professor. */
 function conferirCargo(b: Banco, colaboradorId: number, cargo: DadosAcesso['cargo']): void {
   const pessoa = b.equipe.find((c) => c.id === colaboradorId)!;
-  if (cargo === 'PROFESSOR' && pessoa.tipo !== 'professores')
-    throw new Falha(409, 'cargo_exige_professor');
+  if (daAula(cargo) && pessoa.tipo !== 'professores') throw new Falha(409, 'cargo_exige_professor');
 }
 
 function semAcesso(b: Banco): PessoaSemAcesso[] {

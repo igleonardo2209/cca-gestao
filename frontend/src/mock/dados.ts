@@ -16,6 +16,7 @@ import { resultadosIniciais } from './resultados-iniciais';
 import { turmaConcluida } from './turma-concluida';
 import {
   CargoEditavel,
+  DE_QUEM_DA_AULA,
   expandir,
   RegistroMudanca,
   RegraCargo,
@@ -169,7 +170,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 31;
+export const VERSAO_BANCO = 32;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -321,7 +322,9 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 28) comPippa(b);
   if (b.versao < 29) comTv(b);
   if (b.versao < 30) comGerador(b);
-  comClube(b);
+  if (b.versao < 31) comClube(b);
+  // Parte do que a escola já tinha mudado na coordenação.
+  b.cargos.COORDENACAO_PROFESSOR = comAulas(b.cargos.COORDENACAO);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -642,31 +645,38 @@ const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avali
 const consulta = (...modulos: string[]) =>
   [...modulos, 'materiais', 'calendario', 'comunicados', 'mural', 'tv'].map((m) => `${m}:ver`);
 
+const COORDENACAO: RegraCargo = {
+  alcance: 'TODOS',
+  permissoes: [
+    ...consulta(...CONSULTA_ACADEMICA, 'professores', 'planejamento', 'relatorios'),
+    ...ANOTACOES,
+    'meta:editar',
+    'reposicoes:marcar',
+    'champions:ver',
+    'champions:lancar',
+    'clube:ver',
+    'clube:marcar',
+    'calendario:editar',
+    'fechamento:revisar',
+    'notas:reabrir',
+    'notas:lancar',
+    'boletim:observar',
+    'chamada:aprovar',
+    'planejamento:comentar',
+    'ausencias:registrar',
+    'materiais:editar',
+    ...GERADOR,
+  ],
+};
+/** A mesma coordenação, com o que é de quem dá aula (só nas próprias turmas). */
+const comAulas = (r: RegraCargo): RegraCargo => ({
+  alcance: r.alcance,
+  permissoes: [...new Set([...r.permissoes, 'planejamento:ver', ...DE_QUEM_DA_AULA])],
+});
 /** Ponto de partida de cada cargo. A direção pode mudar em Usuários e permissões. */
 export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
-  COORDENACAO: {
-    alcance: 'TODOS',
-    permissoes: [
-      ...consulta(...CONSULTA_ACADEMICA, 'professores', 'planejamento', 'relatorios'),
-      ...ANOTACOES,
-      'meta:editar',
-      'reposicoes:marcar',
-      'champions:ver',
-      'champions:lancar',
-      'clube:ver',
-      'clube:marcar',
-      'calendario:editar',
-      'fechamento:revisar',
-      'notas:reabrir',
-      'notas:lancar',
-      'boletim:observar',
-      'chamada:aprovar',
-      'planejamento:comentar',
-      'ausencias:registrar',
-      'materiais:editar',
-      ...GERADOR,
-    ],
-  },
+  COORDENACAO,
+  COORDENACAO_PROFESSOR: comAulas(COORDENACAO),
   SECRETARIA: {
     alcance: 'TODOS',
     permissoes: [

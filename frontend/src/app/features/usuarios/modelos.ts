@@ -3,10 +3,29 @@ import { Movimento } from '../../shared/modelos-pessoa';
 import { TipoEquipe } from '../equipe/modelos';
 
 /** Cargos das pessoas. `PAINEL` é a conta da TV da recepção, que não é de ninguém. */
-export const CARGOS_DE_ACESSO: Cargo[] = ['DIRECAO', 'COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
+export const CARGOS_DE_ACESSO: Cargo[] = [
+  'DIRECAO',
+  'COORDENACAO',
+  'COORDENACAO_PROFESSOR',
+  'SECRETARIA',
+  'PROFESSOR',
+];
 /** A direção tem tudo e não se edita: ninguém consegue trancar a escola do lado de fora. */
 export type CargoEditavel = Exclude<Cargo, 'DIRECAO' | 'PAINEL'>;
-export const CARGOS_EDITAVEIS: CargoEditavel[] = ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
+export const CARGOS_EDITAVEIS: CargoEditavel[] = [
+  'COORDENACAO',
+  'COORDENACAO_PROFESSOR',
+  'SECRETARIA',
+  'PROFESSOR',
+];
+/** Quem dá aula precisa da ficha em Professores: é ela que liga a pessoa às turmas. */
+export const daAula = (cargo: Cargo): boolean =>
+  cargo === 'PROFESSOR' || cargo === 'COORDENACAO_PROFESSOR';
+/** O que é de quem dá a aula: a coordenação que dá aula só faz nas próprias turmas. */
+export const DE_QUEM_DA_AULA = ['chamada:registrar', 'faltas:justificar', 'planejamento:editar'];
+export const soNasProprias = (codigo: string, cargo: Cargo): boolean =>
+  cargo === 'COORDENACAO_PROFESSOR' && DE_QUEM_DA_AULA.includes(codigo);
+const COORDENACOES: CargoEditavel[] = ['COORDENACAO', 'COORDENACAO_PROFESSOR'];
 
 export type SituacaoAcesso = 'ATIVO' | 'BLOQUEADO' | 'DESATIVADO';
 export const TOM_ACESSO = { ATIVO: 'sucesso', BLOQUEADO: 'erro', DESATIVADO: 'neutro' } as const;
@@ -81,7 +100,7 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
   ),
   grupo(
     'matriculas',
-    ver('matriculas', { ...TODAS, somente: ['COORDENACAO', 'SECRETARIA'] }),
+    ver('matriculas', { ...TODAS, somente: [...COORDENACOES, 'SECRETARIA'] }),
     { codigo: 'matriculas:editar', ...TODAS, somente: ['SECRETARIA'] },
     { codigo: 'matriculas:periodo', ...TODAS, somente: [] },
   ),
@@ -106,16 +125,16 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'chamada:registrar', ...T },
     { codigo: 'faltas:justificar', ...T },
     { codigo: 'reposicoes:marcar', ...T },
-    { codigo: 'chamada:aprovar', ...TODAS, somente: ['COORDENACAO'] },
+    { codigo: 'chamada:aprovar', ...TODAS, somente: COORDENACOES },
   ),
   grupo(
     'avaliacoes',
     ver('avaliacoes', T),
     { codigo: 'notas:lancar', ...T },
     { codigo: 'boletim:observar', ...T },
-    { codigo: 'notas:reabrir', ...TODAS, somente: ['COORDENACAO'] },
+    { codigo: 'notas:reabrir', ...TODAS, somente: COORDENACOES },
     { codigo: 'ano:editar', ...TODAS },
-    { codigo: 'fechamento:revisar', ...TODAS, somente: ['COORDENACAO'] },
+    { codigo: 'fechamento:revisar', ...TODAS, somente: COORDENACOES },
     { codigo: 'fechamento:confirmar', ...TODAS, somente: [] },
   ),
   grupo(
@@ -171,7 +190,7 @@ export function expandir(cargo: Cargo, regra?: RegraCargo): Record<string, Escop
     ['dashboard:ver', 'TODOS'],
     ...PERMISSOES.filter((p) => dadas.includes(p.codigo)).map((p) => [
       p.codigo,
-      p.porTurma ? alcance : 'TODOS',
+      soNasProprias(p.codigo, cargo) ? 'PROPRIAS_TURMAS' : p.porTurma ? alcance : 'TODOS',
     ]),
   ]);
 }

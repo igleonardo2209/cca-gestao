@@ -7,6 +7,7 @@ import {
   PlanoDaAula,
   PlanoEnviado,
 } from '../app/features/planejamento/modelos';
+import { daAula } from '../app/features/usuarios/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
 import { Banco, permissoesDe, UsuarioSimulado } from './dados';
@@ -84,12 +85,12 @@ export function pendencias(b: Banco, turmas: TurmaGravada[], u: UsuarioSimulado)
     u,
   ).filter(minhas);
   const faltam: PendenciasPlano['faltam'] = [];
-  for (const { turmaId, turma, emoji, professor, data } of aulas.filter(
+  for (const { turmaId, turma, emoji, professor, data, podePlanejar } of aulas.filter(
     (a) => a.situacao === 'FALTA',
   )) {
     const x = faltam.find((f) => f.turmaId === turmaId && f.professor === professor);
     if (x) x.datas.push(data);
-    else faltam.push({ turmaId, turma, emoji, professor, datas: [data] });
+    else faltam.push({ turmaId, turma, emoji, professor, datas: [data], podePlanejar });
   }
   return {
     dias: b.parametros.diasPlanejamento,
@@ -199,7 +200,7 @@ export function rotasPlanejamento(
     if (pedeAjuste) plano.situacao = 'AJUSTE_SOLICITADO';
     avisar(
       b,
-      (x) => x.cargo === 'PROFESSOR' && alcancaAula(b, t, data, x, 'planejamento:editar'),
+      (x) => daAula(x.cargo) && alcancaAula(b, t, data, x, 'planejamento:editar'),
       {
         tipo: 'PLANEJAMENTO',
         texto: pedeAjuste ? 'PLANO_AJUSTE' : 'PLANO_COMENTARIO',

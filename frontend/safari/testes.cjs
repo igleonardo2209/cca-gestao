@@ -1139,6 +1139,18 @@ T['Conversation Club no início do professor'] = async (f) => {
   await f.achar('texto', 'Pesquisar aluno');
 };
 
+T['coordenação que dá aula'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/usuarios/1');
+  await f.escolher('Cargo', 'Coordenação que dá aula');
+  await f.tocar('botao', 'Salvar e-mail e cargo');
+  await f.achar('texto', /Cargo de acesso mudou para Coordenação que dá aula/);
+  await f.trocar('Coordenação que dá aula');
+  await f.achar('titulo', 'Sua próxima aula');
+  await f.ok('início');
+  await f.foto('coordenacao-professora');
+};
+
 T['gerador de documentos'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/gerador');

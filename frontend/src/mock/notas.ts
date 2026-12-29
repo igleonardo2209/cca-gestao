@@ -38,7 +38,7 @@ import {
   provasDe,
   travaDasNotas,
 } from './regras-turma';
-import { anotar, cartaoDaTurma, TurmaGravada, turmasVisiveis } from './turmas';
+import { anotar, cartaoDaTurma, daTurma, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AvaliacaoGravada extends DadosAvaliacao {
   id: number;
@@ -605,7 +605,7 @@ function criar(
     turmaId: t.id,
     ciclo: t.ciclo,
     prova,
-    professorId: u.cargo === 'PROFESSOR' ? u.colaboradorId : t.professorId,
+    professorId: daTurma(t, u) ? u.colaboradorId : t.professorId,
   };
   b.avaliacoes.push(nova);
   return nova;

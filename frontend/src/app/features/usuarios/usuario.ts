@@ -147,6 +147,9 @@ import { UsuariosService } from './usuarios.service';
               }
             </mat-form-field>
           </div>
+          @if (x.tipo && !x.proprio) {
+            <p class="suave">{{ t('usuarios.cargo_ajuda') }}</p>
+          }
           <div class="acoes">
             <button mat-flat-button [disabled]="ocupado()">{{ t('usuarios.salvar') }}</button>
           </div>

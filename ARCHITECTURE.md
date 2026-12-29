@@ -111,6 +111,7 @@ Ainda falta no projeto do banco, por ter sido pedido na validação:
 | Painéis | Avisos e ajustes da TV; acesso por nome de usuário, sem pessoa da equipe |
 | CCA Champions | Critérios e pontos por turma e semana |
 | Conversation Club | Encontros e presença em cada um |
+| Cargo "Coordenação que dá aula" | Cargo novo, com três permissões limitadas às próprias turmas |
 | Gerador | Listas de materiais e pedidos de livros |
 | Turmas | Turma sem livro definido |
 | Histórico | Boletins guardados junto com o documento emitido |

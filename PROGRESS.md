@@ -42,6 +42,8 @@ Matrícula e rematrícula com contrato (D68), reposição de aula (D66) e tarefa
 
 O CCA Champions tinha sido adiado (D43) e voltou com os painéis (D70).
 
+Dois perfis de coordenação: com e sem aulas (D75).
+
 Conversation Club, com a presença valendo pontos no CCA Champions (D74).
 
 Documentação para quem for mexer no código: `docs/GUIA_DO_CODIGO.md`.

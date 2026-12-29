@@ -8,6 +8,7 @@
   "cargos": {
     "DIRECAO": "Dirección",
     "COORDENACAO": "Coordinación",
+    "COORDENACAO_PROFESSOR": "Coordinación que da clases",
     "SECRETARIA": "Secretaría",
     "PROFESSOR": "Profesor",
     "OUTRO": "Otro sector",
@@ -211,7 +212,7 @@
     "trocar_senha": "Cambie la contraseña para continuar. Actualice la página.",
     "senha_usada": "Ya usó esa contraseña. Cree otra.",
     "email_em_uso": "Este correo ya se usa en otro acceso.",
-    "cargo_exige_professor": "El cargo de profesor exige ficha en Profesores.",
+    "cargo_exige_professor": "Este cargo exige ficha en Profesores.",
     "proprio_acesso": "No puede hacer esto con su propio acceso.",
     "ultima_direcao": "Es la única persona de la dirección con acceso. Dé acceso de dirección a otra antes.",
     "conta_nao_bloqueada": "Esta cuenta no está bloqueada.",
@@ -1643,7 +1644,8 @@
     "tv_gerar_texto": "La TV sale del sistema ahora y vuelve con la contraseña nueva.",
     "tv_usuario": "Nombre de usuario",
     "tv_usuario_ajuda": "Con él entra el panel. Ej.: ccapainelrecep.",
-    "tv_dados": "Usuario y cargo"
+    "tv_dados": "Usuario y cargo",
+    "cargo_ajuda": "\"Coordinación que da clases\" ve toda la escuela y, en sus propios grupos, pasa lista y planifica. Exige ficha en Profesores."
   },
   "permissoes": {
     "titulo": "Permisos de los cargos",
@@ -1713,7 +1715,8 @@
     "gerador:ver": "Generar e imprimir documentos de clase",
     "gerador:editar": "Pedir materiales y libros en el generador",
     "clube:ver": "Ver el Conversation Club",
-    "clube:marcar": "Crear encuentros del Conversation Club y marcar la asistencia"
+    "clube:marcar": "Crear encuentros del Conversation Club y marcar la asistencia",
+    "so_proprias": "Solo en los grupos donde la persona da clases"
   },
   "historico": {
     "titulo": "Historial de cambios",
