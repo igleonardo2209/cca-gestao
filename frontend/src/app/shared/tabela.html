@@ -1,0 +1,96 @@
+<ng-container *transloco="let t">
+  @if (buscavel()) {
+    <div class="ferramentas">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+        <mat-label>{{ t('tabela.buscar') }}</mat-label>
+        <input
+          matInput
+          type="search"
+          [value]="busca()"
+          (input)="busca.set($any($event.target).value)"
+        />
+      </mat-form-field>
+      <ng-content />
+    </div>
+    <p [class.so-leitor]="!emCartoes()" class="total suave" role="status">
+      {{ t('tabela.resultados', { total: filtradas().length }) }}
+    </p>
+  }
+  @if (filtradas().length) {
+    @if (emCartoes() && cartao(); as c) {
+      <ul class="cartoes" [attr.aria-label]="titulo()">
+        @for (linha of visiveis(); track linha) {
+          <li>
+            <ng-container *ngTemplateOutlet="c.modelo; context: { $implicit: linha }" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <table>
+        <caption class="so-leitor">
+          {{
+            titulo()
+          }}
+        </caption>
+        <thead>
+          <tr>
+            @for (c of colunas(); track c.id) {
+              <th
+                scope="col"
+                [class.numero]="c.numerica"
+                [class.secundaria]="c.secundaria"
+                [attr.aria-sort]="c.valor ? sentido(c.id) : null"
+              >
+                @if (c.valor) {
+                  <button type="button" (click)="ordenar(c.id)">
+                    {{ t(c.rotulo) }}
+                    <cca-icone
+                      [desenho]="
+                        { ascending: icones.subir, descending: icones.descer, none: icones.livre }[
+                          sentido(c.id)
+                        ]
+                      "
+                    />
+                  </button>
+                } @else {
+                  <span class="so-leitor">{{ t(c.rotulo) }}</span>
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of visiveis(); track linha) {
+            <tr>
+              @for (c of colunas(); track c.id) {
+                <td
+                  [class.numero]="c.numerica"
+                  [class.secundaria]="c.secundaria"
+                  [class.sem-rotulo]="!c.valor"
+                >
+                  <span class="rotulo" aria-hidden="true">{{ c.valor ? t(c.rotulo) : '' }}</span>
+                  @if (modelos().get(c.id); as modelo) {
+                    <ng-container *ngTemplateOutlet="modelo; context: { $implicit: linha }" />
+                  } @else {
+                    <span>{{ c.valor?.(linha) }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @if (linhas().length > 10) {
+      <mat-paginator
+        [length]="filtradas().length"
+        [pageIndex]="pagina()"
+        [pageSize]="tamanho()"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="tamanho.set($event.pageSize); pagina.set($event.pageIndex)"
+      />
+    }
+  } @else {
+    <cca-estado tipo="vazio" [mensagem]="busca() ? t('tabela.nada', { termo: busca() }) : ''" />
+  }
+</ng-container>

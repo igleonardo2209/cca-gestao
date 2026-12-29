@@ -1,0 +1,476 @@
+<ng-container *transloco="let t">
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (dados()) {
+    <cca-cabecalho-pagina
+      [titulo]="livro()?.nome ?? t('livros.novo')"
+      [descricao]="t('livros.descricao_livro')"
+    >
+      <a mat-stroked-button routerLink="/materiais">{{ t('livros.voltar') }}</a>
+    </cca-cabecalho-pagina>
+    @if (livro(); as l) {
+      <p class="situacao">
+        @if (l.ativo) {
+          <cca-etiqueta tom="sucesso">{{
+            t('livros.versao', { versao: l.ativo.versao })
+          }}</cca-etiqueta>
+        }
+        @if (l.rascunho) {
+          <cca-etiqueta tom="aviso">{{ t('livros.rascunho') }}</cca-etiqueta>
+        }
+        @if (!l.ativo) {
+          <span class="suave">{{ t('livros.sem_ativo') }}</span>
+        }
+      </p>
+    }
+
+    @if (podeEditar) {
+      <form class="pilha" [formGroup]="form" (ngSubmit)="salvar(false)" novalidate>
+        <section class="cartao pilha">
+          <h2>{{ t('livros.dados') }}</h2>
+          <div class="grade">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.nome') }}</mat-label>
+              <input matInput formControlName="nome" maxlength="80" />
+              <mat-error>{{ t('livros.nome_vazio') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.colecao') }}</mat-label>
+              <input matInput formControlName="colecao" list="colecoes" autocomplete="off" />
+              <mat-hint>{{ t('livros.colecao_ajuda') }}</mat-hint>
+              <mat-error>{{ t('livros.colecao_vazia') }}</mat-error>
+            </mat-form-field>
+            <datalist id="colecoes">
+              @for (c of colecoes(); track c) {
+                <option [value]="c"></option>
+              }
+            </datalist>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.idioma') }}</mat-label>
+              <select matNativeControl formControlName="idioma" (change)="trocarIdioma()">
+                <option value=""></option>
+                @for (i of dados()!.idiomas; track i.nome) {
+                  <option [value]="i.nome">{{ i.nome }}</option>
+                }
+              </select>
+              <mat-error>{{ t('livros.idioma_vazio') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.nivel') }}</mat-label>
+              <select matNativeControl formControlName="nivel">
+                <option [ngValue]="null">{{ t('livros.a_definir') }}</option>
+                @for (n of niveis(); track n) {
+                  <option [ngValue]="n">{{ n }}</option>
+                }
+              </select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.publico') }}</mat-label>
+              <select matNativeControl formControlName="publico">
+                @for (p of publicos; track p) {
+                  <option [value]="p">{{ t('livros.' + p) }}</option>
+                }
+              </select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.proximo') }}</mat-label>
+              <select matNativeControl formControlName="proximoId">
+                <option [ngValue]="null">{{ t('livros.nenhum') }}</option>
+                @for (l of seguintes(); track l.id) {
+                  <option [ngValue]="l.id">{{ l.nome }}</option>
+                }
+              </select>
+              <mat-hint>{{ t('livros.proximo_ajuda') }}</mat-hint>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.editora') }}</mat-label>
+              <input matInput formControlName="editora" maxlength="80" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('andamento.total_do_livro') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [max]="maxPaginas"
+                formControlName="paginas"
+              />
+              <mat-hint>{{ t('andamento.total_ajuda') }}</mat-hint>
+              <mat-error>{{ t('livros.inteiro', { maximo: maxPaginas }) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.descricao_campo') }}</mat-label>
+              <input matInput formControlName="descricao" maxlength="200" />
+            </mat-form-field>
+          </div>
+          <label class="opcao"
+            ><input type="checkbox" formControlName="disponivel" />{{
+              t('livros.disponivel')
+            }}</label
+          >
+        </section>
+
+        <section class="cartao pilha">
+          <h2>{{ t('livros.unidades_provas') }}</h2>
+          @if (modelos().length) {
+            <mat-form-field appearance="outline" class="copiar">
+              <mat-label>{{ t('livros.copiar') }}</mat-label>
+              <select matNativeControl #copia (change)="copiarDe(copia.value); copia.value = ''">
+                <option value="">{{ t('livros.copiar_escolha') }}</option>
+                @for (l of modelos(); track l.id) {
+                  <option [value]="l.id">{{ l.nome }}</option>
+                }
+              </select>
+              <mat-hint>{{ t('livros.copiar_ajuda') }}</mat-hint>
+            </mat-form-field>
+          }
+          <div class="numeros">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.quantas_unidades') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [max]="maxUnidades"
+                formControlName="unidades"
+              />
+              <mat-error>{{ t('livros.inteiro', { maximo: maxUnidades }) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('livros.por_prova') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                min="1"
+                formControlName="unidadesPorProva"
+              />
+              <mat-error>{{ t('livros.por_prova_faixa') }}</mat-error>
+            </mat-form-field>
+          </div>
+          <p role="status">
+            @if (lacunas().length) {
+              <strong>{{ t('livros.n_lacunas', { total: lacunas().length }) }}</strong>
+              {{ lacunas().join(', ') }}
+              @if (sobra()) {
+                <br />{{ t('livros.sobra') }}
+              }
+            } @else {
+              <span class="suave">{{ t('livros.sem_lacunas') }}</span>
+            }
+          </p>
+        </section>
+
+        <section class="cartao pilha">
+          <div>
+            <h2>{{ t('livros.criterios') }}</h2>
+            <p class="suave">
+              {{ t(cadaProva() ? 'livros.criterios_ajuda_prova' : 'livros.criterios_ajuda') }}
+              @if (cadaProva()) {
+                {{ t('livros.livre_ajuda') }}
+              }
+            </p>
+          </div>
+          <label class="opcao"
+            ><input type="checkbox" formControlName="cadaProva" />{{
+              t('livros.cada_prova')
+            }}</label
+          >
+          <div class="linhas" formArrayName="criterios">
+            @for (linha of linhas; track linha; let i = $index) {
+              <div
+                class="linha"
+                [class.so-nome]="cadaProva()"
+                role="group"
+                [formGroupName]="i"
+                [attr.aria-label]="t('livros.item', { numero: i + 1 })"
+              >
+                <mat-form-field appearance="outline" class="nome">
+                  <mat-label>{{ t('livros.criterio') }}</mat-label>
+                  <input matInput [id]="'criterio-' + i" formControlName="nome" maxlength="60" />
+                  <mat-error>{{ t('livros.nome_vazio') }}</mat-error>
+                </mat-form-field>
+                @if (cadaProva()) {
+                  <div class="opcoes">
+                    <label class="opcao"
+                      ><input type="checkbox" formControlName="livre" (change)="mudarLivre()" />{{
+                        t('livros.livre')
+                      }}</label
+                    >
+                    @if (!linha.value.livre) {
+                      <label class="opcao"
+                        ><input type="checkbox" formControlName="temMinimo" />{{
+                          t('livros.tem_minimo')
+                        }}</label
+                      >
+                    }
+                  </div>
+                } @else {
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t('livros.pontos') }}</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      formControlName="pontos"
+                    />
+                    <mat-error>{{ t('livros.pontos_faixa') }}</mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ t('livros.minimo') }}</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="0.5"
+                      formControlName="minimo"
+                    />
+                    <mat-hint>{{ t('livros.opcional') }}</mat-hint>
+                    <mat-error>{{ t('livros.minimo_faixa') }}</mat-error>
+                  </mat-form-field>
+                }
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="remover(i)"
+                  [attr.aria-label]="t('livros.remover', { nome: linha.value.nome || i + 1 })"
+                >
+                  <cca-icone [desenho]="iconeRemover" />
+                </button>
+              </div>
+            } @empty {
+              <cca-estado tipo="vazio" [mensagem]="t('livros.sem_criterios')" />
+            }
+          </div>
+          @if (form.controls.criterios.hasError('repetido')) {
+            <p class="erro" role="alert">{{ t('livros.repetido') }}</p>
+          }
+          <div>
+            <button mat-stroked-button type="button" id="incluir" (click)="incluir()">
+              {{ t('livros.incluir') }}
+            </button>
+          </div>
+
+          @if (cadaProva()) {
+            <div class="provas" formArrayName="criterios">
+              <h3>{{ t('livros.valores_prova') }}</h3>
+              @for (p of lacunas(); track $index; let i = $index) {
+                <div
+                  class="prova"
+                  role="group"
+                  [attr.aria-label]="t('livros.prova', { unidades: p })"
+                >
+                  <p class="titulo">
+                    <strong>{{ t('livros.prova', { unidades: p }) }}</strong>
+                    <span
+                      class="soma numero"
+                      role="status"
+                      [class.completo]="
+                        comLivre() ? totais()![i] > 0 && totais()![i] < 100 : totais()![i] === 100
+                      "
+                      [class.excesso]="totais()![i] > 100"
+                      >{{
+                        comLivre() && totais()![i] < 100
+                          ? t('livros.livre_sobra', { pontos: 100 - totais()![i] })
+                          : t('livros.total', { total: totais()![i] })
+                      }}</span
+                    >
+                  </p>
+                  <div class="valores">
+                    @for (linha of linhas; track linha; let j = $index) {
+                      @if (!linha.value.livre && linha.controls.provas.controls[i]; as valor) {
+                        <div class="valor" [formGroup]="valor">
+                          <mat-form-field appearance="outline">
+                            <mat-label>{{
+                              linha.value.nome || t('livros.item', { numero: j + 1 })
+                            }}</mat-label>
+                            <input
+                              matInput
+                              type="number"
+                              inputmode="decimal"
+                              min="0"
+                              max="100"
+                              step="0.5"
+                              formControlName="pontos"
+                            />
+                            <mat-error>{{ t('livros.pontos_faixa') }}</mat-error>
+                          </mat-form-field>
+                          @if (linha.value.temMinimo) {
+                            <mat-form-field appearance="outline">
+                              <mat-label>{{ t('livros.minimo') }}</mat-label>
+                              <input
+                                matInput
+                                type="number"
+                                inputmode="decimal"
+                                min="0"
+                                step="0.5"
+                                formControlName="minimo"
+                                [attr.aria-label]="
+                                  t('livros.minimo_de', { nome: linha.value.nome || j + 1 })
+                                "
+                              />
+                              <mat-error>{{ t('livros.minimo_faixa') }}</mat-error>
+                            </mat-form-field>
+                          }
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="suave">{{ t('livros.sem_lacunas') }}</p>
+              }
+            </div>
+          } @else {
+            <div class="total" [class.completo]="falta() === 0" [class.excesso]="falta() < 0">
+              <p role="status">
+                <strong class="numero">{{ t('livros.total', { total: total() }) }}</strong>
+                <span>{{
+                  falta() === 0
+                    ? t('livros.completo')
+                    : falta() > 0
+                      ? t('livros.faltam', { pontos: falta() })
+                      : t('livros.sobram', { pontos: -falta() })
+                }}</span>
+              </p>
+              <div class="barra" aria-hidden="true">
+                <div [style.width.%]="total() > 100 ? 100 : total()"></div>
+              </div>
+            </div>
+          }
+          <mat-form-field appearance="outline" class="media">
+            <mat-label>{{ t('livros.media') }}</mat-label>
+            <input
+              matInput
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="100"
+              formControlName="mediaMinima"
+            />
+            <mat-error>{{ t('livros.pontos_faixa') }}</mat-error>
+          </mat-form-field>
+          <ng-container [ngTemplateOutlet]="regra" />
+        </section>
+
+        <ng-container [ngTemplateOutlet]="previa" />
+
+        <div class="acoes">
+          <button mat-flat-button type="submit" [disabled]="salvando()">
+            {{ t('livros.salvar') }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="salvando() || !completa()"
+            (click)="salvar(true)"
+          >
+            {{ t('livros.ativar') }}
+          </button>
+          @if (livro()?.rascunho) {
+            <button mat-stroked-button type="button" [disabled]="salvando()" (click)="descartar()">
+              {{ t('livros.descartar') }}
+            </button>
+          }
+        </div>
+        <p class="suave">
+          {{
+            t(
+              completa()
+                ? 'livros.salvar_ajuda'
+                : cadaProva()
+                  ? comLivre()
+                    ? 'livros.ativar_ajuda_livre'
+                    : 'livros.ativar_ajuda_prova'
+                  : 'livros.ativar_ajuda'
+            )
+          }}
+        </p>
+      </form>
+    } @else if (livro(); as l) {
+      <section class="cartao">
+        <dl>
+          <div>
+            <dt>{{ t('livros.colecao') }}</dt>
+            <dd>{{ l.colecao }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('livros.idioma') }}</dt>
+            <dd>{{ l.idioma }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('livros.nivel') }}</dt>
+            <dd>{{ l.nivel ?? t('livros.a_definir') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('livros.publico') }}</dt>
+            <dd>{{ t('livros.' + l.publico) }}</dd>
+          </div>
+          @if (l.paginas) {
+            <div>
+              <dt>{{ t('andamento.total_do_livro') }}</dt>
+              <dd>{{ l.paginas }}</dd>
+            </div>
+          }
+          @if (l.ativo) {
+            <div>
+              <dt>{{ t('livros.quantas_unidades') }}</dt>
+              <dd>{{ l.ativo.unidades }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+      @if (l.ativo) {
+        <ng-container [ngTemplateOutlet]="previa" />
+        <section class="cartao"><ng-container [ngTemplateOutlet]="regra" /></section>
+      }
+    }
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+
+  <ng-template #previa>
+    @if (lacunas().length && linhasPrevia().length) {
+      <section class="cartao pilha">
+        <div>
+          <h2>{{ t('livros.boletim') }}</h2>
+          <p class="suave">{{ t('livros.boletim_ajuda') }}</p>
+        </div>
+        <cca-previa-boletim
+          [colunas]="lacunas()"
+          [linhas]="linhasPrevia()"
+          [total]="total()"
+          [totais]="totais()"
+          [media]="media()"
+        />
+      </section>
+    }
+  </ng-template>
+  <ng-template #regra>
+    <h3>{{ t('livros.recuperacao') }}</h3>
+    <ul>
+      <li>{{ t('livros.regra_total', { media: media() }) }}</li>
+      @for (c of comMinimo(); track $index) {
+        <li>
+          {{
+            t(c.porProva ? 'livros.regra_minimo_prova' : 'livros.regra_minimo', {
+              minimo: c.minimo,
+              nome: c.nome,
+            })
+          }}
+        </li>
+      }
+    </ul>
+    <p class="suave">{{ t('livros.regra_ate_passar') }}</p>
+  </ng-template>
+</ng-container>

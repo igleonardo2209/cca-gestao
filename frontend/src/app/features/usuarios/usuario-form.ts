@@ -1,0 +1,143 @@
+import { Component, computed, inject, resource, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AvisosService } from '../../core/avisos.service';
+import { Cargo } from '../../core/modelos';
+import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
+import { Campo } from '../../shared/campo';
+import { ConfirmacaoService } from '../../shared/confirmacao';
+import { Estado } from '../../shared/estado';
+import { conferir, confirmarSaida } from '../../shared/formularios';
+import { SenhaProvisoria } from './janela-senha';
+import { CARGOS_DE_ACESSO } from './modelos';
+import { UsuariosService } from './usuarios.service';
+
+/** Dá acesso a quem já está cadastrado na equipe. */
+@Component({
+  imports: [
+    CabecalhoPagina,
+    Campo,
+    Estado,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoDirective,
+  ],
+  template: `
+    <ng-container *transloco="let t">
+      <cca-cabecalho-pagina
+        [titulo]="t('usuarios.novo')"
+        [descricao]="t('usuarios.novo_descricao')"
+      />
+      @if (pessoas.isLoading()) {
+        <cca-estado tipo="carregando" />
+      } @else if (pessoas.error()) {
+        <cca-estado tipo="erro"
+          ><button mat-stroked-button type="button" (click)="pessoas.reload()">
+            {{ t('acoes.tentar_de_novo') }}
+          </button></cca-estado
+        >
+      } @else if (!pessoas.value()?.length) {
+        <section class="cartao pilha">
+          <p>{{ t('usuarios.todos_com_acesso') }}</p>
+          <div class="acoes">
+            <a mat-stroked-button routerLink="/funcionarios/novo">{{
+              t('equipe.novo_funcionarios')
+            }}</a>
+            <a mat-stroked-button routerLink="/professores/novo">{{
+              t('equipe.novo_professores')
+            }}</a>
+          </div>
+        </section>
+      } @else {
+        <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+          <section class="cartao pilha">
+            <div class="grade">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t('usuarios.pessoa') }}</mat-label>
+                <select matNativeControl formControlName="colaboradorId" (change)="sugerir()">
+                  @for (p of pessoas.value(); track p.id) {
+                    <option [ngValue]="p.id">{{ p.nome }} ({{ p.codigo }})</option>
+                  }
+                </select>
+                <mat-hint>{{ t('usuarios.pessoa_ajuda') }}</mat-hint>
+                <mat-error>{{ t('campos.required') }}</mat-error>
+              </mat-form-field>
+              <cca-campo
+                rotulo="login.email"
+                ajuda="usuarios.email_ajuda"
+                tipo="email"
+                [controle]="form.controls.email"
+              />
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t('equipe.cargo') }}</mat-label>
+                <select matNativeControl formControlName="cargo">
+                  @for (c of cargos; track c) {
+                    <option [ngValue]="c">{{ t('cargos.' + c) }}</option>
+                  }
+                </select>
+                <mat-error>{{ t('campos.required') }}</mat-error>
+              </mat-form-field>
+            </div>
+            @if (direcao()) {
+              <p role="status">{{ t('usuarios.aviso_direcao') }}</p>
+            }
+          </section>
+          <div class="acoes">
+            <button mat-flat-button [disabled]="salvando()">{{ t('usuarios.criar') }}</button>
+            <a mat-stroked-button routerLink="/usuarios">{{ t('acoes.cancelar') }}</a>
+          </div>
+        </form>
+      }
+    </ng-container>
+  `,
+})
+export class UsuarioForm {
+  private readonly servico = inject(UsuariosService);
+  private readonly avisos = inject(AvisosService);
+  private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly senha = inject(SenhaProvisoria);
+  private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  protected readonly cargos = CARGOS_DE_ACESSO;
+  protected readonly salvando = signal(false);
+  protected readonly pessoas = resource({ loader: () => this.servico.semAcesso() });
+  protected readonly form = this.fb.group({
+    colaboradorId: this.fb.control<number | null>(null, Validators.required),
+    email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
+    cargo: this.fb.control<Cargo | null>(null, Validators.required),
+  });
+  private readonly valores = toSignal(this.form.valueChanges);
+  protected readonly direcao = computed(() => this.valores()?.cargo === 'DIRECAO');
+
+  /** Traz o e-mail e o cargo do cadastro; os dois podem ser mudados. */
+  protected sugerir(): void {
+    const p = this.pessoas.value()?.find((x) => x.id === this.form.value.colaboradorId);
+    if (p) this.form.patchValue({ email: p.email, cargo: p.cargo });
+  }
+
+  protected async salvar(): Promise<void> {
+    if (this.salvando() || !conferir(this.form)) return;
+    const { colaboradorId, email, cargo } = this.form.getRawValue();
+    this.salvando.set(true);
+    try {
+      const r = await this.servico.criar(colaboradorId!, { email, cargo: cargo! });
+      this.form.markAsPristine();
+      await this.senha.mostrar(r);
+      await this.router.navigate(['/usuarios', r.usuario.id], { replaceUrl: true });
+    } catch (e) {
+      this.avisos.erro(e);
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
+  podeSair = () => confirmarSaida(this.form, this.confirmacao);
+}

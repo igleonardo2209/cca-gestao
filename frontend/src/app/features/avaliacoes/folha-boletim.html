@@ -1,0 +1,186 @@
+<ng-template #icone let-desenho>
+  <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path [attr.d]="desenho" />
+  </svg>
+</ng-template>
+
+@let b = boletim();
+<article
+  *transloco="let t"
+  class="folha"
+  [style.--provas]="b.provas.length"
+  [style.--criterios]="b.criterios.length"
+  [style.--observacoes]="observacoes()"
+>
+  <span class="risco cima" aria-hidden="true"></span>
+  <span class="risco baixo" aria-hidden="true"></span>
+  <div class="papel">
+    <span class="fitas" aria-hidden="true"></span>
+    <img class="aguia" src="marca/aguia-boletim.webp" alt="" />
+
+    <header>
+      <img class="logo" [src]="b.escola.logo ?? 'marca/logo-papel.webp'" [alt]="b.escola.nome" />
+      <div class="titulo">
+        <h1>{{ t('boletim.titulo') }}</h1>
+        <p>{{ t('boletim.ano', { ano: b.ano }) }}</p>
+      </div>
+    </header>
+
+    <div class="quem">
+      <dl class="dados">
+        @for (d of dados(); track d.item) {
+          <div>
+            <ng-container
+              [ngTemplateOutlet]="icone"
+              [ngTemplateOutletContext]="{ $implicit: icones[d.item] }"
+            />
+            <dt>{{ t('boletim.' + d.item) }}</dt>
+            <dd [class.leve]="d.item === 'codigo'">{{ d.valor }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="professor">
+        <ng-container
+          [ngTemplateOutlet]="icone"
+          [ngTemplateOutletContext]="{ $implicit: icones.professor }"
+        />
+        <span>{{ t('boletim.professor') }}:</span> <strong>{{ b.professor }}</strong>
+      </p>
+    </div>
+
+    <div class="rolagem" tabindex="0" role="region" [attr.aria-label]="t('notas.titulo')">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ t('boletim.avaliacoes') }}</th>
+            @for (p of provas(); track p.texto) {
+              <th scope="col">
+                {{ t(p.varias ? 'boletim.unidades' : 'boletim.unidade') }}
+                <span>{{ p.texto }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of b.criterios; track c.nome) {
+            <tr>
+              <th scope="row">
+                {{ c.nome }}
+                @if (c.pontos !== null) {
+                  <small>{{ t('notas.ate', { n: c.pontos | nota }) }}</small>
+                }
+              </th>
+              @for (n of c.notas; track $index) {
+                <td>
+                  {{ n.valor === null ? '-' : (n.valor | nota) }}
+                  @if (n.recuperacao) {
+                    <abbr [title]="t('boletim.recuperacao')">R</abbr>
+                  }
+                  @if (n.ate !== null) {
+                    <small>{{ t('notas.ate', { n: n.ate | nota }) }}</small>
+                  }
+                </td>
+              }
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row">
+              {{ t('notas.total') }} <small>{{ t('notas.ate', { n: 100 }) }}</small>
+            </th>
+            @for (r of b.resultados; track $index) {
+              <td>
+                @if (r.situacao === 'DISPENSADA') {
+                  <abbr [title]="t('notas.DISPENSADA')">op</abbr>
+                } @else {
+                  {{ r.total === null ? '-' : (r.total | nota) }}
+                }
+                @if (r.situacao === 'PARCIAL') {
+                  <abbr [title]="t('notas.PARCIAL')">…</abbr>
+                } @else if (r.situacao === 'RECUPERACAO') {
+                  <abbr [title]="t('notas.RECUPERACAO')">*</abbr>
+                }
+              </td>
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <dl class="resumo">
+      <div>
+        <svg class="icone barras" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="1" y="14" width="5.5" height="9" rx=".8" />
+          <rect x="9.25" y="7.5" width="5.5" height="15.5" rx=".8" />
+          <rect x="17.5" y="1" width="5.5" height="22" rx=".8" />
+        </svg>
+        <dt>{{ t(b.parcial ? 'boletim.media_parcial' : 'boletim.media_final') }}</dt>
+        <dd class="media">{{ b.media === null ? '-' : (b.media | nota) }}</dd>
+      </div>
+      <div>
+        <ng-container
+          [ngTemplateOutlet]="icone"
+          [ngTemplateOutletContext]="{ $implicit: icones.frequencia }"
+        />
+        <dt>
+          <strong>{{ t('boletim.frequencia') }}</strong>
+        </dt>
+        <dd class="percentual">{{ b.frequencia.percentual | percentual }}</dd>
+        <dd class="contagem">
+          @for (p of presenca(); track p[0]) {
+            <span>{{ t('boletim.' + p[0]) }}: {{ p[1] }}</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <ng-container
+          [ngTemplateOutlet]="icone"
+          [ngTemplateOutletContext]="{ $implicit: icones.situacao }"
+        />
+        <dt>
+          <strong>{{ t('notas.situacao') }}</strong>
+        </dt>
+        <dd>
+          <span class="etiqueta" [attr.data-tom]="situacao().tom">{{ t(situacao().texto) }}</span>
+        </dd>
+      </div>
+    </dl>
+
+    <ng-content />
+
+    <div class="assinaturas">
+      <p>{{ t('boletim.assinatura_coordenacao') }}</p>
+      <p>{{ t('boletim.assinatura_responsaveis') }}</p>
+    </div>
+
+    <footer>
+      <strong class="minima">{{ t('boletim.media', { media: b.mediaMinima | nota }) }}</strong>
+      <p class="legenda">
+        <span>{{ t('boletim.legenda_r') }}</span>
+        <span>{{ t('boletim.legenda_recuperacao') }}</span>
+        <span>{{ t('boletim.legenda_parcial') }}</span>
+        @if (temOpcional()) {
+          <span>{{ t('boletim.legenda_opcional') }}</span>
+        }
+      </p>
+      <span>{{ t('boletim.emitido', { data: hoje | dataLocal }) }}</span>
+      @if (temEscola()) {
+        <p class="escola">
+          @if (b.escola.cabecalho) {
+            <span>{{ b.escola.cabecalho }}</span>
+          }
+          @for (l of b.escola.linhas; track l.item) {
+            <span>
+              @if (l.item === 'cnpj' || l.item === 'responsavel') {
+                {{ t('configuracoes.' + l.item) }}:
+              }
+              {{ l.valor }}</span
+            >
+          }
+          @if (b.escola.rodape) {
+            <span>{{ b.escola.rodape }}</span>
+          }
+        </p>
+      }
+    </footer>
+  </div>
+</article>

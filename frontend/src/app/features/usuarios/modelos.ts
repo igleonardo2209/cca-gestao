@@ -1,0 +1,181 @@
+import { Cargo, Escopo } from '../../core/modelos';
+import { Movimento } from '../../shared/modelos-pessoa';
+import { TipoEquipe } from '../equipe/modelos';
+
+export const CARGOS_DE_ACESSO: Cargo[] = ['DIRECAO', 'COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
+/** A direção tem tudo e não se edita: ninguém consegue trancar a escola do lado de fora. */
+export type CargoEditavel = Exclude<Cargo, 'DIRECAO'>;
+export const CARGOS_EDITAVEIS: CargoEditavel[] = ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
+
+export type SituacaoAcesso = 'ATIVO' | 'BLOQUEADO' | 'DESATIVADO';
+export const TOM_ACESSO = { ATIVO: 'sucesso', BLOQUEADO: 'erro', DESATIVADO: 'neutro' } as const;
+
+export interface UsuarioResumo {
+  /** O mesmo do cadastro da pessoa na equipe. */
+  id: number;
+  nome: string;
+  foto: number;
+  email: string;
+  cargo: Cargo;
+  situacao: SituacaoAcesso;
+  /** Ainda não trocou a senha provisória. */
+  provisoria: boolean;
+  ultimoAcesso: string | null;
+}
+export interface Usuario extends UsuarioResumo {
+  tipo: TipoEquipe;
+  /** A própria pessoa não muda o cargo nem desativa o acesso dela. */
+  proprio: boolean;
+  doisFatores: boolean;
+  movimentos: Movimento[];
+}
+export interface PessoaSemAcesso {
+  id: number;
+  nome: string;
+  codigo: string;
+  email: string;
+  cargo: Cargo | null;
+}
+export interface DadosAcesso {
+  email: string;
+  cargo: Cargo;
+}
+/** A senha provisória aparece uma única vez, para ser entregue à pessoa. */
+export interface ComSenha {
+  usuario: Usuario;
+  senha: string;
+}
+
+export interface Permissao {
+  codigo: string;
+  /** Vale para as turmas que o cargo alcança: todas ou só as próprias. */
+  porTurma?: true;
+  /** Só faz sentido para quem alcança todas as turmas. */
+  todasTurmas?: true;
+  /** Não pode ser dada a outros cargos (D06). A direção sempre pode. */
+  somente?: CargoEditavel[];
+  /** Sem esta, a permissão não tem efeito. */
+  requer?: string;
+}
+const ver = (modulo: string, resto: Partial<Permissao> = {}): Permissao => ({
+  codigo: `${modulo}:ver`,
+  ...resto,
+});
+const T = { porTurma: true } as const;
+const TODAS = { todasTurmas: true } as const;
+const grupo = (modulo: string, consulta: Permissao, ...acoes: Permissao[]) => ({
+  modulo,
+  permissoes: [consulta, ...acoes.map((a) => ({ requer: consulta.codigo, ...a }))],
+});
+
+/** Tudo o que se pode permitir. O texto vem de `permissoes.<código>`. */
+export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
+  grupo(
+    'alunos',
+    ver('alunos', T),
+    { codigo: 'alunos:editar', ...TODAS },
+    { codigo: 'anotacoes:ver', ...T },
+    { codigo: 'anotacoes:escrever', ...T, requer: 'anotacoes:ver' },
+  ),
+  grupo(
+    'professores',
+    ver('professores'),
+    { codigo: 'professores:editar' },
+    { codigo: 'ausencias:registrar' },
+  ),
+  grupo('funcionarios', ver('funcionarios'), { codigo: 'funcionarios:editar' }),
+  grupo(
+    'turmas',
+    ver('turmas', T),
+    { codigo: 'turmas:editar', ...TODAS },
+    { codigo: 'meta:editar', ...T },
+    { codigo: 'excecoes:autorizar', ...TODAS, somente: [] },
+  ),
+  grupo('horarios', ver('horarios', T)),
+  grupo(
+    'frequencia',
+    ver('frequencia', T),
+    { codigo: 'chamada:registrar', ...T },
+    { codigo: 'faltas:justificar', ...T },
+    { codigo: 'chamada:aprovar', ...TODAS, somente: ['COORDENACAO'] },
+  ),
+  grupo(
+    'avaliacoes',
+    ver('avaliacoes', T),
+    { codigo: 'notas:lancar', ...T },
+    { codigo: 'boletim:observar', ...T },
+    { codigo: 'notas:reabrir', ...TODAS, somente: ['COORDENACAO'] },
+    { codigo: 'ano:editar', ...TODAS },
+    { codigo: 'fechamento:revisar', ...TODAS, somente: ['COORDENACAO'] },
+    { codigo: 'fechamento:confirmar', ...TODAS, somente: [] },
+  ),
+  grupo(
+    'planejamento',
+    ver('planejamento', T),
+    { codigo: 'planejamento:editar', ...T },
+    { codigo: 'planejamento:comentar', ...TODAS },
+  ),
+  grupo('materiais', ver('materiais'), { codigo: 'materiais:editar' }),
+  grupo('calendario', ver('calendario'), { codigo: 'calendario:editar' }),
+  grupo(
+    'comunicados',
+    ver('comunicados'),
+    { codigo: 'comunicados:editar' },
+    { codigo: 'comunicados:leituras' },
+  ),
+  grupo('mural', ver('mural')),
+  grupo('documentos', ver('documentos', TODAS)),
+  grupo('relatorios', ver('relatorios', TODAS)),
+  grupo('usuarios', ver('usuarios', { somente: [] })),
+  grupo('configuracoes', ver('configuracoes', { somente: [] })),
+  grupo('seguranca', ver('seguranca', { somente: [] })),
+];
+export const PERMISSOES = CATALOGO.flatMap((g) => g.permissoes);
+
+export interface RegraCargo {
+  alcance: Escopo;
+  permissoes: string[];
+}
+/** Pode ser dada a este cargo, com este alcance e o que já foi marcado? */
+export const cabe = (p: Permissao, cargo: CargoEditavel, r: RegraCargo): boolean =>
+  (!p.somente || p.somente.includes(cargo)) &&
+  !(p.todasTurmas && r.alcance !== 'TODOS') &&
+  (!p.requer || r.permissoes.includes(p.requer));
+
+/** Do cadastro do cargo para o que a sessão usa: permissão → alcance. */
+export function expandir(cargo: Cargo, regra?: RegraCargo): Record<string, Escopo> {
+  const dadas = cargo === 'DIRECAO' ? PERMISSOES.map((p) => p.codigo) : regra!.permissoes;
+  const alcance = cargo === 'DIRECAO' ? 'TODOS' : regra!.alcance;
+  return Object.fromEntries([
+    // O dashboard é a página inicial: todo mundo tem.
+    ['dashboard:ver', 'TODOS'],
+    ...PERMISSOES.filter((p) => dadas.includes(p.codigo)).map((p) => [
+      p.codigo,
+      p.porTurma ? alcance : 'TODOS',
+    ]),
+  ]);
+}
+
+/** Uma mudança registrada. `campo` é chave de tradução. */
+export interface Mudanca {
+  campo: string;
+  /** Parte do campo: outra chave de tradução, ou um nome já escrito pela escola. */
+  item?: string;
+  nome?: string;
+  /** Só diz que mudou: o conteúdo não cabe no histórico. */
+  trocado?: true;
+  de: string | number | boolean | null;
+  para: string | number | boolean | null;
+}
+export interface RegistroMudanca {
+  em: string;
+  por: string;
+  mudancas: Mudanca[];
+}
+export interface PermissoesCargo extends RegraCargo {
+  cargo: CargoEditavel;
+  padrao: RegraCargo;
+  /** Quantas pessoas ativas têm este cargo. */
+  pessoas: number;
+  historico: RegistroMudanca[];
+}
