@@ -14,6 +14,7 @@ import { HorariosPipe } from '../../shared/horarios';
 import { Icone } from '../../shared/icone';
 import { intervalo } from '../andamento/modelos';
 import { Dia } from '../planejamento/dia';
+import { temTarefa } from './tarefas';
 import { FrequenciaService } from './frequencia.service';
 
 @Component({
@@ -67,8 +68,18 @@ import { FrequenciaService } from './frequencia.service';
                         t('andamento.paginas', { n: intervalo(a.paginas) })
                       }}</span>
                     }
-                    @if (a.tarefa) {
-                      <span class="suave">{{ t('tarefas.titulo') }}: {{ a.tarefa }}</span>
+                    @if (temTarefa(a)) {
+                      <span class="suave"
+                        >{{ t('tarefas.titulo') }}:
+                        @if (a.tarefaPaginas; as p) {
+                          {{
+                            t(p.de === p.ate ? 'tarefas.pagina_n' : 'tarefas.paginas_n', {
+                              n: intervalo(p),
+                            })
+                          }}
+                        }
+                        {{ a.tarefa }}</span
+                      >
                     }
                     <span class="suave">{{ t('frequencia.contagem', a) }}</span>
                     <span class="suave">{{ a.data | dataLocal }} · {{ a.por }}</span>
@@ -119,6 +130,7 @@ export class AulasDeUmaTurma {
   readonly turmaId = input.required<string>();
   protected readonly podeTurma = inject(SessaoService).pode('turmas:ver');
   protected readonly intervalo = intervalo;
+  protected readonly temTarefa = temTarefa;
   protected readonly seta = mdiChevronRight;
   protected readonly data = new FormControl(hojeIso(), {
     nonNullable: true,

@@ -950,3 +950,16 @@ T['tarefas de casa por turma'] = async (f) => {
   await f.ok('tarefa aberta');
   await f.foto('tarefas-turma');
 };
+
+T['nota pelas tarefas de casa'] = async (f) => {
+  await f.entrar('Professor');
+  await f.ir('/frequencia/1/2027-03-10');
+  await f.escrever('Página inicial', '42');
+  await f.escrever('Página final', '44');
+  await f.ok('tarefa com unidade e páginas');
+  await f.foto('tarefa-unidade');
+  await f.ir('/avaliacoes/1/2');
+  await f.achar('texto', /^Pelas tarefas de casa: /);
+  await f.ok('nota calculada');
+  await f.foto('nota-tarefas');
+};

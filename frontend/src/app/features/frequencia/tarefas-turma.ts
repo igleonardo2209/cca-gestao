@@ -9,6 +9,7 @@ import { DataLocalPipe } from '../../shared/formatos';
 import { Dia } from '../planejamento/dia';
 import { FrequenciaService } from './frequencia.service';
 import { TOM_ENTREGA } from './tarefas';
+import { TextoTarefa } from './texto-tarefa';
 
 const RECENTES = 5;
 
@@ -23,46 +24,50 @@ const RECENTES = 5;
     Etiqueta,
     MatButtonModule,
     RouterLink,
+    TextoTarefa,
     TranslocoDirective,
   ],
   template: `
     <section class="cartao pilha" aria-labelledby="titulo-tarefas" *transloco="let t">
       <h2 id="titulo-tarefas">{{ t('tarefas.varias') }}</h2>
       @if (dados(); as d) {
-        <div>
-          <h3>{{ t('tarefas.por_aluno') }}</h3>
-          <p class="suave">{{ t('tarefas.por_aluno_ajuda', { livro: d.livro }) }}</p>
-        </div>
-        <ul class="itens">
-          @for (a of d.alunos; track a.id) {
-            <li>
-              <span class="pessoa">
-                <cca-avatar [nome]="a.nome" dono="alunos" [id]="a.id" [foto]="a.foto" />
-                <span>
-                  <strong>{{ a.nome }}</strong>
-                  <span class="suave">{{
-                    a.resumo ? t('tarefas.resumo', a.resumo) : t('tarefas.nada_conferido')
-                  }}</span>
+        @if (d.alunos.length) {
+          <div>
+            <h3>{{ t('tarefas.por_aluno') }}</h3>
+            <p class="suave">{{ t('tarefas.por_aluno_ajuda', { livro: d.livro }) }}</p>
+          </div>
+          <ul class="itens">
+            @for (a of d.alunos; track a.id) {
+              <li>
+                <span class="pessoa">
+                  <cca-avatar [nome]="a.nome" dono="alunos" [id]="a.id" [foto]="a.foto" />
+                  <span>
+                    <strong>{{ a.nome }}</strong>
+                    <span class="suave">{{
+                      a.resumo ? t('tarefas.resumo', a.resumo) : t('tarefas.nada_conferido')
+                    }}</span>
+                  </span>
                 </span>
-              </span>
-            </li>
-          } @empty {
-            <li class="suave">{{ t('turmas.sem_alunos') }}</li>
-          }
-        </ul>
+              </li>
+            }
+          </ul>
+        }
         <h3>{{ t('tarefas.passadas') }} ({{ d.tarefas.length }})</h3>
         <ul class="tarefas">
           @for (x of visiveis(); track x.data) {
             <li>
               <cca-dia [data]="x.data" />
               <div class="corpo">
-                <strong class="texto">{{ x.texto }}</strong>
+                <cca-texto-tarefa [texto]="x.texto" [unidade]="x.unidade" [paginas]="x.paginas" />
                 <span class="suave"
                   >{{ x.data | dataLocal }}
                   @if (variosLivros()) {
                     · {{ x.livro }}
                   }
                 </span>
+                @if (x.foraDaNota) {
+                  <span class="suave">{{ t('tarefas.sem_unidade') }}</span>
+                }
                 @if (x.conferida) {
                   <details>
                     <summary>{{ t('tarefas.resumo', x) }}</summary>
@@ -144,10 +149,6 @@ const RECENTES = 5;
       gap: 6px;
       align-content: start;
       min-width: 0;
-    }
-    .texto {
-      white-space: pre-line;
-      overflow-wrap: anywhere;
     }
     summary {
       width: fit-content;

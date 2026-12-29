@@ -5,6 +5,8 @@ export interface Criterio {
   minimo: number | null;
   /** O livro não fixa os pontos: em cada turma, o professor divide o que sobra da prova. */
   livre?: boolean;
+  /** A nota sai das tarefas de casa conferidas nas unidades da prova. No máximo um por livro. */
+  tarefas?: boolean;
 }
 /** Quanto um critério vale em uma prova. No rascunho pode faltar. */
 export interface ValorNaProva {
@@ -28,7 +30,14 @@ export const semDivisao = (a: Avaliacao, prova: number): boolean =>
 export const criteriosNaProva = (a: Avaliacao, prova: number): Criterio[] =>
   a.criterios.map((c, i) => {
     const valor = a.porProva?.[prova]?.[i];
-    return valor ? { nome: c.nome, pontos: valor.pontos ?? 0, minimo: valor.minimo } : c;
+    if (!valor) return c;
+    const { nome, tarefas } = c;
+    return {
+      nome,
+      pontos: valor.pontos ?? 0,
+      minimo: valor.minimo,
+      ...(tarefas && { tarefas }),
+    };
   });
 export type Publico = 'GERAL' | 'INFANTIL';
 export interface DadosLivro {

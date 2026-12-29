@@ -231,7 +231,8 @@
     "titular_ativo": "Ainda há aluno ativo ligado a este cadastro. Inative-o antes, se for o caso.",
     "pedido_concluido": "Este pedido já foi concluído.",
     "sem_divisao": "Divida os pontos desta unidade antes de lançar notas.",
-    "divisao_com_notas": "A divisão não muda depois que um dos critérios divididos recebe nota."
+    "divisao_com_notas": "A divisão não muda depois que um dos critérios divididos recebe nota.",
+    "tarefa_livro_fechado": "Esta tarefa conta na nota de um livro já fechado. A coordenação pode reabrir as notas."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -359,7 +360,11 @@
     "livre_ajuda": "Marque \"O professor divide\" nos critérios que mudam de turma para turma. Em cada unidade, o professor reparte entre eles o que falta para 100.",
     "livre_curto": "professor",
     "livre_sobra": "{{pontos}} para o professor dividir",
-    "ativar_ajuda_livre": "Dá para salvar agora e ativar depois, quando cada prova tiver os valores fixos, abaixo de 100, e os mínimos preenchidos."
+    "ativar_ajuda_livre": "Dá para salvar agora e ativar depois, quando cada prova tiver os valores fixos, abaixo de 100, e os mínimos preenchidos.",
+    "tarefas": "Critério com nota pelas tarefas de casa",
+    "tarefas_nenhum": "Nenhum, o professor digita",
+    "tarefas_ajuda": "Fez vale 1, em parte vale metade e não fez vale 0.",
+    "regra_tarefas": "{{nome}}: a nota sai das tarefas de casa das unidades da prova, e o professor pode mudar."
   },
   "campos": {
     "required": "Preencha este campo.",
@@ -381,7 +386,9 @@
     "cnpj": "CNPJ inválido. Confira os 14 caracteres.",
     "faixa": "Número inteiro fora do limite.",
     "niveis": "Até 20 níveis, sem repetir.",
-    "repetido": "Este nome já existe."
+    "repetido": "Este nome já existe.",
+    "unidade": "Escolha a unidade da tarefa.",
+    "pagina_tarefa": "Informe um número de página válido."
   },
   "dias": {
     "1": "Segunda-feira",
@@ -916,7 +923,17 @@
     "espera": "Aguardando a próxima aula",
     "faltou_conferencia": "Faltou no dia da conferência",
     "nenhuma_passada": "Nenhuma tarefa passada ainda.",
-    "ver_todas": "Ver todas as {{n}} tarefas"
+    "ver_todas": "Ver todas as {{n}} tarefas",
+    "unidade": "Unidade",
+    "unidade_n": "Unidade {{n}}",
+    "pagina_n": "página {{n}}",
+    "paginas_n": "páginas {{n}}",
+    "pagina_inicial": "Página inicial",
+    "pagina_final": "Página final",
+    "instrucoes": "Instruções (opcional)",
+    "vale_nota": "Preencha só se passar tarefa. A unidade diz em qual prova do boletim ela conta.",
+    "sem_unidade": "Sem unidade: não entra na nota. Escolha a unidade na aula em que ela foi passada.",
+    "na_prova": "Tarefas de casa desta prova"
   },
   "anotacoes": {
     "titulo": "Observações do professor",
@@ -1022,7 +1039,10 @@
     "divisao_mudar": "Mudar divisão",
     "divisao_salva": "Divisão salva.",
     "divisao_presa": "Já há nota em um destes critérios, então a divisão não muda mais.",
-    "divisao_faixa": "De 0 a {{n}}, até 2 casas."
+    "divisao_faixa": "De 0 a {{n}}, até 2 casas.",
+    "calculada": "Pelas tarefas de casa: {{n}}",
+    "calculada_mudar": "Já vale no boletim. Digite só para mudar.",
+    "calculada_voltar": "Pelas tarefas de casa seria {{n}}. Apague a nota para voltar a ela."
   },
   "boletim": {
     "titulo": "Boletim escolar",
@@ -2149,7 +2169,9 @@
     "c_responsavelId": "Responsável",
     "c_registradoPor": "Registrado por",
     "c_backupId": "Backup",
-    "c_fechado": "Fechado"
+    "c_fechado": "Fechado",
+    "c_tarefaPaginas": "Páginas da tarefa",
+    "c_tarefaUnidade": "Unidade da tarefa"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",

@@ -1,4 +1,5 @@
 import { ResultadoLivro, ResultadoProva } from '../app/features/avaliacoes/modelos';
+import { ResumoTarefas } from '../app/features/frequencia/tarefas';
 
 /** Regras puras de nota (DECISIONS.md, D09). Na Etapa 2 passam para o backend. */
 export interface Peca {
@@ -74,4 +75,10 @@ export function resultadoDoLivro(todas: ResultadoProva[]): ResultadoLivro {
           ? 'EM_ANDAMENTO'
           : 'MEDIA_ATINGIDA',
   };
+}
+
+/** Fez vale 1, em parte vale metade e não fez vale zero. O que não foi conferido fica fora da conta. */
+export function notaDasTarefas(r: ResumoTarefas, pontos: number): number {
+  const total = r.feitas + r.parte + r.naoFeitas;
+  return arredondar(((r.feitas + r.parte / 2) / total) * pontos);
 }

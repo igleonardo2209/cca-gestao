@@ -231,7 +231,8 @@
     "titular_ativo": "There's still an active student linked to this record. Deactivate them first, if applicable.",
     "pedido_concluido": "This request was already completed.",
     "sem_divisao": "Split this unit's points before entering grades.",
-    "divisao_com_notas": "The split can no longer change once one of the split criteria has a grade."
+    "divisao_com_notas": "The split can no longer change once one of the split criteria has a grade.",
+    "tarefa_livro_fechado": "This homework counts towards a book that is already closed. The coordination can reopen the grades."
   },
   "tabela": {
     "buscar": "Search",
@@ -359,7 +360,11 @@
     "livre_ajuda": "Tick \"Teacher splits\" for the criteria that change from class to class. In each unit, the teacher shares out among them what is left to reach 100.",
     "livre_curto": "teacher",
     "livre_sobra": "{{pontos}} for the teacher to split",
-    "ativar_ajuda_livre": "You can save now and activate later, once every test has its fixed values, below 100, and its minimums."
+    "ativar_ajuda_livre": "You can save now and activate later, once every test has its fixed values, below 100, and its minimums.",
+    "tarefas": "Criterion graded from homework",
+    "tarefas_nenhum": "None, the teacher types it",
+    "tarefas_ajuda": "Done is worth 1, partly done half, and not done 0.",
+    "regra_tarefas": "{{nome}}: the grade comes from the homework in the units of the test, and the teacher can change it."
   },
   "campos": {
     "required": "Fill in this field.",
@@ -381,7 +386,9 @@
     "cnpj": "Invalid CNPJ. Check the 14 characters.",
     "faixa": "Whole number out of range.",
     "niveis": "Up to 20 levels, no repeats.",
-    "repetido": "This name already exists."
+    "repetido": "This name already exists.",
+    "unidade": "Choose the unit of the homework.",
+    "pagina_tarefa": "Enter a valid page number."
   },
   "dias": {
     "1": "Monday",
@@ -916,7 +923,17 @@
     "espera": "Waiting for the next class",
     "faltou_conferencia": "Absent on the day it was checked",
     "nenhuma_passada": "No homework set yet.",
-    "ver_todas": "See all {{n}} homework tasks"
+    "ver_todas": "See all {{n}} homework tasks",
+    "unidade": "Unit",
+    "unidade_n": "Unit {{n}}",
+    "pagina_n": "page {{n}}",
+    "paginas_n": "pages {{n}}",
+    "pagina_inicial": "First page",
+    "pagina_final": "Last page",
+    "instrucoes": "Instructions (optional)",
+    "vale_nota": "Fill in only if you set homework. The unit tells which report card test it counts for.",
+    "sem_unidade": "No unit: it does not count towards the grade. Choose the unit in the class where it was set.",
+    "na_prova": "Homework for this test"
   },
   "anotacoes": {
     "titulo": "Teacher notes",
@@ -1022,7 +1039,10 @@
     "divisao_mudar": "Change split",
     "divisao_salva": "Split saved.",
     "divisao_presa": "One of these criteria already has a grade, so the split can no longer change.",
-    "divisao_faixa": "From 0 to {{n}}, up to 2 decimals."
+    "divisao_faixa": "From 0 to {{n}}, up to 2 decimals.",
+    "calculada": "From homework: {{n}}",
+    "calculada_mudar": "Already on the report card. Type only to change it.",
+    "calculada_voltar": "From homework it would be {{n}}. Clear the grade to go back to it."
   },
   "boletim": {
     "titulo": "Report card",
@@ -2149,7 +2169,9 @@
     "c_responsavelId": "Guardian",
     "c_registradoPor": "Recorded by",
     "c_backupId": "Backup",
-    "c_fechado": "Closed"
+    "c_fechado": "Closed",
+    "c_tarefaPaginas": "Homework pages",
+    "c_tarefaUnidade": "Homework unit"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",

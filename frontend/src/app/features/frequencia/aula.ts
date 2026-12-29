@@ -18,6 +18,8 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
@@ -38,6 +40,8 @@ import { FrequenciaService } from './frequencia.service';
 import { JanelaJustificar } from './janela-justificar';
 import { GrupoPresenca, grupoPresenca, ListaChamada } from './lista-chamada';
 import { ListaCorrecoes } from './lista-correcoes';
+import { temTarefa } from './tarefas';
+import { TextoTarefa } from './texto-tarefa';
 import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from './modelos';
 
 /** Uma aula: antes de salvar, chamada e conteúdo juntos; depois, consulta, conteúdo e correção. */
@@ -56,15 +60,29 @@ import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from
     ListaChamada,
     ListaCorrecoes,
     MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
     NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
+    TextoTarefa,
     TranslocoDirective,
   ],
   templateUrl: './aula.html',
   styles: `
     .paginas {
       grid-template-columns: repeat(2, minmax(0, 220px));
+    }
+    .tarefa {
+      grid-template-columns: repeat(3, minmax(0, 220px));
+    }
+    @media (max-width: 767px) {
+      .tarefa {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tarefa mat-form-field {
+        grid-column: 1 / -1;
+      }
     }
   `,
 })
@@ -79,6 +97,10 @@ export class PaginaAula {
 
   protected readonly tons = TOM_PRESENCA;
   protected readonly intervalo = intervalo;
+  protected readonly temTarefa = temTarefa;
+  protected readonly unidades = computed(() =>
+    Array.from({ length: this.aula()?.unidades ?? 0 }, (_, i) => i + 1),
+  );
   protected readonly ocupado = signal(false);
   protected readonly corrigindo = signal(false);
   protected readonly pagina = resource({
@@ -98,6 +120,9 @@ export class PaginaAula {
       atividades: this.fb.nonNullable.control(''),
       observacao: this.fb.nonNullable.control(''),
       tarefa: this.fb.nonNullable.control(''),
+      tarefaUnidade: this.fb.control<number | null>(null, (c) => this.validarUnidade(c)),
+      tarefaDe: this.fb.control<number | null>(null, (c) => this.validarPaginaTarefa(c)),
+      tarefaAte: this.fb.control<number | null>(null, (c) => this.validarPaginaTarefa(c)),
       paginaDe: this.fb.control<number | null>(null, (c) => this.validarPagina(c)),
       paginaAte: this.fb.control<number | null>(null, (c) => this.validarPagina(c)),
     }),
@@ -128,6 +153,9 @@ export class PaginaAula {
         atividades,
         observacao,
         tarefa,
+        tarefaUnidade: a.tarefaUnidade,
+        tarefaDe: a.tarefaPaginas?.de ?? null,
+        tarefaAte: a.tarefaPaginas?.ate ?? null,
         // Antes de registrar, já propõe continuar de onde a turma parou.
         paginaDe: a.paginas?.de ?? (a.registro ? null : a.livroPaginas.proxima),
         paginaAte: a.paginas?.ate ?? null,
@@ -147,6 +175,7 @@ export class PaginaAula {
       texto.setValue(rascunho);
       texto.markAsDirty();
     }
+    this.conferirTarefa();
     this.corrigindo.set(false);
   }
 
@@ -160,15 +189,46 @@ export class PaginaAula {
     if (!Number.isInteger(esta) || esta! < 1 || esta! > total) return { pagina: true };
     return c === grupo['paginaAte'] && de !== null && ate < de ? { pagina_ordem: true } : null;
   }
+  /** O caderno de exercícios tem páginas próprias: não vale o total do livro. */
+  private validarPaginaTarefa(c: AbstractControl<number | null>): ValidationErrors | null {
+    const grupo = c.parent?.controls as Record<string, AbstractControl> | undefined;
+    const [de, ate, esta] = [grupo?.['tarefaDe'], grupo?.['tarefaAte'], c].map((x) =>
+      numero(x?.value ?? null),
+    );
+    // Com a última e sem a primeira, falta dizer onde começa. Só a primeira é uma página só.
+    if (esta === null) return ate !== null && c === grupo?.['tarefaDe'] ? { required: true } : null;
+    if (!Number.isInteger(esta) || esta < 1 || esta > MAX_PAGINAS) return { pagina_tarefa: true };
+    return c === grupo?.['tarefaAte'] && de !== null && esta < de ? { pagina_ordem: true } : null;
+  }
+  /** Sem a unidade não dá para saber em qual prova a tarefa conta. */
+  private validarUnidade(c: AbstractControl<number | null>): ValidationErrors | null {
+    const a = this.aula();
+    const v = c.parent?.getRawValue() as Record<string, string | number | null> | undefined;
+    if (!a?.unidades || !v || c.value !== null) return null;
+    // Tarefa antiga, de antes desta escolha, pode continuar sem unidade.
+    if (a.registro && temTarefa(a) && a.tarefaUnidade === null) return null;
+    const passou = String(v['tarefa'] ?? '').trim() || numero(v['tarefaDe']) !== null;
+    return passou ? { unidade: true } : null;
+  }
+  protected conferirTarefa(): void {
+    const { tarefaUnidade, tarefaDe, tarefaAte } = this.form.controls.conteudo.controls;
+    for (const c of [tarefaUnidade, tarefaDe, tarefaAte]) c.updateValueAndValidity();
+  }
   protected conferirPaginas(): void {
     const { paginaDe, paginaAte } = this.form.controls.conteudo.controls;
     paginaDe.updateValueAndValidity();
     paginaAte.updateValueAndValidity();
   }
   private conteudo(): ConteudoAula {
-    const { paginaDe, paginaAte, ...textos } = this.form.controls.conteudo.getRawValue();
-    const [de, ate] = [numero(paginaDe), numero(paginaAte)];
-    return { ...textos, paginas: ate === null ? null : { de: de!, ate } };
+    const { paginaDe, paginaAte, tarefaDe, tarefaAte, ...resto } =
+      this.form.controls.conteudo.getRawValue();
+    const [de, ate, deTarefa] = [numero(paginaDe), numero(paginaAte), numero(tarefaDe)];
+    return {
+      ...resto,
+      paginas: ate === null ? null : { de: de!, ate },
+      tarefaPaginas:
+        deTarefa === null ? null : { de: deTarefa, ate: numero(tarefaAte) ?? deTarefa },
+    };
   }
 
   private presencas(): PresencaEnviada[] {

@@ -10,12 +10,14 @@
 .notas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
-  gap: 12px;
+  gap: 0 12px;
 }
+/* Nome, máximo, campo e avisos nas mesmas linhas dos vizinhos: nada desalinha os campos. */
 label {
   display: grid;
-  /* Nome de duas linhas não desalinha os campos ao lado. */
-  grid-template-rows: 1fr auto auto;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  margin-bottom: 12px;
   font-size: 0.8125rem;
   line-height: 1.35;
 }
@@ -44,4 +46,12 @@ input {
 }
 .valor {
   padding-inline: 0;
+}
+
+.avisos {
+  display: grid;
+  align-content: start;
+}
+.calculada {
+  font-weight: 600;
 }

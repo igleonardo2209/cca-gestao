@@ -5,14 +5,16 @@ import {
   ResumoTarefas,
   TarefaAnterior,
   TarefasDaTurma,
+  temTarefa,
 } from '../app/features/frequencia/tarefas';
+import { Paginas } from '../app/features/andamento/modelos';
 import { hojeIso } from '../app/shared/formatos';
-import type { Banco } from './dados';
+import type { Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { fotoDe } from './fotos';
 import type { AulaGravada } from './frequencia';
 import { alunosDe, tarefasNoLivro } from './notas';
-import { cicloNaData } from './regras-turma';
+import { cicloNaData, ciclosDe, travaDasNotas } from './regras-turma';
 import type { TurmaGravada } from './turmas';
 
 /** A última aula dada antes do dia. Só ela: tarefa mais antiga já teve a sua vez. */
@@ -20,23 +22,38 @@ function anterior(b: Banco, turmaId: number, data: string): AulaGravada | null {
   const a = b.aulas
     .filter((x) => x.turmaId === turmaId && x.data < data)
     .reduce<AulaGravada | null>((u, x) => (!u || x.data > u.data ? x : u), null);
-  return a?.tarefa ? a : null;
+  return a && temTarefa(a) ? a : null;
+}
+
+/** A tarefa que conta na nota de um livro já fechado não muda mais: mudaria o boletim. */
+export function travaDaTarefa(
+  b: Banco,
+  t: TurmaGravada,
+  a: AulaGravada,
+  u: UsuarioSimulado,
+): Falha | null {
+  const livro = ciclosDe(t).find((x) => x.ciclo === a.ciclo);
+  const conta = a.tarefaUnidade !== null && livro?.avaliacao?.criterios.some((c) => c.tarefas);
+  return conta && travaDasNotas(b, livro!, u) ? new Falha(409, 'tarefa_livro_fechado') : null;
 }
 
 export function tarefaAnterior(
   b: Banco,
-  turmaId: number,
+  t: TurmaGravada,
   data: string,
   alunos: number[],
   podeRegistrar: boolean,
+  u: UsuarioSimulado,
 ): TarefaAnterior | null {
-  const a = anterior(b, turmaId, data);
+  const a = anterior(b, t.id, data);
   if (!a) return null;
-  const aula = b.aulas.find((x) => x.turmaId === turmaId && x.data === data);
+  const aula = b.aulas.find((x) => x.turmaId === t.id && x.data === data);
   return {
     data: a.data,
     texto: a.tarefa,
-    podeConferir: podeRegistrar && data <= hojeIso(),
+    paginas: a.tarefaPaginas,
+    unidade: a.tarefaUnidade,
+    podeConferir: podeRegistrar && data <= hojeIso() && !travaDaTarefa(b, t, a, u),
     alunos: alunos
       .map((id) => ({
         id,
@@ -51,15 +68,18 @@ export function tarefaAnterior(
 
 export function conferirTarefa(
   b: Banco,
-  turmaId: number,
+  t: TurmaGravada,
   data: string,
   alunos: number[],
   e: { origem: string; entregas: EntregaEnviada[] },
+  u: UsuarioSimulado,
 ): void {
   if (data > hojeIso()) throw new Falha(409, 'aula_futura');
-  const a = anterior(b, turmaId, data);
+  const a = anterior(b, t.id, data);
   // Outra aula pode ter entrado no meio enquanto a tela estava aberta.
   if (!a || a.data !== e.origem) throw new Falha(409, 'tarefa_desatualizada');
+  const trava = travaDaTarefa(b, t, a, u);
+  if (trava) throw trava;
   exigirValido(
     Array.isArray(e.entregas) &&
       new Set(e.entregas.map((x) => x.alunoId)).size === e.entregas.length &&
@@ -77,14 +97,19 @@ const contar = (s: Entrega[]): ResumoTarefas => {
   return { feitas, parte, naoFeitas };
 };
 
-/** Tarefas conferidas do aluno no livro; `null` quando ainda não houve nenhuma. */
+/** Tarefas conferidas do aluno no livro ou, com `unidades`, só nelas; `null` quando ainda não houve nenhuma. */
 export function resumoTarefas(
   b: Banco,
   livros: TurmaGravada[],
   alunoId: number,
+  unidades?: Paginas,
 ): ResumoTarefas | null {
   const s = b.aulas
-    .filter((a) => a.tarefa && livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo))
+    .filter((a) => temTarefa(a))
+    .filter(
+      ({ tarefaUnidade: n }) => !unidades || (n !== null && n >= unidades.de && n <= unidades.ate),
+    )
+    .filter((a) => livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo))
     .flatMap((a) => a.entregas.filter((x) => x.alunoId === alunoId).map((x) => x.situacao));
   return s.length ? contar(s) : null;
 }
@@ -109,7 +134,7 @@ export function tarefasDaTurma(b: Banco, t: TurmaGravada, podeConferir: boolean)
     podeConferir,
     tarefas: aulas
       .flatMap((a, i) => {
-        if (!a.tarefa) return [];
+        if (!temTarefa(a)) return [];
         const seguinte = aulas.at(i + 1);
         const ids = new Set([
           ...(seguinte?.presencas ?? []).map((p) => p.alunoId),
@@ -119,6 +144,11 @@ export function tarefasDaTurma(b: Banco, t: TurmaGravada, podeConferir: boolean)
           {
             data: a.data,
             texto: a.tarefa,
+            paginas: a.tarefaPaginas,
+            unidade: a.tarefaUnidade,
+            foraDaNota:
+              a.tarefaUnidade === null &&
+              !!cicloNaData(t, a.data).avaliacao?.criterios.some((c) => c.tarefas),
             livro: livro(a.data),
             aulaSeguinte: seguinte?.data ?? null,
             conferida: a.entregas.length > 0,

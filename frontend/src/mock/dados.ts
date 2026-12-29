@@ -135,7 +135,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 20;
+export const VERSAO_BANCO = 21;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -189,7 +189,7 @@ const interchange = () =>
     criterio('Prova escrita', 25, 16),
     criterio('Prova oral', 25),
     criterio('Thematic Class', 20),
-    criterio('Workbook', 15),
+    { ...criterio('Workbook', 15), tarefas: true },
     criterio('Participação', 15),
   ]);
 const passages = () =>
@@ -197,7 +197,7 @@ const passages = () =>
     criterio('Prova escrita', 50, 20),
     criterio('Prova oral', 25),
     criterio('Thematic Class', 10),
-    criterio('Workbook', 10),
+    { ...criterio('Workbook', 10), tarefas: true },
     criterio('Participação', 5),
   ]);
 
@@ -216,7 +216,11 @@ const espacio = (volume: string): Avaliacao => {
   return {
     ...avaliacao(6, 1, [
       criterio('Prova escrita', 0),
-      ...livres.map((nome) => ({ ...criterio(nome, 0), livre: true })),
+      ...livres.map((nome) => ({
+        ...criterio(nome, 0),
+        livre: true,
+        ...(nome === 'Libro de ejercicios' && { tarefas: true }),
+      })),
     ]),
     porProva: PROVAS_ESPACIO[volume].map((pontos) => [
       { pontos, minimo: Math.round(pontos * MINIMO_ESPACIO * 100) / 100 },
@@ -227,16 +231,33 @@ const espacio = (volume: string): Avaliacao => {
 
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
+  if (b.versao < 18 || b.versao >= VERSAO_BANCO) return null;
   if (b.versao === 18) provasDoEspacio(b);
-  else if (b.versao !== 19) return null;
+  if (b.versao < 20) tarefasEAnotacoes(b);
+  notaPelasTarefas(b);
+  b.versao = VERSAO_BANCO;
+  return b;
+}
+function tarefasEAnotacoes(b: Banco): void {
   b.anotacoes = [];
   for (const a of b.aulas) Object.assign(a, { tarefa: '', entregas: [] });
   // Quem já escolheu as permissões dos cargos mantém as suas e ganha só as novas.
   for (const cargo of ['COORDENACAO', 'PROFESSOR'] as const)
     if (b.cargos[cargo].permissoes.includes('alunos:ver'))
       b.cargos[cargo].permissoes.push(...ANOTACOES);
-  b.versao = VERSAO_BANCO;
-  return b;
+}
+/** As tarefas antigas ficam sem unidade: não mudam nota nenhuma até o professor escolher. */
+function notaPelasTarefas(b: Banco): void {
+  for (const a of b.aulas) Object.assign(a, { tarefaPaginas: null, tarefaUnidade: null });
+  const avaliacoes = [
+    ...b.livros.flatMap((l) => [l.ativo, l.rascunho]),
+    ...b.turmas.flatMap((t) => [t.avaliacao, ...t.anteriores.map((c) => c.avaliacao)]),
+  ];
+  for (const a of avaliacoes) {
+    if (a?.criterios.some((c) => c.tarefas)) continue;
+    const c = a?.criterios.find((x) => /^(workbook|libro de ejercicios)$/i.test(x.nome));
+    if (c) c.tarefas = true;
+  }
 }
 function provasDoEspacio(b: Banco): void {
   for (const volume of Object.keys(PROVAS_ESPACIO)) {

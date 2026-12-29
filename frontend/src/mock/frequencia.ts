@@ -20,8 +20,9 @@ import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { avisar, comPermissao, darBaixa, retirarAvisos } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { lerPaginas, paginasNaAula } from './paginas';
-import type { EntregaEnviada } from '../app/features/frequencia/tarefas';
-import { conferirTarefa, tarefaAnterior, tarefasDaTurma } from './tarefas';
+import { type EntregaEnviada, temTarefa } from '../app/features/frequencia/tarefas';
+import { MAX_PAGINAS } from '../app/features/andamento/modelos';
+import { conferirTarefa, tarefaAnterior, tarefasDaTurma, travaDaTarefa } from './tarefas';
 import { cicloNaData, diaLetivo } from './regras-turma';
 import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
@@ -251,6 +252,15 @@ function lerCorrecao(b: Banco, c: CorrecaoGravada): Correcao {
   };
 }
 
+/** A unidade da última tarefa do livro: a turma costuma continuar nela. */
+const ultimaUnidade = (b: Banco, t: TurmaGravada, data: string): number | null =>
+  b.aulas
+    .filter(
+      (a) => a.turmaId === t.id && a.ciclo === t.ciclo && a.data < data && a.tarefaUnidade !== null,
+    )
+    .sort((x, y) => x.data.localeCompare(y.data))
+    .at(-1)?.tarefaUnidade ?? null;
+
 function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): Aula {
   const a = b.aulas.find((x) => x.turmaId === t.id && x.data === data);
   const plano =
@@ -283,7 +293,11 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
     atividades: a?.atividades ?? '',
     observacao: a?.observacao ?? '',
     tarefa: a?.tarefa ?? '',
-    tarefaAnterior: tarefaAnterior(b, t.id, data, ids, podeRegistrar(b, t, data, u)),
+    tarefaPaginas: a?.tarefaPaginas ?? null,
+    tarefaUnidade:
+      a && temTarefa(a) ? a.tarefaUnidade : ultimaUnidade(b, cicloNaData(t, data), data),
+    unidades: cicloNaData(t, data).avaliacao?.unidades ?? null,
+    tarefaAnterior: tarefaAnterior(b, t, data, ids, podeRegistrar(b, t, data, u), u),
     paginas: a?.paginas ?? null,
     alunos: ids
       .map((alunoId) => {
@@ -315,18 +329,52 @@ function conferirPresenca(p: PresencaEnviada): PresencaEnviada {
   return { alunoId: p.alunoId, situacao: p.situacao, justificativa };
 }
 const MAX_TAREFA = 500;
-function lerTarefa(v: string): string {
-  const texto = v.trim();
-  exigirValido(texto.length <= MAX_TAREFA);
-  return texto;
+type Tarefa = Pick<ConteudoAula, 'tarefa' | 'tarefaPaginas' | 'tarefaUnidade'>;
+/** `atual` é a aula já registrada: tarefa de antes da escolha de unidade pode continuar sem ela. */
+function lerTarefa(t: TurmaGravada, e: ConteudoAula, atual?: AulaGravada): Tarefa {
+  const tarefa = e.tarefa.trim();
+  const { tarefaPaginas: p, tarefaUnidade: n } = e;
+  exigirValido(tarefa.length <= MAX_TAREFA);
+  if (!temTarefa({ tarefa, tarefaPaginas: p }))
+    return { tarefa, tarefaPaginas: null, tarefaUnidade: null };
+  const pagina = (v: number) => Number.isInteger(v) && v >= 1 && v <= MAX_PAGINAS;
+  exigirValido(!p || (pagina(p.de) && pagina(p.ate) && p.ate >= p.de));
+  const total = t.avaliacao?.unidades;
+  const semUnidade = !!atual && temTarefa(atual) && atual.tarefaUnidade === null;
+  exigirValido(!total || (n === null ? semUnidade : Number.isInteger(n) && n >= 1 && n <= total));
+  return {
+    tarefa,
+    tarefaPaginas: p && { de: p.de, ate: p.ate },
+    tarefaUnidade: total ? n : null,
+  };
 }
-const lerConteudo = (b: Banco, t: TurmaGravada, e: ConteudoAula): ConteudoAula => ({
+const lerConteudo = (
+  b: Banco,
+  t: TurmaGravada,
+  e: ConteudoAula,
+  atual?: AulaGravada,
+): ConteudoAula => ({
   paginas: lerPaginas(b, t, e.paginas),
   conteudo: e.conteudo.trim(),
   atividades: e.atividades.trim(),
   observacao: e.observacao.trim(),
-  tarefa: lerTarefa(e.tarefa),
+  ...lerTarefa(t, e, atual),
 });
+function gravarConteudo(
+  b: Banco,
+  t: TurmaGravada,
+  a: AulaGravada,
+  e: ConteudoAula,
+  u: UsuarioSimulado,
+): void {
+  const novo = lerConteudo(b, cicloNaData(t, a.data), e, a);
+  if (a.entregas.length && novo.tarefaUnidade !== a.tarefaUnidade) {
+    // Trocar a unidade leva a tarefa de uma prova para outra: vale a trava das duas pontas.
+    const trava = travaDaTarefa(b, t, a, u) ?? travaDaTarefa(b, t, { ...a, ...novo }, u);
+    if (trava) throw trava;
+  }
+  Object.assign(a, novo);
+}
 
 function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: UsuarioSimulado) {
   if (data > hojeIso()) throw new Falha(409, 'aula_futura');
@@ -478,6 +526,8 @@ function listar(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AulasDaTurma {
           justificadas,
           conteudo: a.conteudo,
           tarefa: a.tarefa,
+          tarefaPaginas: a.tarefaPaginas,
+          tarefaUnidade: a.tarefaUnidade,
           paginas: a.paginas,
           por: a.por,
           correcaoPendente: !!pendente(b, a),
@@ -553,14 +603,14 @@ export function rotasFrequencia(
   if (metodo === 'PUT' && acao === 'tarefa') {
     exigirRegistro();
     const alunos = a ? a.presencas.map((p) => p.alunoId) : naData(t, data);
-    conferirTarefa(b, t.id, data, alunos, corpo as Parameters<typeof conferirTarefa>[4]);
+    conferirTarefa(b, t, data, alunos, corpo as Parameters<typeof conferirTarefa>[4], u);
     return detalhe(b, t, data, u);
   }
   if (!a) throw new Falha(404, 'nao_encontrado');
   switch (`${metodo} ${acao ?? ''}`) {
     case 'PUT conteudo':
       exigirRegistro();
-      Object.assign(a, lerConteudo(b, cicloNaData(t, data), corpo as ConteudoAula));
+      gravarConteudo(b, t, a, corpo as ConteudoAula, u);
       break;
     case 'POST justificativas': {
       exigir('faltas:justificar');
@@ -572,9 +622,11 @@ export function rotasFrequencia(
       if (!('chamada:aprovar' in permissoesDe(b, u))) exigirRegistro();
       corrigir(b, a, corpo as { presencas: PresencaEnviada[]; motivo: string }, u);
       break;
-    case 'DELETE ':
+    case 'DELETE ': {
       // Para a aula lançada no dia errado. Fica no histórico da turma.
       exigir('chamada:aprovar');
+      const trava = a.entregas.length ? travaDaTarefa(b, t, a, u) : null;
+      if (trava) throw trava;
       b.aulas = b.aulas.filter((x) => x !== a);
       b.correcoes
         .filter((c) => c.turmaId === t.id && c.data === data)
@@ -582,6 +634,7 @@ export function rotasFrequencia(
       b.correcoes = b.correcoes.filter((c) => c.turmaId !== t.id || c.data !== data);
       anotar(t, u.nome, 'AULA_EXCLUIDA', { data });
       break;
+    }
     default:
       return undefined;
   }

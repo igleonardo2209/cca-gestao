@@ -195,7 +195,17 @@
             </div>
             <div>
               <dt>{{ t('tarefas.proxima') }}</dt>
-              <dd>{{ a.tarefa || t('tarefas.nenhuma') }}</dd>
+              <dd>
+                @if (temTarefa(a)) {
+                  <cca-texto-tarefa
+                    [texto]="a.tarefa"
+                    [unidade]="a.tarefaUnidade"
+                    [paginas]="a.tarefaPaginas"
+                  />
+                } @else {
+                  {{ t('tarefas.nenhuma') }}
+                }
+              </dd>
             </div>
           </dl>
         }
@@ -251,13 +261,27 @@
         ajuda="frequencia.observacao_ajuda"
         [controle]="c.observacao"
       />
-      <cca-campo
-        rotulo="tarefas.proxima"
-        [linhas]="2"
-        [maximo]="500"
-        ajuda="tarefas.proxima_ajuda"
-        [controle]="c.tarefa"
-      />
+      <fieldset class="limpo" (input)="conferirTarefa()">
+        <legend>{{ t('tarefas.proxima') }}</legend>
+        <p class="suave">{{ t(a.unidades ? 'tarefas.vale_nota' : 'tarefas.proxima_ajuda') }}</p>
+        <div class="grade tarefa">
+          @if (a.unidades) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('tarefas.unidade') }}</mat-label>
+              <select matNativeControl [formControl]="c.tarefaUnidade">
+                <option [ngValue]="null"></option>
+                @for (n of unidades(); track n) {
+                  <option [ngValue]="n">{{ n }}</option>
+                }
+              </select>
+              <mat-error>{{ t('campos.unidade') }}</mat-error>
+            </mat-form-field>
+          }
+          <cca-campo rotulo="tarefas.pagina_inicial" tipo="number" [controle]="c.tarefaDe" />
+          <cca-campo rotulo="tarefas.pagina_final" tipo="number" [controle]="c.tarefaAte" />
+        </div>
+        <cca-campo rotulo="tarefas.instrucoes" [linhas]="2" [maximo]="500" [controle]="c.tarefa" />
+      </fieldset>
     </ng-template>
   } @else if (pagina.isLoading()) {
     <cca-estado tipo="carregando" />

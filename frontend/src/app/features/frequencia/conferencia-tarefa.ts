@@ -7,11 +7,12 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { FrequenciaService } from './frequencia.service';
 import { Entrega, ENTREGAS, TarefaAnterior, TOM_ENTREGA } from './tarefas';
+import { TextoTarefa } from './texto-tarefa';
 
 /** Quem fez a tarefa passada na aula anterior. Salva à parte, sem mexer na chamada em andamento. */
 @Component({
   selector: 'cca-conferencia-tarefa',
-  imports: [Avatar, DataLocalPipe, Etiqueta, MatButtonModule, TranslocoDirective],
+  imports: [Avatar, DataLocalPipe, Etiqueta, MatButtonModule, TextoTarefa, TranslocoDirective],
   template: `
     <section
       class="cartao pilha"
@@ -24,7 +25,11 @@ import { Entrega, ENTREGAS, TarefaAnterior, TOM_ENTREGA } from './tarefas';
         <h2 id="titulo-tarefa">{{ t('tarefas.conferir') }}</h2>
         <p class="suave">{{ t('tarefas.passada_em', { data: tarefa().data | dataLocal }) }}</p>
       </div>
-      <p class="texto">{{ tarefa().texto }}</p>
+      <cca-texto-tarefa
+        [texto]="tarefa().texto"
+        [unidade]="tarefa().unidade"
+        [paginas]="tarefa().paginas"
+      />
       @if (tarefa().podeConferir) {
         <p class="suave">{{ t('tarefas.ajuda') }}</p>
         <div>
@@ -77,11 +82,6 @@ import { Entrega, ENTREGAS, TarefaAnterior, TOM_ENTREGA } from './tarefas';
     </section>
   `,
   styles: `
-    .texto {
-      margin: 0;
-      white-space: pre-line;
-      overflow-wrap: anywhere;
-    }
     .aluno {
       display: flex;
       flex-wrap: wrap;

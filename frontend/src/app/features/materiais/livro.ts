@@ -247,6 +247,15 @@ export class PaginaLivro {
     this.form.markAsDirty();
   }
 
+  protected readonly pelasTarefas = computed(() =>
+    (this.valores().criterios ?? []).findIndex((c) => c.tarefas),
+  );
+  /** Só um critério por livro sai das tarefas de casa; -1 é nenhum. */
+  protected escolherTarefas(n: number): void {
+    this.linhas.forEach((l, i) => l.controls.tarefas.setValue(i === n));
+    this.form.markAsDirty();
+  }
+
   protected mudarLivre(): void {
     this.ajustarProvas(this.lacunas().length, this.cadaProva());
   }
@@ -290,11 +299,12 @@ export class PaginaLivro {
         unidades,
         unidadesPorProva,
         mediaMinima: mediaMinima!,
-        criterios: criterios.map(({ nome, pontos, minimo, livre }) => ({
+        criterios: criterios.map(({ nome, pontos, minimo, livre, tarefas }) => ({
           nome,
           pontos: pontos ?? 0,
           minimo,
           ...(cadaProva && livre ? { livre } : {}),
+          ...(tarefas ? { tarefas } : {}),
         })),
         porProva: cadaProva
           ? this.lacunas().map((_, i) => this.linhasPrevia().map((c) => c.porProva![i]))
@@ -446,6 +456,7 @@ export class PaginaLivro {
         pontos: this.fb.control<number | null>(c?.pontos || null, PONTOS),
         minimo: this.fb.control<number | null>(c?.minimo ?? null),
         livre: this.fb.nonNullable.control(!!c?.livre),
+        tarefas: this.fb.nonNullable.control(!!c?.tarefas),
         temMinimo: this.fb.nonNullable.control(!!(c?.minimo || provas?.some((p) => p.minimo))),
         provas: this.fb.array((provas ?? []).map((p) => this.valor(p))),
       },

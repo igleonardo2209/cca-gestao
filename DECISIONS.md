@@ -367,7 +367,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, entram nesta versão.
 - **Tarefa:** quem registra a aula escreve a tarefa para a próxima. Na aula seguinte, marca por aluno: fez, em parte ou não fez. Sem marcação não conta contra o aluno; "todos fizeram" pula quem faltou.
 - A conferência é salva à parte da chamada, em qualquer ordem, e só vale para a tarefa da última aula registrada antes daquele dia.
-- A ficha e o lançamento de notas mostram a contagem no livro. **O sistema não calcula a nota de workbook**: a escola não definiu essa regra, e o professor continua decidindo.
+- A ficha e o lançamento de notas mostram a contagem no livro. O sistema não calculava a nota de workbook; a escola definiu a regra em 29/12/2026 (D60).
 - **Observações:** ficam na ficha do aluno, com autor e data. São internas: não vão para boletim, documentos nem relatórios. As do boletim (`boletim:observar`) continuam separadas.
 - Permissões novas, `anotacoes:ver` e `anotacoes:escrever`. De fábrica: professor (só alunos das próprias turmas), coordenação e direção. A secretaria não vê, por privilégio mínimo; a direção pode mudar. A confirmar com a escola.
 - O professor lê também o que os colegas escreveram sobre um aluno seu. Só o autor edita; excluir, o autor ou quem alcança todos os alunos.
@@ -380,3 +380,15 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Por tarefa: todas as da turma, inclusive de livros anteriores, com quem fez e quem não fez.
 - Tarefa cuja aula seguinte já foi dada e ninguém foi marcado aparece como "Não conferida", com o caminho para conferir. Sem aula seguinte, "Aguardando a próxima aula".
 - Usa a permissão de ver frequência (`frequencia:ver`): o professor vê só as próprias turmas. Conferir continua só de quem registra a aula.
+
+### D60 — Nota de workbook pelas tarefas de casa
+- Regras da escola em 29/12/2026. Substitui, na D58, a parte em que o professor decidia a nota.
+- **Conta:** fez vale 1, em parte vale metade e não fez vale 0. A média das tarefas conferidas vira os pontos do critério. Ex.: 4 de 5 em um workbook de 15 dá 12.
+- Tarefa sem marcação, como a de quem faltou no dia, fica fora da conta. Sem nenhuma marcação não há nota, e o professor digita.
+- **Unidade:** ao passar a tarefa, o professor escolhe a unidade e informa as páginas. A unidade já vem da última tarefa. Ela diz em qual prova do boletim a tarefa conta. Página ou instrução: basta uma das duas.
+- **Vai direto para o boletim**, sem ninguém lançar, e muda a cada conferência.
+- **O professor pode digitar outra nota**, e ela vale mais. Apagar volta para a conta. As duas trocas ficam no histórico de alterações do boletim.
+- Nota calculada não tem recuperação própria: para mudar, corrige-se a marcação ou digita-se outra nota.
+- **Livro fechado não muda:** com as notas finalizadas, a tarefa que conta nelas não pode ser conferida, trocada de unidade nem excluída junto com a aula. Reabrir as notas libera.
+- O critério é escolhido no cadastro do livro, um por livro. Vem marcado em Workbook (Interchange e Passages) e em Libro de ejercicios (Espacio Joven), que usa os pontos que o professor deu a ele na divisão.
+- Tarefas registradas antes desta versão ficam sem unidade e não mudam nota nenhuma até alguém escolher.

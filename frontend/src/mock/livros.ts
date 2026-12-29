@@ -38,6 +38,7 @@ function validarLivro(b: Banco, l: LivroEnviado, id: number | null): void {
     (unidadesPorProva === null ||
       lacunas(unidades ?? unidadesPorProva, unidadesPorProva).length > 0) &&
     criterios.every((c) => c.nome.trim()) &&
+    criterios.filter((c) => c.tarefas).length <= 1 &&
     (porProva
       ? porProva.length === provas.length &&
         // Quem define os pontos do critério livre é o professor, na turma.
@@ -112,7 +113,11 @@ const resumo = (a: Avaliacao) => [
   a.unidades,
   a.unidadesPorProva,
   a.mediaMinima,
-  a.criterios.map((c) => (a.porProva ? [c.nome, !!c.livre] : [c.nome, c.pontos, c.minimo])),
+  a.criterios.map((c) => [
+    c.nome,
+    !!c.tarefas,
+    ...(a.porProva ? [!!c.livre] : [c.pontos, c.minimo]),
+  ]),
   a.porProva?.map((p) => p.map((c) => [c.pontos, c.minimo])) ?? null,
 ];
 

@@ -1,6 +1,6 @@
 import { Aluno } from '../app/features/alunos/modelos';
 import { Anotacoes } from '../app/features/alunos/anotacoes-modelos';
-import { Lancamento } from '../app/features/avaliacoes/modelos';
+import { Boletim, Lancamento } from '../app/features/avaliacoes/modelos';
 import { Aula } from '../app/features/frequencia/modelos';
 import { Entrega, TarefasDaTurma } from '../app/features/frequencia/tarefas';
 import { responder } from './api-simulada';
@@ -57,7 +57,7 @@ describe('tarefa de casa', () => {
     expect(resumo(1)).toEqual({ feitas: 1, parte: 0, naoFeitas: 0 });
     // Sem marcação não conta contra o aluno.
     expect(resumo(19)).toBeNull();
-    const nota = chamar<Lancamento>('GET', 'turmas/1/notas/1');
+    const nota = chamar<Lancamento>('GET', 'turmas/1/notas/2');
     expect(nota.alunos.find((a) => a.id === 13)!.tarefas).toEqual({
       feitas: 0,
       parte: 0,
@@ -74,14 +74,21 @@ describe('tarefa de casa', () => {
       atividades: '',
       observacao: '',
       paginas: null,
-      tarefa: ' Página 40 ',
+      tarefa: ' Capricho na letra ',
+      tarefaPaginas: { de: 40, ate: 42 },
+      tarefaUnidade: 5,
     });
-    expect(r.tarefa).toBe('Página 40');
+    expect(r).toMatchObject({
+      tarefa: 'Capricho na letra',
+      tarefaPaginas: { de: 40, ate: 42 },
+      tarefaUnidade: 5,
+    });
     expect(r.tarefaAnterior!.alunos.find((a) => a.id === 7)!.faltou).toBe(true);
     // A nova só é conferida na próxima aula.
     expect(chamar('GET', 'turmas/1/aulas/2027-03-15').tarefaAnterior).toMatchObject({
       data: HOJE,
-      texto: 'Página 40',
+      texto: 'Capricho na letra',
+      unidade: 5,
       podeConferir: false,
     });
   });
@@ -115,8 +122,163 @@ describe('tarefa de casa', () => {
     expect(historico().podeConferir).toBe(false);
   });
 
+  describe('nota do critério', () => {
+    /** Uma aula por marca, todas com tarefa da unidade 1, e nenhuma nota digitada. */
+    const passar = (marcas: (Entrega | null)[], unidade = 1, alunoId = 1) => {
+      const modelo = b.aulas.find((a) => a.turmaId === 1)!;
+      b.aulas = b.aulas.filter((a) => a.turmaId !== 1);
+      marcas.forEach((m, i) =>
+        b.aulas.push({
+          ...structuredClone(modelo),
+          data: `2027-02-0${i + 1}`,
+          tarefaUnidade: unidade,
+          entregas: m ? [{ alunoId, situacao: m }] : [],
+        }),
+      );
+    };
+    const boletim = () => chamar<Boletim>('GET', 'turmas/1/boletins/1');
+    const workbook = (prova = 0) =>
+      boletim().criterios.find((c) => c.nome === 'Workbook')!.notas[prova].valor;
+    const lancamento = (prova = 1) => chamar<Lancamento>('GET', `turmas/1/notas/${prova}`);
+    const celula = () => {
+      const l = lancamento();
+      const i = l.avaliacoes.findIndex((a) => a.criterio === 'Workbook');
+      return { x: l.avaliacoes[i], c: l.alunos.find((a) => a.id === 1)!.celulas[i] };
+    };
+    const digitar = (valor: number | null) => {
+      const { x, c } = celula();
+      chamar('PUT', 'turmas/1/notas/1', [
+        { avaliacaoId: x.id, criterio: 'Workbook', alunoId: 1, anterior: c.valor, valor },
+      ]);
+    };
+    beforeEach(() => Object.assign(b, { avaliacoes: [], notas: [] }));
+
+    it('fez tudo ganha o total; em parte vale metade; sem marcação fica fora da conta', () => {
+      passar(['FEZ', 'FEZ', 'FEZ', 'FEZ', 'FEZ']);
+      expect(workbook()).toBe(15);
+      passar(['FEZ', 'FEZ', 'FEZ', 'FEZ', 'NAO_FEZ']);
+      expect(workbook()).toBe(12);
+      passar(['FEZ', 'FEZ', 'FEZ', 'FEZ', 'PARTE']);
+      expect(workbook()).toBe(13.5);
+      passar(['FEZ', 'FEZ', 'FEZ', 'FEZ', null]);
+      expect(workbook()).toBe(15);
+      passar(['NAO_FEZ', 'NAO_FEZ']);
+      expect(workbook()).toBe(0);
+      passar(['FEZ', 'NAO_FEZ', 'NAO_FEZ']);
+      expect(workbook()).toBe(5);
+      passar([null, null]);
+      expect(workbook()).toBeNull();
+    });
+
+    it('cada tarefa conta só na prova da unidade dela, e entra no total', () => {
+      passar(['FEZ'], 4);
+      expect([workbook(0), workbook(1)]).toEqual([null, 15]);
+      expect(boletim().resultados[1]).toMatchObject({ total: 15, situacao: 'PARCIAL' });
+      b.aulas.forEach((a) => (a.tarefaUnidade = null));
+      expect(workbook(1)).toBeNull();
+    });
+
+    it('a nota do professor vale mais; apagar volta para a conta, e tudo fica registrado', () => {
+      passar(['FEZ', 'NAO_FEZ']);
+      expect(celula().c).toMatchObject({ valor: null, calculada: 7.5 });
+      digitar(14);
+      expect(workbook()).toBe(14);
+      expect(celula().c).toMatchObject({ valor: 14, calculada: 7.5 });
+      digitar(null);
+      expect(workbook()).toBe(7.5);
+      expect(b.alteracoes.map(({ de, para }) => [de, para])).toEqual([
+        [7.5, 14],
+        [14, 7.5],
+      ]);
+    });
+
+    it('no Espacio Joven usa os pontos que o professor deu ao libro de ejercicios', () => {
+      entrar('direcao');
+      const alunoId = b.turmas.find((t) => t.id === 5)!.vinculos[0].alunoId;
+      b.aulas = b.aulas.filter((a) => a.turmaId !== 5);
+      const modelo = b.aulas[0];
+      for (const [i, situacao] of (['FEZ', 'PARTE'] as const).entries())
+        b.aulas.push({
+          ...structuredClone(modelo),
+          turmaId: 5,
+          data: `2027-02-0${i + 1}`,
+          tarefaUnidade: 1,
+          entregas: [{ alunoId, situacao }],
+        });
+      const nota = () =>
+        chamar<Boletim>('GET', `turmas/5/boletins/${alunoId}`).criterios.find(
+          (c) => c.nome === 'Libro de ejercicios',
+        )!.notas[0].valor;
+      expect(nota()).toBeNull();
+      const partes = ['Thematic Class', 'Libro de ejercicios', 'Participação'];
+      chamar(
+        'PUT',
+        'turmas/5/notas/1/divisao',
+        partes.map((criterio, i) => ({ criterio, pontos: [20, 12, 10][i] })),
+      );
+      expect(nota()).toBe(9);
+    });
+
+    it('com as notas finalizadas, a tarefa que conta nelas não muda mais', () => {
+      const f = b.turmas.find((t) => t.id === 1)!.fechamento;
+      expect(chamar('GET', url).tarefaAnterior!.podeConferir).toBe(true);
+      f.finalizada = { por: 'x', em: HOJE };
+      expect(chamar('GET', url).tarefaAnterior!.podeConferir).toBe(false);
+      expect(falha(() => conferir({ 1: 'NAO_FEZ' }))).toBe('tarefa_livro_fechado');
+      const { conteudo, atividades, observacao, tarefa, tarefaPaginas, tarefaUnidade } = chamar(
+        'GET',
+        'turmas/1/aulas/2027-03-01',
+      );
+      const e = { conteudo, atividades, observacao, tarefa, tarefaPaginas, paginas: null };
+      const gravar = (x: object) => chamar('PUT', 'turmas/1/aulas/2027-03-01/conteudo', x);
+      expect(falha(() => gravar({ ...e, tarefaUnidade: 1 }))).toBe('tarefa_livro_fechado');
+      // O resto da aula continua podendo ser corrigido.
+      expect(gravar({ ...e, tarefaUnidade, conteudo: 'Revisão' }).conteudo).toBe('Revisão');
+      entrar('direcao');
+      expect(falha(() => chamar('DELETE', 'turmas/1/aulas/2027-03-01'))).toBe(
+        'tarefa_livro_fechado',
+      );
+    });
+  });
+
+  it('a tarefa pede unidade do livro e páginas em ordem, e a unidade vem da última', () => {
+    expect(chamar('GET', url)).toMatchObject({ tarefaUnidade: 4, unidades: 16 });
+    const e = {
+      presencas: [1, 7, 13, 19].map((alunoId) => ({
+        alunoId,
+        situacao: 'PRESENTE',
+        justificativa: '',
+      })),
+      conteudo: '',
+      atividades: '',
+      observacao: '',
+      paginas: null,
+      tarefa: '',
+      tarefaPaginas: { de: 8, ate: 8 },
+      tarefaUnidade: 5,
+    };
+    const registrar = (x: object) => chamar('POST', url, { ...e, ...x });
+    for (const ruim of [
+      { tarefaUnidade: null },
+      { tarefaUnidade: 17 },
+      { tarefaUnidade: 1.5 },
+      { tarefaPaginas: { de: 9, ate: 8 } },
+      { tarefaPaginas: { de: 0, ate: 8 } },
+    ])
+      expect(falha(() => registrar(ruim))).toBe('dados_invalidos');
+    // Só com páginas já é tarefa; sem nada, a unidade não é guardada.
+    registrar({});
+    expect(chamar('GET', 'turmas/1/aulas/2027-03-15')).toMatchObject({ tarefaUnidade: 5 });
+    expect(chamar('GET', 'turmas/1/aulas/2027-03-15').tarefaAnterior).toMatchObject({ unidade: 5 });
+    chamar('PUT', `${url}/conteudo`, { ...e, tarefaPaginas: null });
+    expect(b.aulas.at(-1)).toMatchObject({ tarefaUnidade: null, tarefaPaginas: null });
+  });
+
   it('aula sem tarefa não pede conferência', () => {
-    b.aulas.filter((a) => a.turmaId === 1).at(-1)!.tarefa = '';
+    Object.assign(b.aulas.filter((a) => a.turmaId === 1).at(-1)!, {
+      tarefa: '',
+      tarefaPaginas: null,
+    });
     expect(chamar('GET', url).tarefaAnterior).toBeNull();
   });
 });
@@ -206,5 +368,38 @@ describe('observações do professor sobre o aluno', () => {
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();
     expect(chamar<Aluno>('GET', 'alunos/1').notas[0].tarefas).toBeNull();
     expect(listar().lista).toEqual([]);
+  });
+
+  it('da versão publicada, nenhuma nota muda até o professor escolher a unidade', () => {
+    const antiga = structuredClone(b);
+    antiga.versao = 20;
+    for (const a of antiga.aulas) {
+      delete (a as Partial<typeof a>).tarefaPaginas;
+      delete (a as Partial<typeof a>).tarefaUnidade;
+    }
+    for (const x of [
+      ...antiga.livros.map((l) => l.ativo),
+      ...antiga.turmas.map((t) => t.avaliacao),
+    ])
+      x?.criterios.forEach((c) => delete c.tarefas);
+    b = migrar(antiga)!;
+    expect(b.versao).toBe(VERSAO_BANCO);
+    const comTarefas = (id: number) =>
+      b.turmas.find((t) => t.id === id)!.avaliacao!.criterios.filter((c) => c.tarefas);
+    expect([1, 4, 5].flatMap(comTarefas).map((c) => c.nome)).toEqual([
+      'Workbook',
+      'Workbook',
+      'Libro de ejercicios',
+    ]);
+    const l = chamar<Lancamento>('GET', 'turmas/1/notas/2');
+    expect(l.alunos.every((a) => a.celulas.every((c) => c.calculada === null))).toBe(true);
+    const url = 'turmas/1/aulas/2027-03-01';
+    const a = chamar('GET', url);
+    expect(a.tarefaUnidade).toBeNull();
+    // Corrigir outra coisa não obriga a escolher; escolhendo, passa a contar.
+    chamar('PUT', `${url}/conteudo`, { ...a, conteudo: 'Outro' });
+    chamar('PUT', `${url}/conteudo`, { ...a, tarefaUnidade: 3 });
+    const depois = chamar<Lancamento>('GET', 'turmas/1/notas/2');
+    expect(depois.alunos.some((x) => x.celulas.some((c) => c.calculada !== null))).toBe(true);
   });
 });

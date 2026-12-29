@@ -61,6 +61,8 @@ export interface Celula {
   melhor: number | null;
   /** Pontos do critério que o aluno trouxe de outra turma do mesmo livro. */
   recebido: number | null;
+  /** Nota pelas tarefas de casa. Vale enquanto o professor não digitar outra. */
+  calculada: number | null;
 }
 export interface Recuperavel {
   avaliacaoId: number;
@@ -74,7 +76,7 @@ export interface AlunoLancamento extends ResultadoProva {
   nome: string;
   /** Na mesma ordem de `Lancamento.avaliacoes`. */
   celulas: Celula[];
-  /** Tarefas de casa no livro, só para consulta. */
+  /** Tarefas de casa conferidas nas unidades desta prova. */
   tarefas: ResumoTarefas | null;
   recuperaveis: Recuperavel[];
 }

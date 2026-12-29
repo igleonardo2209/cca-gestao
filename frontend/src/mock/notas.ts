@@ -22,6 +22,7 @@ import {
   notaDoCriterio,
   resultadoDaProva,
   resultadoDoLivro,
+  notaDasTarefas,
 } from './calculo-notas';
 import { papelDe } from './configuracoes';
 import { Banco, permissoesDe, UsuarioSimulado } from './dados';
@@ -160,12 +161,19 @@ function trazidas(
 }
 export const tarefasNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
   resumoTarefas(b, [t, ...origens(b, t, alunoId)], alunoId);
+/** As tarefas das unidades de uma prova, como "3-4", também as da turma de onde o aluno veio. */
+function tarefasNaProva(b: Banco, t: TurmaGravada, alunoId: number, prova: string) {
+  const [de, ate = de] = prova.split('-').map(Number);
+  return resumoTarefas(b, [t, ...origens(b, t, alunoId)], alunoId, { de, ate });
+}
 export const frequenciaNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
   noLivro(b, [t, ...origens(b, t, alunoId)], alunoId);
 
 interface CriterioDoAluno extends NotaCriterio {
   avaliacoes: Avaliacao[];
   trazido: boolean;
+  /** Nota pelas tarefas de casa, mesmo quando vale a do professor. */
+  calculada: number | null;
 }
 function criteriosDoAluno(
   b: Banco,
@@ -185,23 +193,32 @@ function criteriosDoAluno(
         completa: false,
         avaliacoes: proprias,
         trazido: false,
+        calculada: null,
       };
     const outras = proprias.some((a) => notaDe(b, a.id, alunoId))
       ? []
       : trazidas(b, t, alunoId, prova, c.nome);
     const avaliacoes = outras.length ? outras : proprias;
+    const nota = notaDoCriterio(
+      avaliacoes.map((a) => ({ ...a, melhor: melhorDe(notaDe(b, a.id, alunoId)) })),
+      c.pontos,
+    );
+    const tarefas = c.tarefas ? tarefasNaProva(b, t, alunoId, prova) : null;
+    const calculada = tarefas && notaDasTarefas(tarefas, c.pontos);
     return {
       nome: c.nome,
       minimo: c.minimo,
-      ...notaDoCriterio(
-        avaliacoes.map((a) => ({ ...a, melhor: melhorDe(notaDe(b, a.id, alunoId)) })),
-        c.pontos,
-      ),
+      // A nota digitada pelo professor vale mais que a conta.
+      ...(nota.valor === null && calculada !== null ? { valor: calculada, completa: true } : nota),
       avaliacoes,
       trazido: outras.length > 0,
+      calculada,
     };
   });
 }
+const pelasTarefas = (b: Banco, alunoId: number, c: CriterioDoAluno) =>
+  c.calculada !== null && !c.avaliacoes.some((a) => notaDe(b, a.id, alunoId));
+
 /** Prova anterior à entrada do aluno, sem nenhuma nota, não é cobrada. Se alguém lançar nota, ela conta. */
 function julgar(
   t: TurmaGravada,
@@ -235,6 +252,10 @@ export function atencaoNoLivro(b: Banco, t: TurmaGravada, alunoId: number) {
     doAluno.forEach((c, i) => {
       if (c.valor !== null)
         criterios.push({ nome: c.nome, percentual: (c.valor / pontos[i].pontos) * 100 });
+      if (pelasTarefas(b, alunoId, c)) {
+        baixas += (c.valor! / pontos[i].pontos) * 100 < mediaMinima ? 1 : 0;
+        return;
+      }
       for (const a of c.avaliacoes) {
         const melhor = melhorDe(notaDe(b, a.id, alunoId));
         if (melhor !== null) baixas += (melhor / a.maximo) * 100 < mediaMinima ? 1 : 0;
@@ -295,6 +316,7 @@ export function painelDeNotas(b: Banco, turmas: TurmaGravada[]): PainelNotas {
         const r = julgar(t, id, p, criterios);
         if (comecadas[i] && r.situacao !== 'DISPENSADA')
           faltando += criterios
+            .filter((c) => !pelasTarefas(b, id, c))
             .flatMap((c) => c.avaliacoes)
             .filter((a) => (!a.data || a.data <= hoje) && !notaDe(b, a.id, id)).length;
         return r;
@@ -449,7 +471,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
         codigo,
         nome,
         ...r,
-        tarefas: tarefasNoLivro(b, t, id),
+        tarefas: tarefasNaProva(b, t, id, prova),
         celulas: avaliacoes.map((a, i) => {
           const nota = notaDe(b, a.id, id);
           const c = doAlunoNaProva.find((x) => x.nome === a.criterio)!;
@@ -459,6 +481,7 @@ function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): L
             recuperacoes: nota?.tentativas.slice(1) ?? [],
             melhor: melhorDe(nota),
             recebido: c.trazido && primeira ? c.valor : null,
+            calculada: primeira && !c.trazido ? c.calculada : null,
           };
         }),
         recuperaveis: recuperaveis(b, id, doAlunoNaProva, r, mediaMinima),
@@ -585,11 +608,21 @@ function lancar(
       id = criar(b, t, prova, { ...a, data: hojeIso() }, u).id;
       criadas.set(a.criterio, id);
     }
+    const pelaConta = criteriosDoAluno(b, t, alunoId, prova).find(
+      (c) => c.nome === a.criterio,
+    )!.calculada;
     if (valor === null) b.notas = b.notas.filter((x) => x !== atual);
     else if (atual) atual.tentativas[0].valor = valor;
     else b.notas.push({ avaliacaoId: id, alunoId, tentativas: [{ valor, data: hojeIso() }] });
-    if (anterior !== null)
-      registrar(b, u, { avaliacaoId: id, alunoId, tentativa: 0, de: anterior, para: valor });
+    // Trocar a nota da conta pela do professor, ou voltar a ela, também é alteração.
+    if (anterior !== null || pelaConta !== null)
+      registrar(b, u, {
+        avaliacaoId: id,
+        alunoId,
+        tentativa: 0,
+        de: anterior ?? pelaConta,
+        para: valor ?? pelaConta,
+      });
   }
 }
 

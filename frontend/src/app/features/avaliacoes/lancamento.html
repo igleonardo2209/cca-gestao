@@ -76,28 +76,46 @@
                         [attr.aria-invalid]="controle(i, j).touched && controle(i, j).invalid"
                       />
                     } @else {
-                      <span class="valor">{{ c.valor | nota }}</span>
+                      <span class="valor">{{ c.valor ?? c.calculada | nota }}</span>
                     }
-                    @if (controle(i, j).touched && controle(i, j).invalid) {
-                      <span class="erro">{{ t('notas.invalida', { n: x.maximo | nota }) }}</span>
-                    }
-                    @if (c.recebido !== null) {
-                      <span class="suave">{{ t('notas.recebida', { n: c.recebido | nota }) }}</span>
-                    }
-                    @for (r of c.recuperacoes; track $index) {
-                      <span class="suave">{{
-                        t('notas.recuperacao_n', {
-                          n: $index + 1,
-                          nota: r.valor | nota,
-                          data: r.data | dataLocal,
-                        })
-                      }}</span>
-                    }
+                    <span class="avisos">
+                      @if (controle(i, j).touched && controle(i, j).invalid) {
+                        <span class="erro">{{ t('notas.invalida', { n: x.maximo | nota }) }}</span>
+                      }
+                      @if (c.calculada !== null) {
+                        @if (c.valor === null) {
+                          <span class="calculada">{{
+                            t('notas.calculada', { n: c.calculada | nota })
+                          }}</span>
+                        }
+                        @if (d.podeLancar) {
+                          <span class="suave">{{
+                            c.valor === null
+                              ? t('notas.calculada_mudar')
+                              : t('notas.calculada_voltar', { n: c.calculada | nota })
+                          }}</span>
+                        }
+                      }
+                      @if (c.recebido !== null) {
+                        <span class="suave">{{
+                          t('notas.recebida', { n: c.recebido | nota })
+                        }}</span>
+                      }
+                      @for (r of c.recuperacoes; track $index) {
+                        <span class="suave">{{
+                          t('notas.recuperacao_n', {
+                            n: $index + 1,
+                            nota: r.valor | nota,
+                            data: r.data | dataLocal,
+                          })
+                        }}</span>
+                      }
+                    </span>
                   </label>
                 }
               </div>
               @if (a.tarefas; as r) {
-                <p class="suave">{{ t('tarefas.no_livro') }}: {{ t('tarefas.resumo', r) }}</p>
+                <p class="suave">{{ t('tarefas.na_prova') }}: {{ t('tarefas.resumo', r) }}</p>
               }
               @if (a.abaixo.length) {
                 <p class="erro">

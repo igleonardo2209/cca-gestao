@@ -137,7 +137,11 @@ describe('notas na API simulada', () => {
     });
     lancar(7, [18, 20, 15, 10, 10]);
     expect(b.avaliacoes).toHaveLength(5);
-    expect(b.alteracoes).toEqual([]);
+    // Só o Workbook tinha nota, a das tarefas de casa: digitar outra fica registrado.
+    expect(b.alteracoes.map((a) => [a.alunoId, a.para])).toEqual([
+      [1, 10],
+      [7, 10],
+    ]);
   });
 
   it('recusa nota acima do máximo, negativa ou com três casas, sem gravar nada', () => {
@@ -291,8 +295,8 @@ describe('notas na API simulada', () => {
   it('painel conta recuperações e só cobra notas das provas já começadas', () => {
     const p = chamar<PainelNotas>('GET', 'notas');
     expect(p.turmas.map((t) => t.id)).toEqual([1, 2, 3]);
-    // Segunda prova: faltam três critérios para cada um dos quatro alunos.
-    expect(p.turmas[0]).toMatchObject({ emRecuperacao: 1, faltando: 12 });
+    // Segunda prova: faltam dois critérios para cada um dos quatro; o Workbook sai das tarefas.
+    expect(p.turmas[0]).toMatchObject({ emRecuperacao: 1, faltando: 8 });
     expect(p.recuperacao).toHaveLength(1);
     expect(p.recuperacao[0]).toMatchObject({ id: 7, unidades: '1-2', abaixo: ['Prova escrita'] });
   });

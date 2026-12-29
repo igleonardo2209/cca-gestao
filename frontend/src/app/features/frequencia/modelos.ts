@@ -63,8 +63,11 @@ export interface ConteudoAula {
   conteudo: string;
   atividades: string;
   observacao: string;
-  /** Tarefa de casa para a aula seguinte. */
+  /** Tarefa de casa para a aula seguinte: instruções, páginas ou as duas coisas. */
   tarefa: string;
+  tarefaPaginas: Paginas | null;
+  /** Unidade do livro a que a tarefa pertence: diz em qual prova ela conta. */
+  tarefaUnidade: number | null;
   /** Páginas do livro feitas na aula. */
   paginas: Paginas | null;
 }
@@ -109,6 +112,8 @@ export interface Aula extends ConteudoAula {
   foraDoDia: boolean;
   /** O que foi planejado, só para consulta: o conteúdo ministrado é registrado à parte. */
   planejado: DadosPlano | null;
+  /** Unidades do livro, para escolher a da tarefa; `null` quando a turma não tem avaliação. */
+  unidades: number | null;
   /** Tarefa da aula anterior, para conferir nesta. */
   tarefaAnterior: TarefaAnterior | null;
   /** `proxima` é `null` quando o livro acabou. */
@@ -132,6 +137,8 @@ export interface AulaResumo {
   justificadas: number;
   conteudo: string;
   tarefa: string;
+  tarefaPaginas: Paginas | null;
+  tarefaUnidade: number | null;
   paginas: Paginas | null;
   por: string;
   correcaoPendente: boolean;

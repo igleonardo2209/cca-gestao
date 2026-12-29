@@ -256,6 +256,20 @@
               {{ t('livros.incluir') }}
             </button>
           </div>
+          <mat-form-field appearance="outline" class="copiar">
+            <mat-label>{{ t('livros.tarefas') }}</mat-label>
+            <select matNativeControl #tarefas (change)="escolherTarefas(+tarefas.value)">
+              <option value="-1" [selected]="pelasTarefas() < 0">
+                {{ t('livros.tarefas_nenhum') }}
+              </option>
+              @for (linha of linhas; track linha; let i = $index) {
+                <option [value]="i" [selected]="pelasTarefas() === i">
+                  {{ linha.value.nome || t('livros.item', { numero: i + 1 }) }}
+                </option>
+              }
+            </select>
+            <mat-hint>{{ t('livros.tarefas_ajuda') }}</mat-hint>
+          </mat-form-field>
 
           @if (cadaProva()) {
             <div class="provas" formArrayName="criterios">
@@ -472,5 +486,8 @@
       }
     </ul>
     <p class="suave">{{ t('livros.regra_ate_passar') }}</p>
+    @if (linhasPrevia()[pelasTarefas()]; as c) {
+      <p>{{ t('livros.regra_tarefas', { nome: c.nome }) }}</p>
+    }
   </ng-template>
 </ng-container>

@@ -198,7 +198,7 @@ test('tarefa de casa: confere a da aula anterior sem perder a chamada e deixa a 
   await page.getByRole('button', { name: 'Conferir tarefa de casa' }).click();
   const tarefa = page.getByRole('region', { name: 'Conferir tarefa de casa' });
   await expect(tarefa).toBeFocused();
-  await expect(tarefa.getByText(/^Exercícios da página/)).toBeVisible();
+  await expect(tarefa.getByText(/Unidade 4\s+·\s+páginas \d+–\d+/)).toBeVisible();
   await tarefa.getByRole('button', { name: 'Marcar que todos fizeram' }).click();
   const ana = tarefa.getByRole('group', { name: 'Ana Clara Moura' });
   await ana.getByRole('button', { name: 'Em parte' }).click();
@@ -215,7 +215,16 @@ test('tarefa de casa: confere a da aula anterior sem perder a chamada e deixa a 
   await semProblemas(page);
 
   // Salvar a chamada não apaga a conferência em andamento.
-  await page.getByLabel('Tarefa de casa para a próxima aula').fill('Página 42');
+  const proxima = page.getByRole('group', { name: 'Tarefa de casa para a próxima aula' });
+  await expect(proxima.getByLabel('Unidade')).toHaveValue(/4$/);
+  await proxima.getByLabel('Unidade').selectOption('');
+  await proxima.getByLabel('Página inicial').fill('42');
+  await page.getByRole('button', { name: 'Salvar aula' }).click();
+  await expect(proxima.getByText('Escolha a unidade da tarefa.')).toBeVisible();
+  await proxima.getByLabel('Unidade').selectOption({ label: '5' });
+  await proxima.getByLabel('Página final').fill('41');
+  await expect(page.getByText('Aula dada', { exact: true })).toHaveCount(0);
+  await proxima.getByLabel('Página final').fill('44');
   await page.getByRole('button', { name: 'Salvar aula' }).click();
   await expect(page.getByText('Aula dada', { exact: true })).toBeVisible();
   await expect(ana.getByRole('button', { name: 'Em parte' })).toHaveAttribute(
@@ -235,12 +244,12 @@ test('tarefa de casa: confere a da aula anterior sem perder a chamada e deixa a 
   );
   await expect(marina.locator('[aria-pressed=true]')).toHaveCount(0);
   await page.locator('main').getByRole('link', { name: 'Ver aulas' }).click();
-  await expect(page.getByText('Tarefa de casa: Página 42')).toBeVisible();
+  await expect(page.getByText('Tarefa de casa: páginas 42–44')).toBeVisible();
 
-  // Aparece como consulta ao lançar notas e na ficha.
-  await page.goto('/avaliacoes/1/1');
+  // A conta aparece ao lançar notas e o total do livro, na ficha.
+  await page.goto('/avaliacoes/1/2');
   await expect(
-    page.getByText(/^Tarefa de casa no livro: fez: \d+, em parte: \d+/).first(),
+    page.getByText(/^Tarefas de casa desta prova: fez: \d+, em parte: \d+/).first(),
   ).toBeVisible();
   await page.goto('/alunos/1');
   await expect(page.getByText('Tarefa de casa no livro').first()).toBeVisible();

@@ -207,3 +207,48 @@ test('notas em cartões: média, recuperação e a lista de antes', async ({ pag
   await page.goBack();
   await expect(page.getByRole('link', { name: 'Abrir notas: Intro Tarde' })).toBeVisible();
 });
+
+test('nota pelas tarefas de casa vai para o boletim, e a do professor vale mais', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/avaliacoes/1/2');
+  const ana = aluno(page, 'Ana Clara Moura');
+  const campo = ana.getByRole('textbox', { name: /^Workbook/ });
+  await expect(campo).toHaveValue('');
+  const conta = ana.getByText(/^Pelas tarefas de casa: /);
+  const nota = (await conta.innerText()).split(': ')[1];
+  const linha = page.getByRole('row', { name: /^Workbook/ });
+  const noBoletim = async (valor: string) => {
+    await page.goto('/avaliacoes/1/boletim/1');
+    await expect(linha.getByRole('cell').nth(1)).toHaveText(valor);
+    await page.goto('/avaliacoes/1/2');
+  };
+  await semProblemas(page);
+  await noBoletim(nota);
+
+  await campo.fill('14');
+  await page.getByRole('button', { name: 'Salvar notas' }).click();
+  await expect(
+    ana.getByText(`Pelas tarefas de casa seria ${nota}.`, { exact: false }),
+  ).toBeVisible();
+  await noBoletim('14');
+  await campo.fill('');
+  await page.getByRole('button', { name: 'Salvar notas' }).click();
+  await expect(conta).toBeVisible();
+  await noBoletim(nota);
+});
+
+test('o critério das tarefas de casa é escolhido no cadastro do livro', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/materiais/3');
+  const campo = page.getByLabel('Critério com nota pelas tarefas de casa');
+  await expect(campo.locator('option:checked')).toHaveText('Workbook');
+  await campo.selectOption({ label: 'Participação' });
+  await expect(page.getByText(/^Participação: a nota sai das tarefas de casa/)).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Salvar livro' }).click();
+  await expect(page.getByText('Avaliação em rascunho')).toBeVisible();
+  await page.reload();
+  await expect(campo.locator('option:checked')).toHaveText('Participação');
+});
