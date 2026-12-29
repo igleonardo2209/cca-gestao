@@ -100,6 +100,7 @@ function semanaDe(b: Banco, semana: string, u: UsuarioSimulado): SemanaChampions
   return {
     semana,
     criterios: b.championsCriterios,
+    placar: placarDe(b, trimestreDe(hojeIso())),
     turmas: ativas(turmasVisiveis(b, u))
       .map((t): TurmaDaSemana => {
         const itens = daSemana(b, semana, t.id);
@@ -182,7 +183,7 @@ export function rotasChampions(
 ): unknown {
   const semana = /^\/api\/champions\/semanas\/(\d{4}-\d\d-\d\d)(?:\/turmas\/(\d+))?$/.exec(url);
   if (semana) {
-    exigir('champions:lancar');
+    exigir(metodo === 'GET' ? 'champions:ver' : 'champions:lancar');
     const segunda = conferirSemana(semana[1]);
     if (metodo === 'PUT' && semana[2])
       lancar(b, segunda, Number(semana[2]), (corpo as { itens: ItemSemana[] }).itens, u);
@@ -191,7 +192,7 @@ export function rotasChampions(
   }
   const criterio = /^\/api\/champions\/criterios(?:\/(\d+))?$/.exec(url);
   if (!criterio) return undefined;
-  exigir('tv:editar');
+  exigir('champions:editar');
   if (metodo === 'POST' && !criterio[1]) {
     const dados = conferirCriterio(corpo as CriterioChampions);
     // O número de um critério removido não volta: os pontos antigos ainda apontam para ele.

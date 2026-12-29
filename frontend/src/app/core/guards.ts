@@ -5,7 +5,7 @@ import { SessaoService } from './sessao.service';
 export const exigeSessao: CanActivateFn = async (_rota, estado) => {
   const router = inject(Router);
   const sessao = await inject(SessaoService).carregar();
-  if (sessao?.cargo === 'PAINEL') return router.createUrlTree(['/tv/tela']);
+  if (sessao?.cargo === 'PAINEL') return router.createUrlTree(['/paineis/tela']);
   if (sessao) return !sessao.trocarSenha || router.createUrlTree(['/trocar-senha']);
   return router.createUrlTree(['/entrar'], {
     queryParams: estado.url === '/' ? {} : { voltar: estado.url },

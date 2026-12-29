@@ -6,8 +6,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AvisosService } from '../../core/avisos.service';
 import { Campo } from '../../shared/campo';
 import { conferir, inteiroEntre, TEXTO } from '../../shared/formularios';
-import { CriterioChampions } from './modelos';
-import { TvService } from './tv.service';
+import { CriterioChampions } from '../tv/modelos';
+import { TvService } from '../tv/tv.service';
 
 /** Uma forma de ganhar pontos no CCA Champions. */
 @Component({

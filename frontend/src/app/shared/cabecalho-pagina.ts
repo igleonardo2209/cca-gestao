@@ -6,7 +6,7 @@ import { MENU } from '../config/menu';
 import { Icone } from './icone';
 
 const moduloDe = (url: string) =>
-  MENU.flatMap((g) => g.itens).find((i) => i.id === url.split(/[/?#]/)[1]);
+  MENU.flatMap((g) => g.itens).find((i) => i.rota === `/${url.split(/[/?#]/)[1]}`);
 
 /** Módulo, título da página (também o da aba do navegador), explicação curta e ações. */
 @Component({

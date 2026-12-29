@@ -371,9 +371,15 @@ describe('observações do professor sobre o aluno', () => {
       'anotacoes:escrever',
       'reposicoes:marcar',
       'tv:ver',
+      'champions:ver',
       'champions:lancar',
     ]);
-    expect(b.cargos.COORDENACAO.permissoes).toEqual(['turmas:ver', 'tv:ver', 'champions:lancar']);
+    expect(b.cargos.COORDENACAO.permissoes).toEqual([
+      'turmas:ver',
+      'tv:ver',
+      'champions:ver',
+      'champions:lancar',
+    ]);
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();
     expect(chamar<Aluno>('GET', 'alunos/1').notas[0].tarefas).toBeNull();
     expect(listar().lista).toEqual([]);
@@ -440,8 +446,10 @@ describe('observações do professor sobre o aluno', () => {
       'alunos:ver',
       'anotacoes:ver',
       'tv:ver',
+      'champions:ver',
       'champions:lancar',
       'tv:editar',
+      'champions:editar',
     ]);
     for (const id of [7, 8]) {
       expect(infantil(b, id).ativo).toEqual(infantil(bancoInicial(), id).ativo);

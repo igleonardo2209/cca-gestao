@@ -15,11 +15,10 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, hojeIso } from '../../shared/formatos';
 import { conferir, confirmarSaida, inteiroEntre } from '../../shared/formularios';
 import { JanelaAviso } from './janela-aviso';
-import { JanelaCriterio } from './janela-criterio';
-import { AvisoTv, ControleTv, CriterioChampions, PAINEIS, PainelTv, SEGUNDOS } from './modelos';
+import { AvisoTv, ControleTv, PAINEIS, PainelTv, SEGUNDOS } from './modelos';
 import { TvService } from './tv.service';
 
-/** O que passa na TV da recepção: painéis, avisos e a competição. */
+/** O que passa nos painéis da escola, e os avisos deles. */
 @Component({
   imports: [
     CabecalhoPagina,
@@ -78,24 +77,15 @@ import { TvService } from './tv.service';
     .tempo {
       max-width: 320px;
     }
-    .posicao {
-      min-width: 2ch;
-      font-weight: 700;
-    }
-    .turma {
-      display: flex;
-      gap: 10px;
-    }
   `,
 })
-export class PaginaTv {
+export class PaginaPaineis {
   private readonly servico = inject(TvService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly janela = inject(MatDialog);
   private readonly sessao = inject(SessaoService);
   protected readonly podeEditar = this.sessao.pode('tv:editar');
-  protected readonly podeLancar = this.sessao.pode('champions:lancar');
   protected readonly podeAcesso = this.sessao.pode('usuarios:ver');
   protected readonly paineis = PAINEIS;
   protected readonly limites = SEGUNDOS;
@@ -137,7 +127,11 @@ export class PaginaTv {
     });
   }
   protected async editarAviso(a: AvisoTv | null): Promise<void> {
-    const r = await this.abrir<ControleTv>(JanelaAviso, a);
+    const ref = this.janela.open<JanelaAviso, AvisoTv | null, ControleTv>(JanelaAviso, {
+      data: a,
+      width: '520px',
+    });
+    const r = await firstValueFrom(ref.afterClosed());
     if (r) this.mostrar(r, 'tv.aviso_salvo');
   }
   protected async apagarAviso(a: AvisoTv): Promise<void> {
@@ -147,28 +141,6 @@ export class PaginaTv {
       confirmar: 'tv.apagar',
     });
     if (ok) await this.executar('tv.aviso_apagado', () => this.servico.apagarAviso(a.id));
-  }
-  protected async editarCriterio(c: CriterioChampions | null): Promise<void> {
-    const criterios = await this.abrir<CriterioChampions[]>(JanelaCriterio, c);
-    if (criterios) this.mostrar({ ...this.pagina.value()!, criterios }, 'champions.criterio_salvo');
-  }
-  protected async apagarCriterio(c: CriterioChampions): Promise<void> {
-    const ok = await this.confirmacao.perguntar({
-      titulo: 'champions.remover_titulo',
-      texto: 'champions.remover_texto',
-      confirmar: 'champions.remover',
-      dados: { nome: c.nome },
-    });
-    if (ok)
-      await this.executar('champions.criterio_removido', async () => ({
-        ...this.pagina.value()!,
-        criterios: await this.servico.apagarCriterio(c.id),
-      }));
-  }
-
-  private abrir<R>(tela: typeof JanelaAviso | typeof JanelaCriterio, data: unknown) {
-    const ref = this.janela.open<unknown, unknown, R>(tela, { data, width: '520px' });
-    return firstValueFrom(ref.afterClosed());
   }
   private mostrar(r: ControleTv, aviso: string): void {
     this.pagina.set(r);

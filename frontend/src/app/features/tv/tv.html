@@ -1,9 +1,6 @@
 <ng-container *transloco="let t">
   <cca-cabecalho-pagina [titulo]="t('modulos.tv')" [descricao]="t('tv.descricao')">
-    <a mat-flat-button routerLink="/tv/tela">{{ t('tv.ver_tela') }}</a>
-    @if (podeLancar) {
-      <a mat-stroked-button routerLink="/tv/pontos">{{ t('champions.lancar') }}</a>
-    }
+    <a mat-flat-button routerLink="/paineis/tela">{{ t('tv.ver_tela') }}</a>
   </cca-cabecalho-pagina>
   @if (pagina.hasValue()) {
     @let x = pagina.value();
@@ -17,7 +14,7 @@
               ><input type="checkbox" [formControlName]="p" />{{ t('tv.' + p) }}</label
             >
             @if (ligado(p)) {
-              <a mat-button routerLink="/tv/tela" [queryParams]="{ painel: p }"
+              <a mat-button routerLink="/paineis/tela" [queryParams]="{ painel: p }"
                 >{{ t('tv.ver') }}<span class="so-leitor">: {{ t('tv.' + p) }}</span></a
               >
             }
@@ -87,60 +84,6 @@
       } @else {
         <cca-estado tipo="vazio" [mensagem]="t('tv.sem_avisos')" />
       }
-    </section>
-
-    <section class="cartao pilha">
-      <div class="linha">
-        <h2>{{ t('champions.titulo') }}</h2>
-        @if (podeEditar) {
-          <button mat-stroked-button type="button" (click)="editarCriterio(null)">
-            {{ t('champions.novo_criterio') }}
-          </button>
-        }
-      </div>
-      <h3>{{ t('champions.como') }}</h3>
-      @if (x.criterios.length) {
-        <ul>
-          @for (c of x.criterios; track c.id) {
-            <li>
-              <p>{{ c.nome }}</p>
-              <cca-etiqueta>+{{ t('champions.n_pontos', { n: c.pontos }) }}</cca-etiqueta>
-              @if (podeEditar) {
-                <div class="acoes">
-                  <button mat-stroked-button type="button" (click)="editarCriterio(c)">
-                    {{ t('tv.editar') }}
-                  </button>
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    [disabled]="ocupado()"
-                    (click)="apagarCriterio(c)"
-                  >
-                    {{ t('champions.remover') }}
-                  </button>
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      } @else {
-        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_criterios')" />
-      }
-      <h3>{{ t('champions.trimestre_atual') }}</h3>
-      <ul>
-        @for (c of x.placar.turmas; track c.id) {
-          <li>
-            <div class="turma">
-              <span class="posicao">{{ c.pontos ? c.posicao + 'º' : '–' }}</span>
-              <span aria-hidden="true">{{ c.emoji }}</span>
-              <span
-                >{{ c.nome }} <small class="suave">{{ c.professor }}</small></span
-              >
-            </div>
-            <strong>{{ t('champions.n_pontos', { n: c.pontos }) }}</strong>
-          </li>
-        }
-      </ul>
     </section>
 
     @if (podeAcesso) {

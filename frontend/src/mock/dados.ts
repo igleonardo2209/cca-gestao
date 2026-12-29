@@ -315,15 +315,18 @@ export function migrar(b: Banco): Banco | null {
   b.versao = VERSAO_BANCO;
   return b;
 }
-const usuarioTv = () => usuario(PRIMEIRA_TV, 'TV da recepção', 'tv', 'PAINEL');
-const DA_TV = ['tv:ver', 'champions:lancar'];
+const usuarioTv = () => usuario(PRIMEIRA_TV, 'Painel da recepção', 'tv', 'PAINEL');
+const DA_TV = ['tv:ver', 'champions:ver', 'champions:lancar'];
 /** Quem já escolheu as permissões dos cargos mantém as suas e ganha só as novas. */
 function comTv(b: Banco): void {
   Object.assign(b, tvInicial());
   exemplosDaTv(b);
   if (!b.usuarios.some((u) => u.cargo === 'PAINEL')) b.usuarios.push(usuarioTv());
   for (const cargo of ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'] as const)
-    b.cargos[cargo].permissoes.push(...DA_TV, ...(cargo === 'SECRETARIA' ? ['tv:editar'] : []));
+    b.cargos[cargo].permissoes.push(
+      ...DA_TV,
+      ...(cargo === 'SECRETARIA' ? ['tv:editar', 'champions:editar'] : []),
+    );
 }
 /** Quem já cadastrou o Pippa por conta própria fica com o seu. */
 function comPippa(b: Banco): void {
@@ -615,6 +618,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       ...ANOTACOES,
       'meta:editar',
       'reposicoes:marcar',
+      'champions:ver',
       'champions:lancar',
       'calendario:editar',
       'fechamento:revisar',
@@ -634,6 +638,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'anotacoes:ver',
       'comunicados:editar',
       'tv:editar',
+      'champions:editar',
       'alunos:editar',
       'matriculas:ver',
       'matriculas:editar',
@@ -644,6 +649,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'calendario:editar',
       'faltas:justificar',
       'reposicoes:marcar',
+      'champions:ver',
       'champions:lancar',
       'materiais:editar',
     ],
@@ -660,6 +666,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'boletim:observar',
       'faltas:justificar',
       'reposicoes:marcar',
+      'champions:ver',
       'champions:lancar',
     ],
   },

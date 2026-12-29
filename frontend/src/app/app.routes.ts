@@ -65,7 +65,7 @@ export const routes: Routes = [
   },
   {
     // Fora do menu e do cabeçalho: ocupa a tela inteira.
-    path: 'tv/tela',
+    path: 'paineis/tela',
     canActivate: [exigeTelaTv],
     loadComponent: () => import('./features/tv/tela-tv').then((m) => m.PaginaTelaTv),
   },
@@ -285,21 +285,17 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'tv',
+        path: 'paineis',
         canActivate: [exigePermissao('tv:ver')],
-        children: [
-          {
-            path: '',
-            canDeactivate: confirmaSaida,
-            loadComponent: () => import('./features/tv/tv').then((m) => m.PaginaTv),
-          },
-          {
-            path: 'pontos',
-            canActivate: [exigePermissao('champions:lancar')],
-            canDeactivate: confirmaSaida,
-            loadComponent: () => import('./features/tv/pontos').then((m) => m.PaginaPontos),
-          },
-        ],
+        canDeactivate: confirmaSaida,
+        loadComponent: () => import('./features/tv/tv').then((m) => m.PaginaPaineis),
+      },
+      {
+        path: 'champions',
+        canActivate: [exigePermissao('champions:ver')],
+        canDeactivate: confirmaSaida,
+        loadComponent: () =>
+          import('./features/champions/champions').then((m) => m.PaginaChampions),
       },
       {
         path: 'mural',

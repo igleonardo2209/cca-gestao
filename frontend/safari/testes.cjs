@@ -6,8 +6,8 @@ const PAG = [
   '/alunos/em-risco',
   '/aniversariantes',
   '/mural',
-  '/tv',
-  '/tv/pontos',
+  '/paineis',
+  '/champions',
   '/calendario',
   '/calendario?visao=semana',
   '/calendario?visao=lista',
@@ -1066,14 +1066,14 @@ T['nota pelas tarefas de casa'] = async (f) => {
   await f.foto('nota-tarefas');
 };
 
-T['TV da recepção'] = async (f) => {
+T['painéis na TV'] = async (f) => {
   await f.ir('/entrar');
-  await f.tocar('botao', 'TV da recepção');
+  await f.tocar('botao', 'Painéis');
   await f.achar('botao', 'Pausar');
   await f.tocar('botao', 'Pausar');
   await f.ok('primeira tela');
   for (const painel of ['aniversariantes', 'avisos', 'champions', 'eventos']) {
-    await f.ir('/tv/tela?painel=' + painel);
+    await f.ir('/paineis/tela?painel=' + painel);
     await f.achar('botao', 'Pausar');
     await f.tocar('botao', 'Pausar');
     await f.ok(painel);
@@ -1083,9 +1083,9 @@ T['TV da recepção'] = async (f) => {
   await f.achar('botao', 'Direção');
 };
 
-T['avisos da TV e pontos do Champions'] = async (f) => {
+T['avisos dos painéis e pontos do Champions'] = async (f) => {
   await f.entrar('Secretaria');
-  await f.ir('/tv');
+  await f.ir('/paineis');
   await f.ok('controle da TV');
   await f.foto('tv-controle');
   await f.tocar('botao', 'Novo aviso');
@@ -1093,7 +1093,7 @@ T['avisos da TV e pontos do Champions'] = async (f) => {
   await f.ok('janela do aviso');
   await f.tocar('botao', 'Salvar aviso', D);
   await f.achar('texto', 'Feira de livros no sábado.');
-  await f.ir('/tv/pontos');
+  await f.ir('/champions');
   await f.tocar('botao', /Egito/);
   await f.ok('pontos');
   await f.foto('tv-pontos');

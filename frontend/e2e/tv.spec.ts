@@ -6,21 +6,21 @@ test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 
 async function ligarTv(page: Page) {
   await page.goto('/entrar');
-  await page.getByRole('button', { name: 'TV da recepção', exact: true }).click();
-  await expect(page).toHaveURL(/\/tv\/tela/);
+  await page.getByRole('button', { name: 'Painéis', exact: true }).click();
+  await expect(page).toHaveURL(/\/paineis\/tela/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 const painel = async (page: Page, id: string, titulo: string) => {
-  await page.goto(`/tv/tela?painel=${id}`);
+  await page.goto(`/paineis/tela?painel=${id}`);
   await expect(page.getByRole('heading', { name: titulo }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Pausar' }).click();
 };
 
 test('a conta da TV abre direto na tela e não chega ao resto do sistema', async ({ page }) => {
   await ligarTv(page);
-  for (const url of ['/alunos/1', '/dashboard', '/tv', '/mural', '/conta']) {
+  for (const url of ['/alunos/1', '/dashboard', '/paineis', '/champions', '/mural', '/conta']) {
     await page.goto(url);
-    await expect(page).toHaveURL(/\/tv\/tela/);
+    await expect(page).toHaveURL(/\/paineis\/tela/);
   }
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page).toHaveURL(/\/entrar/);
@@ -60,14 +60,14 @@ test('as telas trocam sozinhas, param na pausa e passam à mão', async ({ page 
 
 test('secretaria escolhe o que aparece e escreve um aviso', async ({ page }) => {
   await entrarComo(page, 'Secretaria');
-  await page.goto('/tv');
+  await page.goto('/paineis');
   await page.getByRole('checkbox', { name: 'Eventos e feriados' }).uncheck();
   await page.getByLabel('Segundos em cada tela').fill('5');
   await page.getByRole('button', { name: 'Salvar o que aparece' }).click();
   await expect(page.getByText('Número inteiro fora do limite.')).toBeVisible();
   await page.getByLabel('Segundos em cada tela').fill('30');
   await page.getByRole('button', { name: 'Salvar o que aparece' }).click();
-  await expect(page.getByText('A TV muda em até um minuto.')).toBeVisible();
+  await expect(page.getByText('Os painéis mudam em até um minuto.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Novo aviso' }).click();
   const janela = page.getByRole('dialog');
@@ -82,12 +82,12 @@ test('secretaria escolhe o que aparece e escreve um aviso', async ({ page }) => 
   await painel(page, 'avisos', 'Avisos');
   await expect(page.getByText('Feira de livros no sábado.')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar' }).click();
-  await expect(page).toHaveURL(/\/tv$/);
+  await expect(page).toHaveURL(/\/paineis$/);
 });
 
 test('direção cria e remove uma forma de pontuar', async ({ page }) => {
   await entrarComo(page, 'Direção');
-  await page.goto('/tv');
+  await page.goto('/champions');
   await page.getByRole('button', { name: 'Nova forma de pontuar' }).click();
   const janela = page.getByRole('dialog');
   await janela.getByLabel('Nome').fill('Gincana');
@@ -102,9 +102,8 @@ test('direção cria e remove uma forma de pontuar', async ({ page }) => {
 
 test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page }) => {
   await entrarComo(page, 'Professor');
-  await page.goto('/tv');
-  await expect(page.getByRole('button', { name: 'Novo aviso' })).toHaveCount(0);
-  await page.getByRole('link', { name: 'Lançar pontos' }).click();
+  await page.goto('/champions');
+  await expect(page.getByRole('button', { name: 'Nova forma de pontuar' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /México/ })).toHaveCount(0);
   await page.getByRole('button', { name: /Canadá/ }).click();
   const apresentacao = page.getByRole('group', { name: /Apresentação/ });
@@ -122,9 +121,9 @@ test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page 
 test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/usuarios');
-  await page.getByRole('button', { name: 'Novo acesso de TV' }).click();
+  await page.getByRole('button', { name: 'Novo acesso de painel' }).click();
   const janela = page.getByRole('dialog');
-  await janela.getByLabel('Nome da TV').fill('TV do corredor');
+  await janela.getByLabel('Nome do painel').fill('TV do corredor');
   await janela.getByLabel('E-mail').fill('corredor@demo.example');
   await semProblemas(page);
   await janela.getByRole('button', { name: 'Criar acesso' }).click();
@@ -144,5 +143,5 @@ test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }
   await page.getByLabel('E-mail').fill('corredor@demo.example');
   await page.getByLabel('Senha', { exact: true }).fill(senha);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page).toHaveURL(/\/tv\/tela/);
+  await expect(page).toHaveURL(/\/paineis\/tela/);
 });

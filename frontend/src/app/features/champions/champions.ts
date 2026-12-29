@@ -1,33 +1,76 @@
 import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import { AvisosService } from '../../core/avisos.service';
+import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
+import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, dataValida, hojeIso, somarDias } from '../../shared/formatos';
-import { ItemSemana, trimestreDe, TurmaDaSemana } from './modelos';
-import { TvService } from './tv.service';
+import { CriterioChampions, ItemSemana, trimestreDe, TurmaDaSemana } from '../tv/modelos';
+import { TvService } from '../tv/tv.service';
+import { JanelaCriterio } from './janela-criterio';
 
 const MAX = 999;
 
-/** Pontos da semana no CCA Champions: escolhe a turma e toca em quem pontuou. */
+/** CCA Champions: pontos da semana, classificação e formas de pontuar. */
 @Component({
   imports: [
     CabecalhoPagina,
     DataLocalPipe,
     Estado,
+    Etiqueta,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     RouterLink,
     TranslocoDirective,
   ],
-  templateUrl: './pontos.html',
+  templateUrl: './champions.html',
   styles: `
+    ul {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li,
+    .linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+    }
+    li {
+      padding: 12px 0;
+      border-top: 1px solid var(--linha);
+    }
+    li > :first-child {
+      flex: 1 1 240px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    li p {
+      margin: 0;
+      font-weight: 600;
+    }
+    .linha {
+      justify-content: space-between;
+    }
+    .posicao {
+      min-width: 2ch;
+      font-weight: 700;
+    }
+    .turma {
+      display: flex;
+      gap: 10px;
+    }
     .semana {
       max-width: 280px;
     }
@@ -84,10 +127,15 @@ const MAX = 999;
     }
   `,
 })
-export class PaginaPontos {
+export class PaginaChampions {
   private readonly servico = inject(TvService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly janela = inject(MatDialog);
+  private readonly sessao = inject(SessaoService);
+  protected readonly podeLancar = this.sessao.pode('champions:lancar');
+  protected readonly podeEditar = this.sessao.pode('champions:editar');
+  protected readonly podeVerPainel = this.sessao.pode('tv:ver');
   protected readonly hoje = hojeIso();
   protected readonly max = MAX;
   protected readonly data = signal(this.hoje);
@@ -179,6 +227,40 @@ export class PaginaPontos {
     } finally {
       this.ocupado.set(false);
     }
+  }
+
+  protected async editarCriterio(c: CriterioChampions | null): Promise<void> {
+    // Mudar as formas de pontuar recomeça o que está marcado na tela.
+    if (!(await this.podeSair())) return;
+    const ref = this.janela.open<JanelaCriterio, CriterioChampions | null, CriterioChampions[]>(
+      JanelaCriterio,
+      { data: c, width: '520px' },
+    );
+    const criterios = await firstValueFrom(ref.afterClosed());
+    if (criterios) this.mostrar(criterios, 'champions.criterio_salvo');
+  }
+  protected async apagarCriterio(c: CriterioChampions): Promise<void> {
+    if (this.ocupado() || !(await this.podeSair())) return;
+    const ok = await this.confirmacao.perguntar({
+      titulo: 'champions.remover_titulo',
+      texto: 'champions.remover_texto',
+      confirmar: 'champions.remover',
+      dados: { nome: c.nome },
+    });
+    if (!ok) return;
+    this.ocupado.set(true);
+    try {
+      this.mostrar(await this.servico.apagarCriterio(c.id), 'champions.criterio_removido');
+    } catch (e) {
+      this.avisos.erro(e);
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+  private mostrar(criterios: CriterioChampions[], aviso: string): void {
+    this.pagina.set({ ...this.pagina.value()!, criterios });
+    this.mudou.set(false);
+    this.avisos.sucesso(aviso);
   }
 
   podeSair = async (): Promise<boolean> =>

@@ -14,6 +14,7 @@ import {
   mdiPencilRuler,
   mdiViewDashboard,
 } from '@mdi/js';
+import { MENU } from '../../config/menu';
 import { Escopo } from '../../core/modelos';
 
 interface RegraParada {
@@ -162,7 +163,8 @@ const ASSUNTOS: Regra[] = [
       { rota: '/calendario', alvo: ['main .visoes'] },
       { rota: '/comunicados', alvo: ['main cca-lista-comunicados'] },
       { rota: '/mural', alvo: ['main section.cartao:first-of-type'] },
-      { rota: '/tv', alvo: ['main form.cartao'] },
+      { rota: '/paineis', alvo: ['main form.cartao'] },
+      { rota: '/champions', alvo: ['main section.cartao:first-of-type'] },
     ],
   },
   {
@@ -199,10 +201,13 @@ const ASSUNTOS: Regra[] = [
   },
 ];
 
+const moduloDe = (rota: string) =>
+  MENU.flatMap((g) => g.itens).find((i) => i.rota === rota)?.id ?? rota.slice(1);
+
 /** Cada pessoa vê só o que o cargo dela usa, e só telas que ela pode abrir. */
 export function assuntosPara(permissoes: Record<string, Escopo>): Assunto[] {
   const abre = (rota?: string) =>
-    !rota || rota === '/conta' || `${rota.slice(1)}:ver` in permissoes;
+    !rota || rota === '/conta' || `${moduloDe(rota)}:ver` in permissoes;
   return ASSUNTOS.filter((a) => !a.alcance || permissoes[a.alcance[0]] === a.alcance[1])
     .map(({ id, icone, paradas }) => ({
       id,

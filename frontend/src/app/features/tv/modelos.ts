@@ -92,8 +92,6 @@ export interface TelaTv {
 export interface ControleTv {
   ajustes: AjustesTv;
   avisos: AvisoTv[];
-  criterios: CriterioChampions[];
-  placar: Placar;
 }
 
 export interface ItemSemana {
@@ -115,4 +113,6 @@ export interface SemanaChampions {
   semana: string;
   criterios: CriterioChampions[];
   turmas: TurmaDaSemana[];
+  /** Classificação do trimestre de hoje. */
+  placar: Placar;
 }

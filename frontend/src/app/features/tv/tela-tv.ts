@@ -154,6 +154,6 @@ export class PaginaTelaTv {
   protected async sair(): Promise<void> {
     if (document.fullscreenElement) await document.exitFullscreen();
     if (this.daTv) await this.sessao.sair();
-    else await this.router.navigateByUrl('/tv');
+    else await this.router.navigateByUrl('/paineis');
   }
 }

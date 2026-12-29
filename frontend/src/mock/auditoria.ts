@@ -134,12 +134,12 @@ export const COLECOES: Record<string, Colecao> = {
     texto: (_, x) => String(x['ano']),
     rota: () => '/matriculas',
   },
-  avisosTv: { modulo: 'tv', texto: () => '', rota: () => '/tv' },
-  championsCriterios: { modulo: 'tv', texto: nome, rota: () => '/tv' },
+  avisosTv: { modulo: 'tv', texto: () => '', rota: () => '/paineis' },
+  championsCriterios: { modulo: 'champions', texto: nome, rota: () => '/champions' },
   championsPontos: {
-    modulo: 'tv',
+    modulo: 'champions',
     texto: (b, x) => `${b.turmas.find((t) => t.id === x['turmaId'])?.nome} · ${x['semana']}`,
-    rota: () => '/tv',
+    rota: () => '/champions',
   },
   fotos: {
     modulo: 'fotos',
@@ -325,7 +325,7 @@ export function auditar(b: Banco, antes: Partial<Banco>, u: UsuarioSimulado): vo
             modulo === 'usuarios'
               ? `/usuarios/permissoes/${g}`
               : modulo === 'tv'
-                ? '/tv'
+                ? '/paineis'
                 : `/configuracoes/${g || 'regras'}`,
           campos: mudou,
         });

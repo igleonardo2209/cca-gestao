@@ -101,8 +101,6 @@ function tela(b: Banco, u: UsuarioSimulado): TelaTv {
 const controle = (b: Banco): ControleTv => ({
   ajustes: b.tv,
   avisos: avisos(b),
-  criterios: b.championsCriterios,
-  placar: placarDe(b, trimestreDe(hojeIso())),
 });
 
 function conferirAviso(d: DadosAvisoTv): DadosAvisoTv {

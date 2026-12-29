@@ -90,7 +90,7 @@ describe('conta da TV', () => {
 
   it('não recebe avisos nem entra na lista de quem lê comunicados', () => {
     entrar('direcao');
-    expect(JSON.stringify(chamar('GET', 'comunicados/1'))).not.toContain('TV da recepção');
+    expect(JSON.stringify(chamar('GET', 'comunicados/1'))).not.toContain('Painel da recepção');
     expect(b.notificacoes.some((n) => n.colaboradorId > 100_000)).toBe(false);
   });
 });

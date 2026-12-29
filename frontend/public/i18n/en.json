@@ -11,7 +11,7 @@
     "SECRETARIA": "Front office",
     "PROFESSOR": "Teacher",
     "OUTRO": "Other",
-    "PAINEL": "Reception TV"
+    "PAINEL": "Panels"
   },
   "grupos": {
     "inicio": "Main menu",
@@ -39,7 +39,8 @@
     "seguranca": "Security and audit",
     "mural": "Photo wall",
     "matriculas": "Enrollments",
-    "tv": "Reception TV"
+    "tv": "Panels",
+    "champions": "CCA Champions"
   },
   "menu": {
     "principal": "Main menu",
@@ -1620,9 +1621,9 @@
     "desligar_dois_titulo": "Turn off two-step for {{nome}}?",
     "desligar_dois_texto": "Use only if the person lost their phone, after confirming it's really them. Open sessions will be ended.",
     "dois_desligado": "Two-step turned off.",
-    "nova_tv": "New TV login",
-    "tv_texto": "This login belongs to no one: it only opens the reception screen. Students, grades and the rest of the system stay closed.",
-    "tv_nome": "TV name",
+    "nova_tv": "New panel login",
+    "tv_texto": "This login belongs to no one: it only opens the panels screen, to leave on a TV. Students, grades and the rest of the system stay closed.",
+    "tv_nome": "Panel name",
     "tv_email": "Only used to sign in. Nothing is sent to it.",
     "tv_senha_titulo": "Password for {{nome}}",
     "tv_senha_texto": "Type it on the TV and keep it with management. It is not shown again.",
@@ -1688,9 +1689,11 @@
     "matriculas:ver": "View enrollment contracts",
     "matriculas:editar": "Make, sign and cancel contracts",
     "matriculas:periodo": "Open the re-enrollment period",
-    "tv:ver": "View the reception TV",
-    "tv:editar": "Choose what the TV shows and write notices",
-    "champions:lancar": "Enter CCA Champions points"
+    "tv:ver": "View the panels",
+    "tv:editar": "Choose what the panels show and write notices",
+    "champions:lancar": "Enter CCA Champions points",
+    "champions:ver": "View CCA Champions",
+    "champions:editar": "Change how to score in CCA Champions"
   },
   "historico": {
     "titulo": "Change history",
@@ -2416,7 +2419,8 @@
     "escola_1": "The calendar shows events, holidays and breaks. View it by month, week, day or list.",
     "escola_2": "Read the announcements and confirm reading when asked.",
     "escola_3": "The photo board shows the staff and the classes.",
-    "escola_4": "This is what the reception TV shows: birthdays, notices, CCA Champions and events. Champions points are also entered here.",
+    "escola_4": "This is what the TV panels show: birthdays, notices, CCA Champions and events.",
+    "escola_5": "In CCA Champions, choose the class and tap who scored this week. The ranking is just below.",
     "documentos_1": "This button issues statements, certificates and transcripts, already numbered.",
     "documentos_2": "Choose a report, use the filters and save it as PDF or Excel.",
     "administracao_1": "This button gives a person access to the system.",
@@ -2644,10 +2648,10 @@
     "material_ajuda": "Type the price of this student's book. If none, type 0."
   },
   "tv": {
-    "descricao": "Choose what the reception TV shows and write its notices.",
-    "ver_tela": "View TV screen",
+    "descricao": "Choose what the TV panels show and write the notices.",
+    "ver_tela": "Open the panels",
     "ver": "View",
-    "o_que_aparece": "What the TV shows",
+    "o_que_aparece": "What the panels show",
     "o_que_aparece_texto": "The selected panels take turns on their own. Those with nothing to show are skipped.",
     "aniversariantes": "Birthdays this month",
     "avisos": "Notices",
@@ -2656,8 +2660,8 @@
     "segundos": "Seconds per screen",
     "segundos_ajuda": "From 10 to 120.",
     "salvar": "Save what is shown",
-    "salvo": "The TV will change within a minute.",
-    "avisos_da_tv": "TV notices",
+    "salvo": "The panels will change within a minute.",
+    "avisos_da_tv": "Panel notices",
     "avisos_texto": "These are not the announcements, which only staff read. Any visitor can see these notices.",
     "novo_aviso": "New notice",
     "editar_aviso": "Edit notice",
@@ -2672,13 +2676,13 @@
     "editar": "Edit",
     "apagar": "Delete",
     "apagar_titulo": "Delete this notice?",
-    "apagar_texto": "It leaves the TV within a minute.",
-    "no_ar": "On TV",
+    "apagar_texto": "It leaves the panels within a minute.",
+    "no_ar": "On the panel",
     "agendado": "Not started yet",
     "encerrado": "Ended",
     "sem_avisos": "No notices right now.",
-    "acesso": "How to set up the TV",
-    "acesso_texto": "In Users and permissions, create a TV login. Open the system in the TV browser and sign in with it: the screen opens on its own and gives access to nothing else.",
+    "acesso": "How to set up on a TV",
+    "acesso_texto": "In Users and permissions, create a panel login. Open the system in the TV browser and sign in with it: the panels open on their own and give access to nothing else.",
     "ir_usuarios": "Open users",
     "pagina": "Screen {{n}} of {{total}}",
     "parabens": "Happy birthday!",
@@ -2698,7 +2702,6 @@
     "voltar": "Back"
   },
   "champions": {
-    "titulo": "CCA Champions",
     "top3": "Top 3",
     "pontos": "points",
     "n_pontos": "{{n}} points",
@@ -2720,8 +2723,7 @@
     "classificacao": "Ranking {{periodo}}",
     "classificacao_geral": "Overall ranking",
     "lancar": "Enter points",
-    "pontos_titulo": "Enter Champions points",
-    "pontos_descricao": "Choose the class and tap who scored this week.",
+    "pontos_descricao": "Enter the week’s points and see the ranking.",
     "ver_painel": "View panel",
     "data": "A day in the week",
     "semana_conta": "Week of {{inicio}} to {{fim}}. Counts for the {{periodo}}.",
