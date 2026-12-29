@@ -9,6 +9,7 @@ import {
 import { responder } from './api-simulada';
 import { arredondar, notaDoCriterio, resultadoDaProva, resultadoDoLivro } from './calculo-notas';
 import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { comDivisaoDoProfessor } from './espacio-dividido';
 import { encerrar } from './turmas';
 
 let b: Banco;
@@ -351,7 +352,72 @@ describe('notas na API simulada', () => {
     expect(chamar<Aluno>('GET', 'alunos/5').notas[0].chave).toBe('4');
   });
 
-  describe('Espacio Joven: o professor divide o que sobra da prova', () => {
+  it('Espacio Joven: thematic class 20, e o resto metade para o libro e metade para a participação', () => {
+    const linhas = (id: number) =>
+      b.livros.find((l) => l.id === id)!.ativo!.porProva!.map((p) => p.map((v) => v.pontos));
+    expect(linhas(9)).toEqual([
+      [58, 20, 11, 11],
+      [67, 20, 6.5, 6.5],
+      [55, 20, 12.5, 12.5],
+      [40, 20, 20, 20],
+      [54, 20, 13, 13],
+      [47, 20, 16.5, 16.5],
+    ]);
+    expect(linhas(15)[1]).toEqual([71, 20, 4.5, 4.5]);
+    for (const id of [9, 14, 15, 16, 17])
+      for (const linha of linhas(id)) {
+        expect(linha.reduce((s, v) => s! + v!, 0)).toBe(100);
+        expect(linha[1]).toBe(20);
+        expect(linha[2]).toBe(linha[3]);
+      }
+    entrar('direcao');
+    expect(chamar('GET', 'turmas/5/notas/2').divisao).toBeNull();
+  });
+
+  describe('Espacio Joven na versão 22, quando o professor dividia', () => {
+    const turma = (x: Banco) => x.turmas.find((t) => t.id === 5)!;
+    const livro = (x: Banco, id = 9) => x.livros.find((l) => l.id === id)!;
+    beforeEach(() => {
+      comDivisaoDoProfessor(b);
+      b.versao = 22;
+    });
+
+    it('recebe os pontos fixos; a unidade que já tem nota fica como o professor dividiu', () => {
+      entrar('direcao');
+      const partes = (...p: number[]) =>
+        ['Thematic Class', 'Libro de ejercicios', 'Participação'].map((criterio, i) => ({
+          criterio,
+          pontos: p[i],
+        }));
+      const l = chamar('PUT', 'turmas/5/notas/1/divisao', partes(30, 12, 0));
+      chamar('PUT', 'turmas/5/notas/2/divisao', partes(33, 0, 0));
+      const id = l.alunos[0].id;
+      lancar(id, [50, 25], 1, 5);
+      const novo = migrar(b)!;
+      expect(livro(novo).ativo!.criterios.some((c) => c.livre)).toBe(false);
+      const linhas = turma(novo).avaliacao!.porProva!.map((p) => p.map((v) => v.pontos));
+      expect(linhas[0]).toEqual([58, 30, 12, 0]);
+      expect(linhas[1]).toEqual([67, 20, 6.5, 6.5]);
+      expect(turma(novo).avaliacao!.versao).toBe(livro(novo).ativo!.versao);
+      const depois = chamar('GET', 'turmas/5/notas/1');
+      expect(depois.divisao).toBeNull();
+      expect(
+        doAluno(depois, id)
+          .celulas.slice(0, 2)
+          .map((c) => c.valor),
+      ).toEqual([50, 25]);
+    });
+
+    it('não mexe no que a escola mudou nem em notas já finalizadas', () => {
+      livro(b).ativo!.porProva![0][0].pontos = 60;
+      turma(b).fechamento.finalizada = { em: '2027-03-01T12:00:00.000Z', por: 'x' };
+      const antes = structuredClone([livro(b).ativo, turma(b).avaliacao]);
+      const novo = migrar(b)!;
+      expect([livro(novo).ativo, turma(novo).avaliacao]).toEqual(antes);
+    });
+  });
+
+  describe('critério que o professor divide', () => {
     const partes = (...pontos: number[]) =>
       ['Thematic Class', 'Libro de ejercicios', 'Participação'].map((criterio, i) => ({
         criterio,
@@ -359,7 +425,10 @@ describe('notas na API simulada', () => {
       }));
     const dividir = (pontos: number[], prova = 1) =>
       chamar('PUT', `turmas/5/notas/${prova}/divisao`, partes(...pontos));
-    beforeEach(() => entrar('direcao'));
+    beforeEach(() => {
+      comDivisaoDoProfessor(b);
+      entrar('direcao');
+    });
 
     it('os livros trazem o valor de cada prova e o mínimo de 40%', () => {
       const provas = (id: number) =>

@@ -163,8 +163,44 @@ test('secretaria consulta sem lançar; painel leva a quem está em recuperação
   await expect(page.getByLabel('Observação', { exact: true })).toHaveCount(0);
 });
 
-test('Espacio Joven: divide os pontos da unidade antes de lançar as notas', async ({ page }) => {
+test('Espacio Joven: pontos fixos por unidade, sem divisão a fazer', async ({ page }) => {
   await entrarComo(page, 'Direção');
+  await page.goto('/avaliacoes/5/5');
+  await expect(page.getByRole('heading', { name: 'Unidade 5', exact: true })).toBeVisible();
+  await expect(page.getByText(/Divida os outros/)).toHaveCount(0);
+  const primeiro = page.locator('.aluno').first();
+  for (const [nome, ate] of [
+    ['Prova escrita', '54'],
+    ['Thematic Class', '20'],
+    ['Libro de ejercicios', '13'],
+    ['Participação', '13'],
+  ])
+    await expect(primeiro.locator('label').filter({ hasText: nome })).toContainText(`até ${ate}`);
+  await semProblemas(page);
+});
+
+test('critério que o professor divide: reparte os pontos antes de lançar as notas', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  // Nenhum livro vem mais assim: a turma volta à divisão pelo professor.
+  await page.evaluate(() => {
+    for (const [chave, texto] of Object.entries(localStorage)) {
+      if (!texto.includes('"turmas":[')) continue;
+      const banco = JSON.parse(texto);
+      const turma = banco.turmas.find((t: { id: number }) => t.id === 5);
+      turma.avaliacao.criterios.forEach((c: { livre: boolean }, i: number) => (c.livre = i > 0));
+      for (const linha of turma.avaliacao.porProva)
+        for (const valor of linha.slice(1)) valor.pontos = null;
+      const dela = banco.avaliacoes
+        .filter((a: { turmaId: number }) => a.turmaId === 5)
+        .map((a: { id: number }) => a.id);
+      banco.notas = banco.notas.filter(
+        (n: { avaliacaoId: number }) => !dela.includes(n.avaliacaoId),
+      );
+      localStorage.setItem(chave, JSON.stringify(banco));
+    }
+  });
   await page.goto('/avaliacoes/5/1');
   await expect(page.getByRole('heading', { name: 'Unidade 1', exact: true })).toBeVisible();
   const campo = (nome: string) => page.getByRole('textbox', { name: nome, exact: true });

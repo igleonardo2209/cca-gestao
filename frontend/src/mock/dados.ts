@@ -44,7 +44,13 @@ import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { turmasIniciais } from './turmas-iniciais';
-import { Avaliacao, Criterio, IdiomaEnsino, Livro } from '../app/features/materiais/modelos';
+import {
+  Avaliacao,
+  Criterio,
+  IdiomaEnsino,
+  lacunas,
+  Livro,
+} from '../app/features/materiais/modelos';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
 export const MARCADOR = 'CCA_API_SIMULADA';
@@ -135,7 +141,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 22;
+export const VERSAO_BANCO = 23;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -201,7 +207,7 @@ const passages = () =>
     criterio('Participação', 5),
   ]);
 
-// Valor da prova escrita em cada unidade, informado pela escola em 28/12/2026. O professor divide o resto.
+// Valor da prova escrita em cada unidade, informado pela escola em 28/12/2026.
 const PROVAS_ESPACIO: Record<string, number[]> = {
   A1: [58, 67, 55, 40, 54, 47],
   'A2.1': [62, 55, 53, 55, 55, 51],
@@ -210,24 +216,24 @@ const PROVAS_ESPACIO: Record<string, number[]> = {
   'B1.2': [45, 46, 51, 56, 55, 50],
 };
 const MINIMO_ESPACIO = 0.4;
-const espacio = (volume: string): Avaliacao => {
+/** Thematic class vale sempre 20. Libro de ejercicios e participação dividem igualmente o que sobra. */
+const THEMATIC_ESPACIO = 20;
+const espacio = (volume: string): Avaliacao => ({
   // Estes livros não têm prova oral.
-  const livres = ['Thematic Class', 'Libro de ejercicios', 'Participação'];
-  return {
-    ...avaliacao(6, 1, [
-      criterio('Prova escrita', 0),
-      ...livres.map((nome) => ({
-        ...criterio(nome, 0),
-        livre: true,
-        ...(nome === 'Libro de ejercicios' && { tarefas: true }),
-      })),
-    ]),
-    porProva: PROVAS_ESPACIO[volume].map((pontos) => [
-      { pontos, minimo: Math.round(pontos * MINIMO_ESPACIO * 100) / 100 },
-      ...livres.map(() => ({ pontos: null, minimo: null })),
-    ]),
-  };
-};
+  ...avaliacao(6, 1, [
+    criterio('Prova escrita', 0),
+    criterio('Thematic Class', 0),
+    { ...criterio('Libro de ejercicios', 0), tarefas: true },
+    criterio('Participação', 0),
+  ]),
+  porProva: PROVAS_ESPACIO[volume].map((prova) => {
+    const metade = (100 - prova - THEMATIC_ESPACIO) / 2;
+    return [
+      { pontos: prova, minimo: Math.round(prova * MINIMO_ESPACIO * 100) / 100 },
+      ...[THEMATIC_ESPACIO, metade, metade].map((pontos) => ({ pontos, minimo: null })),
+    ];
+  }),
+});
 
 // Guess What e Global Changer, informado pela escola em 29/12/2026.
 const UNIDADES_INFANTIS = 8;
@@ -252,7 +258,8 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao === 18) provasDoEspacio(b);
   if (b.versao < 20) tarefasEAnotacoes(b);
   if (b.versao < 21) notaPelasTarefas(b);
-  secretariaELivrosInfantis(b);
+  if (b.versao < 22) secretariaELivrosInfantis(b);
+  pontosDoEspacio(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -304,6 +311,49 @@ function provasDoEspacio(b: Banco): void {
     if (!livro || livro.ativo || livro.rascunho) continue;
     livro.ativo = espacio(volume);
     avaliarTurmas(b, livro);
+  }
+}
+/** O que sobra da prova deixou de ser dividido pelo professor: a escola fixou os pontos. */
+function pontosDoEspacio(b: Banco): void {
+  for (const volume of Object.keys(PROVAS_ESPACIO)) {
+    const nova = espacio(volume);
+    // Só a avaliação de fábrica, com os três critérios nas mãos do professor. Se a escola mexeu, fica.
+    const deFabrica = (a: Avaliacao | null): a is Avaliacao =>
+      !!a?.porProva &&
+      a.criterios.map((c) => c.nome).join() === nova.criterios.map((c) => c.nome).join() &&
+      a.criterios.every((c, i) => !!c.livre === i > 0) &&
+      a.porProva.length === nova.porProva!.length &&
+      a.porProva.every(
+        ([p], i) =>
+          p.pontos === nova.porProva![i][0].pontos && p.minimo === nova.porProva![i][0].minimo,
+      );
+    const livro = b.livros.find((l) => l.nome === `Espacio Joven ${volume}`);
+    if (!livro) continue;
+    if (deFabrica(livro.ativo))
+      livro.ativo = { ...espacio(volume), versao: livro.ativo.versao + 1 };
+    for (const t of b.turmas) {
+      const atual = t.avaliacao;
+      if (t.livroId !== livro.id || t.situacao !== 'ATIVA' || t.fechamento.finalizada) continue;
+      if (!deFabrica(atual)) continue;
+      const provas = lacunas(nova.unidades, nova.unidadesPorProva);
+      // Unidade que já tem nota em um critério dividido fica com a divisão que o professor fez.
+      const comNota = (prova: string) =>
+        b.avaliacoes.some(
+          (a) =>
+            a.turmaId === t.id &&
+            a.ciclo === t.ciclo &&
+            a.prova === prova &&
+            a.criterio !== nova.criterios[0].nome &&
+            b.notas.some((n) => n.avaliacaoId === a.id),
+        );
+      t.avaliacao = {
+        ...espacio(volume),
+        versao: atual.versao + 1,
+        porProva: nova.porProva!.map((linha, i) =>
+          structuredClone(comNota(provas[i]) ? atual.porProva![i] : linha),
+        ),
+      };
+    }
   }
 }
 /** Turmas que já estavam no livro, sem avaliação, passam a ter a que ele ganhou. */

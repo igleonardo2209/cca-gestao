@@ -119,7 +119,7 @@ test('Espacio Joven: cada unidade tem o valor e o mínimo da própria prova', as
   ).toBeVisible();
 });
 
-test('Espacio Joven já vem com o valor de cada prova e o professor divide o resto', async ({
+test('Espacio Joven já vem com todos os pontos, e dá para deixar o professor dividir', async ({
   page,
 }) => {
   await entrarComo(page, 'Secretaria');
@@ -127,6 +127,11 @@ test('Espacio Joven já vem com o valor de cada prova e o professor divide o res
   const prova = page.getByRole('group', { name: 'Unidade 1', exact: true });
   await expect(prova.getByLabel('Prova escrita', { exact: true })).toHaveValue('58');
   await expect(prova.getByLabel('Mínimo em Prova escrita')).toHaveValue('23.2');
+  await expect(prova.getByLabel('Thematic Class')).toHaveValue('20');
+  await expect(prova.getByLabel('Libro de ejercicios')).toHaveValue('11');
+  await expect(prova.getByLabel('Participação')).toHaveValue('11');
+  await expect(prova).toContainText('100 de 100 pontos');
+  for (const n of [2, 3, 4]) await criterio(page, n).getByLabel('O professor divide').check();
   await expect(prova).toContainText('42 para o professor dividir');
   const ativar = page.getByRole('button', { name: 'Salvar e ativar avaliação' });
   await expect(ativar).toBeEnabled();

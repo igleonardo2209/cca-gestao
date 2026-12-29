@@ -5,6 +5,7 @@ import { Aula } from '../app/features/frequencia/modelos';
 import { Entrega, TarefasDaTurma } from '../app/features/frequencia/tarefas';
 import { responder } from './api-simulada';
 import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { comDivisaoDoProfessor } from './espacio-dividido';
 
 let b: Banco;
 const HOJE = '2027-03-10';
@@ -193,6 +194,7 @@ describe('tarefa de casa', () => {
     });
 
     it('no Espacio Joven usa os pontos que o professor deu ao libro de ejercicios', () => {
+      comDivisaoDoProfessor(b);
       entrar('direcao');
       const alunoId = b.turmas.find((t) => t.id === 5)!.vinculos[0].alunoId;
       b.aulas = b.aulas.filter((a) => a.turmaId !== 5);

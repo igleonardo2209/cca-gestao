@@ -339,6 +339,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - A pedido da escola, a barra do cartão mostra o progresso no livro (páginas feitas), não a lotação. Alunos e vagas ficam em texto. Sem o total de páginas do livro, o cartão avisa em vez de mostrar porcentagem.
 
 ### D54 — No Espacio Joven, o professor divide o que sobra da prova
+- **Mudou na D63:** a escola fixou os pontos. A opção "O professor divide" continua no cadastro do livro.
 - A escola informou o valor da prova escrita de cada uma das 6 unidades dos cinco livros, com mínimo de 40% dela. Cada unidade segue somando 100.
 - O livro marca o critério como "O professor divide" (`Criterio.livre`). Em cada turma e unidade, quem lança notas reparte o que falta entre esses critérios, antes da primeira nota. Zero tira o critério daquela unidade.
 - A divisão fica na cópia da avaliação que a turma já guarda (D09): não muda o livro nem as outras turmas. Muda até a primeira nota em um critério dividido, e fica no histórico da turma.
@@ -405,3 +406,8 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Ele recebe os alertas de queda e de segurança, tem o acesso à hospedagem e aprova cada publicação.
 - Proposta para as fases 9 e 10: um ambiente de teste com dados fictícios e o oficial; mudança passa primeiro pelo de teste; backup e revisão de segurança antes de cada publicação oficial.
 - Continuam em aberto: um substituto para quando ele não puder atender e o encarregado de dados (LGPD).
+
+### D63 — Espacio Joven com pontos fixos
+- Escola, 29/12/2026. Em todas as unidades dos cinco livros: Thematic Class vale 20, e Libro de ejercicios e Participação ficam com metade cada um do que sobra. Ex.: prova de 58, 20, 11 e 11. Sobra ímpar dá meio ponto (4,5 e 4,5 na unidade 2 do A2.2).
+- O professor não divide mais, e as notas podem ser lançadas direto. Prova escrita, mínimo de 40% e média 60 não mudam.
+- Na demonstração, unidade que já tem nota em Thematic Class, Libro ou Participação fica com a divisão que o professor fez, para não mudar o boletim. Livro que a escola mexeu e notas finalizadas também ficam.

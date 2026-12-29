@@ -398,8 +398,25 @@ for (const [nome, w, h] of [
       }
     };
 
-T['notas: dividir os pontos do Espacio Joven'] = async (f) => {
+T['notas: o professor divide os pontos'] = async (f) => {
   await f.entrar('Direção');
+  await f.ir('/avaliacoes/5/5');
+  await f.achar('texto', 'até 54');
+  await f.ok('Espacio Joven com pontos fixos');
+  await f.foto('espacio');
+  await f.d.executeScript(`
+    for (const [chave, texto] of Object.entries(localStorage)) {
+      if (!texto.includes('"turmas":[')) continue;
+      const banco = JSON.parse(texto);
+      const turma = banco.turmas.find((t) => t.id === 5);
+      turma.avaliacao.criterios.forEach((c, i) => (c.livre = i > 0));
+      for (const linha of turma.avaliacao.porProva)
+        for (const valor of linha.slice(1)) valor.pontos = null;
+      const dela = banco.avaliacoes.filter((a) => a.turmaId === 5).map((a) => a.id);
+      banco.notas = banco.notas.filter((n) => !dela.includes(n.avaliacaoId));
+      localStorage.setItem(chave, JSON.stringify(banco));
+    }
+  `);
   await f.ir('/avaliacoes/5/1');
   await f.achar('titulo', 'Unidade 1');
   await f.escrever('Thematic Class', '30');

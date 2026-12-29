@@ -46,6 +46,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
+| Espacio Joven: Thematic Class 20 e o resto dividido por igual | Pontos fixos em todas as unidades; o professor não divide mais | D63 |
 | Secretaria vê as observações do professor; avaliação do Guess What e do Global Changer | Só leitura para a secretaria; os seis livros infantis liberados para notas | D61 |
 | Nota de workbook pelas tarefas de casa | Calculada por unidade, direto no boletim; o professor pode mudar | D60 |
 | Histórico de tarefas de casa por turma | Na ficha da turma, com totais por aluno, quem fez cada tarefa e o que falta conferir | D59 |

@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Espacio Joven com pontos fixos: Thematic Class 20, e Libro de ejercicios e Participação com metade do restante.
 - Secretaria vê, sem alterar, as observações do professor. Guess What e Global Changer com a avaliação completa.
 - Nota de workbook e de libro de ejercicios calculada pelas tarefas de casa, direto no boletim. A tarefa agora tem unidade e páginas.
 - Ficha da turma: tarefas de casa, com totais por aluno, quem fez cada uma e o que falta conferir.
