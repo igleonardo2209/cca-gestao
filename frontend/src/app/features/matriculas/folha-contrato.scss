@@ -201,6 +201,11 @@ footer {
     color: var(--papel-suave);
   }
 }
+.logo-final {
+  display: block;
+  max-height: 6.5em;
+  margin: 3em auto 0;
+}
 
 @container (max-width: 560px) {
   .folha {
@@ -237,7 +242,7 @@ footer {
   .folha {
     padding: 0;
     box-shadow: none;
-    font-size: 8.4pt;
+    font-size: 8.2pt;
     line-height: 1.2;
   }
   /* Tudo um pouco mais junto, para caber em duas folhas mesmo com nomes longos. */
@@ -272,5 +277,9 @@ footer {
   }
   .fecho {
     margin: 1em 0 3.4em;
+  }
+  .logo-final {
+    max-height: 5.4em;
+    margin-top: 1.8em;
   }
 }

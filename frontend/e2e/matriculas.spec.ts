@@ -66,6 +66,8 @@ test('o contrato cabe em duas folhas A4 em pé e em tela de 320 px', async ({ pa
   await entrarComo(page, 'Direção');
   await page.goto('/matriculas/1');
   await expect(page.locator('cca-folha-contrato')).toBeVisible();
+  // O logo aparece no alto e no fim.
+  await expect(page.locator('cca-folha-contrato img')).toHaveCount(2);
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
   expect(pdf).toMatch(/\/MediaBox\s*\[0 0 59[45][.\d]* 84[12][.\d]*\]/);
