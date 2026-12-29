@@ -373,3 +373,10 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - O professor lê também o que os colegas escreveram sobre um aluno seu. Só o autor edita; excluir, o autor ou quem alcança todos os alunos.
 - A auditoria registra quem criou, mudou ou excluiu, sem o texto. A cópia da LGPD inclui as observações, e a anonimização as apaga.
 - Os dados da demonstração são atualizados sem recomeçar do zero. Cargo que já vê alunos ganha as permissões novas (professor e coordenação).
+
+### D59 — Histórico de tarefas de casa por turma
+- Pedido da escola em 29/12/2026. Página própria em `/frequencia/{turma}/tarefas`, aberta pela ficha da turma e pela lista de aulas.
+- Por aluno: total no livro atual, com quem mais deixou de fazer primeiro. É a mesma conta da ficha do aluno.
+- Por tarefa: todas as da turma, inclusive de livros anteriores, com quem fez e quem não fez.
+- Tarefa cuja aula seguinte já foi dada e ninguém foi marcado aparece como "Não conferida", com o caminho para conferir. Sem aula seguinte, "Aguardando a próxima aula".
+- Usa a permissão de ver frequência (`frequencia:ver`): o professor vê só as próprias turmas. Conferir continua só de quem registra a aula.

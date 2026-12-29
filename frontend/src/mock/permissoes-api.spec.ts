@@ -168,6 +168,7 @@ PUT /turmas/1/planos/{dia}                       DP
 POST /turmas/1/planos/{dia}/comentarios          DC
 POST /turmas/1/substituicoes                     DS
 DELETE /turmas/1/substituicoes/1                 DS
+GET /turmas/1/tarefas                            DCSP
 POST /turmas/1/transferencias                    DS
 GET /turmas/2                                    DCSP
 GET /turmas/3                                    DCSP
@@ -193,6 +194,7 @@ DELETE /turmas/4/notas/1/recuperacoes/1/1        DC
 GET /turmas/4/planos/{dia}                       DC
 PUT /turmas/4/planos/{dia}                       D
 POST /turmas/4/planos/{dia}/comentarios          DC
+GET /turmas/4/tarefas                            DCS
 GET /turmas/5                                    DCS
 GET /turmas/6                                    DCS
 GET /usuarios                                    D

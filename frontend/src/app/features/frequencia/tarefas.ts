@@ -1,6 +1,7 @@
 /** Como o aluno entregou a tarefa de casa. Quem não foi conferido fica sem marcação e não conta. */
 export const ENTREGAS = ['FEZ', 'PARTE', 'NAO_FEZ'] as const;
 export type Entrega = (typeof ENTREGAS)[number];
+export const TOM_ENTREGA = { FEZ: 'sucesso', PARTE: 'aviso', NAO_FEZ: 'erro' } as const;
 
 export interface EntregaEnviada {
   alunoId: number;
@@ -27,4 +28,24 @@ export interface TarefaAnterior {
   texto: string;
   podeConferir: boolean;
   alunos: AlunoTarefa[];
+}
+
+export interface TarefaDaTurma extends ResumoTarefas {
+  data: string;
+  texto: string;
+  livro: string;
+  /** Aula em que se confere: a seguinte já registrada. Sem ela, a tarefa ainda espera a próxima aula. */
+  aulaSeguinte: string | null;
+  conferida: boolean;
+  alunos: AlunoTarefa[];
+}
+export interface TarefasDaTurma {
+  id: number;
+  nome: string;
+  livro: string;
+  podeConferir: boolean;
+  /** Das mais novas para as mais antigas, de todos os livros da turma. */
+  tarefas: TarefaDaTurma[];
+  /** Total no livro atual; quem mais deixou de fazer vem primeiro. */
+  alunos: { id: number; foto: number; nome: string; resumo: ResumoTarefas | null }[];
 }

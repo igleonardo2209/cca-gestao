@@ -246,3 +246,31 @@ test('tarefa de casa: confere a da aula anterior sem perder a chamada e deixa a 
   await expect(page.getByText('Tarefa de casa no livro').first()).toBeVisible();
   await semProblemas(page);
 });
+
+test('tarefas de casa da turma: totais por aluno, quem fez e o que falta conferir', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/turmas/1');
+  await page.locator('main').getByRole('link', { name: 'Tarefas de casa' }).click();
+  await expect(page).toHaveURL(/\/frequencia\/1\/tarefas$/);
+  await expect(page.getByRole('heading', { name: 'Tarefas de casa: Intro Tarde' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ana Clara Moura' })).toBeVisible();
+  await expect(page.getByText('Aguardando a próxima aula')).toHaveCount(1);
+  const conferida = page.locator('details').first();
+  await conferida.locator('summary').click();
+  await expect(conferida.getByText('Ana Clara Moura')).toBeVisible();
+  await semProblemas(page);
+
+  // Dada a aula seguinte, a tarefa passa a pedir conferência, com o caminho até ela.
+  await registrar(page);
+  await page.locator('main').getByRole('link', { name: 'Ver aulas' }).click();
+  await page.locator('main').getByRole('link', { name: 'Tarefas de casa' }).click();
+  await page.getByRole('link', { name: /^Conferir tarefa de casa/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/frequencia/1/${HOJE}$`));
+
+  await trocar(page, 'Secretaria');
+  await page.goto('/frequencia/1/tarefas');
+  await expect(page.getByText('Não conferida', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Conferir/ })).toHaveCount(0);
+});

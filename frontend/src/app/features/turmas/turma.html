@@ -9,6 +9,9 @@
       <a mat-stroked-button [routerLink]="['/frequencia', x.id]">{{
         t('frequencia.aulas_e_presenca')
       }}</a>
+      <a mat-stroked-button [routerLink]="['/frequencia', x.id, 'tarefas']">{{
+        t('tarefas.varias')
+      }}</a>
       @if (!x.semAvaliacao) {
         <a mat-stroked-button [routerLink]="['/avaliacoes', x.id]">{{ t('notas.titulo') }}</a>
       }

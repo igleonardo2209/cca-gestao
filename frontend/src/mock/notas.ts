@@ -158,7 +158,7 @@ function trazidas(
   }
   return [];
 }
-const tarefasNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
+export const tarefasNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
   resumoTarefas(b, [t, ...origens(b, t, alunoId)], alunoId);
 export const frequenciaNoLivro = (b: Banco, t: TurmaGravada, alunoId: number) =>
   noLivro(b, [t, ...origens(b, t, alunoId)], alunoId);

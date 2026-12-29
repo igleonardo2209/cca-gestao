@@ -32,6 +32,7 @@ const PAG = [
   '/horarios',
   '/frequencia',
   '/frequencia/3',
+  '/frequencia/3/tarefas',
   '/frequencia/1/2027-03-10',
   '/avaliacoes',
   '/avaliacoes/1',
@@ -940,4 +941,13 @@ T['tarefa de casa e observações do professor'] = async (f) => {
   await f.tocar('botao', 'Salvar observação', D);
   await f.achar('texto', 'Participou bem hoje.');
   await f.ok('ficha com observações');
+};
+
+T['tarefas de casa por turma'] = async (f) => {
+  await f.entrar('Professor');
+  await f.ir('/frequencia/1/tarefas');
+  await f.achar('texto', 'Aguardando a próxima aula');
+  await f.tocar('texto', /^fez: .*não fez: \d+$/, 'details');
+  await f.ok('tarefa aberta');
+  await f.foto('tarefas-turma');
 };

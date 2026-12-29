@@ -2,7 +2,7 @@ import { Aluno } from '../app/features/alunos/modelos';
 import { Anotacoes } from '../app/features/alunos/anotacoes-modelos';
 import { Lancamento } from '../app/features/avaliacoes/modelos';
 import { Aula } from '../app/features/frequencia/modelos';
-import { Entrega } from '../app/features/frequencia/tarefas';
+import { Entrega, TarefasDaTurma } from '../app/features/frequencia/tarefas';
 import { responder } from './api-simulada';
 import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
 
@@ -96,6 +96,23 @@ describe('tarefa de casa', () => {
     );
     entrar('secretaria');
     expect(falha(() => conferir({ 1: 'FEZ' }))).toBe('sem_permissao');
+  });
+
+  it('histórico da turma: por tarefa e por aluno, com quem mais deixou de fazer primeiro', () => {
+    zerar();
+    const historico = () => chamar<TarefasDaTurma>('GET', 'turmas/1/tarefas');
+    const [ultima, anterior] = historico().tarefas;
+    // A última ainda não teve aula depois; a de antes já podia ter sido conferida.
+    expect(ultima).toMatchObject({ data: '2027-03-03', aulaSeguinte: null, conferida: false });
+    expect(anterior).toMatchObject({ aulaSeguinte: '2027-03-03', conferida: false });
+    conferir({ 1: 'FEZ', 7: 'PARTE', 13: 'NAO_FEZ' });
+    const h = historico();
+    expect(h.tarefas[0]).toMatchObject({ conferida: true, feitas: 1, parte: 1, naoFeitas: 1 });
+    expect(h.alunos.map((a) => a.id)).toEqual([13, 7, 1, 19]);
+    expect(h.alunos.at(-1)!.resumo).toBeNull();
+    expect(h.podeConferir).toBe(true);
+    entrar('secretaria');
+    expect(historico().podeConferir).toBe(false);
   });
 
   it('aula sem tarefa não pede conferência', () => {

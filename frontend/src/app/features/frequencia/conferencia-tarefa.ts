@@ -6,9 +6,7 @@ import { Avatar } from '../../shared/avatar';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { FrequenciaService } from './frequencia.service';
-import { Entrega, ENTREGAS, TarefaAnterior } from './tarefas';
-
-const TOM = { FEZ: 'sucesso', PARTE: 'aviso', NAO_FEZ: 'erro' } as const;
+import { Entrega, ENTREGAS, TarefaAnterior, TOM_ENTREGA } from './tarefas';
 
 /** Quem fez a tarefa passada na aula anterior. Salva à parte, sem mexer na chamada em andamento. */
 @Component({
@@ -148,7 +146,7 @@ export class ConferenciaTarefa {
   readonly tarefa = input.required<TarefaAnterior>();
 
   protected readonly opcoes = ENTREGAS;
-  protected readonly tom = TOM;
+  protected readonly tom = TOM_ENTREGA;
   protected readonly ocupado = signal(false);
   protected readonly marcas = signal<Record<number, Entrega | null>>({});
   /** Há marcação ainda não salva. */

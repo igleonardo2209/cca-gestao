@@ -21,7 +21,7 @@ import { avisar, comPermissao, darBaixa, retirarAvisos } from './avisar';
 import { exigirValido, Falha } from './falha';
 import { lerPaginas, paginasNaAula } from './paginas';
 import type { EntregaEnviada } from '../app/features/frequencia/tarefas';
-import { conferirTarefa, tarefaAnterior } from './tarefas';
+import { conferirTarefa, tarefaAnterior, tarefasDaTurma } from './tarefas';
 import { cicloNaData, diaLetivo } from './regras-turma';
 import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
@@ -512,6 +512,14 @@ export function rotasFrequencia(
   if (decisao && metodo === 'POST') {
     exigir('chamada:aprovar');
     return decidir(b, Number(decisao[1]), (corpo as { aprovar: boolean }).aprovar, u);
+  }
+
+  const tarefas = /^\/api\/turmas\/(\d+)\/tarefas$/.exec(caminho);
+  if (tarefas && metodo === 'GET') {
+    exigir('frequencia:ver');
+    const turma = turmasVisiveis(b, u).find((x) => x.id === Number(tarefas[1]));
+    if (!turma) throw new Falha(404, 'nao_encontrado');
+    return tarefasDaTurma(b, turma, podeRegistrar(b, turma, hojeIso(), u));
   }
 
   const rota = /^\/api\/turmas\/(\d+)\/aulas(?:\/([\d-]+)(?:\/(\w+))?)?$/.exec(caminho);

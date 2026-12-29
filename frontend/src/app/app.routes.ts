@@ -174,6 +174,11 @@ export const routes: Routes = [
               import('./features/frequencia/aulas').then((m) => m.AulasDeUmaTurma),
           },
           {
+            path: ':turmaId/tarefas',
+            loadComponent: () =>
+              import('./features/frequencia/tarefas-turma').then((m) => m.TarefasDeUmaTurma),
+          },
+          {
             path: ':turmaId/:data',
             canDeactivate: confirmaSaida,
             loadComponent: () => import('./features/frequencia/aula').then((m) => m.PaginaAula),

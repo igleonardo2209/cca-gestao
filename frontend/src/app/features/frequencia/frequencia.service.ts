@@ -11,7 +11,7 @@ import {
   PainelFrequencia,
   PresencaEnviada,
 } from './modelos';
-import { EntregaEnviada } from './tarefas';
+import { EntregaEnviada, TarefasDaTurma } from './tarefas';
 
 const aula = (turmaId: number, data: string) => `/api/turmas/${turmaId}/aulas/${data}`;
 
@@ -35,6 +35,8 @@ export class FrequenciaService {
     firstValueFrom(this.http.post<Aula>(aula(turmaId, data), e));
   gravarConteudo = (turmaId: number, data: string, e: ConteudoAula) =>
     firstValueFrom(this.http.put<Aula>(`${aula(turmaId, data)}/conteudo`, e));
+  tarefas = (turmaId: number) =>
+    firstValueFrom(this.http.get<TarefasDaTurma>(`/api/turmas/${turmaId}/tarefas`));
   conferirTarefa = (
     turmaId: number,
     data: string,

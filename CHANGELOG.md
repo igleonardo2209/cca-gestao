@@ -12,6 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Tarefas de casa por turma: totais por aluno, quem fez cada uma e o que falta conferir.
 - Tarefa de casa: registro na aula, conferência por aluno na aula seguinte e contagem na ficha e no lançamento de notas.
 - Observações do professor sobre o aluno: internas, na ficha, com permissão própria.
 - Professores e funcionários: lista em cartões e ficha com os dados no topo.

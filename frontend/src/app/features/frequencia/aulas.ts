@@ -38,6 +38,7 @@ import { FrequenciaService } from './frequencia.service';
           [titulo]="t('frequencia.aulas_de', { nome: d.nome })"
           [descricao]="(d.horarios | horarios) ?? ''"
         >
+          <a mat-stroked-button routerLink="tarefas">{{ t('tarefas.varias') }}</a>
           <a mat-stroked-button routerLink="/frequencia">{{ t('frequencia.voltar') }}</a>
         </cca-cabecalho-pagina>
         @if (d.podeRegistrar) {
