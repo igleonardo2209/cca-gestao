@@ -825,7 +825,7 @@ T['usuários: novo acesso, senha provisória e troca obrigatória'] = async (f) 
   await f.escrever('Nova senha', 'uma senha bem longa');
   await f.escrever('Repita a nova senha', 'uma senha bem longa');
   await f.tocar('botao', 'Salvar nova senha');
-  await f.achar('titulo', /^Olá/);
+  await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
 };
 
 T['permissões: mudar um cargo e ver o histórico'] = async (f) => {
@@ -1032,7 +1032,7 @@ T['tutorial: rever pelo menu'] = async (f) => {
   await f.achar('titulo', 'Tudo pronto');
   await f.ok('última parada');
   await f.tocar('botao', 'Começar a usar');
-  await f.achar('titulo', /^Olá/);
+  await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
 };
 
 T['tarefa de casa e observações do professor'] = async (f) => {
@@ -1184,7 +1184,7 @@ T['só com o cadastro da escola'] = async (f) => {
   await f.tocar('botao', 'Apagar tudo e recomeçar', '[role=alertdialog]');
   await f.achar('texto', 'O sistema voltou ao início.');
   await f.tocar('botao', 'Direção');
-  await f.achar('titulo', /^Olá/);
+  await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
   await f.ok('início');
   for (const rota of ['alunos', 'professores', 'turmas', 'turmas/1', 'frequencia', 'avaliacoes']) {
     await f.ir('/' + rota);

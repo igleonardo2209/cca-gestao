@@ -76,7 +76,9 @@ test('tema, idioma e tamanho são de cada usuário', async ({ page }) => {
   await page.getByRole('button', { name: /Helena Prado/ }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await page.getByRole('button', { name: 'Teacher' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Daniel!' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /^(Bom dia|Boa tarde|Boa noite), Daniel!$/ }),
+  ).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/escuro/);
 });
 

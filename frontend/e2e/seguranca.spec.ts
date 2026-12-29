@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { codigoDe, passoDe } from '../src/mock/totp';
-import { entrarComo, semProblemas } from './apoio';
+import { entrarComo, semProblemas, SAUDACAO } from './apoio';
 
 const AGORA = Date.parse('2027-03-10T14:10:00');
 test.beforeEach(async ({ page }) => {
@@ -55,13 +55,13 @@ test('duas etapas: ligar, entrar com o código e com a reserva, desligar', async
   await expect(page.getByText(/Código incorreto/)).toBeVisible();
   await page.getByLabel('Código').fill(codigoDe(segredo, passoDe(hora + 60_000)));
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
 
   await sair(page);
   await entrar(page, 'coordenacao');
   await page.getByLabel('Código').fill(reserva);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
   await page.goto('/conta');
   await expect(page.getByText('Códigos de reserva que restam: 7.')).toBeVisible();
   await page.getByRole('button', { name: 'Desligar duas etapas' }).click();

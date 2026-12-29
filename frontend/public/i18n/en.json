@@ -274,7 +274,9 @@
     "de": "of"
   },
   "inicio": {
-    "ola": "Hello, {{nome}}!",
+    "bom_dia": "Good morning, {{nome}}!",
+    "boa_tarde": "Good afternoon, {{nome}}!",
+    "boa_noite": "Good evening, {{nome}}!",
     "descricao": "What needs attention today and how the school is doing.",
     "pendentes": "Books without an assessment",
     "sem_pendentes": "Every book has an assessment in use.",

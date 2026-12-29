@@ -114,7 +114,7 @@ exports.fone = async function (n) {
     await d.executeScript(`localStorage.clear()`).catch(() => {});
     await f.ir('/entrar');
     await f.tocar('botao', c);
-    await f.achar('titulo', /^Olá/);
+    await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
   };
   f.trocar = async (c) => {
     await d.executeScript(
@@ -122,7 +122,7 @@ exports.fone = async function (n) {
     );
     await f.ir('/entrar');
     await f.tocar('botao', c);
-    await f.achar('titulo', /^Olá/);
+    await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
   };
   f.foto = async (x) => {
     await d.switchTo().defaultContent();

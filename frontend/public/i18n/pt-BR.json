@@ -274,7 +274,9 @@
     "de": "de"
   },
   "inicio": {
-    "ola": "Olá, {{nome}}!",
+    "bom_dia": "Bom dia, {{nome}}!",
+    "boa_tarde": "Boa tarde, {{nome}}!",
+    "boa_noite": "Boa noite, {{nome}}!",
     "descricao": "O que pede atenção hoje e como a escola está indo.",
     "pendentes": "Livros sem avaliação definida",
     "sem_pendentes": "Todos os livros têm avaliação em uso.",

@@ -16,7 +16,7 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 29/12/2026
 
-Última versão publicada no link da equipe, com a Conversation Club:
+Última versão publicada no link da equipe, com os dois perfis de coordenação:
 
 | Verificação | Resultado |
 | --- | --- |

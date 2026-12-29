@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   linkedSignal,
@@ -54,6 +55,7 @@ import {
 import { Numero } from './numero';
 import { PainelService } from './painel.service';
 import { Personalizar } from './personalizar';
+import { saudacao } from './saudacao';
 
 /** Página inicial. Cada pessoa escolhe os cartões; os filtros dos gráficos ficam no endereço. */
 @Component({
@@ -110,6 +112,13 @@ export class PaginaPainel {
   protected readonly motivosDeNota: Motivo[] = ['REPROVACAO', 'MEDIA', 'BAIXO', 'PENDENTES'];
   protected readonly motivosDeFrequencia: Motivo[] = ['FREQUENCIA'];
   protected readonly primeiroNome = computed(() => this.sessao.atual()?.nome.split(' ')[0] ?? '');
+  protected readonly saudacao = signal(saudacao());
+
+  constructor() {
+    // Quem deixa a página aberta vê a saudação mudar com a hora.
+    const relogio = setInterval(() => this.saudacao.set(saudacao()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(relogio));
+  }
 
   protected readonly pagina = resource({ loader: () => this.servico.obter() });
   protected readonly dados = computed(() =>

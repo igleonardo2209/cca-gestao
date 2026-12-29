@@ -148,3 +148,16 @@ test('evolução: o período muda no próprio cartão', async ({ page }) => {
   await expect(page).toHaveURL(/periodo=365/);
   await expect(evolucao.locator('tbody tr')).toHaveCount(13);
 });
+
+for (const [hora, antes, depois] of [
+  ['11:58:30', 'Bom dia', 'Boa tarde'],
+  ['17:58:30', 'Boa tarde', 'Boa noite'],
+  ['04:58:30', 'Boa noite', 'Bom dia'],
+])
+  test(`a saudação passa de ${antes} para ${depois} com a página aberta`, async ({ page }) => {
+    await page.clock.install({ time: new Date(`2027-03-10T${hora}`) });
+    await entrarComo(page, 'Direção');
+    await expect(page.getByRole('heading', { name: `${antes}, Helena!` })).toBeVisible();
+    await page.clock.runFor('03:00');
+    await expect(page.getByRole('heading', { name: `${depois}, Helena!` })).toBeVisible();
+  });

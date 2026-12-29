@@ -47,6 +47,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
+| Saudação conforme a hora | Bom dia das 5h às 11h59, boa tarde até 17h59 e boa noite depois, pelo relógio do aparelho | – |
 | Coordenador/Professor e coordenação que não dá | Dois cargos de acesso; o que dá aula faz chamada e planejamento só nas próprias turmas | D75 |
 | Encontro no dashboard do professor escolhido | Cartão "Sua Conversation Club", com "Abrir Conversation Club" | D74 |
 | Perfil para a TV da recepção, com aniversariantes, avisos, CCA Champions e eventos | Acesso que só abre a tela da TV; painéis se alternam; o Champions tem a aparência do site da escola | D70 |

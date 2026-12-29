@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { entrarComo, semProblemas } from './apoio';
+import { entrarComo, semProblemas, SAUDACAO } from './apoio';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
@@ -58,7 +58,7 @@ test('novo acesso: senha provisória, troca obrigatória e entrada', async ({ pa
   await page.getByRole('button', { name: 'Salvar nova senha' }).click();
   // Conta nova: o tutorial vem logo depois da troca de senha.
   await page.getByRole('button', { name: 'Pular tutorial' }).click();
-  await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
 });
 
 test('conta bloqueada é desbloqueada, e o acesso pode ser desativado', async ({ page }) => {
@@ -88,7 +88,7 @@ test('conta bloqueada é desbloqueada, e o acesso pode ser desativado', async ({
 const entrarComoSemLimpar = async (page: Page, cargo: string) => {
   await page.goto('/entrar');
   await page.getByRole('button', { name: cargo, exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
 };
 
 test('o próprio acesso não se desativa', async ({ page }) => {
@@ -139,7 +139,7 @@ test('permissões: dependências, salvar e efeito para o cargo', async ({ page }
 const entrarDeNovo = async (page: Page, cargo: string) => {
   await sair(page);
   await page.getByRole('button', { name: cargo, exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
 };
 
 test('coordenação que dá aula: a direção dá o cargo, e ela vê a escola e as próprias aulas', async ({

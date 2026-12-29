@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <cca-cabecalho-pagina
-    [titulo]="t('inicio.ola', { nome: primeiroNome() })"
+    [titulo]="t('inicio.' + saudacao(), { nome: primeiroNome() })"
     [descricao]="t('inicio.descricao')"
     [aoLado]="true"
   >

@@ -1,13 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page } from '@playwright/test';
 
+/** O título do dashboard muda com a hora. */
+export const SAUDACAO = /^(Bom dia|Boa tarde|Boa noite), /;
+
 export async function entrarComo(
   page: Page,
   cargo: 'Direção' | 'Coordenação' | 'Secretaria' | 'Professor',
 ) {
   await page.goto('/entrar');
   await page.getByRole('button', { name: cargo, exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
 }
 
 export async function semProblemas(page: Page) {

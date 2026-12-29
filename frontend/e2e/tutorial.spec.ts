@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { entrarComo, semProblemas } from './apoio';
+import { entrarComo, semProblemas, SAUDACAO } from './apoio';
 
 /** Recarregar antes de a escolha ser gravada mostraria o tutorial de novo. */
 const gravado = (page: Page) =>
@@ -77,10 +77,10 @@ test.describe('primeira entrada', () => {
           .click();
       }
       await expect(janela).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+      await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
       await gravado(page);
       await page.reload();
-      await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+      await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
       await expect(janela).toHaveCount(0);
     });
 
@@ -88,10 +88,10 @@ test.describe('primeira entrada', () => {
     await page.goto('/entrar');
     await page.getByRole('button', { name: 'Direção', exact: true }).click();
     await page.getByRole('button', { name: 'Pular tutorial' }).click();
-    await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
     await gravado(page);
     await page.reload();
-    await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });

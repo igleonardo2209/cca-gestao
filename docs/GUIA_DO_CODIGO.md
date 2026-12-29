@@ -121,6 +121,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |
 | Pontos da Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |
+| Saudação do dashboard | `features/painel/saudacao.ts` | – |
 | O que a coordenação que dá aula só faz nas próprias turmas | `features/usuarios/modelos.ts`, `DE_QUEM_DA_AULA` | D75 |
 | Encontros no dashboard de quem os dá | `clube.ts`, `encontrosDoProfessor` | D74 |
 | Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
