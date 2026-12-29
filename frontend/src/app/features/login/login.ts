@@ -13,6 +13,18 @@ import { MatInputModule } from '@angular/material/input';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import {
+  mdiAccountOutline,
+  mdiAccountTieOutline,
+  mdiClipboardTextOutline,
+  mdiEyeOffOutline,
+  mdiEyeOutline,
+  mdiHumanMaleBoard,
+  mdiLockOutline,
+  mdiPhoneOutline,
+  mdiShieldKeyOutline,
+  mdiTelevision,
+} from '@mdi/js';
 import { firstValueFrom } from 'rxjs';
 import { ambiente } from '../../config/ambiente';
 import { ConfirmacaoService } from '../../shared/confirmacao';
@@ -21,6 +33,7 @@ import { paraErroApi } from '../../core/erros';
 import { Cargo, IDIOMAS } from '../../core/modelos';
 import { PreferenciasService } from '../../core/preferencias.service';
 import { SessaoService } from '../../core/sessao.service';
+import { Icone } from '../../shared/icone';
 import { validaUsuario } from '../../shared/formularios';
 
 interface ContaDemo {
@@ -31,6 +44,7 @@ interface ContaDemo {
 
 @Component({
   imports: [
+    Icone,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -48,6 +62,18 @@ export class Login {
   protected readonly sessao = inject(SessaoService);
   protected readonly preferencias = inject(PreferenciasService).atual;
   protected readonly idiomas = IDIOMAS;
+  protected readonly icones = {
+    pessoa: mdiAccountOutline,
+    senha: mdiLockOutline,
+    mostrar: mdiEyeOutline,
+    ocultar: mdiEyeOffOutline,
+    codigo: mdiShieldKeyOutline,
+    DIRECAO: mdiAccountTieOutline,
+    COORDENACAO: mdiClipboardTextOutline,
+    SECRETARIA: mdiPhoneOutline,
+    PROFESSOR: mdiHumanMaleBoard,
+    PAINEL: mdiTelevision,
+  } satisfies Record<Cargo, string> & Record<string, string>;
 
   readonly voltar = input<string>();
   readonly expirada = input<string>();

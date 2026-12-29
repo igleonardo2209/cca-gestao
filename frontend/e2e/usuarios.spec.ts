@@ -63,7 +63,7 @@ test('novo acesso: senha provisória, troca obrigatória e entrada', async ({ pa
 
 test('conta bloqueada é desbloqueada, e o acesso pode ser desativado', async ({ page }) => {
   await page.goto('/entrar');
-  await expect(page.getByRole('heading', { name: 'Demonstração' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Entrar para testar' })).toBeVisible();
   for (let i = 0; i < 4; i++) {
     await entrar(page, 'professor@demo.example', 'errada');
     await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled();

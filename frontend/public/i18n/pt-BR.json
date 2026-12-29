@@ -68,12 +68,14 @@
     "codigo_voltar": "Voltar",
     "codigo_ajuda": "Perdeu o celular e os códigos? Peça à direção para desligar as duas etapas.",
     "identificacao": "E-mail ou usuário",
-    "identificacao_invalida": "Informe seu e-mail ou nome de usuário."
+    "identificacao_invalida": "Informe seu e-mail ou nome de usuário.",
+    "subtitulo": "Use o acesso que a direção entregou a você.",
+    "assinatura": "Sistema de gestão da escola"
   },
   "demo": {
     "faixa": "Demonstração",
-    "titulo": "Demonstração",
-    "texto": "O que você cadastrar fica só neste navegador. Para testar com alunos, use dados inventados. Entre com um dos cargos:",
+    "titulo": "Entrar para testar",
+    "texto": "O que você cadastrar fica só neste navegador. Para testar com alunos, use dados inventados.",
     "restaurar": "Apagar tudo e recomeçar",
     "restaurado": "O sistema voltou ao início.",
     "restaurar_titulo": "Apagar tudo?",

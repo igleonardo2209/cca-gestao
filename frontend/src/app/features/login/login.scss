@@ -1,21 +1,46 @@
 :host {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.1fr 1fr;
   min-height: 100dvh;
-  background: var(--superficie);
+  background: var(--fundo);
 }
+
+/* O lado da escola: logo, águia ao fundo e as faixas da marca. */
 .marca {
-  position: relative;
+  position: sticky;
+  top: 0;
   display: grid;
   place-items: center;
+  height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 38%, #0c2f86, #051740 74%);
+  background: radial-gradient(circle at 50% 38%, #0e3596, #051740 76%);
 }
-.marca img {
+.marca::before {
+  content: '';
+  position: absolute;
+  inset: -4% -22% auto auto;
+  width: 92%;
+  aspect-ratio: 960 / 639;
+  background: url('/marca/aguia-menu.svg') center / contain no-repeat;
+  opacity: 0.55;
+  rotate: -8deg;
+}
+.logo {
   position: relative;
-  width: min(70%, 520px);
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: min(72%, 540px);
+  margin-bottom: 14vh;
+}
+.logo img {
+  width: 100%;
   height: auto;
-  margin-bottom: 8vh;
+}
+.logo p {
+  color: #dbe5ff;
+  font-size: 1.125rem;
+  letter-spacing: 0.02em;
 }
 .marca svg {
   position: absolute;
@@ -23,40 +48,32 @@
   width: 100%;
   height: 26%;
 }
+.chao {
+  fill: #04122f;
+}
+
 main {
   display: grid;
   align-content: center;
-  gap: 28px;
-  padding: 32px;
-  width: min(100%, 480px);
+  gap: 20px;
+  width: min(100%, 528px);
   margin: 0 auto;
-}
-form {
-  display: grid;
-  gap: 12px;
-}
-h1 {
-  margin-bottom: 8px;
-}
-.erro {
-  padding: 12px 16px;
-  border: 1px solid var(--erro);
-  border-radius: 8px;
-  color: var(--erro);
-  font-weight: 600;
-}
-.ajuda {
-  font-size: 0.875rem;
+  padding: 24px;
 }
 .idiomas {
   display: flex;
-  gap: 4px;
+  justify-self: end;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
 }
 .idiomas button {
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 38px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: none;
   color: var(--suave);
   font: inherit;
@@ -68,33 +85,162 @@ h1 {
   color: var(--texto);
   font-weight: 600;
 }
-.demo {
+
+.quadro {
   display: grid;
   gap: 8px;
-  justify-items: start;
-  padding-top: 20px;
-  border-top: 1px solid var(--linha);
+  padding: 32px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--superficie);
+  box-shadow: 0 12px 32px light-dark(#0a10301a, #0000);
+}
+.quadro > div:first-child {
+  margin-bottom: 12px;
+}
+h1 {
+  margin-bottom: 4px;
+}
+cca-icone[matPrefix] {
+  margin: 0 12px 0 14px;
+  color: var(--suave);
+}
+.mat-focused cca-icone[matPrefix] {
+  color: var(--primaria);
+}
+button[matSuffix] {
+  margin-right: 4px;
+}
+.quadro > button {
+  min-height: 52px;
+  font-size: 1rem;
+}
+.erro {
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--erro);
+  border-radius: 8px;
+  background: var(--vermelho-fundo);
+  color: var(--erro);
+  font-weight: 600;
+}
+.ajuda {
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+.demo {
+  display: grid;
+  gap: 12px;
+  padding: 0 4px;
 }
 .demo h2 {
+  margin-bottom: 2px;
   font-size: 1rem;
 }
 .demo p {
+  margin-top: -8px;
   font-size: 0.875rem;
 }
+/* Três em cima e dois embaixo, sempre fechando a largura. */
+.cargos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.cargos button {
+  display: flex;
+  grid-column: span 2;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cargos button:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.cargos cca-icone {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--primaria);
+}
+.cargos button:hover:not(:disabled) {
+  border-color: var(--primaria);
+  background: var(--realce);
+}
+.cargos button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.recomecar {
+  justify-self: center;
+}
+
 @media (max-width: 900px) {
   :host {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
   .marca {
-    height: 200px;
+    position: relative;
+    height: 216px;
   }
-  .marca img {
-    width: 220px;
-    margin-bottom: 36px;
+  .marca::before {
+    inset: -30% -18% auto auto;
+    width: min(100%, 460px);
+  }
+  .marca svg {
+    height: 38%;
+  }
+  /* Abaixo da faixa já é a página. */
+  .chao {
+    fill: var(--fundo);
+  }
+  .logo {
+    gap: 6px;
+    width: 224px;
+    margin-bottom: 56px;
+  }
+  .logo p {
+    font-size: 0.875rem;
   }
   main {
     align-content: start;
-    padding: 20px 16px 40px;
+    padding: 12px 16px 40px;
+  }
+  .idiomas {
+    justify-self: center;
+  }
+}
+@media (max-width: 480px) {
+  .quadro {
+    padding: 24px 20px;
+  }
+  /* Ícone em cima do nome, para "Coordenação" caber. */
+  .cargos button {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 68px;
+    font-size: 0.875rem;
+  }
+}
+/* Tela baixa: o formulário inteiro continua à vista. */
+@media (min-width: 901px) and (max-height: 800px) {
+  main {
+    gap: 14px;
+    padding-block: 14px;
+  }
+  .quadro {
+    padding: 22px 28px;
   }
 }

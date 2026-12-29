@@ -68,12 +68,14 @@
     "codigo_voltar": "Back",
     "codigo_ajuda": "Lost your phone and codes? Ask the school management to turn off two-step.",
     "identificacao": "Email or username",
-    "identificacao_invalida": "Enter your email or username."
+    "identificacao_invalida": "Enter your email or username.",
+    "subtitulo": "Use the access details the school management gave you.",
+    "assinatura": "School management system"
   },
   "demo": {
     "faixa": "Demonstration",
-    "titulo": "Demo",
-    "texto": "What you enter stays in this browser only. To test with students, use made-up data. Sign in with one of the roles:",
+    "titulo": "Sign in to try it out",
+    "texto": "What you enter stays in this browser only. To test with students, use made-up data.",
     "restaurar": "Delete everything and start over",
     "restaurado": "The system is back to the start.",
     "restaurar_titulo": "Delete everything?",

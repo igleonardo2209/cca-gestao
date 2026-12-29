@@ -68,12 +68,14 @@
     "codigo_voltar": "Volver",
     "codigo_ajuda": "¿Perdió el celular y los códigos? Pida a la dirección que desactive los dos pasos.",
     "identificacao": "Correo o usuario",
-    "identificacao_invalida": "Escriba su correo o nombre de usuario."
+    "identificacao_invalida": "Escriba su correo o nombre de usuario.",
+    "subtitulo": "Use el acceso que le entregó la dirección.",
+    "assinatura": "Sistema de gestión de la escuela"
   },
   "demo": {
     "faixa": "Demostración",
-    "titulo": "Demostración",
-    "texto": "Lo que registre queda solo en este navegador. Para probar con alumnos, use datos inventados. Entre con uno de los cargos:",
+    "titulo": "Entrar para probar",
+    "texto": "Lo que registre queda solo en este navegador. Para probar con alumnos, use datos inventados.",
     "restaurar": "Borrar todo y empezar de nuevo",
     "restaurado": "El sistema volvió al inicio.",
     "restaurar_titulo": "¿Borrar todo?",

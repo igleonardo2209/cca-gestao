@@ -8,6 +8,9 @@
 - Relatórios: os filtros, que podem ter nome de aluno, não vão mais no endereço da consulta.
 - Em produção, o registro de erros do navegador não leva dados pessoais.
 
+### Tela de entrada
+- Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
+
 ### Tutorial guiado
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 

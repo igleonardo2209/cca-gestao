@@ -229,7 +229,7 @@ for (const tema of ['claro', 'escuro']) {
   test(`acessibilidade do login, tema ${tema}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: tema === 'escuro' ? 'dark' : 'light' });
     await page.goto('/entrar');
-    await expect(page.getByRole('heading', { name: 'Demonstração' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Entrar para testar' })).toBeVisible();
     await semProblemas(page);
   });
   // Em partes, para os testes rodarem ao mesmo tempo.
