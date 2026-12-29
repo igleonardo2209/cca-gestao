@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiChevronRight } from '@mdi/js';
+import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
 import { Estado } from '../../shared/estado';
@@ -38,7 +39,9 @@ import { FrequenciaService } from './frequencia.service';
           [titulo]="t('frequencia.aulas_de', { nome: d.nome })"
           [descricao]="(d.horarios | horarios) ?? ''"
         >
-          <a mat-stroked-button routerLink="tarefas">{{ t('tarefas.varias') }}</a>
+          @if (podeTurma) {
+            <a mat-stroked-button [routerLink]="['/turmas', d.id]">{{ t('tarefas.ver_turma') }}</a>
+          }
           <a mat-stroked-button routerLink="/frequencia">{{ t('frequencia.voltar') }}</a>
         </cca-cabecalho-pagina>
         @if (d.podeRegistrar) {
@@ -114,6 +117,7 @@ export class AulasDeUmaTurma {
   private readonly servico = inject(FrequenciaService);
   private readonly router = inject(Router);
   readonly turmaId = input.required<string>();
+  protected readonly podeTurma = inject(SessaoService).pode('turmas:ver');
   protected readonly intervalo = intervalo;
   protected readonly seta = mdiChevronRight;
   protected readonly data = new FormControl(hojeIso(), {

@@ -375,7 +375,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Os dados da demonstração são atualizados sem recomeçar do zero. Cargo que já vê alunos ganha as permissões novas (professor e coordenação).
 
 ### D59 — Histórico de tarefas de casa por turma
-- Pedido da escola em 29/12/2026. Página própria em `/frequencia/{turma}/tarefas`, aberta pela ficha da turma e pela lista de aulas.
+- Pedido da escola em 29/12/2026. Fica dentro da ficha da turma, como a escola pediu. Mostra as 5 tarefas mais recentes, com um botão para ver todas.
 - Por aluno: total no livro atual, com quem mais deixou de fazer primeiro. É a mesma conta da ficha do aluno.
 - Por tarefa: todas as da turma, inclusive de livros anteriores, com quem fez e quem não fez.
 - Tarefa cuja aula seguinte já foi dada e ninguém foi marcado aparece como "Não conferida", com o caminho para conferir. Sem aula seguinte, "Aguardando a próxima aula".

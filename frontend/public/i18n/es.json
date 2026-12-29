@@ -908,7 +908,6 @@
     "restante": "en parte: {{parte}}, no hizo: {{naoFeitas}}",
     "resumo": "hizo: {{feitas}}, en parte: {{parte}}, no hizo: {{naoFeitas}}",
     "varias": "Tareas",
-    "da_turma": "Tareas: {{nome}}",
     "ver_turma": "Ver grupo",
     "por_aluno": "Por alumno",
     "por_aluno_ajuda": "Total en {{livro}}. Quien más dejó de hacer aparece primero.",
@@ -916,7 +915,8 @@
     "passadas": "Tareas asignadas",
     "espera": "Esperando la próxima clase",
     "faltou_conferencia": "Faltó el día de la revisión",
-    "nenhuma_passada": "Todavía no se asignó ninguna tarea."
+    "nenhuma_passada": "Todavía no se asignó ninguna tarea.",
+    "ver_todas": "Ver las {{n}} tareas"
   },
   "anotacoes": {
     "titulo": "Observaciones del profesor",

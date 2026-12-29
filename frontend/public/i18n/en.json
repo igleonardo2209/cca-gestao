@@ -908,7 +908,6 @@
     "restante": "partly: {{parte}}, not done: {{naoFeitas}}",
     "resumo": "done: {{feitas}}, partly: {{parte}}, not done: {{naoFeitas}}",
     "varias": "Homework",
-    "da_turma": "Homework: {{nome}}",
     "ver_turma": "See class",
     "por_aluno": "By student",
     "por_aluno_ajuda": "Total in {{livro}}. Students who missed the most come first.",
@@ -916,7 +915,8 @@
     "passadas": "Homework set",
     "espera": "Waiting for the next class",
     "faltou_conferencia": "Absent on the day it was checked",
-    "nenhuma_passada": "No homework set yet."
+    "nenhuma_passada": "No homework set yet.",
+    "ver_todas": "See all {{n}} homework tasks"
   },
   "anotacoes": {
     "titulo": "Teacher notes",
