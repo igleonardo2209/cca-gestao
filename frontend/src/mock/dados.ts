@@ -229,8 +229,17 @@ const espacio = (volume: string): Avaliacao => {
   };
 };
 
-/** Guess What e Global Changer, informado pela escola em 29/12/2026. Unidades por prova e critérios ainda faltam. */
+// Guess What e Global Changer, informado pela escola em 29/12/2026.
 const UNIDADES_INFANTIS = 8;
+const guessWhat = () =>
+  avaliacao(UNIDADES_INFANTIS, 1, [
+    criterio('Prova escrita', 20, 8),
+    criterio('Thematic Class', 30),
+    { ...criterio('Workbook', 30), tarefas: true },
+    criterio('Participação', 20),
+  ]);
+/** Do Global Changer ainda faltam as unidades por prova e os critérios. */
+const globalChanger = () => avaliacao(UNIDADES_INFANTIS, null, [criterio('Prova escrita', 60)]);
 
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
@@ -267,10 +276,20 @@ function secretariaELivrosInfantis(b: Banco): void {
   const { permissoes } = b.cargos.SECRETARIA;
   if (permissoes.includes('alunos:ver') && !permissoes.includes('anotacoes:ver'))
     permissoes.push('anotacoes:ver');
-  // Quem já preencheu as unidades por conta própria fica com as suas.
-  for (const l of b.livros)
-    if (/^(Guess What|Global Changer)$/.test(l.colecao) && !l.ativo && l.rascunho)
-      l.rascunho.unidades ??= UNIDADES_INFANTIS;
+  // Só mexe no rascunho de fábrica. Quem já preencheu por conta própria fica com o seu.
+  const { criterios } = globalChanger();
+  for (const l of b.livros) {
+    const r = l.ativo ? null : l.rascunho;
+    if (!r || r.unidades !== null || r.unidadesPorProva !== null || r.criterios.length !== 1)
+      continue;
+    const { nome, pontos } = r.criterios[0];
+    if (nome !== 'Prova escrita') continue;
+    if (l.colecao === 'Guess What' && pontos === 20) {
+      Object.assign(l, { ativo: guessWhat(), rascunho: null });
+      avaliarTurmas(b, l);
+    } else if (l.colecao === 'Global Changer' && pontos === criterios[0].pontos)
+      r.unidades = UNIDADES_INFANTIS;
+  }
 }
 function provasDoEspacio(b: Banco): void {
   for (const volume of Object.keys(PROVAS_ESPACIO)) {
@@ -278,10 +297,14 @@ function provasDoEspacio(b: Banco): void {
     // Quem já definiu a avaliação por conta própria fica com a sua.
     if (!livro || livro.ativo || livro.rascunho) continue;
     livro.ativo = espacio(volume);
-    for (const t of b.turmas)
-      if (t.livroId === livro.id && t.situacao === 'ATIVA')
-        t.avaliacao ??= structuredClone(livro.ativo);
+    avaliarTurmas(b, livro);
   }
+}
+/** Turmas que já estavam no livro, sem avaliação, passam a ter a que ele ganhou. */
+function avaliarTurmas(b: Banco, livro: Livro): void {
+  for (const t of b.turmas)
+    if (t.livroId === livro.id && t.situacao === 'ATIVA')
+      t.avaliacao ??= structuredClone(livro.ativo);
 }
 
 function livrosIniciais(): Livro[] {
@@ -317,14 +340,14 @@ function livrosIniciais(): Livro[] {
       livro([7, 10, 11][i], `Guess What ${v}`, 'Guess What', {
         publico: 'INFANTIL',
         proximoId: [10, 11, null][i],
-        rascunho: avaliacao(UNIDADES_INFANTIS, null, [criterio('Prova escrita', 20)]),
+        ativo: guessWhat(),
       }),
     ),
     ...['Starter', 'I', 'II'].map((v, i) =>
       livro([8, 12, 13][i], `Global Changer ${v}`, 'Global Changer', {
         publico: 'INFANTIL',
         proximoId: [12, 13, null][i],
-        rascunho: avaliacao(UNIDADES_INFANTIS, null, [criterio('Prova escrita', 60)]),
+        rascunho: globalChanger(),
       }),
     ),
     ...['A1', 'A2.1', 'A2.2', 'B1.1', 'B1.2'].map((v, i) =>

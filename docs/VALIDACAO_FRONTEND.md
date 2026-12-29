@@ -46,7 +46,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
-| Secretaria vê as observações do professor; Guess What e Global Changer com 8 unidades | Só leitura para a secretaria; os livros seguem em rascunho até definir os critérios | D61 |
+| Secretaria vê as observações do professor; avaliação do Guess What; Global Changer com 8 unidades | Só leitura para a secretaria; Guess What liberado para notas; Global Changer em rascunho até definir os critérios | D61 |
 | Nota de workbook pelas tarefas de casa | Calculada por unidade, direto no boletim; o professor pode mudar | D60 |
 | Histórico de tarefas de casa por turma | Na ficha da turma, com totais por aluno, quem fez cada tarefa e o que falta conferir | D59 |
 | Incluir tarefa de casa e observações do professor sobre o aluno | Conferência por aluno na aula seguinte; observações internas na ficha | D58 |

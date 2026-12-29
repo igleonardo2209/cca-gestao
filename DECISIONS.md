@@ -393,6 +393,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - O critério é escolhido no cadastro do livro, um por livro. Vem marcado em Workbook (Interchange e Passages) e em Libro de ejercicios (Espacio Joven), que usa os pontos que o professor deu a ele na divisão.
 - Tarefas registradas antes desta versão ficam sem unidade e não mudam nota nenhuma até alguém escolher.
 
-### D61 — Secretaria vê as observações; livros infantis com 8 unidades
+### D61 — Secretaria vê as observações; avaliação dos livros infantis
 - Escola, 29/12/2026. A secretaria **vê** as observações do professor sobre o aluno (muda a D58), mas não escreve, edita nem exclui. A direção pode mudar em Usuários e permissões.
-- Guess What I, II e III e Global Changer Starter, I e II têm 8 unidades. Ficam em rascunho: faltam as unidades por prova, os critérios e se usam a nota pelas tarefas.
+- Guess What I, II e III e Global Changer Starter, I e II têm 8 unidades.
+- **Guess What:** uma prova por unidade; prova escrita 20 (mínimo 8), Thematic Class 30, Workbook 30 (pelas tarefas de casa, D60) e Participação 20. Recuperação com total abaixo de 60 ou prova abaixo de 8.
+- **Global Changer** fica em rascunho: faltam as unidades por prova, os critérios e se usa a nota pelas tarefas.
+- Na demonstração, só o rascunho de fábrica é completado; o que a equipe já preencheu fica como está.

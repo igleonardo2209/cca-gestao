@@ -407,18 +407,54 @@ describe('observações do professor sobre o aluno', () => {
     expect(depois.alunos.some((x) => x.celulas.some((c) => c.calculada !== null))).toBe(true);
   });
 
-  it('da versão 21: secretaria passa a ver observações, livros infantis ganham 8 unidades e o resto fica', () => {
+  it('da versão 21: secretaria vê observações, livros infantis são completados e o resto fica', () => {
     const antiga = structuredClone(b);
     antiga.versao = 21;
     antiga.cargos.SECRETARIA.permissoes = ['alunos:ver'];
     const infantil = (x: Banco, id: number) => x.livros.find((l) => l.id === id)!;
-    infantil(antiga, 7).rascunho!.unidades = null;
-    infantil(antiga, 8).rascunho!.unidades = 10;
+    const deFabrica = (id: number, pontos: number) =>
+      Object.assign(infantil(antiga, id), {
+        ativo: null,
+        rascunho: {
+          versao: 1,
+          unidades: null,
+          unidadesPorProva: null,
+          mediaMinima: 60,
+          criterios: [{ nome: 'Prova escrita', pontos, minimo: null }],
+        },
+      });
+    for (const id of [7, 10]) deFabrica(id, 20);
+    for (const id of [8, 12]) deFabrica(id, 60);
+    // Estes a equipe já tinha mexido.
+    infantil(antiga, 10).rascunho!.criterios[0].pontos = 45;
+    infantil(antiga, 12).rascunho!.unidades = 10;
+    Object.assign(antiga.turmas[0], { livroId: 7, avaliacao: null });
     const aulas = structuredClone(antiga.aulas);
     b = migrar(antiga)!;
     expect(b.cargos.SECRETARIA.permissoes).toEqual(['alunos:ver', 'anotacoes:ver']);
-    expect([7, 8].map((id) => infantil(b, id).rascunho!.unidades)).toEqual([8, 10]);
+    expect(infantil(b, 7).ativo).toEqual(infantil(bancoInicial(), 7).ativo);
+    expect(infantil(b, 7).rascunho).toBeNull();
+    expect(b.turmas[0].avaliacao).toEqual(infantil(b, 7).ativo);
+    expect(infantil(b, 10)).toMatchObject({
+      ativo: null,
+      rascunho: { unidades: null, criterios: [{ pontos: 45 }] },
+    });
+    expect([8, 12].map((id) => infantil(b, id).rascunho!.unidades)).toEqual([8, 10]);
     // As unidades que os professores já escolheram continuam.
     expect(b.aulas).toEqual(aulas);
+  });
+
+  it('Guess What: 20, 30, 30 e 20, uma prova por unidade, mínimo 8 e workbook pelas tarefas', () => {
+    const livros = bancoInicial().livros.filter((l) => l.colecao === 'Guess What');
+    expect(livros).toHaveLength(3);
+    for (const { ativo } of livros) {
+      expect(ativo).toMatchObject({ unidades: 8, unidadesPorProva: 1, mediaMinima: 60 });
+      expect(ativo!.criterios.map((c) => [c.nome, c.pontos, c.minimo, !!c.tarefas])).toEqual([
+        ['Prova escrita', 20, 8, false],
+        ['Thematic Class', 30, null, false],
+        ['Workbook', 30, null, true],
+        ['Participação', 20, null, false],
+      ]);
+    }
   });
 });

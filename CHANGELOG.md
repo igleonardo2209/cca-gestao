@@ -12,7 +12,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
-- Secretaria vê, sem alterar, as observações do professor. Guess What e Global Changer com 8 unidades.
+- Secretaria vê, sem alterar, as observações do professor. Guess What com a avaliação completa; Global Changer com 8 unidades.
 - Nota de workbook e de libro de ejercicios calculada pelas tarefas de casa, direto no boletim. A tarefa agora tem unidade e páginas.
 - Ficha da turma: tarefas de casa, com totais por aluno, quem fez cada uma e o que falta conferir.
 - Tarefa de casa: registro na aula, conferência por aluno na aula seguinte e contagem na ficha e no lançamento de notas.

@@ -139,8 +139,10 @@ test('Espacio Joven já vem com o valor de cada prova e o professor divide o res
 
 test('copia a avaliação de outro livro para completar um infantil', async ({ page }) => {
   await entrarComo(page, 'Coordenação');
-  await page.getByRole('link', { name: 'Definir avaliação: Guess What I', exact: true }).click();
-  await expect(page.getByText('Faltam 80')).toBeVisible();
+  await page
+    .getByRole('link', { name: 'Definir avaliação: Global Changer Starter', exact: true })
+    .click();
+  await expect(page.getByText('Faltam 40')).toBeVisible();
   await expect(page.getByLabel('Quantidade de unidades')).toHaveValue('8');
   await page.getByLabel('Copiar avaliação de outro livro').selectOption('Passages 1');
   await expect(page.getByText('Total completo')).toBeVisible();
