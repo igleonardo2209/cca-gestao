@@ -1,57 +1,43 @@
 # CCA Gestão
 
-Sistema de gestão para escola de cursos: alunos, cursos, turmas, matrículas, frequência e relatórios.
-Feito em Django, com banco SQLite.
+Sistema de gestão escolar do CCA — English School: alunos, matrículas, turmas, frequência, notas, planejamento, documentos, relatórios e painéis para a TV.
+
+**Situação:** as telas estão prontas e em validação pela escola, com dados simulados no navegador. O servidor só tem a base. **Ainda não use com dados reais de alunos.**
+
+> A branch `main` ainda guarda a primeira versão, em Django. O sistema atual está nas branches `claude/…`, e a versão publicada para a equipe, em `demonstracao`.
 
 ## Rodar no computador
 
-Precisa de Python 3.12 ou mais novo.
+Precisa do Node 22.22.3 ou mais novo.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate      # no Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py seed_demo     # opcional: dados fictícios e usuários de teste
-python manage.py runserver
+cd frontend
 ```
-
-Abra http://localhost:8000. Para começar com o banco vazio, troque `seed_demo` por
-`python manage.py createsuperuser`, entre com essa conta e crie a equipe em **Equipe**.
-
-Testes: `python manage.py test`
-
-## Perfis
-
-| Perfil | Acesso |
-| --- | --- |
-| Gestão | Tudo, incluindo a equipe |
-| Secretaria | Tudo, menos a equipe |
-| Professor(a) | Só as próprias turmas: chamada e relatórios, sem contatos dos alunos |
-
-## Regras
-
-- Frequência = presenças ÷ (presenças + faltas). Falta justificada não entra na conta.
-- O alerta aparece abaixo de 75% (`LIMITE_PADRAO` em `escola/frequencia.py`).
-- Menor de 18 anos precisa de responsável com telefone.
-- Alunos, turmas e matrículas não são apagados: são inativados ou encerrados, e o histórico fica.
-
-## Hospedar
-
-Variáveis de ambiente:
-
-| Variável | Uso |
-| --- | --- |
-| `CCA_DEBUG` | `0` em produção |
-| `CCA_SECRET_KEY` | Obrigatória: texto longo e aleatório |
-| `CCA_HOSTS` | Domínios, separados por vírgula |
-| `CCA_DB_PATH` | Caminho do banco, em disco persistente |
-| `CCA_PROXY_HTTPS` | `1` se houver um proxy que sempre define `X-Forwarded-Proto` |
 
 ```bash
-python manage.py migrate
-python manage.py collectstatic --noinput
-gunicorn config.wsgi
+npm ci
 ```
 
-O banco guarda dados pessoais, inclusive de menores: use HTTPS e faça cópia de segurança diária.
+```bash
+npm start
+```
+
+Abra http://localhost:4200. A tela de entrada tem um botão para cada cargo.
+
+## Documentação
+
+| Quero saber | Documento |
+| --- | --- |
+| Como o código é organizado e como mudar algo | [docs/GUIA_DO_CODIGO.md](docs/GUIA_DO_CODIGO.md) |
+| Como as partes se encaixam | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Por que cada coisa é assim | [DECISIONS.md](DECISIONS.md) |
+| O que está pronto e o que falta | [PROGRESS.md](PROGRESS.md) e [PROJECT_PLAN.md](PROJECT_PLAN.md) |
+| O que mudou | [CHANGELOG.md](CHANGELOG.md) |
+| Como testar, e o que já foi testado | [TESTING.md](TESTING.md) |
+| O que a escola pediu na revisão | [docs/VALIDACAO_FRONTEND.md](docs/VALIDACAO_FRONTEND.md) |
+| Requisitos | [docs/ANALISE_REQUISITOS.md](docs/ANALISE_REQUISITOS.md) |
+| Cores, letras e componentes | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
+| Segurança e incidentes | [docs/SEGURANCA.md](docs/SEGURANCA.md) e [docs/PLANO_DE_INCIDENTES.md](docs/PLANO_DE_INCIDENTES.md) |
+| Como atualizar o link da equipe | [docs/DEMONSTRACAO_ONLINE.md](docs/DEMONSTRACAO_ONLINE.md) |
+
+Ainda não existem o manual para os funcionários (Fase 10) nem o da hospedagem oficial (Fase 9).

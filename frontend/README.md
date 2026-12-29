@@ -1,14 +1,17 @@
 # CCA Gestão: frontend
 
-Angular 22. Nesta etapa a API é simulada no navegador, com dados fictícios. Requer Node 22.22.3 ou mais novo.
+Angular 22. Nesta etapa a API é simulada no navegador. Requer Node 22.22.3 ou mais novo.
 
-```bash
-npm ci
-npm start                    # http://localhost:4200, com dados fictícios
-npm test                     # testes unitários
-npm run e2e -- --trace off   # testes de navegador (Playwright)
-npm run build                # produção: sem simulação, exige a API em /api
-npm run build:demonstracao   # versão estática com dados fictícios
-```
+| Comando | O que faz |
+| --- | --- |
+| `npm ci` | Instala as bibliotecas |
+| `npm start` | Abre em http://localhost:4200, com a simulação |
+| `npm test` | Regras e componentes |
+| `npm run e2e -- --trace off` | Telas em computador, tablet e celular (Playwright) |
+| `npm run safari` | Telas no motor do Safari. No Ubuntu, precisa de `webkit2gtk-driver` e `xvfb` |
+| `npm run seguranca` | Vulnerabilidades conhecidas nas bibliotecas |
+| `npm run build` | Versão oficial: sem simulação, exige a API em `/api` |
+| `npm run build:demonstracao` | Versão do link da equipe, com a simulação |
 
-A tela de login lista as contas de demonstração. Os textos ficam em `public/i18n`, e um teste falha se faltar algum idioma.
+A tela de entrada tem um botão por cargo, que some na versão oficial.
+Como o código é organizado: [docs/GUIA_DO_CODIGO.md](../docs/GUIA_DO_CODIGO.md).

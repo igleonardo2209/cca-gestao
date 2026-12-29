@@ -8,6 +8,10 @@
 - Relatórios: os filtros, que podem ter nome de aluno, não vão mais no endereço da consulta.
 - Em produção, o registro de erros do navegador não leva dados pessoais.
 
+### Documentação
+- Guia do código, com o caminho de uma chamada, os módulos, onde está cada regra e receitas para mudanças comuns.
+- README, arquitetura e testes atualizados. O README ainda descrevia a versão antiga.
+
 ### Tela de entrada
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.

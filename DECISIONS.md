@@ -496,3 +496,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Quem já usava o link perde os exemplos e fica com o que cadastrou ou renomeou. Aula, nota e presença de aluno de exemplo saem junto com ele. Todos entram de novo uma vez.
 - Voltar ao início agora pede confirmação, porque pode apagar cadastro de verdade.
 - Os testes seguem com as pessoas e turmas fictícias, que a escola não vê (`CCA_EXEMPLOS`), e há testes próprios do sistema vazio.
+
+### D73 — Tela de entrada
+- Pedidos da escola em 29/12/2026: visual novo, "Sistema de Gestão Escolar", idiomas por bandeira em bolinhas abaixo do formulário, botão de tema claro e escuro, e logo centralizada em todos os aparelhos.
+- A bandeira não diz o idioma para quem usa leitor de tela: cada botão tem o nome do idioma, que também aparece ao passar o mouse.
+- O tema e o idioma escolhidos antes de entrar passam para a conta da pessoa.
+- "Entrar para testar" só existe na demonstração.

@@ -1,6 +1,27 @@
 # Arquitetura
 
-Situação: definida na Fase 1. O que está aqui é projeto; o que já existe em código está em [PROGRESS.md](PROGRESS.md).
+Atualizada em 29/12/2026. Como mexer no código: [docs/GUIA_DO_CODIGO.md](docs/GUIA_DO_CODIGO.md).
+
+| Parte | Situação |
+| --- | --- |
+| Frontend | Pronto, com a API simulada |
+| Backend | Só a base (`acesso`, `equipe`, `configuracao`, `compartilhado`), na branch `claude/fase-6-base` |
+| Banco | Projeto; só acesso e auditoria têm migration |
+| Implantação | Só projeto. No ar existe apenas a demonstração |
+
+## Hoje: a demonstração
+
+```text
+Navegador ── HTTPS ──► Cloudflare Workers (só arquivos)
+   ├─ telas em Angular
+   ├─ src/mock: responde às chamadas de /api
+   └─ localStorage: os dados, separados em cada aparelho
+```
+
+A troca é feita em `src/app/config/`: `ambiente.ts` liga a simulação e `ambiente.producao.ts` a deixa de fora.
+`npm run build` falha se algo da simulação entrar na versão oficial.
+
+O restante deste documento descreve o sistema completo.
 
 ## Visão geral
 
@@ -11,7 +32,7 @@ Navegador ── HTTPS ──► mesma origem
                                         └─────────► armazenamento de objetos (anexos)
 ```
 
-Uma aplicação, um banco e um serviço de arquivos por ambiente (desenvolvimento, homologação e produção).
+Isto é o projeto para a versão oficial. Uma aplicação, um banco e um serviço de arquivos por ambiente (desenvolvimento, homologação e produção).
 
 ## Pastas
 
@@ -41,13 +62,14 @@ docs/                     análise, design system, modelo de dados, manuais
 
 Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,
 `planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
+Entraram na validação, e o servidor também precisa deles: `matriculas`, `reposicoes`, `paineis`, `champions` e `gerador`.
 
 Regras verificadas por teste: `dominio` não conhece web; controller não acessa repository; entidade JPA não sai na API;
 um módulo só usa a camada `aplicacao` de outro. Regras puras, como o cálculo de notas, não dependem do Spring.
 
 ## Modelo de dados
 
-Proposta completa em [docs/modelo-inicial.sql](docs/modelo-inicial.sql): 60 tabelas, criada e testada em PostgreSQL 16. Núcleo:
+Proposta completa em [docs/modelo-inicial.sql](docs/modelo-inicial.sql): 60 tabelas, criada e testada em PostgreSQL 16. Ela é de antes da revisão da escola; o que falta está logo abaixo do diagrama. Núcleo:
 
 ```mermaid
 erDiagram
@@ -80,6 +102,18 @@ erDiagram
   PERCURSO ||--o{ RESULTADO_ANUAL : "um por ano"
 ```
 
+Ainda falta no projeto do banco, por ter sido pedido na validação:
+
+| Assunto | O que falta |
+| --- | --- |
+| Matrículas | Contratos, modelos de mensalidade, cópia assinada e período de rematrícula |
+| Reposições | Reposição ligada à falta justificada, com resultado |
+| Painéis | Avisos e ajustes da TV; acesso por nome de usuário, sem pessoa da equipe |
+| CCA Champions | Critérios e pontos por turma e semana |
+| Gerador | Listas de materiais e pedidos de livros |
+| Turmas | Turma sem livro definido |
+| Histórico | Boletins guardados junto com o documento emitido |
+
 O que o banco garante e o que fica no serviço:
 
 | Regra | Banco | Serviço |
@@ -95,7 +129,7 @@ O que o banco garante e o que fica no serviço:
 
 ## Autenticação
 
-1. `POST /api/sessao` com e-mail e senha. A resposta de erro é a mesma para e-mail inexistente e senha errada.
+1. `POST /api/sessao` com e-mail e senha. A conta da TV usa nome de usuário no lugar do e-mail. A resposta de erro é a mesma para e-mail inexistente e senha errada.
 2. Erro soma tentativa; na quinta, a conta é bloqueada e a direção é notificada.
 3. Com 2FA ativo, a sessão fica pendente até o código TOTP.
 4. Sessão criada com novo identificador, em cookie `HttpOnly`. Senha vencida ou redefinida leva direto à troca.
@@ -142,4 +176,3 @@ Mudanças de banco são sempre compatíveis com a versão anterior (primeiro adi
 | Filiais | `unidade` em turmas e colaboradores |
 | Portais externos | Usuário separado das pessoas; novo tipo de acesso e escopo "próprio aluno" |
 | Financeiro | Novo módulo ligado a aluno e vínculo |
-| CCA Champions | Novo módulo ligado às turmas, com pontos por lançamento |

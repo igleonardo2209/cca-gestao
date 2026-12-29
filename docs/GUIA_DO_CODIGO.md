@@ -1,0 +1,213 @@
+# Guia do código
+
+Para quem vai mexer no sistema sem ter participado da construção. A visão geral está em [ARCHITECTURE.md](../ARCHITECTURE.md);
+o motivo de cada escolha, em [DECISIONS.md](../DECISIONS.md) (as referências D01, D02… são de lá).
+
+## O que existe hoje
+
+| Parte | Situação |
+| --- | --- |
+| Telas (`frontend/`) | Prontas, com dados simulados |
+| Regras da escola | Funcionam, mas dentro do navegador, em `frontend/src/mock/`. Na Fase 7 passam para o servidor |
+| Servidor (`backend/`) | Só a base (entrada, sessões, usuários, permissões, auditoria), na branch `claude/fase-6-base` |
+| Banco de dados | Projeto em `docs/modelo-inicial.sql`; só as tabelas de acesso e auditoria viraram migration |
+| Hospedagem oficial | Não existe. O link da equipe é uma demonstração: cada aparelho guarda os próprios dados |
+
+**A simulação não protege dados reais.** Não cadastre alunos de verdade antes do servidor.
+
+## Rodar
+
+Precisa do Node 22.22.3 ou mais novo.
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+Abre em http://localhost:4200. Os dados ficam no `localStorage` do navegador, na chave `CCA_API_SIMULADA`.
+
+O sistema abre só com o cadastro da escola. Para ver pessoas, turmas e notas fictícias, rode no console do navegador e entre de novo:
+
+```js
+localStorage.removeItem('CCA_API_SIMULADA'); // apaga o que foi cadastrado neste navegador
+localStorage.setItem('CCA_EXEMPLOS', '1');
+location.reload();
+```
+
+## Mapa das pastas
+
+```text
+frontend/
+  public/i18n/        textos das telas: pt-BR.json, en.json, es.json
+  src/app/
+    app.routes.ts     todas as páginas e a permissão de cada uma
+    config/           menu; ambiente.ts (simulação) e ambiente.producao.ts (sem simulação)
+    core/             sessão, permissões nas rotas, erros, tema e idioma
+    layouts/          menu lateral, topo e busca geral
+    shared/           peças usadas por várias telas
+    features/         uma pasta por módulo
+  src/mock/           API simulada, com as regras da escola e os testes delas
+  e2e/                testes de tela (Playwright)
+  safari/             testes no motor do Safari, em tela de iPhone
+  scripts/            conferência da produção, lista de emojis, servidor local da demonstração
+  demonstracao/       cabeçalhos de segurança do link da equipe
+docs/                 análise, design system, segurança, banco, este guia
+```
+
+## O caminho de um clique
+
+Exemplo: o professor muda a meta de páginas da turma.
+
+1. A tela `features/andamento/andamento-turma.ts` chama `AndamentoService.gravarMeta()`.
+2. `andamento.service.ts` faz `PUT /api/turmas/1/meta`. Só os serviços falam com a API.
+3. `core/erros.ts` acompanha a chamada: qualquer falha vira `ErroApi`, com um `codigo` que tem texto em `erros.<codigo>`.
+4. Com a simulação ligada, `src/mock/api-simulada.ts` responde no lugar do servidor:
+   confere a sessão, passa por cada `rotas<Modulo>`, registra a auditoria e grava o banco.
+5. `src/mock/andamento.ts` confere a permissão, aplica a regra e devolve os dados novos.
+6. A tela mostra a resposta. Ela não recalcula a regra.
+
+Na Fase 7 os passos 4 e 5 passam para o Spring Boot. As telas e os serviços continuam chamando os mesmos endereços.
+
+## Módulos
+
+Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
+
+| Módulo | Tela | Regras |
+| --- | --- | --- |
+| Entrada e minha conta | `login`, `conta` | `acessos.ts`, `usuarios.ts`, `totp.ts` |
+| Dashboard, aniversariantes, alunos em risco | `painel` | `painel.ts` |
+| Alunos, responsáveis, importação | `alunos` | `alunos.ts`, `planilha.ts` |
+| Observações do professor | `alunos/anotacoes.ts` | `anotacoes.ts` |
+| Matrículas e contratos | `matriculas` | `matriculas.ts` |
+| Professores e funcionários | `equipe` | `equipe.ts` |
+| Turmas e emojis | `turmas` | `turmas.ts`, `regras-turma.ts` |
+| Horários | `horarios` | `turmas.ts` |
+| Aulas, chamada e tarefa de casa | `frequencia` | `frequencia.ts`, `tarefas.ts` |
+| Reposições | `reposicoes` | `reposicoes.ts` |
+| Andamento por páginas | `andamento` | `andamento.ts`, `paginas.ts` |
+| Notas, recuperação e boletim | `avaliacoes` | `notas.ts`, `calculo-notas.ts` |
+| Fechamento e troca de livro | `ano-letivo` | `ano-letivo.ts` |
+| Planejamento de aulas | `planejamento` | `planejamento.ts` |
+| Livros e critérios | `materiais` | `livros.ts` |
+| CCA Champions | `champions` (lançar), `tv/champions.*` (painel) | `champions.ts` |
+| Painéis da TV | `tv` | `tv.ts` |
+| Calendário | `calendario` | `calendario.ts` |
+| Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts` |
+| Relatórios | `relatorios` | `relatorios.ts` |
+| Declarações, certificado e histórico | `documentos` | `documentos.ts` |
+| Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |
+| Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts` |
+| Usuários e permissões | `usuarios` | `usuarios.ts` |
+| Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts` |
+| Configurações | `configuracoes` | `configuracoes.ts` |
+| Tutorial guiado | `tutorial` (`passos.ts` tem as paradas) | não tem |
+
+Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e os demais arquivos são telas e janelas.
+
+## Onde está cada regra da escola
+
+| Regra | Arquivo em `src/mock/` | Decisão |
+| --- | --- | --- |
+| Nota do critério, total, recuperação e média do livro | `calculo-notas.ts` (contas puras, sem tela nem banco) | D09 |
+| Nota de workbook pelas tarefas: fez 1, em parte ½, não fez 0, sem conferir fica fora | `calculo-notas.ts`, `notaDasTarefas` | D60 |
+| Vale a maior nota entre a prova e as recuperações | `notas.ts` | D09 |
+| Percentual de frequência e alerta | `frequencia.ts`; o limite de 70% fica em Configurações | |
+| Falta justificada pode ser reposta e vira presença | `reposicoes.ts` | D66 |
+| A turma é permanente e guarda um ciclo por livro | `turmas.ts`; `regras-turma.ts`, `ciclosDe` | |
+| Conflito de professor, de aluno e de vaga | `turmas.ts` | |
+| Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
+| Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
+| Pontos do Champions por semana e critério | `champions.ts` | D70 |
+| Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
+| As 46 turmas e seus professores | `turmas-escola.ts` | D71 |
+
+Critérios, pontos, mínimos, unidades e ordem dos livros são **dados**: mudam na tela Livros, sem programar.
+Média padrão, vagas, limite de frequência, mensalidades e texto do contrato mudam em Configurações.
+
+## Permissões
+
+- Os nomes seguem `modulo:acao`, como `alunos:editar`. A lista completa é o `CATALOGO` de `features/usuarios/modelos.ts`.
+- O que cada cargo recebe de início está em `CARGOS_PADRAO`, em `src/mock/dados.ts`. A direção tem tudo e muda os outros em Usuários.
+- O alcance é `TODOS` ou `PROPRIAS_TURMAS`. Registro fora do alcance responde 404, para não revelar que existe.
+- A conta da TV (`PAINEL`) só alcança os endereços de `DA_TV`, em `api-simulada.ts`.
+- São três camadas: a rota usa `exigePermissao`, o botão some com `sessao.pode()`, e a API confere de novo. **Só a última protege.**
+- `permissoes-api.spec.ts` tem a tabela de quem pode cada operação (Direção, Coordenação, Secretaria, Professor e TV). Ela é a base do teste do servidor.
+
+## Receitas
+
+### Mudar um texto
+
+Edite a mesma chave nos três arquivos de `public/i18n`. Um teste falha se faltar em algum.
+Contrato, declarações e certificado são só em português, de propósito (D40).
+
+### Criar uma tela
+
+1. Pasta em `src/app/features/<modulo>/`, com `modelos.ts`, serviço e tela.
+2. Rota em `app.routes.ts`, com `exigePermissao`.
+3. Item em `config/menu.ts`. O `id` é a chave do nome (`modulos.<id>`) e o começo da permissão (`<id>:ver`).
+4. Textos nos três idiomas.
+5. Estados de carregando, vazio e erro com `cca-estado`.
+6. Teste em `e2e/`, com `semProblemas(page)`, que confere acessibilidade e rolagem lateral, e fluxo em `safari/testes.cjs`.
+
+### Criar uma operação da API
+
+1. Método no serviço do módulo.
+2. Tratamento em `rotas<Modulo>`: primeiro `exigir('permissao')`, depois a regra. Recuse com `Falha(status, codigo)`.
+3. Texto do código em `erros.<codigo>`, nos três idiomas.
+4. Linha na tabela de `permissoes-api.spec.ts`. **Nada avisa se você esquecer:** a operação fica sem teste de permissão.
+5. Teste da regra em `src/mock/<modulo>.spec.ts`.
+
+### Guardar um dado novo
+
+1. Campo na interface `Banco`, em `dados.ts`, com valor inicial em `bancoDeExemplos`.
+2. Aumente `VERSAO_BANCO` e trate em `migrar` quem já tem dados guardados. **Sem isso, a equipe perde o que cadastrou.**
+3. Coleção nova entra em `COLECOES`, em `auditoria.ts`, para as mudanças ficarem registradas.
+4. Se tiver dado de pessoa, inclua na exportação e na anonimização de `lgpd.ts`.
+5. Veja se `sem-exemplos.ts` precisa tirar os exemplos novos.
+
+### Criar uma permissão
+
+`CATALOGO` (com o texto em `permissoes.<código>`), `CARGOS_PADRAO` e a tabela de `permissoes-api.spec.ts`.
+Quem já tem dados guardados só recebe a permissão por `migrar`.
+
+### Criar um relatório ou uma folha do gerador
+
+- Relatório: definição em `RELATORIOS` (`features/relatorios/modelos.ts`) e os dados em `src/mock/relatorios.ts`.
+- Folha: arquivo em `features/gerador/folhas/`, tipo em `TIPOS_FOLHA` (`base.ts`) e campos em `PARTES` (`preencher.ts`).
+
+## Antes de entregar uma mudança
+
+```bash
+npx prettier --write src e2e safari/*.cjs public/i18n/*.json
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run e2e -- --trace off
+```
+
+```bash
+npm run safari
+```
+
+```bash
+npm run build
+```
+
+O último também confere que a versão oficial saiu sem a simulação e sem as contas de teste. Como rodar só uma parte: [TESTING.md](../TESTING.md).
+A publicação no link da equipe está em [DEMONSTRACAO_ONLINE.md](DEMONSTRACAO_ONLINE.md).
+
+## Cuidados
+
+- **Não compile nem edite `src`, `e2e` ou `safari` com uma bateria de testes rodando:** a página recarrega e testes bons falham.
+- O link da equipe bloqueia endereços de fora (`demonstracao/_headers`). Fonte, imagem ou script externo não carrega; ponha o arquivo no projeto.
+- O navegador guarda poucos megabytes. As fotos são reduzidas; cada anexo pode ter até 10 MB, mas o navegador pode encher antes disso.
+- Dinheiro anda em centavos inteiros (`shared/dinheiro.ts`), e datas em texto `AAAA-MM-DD`.
+- A turma muda de livro. Para notas, aulas e boletins, escolha o ciclo com `cicloNaData` ou `porChave`; não use direto o livro atual.
+- Não ponha dado pessoal em endereço, log ou mensagem de erro (`docs/SEGURANCA.md`).
+- O repositório está público. Nunca envie senha, chave ou dado real de aluno.
+- A branch `main` ainda tem a versão antiga, em Django.

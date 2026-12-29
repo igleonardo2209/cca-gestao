@@ -1,5 +1,32 @@
 # Testes
 
+## Como rodar
+
+Dentro de `frontend/`:
+
+| O quê | Tudo | Só uma parte |
+| --- | --- | --- |
+| Regras e componentes | `npm test` | `npx ng test --watch=false --include='src/mock/notas.spec.ts'` |
+| Telas no Chromium | `npm run e2e -- --trace off` | `npx playwright test e2e/login.spec.ts --project=celular --trace off` |
+| Motor do Safari | `npm run safari` | `npm run safari` uma vez e depois `node safari/rodar.cjs login` |
+
+- Os testes de tela ligam `CCA_EXEMPLOS`, que carrega pessoas e turmas fictícias. A escola não vê esses dados.
+- `so-da-escola.spec.ts` e `sem-exemplos.spec.ts` testam o sistema como a escola o recebe, só com o cadastro dela.
+- `permissoes-api.spec.ts` confere cada operação com cada cargo.
+
+## Validação da escola, 29/12/2026
+
+Última versão publicada no link da equipe, com a nova tela de entrada:
+
+| Verificação | Resultado |
+| --- | --- |
+| Regras (`npm test`) | 426 aprovados |
+| Navegador, computador, tablet e celular | 551 aprovados e 1 pulado |
+| Motor do Safari | 66 aprovados |
+
+Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
+O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
+
 ## Segurança, 28/12/2026
 
 | Verificação | Resultado |

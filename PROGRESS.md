@@ -1,6 +1,6 @@
 # Progresso
 
-**Fase atual:** 5, validação do frontend. Atualizado em 28/12/2026.
+**Fase atual:** 5, validação do frontend. Atualizado em 29/12/2026.
 
 | Fase | Situação |
 | --- | --- |
@@ -9,7 +9,8 @@
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
 | 4. Frontend administrativo | Pronta com dados simulados, aprovada |
 | 5. Validação do frontend | Varredura técnica concluída (`docs/VALIDACAO_FRONTEND.md`); falta a revisão da escola |
-| 6 a 10 | Não iniciadas |
+| 6. Backend | Só a base, na branch `claude/fase-6-base` (D49). O resto espera a revisão da escola |
+| 7 a 10 | Não iniciadas |
 
 ## Fase 4
 
@@ -37,7 +38,11 @@ Tutorial guiado sobre as telas reais, por cargo, nos três idiomas (D47).
 TV da recepção com acesso próprio e pontos do CCA Champions (D70).
 Gerador de documentos da escola e cadastro das 46 turmas (D71).
 
-O CCA Champions foi adiado (D43).
+Matrícula e rematrícula com contrato (D68), reposição de aula (D66) e tarefa de casa com nota no boletim (D58, D60).
+
+O CCA Champions tinha sido adiado (D43) e voltou com os painéis (D70).
+
+Documentação para quem for mexer no código: `docs/GUIA_DO_CODIGO.md`.
 
 ## Fase 3
 
