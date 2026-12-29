@@ -139,6 +139,22 @@ test('Espacio Joven já vem com o valor de cada prova e o professor divide o res
 
 test('copia a avaliação de outro livro para completar um infantil', async ({ page }) => {
   await entrarComo(page, 'Coordenação');
+  // Todos os livros já vêm completos: este volta a rascunho, só com a prova escrita.
+  await page.evaluate(() => {
+    for (const [chave, texto] of Object.entries(localStorage)) {
+      if (!texto.includes('"livros":[')) continue;
+      const banco = JSON.parse(texto);
+      const livro = banco.livros.find((l: { id: number }) => l.id === 8);
+      livro.rascunho = {
+        ...livro.ativo,
+        unidadesPorProva: null,
+        criterios: [livro.ativo.criterios[0]],
+      };
+      livro.ativo = null;
+      localStorage.setItem(chave, JSON.stringify(banco));
+    }
+  });
+  await page.reload();
   await page
     .getByRole('link', { name: 'Definir avaliação: Global Changer Starter', exact: true })
     .click();

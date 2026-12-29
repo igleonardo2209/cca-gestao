@@ -397,5 +397,5 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Escola, 29/12/2026. A secretaria **vê** as observações do professor sobre o aluno (muda a D58), mas não escreve, edita nem exclui. A direção pode mudar em Usuários e permissões.
 - Guess What I, II e III e Global Changer Starter, I e II têm 8 unidades.
 - **Guess What:** uma prova por unidade; prova escrita 20 (mínimo 8), Thematic Class 30, Workbook 30 (pelas tarefas de casa, D60) e Participação 20. Recuperação com total abaixo de 60 ou prova abaixo de 8.
-- **Global Changer** fica em rascunho: faltam as unidades por prova, os critérios e se usa a nota pelas tarefas.
+- **Global Changer:** uma prova por unidade; prova escrita 60 (mínimo 24), Thematic Class 10, Workbook 20 (pelas tarefas) e Participação 10. Recuperação com total abaixo de 60 ou prova abaixo de 24.
 - Na demonstração, só o rascunho de fábrica é completado; o que a equipe já preencheu fica como está.

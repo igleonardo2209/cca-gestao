@@ -432,29 +432,37 @@ describe('observações do professor sobre o aluno', () => {
     const aulas = structuredClone(antiga.aulas);
     b = migrar(antiga)!;
     expect(b.cargos.SECRETARIA.permissoes).toEqual(['alunos:ver', 'anotacoes:ver']);
-    expect(infantil(b, 7).ativo).toEqual(infantil(bancoInicial(), 7).ativo);
-    expect(infantil(b, 7).rascunho).toBeNull();
+    for (const id of [7, 8]) {
+      expect(infantil(b, id).ativo).toEqual(infantil(bancoInicial(), id).ativo);
+      expect(infantil(b, id).rascunho).toBeNull();
+    }
     expect(b.turmas[0].avaliacao).toEqual(infantil(b, 7).ativo);
     expect(infantil(b, 10)).toMatchObject({
       ativo: null,
       rascunho: { unidades: null, criterios: [{ pontos: 45 }] },
     });
-    expect([8, 12].map((id) => infantil(b, id).rascunho!.unidades)).toEqual([8, 10]);
+    expect(infantil(b, 12)).toMatchObject({ ativo: null, rascunho: { unidades: 10 } });
     // As unidades que os professores já escolheram continuam.
     expect(b.aulas).toEqual(aulas);
   });
 
-  it('Guess What: 20, 30, 30 e 20, uma prova por unidade, mínimo 8 e workbook pelas tarefas', () => {
-    const livros = bancoInicial().livros.filter((l) => l.colecao === 'Guess What');
-    expect(livros).toHaveLength(3);
-    for (const { ativo } of livros) {
-      expect(ativo).toMatchObject({ unidades: 8, unidadesPorProva: 1, mediaMinima: 60 });
-      expect(ativo!.criterios.map((c) => [c.nome, c.pontos, c.minimo, !!c.tarefas])).toEqual([
-        ['Prova escrita', 20, 8, false],
-        ['Thematic Class', 30, null, false],
-        ['Workbook', 30, null, true],
-        ['Participação', 20, null, false],
-      ]);
-    }
-  });
+  it.each([
+    ['Guess What', [20, 30, 30, 20], 8],
+    ['Global Changer', [60, 10, 20, 10], 24],
+  ])(
+    '%s: pontos %j, mínimo %i, uma prova por unidade e workbook pelas tarefas',
+    (colecao, pontos, minimo) => {
+      const livros = bancoInicial().livros.filter((l) => l.colecao === colecao);
+      expect(livros).toHaveLength(3);
+      for (const { ativo } of livros) {
+        expect(ativo).toMatchObject({ unidades: 8, unidadesPorProva: 1, mediaMinima: 60 });
+        expect(ativo!.criterios.map((c) => [c.nome, c.pontos, c.minimo, !!c.tarefas])).toEqual([
+          ['Prova escrita', pontos[0], minimo, false],
+          ['Thematic Class', pontos[1], null, false],
+          ['Workbook', pontos[2], null, true],
+          ['Participação', pontos[3], null, false],
+        ]);
+      }
+    },
+  );
 });

@@ -238,8 +238,13 @@ const guessWhat = () =>
     { ...criterio('Workbook', 30), tarefas: true },
     criterio('Participação', 20),
   ]);
-/** Do Global Changer ainda faltam as unidades por prova e os critérios. */
-const globalChanger = () => avaliacao(UNIDADES_INFANTIS, null, [criterio('Prova escrita', 60)]);
+const globalChanger = () =>
+  avaliacao(UNIDADES_INFANTIS, 1, [
+    criterio('Prova escrita', 60, 24),
+    criterio('Thematic Class', 10),
+    { ...criterio('Workbook', 20), tarefas: true },
+    criterio('Participação', 10),
+  ]);
 
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
@@ -277,18 +282,19 @@ function secretariaELivrosInfantis(b: Banco): void {
   if (permissoes.includes('alunos:ver') && !permissoes.includes('anotacoes:ver'))
     permissoes.push('anotacoes:ver');
   // Só mexe no rascunho de fábrica. Quem já preencheu por conta própria fica com o seu.
-  const { criterios } = globalChanger();
+  const novas: Partial<Record<string, () => Avaliacao>> = {
+    'Guess What': guessWhat,
+    'Global Changer': globalChanger,
+  };
   for (const l of b.livros) {
+    const nova = novas[l.colecao]?.();
     const r = l.ativo ? null : l.rascunho;
-    if (!r || r.unidades !== null || r.unidadesPorProva !== null || r.criterios.length !== 1)
+    if (!nova || r?.unidades !== null || r.unidadesPorProva !== null || r.criterios.length !== 1)
       continue;
     const { nome, pontos } = r.criterios[0];
-    if (nome !== 'Prova escrita') continue;
-    if (l.colecao === 'Guess What' && pontos === 20) {
-      Object.assign(l, { ativo: guessWhat(), rascunho: null });
-      avaliarTurmas(b, l);
-    } else if (l.colecao === 'Global Changer' && pontos === criterios[0].pontos)
-      r.unidades = UNIDADES_INFANTIS;
+    if (nome !== nova.criterios[0].nome || pontos !== nova.criterios[0].pontos) continue;
+    Object.assign(l, { ativo: nova, rascunho: null });
+    avaliarTurmas(b, l);
   }
 }
 function provasDoEspacio(b: Banco): void {
@@ -347,7 +353,7 @@ function livrosIniciais(): Livro[] {
       livro([8, 12, 13][i], `Global Changer ${v}`, 'Global Changer', {
         publico: 'INFANTIL',
         proximoId: [12, 13, null][i],
-        rascunho: globalChanger(),
+        ativo: globalChanger(),
       }),
     ),
     ...['A1', 'A2.1', 'A2.2', 'B1.1', 'B1.2'].map((v, i) =>
