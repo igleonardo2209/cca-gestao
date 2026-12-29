@@ -399,3 +399,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - **Guess What:** uma prova por unidade; prova escrita 20 (mínimo 8), Thematic Class 30, Workbook 30 (pelas tarefas de casa, D60) e Participação 20. Recuperação com total abaixo de 60 ou prova abaixo de 8.
 - **Global Changer:** uma prova por unidade; prova escrita 60 (mínimo 24), Thematic Class 10, Workbook 20 (pelas tarefas) e Participação 10. Recuperação com total abaixo de 60 ou prova abaixo de 24.
 - Na demonstração, só o rascunho de fábrica é completado; o que a equipe já preencheu fica como está.
+
+### D62 — Responsável técnico e atualizações depois do deploy oficial
+- Definido em 29/12/2026: o responsável técnico é o dono do projeto. O nome e o contato não entram aqui, porque o repositório é público; vão para a configuração do ambiente na fase 9.
+- Ele recebe os alertas de queda e de segurança, tem o acesso à hospedagem e aprova cada publicação.
+- Proposta para as fases 9 e 10: um ambiente de teste com dados fictícios e o oficial; mudança passa primeiro pelo de teste; backup e revisão de segurança antes de cada publicação oficial.
+- Continuam em aberto: um substituto para quando ele não puder atender e o encarregado de dados (LGPD).
