@@ -153,7 +153,7 @@ export interface OpcoesContrato {
     menor: boolean;
   };
   responsaveis: { id: number; nome: string; telefone: string }[];
-  cursos: { idioma: string; livro: string; turma: string; condicoes: Condicoes }[];
+  cursos: { idioma: string; livro: string; condicoes: Condicoes }[];
   /** Já preenchido com o cadastro e com o último contrato. */
   pessoa: PessoaDigitada;
   /** Tem contrato de outro ano: o mais provável é rematrícula. */

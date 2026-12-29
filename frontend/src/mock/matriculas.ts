@@ -150,7 +150,8 @@ function opcoes(b: Banco, a: AlunoGravado): OpcoesContrato {
     },
     responsaveis: responsaveis.map(({ id, nome, telefone }) => ({ id, nome, telefone })),
     cursos: cursosDe(b, a).map((x) => ({
-      ...x,
+      idioma: x.idioma,
+      livro: x.livro,
       // O material é de cada livro: só repete o preço combinado com este aluno se for o mesmo.
       condicoes: { ...(doAluno.filter((c) => c.livro === x.livro).at(-1)?.condicoes ?? padrao) },
     })),

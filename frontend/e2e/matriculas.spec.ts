@@ -15,6 +15,10 @@ test('secretaria renova, imprime, registra a assinatura com a cópia e cancela',
   await page.getByRole('link', { name: 'Renovar: Camila Teixeira, Inglês' }).click();
 
   await expect(page.getByLabel('Tipo')).toHaveValue('REMATRICULA');
+  // Só o idioma e o livro, sem a turma.
+  await expect(page.getByLabel('Curso', { exact: false }).first().locator('option')).toHaveText([
+    'Inglês: Interchange 2',
+  ]);
   await expect(page.getByLabel('Campanha')).toHaveValue(`CAMPANHA DE MATRÍCULAS ${ANO}`);
   await semProblemas(page);
   // Sem o CPF de quem assina, não passa.

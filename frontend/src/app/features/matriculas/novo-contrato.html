@@ -76,9 +76,7 @@
               <mat-label>{{ t('matriculas.curso') }}</mat-label>
               <select matNativeControl formControlName="idioma">
                 @for (x of o.cursos; track x.idioma) {
-                  <option [value]="x.idioma">
-                    {{ x.idioma }}: {{ x.livro }}{{ x.turma ? ' (' + x.turma + ')' : '' }}
-                  </option>
+                  <option [value]="x.idioma">{{ x.idioma }}: {{ x.livro }}</option>
                 }
               </select>
             </mat-form-field>
