@@ -104,7 +104,7 @@ ul {
   @include em-pe {
     &,
     &.largo {
-      grid-template: none / 1fr;
+      grid-template: none / minmax(0, 1fr);
     }
   }
 }
@@ -148,7 +148,7 @@ li {
 ul.poucos {
   grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
   @include em-pe {
-    grid-template: none / 1fr;
+    grid-template: none / minmax(0, 1fr);
   }
   li {
     padding: u(1) u(2);
@@ -157,6 +157,9 @@ ul.poucos {
   strong {
     font-size: u(2.8);
     white-space: normal;
+    @include em-pe {
+      font-size: u(2);
+    }
   }
   span {
     font-size: u(1.8);
