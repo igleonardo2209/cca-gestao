@@ -424,9 +424,10 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Emoji recente que o aparelho não desenha some da lista dele. Falta a bandeira de Sark, que a fonte ainda não tem.
 
 ### D66 — Reposição de aula por aluno
-- Regras da escola, 29/12/2026: a falta reposta **vira presença**; a reposição é uma aula com um professor, em dia e horário marcados; qualquer falta pode ser reposta, justificada ou não.
+- Regras da escola, 29/12/2026: a falta reposta **vira presença**; a reposição é uma aula com um professor, em dia e horário marcados; **só a falta justificada** pode ser reposta (mudança pedida no mesmo dia; antes eram todas).
 - A chamada guardada não muda. A troca acontece ao contar, em um só lugar (`situacoesDe`), e vale para frequência, alerta de 70%, boletim, documentos, dashboard e relatórios. No relatório de faltas, aparece como "Reposta".
 - Marcam: direção, coordenação, secretaria e professor (permissão `reposicoes:marcar`). O professor marca só para si, nas turmas dele. Confirma quem dá a reposição, a coordenação ou a direção, a partir do dia; a confirmação pode ser corrigida.
 - Recusa professor ocupado ou ausente e aluno em outra aula. Vários alunos podem repor juntos, no mesmo horário.
 - "Não veio" mantém a falta, que pode ser marcada de novo. Falta já reposta precisa ter a reposição corrigida antes de a chamada ser corrigida ou a aula excluída.
-- Podem ser repostas as faltas do ano ou do livro atual, de quem segue estudando o idioma. O professor recebe um aviso quando outra pessoa marca com ele.
+- Falta sem justificativa precisa ser justificada na chamada antes. Se uma correção tira a justificativa, a reposição marcada sai junto.
+- Podem ser repostas as faltas justificadas do ano ou do livro atual, de quem segue estudando o idioma. O professor recebe um aviso quando outra pessoa marca com ele.

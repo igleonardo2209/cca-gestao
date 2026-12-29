@@ -288,7 +288,15 @@ test('ficha da turma mostra as tarefas de casa: totais, quem fez e o que falta c
 test('reposição: marca, vê o conflito, confirma e a falta vira presença', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await registrar(page);
-  await page.getByRole('link', { name: 'Repor: Gabriela Souto' }).click();
+  // Só a falta justificada libera a reposição.
+  const repor = page.getByRole('link', { name: 'Repor: Gabriela Souto' });
+  const justificar = page.getByRole('button', { name: 'Justificar falta: Gabriela Souto' });
+  await expect(justificar).toBeVisible();
+  await expect(repor).toHaveCount(0);
+  await justificar.click();
+  await page.getByRole('dialog').getByLabel('Justificativa').fill('Atestado');
+  await page.getByRole('dialog').getByRole('button', { name: 'Justificar falta' }).click();
+  await repor.click();
   await expect(page).toHaveURL(/reposicoes\?aluno=\d+/);
   const desta = /^Marcar reposição: Gabriela Souto, 10\/03\/2027/;
   await page.getByRole('button', { name: desta }).click();
@@ -339,7 +347,7 @@ test('reposições no perfil do aluno e na página inicial do professor', async 
   await page.getByRole('button', { name: /^Cancelar: / }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar reposição' }).click();
   await expect(page.getByText('Nenhuma reposição marcada.')).toBeVisible();
-  await page.goto('/alunos/7');
+  await page.goto('/alunos/13');
   await expect(page.getByRole('heading', { name: 'Reposições' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Marcar reposição: / }).first()).toBeVisible();
   await semProblemas(page);

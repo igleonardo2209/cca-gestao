@@ -13,7 +13,6 @@ import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, hojeIso, simplificar } from '../../shared/formatos';
 import { DataAulaPipe } from '../frequencia/data-aula';
-import { TOM_PRESENCA } from '../frequencia/modelos';
 import { DadosJanelaReposicao, JanelaReposicao } from './janela-reposicao';
 import { DadosJanelaResultado, JanelaResultado } from './janela-resultado';
 import { Falta, PainelReposicoes, Reposicao, TOM_REPOSICAO } from './modelos';
@@ -63,7 +62,6 @@ export class ListaReposicoes {
   readonly mudou = output();
 
   protected readonly tom = (r: Reposicao) => TOM_REPOSICAO[r.situacao];
-  protected readonly tonsPresenca = TOM_PRESENCA;
   protected readonly hoje = hojeIso();
   protected readonly pagina = PAGINA;
   protected readonly limiteFaltas = signal(PAGINA);

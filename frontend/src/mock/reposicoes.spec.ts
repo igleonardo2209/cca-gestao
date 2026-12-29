@@ -58,7 +58,7 @@ describe('reposição por aluno', () => {
     b.configuracao.seguranca.senhaValidade = 0;
     b.reposicoes = [];
     entrar('professor');
-    chamada('AUSENTE');
+    chamada('JUSTIFICADO');
   });
   afterEach(() => vi.useRealTimers());
 
@@ -70,25 +70,26 @@ describe('reposição por aluno', () => {
     const p = confirmar(true, 'Diálogos da unidade 3');
     expect(p.passadas[0]).toMatchObject({ situacao: 'FEITA', feito: 'Diálogos da unidade 3' });
     expect(p.faltas.some((f) => f.alunoId === 7 && f.dataFalta === HOJE)).toBe(false);
-    expect(doAluno()).toMatchObject({ presencas: antes.presencas + 1, faltas: antes.faltas - 1 });
-    const { frequencia } = chamar<Aluno>('GET', 'alunos/7');
-    expect(frequencia[0].presencas).toBe(antes.presencas + 1);
-    const x = chamar<Aula>('GET', `turmas/1/aulas/${HOJE}`).alunos.find((a) => a.id === 7)!;
-    expect(x).toMatchObject({ situacao: 'AUSENTE', reposicao: { data: SEXTA, feita: true } });
-  });
-
-  it('falta justificada também pode ser reposta, e entra como presença', () => {
-    b.aulas = b.aulas.filter((a) => a.data !== HOJE);
-    chamada('JUSTIFICADO');
-    const antes = doAluno();
-    marcar();
-    agora(SEXTA);
-    confirmar(true);
     expect(doAluno()).toMatchObject({
       presencas: antes.presencas + 1,
       justificadas: antes.justificadas - 1,
       faltas: antes.faltas,
     });
+    const { frequencia } = chamar<Aluno>('GET', 'alunos/7');
+    expect(frequencia[0].presencas).toBe(antes.presencas + 1);
+    const x = chamar<Aula>('GET', `turmas/1/aulas/${HOJE}`).alunos.find((a) => a.id === 7)!;
+    expect(x).toMatchObject({ situacao: 'JUSTIFICADO', reposicao: { data: SEXTA, feita: true } });
+  });
+
+  it('falta sem justificativa não pode ser reposta; depois de justificada, pode', () => {
+    b.aulas = b.aulas.filter((a) => a.data !== HOJE);
+    chamada('AUSENTE');
+    const minhas = () => chamar('GET', 'reposicoes?aluno=7').faltas.map((f) => f.dataFalta);
+    expect(minhas()).not.toContain(HOJE);
+    expect(falha(() => marcar())).toBe('reposicao_sem_falta');
+    chamar('POST', `turmas/1/aulas/${HOJE}/justificativas`, { alunoId: 7, texto: 'Atestado' });
+    expect(minhas()).toContain(HOJE);
+    expect(falha(() => marcar())).toBe('aceitou');
   });
 
   it('não veio: a falta continua, pode ser marcada de novo e não é reposta duas vezes', () => {
@@ -99,7 +100,10 @@ describe('reposição por aluno', () => {
       situacao: 'FALTOU',
       feito: '',
     });
-    expect(doAluno().faltas).toBe(antes.faltas);
+    expect(doAluno()).toMatchObject({
+      presencas: antes.presencas,
+      justificadas: antes.justificadas,
+    });
     marcar({ data: '2027-03-19' });
     expect(falha(() => marcar())).toBe('reposicao_sem_falta');
     const primeira = b.reposicoes[0].id;
@@ -114,7 +118,10 @@ describe('reposição por aluno', () => {
     agora(SEXTA);
     confirmar(true);
     confirmar(false);
-    expect(doAluno().faltas).toBe(antes.faltas);
+    expect(doAluno()).toMatchObject({
+      presencas: antes.presencas,
+      justificadas: antes.justificadas,
+    });
   });
 
   it('recusa conflito de professor e de aluno, ausência e dados errados', () => {
@@ -158,9 +165,11 @@ describe('reposição por aluno', () => {
     marcar();
     const outra = b.aulas.find(
       (a) =>
-        a.turmaId === 1 && a.presencas.some((p) => p.alunoId !== 7 && p.situacao !== 'PRESENTE'),
+        a.turmaId === 1 && a.presencas.some((p) => p.alunoId !== 7 && p.situacao === 'JUSTIFICADO'),
     )!;
-    const { alunoId } = outra.presencas.find((p) => p.alunoId !== 7 && p.situacao !== 'PRESENTE')!;
+    const { alunoId } = outra.presencas.find(
+      (p) => p.alunoId !== 7 && p.situacao === 'JUSTIFICADO',
+    )!;
     const falta = { alunoId, turmaId: 1, dataFalta: outra.data };
     expect(falha(() => marcar({ inicio: '16:30', fim: '17:30' }, falta))).toBe(
       'reposicao_professor_ocupado',
@@ -171,9 +180,9 @@ describe('reposição por aluno', () => {
   it('professor marca só para si e nas turmas dele; quem dá a aula ou a gestão confirma', () => {
     expect(chamar('GET', 'reposicoes').professores.map((p) => p.id)).toEqual([1]);
     const alheia = b.aulas.find(
-      (a) => a.turmaId === 4 && a.presencas.some((p) => p.situacao === 'AUSENTE'),
+      (a) => a.turmaId === 4 && a.presencas.some((p) => p.situacao === 'JUSTIFICADO'),
     )!;
-    const { alunoId } = alheia.presencas.find((p) => p.situacao === 'AUSENTE')!;
+    const { alunoId } = alheia.presencas.find((p) => p.situacao === 'JUSTIFICADO')!;
     const falta = { alunoId, turmaId: 4, dataFalta: alheia.data };
     expect(falha(() => marcar({}, falta))).toBe('reposicao_sem_falta');
     // A secretaria põe o professor para repor a aula de uma turma que não é dele.
@@ -230,6 +239,16 @@ describe('reposição por aluno', () => {
     expect(b.correcoes.some((c) => c.data === HOJE)).toBe(false);
     confirmar(false);
     correcao();
+    expect(b.reposicoes).toEqual([]);
+  });
+
+  it('perder a justificativa por correção tira a reposição marcada', () => {
+    marcar();
+    entrar('coordenacao');
+    chamar('POST', `turmas/1/aulas/${HOJE}/correcoes`, {
+      presencas: [{ alunoId: 7, situacao: 'AUSENTE', justificativa: '' }],
+      motivo: '',
+    });
     expect(b.reposicoes).toEqual([]);
   });
 

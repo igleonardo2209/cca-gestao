@@ -1,6 +1,6 @@
 import {
   DadosReposicao,
-  FaltaARepor,
+  Falta,
   MAX_FEITO,
   PainelReposicoes,
   Reposicao,
@@ -50,8 +50,8 @@ function falta(b: Banco, alunoId: number, turmaId: number, dataFalta: string) {
   };
 }
 
-/** Faltas do ano ou do livro atual, de quem segue estudando o idioma, sem reposição marcada nem feita. */
-function faltasARepor(b: Banco, turmas: TurmaGravada[]): FaltaARepor[] {
+/** Faltas justificadas do ano ou do livro atual, de quem segue estudando o idioma, sem reposição marcada nem feita. */
+function faltasARepor(b: Banco, turmas: TurmaGravada[]): Falta[] {
   const ano = `${new Date().getFullYear()}-01-01`;
   return b.aulas
     .flatMap((a) => {
@@ -60,13 +60,13 @@ function faltasARepor(b: Banco, turmas: TurmaGravada[]): FaltaARepor[] {
       return a.presencas
         .filter(
           (p) =>
-            p.situacao !== 'PRESENTE' &&
+            p.situacao === 'JUSTIFICADO' &&
             b.turmas.some((x) => x.idioma === t.idioma && emTurma(x, p.alunoId)) &&
             daFalta(b, { alunoId: p.alunoId, turmaId: t.id, dataFalta: a.data }).every(
               (r) => r.situacao === 'FALTOU',
             ),
         )
-        .map((p) => ({ ...falta(b, p.alunoId, t.id, a.data), situacao: p.situacao }));
+        .map((p) => falta(b, p.alunoId, t.id, a.data));
     })
     .sort(
       (x, y) => y.dataFalta.localeCompare(x.dataFalta) || x.aluno.localeCompare(y.aluno, 'pt-BR'),
@@ -232,7 +232,7 @@ function confirmar(b: Banco, r: ReposicaoGravada, veio: unknown, texto: unknown)
 }
 
 /**
- * A falta deixa de existir, por correção ou porque a aula foi excluída. Reposição já feita impede:
+ * A falta deixa de existir ou perde a justificativa, por correção ou porque a aula foi excluída. Reposição já feita impede:
  * primeiro se corrige a reposição. As outras saem junto.
  */
 export function soltarReposicoes(b: Banco, a: AulaGravada, alunos: number[]): void {

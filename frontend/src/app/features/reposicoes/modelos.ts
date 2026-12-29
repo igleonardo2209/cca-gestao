@@ -1,5 +1,3 @@
-import type { Presenca } from '../frequencia/modelos';
-
 export const MAX_FEITO = 500;
 /** Quando e com quem o aluno vai repor. */
 export interface DadosReposicao {
@@ -24,9 +22,6 @@ export interface Falta {
   /** O que foi ensinado nela, para quem vai repor. */
   perdeu: string;
 }
-export interface FaltaARepor extends Falta {
-  situacao: Presenca;
-}
 export interface Reposicao extends Falta, DadosReposicao {
   id: number;
   professor: string;
@@ -41,7 +36,8 @@ export interface PainelReposicoes {
   podeMarcar: boolean;
   /** Quem pode dar a reposição. O professor só marca para si. */
   professores: { id: number; nome: string; idiomas: string[] }[];
-  faltas: FaltaARepor[];
+  /** Só as justificadas podem ser repostas. */
+  faltas: Falta[];
   marcadas: Reposicao[];
   passadas: Reposicao[];
 }

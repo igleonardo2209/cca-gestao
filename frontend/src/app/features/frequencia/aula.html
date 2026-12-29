@@ -140,7 +140,7 @@
                   </span>
                 </span>
                 <span class="acoes">
-                  @if (podeRepor && x.situacao !== 'PRESENTE' && !x.reposicao) {
+                  @if (podeRepor && x.situacao === 'JUSTIFICADO' && !x.reposicao) {
                     <a
                       mat-stroked-button
                       routerLink="/frequencia/reposicoes"

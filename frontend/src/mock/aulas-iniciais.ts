@@ -70,7 +70,7 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
   const ultima = aulas.filter((a) => a.turmaId === 3).at(-1);
   const p = ultima?.presencas.find((x) => x.situacao === 'PRESENTE');
   const comFalta = aulas
-    .filter((a) => a.turmaId === 1 && a.presencas.some((x) => x.situacao === 'AUSENTE'))
+    .filter((a) => a.turmaId === 1 && a.presencas.some((x) => x.situacao === 'JUSTIFICADO'))
     .at(-1);
   return {
     aulas,
@@ -78,7 +78,7 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
       ? [
           {
             id: 1,
-            alunoId: comFalta.presencas.find((x) => x.situacao === 'AUSENTE')!.alunoId,
+            alunoId: comFalta.presencas.find((x) => x.situacao === 'JUSTIFICADO')!.alunoId,
             turmaId: 1,
             dataFalta: comFalta.data,
             professorId: b.turmas.find((t) => t.id === 1)!.professorId,

@@ -437,8 +437,8 @@ function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: U
   });
 }
 
-const viramPresenca = (mudancas: CorrecaoGravada['mudancas']) =>
-  mudancas.filter((m) => m.para === 'PRESENTE').map((m) => m.alunoId);
+const semJustificativa = (mudancas: CorrecaoGravada['mudancas']) =>
+  mudancas.filter((m) => m.para !== 'JUSTIFICADO').map((m) => m.alunoId);
 
 const pendente = (b: Banco, a: AulaGravada) =>
   b.correcoes.find(
@@ -446,7 +446,7 @@ const pendente = (b: Banco, a: AulaGravada) =>
   );
 
 function aplicar(b: Banco, a: AulaGravada, c: CorrecaoGravada): void {
-  soltarReposicoes(b, a, viramPresenca(c.mudancas));
+  soltarReposicoes(b, a, semJustificativa(c.mudancas));
   for (const m of c.mudancas)
     Object.assign(
       a.presencas.find((p) => p.alunoId === m.alunoId)!,
