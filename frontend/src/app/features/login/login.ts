@@ -24,6 +24,8 @@ import {
   mdiPhoneOutline,
   mdiShieldKeyOutline,
   mdiTelevision,
+  mdiWeatherNight,
+  mdiWeatherSunny,
 } from '@mdi/js';
 import { firstValueFrom } from 'rxjs';
 import { ambiente } from '../../config/ambiente';
@@ -68,6 +70,8 @@ export class Login {
     mostrar: mdiEyeOutline,
     ocultar: mdiEyeOffOutline,
     codigo: mdiShieldKeyOutline,
+    lua: mdiWeatherNight,
+    sol: mdiWeatherSunny,
     DIRECAO: mdiAccountTieOutline,
     COORDENACAO: mdiClipboardTextOutline,
     SECRETARIA: mdiPhoneOutline,

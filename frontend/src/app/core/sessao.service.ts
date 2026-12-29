@@ -20,6 +20,8 @@ export class SessaoService {
   private readonly preferencias = inject(PreferenciasService);
   private readonly estado = signal<Sessao | null>(null);
   private consulta?: Promise<Sessao | null>;
+  /** O que a pessoa mudou na tela de entrada: continua valendo depois de entrar. */
+  private escolhido: Partial<Preferencias> = {};
 
   readonly atual = this.estado.asReadonly();
   readonly menu = computed(() => menuPermitido(this.estado()?.permissoes ?? {}));
@@ -74,7 +76,10 @@ export class SessaoService {
     const anterior = this.preferencias.atual();
     const nova = { ...anterior, ...mudanca };
     this.preferencias.aplicar(nova);
-    if (!this.estado()) return;
+    if (!this.estado()) {
+      this.escolhido = { ...this.escolhido, ...mudanca };
+      return;
+    }
     try {
       await firstValueFrom(this.http.put('/api/conta/preferencias', nova));
     } catch (e) {
@@ -89,7 +94,13 @@ export class SessaoService {
 
   private iniciar(s: Sessao): Sessao {
     this.estado.set(s);
+    const escolhido = this.escolhido;
+    this.escolhido = {};
     this.preferencias.aplicar(s.preferencias);
+    const chaves = Object.keys(escolhido) as (keyof Preferencias)[];
+    // Se não der para guardar na conta, fica a preferência que já estava nela.
+    if (chaves.some((k) => escolhido[k] !== s.preferencias[k]))
+      this.preferir(escolhido).catch(() => undefined);
     return s;
   }
 

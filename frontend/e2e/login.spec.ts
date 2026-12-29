@@ -36,9 +36,38 @@ test('tela de entrada: mostrar a senha, avisos de erro e troca de idioma', async
   }
 });
 
-test('tela de entrada no tema escuro', async ({ page }) => {
+test('tema e idioma escolhidos na entrada continuam depois de entrar', async ({ page }) => {
+  const html = page.locator('html');
   await page.goto('/entrar');
   await expect(page.getByRole('button', { name: 'Direção', exact: true })).toBeVisible();
-  await page.evaluate(() => document.documentElement.classList.add('escuro'));
+  await expect(html).not.toHaveClass(/escuro/);
+  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+  await expect(html).toHaveClass(/escuro/);
   await semProblemas(page);
+  await page.reload();
+  await expect(html).toHaveClass(/escuro/);
+  await page.getByRole('button', { name: 'Usar tema claro' }).click();
+  await expect(html).not.toHaveClass(/escuro/);
+
+  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: 'Management', exact: true }).click();
+  await expect(page).toHaveURL(/dashboard/);
+  await expect(html).toHaveClass(/escuro/);
+  await expect(html).toHaveAttribute('lang', 'en');
+  // Ficou guardado na conta, e não só nesta página.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.entries(localStorage).some(
+          ([k, v]) =>
+            k !== 'cca.preferencias' &&
+            v.includes('"tema":"escuro"') &&
+            v.includes('"idioma":"en"'),
+        ),
+      ),
+    )
+    .toBe(true);
+  await page.reload();
+  await expect(html).toHaveClass(/escuro/);
 });

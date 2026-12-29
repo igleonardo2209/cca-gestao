@@ -12,17 +12,32 @@
   </div>
 
   <main>
-    <div class="idiomas" role="group" [attr.aria-label]="t('preferencias.idioma')">
-      @for (i of idiomas; track i.codigo) {
-        <button
-          type="button"
-          [attr.lang]="i.codigo"
-          [attr.aria-pressed]="preferencias().idioma === i.codigo"
-          (click)="sessao.preferir({ idioma: i.codigo })"
-        >
-          {{ i.nome }}
-        </button>
-      }
+    <div class="aparencia">
+      <div class="idiomas" role="group" [attr.aria-label]="t('preferencias.idioma')">
+        @for (i of idiomas; track i.codigo) {
+          <button
+            type="button"
+            [attr.lang]="i.codigo"
+            [attr.aria-pressed]="preferencias().idioma === i.codigo"
+            (click)="sessao.preferir({ idioma: i.codigo })"
+          >
+            {{ i.nome }}
+          </button>
+        }
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        class="tema"
+        [attr.aria-label]="
+          t(
+            preferencias().tema === 'claro' ? 'preferencias.usar_escuro' : 'preferencias.usar_claro'
+          )
+        "
+        (click)="sessao.preferir({ tema: preferencias().tema === 'claro' ? 'escuro' : 'claro' })"
+      >
+        <cca-icone [desenho]="preferencias().tema === 'claro' ? icones.lua : icones.sol" />
+      </button>
     </div>
 
     @if (etapa() === 'senha') {
