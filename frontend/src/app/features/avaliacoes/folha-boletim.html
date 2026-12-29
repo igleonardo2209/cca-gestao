@@ -184,7 +184,9 @@
 
     <div class="assinaturas">
       <p>{{ t('boletim.assinatura_coordenacao') }}</p>
-      <p>{{ t('boletim.assinatura_responsaveis') }}</p>
+      @if (!anexo()) {
+        <p>{{ t('boletim.assinatura_responsaveis') }}</p>
+      }
     </div>
 
     <footer>

@@ -453,7 +453,12 @@ footer {
       padding: 0 calc(190 * var(--u)) 0 calc(20 * var(--u));
     }
     .aguia {
-      width: calc(215 * var(--u));
+      /* Na altura do cabeçalho, para ficar no meio, alinhada com a logo e o título. */
+      top: calc(42 * var(--u));
+      right: calc(21 * var(--u));
+      width: calc(185 * var(--u));
+      height: calc(130 * var(--u));
+      object-fit: contain;
     }
     .logo {
       width: calc(275 * var(--u));
@@ -520,8 +525,8 @@ footer {
       font-size: max(var(--piso), calc(25 * var(--u)));
     }
     .assinaturas {
-      padding-inline: calc(20 * var(--u));
-      gap: 0 calc(80 * var(--u));
+      grid-template-columns: 50%;
+      justify-content: center;
     }
     footer {
       gap: calc(6 * var(--u)) calc(22 * var(--u));

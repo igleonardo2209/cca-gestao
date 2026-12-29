@@ -83,6 +83,9 @@ test('certificado em uma página; histórico com os boletins, uma página por an
   await expect(boletins.nth(1)).toContainText('Interchange 1');
   await expect(boletins.getByRole('heading', { name: 'Boletim escolar' })).toHaveCount(2);
   await expect(boletins.nth(0)).toContainText('Emitido em: ');
+  // No histórico só a coordenação assina.
+  await expect(boletins.getByText('Assinatura da coordenação')).toHaveCount(2);
+  await expect(boletins.getByText('Assinatura dos pais ou responsáveis')).toHaveCount(0);
   await semProblemas(page);
   if (info.project.name === 'computador') {
     expect(await paginas()).toEqual({ n: 3, deitada: false });
