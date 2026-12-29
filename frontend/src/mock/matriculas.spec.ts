@@ -207,7 +207,7 @@ describe('matrícula e rematrícula com contrato', () => {
       expect(comLivro(nome), nome).toEqual([19990, 4000]);
     expect(comLivro('Espacio Joven A1')).toEqual([19990, 4000]);
     expect(comLivro('Guess What III')).toEqual([17990, 4000]);
-    expect(comLivro('Pippa')).toEqual([17990, 4000]);
+    expect(comLivro('Pippa and Pop II')).toEqual([17990, 4000]);
   });
   it('o valor do livro é de cada contrato, e não do modelo', () => {
     const o = chamar<OpcoesContrato>('GET', 'matriculas/opcoes/3');
@@ -215,7 +215,7 @@ describe('matrícula e rematrícula com contrato', () => {
     expect(falha(() => emitir({}, { material: undefined }))).toBe('dados_invalidos');
     expect(emitir({}, { material: 25050 }).texto).toContain('R$ 250,50');
   });
-  it('coleção nova pede o modelo; Pippa já está no segundo', () => {
+  it('coleção nova pede o modelo; Pippa and Pop já está no segundo', () => {
     const livro = b.livros.find(
       (l) => l.id === adulto().percursos.find((p) => p.situacao === 'EM_CURSO')!.livroId,
     )!;
@@ -223,7 +223,7 @@ describe('matrícula e rematrícula com contrato', () => {
     expect(falha(() => emitir())).toBe('dados_invalidos');
     expect(emitir({ modeloId: 2 }).condicoes.parcela).toBe(17990);
     b.contratos = [];
-    livro.colecao = ' pippa ';
+    livro.colecao = ' pippa and pop ';
     // Com a coleção em um modelo, a escolha não vale.
     expect(emitir({ modeloId: 1 }).condicoes.parcela).toBe(17990);
   });

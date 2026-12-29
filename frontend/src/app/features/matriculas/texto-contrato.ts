@@ -144,8 +144,8 @@ export const contratoInicial = (): ConfiguracaoContrato => ({
     },
     {
       id: 2,
-      nome: 'Contrato 2 – Pippa e Guess What',
-      colecoes: ['Pippa', 'Guess What'],
+      nome: 'Contrato 2 – Pippa and Pop e Guess What',
+      colecoes: ['Pippa and Pop', 'Guess What'],
       condicoes: { ...CONDICOES, parcela: 17_990 },
     },
   ],

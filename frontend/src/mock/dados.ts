@@ -271,21 +271,23 @@ const pippa = () =>
     { ...criterio('Workbook', 30), tarefas: true },
     criterio('Atividade extra', 10),
   ]);
-const livroPippa = (id: number): Livro => ({
-  id,
-  nome: 'Pippa',
-  colecao: 'Pippa',
-  idioma: 'Inglês',
-  nivel: null,
-  publico: 'INFANTIL',
-  editora: '',
-  descricao: '',
-  paginas: null,
-  proximoId: null,
-  disponivel: true,
-  ativo: pippa(),
-  rascunho: null,
-});
+/** Os três volumes em sequência, com números a partir de `id`. */
+const livrosPippa = (id: number): Livro[] =>
+  ['I', 'II', 'III'].map((v, i) => ({
+    id: id + i,
+    nome: `Pippa and Pop ${v}`,
+    colecao: 'Pippa and Pop',
+    idioma: 'Inglês',
+    nivel: null,
+    publico: 'INFANTIL',
+    editora: '',
+    descricao: '',
+    paginas: null,
+    proximoId: i < 2 ? id + i + 1 : null,
+    disponivel: true,
+    ativo: pippa(),
+    rascunho: null,
+  }));
 
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
@@ -306,7 +308,7 @@ export function migrar(b: Banco): Banco | null {
 /** Quem já cadastrou o Pippa por conta própria fica com o seu. */
 function comPippa(b: Banco): void {
   if (!b.livros.some((l) => /pippa/i.test(`${l.nome} ${l.colecao}`)))
-    b.livros.push(livroPippa(proximoId(b.livros)));
+    b.livros.push(...livrosPippa(proximoId(b.livros)));
 }
 /** Os dados oficiais só entram onde a escola ainda não escreveu nada. */
 function comContratos(b: Banco): void {
@@ -502,7 +504,7 @@ function livrosIniciais(): Livro[] {
         ativo: espacio(v),
       }),
     ),
-    livroPippa(18),
+    ...livrosPippa(18),
   ];
 }
 

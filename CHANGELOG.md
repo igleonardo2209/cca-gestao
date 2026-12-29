@@ -18,7 +18,7 @@
 ### Adicionado
 - Matrícula e rematrícula com o contrato da escola: campos para preencher, prévia, numeração, impressão, assinatura com cópia anexada e cancelamento. Texto e valores sugeridos em Configurações. Dados da escola preenchidos com os do contrato.
 - Contrato com dois modelos de mensalidade fixa; desconto e valor do livro digitados em cada contrato.
-- Livro Pippa: 9 unidades, sem prova (participação, comportamento, workbook e atividade extra).
+- Pippa and Pop I, II e III: 9 unidades, sem prova (participação, comportamento, workbook e atividade extra).
 - Histórico escolar com todos os boletins do aluno no mesmo arquivo, em pé, uma página por ano letivo.
 - Reposição de aula por aluno: marcar, remarcar, confirmar e ver o histórico. A falta reposta conta como presença.
 - Escolha de qualquer bandeira ou emoji para a turma, com categorias e busca.

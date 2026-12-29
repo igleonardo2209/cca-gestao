@@ -469,9 +469,15 @@ describe('observações do professor sobre o aluno', () => {
     },
   );
 
-  it('Pippa: 9 unidades sem prova, só com o total de 60 para passar', () => {
-    const { ativo, colecao } = bancoInicial().livros.find((l) => l.nome === 'Pippa')!;
-    expect(colecao).toBe('Pippa');
+  it('Pippa and Pop: 9 unidades sem prova, só com o total de 60 para passar', () => {
+    const volumes = bancoInicial().livros.filter((l) => l.colecao === 'Pippa and Pop');
+    expect(volumes.map((l) => [l.id, l.nome, l.proximoId])).toEqual([
+      [18, 'Pippa and Pop I', 19],
+      [19, 'Pippa and Pop II', 20],
+      [20, 'Pippa and Pop III', null],
+    ]);
+    const { ativo } = volumes[0];
+    expect(volumes.every((l) => JSON.stringify(l.ativo) === JSON.stringify(ativo))).toBe(true);
     expect(ativo).toMatchObject({ unidades: 9, unidadesPorProva: 1, mediaMinima: 60 });
     expect(ativo!.criterios.map((c) => [c.nome, c.pontos, c.minimo, !!c.tarefas])).toEqual([
       ['Participação', 20, null, false],
@@ -501,15 +507,15 @@ describe('observações do professor sobre o aluno', () => {
     expect(doAluno(7)).toMatchObject({ total: 59, situacao: 'RECUPERACAO', abaixo: [] });
   });
 
-  it('da versão 27: entra o Pippa, menos para quem já cadastrou o seu', () => {
+  it('da versão 27: entra o Pippa and Pop, menos para quem já cadastrou o seu', () => {
     const antiga = structuredClone(b);
     antiga.versao = 27;
-    antiga.livros = antiga.livros.filter((l) => l.nome !== 'Pippa');
+    antiga.livros = antiga.livros.filter((l) => l.colecao !== 'Pippa and Pop');
     const propria = structuredClone(antiga);
-    propria.livros[0].nome = 'Pippa and Pop 1';
+    propria.livros[0].nome = 'Pippa 1';
     const novo = migrar(antiga)!;
-    expect(novo.livros).toHaveLength(18);
-    expect(novo.livros.at(-1)).toMatchObject({ id: 18, nome: 'Pippa' });
+    expect(novo.livros).toHaveLength(20);
+    expect(novo.livros.at(-1)).toMatchObject({ id: 20, nome: 'Pippa and Pop III' });
     expect(migrar(propria)!.livros).toHaveLength(17);
   });
 });
