@@ -20,9 +20,9 @@ Dentro de `frontend/`:
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 444 aprovados |
-| Navegador, computador, tablet e celular | 569 aprovados e 1 pulado |
-| Motor do Safari | 68 aprovados |
+| Regras (`npm test`) | 451 aprovados |
+| Navegador, computador, tablet e celular | 575 aprovados e 1 pulado |
+| Motor do Safari | 69 aprovados |
 
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
