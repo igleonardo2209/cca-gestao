@@ -204,7 +204,7 @@ T['professores e funcionários em cartões'] = async (f) => {
   await f.achar('texto', 'Resultados: 3');
   await f.ok('professores em cartões');
   await f.foto('professores-cartoes');
-  await f.tocar('link', 'Peru');
+  await f.tocar('link', /Peru/);
   await f.achar('titulo', /Peru/);
   await f.ok('turma aberta pelo cartão do professor');
   await f.ir('/professores');
@@ -552,7 +552,7 @@ T['turmas: cartões, busca e lista'] = async (f) => {
   await f.tocar('botao', 'Cartões');
   await f.escrever('Buscar', 'renata');
   await f.achar('texto', 'Resultados: 1');
-  await f.tocar('link', 'Peru');
+  await f.tocar('link', /Peru/);
   await f.achar('titulo', /Peru/);
 };
 T['notas e frequência: turmas em cartões'] = async (f) => {
