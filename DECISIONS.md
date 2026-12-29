@@ -249,6 +249,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - A prévia não numera. Ao emitir, o documento recebe número sequencial no ano (`0001/2027`) e guarda o que dizia: a segunda via sai igual, mesmo que o cadastro mude. Só a logo é a atual. O PDF não é guardado.
 - Certificado cujo resultado foi reaberto ou mudou aparece como sem validade e não se imprime. O registro fica.
 - O texto é fixo em português, qualquer que seja o idioma da tela. O certificado é em inglês e segue o modelo impresso que a escola já entrega: papel deitado, cantos azul e vermelho, faixa com o livro.
+- Em 29/12/2026 a escola viu duas versões mais decoradas do certificado, uma em dourado e outra em azul e vermelho, e preferiu manter a atual. As duas não foram publicadas e ficam na branch `claude/certificado-decorado`.
 - Assinatura sempre à mão, em espaço próprio. Nada de assinatura digitalizada.
 - Na demonstração, todo documento sai marcado como sem validade.
 - Até existir o servidor, o PDF sai pela impressão do navegador (D17).
