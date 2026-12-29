@@ -76,6 +76,40 @@ test('a escola completa o livro e o horário de uma turma', async ({ page }) => 
   await expect(page.getByText('19:00–20:30').first()).toBeVisible();
 });
 
+test('Coordenador/Professor tem acesso próprio e dá aula na turma que recebe', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
+  await page.goto('/entrar');
+  await expect(page.locator('.cargos button')).toHaveText([
+    'Direção',
+    'Coordenação',
+    'Coordenador/Professor',
+    'Secretaria',
+    'Professor',
+    'Painéis',
+  ]);
+  await semProblemas(page);
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/turmas/1/editar');
+  await page.getByLabel('Professor titular').selectOption({ label: 'Coordenador/Professor CCA' });
+  await page.getByLabel('Livro', { exact: true }).selectOption({ label: 'Interchange 1 (A2)' });
+  await page.getByRole('button', { name: 'Adicionar horário' }).click();
+  await page.getByLabel('Início', { exact: true }).fill('19:00');
+  await page.getByLabel('Fim', { exact: true }).fill('20:30');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('heading', { name: /NEVADA/ })).toBeVisible();
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    b.sessao = null;
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
+  await page.goto('/entrar');
+  await page.getByRole('button', { name: 'Coordenador/Professor', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Sua próxima aula' })).toBeVisible();
+  await expect(page.getByText('NEVADA').first()).toBeVisible();
+  await page.goto('/turmas');
+  await expect(page.getByText('Resultados: 46')).toBeVisible();
+});
+
 test('recomeçar pede confirmação', async ({ page }) => {
   await page.goto('/entrar');
   await page.getByRole('button', { name: 'Apagar tudo e recomeçar' }).click();

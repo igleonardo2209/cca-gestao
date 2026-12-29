@@ -49,7 +49,7 @@ import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
 import { rotasClube } from './clube';
 import { rotasGerador } from './gerador';
-import { soDaEscola } from './sem-exemplos';
+import { contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
 import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
@@ -58,7 +58,9 @@ import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
 const CONTAS_DEMO = [
-  ...['direcao', 'coordenacao', 'secretaria', 'professor'].map((c) => `${c}@demo.example`),
+  ...['direcao', 'coordenacao', 'coordenador.professor', 'secretaria', 'professor'].map(
+    (c) => `${c}@demo.example`,
+  ),
   'ccapainelrecep',
 ];
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
@@ -75,8 +77,11 @@ export function lerBanco(): Banco {
     // A troca pelos dados da escola foi na versão 30 e só acontece uma vez.
     const comFicticios = b && b.versao < 30;
     const migrado = b && migrar(b);
-    if (migrado)
-      return comExemplos() || !comFicticios ? migrado : soDaEscola(migrado, bancoDeExemplos());
+    if (migrado && !comExemplos()) {
+      if (comFicticios) return soDaEscola(migrado, bancoDeExemplos());
+      contaCoordenadorProfessor(migrado);
+    }
+    if (migrado) return migrado;
   } catch {
     // Conteúdo ilegível: recomeça do início.
   }
@@ -107,6 +112,7 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     // Só as contas de exemplo: as que a direção criar ficam com a senha entregue à pessoa.
     return b.usuarios
       .filter((u) => CONTAS_DEMO.includes(u.email))
+      .sort((x, y) => CONTAS_DEMO.indexOf(x.email) - CONTAS_DEMO.indexOf(y.email))
       .map(({ email, senha, cargo }) => ({ email, senha, cargo }));
   if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, novoBanco());
 

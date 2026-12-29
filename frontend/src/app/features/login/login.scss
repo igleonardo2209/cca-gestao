@@ -163,7 +163,7 @@ button[matSuffix] {
   margin-top: -8px;
   font-size: 0.875rem;
 }
-/* Três em cima e dois embaixo, sempre fechando a largura. */
+/* Cinco: três em cima e dois embaixo. Seis: dois por linha. Sempre fechando a largura. */
 .cargos {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -187,7 +187,8 @@ button[matSuffix] {
   font-weight: 600;
   cursor: pointer;
 }
-.cargos button:nth-child(n + 4) {
+.cargos button:nth-child(n + 4),
+.cargos:has(> :nth-child(6)) button {
   grid-column: span 3;
 }
 .cargos cca-icone {
@@ -256,7 +257,16 @@ button[matSuffix] {
     padding-block: 14px;
   }
   .quadro {
-    padding: 22px 28px;
+    padding: 18px 28px;
+  }
+  .cargos {
+    gap: 6px;
+  }
+  .cargos button {
+    min-height: 44px;
+  }
+  .demo {
+    gap: 8px;
   }
 }
 

@@ -134,10 +134,11 @@
         <h2 id="demo-titulo">{{ t('demo.titulo') }}</h2>
         <p class="suave">{{ t('demo.texto') }}</p>
         <div class="cargos">
-          @for (c of contas(); track c.cargo) {
+          @for (c of contas(); track c.email) {
             <button type="button" [disabled]="enviando()" (click)="entrarComo(c)">
               <cca-icone [desenho]="icones[c.cargo]" />
-              {{ t('cargos.' + c.cargo) }}
+              <!-- Nome comprido quebra só depois da barra. -->
+              <span [innerHTML]="t('cargos.' + c.cargo).replace('/', '/<wbr>')"></span>
             </button>
           }
         </div>

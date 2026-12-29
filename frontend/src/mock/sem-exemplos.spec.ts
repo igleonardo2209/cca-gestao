@@ -39,6 +39,7 @@ describe('primeira vez', () => {
       'Bia',
       'Melissa',
       'Deusene',
+      'Coordenador/Professor CCA',
     ]);
     expect(b.equipe[3].codigo).toBe('PROF001');
     for (const lista of [
@@ -64,13 +65,30 @@ describe('primeira vez', () => {
     expect(b.eventos.length).toBeGreaterThan(20);
   });
 
-  it('os cinco acessos prontos continuam, e o de professor mostra as turmas de Amanda', () => {
+  it('os seis acessos prontos continuam, e o de professor mostra as turmas de Amanda', () => {
     const b = bancoInicial();
-    expect(chamar<unknown[]>(b, 'GET', 'demo/contas')).toHaveLength(5);
+    expect(chamar<unknown[]>(b, 'GET', 'demo/contas')).toHaveLength(6);
     for (const conta of ['direcao', 'coordenacao', 'secretaria'])
       expect(entrar(b, conta).nome).toMatch(/ CCA$/);
     expect(entrar(b, 'professor').nome).toBe('Amanda');
     expect(chamar<unknown[]>(b, 'GET', 'turmas')).toHaveLength(13);
+    // Vê a escola toda, e nenhuma turma é dele até alguém colocar.
+    expect(entrar(b, 'coordenador.professor').nome).toBe('Coordenador/Professor CCA');
+    expect(chamar<unknown[]>(b, 'GET', 'turmas')).toHaveLength(46);
+  });
+
+  it('quem já usava o sistema da escola ganha o acesso de Coordenador/Professor uma vez só', () => {
+    const b = bancoInicial();
+    b.versao = 31;
+    b.equipe = b.equipe.filter((c) => c.nome !== 'Coordenador/Professor CCA');
+    b.usuarios = b.usuarios.filter((u) => u.cargo !== 'COORDENACAO_PROFESSOR');
+    b.turmas[0].nome = 'Mudada pela escola';
+    guardar(b);
+    const n = lerBanco();
+    expect(n.turmas[0].nome).toBe('Mudada pela escola');
+    expect(entrar(n, 'coordenador.professor').nome).toBe('Coordenador/Professor CCA');
+    guardar(n);
+    expect(lerBanco()).toEqual(n);
   });
 
   it('o primeiro aluno recebe o primeiro código', () => {

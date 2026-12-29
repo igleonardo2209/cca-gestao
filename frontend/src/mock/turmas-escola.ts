@@ -137,7 +137,7 @@ export function turmasDaEscola(b: Pick<Banco, 'livros' | 'equipe' | 'turmas'>): 
 const CAPACIDADE = 10;
 
 /** Só o primeiro nome e o idioma são conhecidos. O resto a secretaria completa. */
-function novoProfessor(
+export function novoProfessor(
   equipe: ColaboradorGravado[],
   nome: string,
   idioma: string,

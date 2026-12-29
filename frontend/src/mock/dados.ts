@@ -172,7 +172,7 @@ export interface Banco {
 
 export const VERSAO_BANCO = 32;
 const SENHA = 'demo-cca-2027';
-const usuario = (
+export const usuario = (
   colaboradorId: number,
   nome: string,
   conta: string,

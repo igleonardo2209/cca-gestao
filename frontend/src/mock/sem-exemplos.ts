@@ -1,5 +1,5 @@
-import type { Banco, ColaboradorGravado } from './dados';
-import { turmasDaEscola } from './turmas-escola';
+import { type Banco, type ColaboradorGravado, usuario } from './dados';
+import { novoProfessor, turmasDaEscola } from './turmas-escola';
 
 /** As três contas de acesso continuam, com nome de função no lugar do nome inventado. */
 const NOMES: Record<string, string> = {
@@ -15,6 +15,7 @@ export function soDaEscola(b: Banco, exemplos: Banco): Banco {
   const saiu = tirarExemplos(b, exemplos);
   turmasDaEscola(b);
   contas(b, saiu);
+  contaCoordenadorProfessor(b);
   return trocarNomes(b);
 }
 
@@ -158,6 +159,22 @@ function contas(b: Banco, saiu: Set<number>): void {
     Object.assign(u, { colaboradorId: pessoa.id, nome: pessoa.nome, movimentos: [] });
     return true;
   });
+}
+
+/**
+ * Acesso de teste do Coordenador/Professor. Tem nome de função e começa sem turmas:
+ * quem testa coloca uma no nome dele. Inclui uma vez só.
+ */
+export function contaCoordenadorProfessor(b: Banco): void {
+  const nome = 'Coordenador/Professor CCA';
+  const conta = 'coordenador.professor';
+  if (b.usuarios.some((u) => u.email === `${conta}@demo.example`)) return;
+  const pessoa = novoProfessor(b.equipe, nome, 'Inglês', [
+    { tipo: 'CADASTRO', dados: {}, em: new Date().toISOString(), por: 'Sistema' },
+  ]);
+  pessoa.idiomas.push('Espanhol');
+  b.equipe.push(pessoa);
+  b.usuarios.push(usuario(pessoa.id, nome, conta, 'COORDENACAO_PROFESSOR'));
 }
 
 /** Troca só o texto que é exatamente o nome, onde quer que esteja guardado. */

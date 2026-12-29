@@ -521,6 +521,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - "Coordenação" continua igual. "Coordenador/Professor" (`COORDENACAO_PROFESSOR`) tem tudo da coordenação, na escola toda, e mais três permissões que valem **só nas próprias turmas**: fazer a chamada, justificar falta e planejar aula.
 - O limite das três fica no código (`DE_QUEM_DA_AULA`), porque o alcance do cargo é um só e o deste é a escola toda. A direção pode tirar qualquer uma, mas não estendê-las às outras turmas.
 - O nome "Coordenador/Professor" foi escolhido pela escola.
+- O link de teste tem um acesso próprio para ele, "Coordenador/Professor CCA", em Professores e sem turmas. Não usa o nome de ninguém da escola, e não existe na versão oficial.
 - Exige ficha em Professores, como o cargo de professor: é ela que liga a pessoa às turmas.
 - O dashboard mostra a próxima aula e a Conversation Club de quem as dá. Os avisos de aula sem planejamento chegam só pelas próprias turmas.
 - Quem já usava o sistema recebe o cargo novo com as permissões que a escola tinha escolhido para a coordenação, mais as três.
