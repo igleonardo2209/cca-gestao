@@ -370,8 +370,10 @@ describe('observações do professor sobre o aluno', () => {
       'anotacoes:ver',
       'anotacoes:escrever',
       'reposicoes:marcar',
+      'tv:ver',
+      'champions:lancar',
     ]);
-    expect(b.cargos.COORDENACAO.permissoes).toEqual(['turmas:ver']);
+    expect(b.cargos.COORDENACAO.permissoes).toEqual(['turmas:ver', 'tv:ver', 'champions:lancar']);
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();
     expect(chamar<Aluno>('GET', 'alunos/1').notas[0].tarefas).toBeNull();
     expect(listar().lista).toEqual([]);
@@ -434,7 +436,13 @@ describe('observações do professor sobre o aluno', () => {
     Object.assign(antiga.turmas[0], { livroId: 7, avaliacao: null });
     const aulas = structuredClone(antiga.aulas);
     b = migrar(antiga)!;
-    expect(b.cargos.SECRETARIA.permissoes).toEqual(['alunos:ver', 'anotacoes:ver']);
+    expect(b.cargos.SECRETARIA.permissoes).toEqual([
+      'alunos:ver',
+      'anotacoes:ver',
+      'tv:ver',
+      'champions:lancar',
+      'tv:editar',
+    ]);
     for (const id of [7, 8]) {
       expect(infantil(b, id).ativo).toEqual(infantil(bancoInicial(), id).ativo);
       expect(infantil(b, id).rascunho).toBeNull();

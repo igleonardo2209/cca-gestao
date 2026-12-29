@@ -20,6 +20,9 @@ export class UsuariosService {
   obter = (id: number) => firstValueFrom(this.http.get<Usuario>(`/api/usuarios/${id}`));
   criar = (colaboradorId: number, d: DadosAcesso) =>
     firstValueFrom(this.http.post<ComSenha>('/api/usuarios', { colaboradorId, ...d }));
+  /** Conta da TV da recepção. */
+  criarTv = (d: { nome: string; email: string }) =>
+    firstValueFrom(this.http.post<ComSenha>('/api/usuarios/tv', d));
   gravar = (id: number, d: DadosAcesso) =>
     firstValueFrom(this.http.put<Usuario>(`/api/usuarios/${id}`, d));
   desbloquear = (id: number) =>

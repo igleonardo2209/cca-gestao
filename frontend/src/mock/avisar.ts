@@ -14,7 +14,7 @@ type Quem = (u: UsuarioSimulado, b: Banco) => boolean;
 
 /** Acesso desativado, ou pessoa desligada da escola, não entra nem recebe avisos. */
 export const liberado = (b: Banco, u: UsuarioSimulado): boolean =>
-  u.ativo && b.equipe.some((c) => c.id === u.colaboradorId && c.ativo);
+  u.ativo && (u.cargo === 'PAINEL' || b.equipe.some((c) => c.id === u.colaboradorId && c.ativo));
 
 export const comPermissao =
   (permissao: string): Quem =>
@@ -28,6 +28,7 @@ export const pessoas =
 /** Grava um aviso para cada pessoa, menos para quem fez a ação e para quem desligou o tipo. */
 export function avisar(b: Banco, para: Quem, aviso: Aviso, autor?: UsuarioSimulado): void {
   for (const u of b.usuarios) {
+    if (u.cargo === 'PAINEL') continue;
     if (u === autor || !liberado(b, u) || !para(u, b) || u.avisosDesligados?.includes(aviso.tipo))
       continue;
     b.notificacoes.push({

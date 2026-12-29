@@ -1,0 +1,164 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina [titulo]="t('modulos.tv')" [descricao]="t('tv.descricao')">
+    <a mat-flat-button routerLink="/tv/tela">{{ t('tv.ver_tela') }}</a>
+    @if (podeLancar) {
+      <a mat-stroked-button routerLink="/tv/pontos">{{ t('champions.lancar') }}</a>
+    }
+  </cca-cabecalho-pagina>
+  @if (pagina.hasValue()) {
+    @let x = pagina.value();
+    <form class="cartao pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <h2>{{ t('tv.o_que_aparece') }}</h2>
+      <p class="suave">{{ t('tv.o_que_aparece_texto') }}</p>
+      <div class="paineis">
+        @for (p of paineis; track p) {
+          <div>
+            <label class="opcao"
+              ><input type="checkbox" [formControlName]="p" />{{ t('tv.' + p) }}</label
+            >
+            @if (ligado(p)) {
+              <a mat-button routerLink="/tv/tela" [queryParams]="{ painel: p }"
+                >{{ t('tv.ver') }}<span class="so-leitor">: {{ t('tv.' + p) }}</span></a
+              >
+            }
+          </div>
+        }
+      </div>
+      <cca-campo
+        class="tempo"
+        rotulo="tv.segundos"
+        ajuda="tv.segundos_ajuda"
+        tipo="number"
+        [controle]="form.controls.segundos"
+      />
+      @if (podeEditar) {
+        <div class="acoes">
+          <button mat-flat-button [disabled]="ocupado()">{{ t('tv.salvar') }}</button>
+        </div>
+      }
+    </form>
+
+    <section class="cartao pilha">
+      <div class="linha">
+        <h2>{{ t('tv.avisos_da_tv') }}</h2>
+        @if (podeEditar) {
+          <button mat-stroked-button type="button" (click)="editarAviso(null)">
+            {{ t('tv.novo_aviso') }}
+          </button>
+        }
+      </div>
+      <p class="suave">{{ t('tv.avisos_texto') }}</p>
+      @if (x.avisos.length) {
+        <ul>
+          @for (a of x.avisos; track a.id) {
+            <li>
+              <div>
+                <p>{{ a.texto }}</p>
+                <small class="suave"
+                  >{{ a.inicio | dataLocal }}
+                  @if (a.fim) {
+                    – {{ a.fim | dataLocal }}
+                  }
+                  · {{ a.por }}</small
+                >
+              </div>
+              @let s = situacao(a);
+              <cca-etiqueta [tom]="s === 'no_ar' ? 'sucesso' : 'neutro'">{{
+                t('tv.' + s)
+              }}</cca-etiqueta>
+              @if (podeEditar) {
+                <div class="acoes">
+                  <button mat-stroked-button type="button" (click)="editarAviso(a)">
+                    {{ t('tv.editar') }}
+                  </button>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="ocupado()"
+                    (click)="apagarAviso(a)"
+                  >
+                    {{ t('tv.apagar') }}
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <cca-estado tipo="vazio" [mensagem]="t('tv.sem_avisos')" />
+      }
+    </section>
+
+    <section class="cartao pilha">
+      <div class="linha">
+        <h2>{{ t('champions.titulo') }}</h2>
+        @if (podeEditar) {
+          <button mat-stroked-button type="button" (click)="editarCriterio(null)">
+            {{ t('champions.novo_criterio') }}
+          </button>
+        }
+      </div>
+      <h3>{{ t('champions.como') }}</h3>
+      @if (x.criterios.length) {
+        <ul>
+          @for (c of x.criterios; track c.id) {
+            <li>
+              <p>{{ c.nome }}</p>
+              <cca-etiqueta>+{{ t('champions.n_pontos', { n: c.pontos }) }}</cca-etiqueta>
+              @if (podeEditar) {
+                <div class="acoes">
+                  <button mat-stroked-button type="button" (click)="editarCriterio(c)">
+                    {{ t('tv.editar') }}
+                  </button>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="ocupado()"
+                    (click)="apagarCriterio(c)"
+                  >
+                    {{ t('champions.remover') }}
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_criterios')" />
+      }
+      <h3>{{ t('champions.trimestre_atual') }}</h3>
+      <ul>
+        @for (c of x.placar.turmas; track c.id) {
+          <li>
+            <div class="turma">
+              <span class="posicao">{{ c.pontos ? c.posicao + 'º' : '–' }}</span>
+              <span aria-hidden="true">{{ c.emoji }}</span>
+              <span
+                >{{ c.nome }} <small class="suave">{{ c.professor }}</small></span
+              >
+            </div>
+            <strong>{{ t('champions.n_pontos', { n: c.pontos }) }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (podeAcesso) {
+      <section class="cartao pilha">
+        <h2>{{ t('tv.acesso') }}</h2>
+        <p>{{ t('tv.acesso_texto') }}</p>
+        <div class="acoes">
+          <a mat-stroked-button routerLink="/usuarios">{{ t('tv.ir_usuarios') }}</a>
+        </div>
+      </section>
+    }
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>

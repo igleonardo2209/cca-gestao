@@ -1,0 +1,143 @@
+import { expect, Page, test } from '@playwright/test';
+import { entrarComo, semProblemas } from './apoio';
+
+// Os letreiros não param nunca, e a conferência de acessibilidade espera as animações.
+test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
+
+async function ligarTv(page: Page) {
+  await page.goto('/entrar');
+  await page.getByRole('button', { name: 'TV da recepção', exact: true }).click();
+  await expect(page).toHaveURL(/\/tv\/tela/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+}
+const painel = async (page: Page, id: string, titulo: string) => {
+  await page.goto(`/tv/tela?painel=${id}`);
+  await expect(page.getByRole('heading', { name: titulo }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pausar' }).click();
+};
+
+test('a conta da TV abre direto na tela e não chega ao resto do sistema', async ({ page }) => {
+  await ligarTv(page);
+  for (const url of ['/alunos/1', '/dashboard', '/tv', '/mural', '/conta']) {
+    await page.goto(url);
+    await expect(page).toHaveURL(/\/tv\/tela/);
+  }
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL(/\/entrar/);
+});
+
+for (const [id, titulo] of [
+  ['aniversariantes', 'Aniversariantes do mês'],
+  ['avisos', 'Avisos'],
+  ['champions', 'Top 3'],
+  ['eventos', 'Eventos e feriados'],
+])
+  test(`painel de ${id} aparece inteiro e acessível`, async ({ page }) => {
+    await ligarTv(page);
+    await painel(page, id, titulo);
+    await semProblemas(page);
+  });
+
+test('as telas trocam sozinhas, param na pausa e passam à mão', async ({ page }) => {
+  await page.clock.install();
+  await ligarTv(page);
+  const titulo = page.getByRole('heading', { level: 1 });
+  const primeiro = await titulo.textContent();
+  await page.clock.runFor(21_000);
+  await expect(titulo).not.toHaveText(primeiro!);
+  const segundo = await titulo.textContent();
+  await page.getByRole('button', { name: 'Pausar' }).click();
+  await page.clock.runFor(45_000);
+  await expect(titulo).toHaveText(segundo!);
+  await page.getByRole('button', { name: 'Tela anterior' }).click();
+  await expect(titulo).toHaveText(primeiro!);
+});
+
+test('secretaria escolhe o que aparece e escreve um aviso', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/tv');
+  await page.getByRole('checkbox', { name: 'Eventos e feriados' }).uncheck();
+  await page.getByLabel('Segundos em cada tela').fill('5');
+  await page.getByRole('button', { name: 'Salvar o que aparece' }).click();
+  await expect(page.getByText('Número inteiro fora do limite.')).toBeVisible();
+  await page.getByLabel('Segundos em cada tela').fill('30');
+  await page.getByRole('button', { name: 'Salvar o que aparece' }).click();
+  await expect(page.getByText('A TV muda em até um minuto.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Novo aviso' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByRole('button', { name: 'Salvar aviso' }).click();
+  await expect(janela.getByText('Preencha este campo.')).toBeVisible();
+  await janela.getByLabel('Texto do aviso').fill('Feira de livros no sábado.');
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Salvar aviso' }).click();
+  await expect(janela).toBeHidden();
+  await expect(page.getByText('Feira de livros no sábado.')).toBeVisible();
+  await semProblemas(page);
+  await painel(page, 'avisos', 'Avisos');
+  await expect(page.getByText('Feira de livros no sábado.')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page).toHaveURL(/\/tv$/);
+});
+
+test('direção cria e remove uma forma de pontuar', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/tv');
+  await page.getByRole('button', { name: 'Nova forma de pontuar' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByLabel('Nome').fill('Gincana');
+  await janela.getByLabel('Pontos por aluno').fill('15');
+  await janela.getByRole('button', { name: 'Salvar forma de pontuar' }).click();
+  const linha = page.getByRole('listitem').filter({ hasText: 'Gincana' });
+  await expect(linha.getByText('+15 pontos')).toBeVisible();
+  await linha.getByRole('button', { name: 'Remover' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remover' }).click();
+  await expect(linha).toHaveCount(0);
+});
+
+test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/tv');
+  await expect(page.getByRole('button', { name: 'Novo aviso' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Lançar pontos' }).click();
+  await expect(page.getByRole('button', { name: /México/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Canadá/ }).click();
+  const apresentacao = page.getByRole('group', { name: /Apresentação/ });
+  await apresentacao.getByRole('button', { name: 'Gabriela Souto' }).click();
+  await semProblemas(page);
+  // Sair com pontos marcados pergunta antes.
+  await page.getByRole('button', { name: /Japão/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Salvar pontos' }).click();
+  await expect(page.getByText('Pontos salvos.')).toBeVisible();
+  await page.getByRole('link', { name: 'Ver o painel' }).click();
+  await expect(page.getByRole('heading', { name: 'Top 3' })).toBeVisible();
+});
+
+test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/usuarios');
+  await page.getByRole('button', { name: 'Novo acesso de TV' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByLabel('Nome da TV').fill('TV do corredor');
+  await janela.getByLabel('E-mail').fill('corredor@demo.example');
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Criar acesso' }).click();
+  await expect(page.getByText('Senha de TV do corredor')).toBeVisible();
+  const senha = (await page.getByRole('dialog').textContent())!.match(/\w{4}-\w{4}-\w{4}/)![0];
+  await page.getByRole('dialog').getByRole('button').last().click();
+  await page.getByRole('link', { name: 'Abrir: TV do corredor' }).click();
+  await expect(page.getByText('Este acesso não é de ninguém')).toBeVisible();
+  await semProblemas(page);
+  await page.context().clearCookies();
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    b.sessao = null;
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
+  await page.goto('/entrar');
+  await page.getByLabel('E-mail').fill('corredor@demo.example');
+  await page.getByLabel('Senha', { exact: true }).fill(senha);
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page).toHaveURL(/\/tv\/tela/);
+});

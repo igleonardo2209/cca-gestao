@@ -1,0 +1,211 @@
+import {
+  CriterioChampions,
+  ItemSemana,
+  Periodo,
+  PERIODOS,
+  Placar,
+  SemanaChampions,
+  TurmaDaSemana,
+  trimestreDe,
+} from '../app/features/tv/modelos';
+import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
+import { proximoId } from './acessos';
+import type { Banco, UsuarioSimulado } from './dados';
+import { exigirValido, Falha } from './falha';
+import { TurmaGravada, turmasVisiveis } from './turmas';
+
+/** Pontos de uma turma, em um critério, em uma semana. */
+export interface PontosGravados extends ItemSemana {
+  id: number;
+  /** Segunda-feira. */
+  semana: string;
+  turmaId: number;
+  /** Valor do critério naquela semana: mudar depois não muda o que já foi lançado. */
+  pontos: number;
+  por: string;
+  em: string;
+}
+const MAX_QUANTIDADE = 999;
+
+export const segundaDe = (data: string): string => {
+  const dia = new Date(`${data}T12:00:00Z`).getUTCDay();
+  return somarDias(data, -((dia + 6) % 7));
+};
+/** "Lara Souza". Na TV ninguém aparece com o nome inteiro. */
+export const doisNomes = (nome: string): string => {
+  const partes = nome.trim().split(/\s+/);
+  // "Ana de Souza": a partícula sozinha não é nome.
+  const n = /^(d[aeo]s?|e)$/i.test(partes[1] ?? '') ? 3 : 2;
+  return partes.slice(0, n).join(' ');
+};
+const professorDe = (b: Banco, t: TurmaGravada) =>
+  `Teacher ${b.equipe.find((c) => c.id === t.professorId)!.nome.split(' ')[0]}`;
+const ativas = (l: TurmaGravada[]) => l.filter((t) => t.situacao === 'ATIVA');
+
+export function placarDe(b: Banco, periodo: Periodo, ano = hojeIso().slice(0, 4)): Placar {
+  const turmas = ativas(b.turmas);
+  const pontos = b.championsPontos.filter(
+    (p) =>
+      turmas.some((t) => t.id === p.turmaId) &&
+      (periodo === 'geral' || (p.semana.startsWith(ano) && trimestreDe(p.semana) === periodo)),
+  );
+  const semanas = pontos.filter((p) => p.quantidade).map((p) => p.semana);
+  const ate = semanas.sort().at(-1) ?? null;
+  const soma = (l: PontosGravados[]) => l.reduce((s, p) => s + p.quantidade * p.pontos, 0);
+  const lista = turmas
+    .map((t) => {
+      const dela = pontos.filter((p) => p.turmaId === t.id);
+      return {
+        id: t.id,
+        nome: t.nome,
+        emoji: t.emoji,
+        professor: professorDe(b, t),
+        pontos: soma(dela),
+        semana: soma(dela.filter((p) => p.semana === ate)),
+      };
+    })
+    .sort((x, y) => y.pontos - x.pontos || x.nome.localeCompare(y.nome, 'pt-BR'));
+  const pessoas = turmas.flatMap((t) => {
+    const total = new Map<number, number>();
+    for (const p of pontos)
+      if (p.turmaId === t.id)
+        for (const id of p.alunoIds) total.set(id, (total.get(id) ?? 0) + p.pontos);
+    return [...total].flatMap(([id, n]) => {
+      const a = b.alunos.find((x) => x.id === id)!;
+      return a.anonimizado
+        ? []
+        : [{ nome: doisNomes(a.nome), turma: t.nome, emoji: t.emoji, pontos: n }];
+    });
+  });
+  return {
+    ate,
+    turmas: lista.map((t) => ({
+      ...t,
+      posicao: 1 + lista.filter((x) => x.pontos > t.pontos).length,
+    })),
+    pessoas: pessoas.sort((x, y) => y.pontos - x.pontos || x.nome.localeCompare(y.nome, 'pt-BR')),
+  };
+}
+export const placares = (b: Banco): Record<Periodo, Placar> =>
+  Object.fromEntries(PERIODOS.map((p) => [p, placarDe(b, p)])) as Record<Periodo, Placar>;
+
+function conferirSemana(data: string): string {
+  exigirValido(dataValida(data) && data <= hojeIso());
+  return segundaDe(data);
+}
+const daSemana = (b: Banco, semana: string, turmaId: number) =>
+  b.championsPontos.filter((p) => p.semana === semana && p.turmaId === turmaId);
+
+function semanaDe(b: Banco, semana: string, u: UsuarioSimulado): SemanaChampions {
+  return {
+    semana,
+    criterios: b.championsCriterios,
+    turmas: ativas(turmasVisiveis(b, u))
+      .map((t): TurmaDaSemana => {
+        const itens = daSemana(b, semana, t.id);
+        const marcados = new Set(itens.flatMap((i) => i.alunoIds));
+        return {
+          id: t.id,
+          nome: t.nome,
+          emoji: t.emoji,
+          professor: professorDe(b, t),
+          // Quem pontuou e depois saiu da turma continua marcado naquela semana.
+          alunos: b.alunos
+            .filter(
+              (a) => marcados.has(a.id) || t.vinculos.some((v) => v.alunoId === a.id && !v.fim),
+            )
+            .map(({ id, nome }) => ({ id, nome }))
+            .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
+          itens: itens.map(({ criterioId, quantidade, alunoIds, pontos }) => ({
+            criterioId,
+            quantidade,
+            alunoIds,
+            pontos,
+          })),
+        };
+      })
+      .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
+  };
+}
+
+/** Grava a semana inteira da turma: lançar de novo corrige, não soma outra vez. */
+function lancar(
+  b: Banco,
+  semana: string,
+  turmaId: number,
+  itens: ItemSemana[],
+  u: UsuarioSimulado,
+) {
+  const turma = semanaDe(b, semana, u).turmas.find((t) => t.id === turmaId);
+  if (!turma) throw new Falha(404, 'nao_encontrado');
+  exigirValido(Array.isArray(itens));
+  for (const i of itens) {
+    const criterio = b.championsCriterios.find((c) => c.id === i.criterioId);
+    const alunoIds = [...new Set(i.alunoIds)];
+    exigirValido(criterio && alunoIds.every((id) => turma.alunos.some((a) => a.id === id)));
+    const quantidade = alunoIds.length || i.quantidade;
+    exigirValido(Number.isInteger(quantidade) && quantidade >= 0 && quantidade <= MAX_QUANTIDADE);
+    const atual = daSemana(b, semana, turmaId).find((p) => p.criterioId === i.criterioId);
+    if (!quantidade) {
+      b.championsPontos = b.championsPontos.filter((p) => p !== atual);
+      continue;
+    }
+    const novo = { quantidade, alunoIds, por: u.nome, em: new Date().toISOString() };
+    if (atual) Object.assign(atual, novo);
+    else
+      b.championsPontos.push({
+        id: proximoId(b.championsPontos),
+        semana,
+        turmaId,
+        criterioId: criterio.id,
+        pontos: criterio.pontos,
+        ...novo,
+      });
+  }
+}
+
+function conferirCriterio(d: Omit<CriterioChampions, 'id'>) {
+  const nome = d.nome.trim();
+  exigirValido(nome && nome.length <= 60);
+  exigirValido(Number.isInteger(d.pontos) && d.pontos >= 1 && d.pontos <= 1000);
+  return { nome, pontos: d.pontos };
+}
+
+/** Devolve `undefined` quando a chamada não é deste módulo. */
+export function rotasChampions(
+  b: Banco,
+  metodo: string,
+  url: string,
+  corpo: unknown,
+  exigir: (p: string) => void,
+  u: UsuarioSimulado,
+): unknown {
+  const semana = /^\/api\/champions\/semanas\/(\d{4}-\d\d-\d\d)(?:\/turmas\/(\d+))?$/.exec(url);
+  if (semana) {
+    exigir('champions:lancar');
+    const segunda = conferirSemana(semana[1]);
+    if (metodo === 'PUT' && semana[2])
+      lancar(b, segunda, Number(semana[2]), (corpo as { itens: ItemSemana[] }).itens, u);
+    else if (metodo !== 'GET' || semana[2]) return undefined;
+    return semanaDe(b, segunda, u);
+  }
+  const criterio = /^\/api\/champions\/criterios(?:\/(\d+))?$/.exec(url);
+  if (!criterio) return undefined;
+  exigir('tv:editar');
+  if (metodo === 'POST' && !criterio[1]) {
+    const dados = conferirCriterio(corpo as CriterioChampions);
+    // O número de um critério removido não volta: os pontos antigos ainda apontam para ele.
+    const usados = [
+      ...b.championsCriterios.map((c) => c.id),
+      ...b.championsPontos.map((p) => p.criterioId),
+    ];
+    b.championsCriterios.push({ id: Math.max(0, ...usados) + 1, ...dados });
+    return b.championsCriterios;
+  }
+  const c = b.championsCriterios.find((x) => x.id === Number(criterio[1]));
+  if (!c) throw new Falha(404, 'nao_encontrado');
+  if (metodo === 'PUT') Object.assign(c, conferirCriterio(corpo as CriterioChampions));
+  else if (metodo === 'DELETE') b.championsCriterios = b.championsCriterios.filter((x) => x !== c);
+  else return undefined;
+  return b.championsCriterios;
+}

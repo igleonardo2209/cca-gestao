@@ -1,0 +1,19 @@
+/* A tela cresce junto com a TV: 1 unidade é 1% da largura em uma tela 16:9. */
+@function u($n) {
+  @return calc(var(--u) * #{$n});
+}
+@mixin titulo($tamanho, $linha: 1) {
+  font: italic 900 u($tamanho) / $linha var(--cabeca);
+  text-transform: uppercase;
+}
+/* Celular ou tela em pé: as partes ficam uma embaixo da outra. */
+@mixin em-pe {
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    @content;
+  }
+}
+@mixin sem-movimento {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

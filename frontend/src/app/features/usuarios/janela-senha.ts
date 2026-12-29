@@ -10,7 +10,9 @@ import { ComSenha } from './modelos';
   imports: [MatButtonModule, MatDialogModule, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
-      <h2 mat-dialog-title>{{ t('usuarios.senha_titulo', { nome: d.usuario.nome }) }}</h2>
+      <h2 mat-dialog-title>
+        {{ t(tv ? 'usuarios.tv_senha_titulo' : 'usuarios.senha_titulo', { nome: d.usuario.nome }) }}
+      </h2>
       <mat-dialog-content class="pilha">
         <dl class="dados">
           <div>
@@ -18,13 +20,13 @@ import { ComSenha } from './modelos';
             <dd>{{ d.usuario.email }}</dd>
           </div>
           <div>
-            <dt>{{ t('usuarios.senha_provisoria') }}</dt>
+            <dt>{{ t(tv ? 'login.senha' : 'usuarios.senha_provisoria') }}</dt>
             <dd>
               <code>{{ d.senha }}</code>
             </dd>
           </div>
         </dl>
-        <p>{{ t('usuarios.senha_texto') }}</p>
+        <p>{{ t(tv ? 'usuarios.tv_senha_texto' : 'usuarios.senha_texto') }}</p>
         <p class="suave" role="status">{{ copia() ? t('usuarios.' + copia()) : '' }}</p>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
@@ -46,6 +48,7 @@ import { ComSenha } from './modelos';
 })
 class JanelaSenha {
   protected readonly d = inject<ComSenha>(MAT_DIALOG_DATA);
+  protected readonly tv = this.d.usuario.cargo === 'PAINEL';
   protected readonly copia = signal<'' | 'copiada' | 'nao_copiada'>('');
 
   protected async copiar(): Promise<void> {

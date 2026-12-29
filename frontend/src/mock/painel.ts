@@ -72,7 +72,7 @@ export function emRisco(b: Banco, turmas: TurmaGravada[]): AlunoEmRisco[] {
 // ───────────── Aniversariantes ─────────────
 
 /** Quem faz 29 de fevereiro é lembrado no dia 28 nos anos comuns. */
-function fazHoje(nascimento: string): boolean {
+export function fazHoje(nascimento: string): boolean {
   const hoje = hojeIso();
   const dia = nascimento.slice(5);
   const comum = new Date(Date.UTC(Number(hoje.slice(0, 4)), 1, 29)).getUTCMonth() !== 1;

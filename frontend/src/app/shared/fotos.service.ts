@@ -14,12 +14,12 @@ export class FotosService {
   private readonly prontas = new Map<string, Promise<string>>();
 
   /** `versao` muda a cada troca; 0 é quem ainda não tem foto. */
-  endereco(dono: DonoFoto, id: number, versao: number): Promise<string> {
-    const chave = `${dono}/${id}/${versao}`;
+  endereco(dono: DonoFoto, id: number, versao: number, origem = '/api/fotos'): Promise<string> {
+    const chave = `${origem}/${dono}/${id}/${versao}`;
     const pronta = this.prontas.get(chave);
     if (pronta) return pronta;
     const busca = firstValueFrom(
-      this.http.get(`/api/fotos/${dono}/${id}`, { responseType: 'blob' }),
+      this.http.get(`${origem}/${dono}/${id}`, { responseType: 'blob' }),
     ).then((b) => URL.createObjectURL(b));
     this.prontas.set(chave, busca);
     // Uma falha de rede não pode valer para sempre.

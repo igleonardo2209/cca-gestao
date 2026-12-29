@@ -45,12 +45,19 @@ import { auditar, auditarConsulta, fotografar } from './auditoria';
 import { rotasAnotacoes } from './anotacoes';
 import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
+import { rotasChampions } from './champions';
+import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
 import { rotasConfiguracoes } from './configuracoes';
 import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
+const CONTAS_DEMO = ['direcao', 'coordenacao', 'secretaria', 'professor', 'tv'].map(
+  (c) => `${c}@demo.example`,
+);
+/** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
+const DA_TV = /^(GET \/api\/(sessao|tv(\/fotos\/\w+\/\d+)?)|DELETE \/api\/sessao)$/;
 
 export function lerBanco(): Banco {
   try {
@@ -86,7 +93,9 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
 
   if (chamada === 'GET /api/demo/contas')
     // Só as contas de exemplo: as que a direção criar ficam com a senha entregue à pessoa.
-    return b.usuarios.slice(0, 4).map(({ email, senha, cargo }) => ({ email, senha, cargo }));
+    return b.usuarios
+      .filter((u) => CONTAS_DEMO.includes(u.email))
+      .map(({ email, senha, cargo }) => ({ email, senha, cargo }));
   if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, bancoInicial());
 
   if (chamada === 'POST /api/sessao') {
@@ -121,6 +130,8 @@ function atenderPessoa(
   const exigir = (p: string) => {
     if (!(p in permissoesDe(b, u))) throw new Falha(403, 'sem_permissao');
   };
+
+  if (u.cargo === 'PAINEL' && !DA_TV.test(chamada)) throw new Falha(403, 'sem_permissao');
 
   switch (chamada) {
     case 'GET /api/sessao':
@@ -177,6 +188,8 @@ function atenderPessoa(
     rotasLgpd(b, metodo, url, corpo, exigir, u) ??
     rotasSeguranca(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
+    rotasTv(b, metodo, url, corpo, exigir, u) ??
+    rotasChampions(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
@@ -219,7 +232,7 @@ async function atender(
   try {
     const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
     gravarBanco(banco);
-    if (metodo === 'GET' && /^\/api\/(arquivos|fotos\/\w+)\/\d+$/.test(url))
+    if (metodo === 'GET' && /^\/api\/(arquivos|(tv\/)?fotos\/\w+)\/\d+$/.test(url))
       return new HttpResponse({ status: 200, body: paraBlob(body as string) });
     return new HttpResponse({ status: 200, body });
   } catch (e) {

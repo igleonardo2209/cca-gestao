@@ -217,7 +217,16 @@ export function encerrarSessoes(b: Banco, u: UsuarioSimulado, menos: number | nu
   for (const s of fora) anotarAcesso(b, 'SESSAO_ENCERRADA', u.colaboradorId, s.aparelho);
   b.sessoes = b.sessoes.filter((s) => !fora.includes(s));
 }
+const DIA = 24 * 60 * MINUTO;
+/** Na TV ninguém entra de novo toda manhã: a sessão cai se ela ficar um mês desligada. */
+const DIAS_TV = { parada: 30, maximo: 180 };
+const daTv = (b: Banco, s: SessaoGravada) =>
+  b.usuarios.some((x) => x.colaboradorId === s.colaboradorId && x.cargo === 'PAINEL');
 const vencida = (b: Banco, s: SessaoGravada) =>
+  daTv(b, s)
+    ? !recente(s.ultimo, DIAS_TV.parada * DIA) || !recente(s.inicio, DIAS_TV.maximo * DIA)
+    : passou(b, s);
+const passou = (b: Banco, s: SessaoGravada) =>
   !recente(s.ultimo, b.configuracao.seguranca.sessaoMinutos * MINUTO) ||
   !recente(s.inicio, HORAS_MAXIMAS * 60 * MINUTO);
 

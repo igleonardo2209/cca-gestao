@@ -274,6 +274,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 ### D43 — CCA Champions adiado
 - A pedido da escola, o módulo sai desta versão e será feito no futuro. Saíram o item do menu, a permissão, o tipo de evento e as tabelas do modelo. Nenhuma tela dele chegou a ser feita.
 - Nome e emoji da turma ficam: identificam a turma em todo o sistema.
+- Em 29/12/2026 a escola pediu o painel do Champions na TV da recepção. A pontuação voltou, com as regras do site que a escola já usava (D70).
 
 ### D44 — Segurança em todas as fases
 - Os 15 requisitos da escola são obrigatórios. `docs/SEGURANCA.md` diz como cada um será atendido, provado e em que fase.
@@ -463,3 +464,14 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Sem prova, nenhum critério tem mínimo próprio: só o total abaixo de 60 leva à recuperação (média confirmada pela escola).
 - O workbook sai das tarefas de casa, como nos outros livros, e o professor pode mudar.
 - Nível CEFR e total de páginas ficam em branco até a escola informar.
+
+### D70 — TV da recepção e pontos do CCA Champions
+- Pedido da escola em 29/12/2026. Um tipo de acesso só para a TV abre direto a tela da recepção e não alcança mais nada: o que ele pode ler é uma lista fechada, conferida antes de qualquer permissão. Só a direção cria essa conta, que não é de nenhuma pessoa.
+- Quatro painéis se alternam: aniversariantes do mês (com destaque para o dia), avisos, CCA Champions e eventos e feriados. Direção e secretaria escolhem o que aparece, o tempo de cada tela (10 a 120 segundos) e escrevem os avisos. Painel sem nada para mostrar é pulado; o Champions aparece sempre.
+- A senha da TV não é provisória nem vence, porque ninguém fica ao lado para trocar. A sessão dura até 180 dias, ou 30 sem uso. Desativar a conta ou gerar outra senha derruba a TV.
+- Aniversariantes aparecem com os dois primeiros nomes e a turma, sem idade. **A foto do aluno só aparece com a autorização de uso de imagem valendo**; sem ela, ficam as iniciais. A tela é pública.
+- Comunicados internos, prazos, reuniões pedagógicas e eventos de uma turma só não vão para a TV.
+- O Champions segue o visual e as regras do site da escola: pontos por turma, semana e forma de pontuar; quatro trimestres e o geral; quem pontuou. Lançar de novo a mesma semana corrige, não soma. Mudar o valor de uma forma de pontuar não muda o que já foi lançado. Empate divide a posição.
+- Direção, coordenação e secretaria lançam para qualquer turma; o professor, só para as dele. Os pontos do site antigo não foram trazidos.
+- As letras do painel vão junto com o sistema (licença livre), sem buscar nada em outro site.
+- No servidor (Fase 7): conta sem colaborador, tabelas da TV e do Champions.

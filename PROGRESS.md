@@ -34,6 +34,8 @@ Segurança, auditoria, backups e LGPD, com dados simulados. A proteção de verd
 
 Tutorial guiado sobre as telas reais, por cargo, nos três idiomas (D47).
 
+TV da recepção com acesso próprio e pontos do CCA Champions (D70).
+
 O CCA Champions foi adiado (D43).
 
 ## Fase 3

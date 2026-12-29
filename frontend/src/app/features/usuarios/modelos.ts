@@ -2,16 +2,17 @@ import { Cargo, Escopo } from '../../core/modelos';
 import { Movimento } from '../../shared/modelos-pessoa';
 import { TipoEquipe } from '../equipe/modelos';
 
+/** Cargos das pessoas. `PAINEL` é a conta da TV da recepção, que não é de ninguém. */
 export const CARGOS_DE_ACESSO: Cargo[] = ['DIRECAO', 'COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
 /** A direção tem tudo e não se edita: ninguém consegue trancar a escola do lado de fora. */
-export type CargoEditavel = Exclude<Cargo, 'DIRECAO'>;
+export type CargoEditavel = Exclude<Cargo, 'DIRECAO' | 'PAINEL'>;
 export const CARGOS_EDITAVEIS: CargoEditavel[] = ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
 
 export type SituacaoAcesso = 'ATIVO' | 'BLOQUEADO' | 'DESATIVADO';
 export const TOM_ACESSO = { ATIVO: 'sucesso', BLOQUEADO: 'erro', DESATIVADO: 'neutro' } as const;
 
 export interface UsuarioResumo {
-  /** O mesmo do cadastro da pessoa na equipe. */
+  /** O mesmo do cadastro da pessoa na equipe. A conta da TV tem número próprio. */
   id: number;
   nome: string;
   foto: number;
@@ -23,7 +24,8 @@ export interface UsuarioResumo {
   ultimoAcesso: string | null;
 }
 export interface Usuario extends UsuarioResumo {
-  tipo: TipoEquipe;
+  /** Nulo na conta da TV, que não tem cadastro na equipe. */
+  tipo: TipoEquipe | null;
   /** A própria pessoa não muda o cargo nem desativa o acesso dela. */
   proprio: boolean;
   doisFatores: boolean;
@@ -130,6 +132,7 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'comunicados:editar' },
     { codigo: 'comunicados:leituras' },
   ),
+  grupo('tv', ver('tv'), { codigo: 'tv:editar' }, { codigo: 'champions:lancar', ...T }),
   grupo('mural', ver('mural')),
   grupo('documentos', ver('documentos', TODAS)),
   grupo('relatorios', ver('relatorios', TODAS)),
@@ -151,6 +154,8 @@ export const cabe = (p: Permissao, cargo: CargoEditavel, r: RegraCargo): boolean
 
 /** Do cadastro do cargo para o que a sessão usa: permissão → alcance. */
 export function expandir(cargo: Cargo, regra?: RegraCargo): Record<string, Escopo> {
+  // A TV fica ligada na recepção, sem ninguém por perto: só mostra a tela dela.
+  if (cargo === 'PAINEL') return { 'tv:exibir': 'TODOS' };
   const dadas = cargo === 'DIRECAO' ? PERMISSOES.map((p) => p.codigo) : regra!.permissoes;
   const alcance = cargo === 'DIRECAO' ? 'TODOS' : regra!.alcance;
   return Object.fromEntries([

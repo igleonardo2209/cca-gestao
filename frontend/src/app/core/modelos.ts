@@ -1,4 +1,4 @@
-export type Cargo = 'DIRECAO' | 'COORDENACAO' | 'SECRETARIA' | 'PROFESSOR';
+export type Cargo = 'DIRECAO' | 'COORDENACAO' | 'SECRETARIA' | 'PROFESSOR' | 'PAINEL';
 export type Escopo = 'TODOS' | 'PROPRIAS_TURMAS';
 export type Idioma = 'pt-BR' | 'en' | 'es';
 export type Tema = 'claro' | 'escuro';

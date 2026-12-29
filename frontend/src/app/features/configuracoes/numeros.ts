@@ -1,11 +1,12 @@
 import { Component, computed, effect, input } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
 import { Estado } from '../../shared/estado';
+import { inteiroEntre } from '../../shared/formularios';
 import { Mudancas } from '../../shared/mudancas';
 import { LIMITES_REGRAS, LIMITES_SEGURANCA, Regras, Seguranca } from './modelos';
 import { SecaoConfiguracao } from './secao';
@@ -14,16 +15,6 @@ const LIMITES: Record<'regras' | 'seguranca', Record<string, readonly [number, n
   regras: LIMITES_REGRAS,
   seguranca: LIMITES_SEGURANCA,
 };
-const inteiroEntre =
-  ([min, max]: readonly [number, number]) =>
-  ({ value }: AbstractControl) => {
-    const texto = String(value ?? '').trim();
-    if (!texto) return { required: true };
-    return /^\d+$/.test(texto) && Number(texto) >= min && Number(texto) <= max
-      ? null
-      : { faixa: true };
-  };
-
 /** Seções feitas só de números: regras acadêmicas e segurança. */
 @Component({
   imports: [
@@ -128,7 +119,7 @@ export class PaginaNumeros extends SecaoConfiguracao {
       for (const { id, min, max } of this.campos())
         this.form.setControl(
           id,
-          new FormControl(valores[id], { validators: inteiroEntre([min, max]) }),
+          new FormControl(valores[id], { validators: inteiroEntre(min, max) }),
         );
       this.form.markAsPristine();
     });

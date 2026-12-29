@@ -1,14 +1,18 @@
 import { Avatar } from '../../shared/avatar';
 import { Component, inject, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
-import { TOM_ACESSO, UsuarioResumo } from './modelos';
+import { JanelaTv } from './janela-tv';
+import { SenhaProvisoria } from './janela-senha';
+import { ComSenha, TOM_ACESSO, UsuarioResumo } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
 /** Quem pode entrar no sistema. */
@@ -29,6 +33,9 @@ import { UsuariosService } from './usuarios.service';
     <ng-container *transloco="let t">
       <cca-cabecalho-pagina [titulo]="t('modulos.usuarios')" [descricao]="t('usuarios.descricao')">
         <a mat-stroked-button routerLink="permissoes">{{ t('permissoes.titulo') }}</a>
+        <button mat-stroked-button type="button" (click)="novaTv()">
+          {{ t('usuarios.nova_tv') }}
+        </button>
         <a mat-flat-button routerLink="novo">{{ t('usuarios.novo') }}</a>
       </cca-cabecalho-pagina>
       @if (lista.isLoading()) {
@@ -79,6 +86,8 @@ import { UsuariosService } from './usuarios.service';
 export class Usuarios {
   private readonly servico = inject(UsuariosService);
   private readonly t = inject(TranslocoService);
+  private readonly janela = inject(MatDialog);
+  private readonly senha = inject(SenhaProvisoria);
   protected readonly lista = resource({ loader: () => this.servico.listar() });
   protected readonly tom = (x: UsuarioResumo) => TOM_ACESSO[x.situacao];
   protected readonly colunas: Coluna<UsuarioResumo>[] = [
@@ -93,4 +102,13 @@ export class Usuarios {
     },
     { id: 'acao', rotulo: 'livros.acoes' },
   ];
+
+  protected async novaTv(): Promise<void> {
+    const r = await firstValueFrom(
+      this.janela.open<JanelaTv, never, ComSenha>(JanelaTv, { width: '520px' }).afterClosed(),
+    );
+    if (!r) return;
+    await this.senha.mostrar(r);
+    this.lista.reload();
+  }
 }

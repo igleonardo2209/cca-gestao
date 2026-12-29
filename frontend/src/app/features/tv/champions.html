@@ -1,0 +1,106 @@
+<ng-container *transloco="let t">
+  <header>
+    <h1><img src="/marca/champions.webp" alt="CCA Champions" width="1000" height="699" /></h1>
+    <div class="meio">
+      <p class="lema">
+        <span class="estrelas" aria-hidden="true"><i>★</i><i>★</i><i>★</i></span>
+        <span class="l1">One class.</span>
+        <span class="l2">One champion</span>
+      </p>
+      <p class="quando">
+        @if (placar().ate; as ate) {
+          {{ t('champions.ate', { data: (ate | dataLocal) }) }}
+        } @else {
+          {{ t('champions.sem_pontos') }}
+        }
+      </p>
+    </div>
+    <div class="controles" [class.parado]="parado()">
+      <select #p [attr.aria-label]="t('champions.periodo')" (change)="escolher(p.value)">
+        @for (x of periodos; track x) {
+          <option [value]="x" [selected]="x === periodo()">{{ t('champions.p' + x) }}</option>
+        }
+      </select>
+      <button type="button" (click)="telaCheia.emit()">
+        <span aria-hidden="true">⛶ </span>{{ t('tv.tela_cheia') }}
+      </button>
+      @if (podeLancar) {
+        <a class="lancar" routerLink="/tv/pontos"
+          ><span aria-hidden="true">✏️ </span>{{ t('champions.lancar') }}</a
+        >
+      }
+    </div>
+  </header>
+  <div class="miolo">
+    <div class="esquerda">
+      <cca-podio [turmas]="placar().turmas" />
+      <section class="pontuou">
+        <h2>{{ t('champions.quem_pontuou') }}</h2>
+        @if (placar().pessoas.length) {
+          <cca-letreiro [itens]="placar().pessoas">
+            <ng-template let-x>
+              <div class="pessoa">
+                <span class="bola" aria-hidden="true">{{ x.emoji || '•' }}</span>
+                <div>
+                  <div class="quem">{{ x.nome }}</div>
+                  <small>{{ x.turma }}</small>
+                </div>
+                <b>+{{ t('champions.n_pontos', { n: x.pontos }) }}</b>
+              </div>
+            </ng-template>
+          </cca-letreiro>
+        } @else {
+          <p class="vazio">{{ t('champions.sem_nomes') }}</p>
+        }
+      </section>
+    </div>
+    <section class="avisos">
+      <h2>{{ t('tv.avisos') }}</h2>
+      <div class="lista" tabindex="0" role="group" [attr.aria-label]="t('tv.avisos')">
+        @for (a of dados().avisos; track a.id) {
+          <div class="aviso">
+            {{ a.texto }}<small>{{ a.inicio | dataLocal }}</small>
+          </div>
+        } @empty {
+          <p class="nenhum">{{ t('tv.sem_avisos') }}</p>
+        }
+      </div>
+      <div class="como">
+        <h3>
+          {{ t('champions.como') }}<small>{{ t('champions.toda_semana') }}</small>
+        </h3>
+        <div class="regras" tabindex="0" role="group" [attr.aria-label]="t('champions.como')">
+          @for (c of dados().criterios; track c.id) {
+            <div class="regra">
+              <span>{{ c.nome }}</span><b>+{{ t('champions.n_pontos', { n: c.pontos }) }}</b>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="desfile">
+    <h2>
+      {{
+        periodo() === 'geral'
+          ? t('champions.classificacao_geral')
+          : t('champions.classificacao', { periodo: junto(t('champions.p' + periodo())) })
+      }}
+    </h2>
+    @if (placar().turmas.length) {
+      <cca-letreiro [itens]="placar().turmas" [minimo]="8" [segundos]="3.5">
+        <ng-template let-x>
+          <div class="turma" [class]="x.pontos && x.posicao < 4 ? 't' + x.posicao : ''">
+            <b class="posicao">{{ x.pontos ? x.posicao + 'º' : '–' }}</b>
+            <span class="emoji" aria-hidden="true">{{ x.emoji || '•' }}</span>
+            <div>
+              <div class="nome">{{ x.nome }}</div>
+              <small>{{ x.professor }}</small>
+            </div>
+            <span class="pontos">{{ t('champions.n_pontos', { n: x.pontos }) }}</span>
+          </div>
+        </ng-template>
+      </cca-letreiro>
+    }
+  </section>
+</ng-container>

@@ -1,0 +1,104 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('champions.pontos_titulo')"
+    [descricao]="t('champions.pontos_descricao')"
+  >
+    <a mat-stroked-button routerLink="/tv/tela" [queryParams]="{ painel: 'champions' }">{{
+      t('champions.ver_painel')
+    }}</a>
+  </cca-cabecalho-pagina>
+  <section class="cartao pilha">
+    <mat-form-field class="semana" appearance="outline">
+      <mat-label>{{ t('champions.data') }}</mat-label>
+      <input matInput type="date" #d [value]="data()" [attr.max]="hoje" (change)="mudarData(d)" />
+    </mat-form-field>
+    @if (pagina.hasValue()) {
+      @let x = pagina.value();
+      <p role="status">
+        {{
+          t('champions.semana_conta', {
+            inicio: (x.semana | dataLocal),
+            fim: (fim() | dataLocal),
+            periodo: t('champions.p' + trimestre()),
+          })
+        }}
+      </p>
+      @if (!x.turmas.length) {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_turmas')" />
+      } @else if (!x.criterios.length) {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_criterios')" />
+      } @else {
+        <h2>{{ t('champions.qual_turma') }}</h2>
+        <div class="fichas">
+          @for (c of x.turmas; track c.id) {
+            <button type="button" [attr.aria-pressed]="c.id === turmaId()" (click)="escolher(c.id)">
+              <span aria-hidden="true">{{ c.emoji || '•' }}</span>{{ c.nome }}
+              @let feito = c.id === turmaId() ? total() : somado(c);
+              @if (feito) {
+                <b>+{{ feito }}</b>
+              }
+            </button>
+          }
+        </div>
+      }
+    }
+  </section>
+  @if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else if (!pagina.hasValue()) {
+    <cca-estado tipo="carregando" />
+  } @else if (turma(); as c) {
+    <section class="cartao pilha">
+      <div>
+        <h2>{{ c.emoji }} {{ c.nome }}</h2>
+        <p class="suave">{{ c.professor }}</p>
+      </div>
+      @for (k of pagina.value().criterios; track k.id) {
+        @let i = itens()[k.id];
+        <fieldset>
+          <legend>{{ k.nome }} · +{{ t('champions.n_pontos', { n: valor(c, k.id) }) }}</legend>
+          @if (c.alunos.length) {
+            <div class="fichas">
+              @for (a of c.alunos; track a.id) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="i.alunoIds.includes(a.id)"
+                  (click)="marcar(k.id, a.id)"
+                >
+                  @if (i.alunoIds.includes(a.id)) {
+                    <span aria-hidden="true">✓</span>
+                  }
+                  {{ a.nome }}
+                </button>
+              }
+            </div>
+          }
+          <mat-form-field class="quantos" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('champions.quantidade') }}</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              #n
+              [max]="max"
+              [value]="i.quantidade || ''"
+              [readonly]="!!i.alunoIds.length"
+              (input)="contar(k.id, n.value)"
+            />
+          </mat-form-field>
+        </fieldset>
+      }
+      <div class="acoes">
+        <button mat-flat-button type="button" [disabled]="ocupado()" (click)="salvar(c)">
+          {{ t('champions.salvar') }}
+        </button>
+      </div>
+    </section>
+  } @else if (pagina.value().turmas.length && pagina.value().criterios.length) {
+    <p class="suave">{{ t('champions.toque') }}</p>
+  }
+</ng-container>

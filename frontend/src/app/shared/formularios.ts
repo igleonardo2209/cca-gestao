@@ -1,4 +1,10 @@
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { ConfirmacaoService } from './confirmacao';
 import {
   mascarar,
@@ -10,6 +16,16 @@ import {
 } from './formatos';
 import { Endereco, ENDERECO_VAZIO } from './modelos-pessoa';
 
+/** Obrigatório, inteiro e dentro do limite. */
+export const inteiroEntre =
+  (min: number, max: number) =>
+  ({ value }: AbstractControl): ValidationErrors | null => {
+    const texto = String(value ?? '').trim();
+    if (!texto) return { required: true };
+    return /^\d+$/.test(texto) && Number(texto) >= min && Number(texto) <= max
+      ? null
+      : { faixa: true };
+  };
 export const TEXTO = [Validators.required, Validators.pattern(/\S/)];
 
 /** Marca os erros e leva o foco ao primeiro campo com problema. */

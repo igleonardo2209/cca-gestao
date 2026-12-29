@@ -16,9 +16,10 @@
 - Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.
 
 ### Removido
-- CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
+- CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- TV da recepção: acesso próprio, com aniversariantes, avisos, CCA Champions e eventos se alternando. Controle do que aparece, avisos e lançamento de pontos.
 - Matrícula e rematrícula com o contrato da escola: campos para preencher, prévia, numeração, impressão, assinatura com cópia anexada e cancelamento. Texto e valores sugeridos em Configurações. Dados da escola preenchidos com os do contrato.
 - Contrato com dois modelos de mensalidade fixa; desconto e valor do livro digitados em cada contrato.
 - Pippa and Pop I, II e III: 9 unidades, sem prova (participação, comportamento, workbook e atividade extra).

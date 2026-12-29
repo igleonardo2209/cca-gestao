@@ -17,6 +17,7 @@ import {
   mdiImageMultipleOutline,
   mdiPencilOutline,
   mdiShieldCheckOutline,
+  mdiTelevision,
   mdiViewDashboard,
 } from '@mdi/js';
 
@@ -72,6 +73,7 @@ export const MENU: GrupoMenu[] = [
       item('comunicados', mdiBullhornOutline, 4, true),
       item('relatorios', mdiChartBox, 4, true),
       item('documentos', mdiCertificateOutline, 4, true),
+      item('tv', mdiTelevision, 4, true),
       item('mural', mdiImageMultipleOutline, 4, true),
       item('usuarios', mdiAccountKey, 4, true),
       item('seguranca', mdiShieldCheckOutline, 4, true),

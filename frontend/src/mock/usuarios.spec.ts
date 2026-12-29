@@ -67,7 +67,7 @@ describe('usuários', () => {
     expect(tudo).not.toContain(SENHA);
     expect(tudo).not.toMatch(/senha"/i);
     // A tela de login da demonstração lista só as contas de exemplo.
-    expect(chamar<unknown[]>('GET', 'demo/contas')).toHaveLength(4);
+    expect(chamar<unknown[]>('GET', 'demo/contas')).toHaveLength(5);
   });
 
   it('cria o acesso com senha provisória, que precisa ser trocada antes de tudo', () => {
@@ -338,6 +338,6 @@ describe('configurações', () => {
 
 it('a lista de usuários traz a situação de cada um', () => {
   expect(chamar<UsuarioResumo[]>('GET', 'usuarios').map((x) => x.situacao)).toEqual(
-    Array(4).fill('ATIVO'),
+    Array(5).fill('ATIVO'),
   );
 });

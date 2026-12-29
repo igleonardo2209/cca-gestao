@@ -54,7 +54,9 @@ function leiturasDe(b: Banco, c: ComunicadoGravado): Leitura[] {
   const leu = (u: UsuarioSimulado) => c.leituras.some((l) => l.colaboradorId === u.colaboradorId);
   // Quem perdeu o acesso sem ler não fica como pendente.
   return b.usuarios
-    .filter((u) => u.colaboradorId !== c.autorId && (liberado(b, u) || leu(u)))
+    .filter(
+      (u) => u.colaboradorId !== c.autorId && u.cargo !== 'PAINEL' && (liberado(b, u) || leu(u)),
+    )
     .map(({ colaboradorId, nome, cargo }): Leitura => {
       const em = c.leituras.find((l) => l.colaboradorId === colaboradorId)?.em ?? null;
       return { nome, cargo, em, versaoAnterior: !!em && !!c.edicao && em < c.edicao.em };

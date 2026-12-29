@@ -162,6 +162,7 @@ const ASSUNTOS: Regra[] = [
       { rota: '/calendario', alvo: ['main .visoes'] },
       { rota: '/comunicados', alvo: ['main cca-lista-comunicados'] },
       { rota: '/mural', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/tv', alvo: ['main form.cartao'] },
     ],
   },
   {

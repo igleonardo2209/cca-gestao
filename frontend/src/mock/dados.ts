@@ -58,6 +58,10 @@ import {
   lacunas,
   Livro,
 } from '../app/features/materiais/modelos';
+import { AjustesTv, AvisoTv, CriterioChampions } from '../app/features/tv/modelos';
+import type { PontosGravados } from './champions';
+import { exemplosDaTv, tvInicial } from './tv-inicial';
+import { PRIMEIRA_TV } from './usuarios';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
 export const MARCADOR = 'CCA_API_SIMULADA';
@@ -76,7 +80,7 @@ export interface AlunoGravado extends Omit<
 export type ColaboradorGravado = Omit<Colaborador, 'turmas' | 'foto'>;
 
 export interface UsuarioSimulado {
-  /** Cadastro da pessoa em `equipe`. */
+  /** Cadastro da pessoa em `equipe`. A conta da TV tem número próprio, sem cadastro. */
   colaboradorId: number;
   nome: string;
   email: string;
@@ -128,6 +132,11 @@ export interface Banco {
   resultados: ResultadoGravado[];
   documentos: DocumentoGravado[];
   fotos: FotoGravada[];
+  /** O que passa na TV da recepção. */
+  tv: AjustesTv;
+  avisosTv: AvisoTv[];
+  championsCriterios: CriterioChampions[];
+  championsPontos: PontosGravados[];
   parametros: Regras;
   cargos: Record<CargoEditavel, RegraCargo>;
   configuracao: Omit<Configuracao, 'regras' | 'idiomas'>;
@@ -152,7 +161,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 28;
+export const VERSAO_BANCO = 29;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -301,9 +310,20 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 25) comReposicoes(b);
   if (b.versao < 26) boletinsNoHistorico(b);
   if (b.versao < 27) comContratos(b);
-  comPippa(b);
+  if (b.versao < 28) comPippa(b);
+  comTv(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+const usuarioTv = () => usuario(PRIMEIRA_TV, 'TV da recepção', 'tv', 'PAINEL');
+const DA_TV = ['tv:ver', 'champions:lancar'];
+/** Quem já escolheu as permissões dos cargos mantém as suas e ganha só as novas. */
+function comTv(b: Banco): void {
+  Object.assign(b, tvInicial());
+  exemplosDaTv(b);
+  if (!b.usuarios.some((u) => u.cargo === 'PAINEL')) b.usuarios.push(usuarioTv());
+  for (const cargo of ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'] as const)
+    b.cargos[cargo].permissoes.push(...DA_TV, ...(cargo === 'SECRETARIA' ? ['tv:editar'] : []));
 }
 /** Quem já cadastrou o Pippa por conta própria fica com o seu. */
 function comPippa(b: Banco): void {
@@ -538,11 +558,13 @@ export const bancoInicial = (): Banco => {
     restauracoes: [],
     pedidosLgpd: [],
     consentimentos: [],
+    ...tvInicial(),
     usuarios: [
       usuario(4, 'Helena Prado', 'direcao', 'DIRECAO'),
       usuario(5, 'Marcos Teles', 'coordenacao', 'COORDENACAO'),
       usuario(6, 'Lívia Rocha', 'secretaria', 'SECRETARIA'),
       usuario(1, 'Daniel Nunes', 'professor', 'PROFESSOR'),
+      usuarioTv(),
     ],
     livros,
     ...pessoas,
@@ -575,13 +597,14 @@ export const bancoInicial = (): Banco => {
   };
   turmaConcluida(b);
   contratosDeExemplo(b);
+  exemplosDaTv(b);
   return b;
 };
 
 const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
 const consulta = (...modulos: string[]) =>
-  [...modulos, 'materiais', 'calendario', 'comunicados', 'mural'].map((m) => `${m}:ver`);
+  [...modulos, 'materiais', 'calendario', 'comunicados', 'mural', 'tv'].map((m) => `${m}:ver`);
 
 /** Ponto de partida de cada cargo. A direção pode mudar em Usuários e permissões. */
 export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
@@ -592,6 +615,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       ...ANOTACOES,
       'meta:editar',
       'reposicoes:marcar',
+      'champions:lancar',
       'calendario:editar',
       'fechamento:revisar',
       'notas:reabrir',
@@ -609,6 +633,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       ...consulta(...CONSULTA_ACADEMICA, 'professores', 'funcionarios', 'documentos', 'relatorios'),
       'anotacoes:ver',
       'comunicados:editar',
+      'tv:editar',
       'alunos:editar',
       'matriculas:ver',
       'matriculas:editar',
@@ -619,6 +644,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'calendario:editar',
       'faltas:justificar',
       'reposicoes:marcar',
+      'champions:lancar',
       'materiais:editar',
     ],
   },
@@ -634,10 +660,11 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'boletim:observar',
       'faltas:justificar',
       'reposicoes:marcar',
+      'champions:lancar',
     ],
   },
 };
 
 /** O que a pessoa pode fazer agora, pelo cargo dela. */
-export const permissoesDe = (b: Banco, u: { cargo: Cargo }): Record<string, Escopo> =>
-  expandir(u.cargo, u.cargo === 'DIRECAO' ? undefined : b.cargos[u.cargo]);
+export const permissoesDe = (b: Banco, { cargo }: { cargo: Cargo }): Record<string, Escopo> =>
+  expandir(cargo, cargo === 'DIRECAO' || cargo === 'PAINEL' ? undefined : b.cargos[cargo]);

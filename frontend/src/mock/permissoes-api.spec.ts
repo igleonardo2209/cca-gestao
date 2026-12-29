@@ -1,11 +1,11 @@
 import { responder } from './api-simulada';
 import { bancoInicial } from './dados';
 
-const CARGOS = { D: 'direcao', C: 'coordenacao', S: 'secretaria', P: 'professor' };
+const CARGOS = { D: 'direcao', C: 'coordenacao', S: 'secretaria', P: 'professor', T: 'tv' };
 type Letra = keyof typeof CARGOS;
 
 /**
- * Quem passa em cada operação, com as permissões de fábrica: Direção, Coordenação, Secretaria, Professor.
+ * Quem passa em cada operação, com as permissões de fábrica: Direção, Coordenação, Secretaria, Professor e TV.
  * A turma 1 é do professor de exemplo; a 4 e o aluno 5 não são. Operação nova entra aqui e, na Fase 6, no teste do servidor.
  */
 const MATRIZ = `
@@ -222,11 +222,24 @@ DELETE /usuarios/1/dois-fatores                  D
 POST /usuarios/1/senha                           D
 PUT /usuarios/1/situacao                         D
 GET /usuarios/disponiveis                        D
+POST /champions/criterios                        DS
+DELETE /champions/criterios/1                    DS
+PUT /champions/criterios/1                       DS
+GET /champions/semanas/2026-01-05                DCSP
+PUT /champions/semanas/2026-01-05/turmas/1       DCSP
+GET /tv                                          DCSPT
+PUT /tv/ajustes                                  DS
+POST /tv/avisos                                  DS
+DELETE /tv/avisos/1                              DS
+PUT /tv/avisos/1                                 DS
+GET /tv/controle                                 DCSP
+GET /tv/fotos/alunos/1                           DCSPT
+POST /usuarios/tv                                D
 `;
 const linhas = MATRIZ.trim()
   .split('\n')
   .map((l) => {
-    const [, op, quem] = /^(\w+ \S+)\s+([DCSP-]+)$/.exec(l)!;
+    const [, op, quem] = /^(\w+ \S+)\s+([DCSPT-]+)$/.exec(l)!;
     return [op, quem] as const;
   });
 

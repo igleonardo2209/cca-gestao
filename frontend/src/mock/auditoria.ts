@@ -134,6 +134,13 @@ export const COLECOES: Record<string, Colecao> = {
     texto: (_, x) => String(x['ano']),
     rota: () => '/matriculas',
   },
+  avisosTv: { modulo: 'tv', texto: () => '', rota: () => '/tv' },
+  championsCriterios: { modulo: 'tv', texto: nome, rota: () => '/tv' },
+  championsPontos: {
+    modulo: 'tv',
+    texto: (b, x) => `${b.turmas.find((t) => t.id === x['turmaId'])?.nome} · ${x['semana']}`,
+    rota: () => '/tv',
+  },
   fotos: {
     modulo: 'fotos',
     chave: (x) => `${x['dono']}-${x['id']}`,
@@ -155,6 +162,7 @@ const UNICOS: Record<string, string> = {
   parametros: 'configuracoes',
   configuracao: 'configuracoes',
   cargos: 'usuarios',
+  tv: 'tv',
 };
 /** Registros técnicos, avisos pessoais, contadores e o próprio histórico. */
 export const FORA = [
@@ -213,6 +221,7 @@ const vazio = (v: unknown) =>
 function lista(b: Banco, campo: string, v: unknown): string[] | null {
   if (v === undefined || v === null) return [];
   if (!Array.isArray(v)) return null;
+  if (campo === 'alunoIds') return v.map((x) => codigo(b, x));
   if (v.every((x) => typeof x !== 'object')) return v.map(String);
   const f = LISTAS[campo];
   return f ? v.map((x) => f(b, x as Item)).filter((x) => x !== null) : null;
@@ -311,9 +320,13 @@ export function auditar(b: Banco, antes: Partial<Banco>, u: UsuarioSimulado): vo
           acao: 'ALTEROU',
           modulo,
           pessoa: null,
-          texto: g || 'regras',
+          texto: g || (modulo === 'tv' ? '' : 'regras'),
           rota:
-            modulo === 'usuarios' ? `/usuarios/permissoes/${g}` : `/configuracoes/${g || 'regras'}`,
+            modulo === 'usuarios'
+              ? `/usuarios/permissoes/${g}`
+              : modulo === 'tv'
+                ? '/tv'
+                : `/configuracoes/${g || 'regras'}`,
           campos: mudou,
         });
     }

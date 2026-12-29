@@ -1,6 +1,12 @@
 import { Routes } from '@angular/router';
 import { MENU } from './config/menu';
-import { exigePermissao, exigeSessao, exigeTroca, somenteVisitante } from './core/guards';
+import {
+  exigePermissao,
+  exigeSessao,
+  exigeTelaTv,
+  exigeTroca,
+  somenteVisitante,
+} from './core/guards';
 
 const pendentes: Routes = MENU.flatMap((g) => g.itens)
   .filter((i) => !i.disponivel)
@@ -56,6 +62,12 @@ export const routes: Routes = [
     path: 'trocar-senha',
     canActivate: [exigeTroca],
     loadComponent: () => import('./features/conta/trocar-senha').then((m) => m.TrocarSenha),
+  },
+  {
+    // Fora do menu e do cabeçalho: ocupa a tela inteira.
+    path: 'tv/tela',
+    canActivate: [exigeTelaTv],
+    loadComponent: () => import('./features/tv/tela-tv').then((m) => m.PaginaTelaTv),
   },
   {
     path: '',
@@ -269,6 +281,23 @@ export const routes: Routes = [
             path: ':id',
             loadComponent: () =>
               import('./features/relatorios/relatorio').then((m) => m.PaginaRelatorio),
+          },
+        ],
+      },
+      {
+        path: 'tv',
+        canActivate: [exigePermissao('tv:ver')],
+        children: [
+          {
+            path: '',
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/tv/tv').then((m) => m.PaginaTv),
+          },
+          {
+            path: 'pontos',
+            canActivate: [exigePermissao('champions:lancar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/tv/pontos').then((m) => m.PaginaPontos),
           },
         ],
       },

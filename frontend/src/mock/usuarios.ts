@@ -1,4 +1,4 @@
-import { PREFERENCIAS_PADRAO } from '../app/core/modelos';
+import { Cargo, PREFERENCIAS_PADRAO } from '../app/core/modelos';
 import { fotoDe } from './fotos';
 import {
   cabe,
@@ -22,9 +22,12 @@ import { exigirOutraDirecao } from './equipe';
 import { emailValido, exigirValido, Falha } from './falha';
 
 const DIA = 86_400_000;
+/** Longe dos números da equipe, para nunca coincidir com uma pessoa. */
+export const PRIMEIRA_TV = 100_001;
 
 export function trocaPendente(b: Banco, u: UsuarioSimulado): 'PROVISORIA' | 'VENCIDA' | null {
   if (u.provisoria) return 'PROVISORIA';
+  if (u.cargo === 'PAINEL') return null;
   const validade = b.configuracao.seguranca.senhaValidade;
   return validade && Date.now() - Date.parse(u.senhaDesde) >= validade * DIA ? 'VENCIDA' : null;
 }
@@ -72,15 +75,20 @@ const resumo = (b: Banco, x: UsuarioSimulado): UsuarioResumo => ({
 });
 const completo = (b: Banco, x: UsuarioSimulado, u: UsuarioSimulado): Usuario => ({
   ...resumo(b, x),
-  tipo: b.equipe.find((c) => c.id === x.colaboradorId)!.tipo,
+  tipo: b.equipe.find((c) => c.id === x.colaboradorId)?.tipo ?? null,
   proprio: x === u,
   doisFatores: !!x.doisFatores?.ativo,
   movimentos: x.movimentos,
 });
 
-function conferirAcesso(b: Banco, d: DadosAcesso, atual: UsuarioSimulado | null): string {
+function conferirAcesso(
+  b: Banco,
+  d: DadosAcesso,
+  atual: UsuarioSimulado | null,
+  cargos: Cargo[] = CARGOS_DE_ACESSO,
+): string {
   const email = d.email.trim().toLowerCase();
-  exigirValido(email && emailValido(email) && CARGOS_DE_ACESSO.includes(d.cargo));
+  exigirValido(email && emailValido(email) && cargos.includes(d.cargo));
   if (b.usuarios.some((x) => x !== atual && x.email === email))
     throw new Falha(409, 'email_em_uso');
   return email;
@@ -171,7 +179,7 @@ export function rotasUsuarios(
 ): unknown {
   const permissoes = /^\/api\/permissoes\/(\w+)$/.exec(url);
   const rota =
-    /^\/api\/usuarios(?:\/(\d+|disponiveis)(?:\/(desbloqueio|senha|situacao|dois-fatores))?)?$/.exec(
+    /^\/api\/usuarios(?:\/(\d+|disponiveis|tv)(?:\/(desbloqueio|senha|situacao|dois-fatores))?)?$/.exec(
       url,
     );
   if (!permissoes && !rota) return undefined;
@@ -190,21 +198,12 @@ export function rotasUsuarios(
     x.movimentos.push({ tipo, dados, em: new Date().toISOString(), por: u.nome });
 
   if (id === 'disponiveis') return metodo === 'GET' ? semAcesso(b) : undefined;
-  if (!id) {
-    if (metodo === 'GET') return b.usuarios.map((x) => resumo(b, x));
-    if (metodo !== 'POST') return undefined;
-    const d = corpo as DadosAcesso & { colaboradorId: number };
-    const pessoa = semAcesso(b).find((p) => p.id === d.colaboradorId);
-    exigirValido(pessoa);
-    const email = conferirAcesso(b, d, null);
-    conferirCargo(b, pessoa.id, d.cargo);
+  /** Acesso novo, no molde do primeiro, com a senha que aparece uma vez só. */
+  const criar = (d: Pick<UsuarioSimulado, 'colaboradorId' | 'nome' | 'email' | 'cargo'>) => {
     const senha = gerarSenha();
     const novo: UsuarioSimulado = {
       ...structuredClone(b.usuarios[0]),
-      colaboradorId: pessoa.id,
-      nome: pessoa.nome,
-      email,
-      cargo: d.cargo,
+      ...d,
       senha: '',
       ativo: true,
       bloqueado: false,
@@ -217,10 +216,30 @@ export function rotasUsuarios(
       avisosDesligados: undefined,
       doisFatores: undefined,
     };
-    definirSenha(novo, senha, true);
+    // A da TV já é sorteada e fica guardada com a direção: ninguém a trocaria na recepção.
+    definirSenha(novo, senha, d.cargo !== 'PAINEL');
     anotar(novo, 'ACESSO_CRIADO', { cargo: d.cargo });
     b.usuarios.push(novo);
     return { usuario: completo(b, novo, u), senha } satisfies ComSenha;
+  };
+  if (id === 'tv') {
+    if (metodo !== 'POST' || acao) return undefined;
+    const d = corpo as { nome: string; email: string };
+    const nome = d.nome.trim();
+    exigirValido(nome && nome.length <= 60);
+    const email = conferirAcesso(b, { email: d.email, cargo: 'PAINEL' }, null, ['PAINEL']);
+    const colaboradorId = Math.max(PRIMEIRA_TV - 1, ...b.usuarios.map((x) => x.colaboradorId)) + 1;
+    return criar({ colaboradorId, nome, email, cargo: 'PAINEL' });
+  }
+  if (!id) {
+    if (metodo === 'GET') return b.usuarios.map((x) => resumo(b, x));
+    if (metodo !== 'POST') return undefined;
+    const d = corpo as DadosAcesso & { colaboradorId: number };
+    const pessoa = semAcesso(b).find((p) => p.id === d.colaboradorId);
+    exigirValido(pessoa);
+    const email = conferirAcesso(b, d, null);
+    conferirCargo(b, pessoa.id, d.cargo);
+    return criar({ colaboradorId: pessoa.id, nome: pessoa.nome, email, cargo: d.cargo });
   }
 
   const x = b.usuarios.find((y) => y.colaboradorId === Number(id));
@@ -232,7 +251,8 @@ export function rotasUsuarios(
   if (chamada === 'GET') return completo(b, x, u);
   if (chamada === 'PUT') {
     const d = corpo as DadosAcesso;
-    const email = conferirAcesso(b, d, x);
+    // A conta da TV não vira conta de pessoa, nem o contrário.
+    const email = conferirAcesso(b, d, x, x.cargo === 'PAINEL' ? ['PAINEL'] : undefined);
     if (d.cargo !== x.cargo) {
       proprio();
       conferirCargo(b, x.colaboradorId, d.cargo);
@@ -268,7 +288,7 @@ export function rotasUsuarios(
   if (chamada === 'POST senha') {
     proprio();
     const senha = gerarSenha();
-    definirSenha(x, senha, true);
+    definirSenha(x, senha, x.cargo !== 'PAINEL');
     encerrarSessoes(b, x);
     if (x.bloqueado) darBaixa(b, `conta-${x.colaboradorId}`);
     Object.assign(x, { bloqueado: false, tentativas: 0 });
@@ -280,8 +300,7 @@ export function rotasUsuarios(
     const { ativo } = corpo as { ativo: boolean };
     exigirValido(typeof ativo === 'boolean');
     if (!ativo) exigirOutraDirecao(b, x);
-    else if (!b.equipe.some((c) => c.id === x.colaboradorId && c.ativo))
-      throw new Falha(409, 'pessoa_desligada');
+    else if (!liberado(b, { ...x, ativo: true })) throw new Falha(409, 'pessoa_desligada');
     if (x.ativo !== ativo) anotar(x, ativo ? 'ACESSO_REATIVADO' : 'ACESSO_DESATIVADO');
     x.ativo = ativo;
     if (!ativo) encerrarSessoes(b, x);

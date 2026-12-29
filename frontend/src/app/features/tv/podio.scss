@@ -1,0 +1,214 @@
+@use 'tv' as *;
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  padding: u(0.7) u(1) 0;
+  border: u(0.1) solid rgb(255 255 255 / 18%);
+  border-radius: u(1.4);
+  background: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+  @include em-pe {
+    height: 400px;
+  }
+}
+:host::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 40%;
+  width: u(90);
+  height: u(90);
+  margin: u(-45);
+  background: repeating-conic-gradient(rgb(255 215 90 / 9%) 0 7deg, transparent 7deg 18deg);
+  mask: radial-gradient(closest-side, #000, transparent 70%);
+  animation: gira 90s linear infinite;
+  animation-play-state: var(--letreiro, running);
+  @include sem-movimento {
+    animation: none;
+  }
+}
+@keyframes gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+h2 {
+  position: absolute;
+  left: u(1.2);
+  top: u(1);
+  margin: 0;
+  color: var(--ouro);
+  letter-spacing: u(0.2);
+  @include titulo(2);
+  @include em-pe {
+    position: static;
+    text-align: center;
+  }
+}
+.podio {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: u(1);
+}
+.lugar {
+  --a: #c9cfe4;
+  --b: #8a92ad;
+  --t: #eef0f8;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.p1 {
+  --a: #ffd93d;
+  --b: #d59400;
+  --t: #fff0b0;
+}
+.p3 {
+  --a: #e59a5c;
+  --b: #9a541f;
+  --t: #fbe0cb;
+}
+.taca {
+  flex: none;
+  height: u(6.4);
+  margin-bottom: u(0.1);
+  animation: sobe 3s ease-in-out infinite;
+  animation-play-state: var(--letreiro, running);
+  svg {
+    height: 100%;
+    filter: drop-shadow(0 0 u(1.4) rgb(255 200 26 / 75%));
+  }
+  @include sem-movimento {
+    animation: none;
+  }
+  @include em-pe {
+    height: u(4.6);
+  }
+}
+.aguia {
+  filter: drop-shadow(0 0 0.7px #7a4d00) drop-shadow(0 1px 1px #7a4d00);
+}
+@keyframes sobe {
+  50% {
+    transform: translateY(u(-0.6));
+  }
+}
+.cartao-podio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: u(0.35) u(0.4);
+  border: u(0.3) solid var(--a);
+  border-bottom: 0;
+  border-radius: u(1.2) u(1.2) 0 0;
+  background: linear-gradient(var(--t), #fff 75%);
+  color: var(--tinta);
+}
+.emoji {
+  font-size: u(3.5);
+  line-height: 1.15;
+}
+.nome {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  @include titulo(2, 1.1);
+  &.longo {
+    font-size: u(1.35);
+  }
+}
+.professor {
+  font-size: u(0.95);
+  font-weight: 600;
+  color: var(--suave);
+}
+.numero {
+  color: var(--marinho);
+  @include titulo(3.5);
+  small {
+    margin-left: u(0.4);
+    font: 600 u(0.95) var(--texto);
+    text-transform: none;
+    color: var(--suave);
+  }
+}
+.subiu {
+  margin-top: u(0.15);
+  padding: u(0.15) u(0.8);
+  border-radius: u(2);
+  background: var(--fundo);
+  color: var(--marinho);
+  font-size: u(0.9);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.degrau {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: u(3.2);
+  background: linear-gradient(var(--a), var(--b));
+  text-shadow: 0 u(0.2) u(0.3) rgb(0 0 0 / 35%);
+  white-space: nowrap;
+  @include titulo(1.5);
+  sup {
+    margin-left: 0.05em;
+    font-size: 0.55em;
+    line-height: 0;
+    vertical-align: super;
+    text-transform: lowercase;
+  }
+}
+.p1 {
+  .emoji {
+    font-size: u(4.2);
+  }
+  .nome {
+    font-size: u(2.4);
+    &.longo {
+      font-size: u(1.6);
+    }
+  }
+  .numero {
+    font-size: u(4.3);
+    color: #a87300;
+  }
+  .subiu {
+    background: #ffe58a;
+    color: #5c4000;
+  }
+  .degrau {
+    height: u(4.4);
+    font-size: u(2);
+  }
+}
+.p3 .degrau {
+  height: u(2.3);
+  font-size: u(1.25);
+}
+@include em-pe {
+  .nome,
+  .p1 .nome {
+    font-size: u(1.5);
+    &.longo {
+      font-size: u(1.15);
+    }
+  }
+  .degrau,
+  .p1 .degrau,
+  .p3 .degrau {
+    font-size: u(1.15);
+  }
+}

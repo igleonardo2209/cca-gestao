@@ -40,9 +40,11 @@ import { UsuariosService } from './usuarios.service';
       @if (pagina.hasValue()) {
         @let x = pagina.value();
         <cca-cabecalho-pagina [titulo]="x.nome" [descricao]="t('cargos.' + x.cargo)">
-          <a mat-stroked-button [routerLink]="['/' + x.tipo, x.id]">{{
-            t('usuarios.ver_cadastro')
-          }}</a>
+          @if (x.tipo) {
+            <a mat-stroked-button [routerLink]="['/' + x.tipo, x.id]">{{
+              t('usuarios.ver_cadastro')
+            }}</a>
+          }
         </cca-cabecalho-pagina>
 
         <section class="cartao pilha">
@@ -63,11 +65,16 @@ import { UsuariosService } from './usuarios.service';
               <dt>{{ t('usuarios.ultimo_acesso') }}</dt>
               <dd>{{ x.ultimoAcesso ? (x.ultimoAcesso | dataLocal) : t('usuarios.nunca') }}</dd>
             </div>
-            <div>
-              <dt>{{ t('usuarios.dois_fatores') }}</dt>
-              <dd>{{ t(x.doisFatores ? 'conta.dois_ligada' : 'conta.dois_desligada') }}</dd>
-            </div>
+            @if (x.tipo) {
+              <div>
+                <dt>{{ t('usuarios.dois_fatores') }}</dt>
+                <dd>{{ t(x.doisFatores ? 'conta.dois_ligada' : 'conta.dois_desligada') }}</dd>
+              </div>
+            }
           </dl>
+          @if (!x.tipo) {
+            <p>{{ t('usuarios.tv_texto') }}</p>
+          }
           @if (x.situacao === 'BLOQUEADO') {
             <p class="erro">{{ t('usuarios.bloqueado_texto') }}</p>
           }
@@ -131,7 +138,7 @@ import { UsuariosService } from './usuarios.service';
             <mat-form-field appearance="outline">
               <mat-label>{{ t('equipe.cargo') }}</mat-label>
               <select matNativeControl formControlName="cargo">
-                @for (c of cargos; track c) {
+                @for (c of x.tipo ? cargos : [x.cargo]; track c) {
                   <option [ngValue]="c">{{ t('cargos.' + c) }}</option>
                 }
               </select>
@@ -235,7 +242,7 @@ export class PaginaUsuario {
   protected async gerar(x: Usuario): Promise<void> {
     const ok = await this.confirmacao.perguntar({
       titulo: 'usuarios.gerar_titulo',
-      texto: 'usuarios.gerar_texto',
+      texto: x.tipo ? 'usuarios.gerar_texto' : 'usuarios.tv_gerar_texto',
       confirmar: 'usuarios.nova_senha',
       dados: { nome: x.nome },
     });

@@ -1,0 +1,118 @@
+import type { DonoFoto } from '../../shared/fotos.service';
+import type { TipoEvento } from '../calendario/modelos';
+
+/** Na ordem em que passam na tela. */
+export const PAINEIS = ['aniversariantes', 'avisos', 'champions', 'eventos'] as const;
+export type PainelTv = (typeof PAINEIS)[number];
+export const SEGUNDOS = { min: 10, max: 120, padrao: 20 } as const;
+export const MAX_AVISO = 200;
+
+/** O que a direção e a secretaria escolhem. */
+export type AjustesTv = Record<PainelTv, boolean> & {
+  /** Tempo de cada tela antes de passar para a próxima. */
+  segundos: number;
+};
+export interface DadosAvisoTv {
+  texto: string;
+  inicio: string;
+  /** Vazio: fica até alguém apagar. */
+  fim: string;
+}
+export interface AvisoTv extends DadosAvisoTv {
+  id: number;
+  por: string;
+}
+
+export interface AniversarianteTv {
+  dono: DonoFoto;
+  id: number;
+  /** Só os dois primeiros nomes. */
+  nome: string;
+  /** Turma do aluno; vazio para a equipe. */
+  turma: string;
+  emoji: string;
+  /** Versão da foto; 0 sem foto ou, no aluno, sem autorização de imagem. */
+  foto: number;
+  dia: number;
+  hoje: boolean;
+}
+export interface EventoTv {
+  tipo: TipoEvento;
+  titulo: string;
+  inicio: string;
+  fim: string;
+  horaInicio: string;
+  horaFim: string;
+}
+
+export const PERIODOS = ['1', '2', '3', '4', 'geral'] as const;
+export type Periodo = (typeof PERIODOS)[number];
+export const trimestreDe = (data: string) =>
+  String(Math.ceil(Number(data.slice(5, 7)) / 3)) as Periodo;
+
+export interface TurmaNoPlacar {
+  id: number;
+  nome: string;
+  emoji: string;
+  professor: string;
+  pontos: number;
+  /** Pontos da última semana lançada no período. */
+  semana: number;
+  /** Empate divide a mesma posição. */
+  posicao: number;
+}
+export interface PessoaNoPlacar {
+  nome: string;
+  turma: string;
+  emoji: string;
+  pontos: number;
+}
+export interface Placar {
+  /** Última semana com pontos no período. */
+  ate: string | null;
+  turmas: TurmaNoPlacar[];
+  pessoas: PessoaNoPlacar[];
+}
+export interface CriterioChampions {
+  id: number;
+  nome: string;
+  pontos: number;
+}
+/** Tudo o que a tela da recepção mostra, e nada além disso. */
+export interface TelaTv {
+  hoje: string;
+  ajustes: AjustesTv;
+  aniversariantes: AniversarianteTv[];
+  avisos: Pick<AvisoTv, 'id' | 'texto' | 'inicio'>[];
+  eventos: EventoTv[];
+  criterios: CriterioChampions[];
+  placares: Record<Periodo, Placar>;
+}
+/** A tela de controle. */
+export interface ControleTv {
+  ajustes: AjustesTv;
+  avisos: AvisoTv[];
+  criterios: CriterioChampions[];
+  placar: Placar;
+}
+
+export interface ItemSemana {
+  criterioId: number;
+  quantidade: number;
+  /** Quem pontuou. Com nomes, a quantidade é o número deles. */
+  alunoIds: number[];
+}
+export interface TurmaDaSemana {
+  id: number;
+  nome: string;
+  emoji: string;
+  professor: string;
+  alunos: { id: number; nome: string }[];
+  itens: (ItemSemana & { pontos: number })[];
+}
+export interface SemanaChampions {
+  /** Segunda-feira. */
+  semana: string;
+  criterios: CriterioChampions[];
+  turmas: TurmaDaSemana[];
+}

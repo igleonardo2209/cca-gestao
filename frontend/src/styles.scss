@@ -3,6 +3,18 @@
 /* Só no boletim, como no modelo da escola. */
 @import '@fontsource-variable/noto-sans/standard.css';
 @import '@fontsource-variable/noto-serif/index.css';
+/* Só na TV da recepção, como no site do CCA Champions. */
+@import '@fontsource/barlow/latin-900-italic.css';
+@import '@fontsource/bungee/latin-400.css';
+@import '@fontsource/lobster/latin-400.css';
+
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 /* O Windows não desenha emoji de bandeira. Só baixa quando há uma bandeira na tela. */
 @font-face {
