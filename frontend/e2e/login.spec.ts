@@ -71,3 +71,41 @@ test('tema e idioma escolhidos na entrada continuam depois de entrar', async ({ 
   await page.reload();
   await expect(html).toHaveClass(/escuro/);
 });
+
+test('a logo fica no centro do espaço azul', async ({ page }) => {
+  for (const tela of [
+    null,
+    [320, 568],
+    [430, 932],
+    [820, 1180],
+    [1024, 768],
+    [1366, 768],
+    [1920, 1080],
+  ]) {
+    if (tela) await page.setViewportSize({ width: tela[0], height: tela[1] });
+    await page.goto('/entrar');
+    await page.locator('.logo img').evaluate((i: HTMLImageElement) => i.decode());
+    const { acima, abaixo, lado } = await page.evaluate(() => {
+      const marca = document.querySelector('.marca')!.getBoundingClientRect();
+      const logo = document.querySelector('.logo')!.getBoundingClientRect();
+      const faixa = document.querySelector<SVGPathElement>('.marca svg path')!;
+      const m = faixa.getScreenCTM()!;
+      const meio = marca.x + marca.width / 2;
+      // O primeiro trecho do desenho é a borda de cima da faixa vermelha.
+      let curva = 0;
+      for (let i = 0; !curva; i++) {
+        const q = faixa.getPointAtLength(i).matrixTransform(m);
+        if (q.x >= meio) curva = q.y;
+      }
+      return {
+        acima: logo.top - marca.top,
+        abaixo: curva - logo.bottom,
+        lado: logo.x + logo.width / 2 - meio,
+      };
+    });
+    const nome = `${tela ?? 'padrão'}: ${acima.toFixed()} acima, ${abaixo.toFixed()} abaixo`;
+    expect(Math.abs(acima - abaixo), nome).toBeLessThan(5);
+    expect(acima, nome).toBeGreaterThan(40);
+    expect(Math.abs(lado), nome).toBeLessThan(1);
+  }
+});
