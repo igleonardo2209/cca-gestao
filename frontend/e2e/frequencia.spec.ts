@@ -58,7 +58,7 @@ test('professor abre a próxima aula, faz a chamada e ela fica como dada', async
 test('aula esquecida aparece na página inicial e pode ser registrada', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await expect(page.getByText('Aulas sem registro')).toBeVisible();
-  await page.getByRole('link', { name: 'Registrar aula: Canadá' }).click();
+  await page.getByRole('link', { name: 'Registrar aula: Colômbia' }).click();
   await expect(page).toHaveURL(/\/frequencia\/1\/2027-03-08$/);
   await page.getByRole('button', { name: 'Marcar todos como presentes' }).click();
   await page.getByRole('button', { name: 'Salvar aula' }).click();
@@ -177,16 +177,16 @@ test('frequência em cartões: percentual do período, alerta e a lista de antes
   await page.goto('/frequencia');
   const cartoes = page.locator('cca-cartao-turma');
   await expect(cartoes).toHaveCount(6);
-  const primeiro = cartoes.filter({ hasText: 'Canadá' });
+  const primeiro = cartoes.filter({ hasText: 'Colômbia' });
   await expect(primeiro).toContainText(/Frequência\s*\d+/);
   await expect(primeiro).toContainText(/Aulas dadas: [1-9]/);
   await expect(primeiro).toContainText('Alunos em alerta: 1');
   await semProblemas(page);
   await page.getByRole('button', { name: 'Lista' }).click();
-  await expect(page.getByRole('link', { name: 'Ver aulas: Canadá' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver aulas: Colômbia' })).toBeVisible();
   await page.getByRole('button', { name: 'Cartões' }).click();
   await primeiro.getByRole('link').click();
-  await expect(page.getByRole('heading', { name: 'Aulas de Canadá' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Aulas de Colômbia' })).toBeVisible();
 });
 
 test('tarefa de casa: confere a da aula anterior sem perder a chamada e deixa a próxima', async ({

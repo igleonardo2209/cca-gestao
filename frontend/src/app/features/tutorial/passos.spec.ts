@@ -25,6 +25,7 @@ describe('tutorial', () => {
       'notas',
       'planejamento',
       'escola',
+      'documentos',
       'conta',
       'fim',
     ]);

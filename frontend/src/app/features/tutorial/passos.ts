@@ -173,6 +173,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       { rota: '/documentos', alvo: ['main a[href="/documentos/novo"]'] },
       { rota: '/relatorios', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/gerador', alvo: ['main .tipos'] },
     ],
   },
   {

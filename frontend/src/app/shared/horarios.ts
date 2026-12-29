@@ -133,6 +133,7 @@ export class HorariosPipe implements PipeTransform {
   }
 }
 export function textoHorarios(horarios: Horario[], t: TranslocoService): string {
+  if (!horarios.length) return t.translate('turmas.horario_a_definir');
   const grupos = new Map<string, number[]>();
   for (const h of [...horarios].sort((a, b) => a.dia - b.dia)) {
     const chave = `${h.inicio}–${h.fim}`;

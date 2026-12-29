@@ -1,10 +1,11 @@
+import { LIVRO_A_DEFINIR } from './turmas-escola';
 import { Aluno } from '../app/features/alunos/modelos';
 import { Anotacoes } from '../app/features/alunos/anotacoes-modelos';
 import { Boletim, Lancamento } from '../app/features/avaliacoes/modelos';
 import { Aula } from '../app/features/frequencia/modelos';
 import { Entrega, TarefasDaTurma } from '../app/features/frequencia/tarefas';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { Banco, bancoDeExemplos, migrar, VERSAO_BANCO } from './dados';
 import { comDivisaoDoProfessor } from './espacio-dividido';
 
 let b: Banco;
@@ -24,7 +25,7 @@ const falha = (acao: () => unknown): string => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(`${HOJE}T14:10:00`));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   entrar('professor');
 });
 afterEach(() => vi.useRealTimers());
@@ -373,12 +374,16 @@ describe('observações do professor sobre o aluno', () => {
       'tv:ver',
       'champions:ver',
       'champions:lancar',
+      'gerador:ver',
+      'gerador:editar',
     ]);
     expect(b.cargos.COORDENACAO.permissoes).toEqual([
       'turmas:ver',
       'tv:ver',
       'champions:ver',
       'champions:lancar',
+      'gerador:ver',
+      'gerador:editar',
     ]);
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();
     expect(chamar<Aluno>('GET', 'alunos/1').notas[0].tarefas).toBeNull();
@@ -450,9 +455,11 @@ describe('observações do professor sobre o aluno', () => {
       'champions:lancar',
       'tv:editar',
       'champions:editar',
+      'gerador:ver',
+      'gerador:editar',
     ]);
     for (const id of [7, 8]) {
-      expect(infantil(b, id).ativo).toEqual(infantil(bancoInicial(), id).ativo);
+      expect(infantil(b, id).ativo).toEqual(infantil(bancoDeExemplos(), id).ativo);
       expect(infantil(b, id).rascunho).toBeNull();
     }
     expect(b.turmas[0].avaliacao).toEqual(infantil(b, 7).ativo);
@@ -471,7 +478,7 @@ describe('observações do professor sobre o aluno', () => {
   ])(
     '%s: pontos %j, mínimo %i, uma prova por unidade e workbook pelas tarefas',
     (colecao, pontos, minimo) => {
-      const livros = bancoInicial().livros.filter((l) => l.colecao === colecao);
+      const livros = bancoDeExemplos().livros.filter((l) => l.colecao === colecao);
       expect(livros).toHaveLength(3);
       for (const { ativo } of livros) {
         expect(ativo).toMatchObject({ unidades: 8, unidadesPorProva: 1, mediaMinima: 60 });
@@ -486,7 +493,7 @@ describe('observações do professor sobre o aluno', () => {
   );
 
   it('Pippa and Pop: 9 unidades sem prova, só com o total de 60 para passar', () => {
-    const volumes = bancoInicial().livros.filter((l) => l.colecao === 'Pippa and Pop');
+    const volumes = bancoDeExemplos().livros.filter((l) => l.colecao === 'Pippa and Pop');
     expect(volumes.map((l) => [l.id, l.nome, l.proximoId])).toEqual([
       [18, 'Pippa and Pop I', 19],
       [19, 'Pippa and Pop II', 20],
@@ -530,8 +537,9 @@ describe('observações do professor sobre o aluno', () => {
     const propria = structuredClone(antiga);
     propria.livros[0].nome = 'Pippa 1';
     const novo = migrar(antiga)!;
-    expect(novo.livros).toHaveLength(20);
-    expect(novo.livros.at(-1)).toMatchObject({ id: 20, nome: 'Pippa and Pop III' });
-    expect(migrar(propria)!.livros).toHaveLength(17);
+    const conhecidos = (x: Banco) => x.livros.filter((l) => l.nome !== LIVRO_A_DEFINIR);
+    expect(conhecidos(novo)).toHaveLength(20);
+    expect(conhecidos(novo).at(-1)).toMatchObject({ id: 20, nome: 'Pippa and Pop III' });
+    expect(conhecidos(migrar(propria)!)).toHaveLength(17);
   });
 });

@@ -3,7 +3,7 @@ import { Aluno } from '../app/features/alunos/modelos';
 import { Conflito, DadosTurma, Turma, TurmaResumo } from '../app/features/turmas/modelos';
 import { hojeIso } from '../app/shared/formatos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial, migrar } from './dados';
+import { Banco, bancoDeExemplos, migrar } from './dados';
 
 let b: Banco;
 const chamar = <T = Turma>(metodo: string, url: string, corpo: unknown = null) =>
@@ -41,7 +41,7 @@ const dia = (somar: number) => {
 
 describe('turmas na API simulada', () => {
   beforeEach(() => {
-    b = bancoInicial();
+    b = bancoDeExemplos();
     entrar('secretaria');
   });
 
@@ -212,7 +212,7 @@ describe('turmas na API simulada', () => {
     ]);
     expect(a.movimentos.at(-1)).toMatchObject({
       tipo: 'TRANSFERENCIA',
-      dados: { de: 'Austrália', para: 'Egito' },
+      dados: { de: 'Argentina', para: 'Egito' },
     });
   });
 
@@ -233,7 +233,7 @@ describe('turmas na API simulada', () => {
   });
 
   it('turma com alunos não muda de livro nem encerra; vazia, encerra e trava', () => {
-    expect(falha(() => chamar('PUT', 'turmas/1', { ...turma(), nome: 'Canadá' }))).toBe(
+    expect(falha(() => chamar('PUT', 'turmas/1', { ...turma(), nome: 'Colômbia' }))).toBe(
       'turma_com_alunos',
     );
     expect(falha(() => chamar('POST', 'turmas/1/encerrar'))).toBe('turma_tem_alunos');
@@ -317,7 +317,7 @@ describe('nome e emoji da turma', () => {
   });
 
   it('muda o nome e o emoji com alunos na turma; o nome não repete entre as ativas', () => {
-    b = bancoInicial();
+    b = bancoDeExemplos();
     entrar('secretaria');
     const dados = { ...turma(), ...b.turmas[0] };
     const t = chamar('PUT', 'turmas/1', { ...dados, nome: ' Águias  da CCA ', emoji: '🦅' });
@@ -331,15 +331,15 @@ describe('nome e emoji da turma', () => {
   });
 
   it('turmas fictícias têm nome de país; na demonstração antiga, só muda a que não foi renomeada', () => {
-    b = bancoInicial();
+    b = bancoDeExemplos();
     expect(b.turmas.map((t) => `${t.emoji} ${t.nome}`)).toEqual([
-      '🇨🇦 Canadá',
-      '🇯🇵 Japão',
-      '🇦🇺 Austrália',
+      '🇨🇴 Colômbia',
+      '🇯🇴 Jordânia',
+      '🇦🇷 Argentina',
       '🇮🇹 Itália',
-      '🇲🇽 México',
+      '🇵🇪 Peru',
       '🇪🇬 Egito',
-      '🇮🇪 Irlanda',
+      '🇮🇸 Islândia',
     ]);
     expect(b.turmas.every((t) => emojiValido(t.emoji))).toBe(true);
     b.versao = 23;
@@ -348,7 +348,7 @@ describe('nome e emoji da turma', () => {
     Object.assign(b.turmas[2], { emoji: '⭐', nome: 'Interchange 2 Tarde' });
     const { turmas } = migrar(b)!;
     expect(turmas.slice(0, 3).map((t) => `${t.emoji} ${t.nome}`)).toEqual([
-      '🇨🇦 Canadá',
+      '🇨🇴 Colômbia',
       '🦁 Leões',
       '⭐ Interchange 2 Tarde',
     ]);

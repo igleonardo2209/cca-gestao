@@ -44,7 +44,7 @@ test('professor finaliza, coordenação revisa, direção confirma e o aluno ava
   await trocarPara(page, 'Coordenação');
   await page.goto('/avaliacoes/ano-letivo');
   await expect(page.getByText('Aguardando revisão')).toBeVisible();
-  await page.getByRole('link', { name: 'Canadá' }).click();
+  await page.getByRole('link', { name: 'Colômbia' }).click();
   await etapa(page, 'Concluir revisão');
   await expect(fechamento(page)).toContainText('Aguardando confirmação');
 
@@ -56,7 +56,7 @@ test('professor finaliza, coordenação revisa, direção confirma e o aluno ava
   );
   await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmar resultado' }).click();
   // Mesma turma, livro novo e ainda sem notas.
-  await expect(page.getByRole('heading', { name: 'Notas de Canadá' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notas de Colômbia' })).toBeVisible();
   await expect(page.locator('cca-cabecalho-pagina')).toContainText('Interchange 1');
   await expect(fechamento(page)).toContainText('Notas em aberto');
   await semProblemas(page);
@@ -80,7 +80,7 @@ test('professor finaliza, coordenação revisa, direção confirma e o aluno ava
   await page.goto('/alunos/1');
   await expect(page.getByText('Aprovado em Interchange Intro (2027)')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Livros anteriores' })).toBeVisible();
-  await expect(page.locator('main').getByRole('link', { name: 'Canadá' })).toBeVisible();
+  await expect(page.locator('main').getByRole('link', { name: 'Colômbia' })).toBeVisible();
   await semProblemas(page);
 });
 

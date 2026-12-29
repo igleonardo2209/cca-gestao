@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 test('professor lança as notas de uma prova e vê o total e a situação', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.goto('/avaliacoes');
-  await page.locator('main').getByRole('link', { name: 'Canadá', exact: true }).click();
+  await page.locator('main').getByRole('link', { name: 'Colômbia', exact: true }).click();
   await page.getByRole('link', { name: 'Unidades 5-6' }).click();
   await expect(page.getByRole('heading', { name: 'Unidades 5-6' })).toBeVisible();
 
@@ -232,16 +232,16 @@ test('notas em cartões: média, recuperação e a lista de antes', async ({ pag
   await page.goto('/avaliacoes');
   const cartoes = page.locator('cca-cartao-turma');
   await expect(cartoes).toHaveCount(6);
-  const primeiro = cartoes.filter({ hasText: 'Canadá' });
+  const primeiro = cartoes.filter({ hasText: 'Colômbia' });
   await expect(primeiro).toContainText('Seg e Qua, 14:00–15:30');
   await expect(primeiro).toContainText(/Média da turma\s*\d/);
   await expect(primeiro).toContainText('Em recuperação: 1');
   await semProblemas(page);
   await page.getByRole('button', { name: 'Lista' }).click();
-  await page.getByRole('link', { name: 'Abrir notas: Canadá' }).click();
-  await expect(page.getByRole('heading', { name: 'Notas de Canadá' })).toBeVisible();
+  await page.getByRole('link', { name: 'Abrir notas: Colômbia' }).click();
+  await expect(page.getByRole('heading', { name: 'Notas de Colômbia' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('link', { name: 'Abrir notas: Canadá' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Abrir notas: Colômbia' })).toBeVisible();
 });
 
 test('nota pelas tarefas de casa vai para o boletim, e a do professor vale mais', async ({

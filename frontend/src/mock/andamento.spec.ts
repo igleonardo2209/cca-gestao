@@ -7,7 +7,7 @@ import {
 } from '../app/features/andamento/modelos';
 import { Aula } from '../app/features/frequencia/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 let b: Banco;
 const chamar = <T = AndamentoDaTurma>(metodo: string, url: string, corpo: unknown = null) =>
@@ -43,7 +43,7 @@ const meta = (paginas: unknown, turma = 1) => chamar('PUT', `turmas/${turma}/met
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   b.aulas = [];
   b.turmas[0].metaPaginas = null;
   b.livros[0].paginas = 100;
@@ -166,7 +166,7 @@ it('no livro novo a contagem recomeça', () => {
 
 it('lista só as turmas ativas ao alcance da pessoa', () => {
   const nomes = () => chamar<Andamento[]>('GET', 'andamento').map((a) => a.nome);
-  expect(nomes()).toEqual(['Austrália', 'Canadá', 'Japão']);
+  expect(nomes()).toEqual(['Argentina', 'Colômbia', 'Jordânia']);
   entrar('direcao');
   expect(nomes()).toHaveLength(6);
 });

@@ -1,0 +1,87 @@
+@import '@fontsource/alfa-slab-one/latin-400.css';
+@import '@fontsource-variable/inter/wght.css';
+
+cca-folha-impressa {
+  display: block;
+  min-width: 0;
+}
+.folhas {
+  --c1: #14175c;
+  --c2: #d5101a;
+  overflow: hidden;
+
+  &.espanhol {
+    --c1: #a9141c;
+    --c2: #c99700;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  .pg {
+    display: flex;
+    flex-direction: column;
+    width: 1123px;
+    height: 793px;
+    margin: 0 auto 16px;
+    overflow: hidden;
+    background: #fff;
+    color: #14175c;
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    line-height: normal;
+    box-shadow: 0 1px 4px #0003;
+    zoom: var(--z, 1);
+
+    &.retrato {
+      width: 793px;
+      height: 1123px;
+    }
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    th,
+    td {
+      padding: 0 4px;
+      overflow: hidden;
+      border: 1px solid #bfc3ea;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      text-transform: uppercase;
+    }
+    td.nome {
+      padding: 0 10px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    &.es {
+      color: #aa151b;
+
+      th,
+      td {
+        border-color: #f6d766;
+      }
+    }
+  }
+}
+@media print {
+  .folhas {
+    overflow: visible;
+
+    .pg {
+      margin: 0;
+      box-shadow: none;
+      zoom: 1;
+      break-after: page;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+
+      &:last-child {
+        break-after: auto;
+      }
+    }
+  }
+}

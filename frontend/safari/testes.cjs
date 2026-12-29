@@ -271,7 +271,7 @@ T['turma: cadastro, conflito e exceção'] = async (f) => {
   await f.escrever('Início', '15:00');
   await f.escrever('Fim', '16:00');
   await f.tocar('botao', 'Salvar turma');
-  await f.achar('texto', /já dá aula em Canadá/);
+  await f.achar('texto', /já dá aula em Colômbia/);
   await f.ok('conflito');
   await f.foto('conflito');
   await conf(f)('Autorizar exceção');
@@ -313,7 +313,7 @@ T['grade: filtro por professor'] = async (f) => {
   await f.escolher('Professor', 'Caio Mendonça');
   await f.conta('main section li a', null, 4);
   await f.tocar('main section li a', null);
-  await f.achar('titulo', /Canadá|Japão|Austrália|Itália|México|Egito/);
+  await f.achar('titulo', /Colômbia|Jordânia|Argentina|Itália|Peru|Egito/);
 };
 T['próxima aula, chamada e correção'] = async (f) => {
   await f.entrar('Professor');
@@ -533,13 +533,13 @@ T['turmas: cartões, busca e lista'] = async (f) => {
   await f.ok('cartões');
   await f.foto('turmas-cartoes');
   await f.tocar('botao', 'Lista');
-  await f.achar('link', 'Abrir turma: Canadá');
+  await f.achar('link', 'Abrir turma: Colômbia');
   await f.ok('lista de turmas');
   await f.tocar('botao', 'Cartões');
   await f.escrever('Buscar', 'renata');
   await f.achar('texto', 'Resultados: 1');
-  await f.tocar('link', 'México');
-  await f.achar('titulo', /México/);
+  await f.tocar('link', 'Peru');
+  await f.achar('titulo', /Peru/);
 };
 T['notas e frequência: turmas em cartões'] = async (f) => {
   await f.entrar('Direção');
@@ -547,17 +547,17 @@ T['notas e frequência: turmas em cartões'] = async (f) => {
   await f.achar('texto', 'Média da turma');
   await f.ok('notas em cartões');
   await f.foto('notas-cartoes');
-  await f.tocar('link', 'Canadá');
-  await f.achar('titulo', 'Notas de Canadá');
+  await f.tocar('link', 'Colômbia');
+  await f.achar('titulo', 'Notas de Colômbia');
   await f.ir('/frequencia');
   await f.achar('texto', /Aulas dadas: /);
   await f.ok('frequência em cartões');
   await f.foto('frequencia-cartoes');
   await f.tocar('botao', 'Lista');
-  await f.achar('link', 'Ver aulas: Canadá');
+  await f.achar('link', 'Ver aulas: Colômbia');
   await f.tocar('botao', 'Cartões');
-  await f.tocar('link', 'Canadá');
-  await f.achar('titulo', 'Aulas de Canadá');
+  await f.tocar('link', 'Colômbia');
+  await f.achar('titulo', 'Aulas de Colômbia');
 };
 T['topo: tela rola com o menu do perfil aberto'] = async (f) => {
   const js = (c) => f.d.executeScript(c);
@@ -635,7 +635,7 @@ T['turma: nome e emoji'] = async (f) => {
   await f.ok('emoji');
   await f.foto('emoji');
   await f.tocar('botao', 'Salvar turma');
-  await f.achar('titulo', '🚀 Canadá');
+  await f.achar('titulo', '🚀 Colômbia');
   await f.ok('turma com emoji');
 };
 
@@ -701,7 +701,7 @@ T['calendario: criar evento de turma, ver no dia e excluir'] = async (f) => {
   await f.escrever('Hora de início', '14:00');
   await f.escrever('Hora de término', '15:30');
   await f.tocar('campo', 'Só algumas turmas');
-  await f.tocar('campo', /Canadá/);
+  await f.tocar('campo', /Colômbia/);
   await f.ok('formulario');
   await f.tocar('botao', 'Salvar evento');
   await f.achar('titulo', 'Aula de culinária');
@@ -934,8 +934,8 @@ T['relatórios: lista, filtros e planilha'] = async (f) => {
   await f.ir('/relatorios/medias_alunos');
   await f.achar('texto', 'Provas completas');
   await f.tocar('summary');
-  await f.escolher('Turma', 'Canadá');
-  await f.achar('texto', 'Canadá');
+  await f.escolher('Turma', 'Colômbia');
+  await f.achar('texto', 'Colômbia');
   await f.ok('médias');
   await f.foto('relatorio-medias');
   await f.tocar('botao', /^Folha$/);
@@ -1099,4 +1099,30 @@ T['avisos dos painéis e pontos do Champions'] = async (f) => {
   await f.foto('tv-pontos');
   await f.tocar('botao', 'Salvar pontos');
   await f.achar('texto', 'Pontos salvos.');
+};
+
+T['gerador de documentos'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/gerador');
+  await f.achar('texto', 'Preenche livro, professor, dias e alunos.');
+  await f.ok('lista de presença');
+  await f.foto('gerador-lista');
+  for (const doc of [
+    'Conversation Club',
+    'Diário do professor',
+    'Tabela de notas',
+    'Tabela de notas gerais',
+    'Avaliação da Thematic Class',
+    'Para aulas',
+    'Solicitação de livros',
+    'Calendário escolar',
+    'Materiais para professores',
+  ]) {
+    await f.tocar('.tipo', doc);
+    await f.ok(doc);
+  }
+  await f.escrever('Material', 'Cartolina azul');
+  await f.tocar('botao', 'Incluir material');
+  await f.achar('botao', 'Apagar: Cartolina azul');
+  await f.foto('gerador-materiais');
 };

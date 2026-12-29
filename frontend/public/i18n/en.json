@@ -40,7 +40,8 @@
     "mural": "Photo wall",
     "matriculas": "Enrollments",
     "tv": "Panels",
-    "champions": "CCA Champions"
+    "champions": "CCA Champions",
+    "gerador": "Document generator"
   },
   "menu": {
     "principal": "Main menu",
@@ -786,7 +787,8 @@
     "emoji_atual": "Selected: {{emoji}}",
     "emoji_escolher": "Choose flag or emoji",
     "emoji_trocar": "Change flag or emoji",
-    "emoji_tirar": "Remove"
+    "emoji_tirar": "Remove",
+    "horario_a_definir": "Schedule to be set"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferred",
@@ -1698,7 +1700,9 @@
     "tv:editar": "Choose what the panels show and write notices",
     "champions:lancar": "Enter CCA Champions points",
     "champions:ver": "View CCA Champions",
-    "champions:editar": "Change how to score in CCA Champions"
+    "champions:editar": "Change how to score in CCA Champions",
+    "gerador:ver": "Generate and print class documents",
+    "gerador:editar": "Request materials and books in the generator"
   },
   "historico": {
     "titulo": "Change history",
@@ -2248,7 +2252,9 @@
     "c_quantidade": "Quantity",
     "c_alunoIds": "Who scored",
     "c_semana": "Week",
-    "c_criterioId": "Way to score"
+    "c_criterioId": "Way to score",
+    "c_chegada": "Book arrival",
+    "c_entrega": "Book delivery"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2364,7 +2370,8 @@
     "S_ausencias": "Absences",
     "S_acesso": "System access",
     "S_contratos": "Contracts",
-    "S_champions": "CCA Champions"
+    "S_champions": "CCA Champions",
+    "S_pedidos_livros": "Requested books"
   },
   "tutorial": {
     "ver": "Help center",
@@ -2435,7 +2442,8 @@
     "conta_1": "Add your photo. It appears at the top and on the photo board.",
     "conta_2": "Turn on two-step verification to protect your access.",
     "conta_3": "See which devices you are signed in on and sign out of those you do not use.",
-    "fim_1": "To see the tutorial again, tap here. On a phone, tap your name and then Help center."
+    "fim_1": "To see the tutorial again, tap here. On a phone, tap your name and then Help center.",
+    "documentos_3": "Print attendance lists, diaries, grade sheets and the calendar here. Choose the class and the rest fills in."
   },
   "busca_geral": {
     "rotulo": "General search",
@@ -2754,5 +2762,85 @@
     "remover_texto": "Points already entered still count.",
     "sem_criterios": "No ways to score yet.",
     "trimestre_atual": "This quarter’s ranking"
+  },
+  "gerador": {
+    "descricao": "Lists, diaries, grade sheets and calendar ready to print.",
+    "imprimir": "Print or save as PDF",
+    "documento": "Choose the document",
+    "doc_p": "Attendance list",
+    "doc_tc": "Conversation Club",
+    "doc_d": "Teacher's diary",
+    "doc_n": "Grade sheet",
+    "doc_ng": "General grade sheet",
+    "doc_t": "Thematic Class evaluation",
+    "doc_au": "For lessons",
+    "doc_m": "Materials for teachers",
+    "doc_lv": "Book requests",
+    "doc_cal": "School calendar",
+    "idioma": "Document language",
+    "idioma_en": "English",
+    "idioma_es": "Spanish",
+    "qual_folha": "Which sheet?",
+    "aula_tips": "Tips for beginners",
+    "aula_num": "Alphabet and numbers",
+    "aula_talk": "Small talk",
+    "aula_draw": "Drawing sheet",
+    "turma": "Class",
+    "turma_ajuda": "Fills in book, teacher, days and students.",
+    "em_branco": "Leave blank",
+    "livro": "Book",
+    "tema": "Lesson theme",
+    "data": "Date",
+    "professor": "Teacher",
+    "horario": "Schedule",
+    "dias": "Class days",
+    "periodo": "Period",
+    "periodo_s1": "1st semester",
+    "periodo_s2": "2nd semester",
+    "periodo_q1": "1st quarter",
+    "periodo_q2": "2nd quarter",
+    "periodo_q3": "3rd quarter",
+    "periodo_q4": "4th quarter",
+    "periodo_a": "Full year",
+    "ano": "Year",
+    "primeiro_dia": "First day",
+    "ultimo_dia": "Last day",
+    "sem_aula": "Days without class ({{n}})",
+    "sem_aula_ajuda": "They come from the school calendar. Clear the box if there is class.",
+    "outra_data": "Another date",
+    "incluir": "Add",
+    "tirar": "Remove {{data}}",
+    "temas": "Thematic Class days",
+    "temas_ajuda": "Set to the last class of February, April, June, September and November.",
+    "alunos": "Students, one per line",
+    "alunos_ajuda": "Changes here apply to this printout only.",
+    "calendario_ajuda": "Shows holidays, breaks and school-wide events from the Calendar. To change a date, change it there.",
+    "previa": "Document preview",
+    "papel_em_pe": "When printing, use A4 portrait with no margins.",
+    "papel_deitado": "When printing, use A4 landscape with no margins.",
+    "falta_dias": "Choose the class days to complete the sheet.",
+    "falta_periodo": "Check the first and last day.",
+    "falta_livro": "Choose the book to show the maximum grade.",
+    "sem_prova": "This book has no tests. Use the general grade sheet.",
+    "material": "Material",
+    "quantidade": "Quantity",
+    "entregar_para": "Deliver to",
+    "incluir_material": "Add material",
+    "sem_professor": "No teacher set",
+    "sem_materiais": "No materials requested.",
+    "aluno": "Student",
+    "livro_pedido": "Requested book",
+    "chegada": "Book arrival",
+    "entrega": "Delivery to student",
+    "incluir_pedido": "Add request",
+    "salvar_pedido": "Save request",
+    "sem_pedidos": "No books requested.",
+    "entregue": "Delivered on",
+    "chegou": "Arrived on",
+    "aguardando": "Waiting for arrival",
+    "editar": "Edit",
+    "apagar": "Delete",
+    "apagar_titulo": "Delete from the list?",
+    "apagar_texto": "{{nome}} will be removed from the whole team's list."
   }
 }

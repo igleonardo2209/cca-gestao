@@ -1,0 +1,293 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    class="nao-imprime"
+    [titulo]="t('modulos.gerador')"
+    [descricao]="t('gerador.descricao')"
+  >
+    <button mat-flat-button type="button" class="imprimir" (click)="imprimir()">
+      {{ t('gerador.imprimir') }}
+    </button>
+  </cca-cabecalho-pagina>
+  @if (painel.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (!painel.hasValue()) {
+    <cca-estado tipo="erro">
+      <button mat-stroked-button type="button" (click)="painel.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button>
+    </cca-estado>
+  } @else {
+    @let p = painel.value()!;
+    <fieldset class="limpo nao-imprime">
+      <legend>{{ t('gerador.documento') }}</legend>
+      <div class="tipos">
+        @for (x of tipos; track x.id) {
+          <label class="tipo">
+            <input
+              type="radio"
+              name="documento"
+              class="so-leitor"
+              [checked]="doc() === x.id"
+              (change)="doc.set(x.id)"
+            />
+            <cca-icone [desenho]="x.icone" />
+            <span>{{ t('gerador.doc_' + x.id) }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="corpo">
+      <section class="cartao pilha nao-imprime" aria-labelledby="titulo-dados">
+        <h2 id="titulo-dados">{{ t('gerador.doc_' + doc()) }}</h2>
+        <fieldset class="limpo">
+          <legend>{{ t('gerador.idioma') }}</legend>
+          <div class="botoes">
+            @for (x of idiomas; track x) {
+              <label class="marca">
+                <input
+                  type="radio"
+                  name="idioma"
+                  class="so-leitor"
+                  [checked]="lang() === x"
+                  (change)="lang.set(x)"
+                />
+                <span>{{ t('gerador.idioma_' + x) }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        @if (usa('aula')) {
+          <fieldset class="limpo">
+            <legend>{{ t('gerador.qual_folha') }}</legend>
+            @for (x of folhasDeAula; track x) {
+              <label class="opcao">
+                <input type="radio" name="aula" [checked]="aula() === x" (change)="aula.set(x)" />
+                <span>{{ t('gerador.aula_' + x) }}</span>
+              </label>
+            }
+          </fieldset>
+        }
+        @if (usa('turma')) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.turma') }}</mat-label>
+            <select
+              matNativeControl
+              [value]="turmaId() ?? ''"
+              (change)="turmaId.set(+$any($event.target).value || null)"
+            >
+              <option value="">{{ t('gerador.em_branco') }}</option>
+              @for (x of turmas(); track x.id) {
+                <option [value]="x.id">{{ x.emoji }} {{ x.nome }}</option>
+              }
+            </select>
+            <mat-hint>{{ t('gerador.turma_ajuda') }}</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.livro') }}</mat-label>
+            <select
+              matNativeControl
+              [value]="livroId() ?? ''"
+              (change)="livroId.set(+$any($event.target).value || null)"
+            >
+              <option value="">{{ t('gerador.em_branco') }}</option>
+              @for (x of livros(); track x.id) {
+                <option [value]="x.id" [selected]="x.id === livroId()">{{ x.nome }}</option>
+              }
+            </select>
+          </mat-form-field>
+        }
+        @if (usa('data')) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.tema') }}</mat-label>
+            <input
+              matInput
+              maxlength="40"
+              [value]="tema()"
+              (input)="tema.set($any($event.target).value)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.data') }}</mat-label>
+            <input
+              matInput
+              type="date"
+              [value]="data()"
+              (input)="data.set($any($event.target).value)"
+            />
+          </mat-form-field>
+        }
+        @if (usa('professor')) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.professor') }}</mat-label>
+            <input
+              matInput
+              maxlength="40"
+              list="professores"
+              autocomplete="off"
+              [value]="professor()"
+              (input)="professor.set($any($event.target).value)"
+            />
+          </mat-form-field>
+          <datalist id="professores">
+            @for (x of p.professores; track x) {
+              <option [value]="x"></option>
+            }
+          </datalist>
+        }
+        @if (usa('horario')) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.horario') }}</mat-label>
+            <input
+              matInput
+              maxlength="30"
+              placeholder="19:00 - 20:30"
+              autocomplete="off"
+              [value]="horario()"
+              (input)="horario.set($any($event.target).value)"
+            />
+          </mat-form-field>
+        }
+        @if (usa('dias')) {
+          <fieldset class="limpo">
+            <legend>{{ t('gerador.dias') }}</legend>
+            <div class="botoes seis">
+              @for (d of semana; track d) {
+                <label class="marca">
+                  <input
+                    type="checkbox"
+                    class="so-leitor"
+                    [checked]="dias().includes(d)"
+                    (change)="alternarDia(d)"
+                  />
+                  <span>{{ t('dias_curtos.' + (d + 1)) }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+        @if (usa('periodo') || usa('ano')) {
+          <div class="dupla">
+            @if (usa('periodo')) {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t('gerador.periodo') }}</mat-label>
+                <select
+                  matNativeControl
+                  [value]="periodo()"
+                  (change)="periodo.set($any($event.target).value)"
+                >
+                  @for (x of periodos; track x) {
+                    <option [value]="x" [selected]="x === periodo()">
+                      {{ t('gerador.periodo_' + x) }}
+                    </option>
+                  }
+                </select>
+              </mat-form-field>
+            }
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('gerador.ano') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                [min]="anos.de"
+                [max]="anos.ate"
+                [value]="ano()"
+                (input)="mudarAno($any($event.target).value)"
+              />
+            </mat-form-field>
+          </div>
+        }
+        @if (usa('periodo')) {
+          <div class="dupla">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('gerador.primeiro_dia') }}</mat-label>
+              <input
+                matInput
+                type="date"
+                [value]="inicio()"
+                (input)="inicio.set($any($event.target).value)"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('gerador.ultimo_dia') }}</mat-label>
+              <input
+                matInput
+                type="date"
+                [value]="fim()"
+                (input)="fim.set($any($event.target).value)"
+              />
+            </mat-form-field>
+          </div>
+        }
+        @if (usa('semAula')) {
+          <details>
+            <summary>{{ t('gerador.sem_aula', { n: pausas().length + extras().length }) }}</summary>
+            <p class="suave">{{ t('gerador.sem_aula_ajuda') }}</p>
+            @for (e of pausas(); track chave(e)) {
+              <label class="opcao">
+                <input type="checkbox" [checked]="!temAula(e)" (change)="alternarPausa(e)" />
+                <span
+                  ><b>{{ quando(e) }}</b> {{ e.nome }}</span
+                >
+              </label>
+            }
+            <cca-datas-marcadas
+              rotulo="gerador.outra_data"
+              [datas]="extras()"
+              [de]="inicio()"
+              [ate]="fim()"
+              (incluiu)="incluirExtra($event)"
+              (tirar)="tirarExtra($event)"
+            />
+          </details>
+        }
+        @if (usa('temas')) {
+          <fieldset class="limpo">
+            <legend>{{ t('gerador.temas') }}</legend>
+            <p class="suave">{{ t('gerador.temas_ajuda') }}</p>
+            <cca-datas-marcadas
+              rotulo="gerador.outra_data"
+              [datas]="tematicas()"
+              [de]="inicio()"
+              [ate]="fim()"
+              (incluiu)="incluirTema($event)"
+              (tirar)="tirarTema($event)"
+            />
+          </fieldset>
+        }
+        @if (usa('alunos')) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.alunos') }}</mat-label>
+            <textarea
+              matInput
+              rows="6"
+              [value]="alunos()"
+              (input)="alunos.set($any($event.target).value)"
+            ></textarea>
+            <mat-hint>{{ t('gerador.alunos_ajuda') }}</mat-hint>
+          </mat-form-field>
+        }
+        @if (usa('lista')) {
+          <cca-listas-do-gerador
+            [tipo]="doc() === 'm' ? 'm' : 'lv'"
+            [painel]="p"
+            [editar]="edita"
+            (mudou)="guardar($event)"
+          />
+        }
+        @if (doc() === 'cal') {
+          <p class="suave">{{ t('gerador.calendario_ajuda') }}</p>
+        }
+      </section>
+      <div class="previa">
+        @if (aviso(); as a) {
+          <p class="aviso nao-imprime" role="status">{{ t(a) }}</p>
+        }
+        <cca-folha-impressa [pedido]="pedido()" />
+        <p class="suave nao-imprime">
+          {{ t(retrato() ? 'gerador.papel_em_pe' : 'gerador.papel_deitado') }}
+        </p>
+      </div>
+    </div>
+  }
+</ng-container>

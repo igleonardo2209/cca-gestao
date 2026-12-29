@@ -1,7 +1,7 @@
 import { Livro, lacunas, LivroEnviado, sequencias } from '../app/features/materiais/modelos';
 import { menuPermitido } from '../app/core/sessao.service';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial, permissoesDe } from './dados';
+import { Banco, bancoDeExemplos, permissoesDe } from './dados';
 import { Cargo } from '../app/core/modelos';
 
 const falha = (acao: () => unknown): string => {
@@ -48,7 +48,7 @@ describe('API simulada', () => {
     avaliacao: structuredClone((rascunho ?? ativo)!),
     ativar: false,
   });
-  beforeEach(() => (b = bancoInicial()));
+  beforeEach(() => (b = bancoDeExemplos()));
 
   it('bloqueia a conta no quinto erro, mesmo com a senha certa depois', () => {
     for (let i = 1; i <= 4; i++) expect(falha(() => entrar('direcao', 'x'))).toBe('credenciais');
@@ -221,7 +221,7 @@ describe('API simulada', () => {
   it('monta o menu conforme o cargo', () => {
     const ids = (cargo: Cargo) =>
       menuPermitido(permissoesDe(b, { cargo })).flatMap((g) => g.itens.map((i) => i.id));
-    expect(ids('DIRECAO')).toHaveLength(21);
+    expect(ids('DIRECAO')).toHaveLength(22);
     expect(ids('PROFESSOR')).not.toEqual(expect.arrayContaining(['usuarios']));
     for (const c of ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'] as const)
       for (const restrito of ['usuarios', 'seguranca', 'configuracoes'])

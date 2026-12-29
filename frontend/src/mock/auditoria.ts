@@ -134,6 +134,13 @@ export const COLECOES: Record<string, Colecao> = {
     texto: (_, x) => String(x['ano']),
     rota: () => '/matriculas',
   },
+  materiaisPedidos: { modulo: 'gerador', texto: nome, rota: () => '/gerador' },
+  pedidosLivros: {
+    modulo: 'gerador',
+    pessoa: aluno,
+    texto: (b, x) => b.livros.find((l) => l.id === x['livroId'])?.nome ?? '',
+    rota: () => '/gerador',
+  },
   avisosTv: { modulo: 'tv', texto: () => '', rota: () => '/paineis' },
   championsCriterios: { modulo: 'champions', texto: nome, rota: () => '/champions' },
   championsPontos: {
@@ -183,7 +190,7 @@ export const UNICOS_NOMES = Object.keys(UNICOS);
 
 /** Mudam sozinhos ou já dizem quem e quando em outro lugar. */
 export const IGNORADOS = new Set(
-  'id codigo em por movimentos versao colaboradorId ultimoAcesso senhaDesde senhasAnteriores preferencias painel avisosDesligados editadaEm edicoes leituras'.split(
+  'id codigo em por autorId movimentos versao colaboradorId ultimoAcesso senhaDesde senhasAnteriores preferencias painel avisosDesligados editadaEm edicoes leituras'.split(
     ' ',
   ),
 );

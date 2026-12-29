@@ -22,7 +22,7 @@ export function turmaConcluida(b: Partes): void {
     (r) => r.turmaId === 0 && r.livro === livro?.nome && ALUNOS.includes(r.alunoId),
   );
   if (!livro?.ativo || !professor || !resultados.length) return;
-  if (b.turmas.some((t) => t.nome === 'Irlanda')) return;
+  if (b.turmas.some((t) => t.nome === 'Islândia')) return;
 
   const { ano } = resultados[0];
   const id = Math.max(0, ...b.turmas.map((t) => t.id)) + 1;
@@ -30,8 +30,8 @@ export function turmaConcluida(b: Partes): void {
   const t: TurmaGravada = {
     id,
     codigo: `T${String(id).padStart(3, '0')}`,
-    nome: 'Irlanda',
-    emoji: '🇮🇪',
+    nome: 'Islândia',
+    emoji: '🇮🇸',
     idioma: 'Inglês',
     livroId: livro.id,
     professorId: professor.id,

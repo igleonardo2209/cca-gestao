@@ -47,6 +47,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Perfil para a TV da recepção, com aniversariantes, avisos, CCA Champions e eventos | Acesso que só abre a tela da TV; painéis se alternam; o Champions tem a aparência do site da escola | D70 |
+| Gerador de documentos para todos os cargos e turmas com seus professores | Dez folhas iguais às do arquivo, preenchidas pela turma; 46 turmas cadastradas, faltando livro e horário | D71 |
 | Matrícula e rematrícula com o contrato da escola | Campos para direção e secretaria; o documento enviado sai preenchido, em duas folhas. Assinatura com cópia, lista de quem falta renovar, texto e valores em Configurações | D68 |
 | Dois modelos de contrato com mensalidade fixa; valor do livro em cada contrato; Pippa and Pop | O modelo sai do livro do aluno; desconto e valor do livro são obrigatórios (0 vale); Pippa and Pop I, II e III com 9 unidades, sem prova | D68 e D69 |
 | Histórico com todos os boletins | A folha de resumo e, no mesmo arquivo, uma página em pé por ano letivo com os boletins do ano. As bordas não ficam rosa no PDF | D67 |

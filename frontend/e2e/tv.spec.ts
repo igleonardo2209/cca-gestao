@@ -121,13 +121,13 @@ test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page 
   await entrarComo(page, 'Professor');
   await page.goto('/champions');
   await expect(page.getByRole('button', { name: 'Nova forma de pontuar' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /México/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /Canadá/ }).click();
+  await expect(page.getByRole('button', { name: /Peru/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Colômbia/ }).click();
   const apresentacao = page.getByRole('group', { name: /Apresentação/ });
   await apresentacao.getByRole('button', { name: 'Gabriela Souto' }).click();
   await semProblemas(page);
   // Sair com pontos marcados pergunta antes.
-  await page.getByRole('button', { name: /Japão/ }).click();
+  await page.getByRole('button', { name: /Jordânia/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
   await page.getByRole('button', { name: 'Salvar pontos' }).click();
   await expect(page.getByText('Pontos salvos.')).toBeVisible();

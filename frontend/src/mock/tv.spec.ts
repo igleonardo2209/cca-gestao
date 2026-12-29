@@ -164,11 +164,11 @@ describe('o que a tela mostra', () => {
     evento('OUTRO', 'Feira');
     evento('PRAZO', 'Fechar notas');
     evento('REUNIAO_PEDAGOGICA', 'Reunião interna');
-    evento('OUTRO', 'Só do Canadá', [1]);
+    evento('OUTRO', 'Só da Colômbia', [1]);
     entrar('ccapainelrecep');
     const titulos = tela().eventos.map((e) => e.titulo);
     expect(titulos).toContain('Feira');
-    for (const t of ['Fechar notas', 'Reunião interna', 'Só do Canadá'])
+    for (const t of ['Fechar notas', 'Reunião interna', 'Só da Colômbia'])
       expect(titulos).not.toContain(t);
   });
 

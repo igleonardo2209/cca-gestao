@@ -1,3 +1,4 @@
+import type { MaterialGravado, PedidoLivroGravado } from './gerador';
 import { enderecoTexto } from '../app/shared/modelos-pessoa';
 import type { AlertaSeguranca } from '../app/features/seguranca/modelos';
 import { proximoId, type AcessoGravado, type DoisFatores, type SessaoGravada } from './acessos';
@@ -39,7 +40,7 @@ import { comunicadosIniciais } from './comunicados-iniciais';
 import { TipoAviso } from '../app/features/notificacoes/modelos';
 import type { ArquivoGravado } from './arquivos';
 import type { EventoGravado } from './calendario';
-import { eventosIniciais } from './eventos-iniciais';
+import { completarFeriados, eventosIniciais } from './eventos-iniciais';
 import type { PlanoGravado } from './planejamento';
 import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
@@ -51,6 +52,7 @@ import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { PAISES, turmasIniciais } from './turmas-iniciais';
+import { turmasDaEscola } from './turmas-escola';
 import {
   Avaliacao,
   Criterio,
@@ -137,6 +139,9 @@ export interface Banco {
   avisosTv: AvisoTv[];
   championsCriterios: CriterioChampions[];
   championsPontos: PontosGravados[];
+  /** Listas do gerador de documentos. */
+  materiaisPedidos: MaterialGravado[];
+  pedidosLivros: PedidoLivroGravado[];
   parametros: Regras;
   cargos: Record<CargoEditavel, RegraCargo>;
   configuracao: Omit<Configuracao, 'regras' | 'idiomas'>;
@@ -161,7 +166,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 29;
+export const VERSAO_BANCO = 30;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -311,10 +316,27 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 26) boletinsNoHistorico(b);
   if (b.versao < 27) comContratos(b);
   if (b.versao < 28) comPippa(b);
-  comTv(b);
+  if (b.versao < 29) comTv(b);
+  comGerador(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
+/** Nomes que as turmas de exemplo tinham quando eram iguais aos das turmas da escola. */
+const NOMES_ANTIGOS = ['🇨🇦 Canadá', '🇯🇵 Japão', '🇦🇺 Austrália', '', '🇲🇽 México', '', '🇮🇪 Irlanda'];
+/** O gerador de documentos, as turmas da escola e os feriados da lista dela. */
+function comGerador(b: Banco): void {
+  const novos = [...PAISES, ['🇮🇸', 'Islândia'] as const];
+  NOMES_ANTIGOS.forEach((antigo, i) => {
+    const [emoji, nome] = novos[i];
+    const t = b.turmas.find((x) => antigo && `${x.emoji} ${x.nome}` === antigo);
+    if (t && !b.turmas.some((x) => x.nome === nome)) Object.assign(t, { emoji, nome });
+  });
+  turmasDaEscola(b);
+  completarFeriados(b.eventos);
+  Object.assign(b, { materiaisPedidos: [], pedidosLivros: [] });
+  for (const { permissoes } of Object.values(b.cargos)) permissoes.push(...GERADOR);
+}
+const GERADOR = ['gerador:ver', 'gerador:editar'];
 const usuarioTv = (): UsuarioSimulado => ({
   ...usuario(PRIMEIRA_TV, 'Painel da recepção', '', 'PAINEL'),
   email: 'ccapainelrecep',
@@ -550,7 +572,8 @@ const anotacoesIniciais = (): AnotacaoGravada[] => {
   ];
 };
 
-export const bancoInicial = (): Banco => {
+/** Só as pessoas e turmas fictícias, com situações variadas para testar as regras. */
+export const bancoDeExemplos = (): Banco => {
   const pessoas = pessoasIniciais();
   const livros = livrosIniciais();
   const turmas = turmasIniciais(pessoas.alunos, pessoas.equipe);
@@ -593,6 +616,8 @@ export const bancoInicial = (): Banco => {
     resultados: resultadosIniciais(pessoas.alunos, livros),
     documentos: [],
     contratos: [],
+    materiaisPedidos: [],
+    pedidosLivros: [],
     rematriculas: [],
     fotos: [],
     parametros: { ...REGRAS_PADRAO },
@@ -604,6 +629,11 @@ export const bancoInicial = (): Banco => {
   turmaConcluida(b);
   contratosDeExemplo(b);
   exemplosDaTv(b);
+  return b;
+};
+export const bancoInicial = (): Banco => {
+  const b = bancoDeExemplos();
+  turmasDaEscola(b);
   return b;
 };
 
@@ -632,6 +662,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'planejamento:comentar',
       'ausencias:registrar',
       'materiais:editar',
+      ...GERADOR,
     ],
   },
   SECRETARIA: {
@@ -655,6 +686,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'champions:ver',
       'champions:lancar',
       'materiais:editar',
+      ...GERADOR,
     ],
   },
   PROFESSOR: {
@@ -671,6 +703,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'reposicoes:marcar',
       'champions:ver',
       'champions:lancar',
+      ...GERADOR,
     ],
   },
 };

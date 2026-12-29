@@ -67,7 +67,7 @@ describe('documentos', () => {
     const d = emitir({ alunoId: 1, tipo: 'MATRICULA' });
     expect(conteudo(d, 'MATRICULA').turmas[0]).toMatchObject({
       idioma: 'Inglês',
-      turma: 'Canadá',
+      turma: 'Colômbia',
     });
     const fora = chamar<AlunoParaDocumento[]>('GET', 'documentos/alunos').find((a) => !a.ativo)!;
     expect(opcoes(fora.id).matricula).toBe(false);
@@ -207,13 +207,13 @@ describe('documentos', () => {
     const d = emitir({ alunoId: 2, tipo: 'HISTORICO' });
     const antigo = structuredClone(b);
     antigo.versao = 25;
-    antigo.turmas = antigo.turmas.filter((t) => t.nome !== 'Irlanda');
+    antigo.turmas = antigo.turmas.filter((t) => t.nome !== 'Islândia');
     antigo.resultados.forEach((r) => (r.turmaId = 0));
     const c = conteudo(antigo.documentos[0] as unknown as Documento, 'HISTORICO');
     delete (c as Partial<typeof c>).boletins;
     b = migrar(antigo)!;
     expect(b.versao).toBe(VERSAO_BANCO);
-    expect(b.turmas.at(-1)).toMatchObject({ nome: 'Irlanda', situacao: 'ENCERRADA' });
+    expect(b.turmas.at(-1)).toMatchObject({ nome: 'Islândia', situacao: 'ENCERRADA' });
     const depois = conteudo(chamar('GET', `documentos/${d.id}`), 'HISTORICO');
     expect(depois).toMatchObject({ boletins: [], livros: [{ livro: 'Interchange Intro' }] });
   });

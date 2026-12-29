@@ -337,6 +337,13 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
       ]),
   );
   incluir(
+    'pedidos_livros',
+    ['livro', 'chegada', 'entrega'],
+    b.pedidosLivros
+      .filter((p) => p.alunoId === id)
+      .map((p) => [b.livros.find((l) => l.id === p.livroId)!.nome, p.chegada, p.entrega]),
+  );
+  incluir(
     'champions',
     ['data', 'criterio', 'pontos'],
     b.championsPontos
@@ -439,6 +446,7 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
     b.consentimentos = b.consentimentos.filter((c) => c.alunoId !== id);
     b.observacoes = b.observacoes.filter((o) => o.alunoId !== id);
     b.anotacoes = b.anotacoes.filter((o) => o.alunoId !== id);
+    b.pedidosLivros = b.pedidosLivros.filter((p) => p.alunoId !== id);
     limparContratos(b, (c) => c.alunoId === id);
     for (const p of b.aulas.flatMap((x) => x.presencas)) if (p.alunoId === id) p.justificativa = '';
     // As feitas ficam, sem o texto, porque contam na frequência da turma.

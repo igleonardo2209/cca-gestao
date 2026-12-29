@@ -40,7 +40,8 @@
     "mural": "Mural",
     "matriculas": "Matrículas",
     "tv": "Painéis",
-    "champions": "CCA Champions"
+    "champions": "CCA Champions",
+    "gerador": "Gerador de documentos"
   },
   "menu": {
     "principal": "Menu principal",
@@ -786,7 +787,8 @@
     "emoji_atual": "Escolhido: {{emoji}}",
     "emoji_escolher": "Escolher bandeira ou emoji",
     "emoji_trocar": "Trocar bandeira ou emoji",
-    "emoji_tirar": "Tirar"
+    "emoji_tirar": "Tirar",
+    "horario_a_definir": "Horário a definir"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",
@@ -1698,7 +1700,9 @@
     "tv:editar": "Escolher o que passa nos painéis e escrever os avisos",
     "champions:lancar": "Lançar pontos do CCA Champions",
     "champions:ver": "Ver o CCA Champions",
-    "champions:editar": "Alterar as formas de pontuar do CCA Champions"
+    "champions:editar": "Alterar as formas de pontuar do CCA Champions",
+    "gerador:ver": "Gerar e imprimir documentos de aula",
+    "gerador:editar": "Pedir materiais e livros no gerador"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -2248,7 +2252,9 @@
     "c_quantidade": "Quantidade",
     "c_alunoIds": "Quem pontuou",
     "c_semana": "Semana",
-    "c_criterioId": "Forma de pontuar"
+    "c_criterioId": "Forma de pontuar",
+    "c_chegada": "Chegada do livro",
+    "c_entrega": "Entrega do livro"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2364,7 +2370,8 @@
     "S_ausencias": "Ausências",
     "S_acesso": "Acesso ao sistema",
     "S_contratos": "Contratos",
-    "S_champions": "CCA Champions"
+    "S_champions": "CCA Champions",
+    "S_pedidos_livros": "Livros solicitados"
   },
   "tutorial": {
     "ver": "Central de ajuda",
@@ -2435,7 +2442,8 @@
     "conta_1": "Coloque sua foto. Ela aparece no topo e no mural.",
     "conta_2": "Ligue a verificação em duas etapas para proteger seu acesso.",
     "conta_3": "Veja em quais aparelhos você está conectado e saia dos que não usa.",
-    "fim_1": "Para rever o tutorial, toque aqui. No celular, toque no seu nome e depois em Central de ajuda."
+    "fim_1": "Para rever o tutorial, toque aqui. No celular, toque no seu nome e depois em Central de ajuda.",
+    "documentos_3": "Aqui você imprime lista de presença, diário, tabela de notas e calendário. Escolha a turma e o resto se preenche."
   },
   "busca_geral": {
     "rotulo": "Busca geral",
@@ -2754,5 +2762,85 @@
     "remover_texto": "Os pontos já lançados continuam valendo.",
     "sem_criterios": "Nenhuma forma de pontuar cadastrada.",
     "trimestre_atual": "Classificação deste trimestre"
+  },
+  "gerador": {
+    "descricao": "Listas, diários, tabelas de notas e calendário prontos para imprimir.",
+    "imprimir": "Imprimir ou salvar em PDF",
+    "documento": "Escolha o documento",
+    "doc_p": "Lista de presença",
+    "doc_tc": "Conversation Club",
+    "doc_d": "Diário do professor",
+    "doc_n": "Tabela de notas",
+    "doc_ng": "Tabela de notas gerais",
+    "doc_t": "Avaliação da Thematic Class",
+    "doc_au": "Para aulas",
+    "doc_m": "Materiais para professores",
+    "doc_lv": "Solicitação de livros",
+    "doc_cal": "Calendário escolar",
+    "idioma": "Idioma do documento",
+    "idioma_en": "Inglês",
+    "idioma_es": "Espanhol",
+    "qual_folha": "Qual folha?",
+    "aula_tips": "Dicas para começar (Tips)",
+    "aula_num": "Alfabeto e números",
+    "aula_talk": "Conversas do dia a dia (Small Talk)",
+    "aula_draw": "Folha de desenho",
+    "turma": "Turma",
+    "turma_ajuda": "Preenche livro, professor, dias e alunos.",
+    "em_branco": "Deixar em branco",
+    "livro": "Livro",
+    "tema": "Tema da aula",
+    "data": "Data",
+    "professor": "Professor",
+    "horario": "Horário",
+    "dias": "Dias de aula",
+    "periodo": "Período",
+    "periodo_s1": "1º semestre",
+    "periodo_s2": "2º semestre",
+    "periodo_q1": "1º trimestre",
+    "periodo_q2": "2º trimestre",
+    "periodo_q3": "3º trimestre",
+    "periodo_q4": "4º trimestre",
+    "periodo_a": "Ano completo",
+    "ano": "Ano",
+    "primeiro_dia": "Primeiro dia",
+    "ultimo_dia": "Último dia",
+    "sem_aula": "Datas sem aula ({{n}})",
+    "sem_aula_ajuda": "Vêm do calendário da escola. Desmarque se houver aula.",
+    "outra_data": "Outra data",
+    "incluir": "Incluir",
+    "tirar": "Tirar {{data}}",
+    "temas": "Dias da Thematic Class",
+    "temas_ajuda": "Já vêm na última aula de fevereiro, abril, junho, setembro e novembro.",
+    "alunos": "Alunos, um por linha",
+    "alunos_ajuda": "O que mudar aqui vale só para esta impressão.",
+    "calendario_ajuda": "Mostra os feriados, o recesso e os eventos de toda a escola que estão no Calendário. Para mudar uma data, mude lá.",
+    "previa": "Prévia do documento",
+    "papel_em_pe": "Ao imprimir, use papel A4 na vertical, sem margens.",
+    "papel_deitado": "Ao imprimir, use papel A4 na horizontal, sem margens.",
+    "falta_dias": "Marque os dias de aula para completar a folha.",
+    "falta_periodo": "Confira o primeiro e o último dia.",
+    "falta_livro": "Escolha o livro para aparecer a nota máxima.",
+    "sem_prova": "Este livro não tem prova. Use a tabela de notas gerais.",
+    "material": "Material",
+    "quantidade": "Quantidade",
+    "entregar_para": "Entregar para",
+    "incluir_material": "Incluir material",
+    "sem_professor": "Sem professor definido",
+    "sem_materiais": "Nenhum material pedido.",
+    "aluno": "Aluno",
+    "livro_pedido": "Livro solicitado",
+    "chegada": "Chegada do livro",
+    "entrega": "Entrega ao aluno",
+    "incluir_pedido": "Incluir solicitação",
+    "salvar_pedido": "Salvar solicitação",
+    "sem_pedidos": "Nenhum livro solicitado.",
+    "entregue": "Entregue em",
+    "chegou": "Chegou em",
+    "aguardando": "Aguardando chegada",
+    "editar": "Editar",
+    "apagar": "Apagar",
+    "apagar_titulo": "Apagar da lista?",
+    "apagar_texto": "{{nome}} sai da lista de toda a equipe."
   }
 }

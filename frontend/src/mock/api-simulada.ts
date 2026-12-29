@@ -46,6 +46,7 @@ import { rotasAnotacoes } from './anotacoes';
 import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
+import { rotasGerador } from './gerador';
 import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
@@ -189,6 +190,7 @@ function atenderPessoa(
     rotasLgpd(b, metodo, url, corpo, exigir, u) ??
     rotasSeguranca(b, metodo, url, corpo, exigir, u) ??
     rotasUsuarios(b, metodo, url, corpo, exigir, u) ??
+    rotasGerador(b, metodo, url, corpo, exigir, u) ??
     rotasTv(b, metodo, url, corpo, exigir, u) ??
     rotasChampions(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??

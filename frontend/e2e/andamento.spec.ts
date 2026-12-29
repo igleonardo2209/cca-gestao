@@ -68,7 +68,7 @@ test('dashboard mostra cada turma e leva até ela; falta de total é resolvida n
   await expect(lista.getByRole('listitem')).toHaveCount(6);
   await expect(lista.getByText(/de 150 páginas/).first()).toBeVisible();
   await semProblemas(page);
-  await lista.getByRole('link', { name: /México/ }).click();
+  await lista.getByRole('link', { name: /Peru/ }).click();
   const andamento = cartao(page, 'Andamento no livro');
   await expect(andamento.getByText('Falta cadastrar o total de páginas')).toBeVisible();
   await andamento.getByRole('link', { name: 'Cadastrar total de páginas' }).click();

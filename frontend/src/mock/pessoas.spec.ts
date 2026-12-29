@@ -9,7 +9,7 @@ import { Colaborador, DadosColaborador } from '../app/features/equipe/modelos';
 import { cpfValido, dataValida, hojeIso, idade, mascarar } from '../app/shared/formatos';
 import { ENDERECO_VAZIO } from '../app/shared/modelos-pessoa';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 import { COLUNAS, interpretar } from './planilha';
 
 const falha = (acao: () => unknown): string => {
@@ -77,7 +77,7 @@ describe('pessoas na API simulada', () => {
   const entrar = (conta: string) =>
     chamar('POST', 'sessao', { email: `${conta}@demo.example`, senha: 'demo-cca-2027' });
   beforeEach(() => {
-    b = bancoInicial();
+    b = bancoDeExemplos();
     entrar('secretaria');
   });
 

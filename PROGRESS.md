@@ -35,6 +35,7 @@ Segurança, auditoria, backups e LGPD, com dados simulados. A proteção de verd
 Tutorial guiado sobre as telas reais, por cargo, nos três idiomas (D47).
 
 TV da recepção com acesso próprio e pontos do CCA Champions (D70).
+Gerador de documentos da escola e cadastro das 46 turmas (D71).
 
 O CCA Champions foi adiado (D43).
 

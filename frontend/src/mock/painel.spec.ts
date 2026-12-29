@@ -7,7 +7,7 @@ import {
 } from '../app/features/painel/modelos';
 import { PainelFrequencia } from '../app/features/frequencia/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 
 let b: Banco;
 const chamar = <T>(metodo: string, url: string, corpo: unknown = null) =>
@@ -31,7 +31,7 @@ const riscos = (q = '') => chamar<AlunoEmRisco[]>('GET', `riscos${q}`);
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   // Os testes avançam meses: a troca periódica de senha tem os próprios testes.
   b.configuracao.seguranca.senhaValidade = 0;
   entrar('direcao');
@@ -42,8 +42,8 @@ describe('dashboard', () => {
   it('números da escola e, para o professor, só das turmas dele', () => {
     expect(painel().numeros).toMatchObject({ ativos: 22, inativos: 1, desistentes: 1, turmas: 6 });
     expect(painel().lotacao).toMatchObject([
-      { nome: 'Japão', alunos: 2, capacidade: 2, lotacao: 'LOTADA' },
-      { nome: 'Canadá', alunos: 4, capacidade: 5, lotacao: 'QUASE' },
+      { nome: 'Jordânia', alunos: 2, capacidade: 2, lotacao: 'LOTADA' },
+      { nome: 'Colômbia', alunos: 4, capacidade: 5, lotacao: 'QUASE' },
     ]);
     entrar('professor');
     const p = painel();
@@ -64,9 +64,9 @@ describe('dashboard', () => {
   });
 
   it('gráficos respeitam filtros e o alcance de quem vê', () => {
-    expect(serie('turmas')[0]).toEqual(['Canadá', 4]);
-    expect(serie('ocupacao')[0]).toEqual(['Japão', 100]);
-    expect(serie('turmas', '?idioma=Espanhol')).toEqual([['México', 4]]);
+    expect(serie('turmas')[0]).toEqual(['Colômbia', 4]);
+    expect(serie('ocupacao')[0]).toEqual(['Jordânia', 100]);
+    expect(serie('turmas', '?idioma=Espanhol')).toEqual([['Peru', 4]]);
     expect(serie('idiomas', '?turma=2')).toEqual([['Inglês', 2]]);
     expect(serie('medias', '?professor=3').map((p) => p[0])).toEqual(['Itália']);
     expect(graficos()).toMatchObject({ mediaMinima: 60, limiteFrequencia: 70 });

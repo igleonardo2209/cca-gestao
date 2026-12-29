@@ -24,8 +24,8 @@ test('relatório: escolher, filtrar, ordenar e limpar', async ({ page }) => {
   await expect(linhas.first()).toBeVisible();
   const todas = await linhas.count();
   await abrirFiltros(page);
-  await page.getByLabel('Turma', { exact: true }).selectOption({ label: 'Canadá' });
-  await expect(linhas.first()).toContainText('Canadá');
+  await page.getByLabel('Turma', { exact: true }).selectOption({ label: 'Colômbia' });
+  await expect(linhas.first()).toContainText('Colômbia');
   await expect.poll(() => linhas.count()).toBeLessThan(todas);
   await page.getByLabel('Nome ou código do aluno').fill('ninguém assim');
   await page.getByLabel('Nome ou código do aluno').press('Enter');

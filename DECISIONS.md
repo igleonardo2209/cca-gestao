@@ -477,3 +477,14 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - No servidor (Fase 7): conta sem colaborador, tabelas da TV e do Champions.
 - Ajuste pedido pela escola no mesmo dia: a área se chama **Painéis**, e o CCA Champions tem item próprio no menu, com o lançamento de pontos, a classificação e as formas de pontuar. As permissões são separadas (`champions:ver`, `champions:lancar`, `champions:editar`).
 - O painel entra com nome de usuário, não com e-mail (4 a 30 caracteres, sem `@`, para nunca se confundir com um e-mail). As pessoas continuam com e-mail. Na demonstração, o acesso pronto é `ccapainelrecep`. Ele só mostra: não tem menu nem nada para alterar.
+
+### D71 — Gerador de documentos e turmas da escola
+- Pedido da escola em 29/12/2026. As dez folhas do gerador que a escola usava entram no sistema com o mesmo desenho, em inglês e espanhol, comparadas pixel a pixel com o original. Todos os cargos usam (`gerador:ver`, `gerador:editar`); a direção pode mudar em Usuários.
+- A turma preenche livro, professor, dias, horário e alunos. O que se troca na tela vale só para aquela impressão. O professor vê só as próprias turmas e alunos.
+- Critérios e pontos vêm do cadastro do livro, não de uma tabela fixa. Livro sem prova não tem tabela de notas; usa a geral.
+- Feriados, recesso e eventos vêm do Calendário, sem assunto interno nem evento de uma turma só. Entraram os feriados móveis, os do Distrito Federal e o recesso de julho do arquivo.
+- Materiais e solicitações de livros ficam guardados para a equipe. O professor só apaga o que ele mesmo pediu. Os pedidos de livro entram na exportação da LGPD e somem na anonimização.
+- Não vieram: entrada pelo Firebase, lista de equipe e cópia de segurança do arquivo, porque o sistema já tem as dele.
+- As folhas em espanhol mantêm o dourado escolhido pela escola, que tem pouco contraste na tela. Em inglês, três textos pequenos ficaram mais escuros que no original para dar leitura.
+- **Turmas:** 46 cadastradas, com os cinco professores do arquivo (só o primeiro nome). O arquivo não traz livro, horário nem alunos: ficam em branco, com o livro "Livro a definir". As três de espanhol ficaram com a única pessoa que dá espanhol na lista, a confirmar. As turmas fictícias com nome repetido trocaram de país.
+- No servidor (Fase 7): tabelas de materiais e pedidos, e turma sem livro definido.

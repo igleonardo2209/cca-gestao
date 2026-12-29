@@ -3,11 +3,11 @@ import { FECHAMENTO_VAZIO, type TurmaGravada } from './turmas';
 
 /** Nome das turmas fictícias: um país e a bandeira dele. */
 export const PAISES = [
-  ['🇨🇦', 'Canadá'],
-  ['🇯🇵', 'Japão'],
-  ['🇦🇺', 'Austrália'],
+  ['🇨🇴', 'Colômbia'],
+  ['🇯🇴', 'Jordânia'],
+  ['🇦🇷', 'Argentina'],
   ['🇮🇹', 'Itália'],
-  ['🇲🇽', 'México'],
+  ['🇵🇪', 'Peru'],
   ['🇪🇬', 'Egito'],
 ] as const;
 

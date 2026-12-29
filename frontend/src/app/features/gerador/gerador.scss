@@ -1,0 +1,136 @@
+.tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.tipo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+
+  span {
+    flex: 1;
+    min-width: 0;
+  }
+  cca-icone {
+    flex: none;
+    color: var(--primaria);
+  }
+  &:hover {
+    background: var(--realce);
+  }
+}
+.marca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--superficie);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tipo:has(:checked),
+.marca:has(:checked) {
+  border-color: var(--primaria);
+  box-shadow: inset 0 0 0 1px var(--primaria);
+  background: var(--realce);
+}
+.tipo:has(:focus-visible),
+.marca:has(:focus-visible) {
+  outline: 3px solid var(--primaria);
+  outline-offset: 2px;
+}
+.botoes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+
+  &.seis {
+    grid-template-columns: repeat(6, 1fr);
+
+    .marca {
+      padding: 0;
+    }
+  }
+}
+.corpo {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+
+  > * {
+    min-width: 0;
+  }
+}
+.dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+details cca-datas-marcadas {
+  display: block;
+  margin-top: 12px;
+}
+.aviso {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--aviso);
+  background: var(--superficie);
+  color: var(--aviso);
+  font-weight: 600;
+}
+@media (min-width: 1100px) {
+  .corpo {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .previa {
+    position: sticky;
+    top: 0;
+  }
+}
+@media (max-width: 767px) {
+  .tipos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tipo {
+    padding: 8px 10px;
+    gap: 8px;
+    font-size: 0.9375rem;
+  }
+}
+@media print {
+  :host,
+  .corpo {
+    display: block;
+  }
+  .previa {
+    position: static;
+  }
+}

@@ -4,7 +4,7 @@ import { Boletim, Lancamento, NotasDaTurma, PainelNotas } from '../app/features/
 import { Aula, MinhasAulas } from '../app/features/frequencia/modelos';
 import { Turma } from '../app/features/turmas/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos } from './dados';
 import { provasDe } from './regras-turma';
 
 let b: Banco;
@@ -67,7 +67,7 @@ function fechar(turma: number | string = 1): Fechamento {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2027-03-10T14:10:00'));
-  b = bancoInicial();
+  b = bancoDeExemplos();
   // Os testes avançam meses: a troca periódica de senha tem os próprios testes.
   b.configuracao.seguranca.senhaValidade = 0;
   entrar('direcao');
@@ -157,7 +157,7 @@ describe('fechamento do livro', () => {
     expect(chamar<Boletim>('GET', 'turmas/1-1/boletins/7').resultado).toBe('REPROVADO');
     expect(falha(() => chamar('GET', `${url}/7`))).toBe('nao_encontrado');
     expect(falha(() => chamar('PUT', 'turmas/1-1/notas/1', []))).toBe('turma_encerrada');
-    expect(aluno(1).notas.filter((n) => n.turma === 'Canadá')).toMatchObject([
+    expect(aluno(1).notas.filter((n) => n.turma === 'Colômbia')).toMatchObject([
       { chave: '1-1', livro: 'Interchange Intro', resultado: 'APROVADO', fechado: true },
       { chave: '1', livro: 'Interchange 1', resultado: null, fechado: false },
     ]);

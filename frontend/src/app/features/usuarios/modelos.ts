@@ -141,6 +141,7 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
   grupo('tv', ver('tv'), { codigo: 'tv:editar' }),
   grupo('mural', ver('mural')),
   grupo('documentos', ver('documentos', TODAS)),
+  grupo('gerador', ver('gerador'), { codigo: 'gerador:editar' }),
   grupo('relatorios', ver('relatorios', TODAS)),
   grupo('usuarios', ver('usuarios', { somente: [] })),
   grupo('configuracoes', ver('configuracoes', { somente: [] })),

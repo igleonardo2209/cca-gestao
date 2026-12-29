@@ -233,6 +233,12 @@ DELETE /champions/criterios/1                    DS
 PUT /champions/criterios/1                       DS
 GET /champions/semanas/2026-01-05                DCSP
 PUT /champions/semanas/2026-01-05/turmas/1       DCSP
+GET /gerador                                     DCSP
+POST /gerador/livros                             DCSP
+DELETE /gerador/livros/1                         DCSP
+PUT /gerador/livros/1                            DCSP
+POST /gerador/materiais                          DCSP
+DELETE /gerador/materiais/1                      DCSP
 GET /tv                                          DCSPT
 PUT /tv/ajustes                                  DS
 POST /tv/avisos                                  DS

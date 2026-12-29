@@ -26,14 +26,14 @@ test('secretaria cria, muda e exclui um evento de turma', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvar evento' }).click();
   await expect(page.getByText('Escolha pelo menos uma turma.')).toBeVisible();
   await semProblemas(page);
-  await page.getByLabel('Canadá').check();
+  await page.getByLabel('Colômbia').check();
   await page.getByRole('button', { name: 'Salvar evento' }).click();
   await expect(page.getByRole('heading', { name: 'Aula de culinária' })).toBeVisible();
   await semProblemas(page);
 
   await page.getByRole('link', { name: 'Editar' }).click();
   await expect(page.getByLabel('Hora de término')).toHaveValue('15:30');
-  await expect(page.getByLabel('Canadá')).toBeChecked();
+  await expect(page.getByLabel('Colômbia')).toBeChecked();
   await page.getByLabel('Título').fill('Aula de receitas');
   await page.getByRole('button', { name: 'Salvar evento' }).click();
   await page.getByRole('link', { name: 'Voltar ao calendário' }).click();
@@ -48,7 +48,7 @@ test('secretaria cria, muda e exclui um evento de turma', async ({ page }) => {
 test('visões, navegação e filtros', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/calendario');
-  await page.getByLabel('Turma', { exact: true }).selectOption({ label: 'Canadá' });
+  await page.getByLabel('Turma', { exact: true }).selectOption({ label: 'Colômbia' });
   await expect(evento(page, /Food around/)).toBeVisible();
   await expect(evento(page, /Fiestas/)).toHaveCount(0);
   // O evento de toda a escola vale para a turma também.
@@ -150,7 +150,7 @@ test('feriado hoje suspende a aula do professor, que só consulta o calendário'
   await expect(page.locator('main').getByText('Sem aula')).toBeVisible();
   await entrarComoOutro(page);
   const proxima = page.locator('cca-proxima-aula');
-  await expect(proxima.getByText('Japão').first()).toBeVisible();
+  await expect(proxima.getByText('Jordânia').first()).toBeVisible();
   await expect(proxima.getByText('Acontecendo agora')).toHaveCount(0);
   const eventos = page.locator('.cartao', { hasText: 'Próximos eventos' });
   await expect(eventos.getByText('Aniversário da cidade')).toBeVisible();

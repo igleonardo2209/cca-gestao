@@ -285,6 +285,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'gerador',
+        canActivate: [exigePermissao('gerador:ver')],
+        loadComponent: () => import('./features/gerador/gerador').then((m) => m.PaginaGerador),
+      },
+      {
         path: 'paineis',
         canActivate: [exigePermissao('tv:ver')],
         canDeactivate: confirmaSaida,
