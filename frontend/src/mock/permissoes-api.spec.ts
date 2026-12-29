@@ -1,7 +1,13 @@
 import { responder } from './api-simulada';
 import { bancoInicial } from './dados';
 
-const CARGOS = { D: 'direcao', C: 'coordenacao', S: 'secretaria', P: 'professor', T: 'painel' };
+const CARGOS = {
+  D: 'direcao',
+  C: 'coordenacao',
+  S: 'secretaria',
+  P: 'professor',
+  T: 'ccapainelrecep',
+};
 type Letra = keyof typeof CARGOS;
 
 /**
@@ -254,7 +260,7 @@ function tentar(op: string, conta?: string): string {
   try {
     if (conta)
       responder(b, 'POST', '/api/sessao', {
-        email: `${conta}@demo.example`,
+        email: conta === CARGOS.T ? conta : `${conta}@demo.example`,
         senha: 'demo-cca-2027',
       });
     responder(b, metodo, `/api${url}`, metodo === 'GET' ? null : { acao });

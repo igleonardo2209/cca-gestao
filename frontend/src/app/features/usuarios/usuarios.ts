@@ -92,7 +92,7 @@ export class Usuarios {
   protected readonly tom = (x: UsuarioResumo) => TOM_ACESSO[x.situacao];
   protected readonly colunas: Coluna<UsuarioResumo>[] = [
     { id: 'nome', rotulo: 'pessoas.nome', valor: (x) => x.nome },
-    { id: 'email', rotulo: 'login.email', valor: (x) => x.email, secundaria: true },
+    { id: 'email', rotulo: 'login.identificacao', valor: (x) => x.email, secundaria: true },
     { id: 'cargo', rotulo: 'equipe.cargo', valor: (x) => this.t.translate(`cargos.${x.cargo}`) },
     { id: 'ultimo', rotulo: 'usuarios.ultimo_acesso', valor: (x) => x.ultimoAcesso ?? '' },
     {

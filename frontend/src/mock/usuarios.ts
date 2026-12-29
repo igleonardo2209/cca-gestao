@@ -19,6 +19,7 @@ import { desligarDoisFatores, encerrarSessoes } from './acessos';
 import { avisar, comPermissao, darBaixa, liberado } from './avisar';
 import { Banco, CARGOS_PADRAO, UsuarioSimulado } from './dados';
 import { exigirOutraDirecao } from './equipe';
+import { usuarioValido } from '../app/shared/formularios';
 import { emailValido, exigirValido, Falha } from './falha';
 
 const DIA = 86_400_000;
@@ -88,9 +89,13 @@ function conferirAcesso(
   cargos: Cargo[] = CARGOS_DE_ACESSO,
 ): string {
   const email = d.email.trim().toLowerCase();
-  exigirValido(email && emailValido(email) && cargos.includes(d.cargo));
+  exigirValido(
+    email &&
+      (d.cargo === 'PAINEL' ? usuarioValido(email) : emailValido(email)) &&
+      cargos.includes(d.cargo),
+  );
   if (b.usuarios.some((x) => x !== atual && x.email === email))
-    throw new Falha(409, 'email_em_uso');
+    throw new Falha(409, d.cargo === 'PAINEL' ? 'usuario_em_uso' : 'email_em_uso');
   return email;
 }
 /** O professor só enxerga as turmas que são dele: o cargo depende do cadastro de professor. */

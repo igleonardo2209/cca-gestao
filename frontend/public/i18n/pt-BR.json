@@ -53,7 +53,6 @@
   "login": {
     "titulo": "Entrar no sistema",
     "email": "E-mail",
-    "email_invalido": "Informe um e-mail válido, como nome@escola.com.",
     "senha": "Senha",
     "senha_vazia": "Informe sua senha.",
     "mostrar": "Mostrar",
@@ -66,7 +65,9 @@
     "codigo": "Código",
     "codigo_vazio": "Informe o código.",
     "codigo_voltar": "Voltar",
-    "codigo_ajuda": "Perdeu o celular e os códigos? Peça à direção para desligar as duas etapas."
+    "codigo_ajuda": "Perdeu o celular e os códigos? Peça à direção para desligar as duas etapas.",
+    "identificacao": "E-mail ou usuário",
+    "identificacao_invalida": "Informe seu e-mail ou nome de usuário."
   },
   "demo": {
     "faixa": "Dados fictícios",
@@ -134,7 +135,7 @@
     "titulo_nao_encontrado": "Página não encontrada"
   },
   "erros": {
-    "credenciais": "E-mail ou senha incorretos. Após 5 erros seguidos, a conta é bloqueada.",
+    "credenciais": "E-mail, usuário ou senha incorretos. Após 5 erros seguidos, a conta é bloqueada.",
     "conta_bloqueada": "Conta bloqueada após 5 tentativas. Só a direção pode desbloquear.",
     "sessao_expirada": "Sua sessão terminou. Entre de novo.",
     "sem_permissao": "Seu cargo não permite esta ação.",
@@ -249,7 +250,8 @@
     "rematricula_fechada": "A rematrícula de {{ano}} não está aberta. A direção abre o período em Matrículas.",
     "contrato_cancelado": "Este contrato foi cancelado.",
     "campo_desconhecido": "O sistema não conhece estes campos entre colchetes: {{campos}}.",
-    "copia_tipo": "A cópia precisa ser PDF, JPG ou PNG."
+    "copia_tipo": "A cópia precisa ser PDF, JPG ou PNG.",
+    "usuario_em_uso": "Este nome de usuário já é usado em outro acesso."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -409,7 +411,8 @@
     "antes_da_falta": "Não pode ser antes da falta.",
     "reais": "Informe um valor em reais, como 169,00.",
     "desconto": "Precisa ser menor que a parcela.",
-    "antes_do_contrato": "Não pode ser antes da emissão do contrato."
+    "antes_do_contrato": "Não pode ser antes da emissão do contrato.",
+    "usuario": "Use de 4 a 30 letras sem acento, números, ponto ou traço, sem espaços."
   },
   "dias": {
     "1": "Segunda-feira",
@@ -1624,10 +1627,12 @@
     "nova_tv": "Novo acesso de painel",
     "tv_texto": "Este acesso não é de ninguém: só abre a tela dos painéis, para deixar em uma TV. Alunos, notas e o resto do sistema ficam fechados.",
     "tv_nome": "Nome do painel",
-    "tv_email": "Só para entrar no sistema. Nada é enviado para ele.",
     "tv_senha_titulo": "Senha de {{nome}}",
     "tv_senha_texto": "Digite na TV e guarde com a direção. Ela não aparece de novo.",
-    "tv_gerar_texto": "A TV sai do sistema agora e volta com a senha nova."
+    "tv_gerar_texto": "A TV sai do sistema agora e volta com a senha nova.",
+    "tv_usuario": "Nome de usuário",
+    "tv_usuario_ajuda": "É com ele que o painel entra. Ex.: ccapainelrecep.",
+    "tv_dados": "Usuário e cargo"
   },
   "permissoes": {
     "titulo": "Permissões dos cargos",

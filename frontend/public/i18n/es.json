@@ -53,7 +53,6 @@
   "login": {
     "titulo": "Iniciar sesión",
     "email": "Correo electrónico",
-    "email_invalido": "Escribe un correo válido, como nombre@escuela.com.",
     "senha": "Contraseña",
     "senha_vazia": "Escribe tu contraseña.",
     "mostrar": "Mostrar",
@@ -66,7 +65,9 @@
     "codigo": "Código",
     "codigo_vazio": "Informe el código.",
     "codigo_voltar": "Volver",
-    "codigo_ajuda": "¿Perdió el celular y los códigos? Pida a la dirección que desactive los dos pasos."
+    "codigo_ajuda": "¿Perdió el celular y los códigos? Pida a la dirección que desactive los dos pasos.",
+    "identificacao": "Correo o usuario",
+    "identificacao_invalida": "Escriba su correo o nombre de usuario."
   },
   "demo": {
     "faixa": "Datos ficticios",
@@ -134,7 +135,7 @@
     "titulo_nao_encontrado": "Página no encontrada"
   },
   "erros": {
-    "credenciais": "Correo o contraseña incorrectos. Tras 5 errores seguidos, la cuenta se bloquea.",
+    "credenciais": "Correo, usuario o contraseña incorrectos. Tras 5 errores seguidos, la cuenta se bloquea.",
     "conta_bloqueada": "Cuenta bloqueada tras 5 intentos. Solo la dirección puede desbloquearla.",
     "sessao_expirada": "Tu sesión terminó. Entra de nuevo.",
     "sem_permissao": "Tu cargo no permite esta acción.",
@@ -249,7 +250,8 @@
     "rematricula_fechada": "La rematrícula de {{ano}} no está abierta. La dirección abre el período en Matrículas.",
     "contrato_cancelado": "Este contrato fue cancelado.",
     "campo_desconhecido": "El sistema no conoce estos campos entre corchetes: {{campos}}.",
-    "copia_tipo": "La copia debe ser PDF, JPG o PNG."
+    "copia_tipo": "La copia debe ser PDF, JPG o PNG.",
+    "usuario_em_uso": "Este nombre de usuario ya se usa en otro acceso."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -409,7 +411,8 @@
     "antes_da_falta": "No puede ser antes de la falta.",
     "reais": "Informe un valor en reales, como 169,00.",
     "desconto": "Debe ser menor que la cuota.",
-    "antes_do_contrato": "No puede ser antes de la emisión del contrato."
+    "antes_do_contrato": "No puede ser antes de la emisión del contrato.",
+    "usuario": "Use de 4 a 30 letras sin acento, números, punto o guion, sin espacios."
   },
   "dias": {
     "1": "Lunes",
@@ -1624,10 +1627,12 @@
     "nova_tv": "Nuevo acceso de panel",
     "tv_texto": "Este acceso no es de nadie: solo abre la pantalla de los paneles, para dejarla en una TV. Alumnos, notas y el resto del sistema quedan cerrados.",
     "tv_nome": "Nombre del panel",
-    "tv_email": "Solo para entrar al sistema. No se envía nada.",
     "tv_senha_titulo": "Contraseña de {{nome}}",
     "tv_senha_texto": "Escríbala en la TV y guárdela con la dirección. No vuelve a aparecer.",
-    "tv_gerar_texto": "La TV sale del sistema ahora y vuelve con la contraseña nueva."
+    "tv_gerar_texto": "La TV sale del sistema ahora y vuelve con la contraseña nueva.",
+    "tv_usuario": "Nombre de usuario",
+    "tv_usuario_ajuda": "Con él entra el panel. Ej.: ccapainelrecep.",
+    "tv_dados": "Usuario y cargo"
   },
   "permissoes": {
     "titulo": "Permisos de los cargos",

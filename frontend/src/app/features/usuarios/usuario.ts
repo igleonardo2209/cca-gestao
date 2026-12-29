@@ -14,7 +14,7 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
-import { conferir, confirmarSaida } from '../../shared/formularios';
+import { conferir, validaUsuario, confirmarSaida } from '../../shared/formularios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { SenhaProvisoria } from './janela-senha';
 import { CARGOS_DE_ACESSO, TOM_ACESSO, Usuario } from './modelos';
@@ -127,12 +127,12 @@ import { UsuariosService } from './usuarios.service';
         </section>
 
         <form class="cartao pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
-          <h2>{{ t('usuarios.dados') }}</h2>
+          <h2>{{ t(x.tipo ? 'usuarios.dados' : 'usuarios.tv_dados') }}</h2>
           <div class="grade">
             <cca-campo
-              rotulo="login.email"
-              ajuda="usuarios.email_ajuda"
-              tipo="email"
+              [rotulo]="x.tipo ? 'login.email' : 'usuarios.tv_usuario'"
+              [ajuda]="x.tipo ? 'usuarios.email_ajuda' : 'usuarios.tv_usuario_ajuda'"
+              [tipo]="x.tipo ? 'email' : 'text'"
               [controle]="form.controls.email"
             />
             <mat-form-field appearance="outline">
@@ -181,7 +181,7 @@ export class PaginaUsuario {
     loader: ({ params }) => this.servico.obter(params),
   });
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', Validators.required],
     cargo: ['PROFESSOR' as Cargo],
   });
 
@@ -189,6 +189,10 @@ export class PaginaUsuario {
     effect(() => {
       if (!this.pagina.hasValue()) return;
       const x = this.pagina.value();
+      this.form.controls.email.setValidators([
+        Validators.required,
+        x.tipo ? Validators.email : validaUsuario,
+      ]);
       this.form.reset({ email: x.email, cargo: x.cargo });
       this.form.controls.cargo[x.proprio ? 'disable' : 'enable']();
     });

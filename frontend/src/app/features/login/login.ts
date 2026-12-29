@@ -1,6 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormControl,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -14,6 +20,7 @@ import { paraErroApi } from '../../core/erros';
 import { Cargo, IDIOMAS } from '../../core/modelos';
 import { PreferenciasService } from '../../core/preferencias.service';
 import { SessaoService } from '../../core/sessao.service';
+import { validaUsuario } from '../../shared/formularios';
 
 interface ContaDemo {
   email: string;
@@ -48,7 +55,15 @@ export class Login {
   protected readonly mostrarSenha = signal(false);
   protected readonly contas = signal<ContaDemo[]>([]);
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: [
+      '',
+      [
+        Validators.required,
+        // As pessoas entram com e-mail; o painel, com nome de usuário.
+        (c: AbstractControl<string>) =>
+          c.value.includes('@') ? Validators.email(c) : validaUsuario(c),
+      ],
+    ],
     senha: ['', Validators.required],
   });
 

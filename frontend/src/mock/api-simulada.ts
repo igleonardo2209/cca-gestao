@@ -53,9 +53,10 @@ import { rotasConfiguracoes } from './configuracoes';
 import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
-const CONTAS_DEMO = ['direcao', 'coordenacao', 'secretaria', 'professor', 'painel'].map(
-  (c) => `${c}@demo.example`,
-);
+const CONTAS_DEMO = [
+  ...['direcao', 'coordenacao', 'secretaria', 'professor'].map((c) => `${c}@demo.example`),
+  'ccapainelrecep',
+];
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
 const DA_TV = /^(GET \/api\/(sessao|tv(\/fotos\/\w+\/\d+)?)|DELETE \/api\/sessao)$/;
 

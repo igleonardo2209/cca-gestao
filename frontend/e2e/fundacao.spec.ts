@@ -20,7 +20,7 @@ test('valida o formulário e bloqueia a conta após cinco erros', async ({ page 
   await page.goto('/entrar');
   const entrar = page.getByRole('button', { name: 'Entrar', exact: true });
   await entrar.click();
-  await expect(page.getByText('Informe um e-mail válido')).toBeVisible();
+  await expect(page.getByText('Informe seu e-mail ou nome de usuário')).toBeVisible();
   await expect(page.getByLabel('E-mail')).toBeFocused();
   await page.getByLabel('E-mail').fill('professor@demo.example');
   await page.getByLabel('Senha', { exact: true }).fill('errada');

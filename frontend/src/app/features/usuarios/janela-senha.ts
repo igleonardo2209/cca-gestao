@@ -16,7 +16,7 @@ import { ComSenha } from './modelos';
       <mat-dialog-content class="pilha">
         <dl class="dados">
           <div>
-            <dt>{{ t('login.email') }}</dt>
+            <dt>{{ t(tv ? 'usuarios.tv_usuario' : 'login.email') }}</dt>
             <dd>{{ d.usuario.email }}</dd>
           </div>
           <div>

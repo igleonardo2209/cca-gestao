@@ -26,6 +26,10 @@ export const inteiroEntre =
       ? null
       : { faixa: true };
   };
+/** Nome de usuário do painel, que entra sem e-mail. Sem "@", nunca se confunde com um. */
+export const usuarioValido = (v: string) => /^[a-z0-9][a-z0-9._-]{3,29}$/i.test(v.trim());
+export const validaUsuario = ({ value }: AbstractControl<string>): ValidationErrors | null =>
+  !value || usuarioValido(value) ? null : { usuario: true };
 export const TEXTO = [Validators.required, Validators.pattern(/\S/)];
 
 /** Marca os erros e leva o foco ao primeiro campo com problema. */

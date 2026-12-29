@@ -476,4 +476,4 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - As letras do painel vão junto com o sistema (licença livre), sem buscar nada em outro site.
 - No servidor (Fase 7): conta sem colaborador, tabelas da TV e do Champions.
 - Ajuste pedido pela escola no mesmo dia: a área se chama **Painéis**, e o CCA Champions tem item próprio no menu, com o lançamento de pontos, a classificação e as formas de pontuar. As permissões são separadas (`champions:ver`, `champions:lancar`, `champions:editar`).
-- Na demonstração, o acesso pronto do painel é `painel@demo.example`. Ele só mostra: não tem menu nem nada para alterar.
+- O painel entra com nome de usuário, não com e-mail (4 a 30 caracteres, sem `@`, para nunca se confundir com um e-mail). As pessoas continuam com e-mail. Na demonstração, o acesso pronto é `ccapainelrecep`. Ele só mostra: não tem menu nem nada para alterar.

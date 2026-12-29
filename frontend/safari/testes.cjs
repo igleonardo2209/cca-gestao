@@ -66,7 +66,7 @@ for (const tema of ['claro', 'escuro'])
 T['login, senha errada, bloqueio e menu'] = async (f) => {
   await f.ir('/entrar');
   await f.ok('login');
-  await f.escrever('E-mail', 'professor@demo.example');
+  await f.escrever('E-mail ou usuário', 'professor@demo.example');
   await f.escrever('Senha', 'errada');
   for (let i = 0; i < 5; i++) {
     await f.tocar('botao', 'Entrar');
@@ -805,7 +805,7 @@ T['usuários: novo acesso, senha provisória e troca obrigatória'] = async (f) 
     `const b=JSON.parse(localStorage.CCA_API_SIMULADA);b.sessao=null;localStorage.CCA_API_SIMULADA=JSON.stringify(b)`,
   );
   await f.ir('/entrar');
-  await f.escrever('E-mail', 'nova@demo.example');
+  await f.escrever('E-mail ou usuário', 'nova@demo.example');
   await f.escrever('Senha', senha);
   await f.tocar('botao', 'Entrar');
   await f.achar('titulo', 'Crie uma nova senha');

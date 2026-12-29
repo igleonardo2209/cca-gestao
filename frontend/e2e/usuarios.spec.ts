@@ -67,7 +67,7 @@ test('conta bloqueada é desbloqueada, e o acesso pode ser desativado', async ({
   for (let i = 0; i < 4; i++) {
     await entrar(page, 'professor@demo.example', 'errada');
     await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled();
-    await expect(page.getByText(/E-mail ou senha incorretos/)).toBeVisible();
+    await expect(page.getByText(/E-mail, usuário ou senha incorretos/)).toBeVisible();
   }
   await entrar(page, 'professor@demo.example', 'errada');
   await expect(page.getByText(/Conta bloqueada após 5/)).toBeVisible();

@@ -5,7 +5,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AvisosService } from '../../core/avisos.service';
 import { Campo } from '../../shared/campo';
-import { conferir, TEXTO } from '../../shared/formularios';
+import { conferir, TEXTO, validaUsuario } from '../../shared/formularios';
 import { ComSenha } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
@@ -19,9 +19,9 @@ import { UsuariosService } from './usuarios.service';
         <p>{{ t('usuarios.tv_texto') }}</p>
         <cca-campo rotulo="usuarios.tv_nome" [maximo]="60" [controle]="form.controls.nome" />
         <cca-campo
-          rotulo="login.email"
-          ajuda="usuarios.tv_email"
-          tipo="email"
+          rotulo="usuarios.tv_usuario"
+          ajuda="usuarios.tv_usuario_ajuda"
+          [maximo]="30"
           [controle]="form.controls.email"
         />
       </mat-dialog-content>
@@ -40,7 +40,7 @@ export class JanelaTv {
   protected readonly ocupado = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nome: ['', TEXTO],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, validaUsuario]],
   });
 
   protected async salvar(): Promise<void> {

@@ -53,7 +53,6 @@
   "login": {
     "titulo": "Sign in",
     "email": "Email",
-    "email_invalido": "Enter a valid email, such as name@school.com.",
     "senha": "Password",
     "senha_vazia": "Enter your password.",
     "mostrar": "Show",
@@ -66,7 +65,9 @@
     "codigo": "Code",
     "codigo_vazio": "Enter the code.",
     "codigo_voltar": "Back",
-    "codigo_ajuda": "Lost your phone and codes? Ask the school management to turn off two-step."
+    "codigo_ajuda": "Lost your phone and codes? Ask the school management to turn off two-step.",
+    "identificacao": "Email or username",
+    "identificacao_invalida": "Enter your email or username."
   },
   "demo": {
     "faixa": "Sample data",
@@ -134,7 +135,7 @@
     "titulo_nao_encontrado": "Page not found"
   },
   "erros": {
-    "credenciais": "Incorrect email or password. After 5 failed attempts in a row, the account is locked.",
+    "credenciais": "Incorrect email, username or password. After 5 failed attempts in a row, the account is locked.",
     "conta_bloqueada": "Account locked after 5 attempts. Only management can unlock it.",
     "sessao_expirada": "Your session has ended. Sign in again.",
     "sem_permissao": "Your role does not allow this action.",
@@ -249,7 +250,8 @@
     "rematricula_fechada": "Re-enrollment for {{ano}} is not open. Management opens the period in Enrollments.",
     "contrato_cancelado": "This contract was cancelled.",
     "campo_desconhecido": "The system does not know these fields in brackets: {{campos}}.",
-    "copia_tipo": "The copy must be a PDF, JPG or PNG."
+    "copia_tipo": "The copy must be a PDF, JPG or PNG.",
+    "usuario_em_uso": "This username is already used by another login."
   },
   "tabela": {
     "buscar": "Search",
@@ -409,7 +411,8 @@
     "antes_da_falta": "Cannot be before the absence.",
     "reais": "Enter an amount in reais, such as 169,00.",
     "desconto": "Must be less than the installment.",
-    "antes_do_contrato": "Cannot be before the contract was issued."
+    "antes_do_contrato": "Cannot be before the contract was issued.",
+    "usuario": "Use 4 to 30 unaccented letters, numbers, dots or dashes, without spaces."
   },
   "dias": {
     "1": "Monday",
@@ -1624,10 +1627,12 @@
     "nova_tv": "New panel login",
     "tv_texto": "This login belongs to no one: it only opens the panels screen, to leave on a TV. Students, grades and the rest of the system stay closed.",
     "tv_nome": "Panel name",
-    "tv_email": "Only used to sign in. Nothing is sent to it.",
     "tv_senha_titulo": "Password for {{nome}}",
     "tv_senha_texto": "Type it on the TV and keep it with management. It is not shown again.",
-    "tv_gerar_texto": "The TV is signed out now and comes back with the new password."
+    "tv_gerar_texto": "The TV is signed out now and comes back with the new password.",
+    "tv_usuario": "Username",
+    "tv_usuario_ajuda": "The panel signs in with it. E.g. ccapainelrecep.",
+    "tv_dados": "Username and role"
   },
   "permissoes": {
     "titulo": "Role permissions",

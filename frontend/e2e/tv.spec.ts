@@ -26,11 +26,11 @@ test('a conta da TV abre direto na tela e não chega ao resto do sistema', async
   await expect(page).toHaveURL(/\/entrar/);
 });
 
-test('entrando com e-mail e senha, o painel só mostra: sem menu e sem nada para alterar', async ({
+test('entrando com usuário e senha, o painel só mostra: sem menu e sem nada para alterar', async ({
   page,
 }) => {
   await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill('painel@demo.example');
+  await page.getByLabel('E-mail').fill('ccapainelrecep');
   await page.getByLabel('Senha', { exact: true }).fill('demo-cca-2027');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).toHaveURL(/\/paineis\/tela/);
@@ -141,7 +141,7 @@ test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }
   await page.getByRole('button', { name: 'Novo acesso de painel' }).click();
   const janela = page.getByRole('dialog');
   await janela.getByLabel('Nome do painel').fill('TV do corredor');
-  await janela.getByLabel('E-mail').fill('corredor@demo.example');
+  await janela.getByLabel('Nome de usuário').fill('painelcorredor');
   await semProblemas(page);
   await janela.getByRole('button', { name: 'Criar acesso' }).click();
   await expect(page.getByText('Senha de TV do corredor')).toBeVisible();
@@ -157,7 +157,7 @@ test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }
     localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
   });
   await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill('corredor@demo.example');
+  await page.getByLabel('E-mail').fill('painelcorredor');
   await page.getByLabel('Senha', { exact: true }).fill(senha);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).toHaveURL(/\/paineis\/tela/);
