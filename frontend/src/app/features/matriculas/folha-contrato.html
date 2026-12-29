@@ -1,36 +1,37 @@
 @let c = contrato();
 @let p = c.pessoa;
 <article class="folha" lang="pt-BR">
-  <p class="registro">
-    @if (demonstracao) {
-      <strong class="alerta">Demonstração com dados fictícios. Sem validade.</strong>
-    }
-    @if (c.situacao === 'CANCELADO') {
-      <strong class="alerta">CONTRATO CANCELADO</strong>
-    }
-    <span>{{ c.numero ? 'Nº ' + c.numero : 'Prévia, sem número' }}</span>
-  </p>
   <header>
-    <h2>CONTRATO PARTICULAR<br />DE PRESTAÇÃO DE SERVIÇOS</h2>
-    <p>PRESTADORA DE SERVIÇOS</p>
+    <img [src]="c.logo ?? 'marca/logo-papel.webp'" [alt]="c.empresa.nome" width="150" height="75" />
+    <div class="titulo">
+      <h2>CONTRATO PARTICULAR<br />DE PRESTAÇÃO DE SERVIÇOS</h2>
+      <p>PRESTADORA DE SERVIÇOS</p>
+    </div>
+    <p class="numero">{{ c.numero ? 'Nº ' + c.numero : 'Prévia, sem número' }}</p>
   </header>
+  @if (demonstracao) {
+    <p class="alerta">Demonstração com dados fictícios. Sem validade.</p>
+  }
+  @if (c.situacao === 'CANCELADO') {
+    <p class="alerta cancelado">CONTRATO CANCELADO</p>
+  }
 
   <dl class="quadro dois">
-    <div class="linha">
+    <div>
       <dt>Empresa:</dt>
       <dd>{{ c.empresa.nome }}</dd>
     </div>
-    <div class="linha">
+    <div>
       <dt>CNPJ:</dt>
       <dd>{{ mascarar('cnpj', c.empresa.cnpj) }}</dd>
     </div>
-    <div class="linha">
+    <div>
       <dt>Endereço:</dt>
       <dd>
         {{ c.empresa.endereco }}{{ c.empresa.cidade ? ' – ' + c.empresa.cidade.toUpperCase() : '' }}
       </dd>
     </div>
-    <div class="linha">
+    <div>
       <dt>Bairro:</dt>
       <dd>{{ c.empresa.bairro }}</dd>
     </div>
@@ -45,10 +46,9 @@
       <dd>{{ c.campanha }}</dd>
     </div>
   </dl>
-  <p class="parte">01 –</p>
   <dl class="quadro dois">
     <div>
-      <dt>Pacote de Cursos</dt>
+      <dt>01 – Pacote de Cursos</dt>
       <dd>( Curso de Idiomas )</dd>
     </div>
     <div>
@@ -123,15 +123,15 @@
       <dt>Telefone de Referência (2)</dt>
       <dd>{{ mascarar('telefone', p.referencia2) }}</dd>
     </div>
-    <div class="c6 linha">
+    <div class="c6">
       <dt>Nome da Mãe / Pai ou Responsável:</dt>
       <dd>{{ p.responsavel }}</dd>
     </div>
-    <div class="c3 linha">
+    <div class="c3">
       <dt>CPF:</dt>
       <dd>{{ mascarar('cpf', p.responsavelCpf) }}</dd>
     </div>
-    <div class="c3 linha">
+    <div class="c3">
       <dt>RG:</dt>
       <dd>{{ p.responsavelRg }}</dd>
     </div>

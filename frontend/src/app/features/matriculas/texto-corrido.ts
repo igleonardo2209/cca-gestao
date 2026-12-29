@@ -30,26 +30,48 @@ import { linhas } from './texto-contrato';
       display: block;
     }
     h3 {
-      display: list-item;
-      list-style: disc inside;
-      margin: 0.7em 0 0.1em;
-      font-size: 1em;
+      display: flex;
+      gap: 0.5em;
+      align-items: baseline;
+      margin: 0.85em 0 0.2em;
+      font-size: 1.06em;
       font-weight: 700;
+      color: #061a5c;
       break-after: avoid;
+    }
+    /* O marcador do documento da escola, em vermelho. É uma forma, e não um texto. */
+    h3::before {
+      content: '';
+      flex: none;
+      width: 0.5em;
+      height: 0.5em;
+      border-radius: 0.1em;
+      background: #c8141e;
     }
     h3:first-child {
       margin-top: 0;
     }
     p {
       margin: 0;
-      padding: 0.05em 0.3em;
+      padding: 0.1em 0 0.1em 1em;
       text-align: justify;
       break-inside: avoid;
       /* Os espaços antes e depois do negrito fazem parte do texto. */
       white-space-collapse: preserve;
     }
     .destaque {
-      background: #d9d9d9;
+      background: #e6eaf5;
+      box-shadow: inset 0.25em 0 0 #061a5c;
+      padding-right: 0.5em;
+    }
+    @media print {
+      h3 {
+        margin-top: 0.55em;
+        margin-bottom: 0.1em;
+      }
+      p {
+        padding-block: 0.03em;
+      }
     }
   `,
 })

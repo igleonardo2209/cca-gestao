@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { ambiente } from '../../config/ambiente';
 import { mascarar } from '../../shared/formatos';
-import { Contrato, cursoDe } from './modelos';
+import { ContratoAberto, cursoDe } from './modelos';
 import { TextoContrato } from './texto-corrido';
 
 const CIVIL = {
@@ -29,7 +29,7 @@ const dataCurta = (d: string) => d.split('-').reverse().join('/');
   styleUrl: './folha-contrato.scss',
 })
 export class FolhaContrato {
-  readonly contrato = input.required<Contrato>();
+  readonly contrato = input.required<ContratoAberto>();
   protected readonly demonstracao = ambiente.demonstracao;
   protected readonly civil = CIVIL;
   protected readonly dataCurta = dataCurta;
@@ -44,7 +44,7 @@ export class FolhaContrato {
   constructor() {
     const doc = inject(DOCUMENT);
     const estilo = doc.createElement('style');
-    estilo.textContent = '@page { size: A4 portrait; margin: 9mm; }';
+    estilo.textContent = '@page { size: A4 portrait; margin: 8mm 9mm; }';
     doc.head.append(estilo);
     inject(DestroyRef).onDestroy(() => estilo.remove());
   }

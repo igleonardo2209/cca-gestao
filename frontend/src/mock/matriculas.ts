@@ -72,6 +72,7 @@ const resumo = (c: ContratoGravado): ContratoResumo => ({
 });
 const abrir = (b: Banco, { anexoIds, ...c }: ContratoGravado): ContratoAberto => ({
   ...c,
+  logo: b.configuracao.instituicao.logo,
   anexos: anexosDe(b, anexoIds),
 });
 
@@ -432,7 +433,11 @@ export function rotasMatriculas(
   }
   if (metodo !== 'GET') exigir('matriculas:editar');
   if (metodo === 'POST' && parte === '/previa')
-    return { ...montar(b, corpo as PedidoContrato, u.nome), anexos: [] } satisfies ContratoAberto;
+    return {
+      ...montar(b, corpo as PedidoContrato, u.nome),
+      logo: b.configuracao.instituicao.logo,
+      anexos: [],
+    } satisfies ContratoAberto;
   if (metodo === 'POST' && !parte)
     return abrir(b, emitirContrato(b, corpo as PedidoContrato, u.nome));
 

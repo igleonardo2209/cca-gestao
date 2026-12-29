@@ -444,7 +444,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - A demonstração ganhou uma turma concluída (Irlanda, Interchange Intro), para existir aluno com mais de um boletim.
 
 ### D68 — Matrícula e rematrícula com contrato
-- Pedido da escola, 29/12/2026. O documento é o contrato que a escola usa ("INTER - PASSAGES"), com a mesma ordem, os mesmos quadros e as cláusulas sem mudança. O que varia virou campo, preenchido pelo cadastro ou por direção e secretaria.
+- Pedido da escola, 29/12/2026. O documento é o contrato que a escola usa ("INTER - PASSAGES"), com a mesma ordem, os mesmos quadros e as cláusulas sem mudança. A pedido da escola, no mesmo dia, ganhou o logo, as cores e a letra dos outros documentos, sempre em duas folhas. O que varia virou campo, preenchido pelo cadastro ou por direção e secretaria.
 - Os valores ficam **só no contrato**: não há controle de pagamento. O total e o valor com desconto são calculados.
 - O contrato emitido guarda uma cópia de tudo e não muda depois. Para corrigir, cancela-se com motivo e faz-se outro. A numeração recomeça a cada ano e não repete número.
 - Um contrato válido por aluno, idioma e ano. Quem assina precisa ter CPF: o responsável do menor, ou o próprio aluno adulto.

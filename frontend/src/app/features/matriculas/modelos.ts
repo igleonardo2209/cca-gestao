@@ -97,6 +97,8 @@ export interface Contrato {
   por: string;
 }
 export interface ContratoAberto extends Contrato {
+  /** O logo atual da escola. Não fica guardado em cada contrato porque é grande. */
+  logo: string | null;
   anexos: { id: number; nome: string; tamanho: number }[];
 }
 export interface ContratoResumo {

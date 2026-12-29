@@ -69,6 +69,13 @@ test('o contrato cabe em duas folhas A4 em pé e em tela de 320 px', async ({ pa
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
   expect(pdf).toMatch(/\/MediaBox\s*\[0 0 59[45][.\d]* 84[12][.\d]*\]/);
+  // Com nomes e endereço longos e em cima do limite, ainda são duas folhas.
+  await page.evaluate(() => {
+    for (const e of document.querySelectorAll('cca-folha-contrato .pessoa dd'))
+      if (/[a-z]{3}/i.test(e.textContent!)) e.textContent = 'Nome Comprido da Silva '.repeat(4);
+  });
+  const cheio = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(cheio.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
   await page.setViewportSize({ width: 320, height: 640 });
   for (const url of ['/matriculas', '/matriculas/1', '/matriculas/novo?aluno=1']) {
     await page.goto(url);
