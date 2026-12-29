@@ -184,6 +184,7 @@ const PAGINAS = [
   ['/planejamento', 'Planejamentos pendentes'],
   ['/planejamento/1/2027-03-10', 'Planejamento da aula'],
   ['/frequencia', 'Correções para aprovar'],
+  ['/frequencia/reposicoes', 'Faltas a repor'],
   ['/avaliacoes', 'Notas faltando'],
   ['/avaliacoes/1', 'Resultados da turma'],
   ['/avaliacoes/ano-letivo', 'Datas do ano'],

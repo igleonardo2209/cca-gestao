@@ -15,6 +15,7 @@ import { DataLocalPipe, idade, MascaraPipe } from '../../shared/formatos';
 import { TOM_RESULTADO } from '../ano-letivo/modelos';
 import { NotaPipe } from '../avaliacoes/nota';
 import { PercentualPipe } from '../frequencia/percentual';
+import { ListaReposicoes } from '../reposicoes/lista-reposicoes';
 import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { enderecoTexto } from '../../shared/modelos-pessoa';
@@ -36,6 +37,7 @@ import { ListaRisco } from '../painel/lista-risco';
     AutorizacaoDeImagem,
     FotoPerfil,
     ListaAnotacoes,
+    ListaReposicoes,
     ListaRisco,
     CabecalhoPagina,
     DataLocalPipe,
@@ -65,6 +67,7 @@ export class FichaAluno {
   readonly id = input.required<string>();
 
   protected readonly podeEditar = inject(SessaoService).pode('alunos:editar');
+  protected readonly podeFrequencia = inject(SessaoService).pode('frequencia:ver');
   protected readonly podeAnotacoes = inject(SessaoService).pode('anotacoes:ver');
   protected readonly podeDocumentos = inject(SessaoService).pode('documentos:ver');
   protected readonly tom = TOM_SITUACAO;

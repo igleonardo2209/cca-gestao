@@ -169,6 +169,11 @@ export const routes: Routes = [
               import('./features/frequencia/frequencia').then((m) => m.PainelDeFrequencia),
           },
           {
+            path: 'reposicoes',
+            loadComponent: () =>
+              import('./features/reposicoes/reposicoes').then((m) => m.Reposicoes),
+          },
+          {
             path: ':turmaId',
             loadComponent: () =>
               import('./features/frequencia/aulas').then((m) => m.AulasDeUmaTurma),

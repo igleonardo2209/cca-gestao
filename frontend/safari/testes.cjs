@@ -32,6 +32,7 @@ const PAG = [
   '/horarios',
   '/frequencia',
   '/frequencia/3',
+  '/frequencia/reposicoes',
   '/frequencia/1/2027-03-10',
   '/avaliacoes',
   '/avaliacoes/1',
@@ -575,6 +576,23 @@ T['topo: tela rola com o menu do perfil aberto'] = async (f) => {
   await f.tocar('texto', 'Minha conta');
   await f.achar('titulo', 'Minha conta');
   await f.ok('minha conta pelo menu');
+};
+T['reposição: marcar e confirmar'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/frequencia/reposicoes');
+  await f.achar('titulo', /Faltas a repor/);
+  await f.ok('reposições');
+  await f.foto('reposicoes');
+  await f.tocar('botao', /^Marcar reposição/);
+  await f.escolher('Professor', 'Daniel Nunes');
+  await f.escrever('Dia', '2027-03-12', D);
+  await f.escrever('Início', '06:00', D);
+  await f.escrever('Fim', '06:50', D);
+  await f.ok('marcar');
+  await f.foto('reposicao-marcar');
+  await f.tocar('botao', 'Salvar reposição', D);
+  await f.achar('texto', 'Reposição marcada.');
+  await f.ok('marcada');
 };
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');

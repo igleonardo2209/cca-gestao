@@ -274,6 +274,10 @@
       }
     </section>
 
+    @if (podeFrequencia) {
+      <cca-lista-reposicoes [alunoId]="a.id" [noPerfil]="true" (mudou)="pagina.reload()" />
+    }
+
     @if (podeAnotacoes) {
       <cca-anotacoes [alunoId]="a.id" [nome]="a.nome" />
     }

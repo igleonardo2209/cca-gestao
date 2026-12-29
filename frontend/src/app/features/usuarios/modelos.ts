@@ -97,6 +97,7 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     ver('frequencia', T),
     { codigo: 'chamada:registrar', ...T },
     { codigo: 'faltas:justificar', ...T },
+    { codigo: 'reposicoes:marcar', ...T },
     { codigo: 'chamada:aprovar', ...TODAS, somente: ['COORDENACAO'] },
   ),
   grupo(

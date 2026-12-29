@@ -422,3 +422,11 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Dados do pacote emojibase-data 18 (MIT), gerados por `scripts/gerar-emojis.mjs` em `public/emojis`. São baixados só ao abrir a janela.
 - **O desenho é o do aparelho de quem vê:** no iPhone, os da Apple; no Windows e no Android, os deles. Os desenhos da Apple são protegidos e não podem ser distribuídos com o sistema. As bandeiras de países usam a fonte da D64, iguais em todo lugar.
 - Emoji recente que o aparelho não desenha some da lista dele. Falta a bandeira de Sark, que a fonte ainda não tem.
+
+### D66 — Reposição de aula por aluno
+- Regras da escola, 29/12/2026: a falta reposta **vira presença**; a reposição é uma aula com um professor, em dia e horário marcados; qualquer falta pode ser reposta, justificada ou não.
+- A chamada guardada não muda. A troca acontece ao contar, em um só lugar (`situacoesDe`), e vale para frequência, alerta de 70%, boletim, documentos, dashboard e relatórios. No relatório de faltas, aparece como "Reposta".
+- Marcam: direção, coordenação, secretaria e professor (permissão `reposicoes:marcar`). O professor marca só para si, nas turmas dele. Confirma quem dá a reposição, a coordenação ou a direção, a partir do dia; a confirmação pode ser corrigida.
+- Recusa professor ocupado ou ausente e aluno em outra aula. Vários alunos podem repor juntos, no mesmo horário.
+- "Não veio" mantém a falta, que pode ser marcada de novo. Falta já reposta precisa ter a reposição corrigida antes de a chamada ser corrigida ou a aula excluída.
+- Podem ser repostas as faltas do ano ou do livro atual, de quem segue estudando o idioma. O professor recebe um aviso quando outra pessoa marca com ele.

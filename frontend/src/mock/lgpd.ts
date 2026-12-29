@@ -264,6 +264,19 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
     ),
   );
   incluir(
+    'reposicoes',
+    ['dataFalta', 'data', 'turmaId', 'situacao', 'feito'],
+    b.reposicoes
+      .filter((r) => r.alunoId === id)
+      .map((r) => [
+        r.dataFalta,
+        r.data,
+        b.turmas.find((t) => t.id === r.turmaId)!.nome,
+        r.situacao,
+        r.feito,
+      ]),
+  );
+  incluir(
     'observacoes',
     ['data', 'texto'],
     b.observacoes.filter((o) => o.alunoId === id).map((o) => [o.em.slice(0, 10), o.texto]),
@@ -353,6 +366,9 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
     b.observacoes = b.observacoes.filter((o) => o.alunoId !== id);
     b.anotacoes = b.anotacoes.filter((o) => o.alunoId !== id);
     for (const p of b.aulas.flatMap((x) => x.presencas)) if (p.alunoId === id) p.justificativa = '';
+    // As feitas ficam, sem o texto, porque contam na frequência da turma.
+    b.reposicoes = b.reposicoes.filter((r) => r.alunoId !== id || r.situacao === 'FEITA');
+    for (const r of b.reposicoes) if (r.alunoId === id) r.feito = '';
     for (const m of b.correcoes.flatMap((x) => x.mudancas))
       if (m.alunoId === id) m.justificativa = '';
     for (const d of b.documentos)

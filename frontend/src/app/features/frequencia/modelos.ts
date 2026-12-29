@@ -2,6 +2,7 @@ import { Paginas } from '../andamento/modelos';
 import { TarefaAnterior } from './tarefas';
 import { DadosPlano } from '../planejamento/modelos';
 import { DadosDoCartao } from '../turmas/modelos';
+import type { Reposicao } from '../reposicoes/modelos';
 import { Horario } from '../../shared/modelos-pessoa';
 
 export const SITUACOES = ['PRESENTE', 'AUSENTE', 'JUSTIFICADO'] as const;
@@ -57,6 +58,8 @@ export interface MinhasAulas {
   proxima: (AulaPrevista & { agora: boolean }) | null;
   /** Aulas dos últimos dias que ficaram sem chamada. */
   semRegistro: AulaPrevista[];
+  /** Marcadas com o professor, inclusive as que já passaram e esperam confirmação. */
+  reposicoes: Reposicao[];
 }
 
 export interface ConteudoAula {
@@ -86,6 +89,8 @@ export interface PresencaAluno {
   nome: string;
   situacao: Presenca | null;
   justificativa: string;
+  /** Reposição desta falta, marcada ou já feita. */
+  reposicao: { data: string; feita: boolean } | null;
 }
 export interface Correcao {
   id: number;

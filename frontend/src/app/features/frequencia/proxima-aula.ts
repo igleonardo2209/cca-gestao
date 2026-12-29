@@ -60,6 +60,33 @@ import { FrequenciaService } from './frequencia.service';
           <p>{{ t('frequencia.sem_proxima') }}</p>
         }
       </section>
+      @if (dados()?.reposicoes?.length) {
+        <section class="cartao pilha">
+          <div>
+            <h2>{{ t('reposicoes.suas') }}</h2>
+            <p class="suave">{{ t('reposicoes.suas_ajuda') }}</p>
+          </div>
+          <ul class="itens">
+            @for (r of dados()!.reposicoes; track r.id) {
+              <li>
+                <span
+                  ><strong>{{ r.aluno }}</strong>
+                  <span class="suave"
+                    >{{ r.data | dataAula }}, {{ r.inicio }}–{{ r.fim }} · {{ r.turma }}</span
+                  ></span
+                >
+                <a
+                  mat-stroked-button
+                  routerLink="/frequencia/reposicoes"
+                  [queryParams]="{ aluno: r.alunoId }"
+                  [attr.aria-label]="t('reposicoes.abrir') + ': ' + r.aluno"
+                  >{{ t('reposicoes.abrir') }}</a
+                >
+              </li>
+            }
+          </ul>
+        </section>
+      }
       @if (dados()?.semRegistro?.length) {
         <section class="cartao pilha">
           <div>

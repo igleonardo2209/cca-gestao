@@ -130,9 +130,25 @@
                     @if (x.justificativa) {
                       <span class="suave">{{ x.justificativa }}</span>
                     }
+                    @if (x.reposicao; as r) {
+                      <span class="suave">{{
+                        t(r.feita ? 'reposicoes.reposta_em' : 'reposicoes.marcada_para', {
+                          data: r.data | dataLocal,
+                        })
+                      }}</span>
+                    }
                   </span>
                 </span>
                 <span class="acoes">
+                  @if (podeRepor && x.situacao !== 'PRESENTE' && !x.reposicao) {
+                    <a
+                      mat-stroked-button
+                      routerLink="/frequencia/reposicoes"
+                      [queryParams]="{ aluno: x.id }"
+                      [attr.aria-label]="t('reposicoes.repor') + ': ' + x.nome"
+                      >{{ t('reposicoes.repor') }}</a
+                    >
+                  }
                   @if (x.situacao === 'AUSENTE' && a.podeJustificar) {
                     <button
                       mat-stroked-button

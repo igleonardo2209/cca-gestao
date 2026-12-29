@@ -1,8 +1,7 @@
 <ng-container *transloco="let t">
-  <cca-cabecalho-pagina
-    [titulo]="t('modulos.frequencia')"
-    [descricao]="t('frequencia.descricao')"
-  />
+  <cca-cabecalho-pagina [titulo]="t('modulos.frequencia')" [descricao]="t('frequencia.descricao')">
+    <a mat-stroked-button routerLink="/frequencia/reposicoes">{{ t('reposicoes.titulo') }}</a>
+  </cca-cabecalho-pagina>
   @if (podeAprovar) {
     <section class="cartao pilha">
       <h2>{{ t('frequencia.a_aprovar') }}</h2>

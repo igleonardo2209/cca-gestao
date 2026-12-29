@@ -232,7 +232,15 @@
     "pedido_concluido": "Este pedido já foi concluído.",
     "sem_divisao": "Divida os pontos desta unidade antes de lançar notas.",
     "divisao_com_notas": "A divisão não muda depois que um dos critérios divididos recebe nota.",
-    "tarefa_livro_fechado": "Esta tarefa conta na nota de um livro já fechado. A coordenação pode reabrir as notas."
+    "tarefa_livro_fechado": "Esta tarefa conta na nota de um livro já fechado. A coordenação pode reabrir as notas.",
+    "reposicao_professor_ocupado": "O professor já tem aula nesse horário.",
+    "reposicao_professor_ausente": "O professor está ausente nesse dia.",
+    "reposicao_aluno_ocupado": "O aluno já tem aula nesse horário.",
+    "reposicao_sem_falta": "Esta falta não está mais disponível para repor.",
+    "reposicao_futura": "A reposição só pode ser confirmada a partir do dia dela.",
+    "reposicao_repetida": "Já há outra reposição para esta falta.",
+    "reposicao_confirmada": "Esta reposição já foi confirmada.",
+    "falta_reposta": "Esta falta já foi reposta. Corrija antes a reposição."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -387,7 +395,8 @@
     "niveis": "Até 20 níveis, sem repetir.",
     "repetido": "Este nome já existe.",
     "unidade": "Escolha a unidade da tarefa.",
-    "pagina_tarefa": "Informe um número de página válido."
+    "pagina_tarefa": "Informe um número de página válido.",
+    "antes_da_falta": "Não pode ser antes da falta."
   },
   "dias": {
     "1": "Segunda-feira",
@@ -810,7 +819,8 @@
   "presenca": {
     "PRESENTE": "Presente",
     "AUSENTE": "Ausente",
-    "JUSTIFICADO": "Justificado"
+    "JUSTIFICADO": "Justificado",
+    "REPOSTA": "Reposta"
   },
   "frequencia": {
     "descricao": "Presença por turma e por aluno, no ano letivo.",
@@ -1541,7 +1551,8 @@
     "AUSENCIA_PERIODO": "{{nome}}: {{ausencia}} de {{data}} a {{ate}}",
     "CONTA_BLOQUEADA": "A conta de {{nome}} foi bloqueada após 5 senhas erradas",
     "PERMISSOES": "{{por}} mudou as permissões do cargo {{cargo}}",
-    "ALERTA_SEGURANCA": "Há um novo alerta de segurança para tratar"
+    "ALERTA_SEGURANCA": "Há um novo alerta de segurança para tratar",
+    "REPOSICAO": "Reposição com você: {{aluno}}, em {{data}}, às {{hora}}"
   },
   "usuarios": {
     "descricao": "Quem pode entrar no sistema e com qual cargo.",
@@ -1649,7 +1660,8 @@
     "usuarios:ver": "Gerenciar usuários e permissões",
     "configuracoes:ver": "Alterar configurações",
     "seguranca:ver": "Ver segurança e auditoria",
-    "mural:ver": "Ver o mural de fotos"
+    "mural:ver": "Ver o mural de fotos",
+    "reposicoes:marcar": "Marcar reposições"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -1953,7 +1965,8 @@
     "visao": "Como ver",
     "parcial": "Aqui aparecem as primeiras {{n}} linhas. A impressão, o PDF e o Excel levam todas as {{total}}.",
     "pagina": "Página {{n}} de {{total}}",
-    "demonstracao": "Demonstração com dados fictícios. Sem validade."
+    "demonstracao": "Demonstração com dados fictícios. Sem validade.",
+    "c_repostas": "Repostas"
   },
   "seguranca": {
     "descricao": "Quem entrou, o que mudou e o que merece atenção.",
@@ -2172,7 +2185,10 @@
     "c_backupId": "Backup",
     "c_fechado": "Fechado",
     "c_tarefaPaginas": "Páginas da tarefa",
-    "c_tarefaUnidade": "Unidade da tarefa"
+    "c_tarefaUnidade": "Unidade da tarefa",
+    "c_reposicoes": "Reposições",
+    "c_dataFalta": "Dia da falta",
+    "c_feito": "O que foi feito"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2385,5 +2401,61 @@
     "tom_3": "Pele morena",
     "tom_4": "Pele morena escura",
     "tom_5": "Pele escura"
+  },
+  "reposicoes": {
+    "titulo": "Reposições",
+    "descricao": "Aulas repostas por aluno. A falta reposta passa a contar como presença.",
+    "voltar": "Ver frequência",
+    "todos": "Ver todos os alunos",
+    "marcadas": "Reposições marcadas",
+    "nenhuma_marcada": "Nenhuma reposição marcada.",
+    "a_repor": "Faltas a repor",
+    "a_repor_ajuda": "Faltas deste ano e do livro atual, com ou sem justificativa.",
+    "nenhuma_falta": "Nenhuma falta a repor.",
+    "nenhuma_filtro": "Nenhuma falta com estes filtros.",
+    "passadas": "Já realizadas",
+    "repor": "Repor",
+    "marcar": "Marcar reposição",
+    "remarcar": "Remarcar",
+    "cancelar": "Cancelar reposição",
+    "confirmar": "Confirmar",
+    "corrigir": "Corrigir",
+    "falta_de": "Falta em {{data}}",
+    "com": "com {{nome}}",
+    "perdeu": "Aula perdida: {{conteudo}}",
+    "feito": "Feito: {{conteudo}}",
+    "mais": "Mostrar mais",
+    "buscar": "Buscar aluno",
+    "MARCADA": "Marcada",
+    "FEITA": "Reposta",
+    "FALTOU": "Não veio",
+    "esperando": "Falta confirmar",
+    "reposta_em": "Reposta em {{data}}",
+    "marcada_para": "Reposição marcada para {{data}}",
+    "marcar_titulo": "Marcar reposição de {{nome}}",
+    "remarcar_titulo": "Remarcar reposição de {{nome}}",
+    "professor": "Professor",
+    "data": "Dia",
+    "inicio": "Início",
+    "fim": "Fim",
+    "salvar": "Salvar reposição",
+    "sem_professor": "Nenhum professor ativo dá aula de {{idioma}}.",
+    "resultado_titulo": "{{nome}} veio à reposição?",
+    "veio": "Veio",
+    "nao_veio": "Não veio",
+    "veio_ajuda": "A falta passa a contar como presença.",
+    "nao_veio_ajuda": "A falta continua e pode ser marcada de novo.",
+    "feito_campo": "O que foi feito (opcional)",
+    "salvar_resultado": "Salvar",
+    "escolha": "Escolha uma opção.",
+    "cancelar_titulo": "Cancelar a reposição de {{nome}}?",
+    "cancelar_texto": "A falta volta para a lista de faltas a repor.",
+    "salva": "Reposição marcada.",
+    "remarcada": "Reposição remarcada.",
+    "cancelada": "Reposição cancelada.",
+    "resultado_salvo": "Resultado salvo.",
+    "suas": "Reposições com você",
+    "suas_ajuda": "Depois da aula, confirme se o aluno veio.",
+    "abrir": "Abrir"
   }
 }

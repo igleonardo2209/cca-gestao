@@ -24,6 +24,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { AvisosService } from '../../core/avisos.service';
+import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
 import { ConfirmacaoService } from '../../shared/confirmacao';
@@ -96,6 +97,7 @@ export class PaginaAula {
   readonly data = input.required<string>();
 
   protected readonly tons = TOM_PRESENCA;
+  protected readonly podeRepor = inject(SessaoService).pode('reposicoes:marcar');
   protected readonly intervalo = intervalo;
   protected readonly temTarefa = temTarefa;
   protected readonly unidades = computed(() =>

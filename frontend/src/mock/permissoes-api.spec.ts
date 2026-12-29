@@ -118,6 +118,11 @@ GET /relatorios                                  DCS
 POST /relatorios/alunos                          DCS
 POST /relatorios/ausencias                       DCS
 POST /relatorios/notas                           DCS
+GET /reposicoes                                  DCSP
+POST /reposicoes                                 DCSP
+PUT /reposicoes/1                                DCSP
+DELETE /reposicoes/1                             DCSP
+PUT /reposicoes/1/resultado                      DCP
 GET /responsaveis                                DCS
 GET /responsaveis/1                              DCS
 PUT /responsaveis/1                              DS

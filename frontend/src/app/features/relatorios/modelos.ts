@@ -62,7 +62,7 @@ export const RELATORIOS: DefinicaoRelatorio[] = [
     grupo: 'frequencia',
     exige: [FREQUENCIA],
     filtros: ['ano', 'periodo', 'aluno', ...DA_TURMA, 'situacao'],
-    situacoes: ['presenca.AUSENTE', 'presenca.JUSTIFICADO'],
+    situacoes: ['presenca.AUSENTE', 'presenca.JUSTIFICADO', 'presenca.REPOSTA'],
   },
   {
     id: 'notas',

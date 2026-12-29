@@ -17,7 +17,7 @@ import { comunicadosVisiveis, lerResumo } from './comunicados';
 import { arredondar } from './calculo-notas';
 import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
-import { frequenciaNoAno, naData } from './frequencia';
+import { frequenciaNoAno, naData, situacoesDe, totais } from './frequencia';
 import { alunosDe, atencaoNoLivro, painelDeNotas } from './notas';
 import { TurmaGravada, alunosVisiveis, resumoDaTurma, turmasVisiveis } from './turmas';
 
@@ -266,13 +266,8 @@ function graficos(b: Banco, u: UsuarioSimulado, q: URLSearchParams): DadosGrafic
   const maiorPrimeiro = (p: Ponto[]) => p.sort((x, y) => y.valor! - x.valor!);
 
   const frequencia = partes.map((p) => {
-    const chamadas = b.aulas
-      .filter((a) => ids.has(a.turmaId) && a.data >= p.de && a.data <= p.ate)
-      .flatMap((a) => a.presencas);
-    const presentes = chamadas.filter((c) => c.situacao === 'PRESENTE').length;
-    const faltas = chamadas.filter((c) => c.situacao === 'AUSENTE').length;
-    const base = presentes + faltas;
-    return { nome: p.de, valor: base ? (presentes / base) * 100 : null };
+    const aulas = b.aulas.filter((a) => ids.has(a.turmaId) && a.data >= p.de && a.data <= p.ate);
+    return { nome: p.de, valor: totais(b, situacoesDe(b, aulas)).percentual };
   });
   const primeira = frequencia.findIndex((p) => p.valor !== null);
 

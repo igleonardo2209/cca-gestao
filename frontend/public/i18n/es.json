@@ -232,7 +232,15 @@
     "pedido_concluido": "Este pedido ya fue concluido.",
     "sem_divisao": "Divida los puntos de esta unidad antes de registrar notas.",
     "divisao_com_notas": "La división no cambia después de que uno de los criterios divididos recibe nota.",
-    "tarefa_livro_fechado": "Esta tarea cuenta en la nota de un libro ya cerrado. La coordinación puede reabrir las notas."
+    "tarefa_livro_fechado": "Esta tarea cuenta en la nota de un libro ya cerrado. La coordinación puede reabrir las notas.",
+    "reposicao_professor_ocupado": "El profesor ya tiene clase a esa hora.",
+    "reposicao_professor_ausente": "El profesor está ausente ese día.",
+    "reposicao_aluno_ocupado": "El alumno ya tiene clase a esa hora.",
+    "reposicao_sem_falta": "Esta falta ya no está disponible para recuperar.",
+    "reposicao_futura": "La clase solo se puede confirmar a partir de su día.",
+    "reposicao_repetida": "Ya hay otra clase para esta falta.",
+    "reposicao_confirmada": "Esta clase ya fue confirmada.",
+    "falta_reposta": "Esta falta ya fue recuperada. Corrija antes la clase de recuperación."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -387,7 +395,8 @@
     "niveis": "Hasta 20 niveles, sin repetir.",
     "repetido": "Este nombre ya existe.",
     "unidade": "Elija la unidad de la tarea.",
-    "pagina_tarefa": "Escriba un número de página válido."
+    "pagina_tarefa": "Escriba un número de página válido.",
+    "antes_da_falta": "No puede ser antes de la falta."
   },
   "dias": {
     "1": "Lunes",
@@ -810,7 +819,8 @@
   "presenca": {
     "PRESENTE": "Presente",
     "AUSENTE": "Ausente",
-    "JUSTIFICADO": "Justificado"
+    "JUSTIFICADO": "Justificado",
+    "REPOSTA": "Recuperada"
   },
   "frequencia": {
     "descricao": "Asistencia por grupo y por alumno en el año lectivo.",
@@ -1541,7 +1551,8 @@
     "AUSENCIA_PERIODO": "{{nome}}: {{ausencia}} del {{data}} al {{ate}}",
     "CONTA_BLOQUEADA": "La cuenta de {{nome}} se bloqueó tras 5 contraseñas incorrectas",
     "PERMISSOES": "{{por}} cambió los permisos del cargo {{cargo}}",
-    "ALERTA_SEGURANCA": "Hay una nueva alerta de seguridad por tratar"
+    "ALERTA_SEGURANCA": "Hay una nueva alerta de seguridad por tratar",
+    "REPOSICAO": "Clase de recuperación con usted: {{aluno}}, el {{data}}, a las {{hora}}"
   },
   "usuarios": {
     "descricao": "Quién puede entrar al sistema y con qué cargo.",
@@ -1649,7 +1660,8 @@
     "usuarios:ver": "Gestionar usuarios y permisos",
     "configuracoes:ver": "Modificar la configuración",
     "seguranca:ver": "Ver seguridad y auditoría",
-    "mural:ver": "Ver el mural de fotos"
+    "mural:ver": "Ver el mural de fotos",
+    "reposicoes:marcar": "Programar recuperación de clases"
   },
   "historico": {
     "titulo": "Historial de cambios",
@@ -1953,7 +1965,8 @@
     "visao": "Cómo ver",
     "parcial": "Aquí aparecen las primeras {{n}} filas. La impresión, el PDF y el Excel incluyen las {{total}}.",
     "pagina": "Página {{n}} de {{total}}",
-    "demonstracao": "Demostración con datos ficticios. Sin validez."
+    "demonstracao": "Demostración con datos ficticios. Sin validez.",
+    "c_repostas": "Recuperadas"
   },
   "seguranca": {
     "descricao": "Quién entró, qué cambió y qué merece atención.",
@@ -2172,7 +2185,10 @@
     "c_backupId": "Copia de seguridad",
     "c_fechado": "Cerrado",
     "c_tarefaPaginas": "Páginas de la tarea",
-    "c_tarefaUnidade": "Unidad de la tarea"
+    "c_tarefaUnidade": "Unidad de la tarea",
+    "c_reposicoes": "Recuperación de clases",
+    "c_dataFalta": "Día de la falta",
+    "c_feito": "Qué se hizo"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2385,5 +2401,61 @@
     "tom_3": "Piel morena",
     "tom_4": "Piel morena oscura",
     "tom_5": "Piel oscura"
+  },
+  "reposicoes": {
+    "titulo": "Recuperación de clases",
+    "descricao": "Clases recuperadas por alumno. La falta recuperada cuenta como asistencia.",
+    "voltar": "Ver asistencia",
+    "todos": "Ver todos los alumnos",
+    "marcadas": "Clases programadas",
+    "nenhuma_marcada": "Ninguna clase programada.",
+    "a_repor": "Faltas por recuperar",
+    "a_repor_ajuda": "Faltas de este año y del libro actual, con o sin justificación.",
+    "nenhuma_falta": "Ninguna falta por recuperar.",
+    "nenhuma_filtro": "Ninguna falta con estos filtros.",
+    "passadas": "Ya realizadas",
+    "repor": "Recuperar",
+    "marcar": "Programar clase",
+    "remarcar": "Reprogramar",
+    "cancelar": "Cancelar clase",
+    "confirmar": "Confirmar",
+    "corrigir": "Corregir",
+    "falta_de": "Falta del {{data}}",
+    "com": "con {{nome}}",
+    "perdeu": "Clase perdida: {{conteudo}}",
+    "feito": "Hecho: {{conteudo}}",
+    "mais": "Mostrar más",
+    "buscar": "Buscar alumno",
+    "MARCADA": "Programada",
+    "FEITA": "Recuperada",
+    "FALTOU": "No vino",
+    "esperando": "Falta confirmar",
+    "reposta_em": "Recuperada el {{data}}",
+    "marcada_para": "Clase programada para el {{data}}",
+    "marcar_titulo": "Programar clase de {{nome}}",
+    "remarcar_titulo": "Reprogramar clase de {{nome}}",
+    "professor": "Profesor",
+    "data": "Día",
+    "inicio": "Inicio",
+    "fim": "Fin",
+    "salvar": "Guardar clase",
+    "sem_professor": "Ningún profesor activo da clases de {{idioma}}.",
+    "resultado_titulo": "¿{{nome}} vino a la clase?",
+    "veio": "Vino",
+    "nao_veio": "No vino",
+    "veio_ajuda": "La falta pasa a contar como asistencia.",
+    "nao_veio_ajuda": "La falta continúa y se puede programar de nuevo.",
+    "feito_campo": "Qué se hizo (opcional)",
+    "salvar_resultado": "Guardar",
+    "escolha": "Elija una opción.",
+    "cancelar_titulo": "¿Cancelar la clase de {{nome}}?",
+    "cancelar_texto": "La falta vuelve a la lista de faltas por recuperar.",
+    "salva": "Clase programada.",
+    "remarcada": "Clase reprogramada.",
+    "cancelada": "Clase cancelada.",
+    "resultado_salvo": "Resultado guardado.",
+    "suas": "Clases de recuperación con usted",
+    "suas_ajuda": "Después de la clase, confirme si el alumno vino.",
+    "abrir": "Abrir"
   }
 }

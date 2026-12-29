@@ -1,11 +1,13 @@
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import type { Banco } from './dados';
 import { AulaGravada, aulasNoDia, CorrecaoGravada } from './frequencia';
+import type { ReposicaoGravada } from './reposicoes';
 
 /** Quatro semanas de chamadas de exemplo, até ontem. A última da turma 1 fica sem registro, de propósito. */
 export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
   aulas: AulaGravada[];
   correcoes: CorrecaoGravada[];
+  reposicoes: ReposicaoGravada[];
 } {
   const aulas: AulaGravada[] = [];
   const hoje = hojeIso();
@@ -67,8 +69,29 @@ export function aulasIniciais(b: Pick<Banco, 'turmas' | 'equipe'>): {
   });
   const ultima = aulas.filter((a) => a.turmaId === 3).at(-1);
   const p = ultima?.presencas.find((x) => x.situacao === 'PRESENTE');
+  const comFalta = aulas
+    .filter((a) => a.turmaId === 1 && a.presencas.some((x) => x.situacao === 'AUSENTE'))
+    .at(-1);
   return {
     aulas,
+    reposicoes: comFalta
+      ? [
+          {
+            id: 1,
+            alunoId: comFalta.presencas.find((x) => x.situacao === 'AUSENTE')!.alunoId,
+            turmaId: 1,
+            dataFalta: comFalta.data,
+            professorId: b.turmas.find((t) => t.id === 1)!.professorId,
+            data: somarDias(hoje, 2),
+            inicio: '16:00',
+            fim: '17:00',
+            situacao: 'MARCADA',
+            feito: '',
+            por: 'Lívia Rocha',
+            em: `${hoje}T12:00:00.000Z`,
+          },
+        ]
+      : [],
     correcoes:
       ultima && p
         ? [

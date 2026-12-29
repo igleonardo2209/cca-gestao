@@ -24,6 +24,7 @@ import { type EntregaEnviada, temTarefa } from '../app/features/frequencia/taref
 import { MAX_PAGINAS } from '../app/features/andamento/modelos';
 import { conferirTarefa, tarefaAnterior, tarefasDaTurma, travaDaTarefa } from './tarefas';
 import { cicloNaData, diaLetivo } from './regras-turma';
+import { reposicoesCom, soltarReposicoes } from './reposicoes';
 import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface AulaGravada extends ConteudoAula {
@@ -75,6 +76,24 @@ export function totais(b: Banco, situacoes: Presenca[]): Totais {
   };
 }
 
+/**
+ * O que conta para a frequência: a falta reposta vale presença (D66). A chamada guardada não muda.
+ * Sem aluno, todos os daquelas aulas.
+ */
+export function situacoesDe(b: Banco, aulas: AulaGravada[], alunoId?: number): Presenca[] {
+  const chave = (turmaId: number, data: string, aluno: number) => `${turmaId} ${data} ${aluno}`;
+  const repostas = new Set(
+    b.reposicoes
+      .filter((r) => r.situacao === 'FEITA')
+      .map((r) => chave(r.turmaId, r.dataFalta, r.alunoId)),
+  );
+  return aulas.flatMap((a) =>
+    a.presencas
+      .filter((p) => alunoId === undefined || p.alunoId === alunoId)
+      .map((p) => (repostas.has(chave(a.turmaId, a.data, p.alunoId)) ? 'PRESENTE' : p.situacao)),
+  );
+}
+
 const doPeriodo = (ano: number) => [`${ano}-01-01`, `${ano}-12-31`] as const;
 
 /** A frequência é do aluno no idioma: quem troca de turma leva a sua. */
@@ -88,18 +107,22 @@ export function frequenciaNoPeriodo(
   const turmas = new Set(b.turmas.filter((t) => t.idioma === idioma).map((t) => t.id));
   return totais(
     b,
-    b.aulas
-      .filter((a) => turmas.has(a.turmaId) && a.data >= de && a.data <= ate)
-      .flatMap((a) => a.presencas.filter((p) => p.alunoId === alunoId).map((p) => p.situacao)),
+    situacoesDe(
+      b,
+      b.aulas.filter((a) => turmas.has(a.turmaId) && a.data >= de && a.data <= ate),
+      alunoId,
+    ),
   );
 }
 /** Só as aulas de um livro, mesmo que ele passe de um ano para o outro. */
 export const noLivro = (b: Banco, livros: TurmaGravada[], alunoId: number): Totais =>
   totais(
     b,
-    b.aulas
-      .filter((a) => livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo))
-      .flatMap((a) => a.presencas.filter((p) => p.alunoId === alunoId).map((p) => p.situacao)),
+    situacoesDe(
+      b,
+      b.aulas.filter((a) => livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo)),
+      alunoId,
+    ),
   );
 
 /** A mesma conta do módulo de frequência: o idioma todo, no ano corrente. */
@@ -150,10 +173,7 @@ function painel(b: Banco, turmas: TurmaGravada[], inicio?: string, fim?: string)
         ...cartaoDaTurma(b, t),
         aulas: aulas.length,
         emAlerta: alunos.filter((a) => a.turmaId === t.id && a.alerta).length,
-        ...totais(
-          b,
-          aulas.flatMap((a) => a.presencas.map((p) => p.situacao)),
-        ),
+        ...totais(b, situacoesDe(b, aulas)),
       };
     }),
   };
@@ -206,6 +226,7 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
       ? { ...proxima, agora: proxima.data === hoje && proxima.inicio <= hora }
       : null,
     semRegistro,
+    reposicoes: reposicoesCom(b, u),
   };
 }
 
@@ -261,6 +282,18 @@ const ultimaUnidade = (b: Banco, t: TurmaGravada, data: string): number | null =
     .sort((x, y) => x.data.localeCompare(y.data))
     .at(-1)?.tarefaUnidade ?? null;
 
+/** Marcada ou feita. A que o aluno perdeu não aparece: a falta voltou a ficar em aberto. */
+function reposicaoDe(b: Banco, turmaId: number, data: string, alunoId: number) {
+  const r = b.reposicoes.find(
+    (x) =>
+      x.turmaId === turmaId &&
+      x.dataFalta === data &&
+      x.alunoId === alunoId &&
+      x.situacao !== 'FALTOU',
+  );
+  return r ? { data: r.data, feita: r.situacao === 'FEITA' } : null;
+}
+
 function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): Aula {
   const a = b.aulas.find((x) => x.turmaId === t.id && x.data === data);
   const plano =
@@ -310,6 +343,7 @@ function detalhe(b: Banco, t: TurmaGravada, data: string, u: UsuarioSimulado): A
           nome,
           situacao: p?.situacao ?? null,
           justificativa: p?.justificativa ?? '',
+          reposicao: reposicaoDe(b, t.id, data, id),
         };
       })
       .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
@@ -403,12 +437,16 @@ function registrar(b: Banco, t: TurmaGravada, data: string, e: AulaEnviada, u: U
   });
 }
 
+const viramPresenca = (mudancas: CorrecaoGravada['mudancas']) =>
+  mudancas.filter((m) => m.para === 'PRESENTE').map((m) => m.alunoId);
+
 const pendente = (b: Banco, a: AulaGravada) =>
   b.correcoes.find(
     (c) => c.turmaId === a.turmaId && c.data === a.data && c.situacao === 'PENDENTE',
   );
 
-function aplicar(a: AulaGravada, c: CorrecaoGravada): void {
+function aplicar(b: Banco, a: AulaGravada, c: CorrecaoGravada): void {
+  soltarReposicoes(b, a, viramPresenca(c.mudancas));
   for (const m of c.mudancas)
     Object.assign(
       a.presencas.find((p) => p.alunoId === m.alunoId)!,
@@ -454,8 +492,9 @@ function corrigir(
     em: new Date().toISOString(),
     decididaPor: aprova ? u.nome : null,
   };
+  if (aprova) aplicar(b, a, c);
   b.correcoes.push(c);
-  if (aprova) return aplicar(a, c);
+  if (aprova) return;
   avisar(
     b,
     comPermissao('chamada:aprovar'),
@@ -474,13 +513,14 @@ function decidir(b: Banco, id: number, aprovar: boolean, u: UsuarioSimulado): Co
   const c = b.correcoes.find((x) => x.id === id);
   if (!c) throw new Falha(404, 'nao_encontrado');
   if (c.situacao !== 'PENDENTE') throw new Falha(409, 'correcao_decidida');
-  c.situacao = aprovar ? 'APROVADA' : 'RECUSADA';
-  c.decididaPor = u.nome;
   if (aprovar)
     aplicar(
+      b,
       b.aulas.find((a) => a.turmaId === c.turmaId && a.data === c.data)!,
       c,
     );
+  c.situacao = aprovar ? 'APROVADA' : 'RECUSADA';
+  c.decididaPor = u.nome;
   darBaixa(b, `correcao:${c.id}`);
   avisar(
     b,
@@ -515,10 +555,7 @@ function listar(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AulasDaTurma {
       .filter((a) => a.turmaId === t.id)
       .sort((x, y) => y.data.localeCompare(x.data))
       .map((a) => {
-        const { presencas, faltas, justificadas } = totais(
-          b,
-          a.presencas.map((p) => p.situacao),
-        );
+        const { presencas, faltas, justificadas } = totais(b, situacoesDe(b, [a]));
         return {
           data: a.data,
           presencas,
@@ -627,6 +664,11 @@ export function rotasFrequencia(
       exigir('chamada:aprovar');
       const trava = a.entregas.length ? travaDaTarefa(b, t, a, u) : null;
       if (trava) throw trava;
+      soltarReposicoes(
+        b,
+        a,
+        a.presencas.map((p) => p.alunoId),
+      );
       b.aulas = b.aulas.filter((x) => x !== a);
       b.correcoes
         .filter((c) => c.turmaId === t.id && c.data === data)

@@ -24,6 +24,7 @@ import { rotasEquipe } from './equipe';
 import { Falha } from './falha';
 import { fotoDe, rotasFotos } from './fotos';
 import { rotasFrequencia } from './frequencia';
+import { rotasReposicoes } from './reposicoes';
 import { lerPlanilha, modeloPlanilha } from './planilha';
 import { rotasLivros } from './livros';
 import { rotasPainel } from './painel';
@@ -161,6 +162,7 @@ function atenderPessoa(
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??
     rotasEquipe(b, metodo, url, corpo, exigir, u) ??
     rotasAnoLetivo(b, metodo, url, corpo, exigir, u) ??
+    rotasReposicoes(b, metodo, url, corpo, exigir, u) ??
     rotasNotas(b, metodo, url, corpo, exigir, u) ??
     rotasPainel(b, metodo, url, corpo, exigir, u) ??
     rotasAndamento(b, metodo, url, corpo, exigir, u) ??

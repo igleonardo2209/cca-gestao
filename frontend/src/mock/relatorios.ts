@@ -14,7 +14,7 @@ import { papelDe } from './configuracoes';
 import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { frequenciaNoLivro, alunosDe, resultadosDoAluno } from './notas';
-import { frequenciaNoPeriodo, substituicaoEm, totais } from './frequencia';
+import { frequenciaNoPeriodo, substituicaoEm, situacoesDe, totais } from './frequencia';
 import { emRisco } from './painel';
 import { pendencias, temAula } from './planejamento';
 import { cicloNaData, ciclosDe, provasDe } from './regras-turma';
@@ -276,7 +276,10 @@ function frequenciaTurmas(c: Consulta): Resposta {
       ...contar(
         totais(
           b,
-          aulas.flatMap(({ a }) => a.presencas.map((p) => p.situacao)),
+          situacoesDe(
+            b,
+            aulas.map(({ a }) => a),
+          ),
         ),
       ),
     }))
@@ -308,7 +311,7 @@ function faltas(c: Consulta): Resposta {
               a.data,
             ),
           ),
-          situacao: `presenca.${p.situacao}`,
+          situacao: `presenca.${situacoesDe(b, [a], p.alunoId)[0] === 'PRESENTE' ? 'REPOSTA' : p.situacao}`,
           justificativa: p.justificativa || null,
         })),
     )
@@ -328,6 +331,7 @@ function faltas(c: Consulta): Resposta {
     resumo: [
       total('faltas', contagem(linhas, 'situacao', 'presenca.AUSENTE')),
       total('justificadas', contagem(linhas, 'situacao', 'presenca.JUSTIFICADO')),
+      total('repostas', contagem(linhas, 'situacao', 'presenca.REPOSTA')),
       total('alunos', distintos(linhas)),
     ],
   };
@@ -694,7 +698,10 @@ function professores(c: Consulta): Resposta {
       sem_chamada: faltando.get(p.id) ?? 0,
       frequencia: totais(
         b,
-        dadas.flatMap(({ a }) => a.presencas.map((x) => x.situacao)),
+        situacoesDe(
+          b,
+          dadas.map(({ a }) => a),
+        ),
       ).percentual,
       substituicoes: visiveis
         .flatMap((t) => t.substituicoes)

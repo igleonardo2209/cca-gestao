@@ -284,3 +284,63 @@ test('ficha da turma mostra as tarefas de casa: totais, quem fez e o que falta c
   await expect(secao.getByText('Não conferida', { exact: true }).first()).toBeAttached();
   await expect(secao.getByRole('link', { name: /^Conferir/ })).toHaveCount(0);
 });
+
+test('reposição: marca, vê o conflito, confirma e a falta vira presença', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await registrar(page);
+  await page.getByRole('link', { name: 'Repor: Gabriela Souto' }).click();
+  await expect(page).toHaveURL(/reposicoes\?aluno=\d+/);
+  const desta = /^Marcar reposição: Gabriela Souto, 10\/03\/2027/;
+  await page.getByRole('button', { name: desta }).click();
+  const janela = page.getByRole('dialog');
+  // Só ele mesmo na lista, já escolhido.
+  await expect(janela.getByLabel('Professor').locator('option:checked')).toHaveText('Daniel Nunes');
+  await janela.getByRole('button', { name: 'Salvar reposição' }).click();
+  await expect(janela.getByText('Preencha este campo.')).toHaveCount(3);
+  await janela.getByLabel('Dia').fill('2027-03-09');
+  await expect(janela.getByText('Não pode ser antes da falta.')).toBeVisible();
+  await semProblemas(page);
+  // A turma dele tem aula neste horário.
+  await janela.getByLabel('Dia').fill(HOJE);
+  await janela.getByLabel('Início').fill('15:00');
+  await janela.getByLabel('Fim').fill('16:00');
+  await janela.getByRole('button', { name: 'Salvar reposição' }).click();
+  await expect(page.getByText('O professor já tem aula nesse horário.')).toBeVisible();
+  await janela.getByLabel('Início').fill('12:00');
+  await janela.getByLabel('Fim').fill('13:00');
+  await janela.getByRole('button', { name: 'Salvar reposição' }).click();
+  await expect(janela).toHaveCount(0);
+  await expect(page.getByText('Hoje, 12:00–13:00, com Daniel Nunes')).toBeVisible();
+  await semProblemas(page);
+
+  await page.getByRole('button', { name: /^Confirmar: Gabriela Souto, 10/ }).click();
+  await janela.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(janela.getByText('Escolha uma opção.')).toBeVisible();
+  await janela.getByRole('radio', { name: /^Veio/ }).check();
+  await janela.getByLabel('O que foi feito (opcional)').fill('Diálogos da unidade 3');
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(page.getByText('Feito: Diálogos da unidade 3')).toBeVisible();
+  await expect(page.getByRole('button', { name: desta })).toHaveCount(0);
+  await page.goto(`/frequencia/1/${HOJE}`);
+  await expect(page.getByText('Reposta em 10/03/2027')).toBeVisible();
+  await semProblemas(page);
+});
+
+test('reposições no perfil do aluno e na página inicial do professor', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await expect(page.getByRole('heading', { name: 'Reposições com você' })).toBeVisible();
+  await semProblemas(page);
+  await page
+    .getByRole('link', { name: /^Abrir: / })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Reposições marcadas' })).toBeVisible();
+  await page.getByRole('button', { name: /^Cancelar: / }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar reposição' }).click();
+  await expect(page.getByText('Nenhuma reposição marcada.')).toBeVisible();
+  await page.goto('/alunos/7');
+  await expect(page.getByRole('heading', { name: 'Reposições' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Marcar reposição: / }).first()).toBeVisible();
+  await semProblemas(page);
+});

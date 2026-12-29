@@ -232,7 +232,15 @@
     "pedido_concluido": "This request was already completed.",
     "sem_divisao": "Split this unit's points before entering grades.",
     "divisao_com_notas": "The split can no longer change once one of the split criteria has a grade.",
-    "tarefa_livro_fechado": "This homework counts towards a book that is already closed. The coordination can reopen the grades."
+    "tarefa_livro_fechado": "This homework counts towards a book that is already closed. The coordination can reopen the grades.",
+    "reposicao_professor_ocupado": "The teacher already has a lesson at that time.",
+    "reposicao_professor_ausente": "The teacher is away on that day.",
+    "reposicao_aluno_ocupado": "The student already has a lesson at that time.",
+    "reposicao_sem_falta": "This absence is no longer available to make up.",
+    "reposicao_futura": "A make-up can only be confirmed from its day on.",
+    "reposicao_repetida": "There is already another make-up for this absence.",
+    "reposicao_confirmada": "This make-up has already been confirmed.",
+    "falta_reposta": "This absence has already been made up. Correct the make-up first."
   },
   "tabela": {
     "buscar": "Search",
@@ -387,7 +395,8 @@
     "niveis": "Up to 20 levels, no repeats.",
     "repetido": "This name already exists.",
     "unidade": "Choose the unit of the homework.",
-    "pagina_tarefa": "Enter a valid page number."
+    "pagina_tarefa": "Enter a valid page number.",
+    "antes_da_falta": "Cannot be before the absence."
   },
   "dias": {
     "1": "Monday",
@@ -810,7 +819,8 @@
   "presenca": {
     "PRESENTE": "Present",
     "AUSENTE": "Absent",
-    "JUSTIFICADO": "Excused"
+    "JUSTIFICADO": "Excused",
+    "REPOSTA": "Made up"
   },
   "frequencia": {
     "descricao": "Attendance by class and by student in the school year.",
@@ -1541,7 +1551,8 @@
     "AUSENCIA_PERIODO": "{{nome}}: {{ausencia}} from {{data}} to {{ate}}",
     "CONTA_BLOQUEADA": "The account of {{nome}} was locked after 5 wrong passwords",
     "PERMISSOES": "{{por}} changed the permissions of the {{cargo}} role",
-    "ALERTA_SEGURANCA": "There is a new security alert to handle"
+    "ALERTA_SEGURANCA": "There is a new security alert to handle",
+    "REPOSICAO": "Make-up lesson with you: {{aluno}}, on {{data}}, at {{hora}}"
   },
   "usuarios": {
     "descricao": "Who can sign in and with which role.",
@@ -1649,7 +1660,8 @@
     "usuarios:ver": "Manage users and permissions",
     "configuracoes:ver": "Change settings",
     "seguranca:ver": "View security and audit",
-    "mural:ver": "View the photo wall"
+    "mural:ver": "View the photo wall",
+    "reposicoes:marcar": "Schedule make-up lessons"
   },
   "historico": {
     "titulo": "Change history",
@@ -1953,7 +1965,8 @@
     "visao": "View as",
     "parcial": "These are the first {{n}} rows. Print, PDF and Excel include all {{total}}.",
     "pagina": "Page {{n}} of {{total}}",
-    "demonstracao": "Demo with fictional data. Not valid."
+    "demonstracao": "Demo with fictional data. Not valid.",
+    "c_repostas": "Made up"
   },
   "seguranca": {
     "descricao": "Who signed in, what changed and what needs attention.",
@@ -2172,7 +2185,10 @@
     "c_backupId": "Backup",
     "c_fechado": "Closed",
     "c_tarefaPaginas": "Homework pages",
-    "c_tarefaUnidade": "Homework unit"
+    "c_tarefaUnidade": "Homework unit",
+    "c_reposicoes": "Make-up lessons",
+    "c_dataFalta": "Day of absence",
+    "c_feito": "What was done"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2385,5 +2401,61 @@
     "tom_3": "Medium skin",
     "tom_4": "Medium-dark skin",
     "tom_5": "Dark skin"
+  },
+  "reposicoes": {
+    "titulo": "Make-up lessons",
+    "descricao": "Lessons made up by each student. An absence that is made up counts as attendance.",
+    "voltar": "View attendance",
+    "todos": "View all students",
+    "marcadas": "Scheduled make-ups",
+    "nenhuma_marcada": "No make-up lesson scheduled.",
+    "a_repor": "Absences to make up",
+    "a_repor_ajuda": "Absences from this year and the current book, excused or not.",
+    "nenhuma_falta": "No absences to make up.",
+    "nenhuma_filtro": "No absences match these filters.",
+    "passadas": "Past make-ups",
+    "repor": "Make up",
+    "marcar": "Schedule make-up",
+    "remarcar": "Reschedule",
+    "cancelar": "Cancel make-up",
+    "confirmar": "Confirm",
+    "corrigir": "Correct",
+    "falta_de": "Absent on {{data}}",
+    "com": "with {{nome}}",
+    "perdeu": "Missed lesson: {{conteudo}}",
+    "feito": "Done: {{conteudo}}",
+    "mais": "Show more",
+    "buscar": "Search student",
+    "MARCADA": "Scheduled",
+    "FEITA": "Made up",
+    "FALTOU": "Did not come",
+    "esperando": "Needs confirmation",
+    "reposta_em": "Made up on {{data}}",
+    "marcada_para": "Make-up scheduled for {{data}}",
+    "marcar_titulo": "Schedule a make-up for {{nome}}",
+    "remarcar_titulo": "Reschedule the make-up for {{nome}}",
+    "professor": "Teacher",
+    "data": "Day",
+    "inicio": "Start",
+    "fim": "End",
+    "salvar": "Save make-up",
+    "sem_professor": "No active teacher teaches {{idioma}}.",
+    "resultado_titulo": "Did {{nome}} come to the make-up?",
+    "veio": "Came",
+    "nao_veio": "Did not come",
+    "veio_ajuda": "The absence now counts as attendance.",
+    "nao_veio_ajuda": "The absence remains and can be scheduled again.",
+    "feito_campo": "What was done (optional)",
+    "salvar_resultado": "Save",
+    "escolha": "Choose an option.",
+    "cancelar_titulo": "Cancel the make-up for {{nome}}?",
+    "cancelar_texto": "The absence goes back to the list of absences to make up.",
+    "salva": "Make-up scheduled.",
+    "remarcada": "Make-up rescheduled.",
+    "cancelada": "Make-up canceled.",
+    "resultado_salvo": "Result saved.",
+    "suas": "Make-up lessons with you",
+    "suas_ajuda": "After the lesson, confirm whether the student came.",
+    "abrir": "Open"
   }
 }

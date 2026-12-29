@@ -369,6 +369,7 @@ describe('observações do professor sobre o aluno', () => {
       'frequencia:ver',
       'anotacoes:ver',
       'anotacoes:escrever',
+      'reposicoes:marcar',
     ]);
     expect(b.cargos.COORDENACAO.permissoes).toEqual(['turmas:ver']);
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();

@@ -46,6 +46,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
+| Reposição de aula por aluno | Página em Frequência, seção na ficha do aluno e na página inicial do professor; a falta reposta vira presença | D66 |
 | Escolher qualquer bandeira ou emoji ao criar ou editar a turma | Janela com categorias, busca e tons de pele | D65 |
 | Turmas fictícias com nome de país e a bandeira | Seis países; bandeiras aparecem em todo aparelho | D64 |
 | Espacio Joven: Thematic Class 20 e o resto dividido por igual | Pontos fixos em todas as unidades; o professor não divide mais | D63 |

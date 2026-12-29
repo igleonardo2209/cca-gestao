@@ -16,6 +16,7 @@
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Reposição de aula por aluno: marcar, remarcar, confirmar e ver o histórico. A falta reposta conta como presença.
 - Escolha de qualquer bandeira ou emoji para a turma, com categorias e busca.
 - Turmas fictícias com nome de país. Bandeiras aparecem também no Windows.
 - Espacio Joven com pontos fixos: Thematic Class 20, e Libro de ejercicios e Participação com metade do restante.

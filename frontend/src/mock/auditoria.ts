@@ -70,6 +70,12 @@ export const COLECOES: Record<string, Colecao> = {
     rota: aulaRota('frequencia'),
   },
   correcoes: { modulo: 'frequencia', texto: daTurma, rota: aulaRota('frequencia') },
+  reposicoes: {
+    modulo: 'frequencia',
+    pessoa: aluno,
+    texto: (b, x) => [turma(b, x['turmaId']), x['dataFalta']].join(' · '),
+    rota: () => '/frequencia/reposicoes',
+  },
   planos: {
     modulo: 'planejamento',
     chave: (x) => `${x['turmaId']}-${x['data']}`,

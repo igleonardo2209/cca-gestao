@@ -39,6 +39,7 @@ import { planosIniciais } from './planos-iniciais';
 import type { ResultadoGravado } from './ano-letivo';
 import type { AnotacaoGravada } from './anotacoes';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
+import type { ReposicaoGravada } from './reposicoes';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
 import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
@@ -104,6 +105,7 @@ export interface Banco {
   turmas: TurmaGravada[];
   aulas: AulaGravada[];
   correcoes: CorrecaoGravada[];
+  reposicoes: ReposicaoGravada[];
   planos: PlanoGravado[];
   avaliacoes: AvaliacaoGravada[];
   notas: NotaGravada[];
@@ -141,7 +143,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 24;
+export const VERSAO_BANCO = 25;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -260,9 +262,15 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 21) notaPelasTarefas(b);
   if (b.versao < 22) secretariaELivrosInfantis(b);
   if (b.versao < 23) pontosDoEspacio(b);
-  turmasComPaises(b);
+  if (b.versao < 24) turmasComPaises(b);
+  comReposicoes(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+function comReposicoes(b: Banco): void {
+  b.reposicoes = [];
+  for (const { permissoes } of Object.values(b.cargos))
+    if (permissoes.includes('frequencia:ver')) permissoes.push('reposicoes:marcar');
 }
 function tarefasEAnotacoes(b: Banco): void {
   b.anotacoes = [];
@@ -512,6 +520,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       ...consulta(...CONSULTA_ACADEMICA, 'professores', 'planejamento', 'relatorios'),
       ...ANOTACOES,
       'meta:editar',
+      'reposicoes:marcar',
       'calendario:editar',
       'fechamento:revisar',
       'notas:reabrir',
@@ -536,6 +545,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'ausencias:registrar',
       'calendario:editar',
       'faltas:justificar',
+      'reposicoes:marcar',
       'materiais:editar',
     ],
   },
@@ -550,6 +560,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'notas:lancar',
       'boletim:observar',
       'faltas:justificar',
+      'reposicoes:marcar',
     ],
   },
 };

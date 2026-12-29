@@ -16,7 +16,7 @@ import { Campo } from './campo';
 import { Icone } from './icone';
 import { DIAS, Horario } from './modelos-pessoa';
 
-function terminaDepois(g: AbstractControl): ValidationErrors | null {
+export function terminaDepois(g: AbstractControl): ValidationErrors | null {
   const [inicio, fim] = [g.get('inicio')!.value, g.get('fim')!];
   if (inicio && fim.value && fim.value <= inicio) fim.setErrors({ ordem: true });
   else if (fim.hasError('ordem')) fim.updateValueAndValidity({ onlySelf: true });
