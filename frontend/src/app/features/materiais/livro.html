@@ -473,7 +473,11 @@
   <ng-template #regra>
     <h3>{{ t('livros.recuperacao') }}</h3>
     <ul>
-      <li>{{ t('livros.regra_total', { media: media() }) }}</li>
+      <li>
+        {{
+          t(comMinimo().length ? 'livros.regra_total' : 'livros.regra_so_total', { media: media() })
+        }}
+      </li>
       @for (c of comMinimo(); track $index) {
         <li>
           {{

@@ -49,7 +49,7 @@ function pedido(x: Partial<PedidoContrato> = {}, condicoes: Partial<Condicoes> =
       responsavelCpf: o.pessoa.responsavelId === null ? '' : CPF,
     },
     modeloId: null,
-    condicoes: { ...modelo.condicoes, desconto: 3000, ...condicoes },
+    condicoes: { ...modelo.condicoes, desconto: 3000, material: 63990, ...condicoes },
     ...x,
   } satisfies PedidoContrato;
 }
@@ -207,6 +207,13 @@ describe('matrícula e rematrícula com contrato', () => {
       expect(comLivro(nome), nome).toEqual([19990, 4000]);
     expect(comLivro('Espacio Joven A1')).toEqual([19990, 4000]);
     expect(comLivro('Guess What III')).toEqual([17990, 4000]);
+    expect(comLivro('Pippa')).toEqual([17990, 4000]);
+  });
+  it('o valor do livro é de cada contrato, e não do modelo', () => {
+    const o = chamar<OpcoesContrato>('GET', 'matriculas/opcoes/3');
+    expect(o.modelos.every((m) => !('material' in m.condicoes))).toBe(true);
+    expect(falha(() => emitir({}, { material: undefined }))).toBe('dados_invalidos');
+    expect(emitir({}, { material: 25050 }).texto).toContain('R$ 250,50');
   });
   it('coleção nova pede o modelo; Pippa já está no segundo', () => {
     const livro = b.livros.find(

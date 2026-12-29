@@ -339,6 +339,7 @@
     "media": "Minimum total per column",
     "recuperacao": "The student retakes a column if",
     "regra_total": "its total is below {{media}} points; or",
+    "regra_so_total": "its total is below {{media}} points.",
     "regra_minimo": "the grade in {{nome}} is below {{minimo}}.",
     "regra_ate_passar": "Retakes continue until the student passes, and the highest grade counts.",
     "boletim": "How it looks on the report card",
@@ -2592,7 +2593,7 @@
     "desconto": "Discount (R$)",
     "primeiroDia": "Day of 1st payment",
     "dia": "Day of other payments",
-    "material": "Materials price (R$)",
+    "material": "Book price (R$)",
     "materialIncluso": "Course materials included",
     "conta": "Contract total: R$ {{total}}. Monthly fee with discount: R$ {{valor}}.",
     "sem_cobranca": "Prices appear only in the contract. The system does not track payments.",
@@ -2607,11 +2608,12 @@
     "modelo": "Contract template",
     "modelo_ajuda": "This book series has no template yet.",
     "modelo_n": "Template {{n}}",
-    "modelos_ajuda": "The monthly fee in each template is fixed. The discount is typed in each contract by whoever does the enrollment.",
+    "modelos_ajuda": "The monthly fee of each template is fixed. The discount and the book price are typed in each contract by whoever makes the enrollment.",
     "nome_modelo": "Template name",
     "colecoes": "Template for each series",
     "colecoes_ajuda": "The system picks the template from the student’s book.",
     "na_hora": "Choose in each contract",
-    "mensalidade_fixa": "Monthly fee before discount: R$ {{valor}} (fixed)"
+    "mensalidade_fixa": "Monthly fee before discount: R$ {{valor}} (fixed)",
+    "material_ajuda": "Type the price of this student's book. If none, type 0."
   }
 }

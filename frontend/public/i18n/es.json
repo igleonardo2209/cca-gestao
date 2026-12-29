@@ -339,6 +339,7 @@
     "media": "Mínimo total por casilla",
     "recuperacao": "El alumno recupera una casilla si",
     "regra_total": "su total queda por debajo de {{media}} puntos; o",
+    "regra_so_total": "su total queda por debajo de {{media}} puntos.",
     "regra_minimo": "saca menos de {{minimo}} en {{nome}}.",
     "regra_ate_passar": "La recuperación se repite hasta que el alumno apruebe, y vale la nota más alta.",
     "boletim": "Cómo queda en el boletín",
@@ -2592,7 +2593,7 @@
     "desconto": "Descuento (R$)",
     "primeiroDia": "Día de la 1.ª mensualidad",
     "dia": "Día de los demás vencimientos",
-    "material": "Valor del material (R$)",
+    "material": "Valor del libro (R$)",
     "materialIncluso": "Material didáctico incluido en el curso",
     "conta": "Total del contrato: R$ {{total}}. Mensualidad con descuento: R$ {{valor}}.",
     "sem_cobranca": "Los valores salen solo en el contrato. El sistema no controla pagos.",
@@ -2607,11 +2608,12 @@
     "modelo": "Modelo de contrato",
     "modelo_ajuda": "La colección de este libro aún no tiene modelo.",
     "modelo_n": "Modelo {{n}}",
-    "modelos_ajuda": "La mensualidad de cada modelo es fija. El descuento se escribe en cada contrato, por quien hace la matrícula.",
+    "modelos_ajuda": "La mensualidad de cada modelo es fija. El descuento y el valor del libro se escriben en cada contrato, por quien hace la matrícula.",
     "nome_modelo": "Nombre del modelo",
     "colecoes": "Modelo de cada colección",
     "colecoes_ajuda": "El sistema elige el modelo por el libro del alumno.",
     "na_hora": "Elegir en cada contrato",
-    "mensalidade_fixa": "Mensualidad sin descuento: R$ {{valor}} (valor fijo)"
+    "mensalidade_fixa": "Mensualidad sin descuento: R$ {{valor}} (valor fijo)",
+    "material_ajuda": "Escriba el valor del libro de este alumno. Si no hay, escriba 0."
   }
 }

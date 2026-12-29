@@ -209,7 +209,7 @@ export class PaginaTextoContrato extends SecaoConfiguracao {
         modelos: modelos.map(({ id, nome, condicoes }) => ({
           id,
           nome,
-          condicoes: { ...paraCampos(condicoes), desconto: '0,00' },
+          condicoes: { ...paraCampos(condicoes), desconto: '0,00', material: '0,00' },
         })),
         colecoes: Object.fromEntries(todas.map((c) => [c, de.get(c) ?? 0])),
       });
@@ -229,7 +229,7 @@ export class PaginaTextoContrato extends SecaoConfiguracao {
       const { empresa, quadro, texto, colecoes } = this.form.getRawValue();
       const modelos = this.form.controls.modelos.controls.map((g) => {
         const { id, nome } = g.getRawValue();
-        const { desconto: _, ...condicoes } = lerCondicoes(g.controls.condicoes);
+        const { desconto: _d, material: _m, ...condicoes } = lerCondicoes(g.controls.condicoes);
         return { id, nome, colecoes: this.colecoes().filter((c) => colecoes[c] === id), condicoes };
       });
       return { empresa, quadro, texto, modelos };

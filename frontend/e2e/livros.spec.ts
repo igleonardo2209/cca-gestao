@@ -52,7 +52,7 @@ test('cadastra um livro novo, com unidades, provas e critérios próprios', asyn
     .getByRole('button', { name: 'Salvar e ativar avaliação' })
     .click();
   await expect(page.getByText('Avaliação em uso, versão 1')).toBeVisible();
-  await expect(page).toHaveURL(/materiais\/18$/);
+  await expect(page).toHaveURL(/materiais\/19$/);
   await semProblemas(page);
   await page.reload();
   await expect(page.getByLabel('Nível CEFR')).toHaveValue(/B2/);
@@ -211,5 +211,13 @@ test('professor só consulta', async ({ page }) => {
   await expect(page.getByText('tirar menos de 20 em Prova escrita.')).toBeVisible();
   await expect(colunas(page)).toHaveCount(13);
   await expect(page.locator('main form')).toHaveCount(0);
+  await semProblemas(page);
+});
+
+test('Pippa não tem prova: só o total leva à recuperação', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/materiais/18');
+  await expect(page.getByText('o total dela ficar abaixo de 60 pontos.')).toBeVisible();
+  await expect(colunas(page)).toHaveCount(10);
   await semProblemas(page);
 });

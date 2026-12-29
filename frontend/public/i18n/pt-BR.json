@@ -339,6 +339,7 @@
     "media": "Média mínima por lacuna",
     "recuperacao": "O aluno faz recuperação de uma lacuna se",
     "regra_total": "o total dela ficar abaixo de {{media}} pontos; ou",
+    "regra_so_total": "o total dela ficar abaixo de {{media}} pontos.",
     "regra_minimo": "tirar menos de {{minimo}} em {{nome}}.",
     "regra_ate_passar": "A recuperação se repete até o aluno passar, e vale a maior nota.",
     "boletim": "Como fica no boletim",
@@ -2592,7 +2593,7 @@
     "desconto": "Desconto (R$)",
     "primeiroDia": "Dia da 1ª mensalidade",
     "dia": "Dia dos demais vencimentos",
-    "material": "Valor do material (R$)",
+    "material": "Valor do livro (R$)",
     "materialIncluso": "Material didático incluso no curso",
     "conta": "Total do contrato: R$ {{total}}. Mensalidade com desconto: R$ {{valor}}.",
     "sem_cobranca": "Os valores saem só no contrato. O sistema não controla pagamentos.",
@@ -2607,11 +2608,12 @@
     "modelo": "Modelo de contrato",
     "modelo_ajuda": "A coleção deste livro ainda não tem modelo.",
     "modelo_n": "Modelo {{n}}",
-    "modelos_ajuda": "A mensalidade de cada modelo é fixa. O desconto é digitado em cada contrato, por quem faz a matrícula.",
+    "modelos_ajuda": "A mensalidade de cada modelo é fixa. O desconto e o valor do livro são digitados em cada contrato, por quem faz a matrícula.",
     "nome_modelo": "Nome do modelo",
     "colecoes": "Modelo de cada coleção",
     "colecoes_ajuda": "O sistema escolhe o modelo pelo livro do aluno.",
     "na_hora": "Escolher em cada contrato",
-    "mensalidade_fixa": "Mensalidade sem desconto: R$ {{valor}} (valor fixo)"
+    "mensalidade_fixa": "Mensalidade sem desconto: R$ {{valor}} (valor fixo)",
+    "material_ajuda": "Digite o valor do livro deste aluno. Se não houver, digite 0."
   }
 }

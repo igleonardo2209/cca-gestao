@@ -201,12 +201,20 @@ function conferirModelo({ id }: ModeloContrato, enviados: ModeloContrato[]): Mod
   const nome = e.nome.trim();
   const colecoes = e.colecoes.map((c) => c.trim()).filter(Boolean);
   exigirValido(nome && nome.length <= 80 && colecoes.every((c) => c.length <= 120));
-  const { desconto: _, ...condicoes } = conferirCondicoes({ ...e.condicoes, desconto: 0 });
+  const {
+    desconto: _d,
+    material: _m,
+    ...condicoes
+  } = conferirCondicoes({
+    ...e.condicoes,
+    desconto: 0,
+    material: 0,
+  });
   return { id, nome, colecoes, condicoes };
 }
 function mudancasDoModelo(a: ModeloContrato, d: ModeloContrato): Mudanca[] {
   const texto = (c: CondicoesModelo, k: keyof CondicoesModelo) =>
-    k === 'parcela' || k === 'material' ? `R$ ${reais(c[k])}` : c[k];
+    k === 'parcela' ? `R$ ${reais(c[k])}` : c[k];
   return [
     { campo: 'contrato.nome_modelo', de: a.nome, para: d.nome },
     {

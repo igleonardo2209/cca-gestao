@@ -155,7 +155,7 @@ export class NovoContrato {
     });
     c.modeloId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
       const m = this.opcoes.value()?.modelos.find((x) => x.id === id);
-      // O desconto começa vazio: é decidido em cada contrato.
+      // O desconto e o valor do livro começam vazios: são decididos em cada contrato.
       if (m) c.condicoes.reset(paraCampos(m.condicoes));
     });
     // A mensalidade é fixa: aparece, mas só a direção muda, em Configurações.

@@ -32,6 +32,10 @@ test('secretaria renova, imprime, registra a assinatura com a cópia e cancela',
   await page.getByRole('button', { name: 'Conferir contrato' }).click();
   await expect(page.getByLabel('Desconto (R$)')).toBeFocused();
   await page.getByLabel('Desconto (R$)').fill('50');
+  // O valor do livro também é digitado em cada contrato.
+  await page.getByRole('button', { name: 'Conferir contrato' }).click();
+  await expect(page.getByLabel('Valor do livro (R$)')).toBeFocused();
+  await page.getByLabel('Valor do livro (R$)').fill('250,50');
   await expect(page.getByText('Mensalidade com desconto: R$ 149,90')).toBeVisible();
   await page.getByRole('button', { name: 'Conferir contrato' }).click();
 
@@ -39,6 +43,7 @@ test('secretaria renova, imprime, registra a assinatura com a cópia e cancela',
   await expect(folha).toContainText('Camila Teixeira');
   await expect(folha).toContainText('111.444.777-35');
   await expect(folha).toContainText('R$ 149,90');
+  await expect(folha).toContainText('R$ 250,50');
   await expect(folha).toContainText('Prévia, sem número');
   // Mexeu em um campo: precisa conferir de novo.
   await page.getByLabel('RG do responsável').fill('1234567');
@@ -110,6 +115,7 @@ test('direção muda o período e os valores que já vêm preenchidos', async ({
   await expect(page.getByLabel('Espacio Joven').locator('option:checked')).toHaveText(
     /^Contrato 1/,
   );
+  await expect(modelo1.getByLabel('Valor do livro (R$)')).toHaveCount(0);
   await modelo1.getByLabel('Mensalidade (R$)').fill('300,00');
   const texto = page.getByLabel('Cláusulas');
   const antes = await texto.inputValue();

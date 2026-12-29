@@ -68,7 +68,7 @@ describe('API simulada', () => {
 
   it('professor consulta livros, mas não altera', () => {
     entrar('professor');
-    expect(responder(b, 'GET', '/api/livros', null)).toHaveLength(17);
+    expect(responder(b, 'GET', '/api/livros', null)).toHaveLength(18);
     expect(falha(() => criar(envio()))).toBe('sem_permissao');
     expect(falha(() => responder(b, 'DELETE', '/api/livros/7/rascunho', null))).toBe(
       'sem_permissao',
@@ -172,10 +172,10 @@ describe('API simulada', () => {
         ),
       ),
     ).toBe('sem_unidades');
-    expect(criar(parcial)).toMatchObject({ id: 18, ativo: null, rascunho: { unidades: 10 } });
+    expect(criar(parcial)).toMatchObject({ id: 19, ativo: null, rascunho: { unidades: 10 } });
     expect(
       gravar(
-        18,
+        19,
         envio({ ativar: true }, [
           ['A', 33.3],
           ['B', 33.3],

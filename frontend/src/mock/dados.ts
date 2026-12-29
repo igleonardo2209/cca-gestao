@@ -1,6 +1,6 @@
 import { enderecoTexto } from '../app/shared/modelos-pessoa';
 import type { AlertaSeguranca } from '../app/features/seguranca/modelos';
-import type { AcessoGravado, DoisFatores, SessaoGravada } from './acessos';
+import { proximoId, type AcessoGravado, type DoisFatores, type SessaoGravada } from './acessos';
 import type { AuditoriaGravada } from './auditoria';
 import type { Backup } from '../app/features/seguranca/privacidade';
 import { backupsIniciais, type RestauracaoGravada } from './backups';
@@ -152,7 +152,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 27;
+export const VERSAO_BANCO = 28;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -263,6 +263,30 @@ const globalChanger = () =>
     criterio('Participação', 10),
   ]);
 
+/** Informado pela escola em 29/12/2026: não tem prova, então nenhum critério tem mínimo. */
+const pippa = () =>
+  avaliacao(9, 1, [
+    criterio('Participação', 20),
+    criterio('Comportamento', 40),
+    { ...criterio('Workbook', 30), tarefas: true },
+    criterio('Atividade extra', 10),
+  ]);
+const livroPippa = (id: number): Livro => ({
+  id,
+  nome: 'Pippa',
+  colecao: 'Pippa',
+  idioma: 'Inglês',
+  nivel: null,
+  publico: 'INFANTIL',
+  editora: '',
+  descricao: '',
+  paginas: null,
+  proximoId: null,
+  disponivel: true,
+  ativo: pippa(),
+  rascunho: null,
+});
+
 /** Traz para a versão atual o que a pessoa já cadastrou na demonstração, sem recomeçar do zero. */
 export function migrar(b: Banco): Banco | null {
   if (b.versao < 18 || b.versao >= VERSAO_BANCO) return null;
@@ -274,9 +298,15 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 24) turmasComPaises(b);
   if (b.versao < 25) comReposicoes(b);
   if (b.versao < 26) boletinsNoHistorico(b);
-  comContratos(b);
+  if (b.versao < 27) comContratos(b);
+  comPippa(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+/** Quem já cadastrou o Pippa por conta própria fica com o seu. */
+function comPippa(b: Banco): void {
+  if (!b.livros.some((l) => /pippa/i.test(`${l.nome} ${l.colecao}`)))
+    b.livros.push(livroPippa(proximoId(b.livros)));
 }
 /** Os dados oficiais só entram onde a escola ainda não escreveu nada. */
 function comContratos(b: Banco): void {
@@ -472,6 +502,7 @@ function livrosIniciais(): Livro[] {
         ativo: espacio(v),
       }),
     ),
+    livroPippa(18),
   ];
 }
 

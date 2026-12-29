@@ -49,7 +49,6 @@ export type GrupoCondicoes = ReturnType<typeof grupoCondicoes>;
 export const paraCampos = (c: CondicoesModelo) => ({
   ...c,
   parcela: reais(c.parcela),
-  material: reais(c.material),
 });
 /** Campo de valor ainda inválido vira zero: confira o formulário antes de enviar. */
 export function lerCondicoes(g: GrupoCondicoes): Condicoes {
@@ -97,15 +96,16 @@ export function lerCondicoes(g: GrupoCondicoes): Condicoes {
             [controle]="c.desconto"
             ajuda="contrato.desconto_ajuda"
           />
+          <cca-campo
+            rotulo="contrato.material"
+            [decimal]="true"
+            [maximo]="12"
+            [controle]="c.material"
+            ajuda="contrato.material_ajuda"
+          />
         }
         <cca-campo rotulo="contrato.primeiroDia" tipo="number" [controle]="c.primeiroDia" />
         <cca-campo rotulo="contrato.dia" tipo="number" [controle]="c.dia" />
-        <cca-campo
-          rotulo="contrato.material"
-          [decimal]="true"
-          [maximo]="12"
-          [controle]="c.material"
-        />
       </div>
       <label class="opcao" [formGroup]="grupo()"
         ><input type="checkbox" formControlName="materialIncluso" /><span>{{
@@ -142,7 +142,7 @@ export function lerCondicoes(g: GrupoCondicoes): Condicoes {
 })
 export class CamposCondicoes {
   readonly grupo = input.required<GrupoCondicoes>();
-  /** Em Configurações: sem o desconto, que é combinado em cada contrato. */
+  /** Em Configurações: sem o desconto e o valor do livro, digitados em cada contrato. */
   readonly modelo = input(false);
   protected readonly conta = rxResource({
     params: () => this.grupo(),

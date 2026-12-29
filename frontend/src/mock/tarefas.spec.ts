@@ -468,4 +468,48 @@ describe('observações do professor sobre o aluno', () => {
       }
     },
   );
+
+  it('Pippa: 9 unidades sem prova, só com o total de 60 para passar', () => {
+    const { ativo, colecao } = bancoInicial().livros.find((l) => l.nome === 'Pippa')!;
+    expect(colecao).toBe('Pippa');
+    expect(ativo).toMatchObject({ unidades: 9, unidadesPorProva: 1, mediaMinima: 60 });
+    expect(ativo!.criterios.map((c) => [c.nome, c.pontos, c.minimo, !!c.tarefas])).toEqual([
+      ['Participação', 20, null, false],
+      ['Comportamento', 40, null, false],
+      ['Workbook', 30, null, true],
+      ['Atividade extra', 10, null, false],
+    ]);
+    Object.assign(b.turmas[0], { livroId: 18, avaliacao: ativo });
+    b.avaliacoes = b.avaliacoes.filter((a) => a.turmaId !== 1);
+    b.aulas.forEach((a) => Object.assign(a, { tarefaUnidade: null }));
+    const l = chamar<Lancamento>('GET', 'turmas/1/notas/9');
+    expect(l.provas).toHaveLength(9);
+    const lancar = (alunoId: number, valores: number[]) =>
+      l.avaliacoes.map(({ id: avaliacaoId, criterio }, i) => ({
+        avaliacaoId,
+        criterio,
+        alunoId,
+        anterior: null,
+        valor: valores[i],
+      }));
+    const fim = chamar<Lancamento>('PUT', 'turmas/1/notas/9', [
+      ...lancar(1, [20, 5, 30, 5]),
+      ...lancar(7, [10, 9, 30, 10]),
+    ]);
+    const doAluno = (id: number) => fim.alunos.find((a) => a.id === id)!;
+    expect(doAluno(1)).toMatchObject({ total: 60, situacao: 'ATINGIU', abaixo: [] });
+    expect(doAluno(7)).toMatchObject({ total: 59, situacao: 'RECUPERACAO', abaixo: [] });
+  });
+
+  it('da versão 27: entra o Pippa, menos para quem já cadastrou o seu', () => {
+    const antiga = structuredClone(b);
+    antiga.versao = 27;
+    antiga.livros = antiga.livros.filter((l) => l.nome !== 'Pippa');
+    const propria = structuredClone(antiga);
+    propria.livros[0].nome = 'Pippa and Pop 1';
+    const novo = migrar(antiga)!;
+    expect(novo.livros).toHaveLength(18);
+    expect(novo.livros.at(-1)).toMatchObject({ id: 18, nome: 'Pippa' });
+    expect(migrar(propria)!.livros).toHaveLength(17);
+  });
 });

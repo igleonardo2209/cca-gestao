@@ -396,7 +396,7 @@ export function contratosDeExemplo(b: Banco): void {
           responsavelCpf: o.responsaveis.length ? cpf : '',
         },
         modeloId: null,
-        condicoes: { ...modelo.condicoes, desconto: 3_090 },
+        condicoes: { ...modelo.condicoes, desconto: 3_090, material: 63_990 },
       },
       'Lívia Rocha',
     );

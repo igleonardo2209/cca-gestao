@@ -454,4 +454,10 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - A confirmar com a escola: o texto cita material da Cambridge (13.1), então pode faltar um modelo para espanhol; a renovação automática (13.3) convive com a rematrícula anual; a numeração pula de 13.1 para 13.3 e tem dois itens "b)".
 - Dois modelos, informados pela escola em 29/12/2026, com **mensalidade fixa** e desconto digitado em cada contrato por quem faz a matrícula: R$ 199,90 (Global Changer, Interchange, Passages e Espacio Joven) e R$ 179,90 (Pippa e Guess What). O modelo sai da coleção do livro do aluno. Coleção sem modelo: quem faz o contrato escolhe. O desconto começa vazio e é obrigatório (0 vale), para ninguém esquecer.
 - Só a direção muda a mensalidade e os outros valores de cada modelo. As cláusulas são as mesmas nos dois.
-- A confirmar: valor do material do modelo 2 (está com o mesmo do 1) e os dados dos livros Pippa, que ainda não estão cadastrados.
+- O **valor do livro** também é digitado em cada contrato, por direção ou secretaria (pedido da escola, 29/12/2026). Começa vazio e é obrigatório (0 vale). Saiu dos modelos.
+
+### D69 — Pippa: livro sem prova
+- Informado pela escola em 29/12/2026: 9 unidades, sem prova. Cada unidade vale 100: participação 20, comportamento 40, workbook 30 e atividade extra 10. O boletim tem uma coluna por unidade.
+- Sem prova, nenhum critério tem mínimo próprio: só o total abaixo de 60 leva à recuperação.
+- O workbook sai das tarefas de casa, como nos outros livros, e o professor pode mudar.
+- A confirmar: se a média é 60 também no Pippa; se a coleção tem mais de um livro. Nível CEFR e total de páginas ficam em branco até a escola informar.

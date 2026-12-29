@@ -47,8 +47,8 @@ export interface Condicoes {
   dia: number;
   material: number;
 }
-/** O que a direção deixa pronto. O desconto fica de fora: é combinado em cada contrato. */
-export type CondicoesModelo = Omit<Condicoes, 'desconto'>;
+/** O que a direção deixa pronto. O desconto e o valor do livro são digitados em cada contrato. */
+export type CondicoesModelo = Omit<Condicoes, 'desconto' | 'material'>;
 /** A mensalidade sem desconto é fixa. O modelo vale para as coleções de livros marcadas nele. */
 export interface ModeloContrato {
   id: number;
