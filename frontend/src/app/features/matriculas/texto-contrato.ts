@@ -120,21 +120,34 @@ b) O aluno esteja em dias com suas obrigações financeiras ;
 b) Na renovação automática, as parcelas serão reajustadas conforme tabela de preços da instituição.
 Assumo inteira responsabilidade pelas informações prestadas e autorizo sua confirmação. Comprometo-me a informar a **CCA IDIOMAS**, em caso de mudança, meu novo endereço residencial e comercial. Autorizo, nos termos do parágrafo 2º ART 43 do Código de Defesa do Consumidor (CDC), o registro do meu débito, nos Órgãos de Proteção ao Crédito, caso haja inadimplência no cumprimento de minhas obrigações perante esta empresa. As partes contratantes elegem o foro da comarca de Planaltina de Goiás (GO) para dirimir quaisquer questões decorrentes deste contrato. E por estarem justas e contratadas, as partes firmam o presente contrato em 02 (Duas) vias de igual teor, e forma para um só efeito legal.`;
 
-/** Preços e prazos do contrato que a escola enviou, para começar. A direção muda em Configurações. */
+/** Prazos e material do contrato que a escola enviou; mensalidades informadas em 29/12/2026. */
+const CONDICOES = {
+  cargaHoraria: 100,
+  meses: 12,
+  horasSemana: 2,
+  materialIncluso: false,
+  parcelas: 12,
+  primeiroDia: 10,
+  dia: 10,
+  material: 63_990,
+};
+/** Para começar. A direção muda em Configurações. */
 export const contratoInicial = (): ConfiguracaoContrato => ({
   empresa: 'CCA IDIOMAS EIRELI – CASA DE CULTURA AMERICANA',
   quadro: QUADRO,
   texto: TEXTO,
-  padrao: {
-    cargaHoraria: 100,
-    meses: 12,
-    horasSemana: 2,
-    materialIncluso: false,
-    parcelas: 12,
-    parcela: 19_990,
-    desconto: 3_090,
-    primeiroDia: 10,
-    dia: 10,
-    material: 63_990,
-  },
+  modelos: [
+    {
+      id: 1,
+      nome: 'Contrato 1 – Global, Interchange, Passages e Espanhol',
+      colecoes: ['Global Changer', 'Interchange', 'Passages', 'Espacio Joven'],
+      condicoes: { ...CONDICOES, parcela: 19_990 },
+    },
+    {
+      id: 2,
+      nome: 'Contrato 2 – Pippa e Guess What',
+      colecoes: ['Pippa', 'Guess What'],
+      condicoes: { ...CONDICOES, parcela: 17_990 },
+    },
+  ],
 });

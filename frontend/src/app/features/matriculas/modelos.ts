@@ -47,6 +47,15 @@ export interface Condicoes {
   dia: number;
   material: number;
 }
+/** O que a direção deixa pronto. O desconto fica de fora: é combinado em cada contrato. */
+export type CondicoesModelo = Omit<Condicoes, 'desconto'>;
+/** A mensalidade sem desconto é fixa. O modelo vale para as coleções de livros marcadas nele. */
+export interface ModeloContrato {
+  id: number;
+  nome: string;
+  colecoes: string[];
+  condicoes: CondicoesModelo;
+}
 export const LIMITES_CONDICOES = {
   cargaHoraria: [1, 2000],
   meses: [1, 60],
@@ -63,7 +72,10 @@ export interface PedidoContrato {
   ano: number;
   campanha: string;
   pessoa: PessoaDigitada;
-  condicoes: Condicoes;
+  /** Só vale quando a coleção do livro não está em nenhum modelo. */
+  modeloId: number | null;
+  /** A mensalidade vem do modelo. */
+  condicoes: Omit<Condicoes, 'parcela'>;
 }
 export interface Empresa {
   nome: string;
@@ -87,6 +99,8 @@ export interface Contrato {
   data: string;
   empresa: Empresa;
   pessoa: PessoaContrato;
+  /** Nome do modelo usado. */
+  modelo: string;
   condicoes: Condicoes;
   /** Textos com os campos já preenchidos. */
   quadro: string;
@@ -155,7 +169,9 @@ export interface OpcoesContrato {
     menor: boolean;
   };
   responsaveis: { id: number; nome: string; telefone: string }[];
-  cursos: { idioma: string; livro: string; condicoes: Condicoes }[];
+  /** Sem modelo, quem faz o contrato escolhe um. */
+  cursos: { idioma: string; livro: string; modeloId: number | null }[];
+  modelos: Omit<ModeloContrato, 'colecoes'>[];
   /** Já preenchido com o cadastro e com o último contrato. */
   pessoa: PessoaDigitada;
   /** Tem contrato de outro ano: o mais provável é rematrícula. */
@@ -175,7 +191,7 @@ export interface ConfiguracaoContrato {
   empresa: string;
   quadro: string;
   texto: string;
-  padrao: Condicoes;
+  modelos: ModeloContrato[];
 }
 
 export const total = (c: Condicoes): number => c.parcelas * c.parcela;

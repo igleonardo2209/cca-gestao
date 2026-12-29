@@ -2214,7 +2214,10 @@
     "c_condicoes": "Curso e valores",
     "c_quadro": "Quadro de valores",
     "c_assinadoEm": "Assinado em",
-    "c_padrao": "Valores sugeridos"
+    "c_padrao": "Valores sugeridos",
+    "c_modelo": "Modelo de contrato",
+    "c_modelos": "Modelos de contrato",
+    "c_colecoes": "Coleções"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2585,22 +2588,30 @@
     "meses": "Prazo máximo (meses)",
     "horasSemana": "Horas por semana",
     "parcelas": "Número de parcelas",
-    "parcela": "Valor da parcela (R$)",
-    "desconto": "Desconto até vencer (R$)",
+    "parcela": "Mensalidade (R$)",
+    "desconto": "Desconto (R$)",
     "primeiroDia": "Dia da 1ª mensalidade",
     "dia": "Dia dos demais vencimentos",
     "material": "Valor do material (R$)",
     "materialIncluso": "Material didático incluso no curso",
-    "conta": "Total do contrato: R$ {{total}}. Parcela com desconto: R$ {{valor}}.",
+    "conta": "Total do contrato: R$ {{total}}. Mensalidade com desconto: R$ {{valor}}.",
     "sem_cobranca": "Os valores saem só no contrato. O sistema não controla pagamentos.",
-    "padrao": "Valores que já vêm preenchidos",
-    "padrao_ajuda": "Valem para os próximos contratos. A secretaria pode mudar em cada um.",
     "textos": "Texto do contrato",
     "empresa": "Nome da empresa no topo",
     "quadro": "Quadro de valores",
     "texto": "Cláusulas",
     "campos": "Campos que o sistema preenche",
     "campos_ajuda": "Escreva o nome entre colchetes no texto. Ele é trocado pelo valor de cada contrato.",
-    "formato": "Comece a linha com # para título ou > para fundo cinza. Use **asteriscos** para negrito."
+    "formato": "Comece a linha com # para título ou > para fundo cinza. Use **asteriscos** para negrito.",
+    "desconto_ajuda": "Por mês, para quem paga até o vencimento. Sem desconto, digite 0.",
+    "modelo": "Modelo de contrato",
+    "modelo_ajuda": "A coleção deste livro ainda não tem modelo.",
+    "modelo_n": "Modelo {{n}}",
+    "modelos_ajuda": "A mensalidade de cada modelo é fixa. O desconto é digitado em cada contrato, por quem faz a matrícula.",
+    "nome_modelo": "Nome do modelo",
+    "colecoes": "Modelo de cada coleção",
+    "colecoes_ajuda": "O sistema escolhe o modelo pelo livro do aluno.",
+    "na_hora": "Escolher em cada contrato",
+    "mensalidade_fixa": "Mensalidade sem desconto: R$ {{valor}} (valor fixo)"
   }
 }

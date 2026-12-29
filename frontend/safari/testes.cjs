@@ -602,6 +602,7 @@ T['matrícula: preencher o contrato e assinar'] = async (f) => {
   await f.foto('matriculas');
   await f.tocar('link', /^Renovar: Camila Teixeira/);
   await f.escrever('CPF do responsável', '111.444.777-35');
+  await f.escrever('Desconto (R$)', '30,90');
   await f.ok('novo contrato');
   await f.foto('contrato-campos');
   await f.tocar('botao', 'Conferir contrato');

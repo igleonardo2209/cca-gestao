@@ -452,3 +452,6 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Rematrícula todo ano: a direção abre o período, e a lista mostra quem falta renovar, quem falta assinar e quem já renovou, idioma por idioma.
 - Permissões: secretaria e direção fazem; só a direção muda o período, o texto e os valores sugeridos. A coordenação não vê, mas a direção pode liberar. Abrir um contrato ou a cópia assinada fica na auditoria. A exportação e a anonimização da LGPD incluem os contratos.
 - A confirmar com a escola: o texto cita material da Cambridge (13.1), então pode faltar um modelo para espanhol; a renovação automática (13.3) convive com a rematrícula anual; a numeração pula de 13.1 para 13.3 e tem dois itens "b)".
+- Dois modelos, informados pela escola em 29/12/2026, com **mensalidade fixa** e desconto digitado em cada contrato por quem faz a matrícula: R$ 199,90 (Global Changer, Interchange, Passages e Espacio Joven) e R$ 179,90 (Pippa e Guess What). O modelo sai da coleção do livro do aluno. Coleção sem modelo: quem faz o contrato escolhe. O desconto começa vazio e é obrigatório (0 vale), para ninguém esquecer.
+- Só a direção muda a mensalidade e os outros valores de cada modelo. As cláusulas são as mesmas nos dois.
+- A confirmar: valor do material do modelo 2 (está com o mesmo do 1) e os dados dos livros Pippa, que ainda não estão cadastrados.

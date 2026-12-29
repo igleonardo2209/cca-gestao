@@ -14,7 +14,11 @@ import {
 } from '../app/features/configuracoes/modelos';
 import { montarPapel } from '../app/features/configuracoes/papel';
 import { IdiomaEnsino } from '../app/features/materiais/modelos';
-import { Condicoes, ConfiguracaoContrato } from '../app/features/matriculas/modelos';
+import {
+  CondicoesModelo,
+  ConfiguracaoContrato,
+  ModeloContrato,
+} from '../app/features/matriculas/modelos';
 import { desconhecidos, linhas, MAX_TEXTO } from '../app/features/matriculas/texto-contrato';
 import { Mudanca } from '../app/features/usuarios/modelos';
 import { reais } from '../app/shared/dinheiro';
@@ -191,20 +195,52 @@ function gravarIdiomas(b: Banco, enviados: IdiomaEnsino[]): Mudanca[] {
   return mudancas;
 }
 
+function conferirModelo({ id }: ModeloContrato, enviados: ModeloContrato[]): ModeloContrato {
+  const e = enviados.find((m) => m.id === id);
+  exigirValido(e);
+  const nome = e.nome.trim();
+  const colecoes = e.colecoes.map((c) => c.trim()).filter(Boolean);
+  exigirValido(nome && nome.length <= 80 && colecoes.every((c) => c.length <= 120));
+  const { desconto: _, ...condicoes } = conferirCondicoes({ ...e.condicoes, desconto: 0 });
+  return { id, nome, colecoes, condicoes };
+}
+function mudancasDoModelo(a: ModeloContrato, d: ModeloContrato): Mudanca[] {
+  const texto = (c: CondicoesModelo, k: keyof CondicoesModelo) =>
+    k === 'parcela' || k === 'material' ? `R$ ${reais(c[k])}` : c[k];
+  return [
+    { campo: 'contrato.nome_modelo', de: a.nome, para: d.nome },
+    {
+      campo: 'contrato.colecoes',
+      nome: d.nome,
+      de: a.colecoes.join(', '),
+      para: d.colecoes.join(', '),
+    },
+    ...(Object.keys(d.condicoes) as (keyof CondicoesModelo)[]).map((k) => ({
+      campo: `contrato.${k}`,
+      nome: d.nome,
+      de: texto(a.condicoes, k),
+      para: texto(d.condicoes, k),
+    })),
+  ];
+}
 function gravarContrato(b: Banco, e: ConfiguracaoContrato): Mudanca[] {
   const d: ConfiguracaoContrato = {
     empresa: e.empresa.trim(),
     quadro: e.quadro.trim(),
     texto: e.texto.trim(),
-    padrao: conferirCondicoes(e.padrao),
+    // Os modelos são sempre os mesmos dois: muda o que está dentro deles.
+    modelos: b.configuracao.contrato.modelos.map((m) => conferirModelo(m, e.modelos)),
   };
+  // Uma coleção em dois modelos teria duas mensalidades.
+  const colecoes = d.modelos.flatMap((m) => m.colecoes.map((c) => c.toLowerCase()));
   exigirValido(
     d.empresa &&
       d.empresa.length <= 150 &&
       d.quadro.length <= 3000 &&
       d.texto.length <= MAX_TEXTO &&
       linhas(d.quadro).length &&
-      linhas(d.texto).length,
+      linhas(d.texto).length &&
+      new Set(colecoes).size === colecoes.length,
   );
   const errados = desconhecidos(`${d.quadro}\n${d.texto}`);
   if (errados.length) throw new Falha(400, 'campo_desconhecido', { campos: errados.join(', ') });
@@ -218,12 +254,7 @@ function gravarContrato(b: Banco, e: ConfiguracaoContrato): Mudanca[] {
     { campo: 'contrato.empresa', de: a.empresa, para: d.empresa },
     ...trocou('quadro'),
     ...trocou('texto'),
-    ...(Object.keys(d.padrao) as (keyof Condicoes)[]).map((c) => ({
-      campo: `contrato.${c}`,
-      ...(['parcela', 'desconto', 'material'].includes(c)
-        ? { de: `R$ ${reais(Number(a.padrao[c]))}`, para: `R$ ${reais(Number(d.padrao[c]))}` }
-        : { de: a.padrao[c], para: d.padrao[c] }),
-    })),
+    ...a.modelos.flatMap((m, i) => mudancasDoModelo(m, d.modelos[i])),
   ];
 }
 

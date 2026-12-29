@@ -2214,7 +2214,10 @@
     "c_condicoes": "Course and prices",
     "c_quadro": "Price box",
     "c_assinadoEm": "Signed on",
-    "c_padrao": "Default values"
+    "c_padrao": "Default values",
+    "c_modelo": "Contract template",
+    "c_modelos": "Contract templates",
+    "c_colecoes": "Series"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2585,22 +2588,30 @@
     "meses": "Maximum term (months)",
     "horasSemana": "Hours per week",
     "parcelas": "Number of installments",
-    "parcela": "Installment amount (R$)",
-    "desconto": "On-time discount (R$)",
+    "parcela": "Monthly fee (R$)",
+    "desconto": "Discount (R$)",
     "primeiroDia": "Day of 1st payment",
     "dia": "Day of other payments",
     "material": "Materials price (R$)",
     "materialIncluso": "Course materials included",
-    "conta": "Contract total: R$ {{total}}. Installment with discount: R$ {{valor}}.",
+    "conta": "Contract total: R$ {{total}}. Monthly fee with discount: R$ {{valor}}.",
     "sem_cobranca": "Prices appear only in the contract. The system does not track payments.",
-    "padrao": "Default values",
-    "padrao_ajuda": "Used in new contracts. The office can change them in each one.",
     "textos": "Contract text",
     "empresa": "Company name at the top",
     "quadro": "Price box",
     "texto": "Clauses",
     "campos": "Fields the system fills in",
     "campos_ajuda": "Write the name in square brackets in the text. It is replaced by the value in each contract.",
-    "formato": "Start a line with # for a heading or > for a gray background. Use **asterisks** for bold."
+    "formato": "Start a line with # for a heading or > for a gray background. Use **asterisks** for bold.",
+    "desconto_ajuda": "Per month, for payment by the due date. If none, type 0.",
+    "modelo": "Contract template",
+    "modelo_ajuda": "This book series has no template yet.",
+    "modelo_n": "Template {{n}}",
+    "modelos_ajuda": "The monthly fee in each template is fixed. The discount is typed in each contract by whoever does the enrollment.",
+    "nome_modelo": "Template name",
+    "colecoes": "Template for each series",
+    "colecoes_ajuda": "The system picks the template from the student’s book.",
+    "na_hora": "Choose in each contract",
+    "mensalidade_fixa": "Monthly fee before discount: R$ {{valor}} (fixed)"
   }
 }

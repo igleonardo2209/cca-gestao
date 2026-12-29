@@ -10,6 +10,7 @@ import {
   EXTENSOES_CONTRATO,
   LIMITES_CONDICOES,
   MAX_MOTIVO,
+  ModeloContrato,
   OpcoesContrato,
   PainelMatriculas,
   PedidoContrato,
@@ -45,13 +46,19 @@ const cursosDe = (b: Banco, a: AlunoGravado) =>
     : a.percursos
         .filter((p) => p.situacao === 'EM_CURSO')
         .map((p) => {
+          const livro = b.livros.find((l) => l.id === p.livroId)!;
           const t = turmasDoAluno(b, a.id).find((x) => !x.fim && x.idioma === p.idioma);
           return {
             idioma: p.idioma,
-            livro: b.livros.find((l) => l.id === p.livroId)!.nome,
+            livro: livro.nome,
+            colecao: livro.colecao,
             turma: t?.nome ?? '',
           };
         });
+const igual = (x: string, y: string) => x.trim().toLowerCase() === y.trim().toLowerCase();
+/** O modelo da coleção do livro. Coleção nova, sem modelo: vale o que a pessoa escolher. */
+const modeloDe = (b: Banco, colecao: string): ModeloContrato | undefined =>
+  b.configuracao.contrato.modelos.find((m) => m.colecoes.some((x) => igual(x, colecao)));
 const contratoDoAno = (b: Banco, alunoId: number, idioma: string, ano: number) =>
   b.contratos.find((c) => c.alunoId === alunoId && c.idioma === idioma && c.ano === ano && vale(c));
 
@@ -138,7 +145,6 @@ function opcoes(b: Banco, a: AlunoGravado): OpcoesContrato {
   const rua = enderecoTexto({ ...casa, bairro: '', cidade: '', uf: '', cep: '' });
   const antes = ultimo?.pessoa;
   const mesmo = antes?.responsavelId === (r?.id ?? null);
-  const { padrao } = b.configuracao.contrato;
   const aberta = b.rematriculas.find(abertoHoje)?.ano ?? null;
   return {
     aluno: {
@@ -150,11 +156,15 @@ function opcoes(b: Banco, a: AlunoGravado): OpcoesContrato {
       menor: menor(a),
     },
     responsaveis: responsaveis.map(({ id, nome, telefone }) => ({ id, nome, telefone })),
-    cursos: cursosDe(b, a).map((x) => ({
-      idioma: x.idioma,
-      livro: x.livro,
-      // O material é de cada livro: só repete o preço combinado com este aluno se for o mesmo.
-      condicoes: { ...(doAluno.filter((c) => c.livro === x.livro).at(-1)?.condicoes ?? padrao) },
+    cursos: cursosDe(b, a).map(({ idioma, livro, colecao }) => ({
+      idioma,
+      livro,
+      modeloId: modeloDe(b, colecao)?.id ?? null,
+    })),
+    modelos: b.configuracao.contrato.modelos.map(({ id, nome, condicoes }) => ({
+      id,
+      nome,
+      condicoes: { ...condicoes },
     })),
     pessoa: {
       cpf: a.cpf,
@@ -268,6 +278,9 @@ function montar(b: Banco, e: PedidoContrato, por: string): Contrato {
     throw new Falha(409, 'contrato_repetido', { numero: repetido.numero, ano: String(e.ano) });
   if (e.tipo === 'REMATRICULA' && !b.rematriculas.some((p) => p.ano === e.ano && abertoHoje(p)))
     throw new Falha(409, 'rematricula_fechada', { ano: String(e.ano) });
+  const modelo =
+    modeloDe(b, curso.colecao) ?? b.configuracao.contrato.modelos.find((m) => m.id === e.modeloId);
+  exigirValido(modelo);
   const pessoa = conferirPessoa(a, e.pessoa);
   const i = b.configuracao.instituicao;
   const { empresa, quadro, texto } = b.configuracao.contrato;
@@ -300,7 +313,9 @@ function montar(b: Banco, e: PedidoContrato, por: string): Contrato {
       nascimento: a.nascimento,
       responsavel: b.responsaveis.find((r) => r.id === pessoa.responsavelId)?.nome ?? '',
     },
-    condicoes: conferirCondicoes(e.condicoes),
+    modelo: modelo.nome,
+    // A mensalidade é a do modelo, não importa o que venha na chamada.
+    condicoes: conferirCondicoes({ ...e.condicoes, parcela: modelo.condicoes.parcela }),
     situacao: 'EMITIDO' as const,
     assinadoEm: null,
     motivo: '',
@@ -363,7 +378,8 @@ export function contratosDeExemplo(b: Banco): void {
     if (a?.situacao !== 'ATIVO' || a.anonimizado) return;
     const o = opcoes(b, a);
     const curso = o.cursos.at(0);
-    if (!curso) return;
+    const modelo = o.modelos.find((m) => m.id === curso?.modeloId);
+    if (!curso || !modelo) return;
     // CPF inventado, só com os dígitos certos.
     const cpf = '11144477735';
     const c = emitirContrato(
@@ -379,7 +395,8 @@ export function contratosDeExemplo(b: Banco): void {
           cpf: o.pessoa.cpf || cpf,
           responsavelCpf: o.responsaveis.length ? cpf : '',
         },
-        condicoes: curso.condicoes,
+        modeloId: null,
+        condicoes: { ...modelo.condicoes, desconto: 3_090 },
       },
       'Lívia Rocha',
     );

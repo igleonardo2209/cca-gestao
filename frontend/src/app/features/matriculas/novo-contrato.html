@@ -154,7 +154,25 @@
         </section>
         <section class="cartao pilha">
           <h2>{{ t('contrato.curso_valores') }}</h2>
-          <cca-campos-condicoes [grupo]="c.condicoes" />
+          @if (escolheModelo()) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('contrato.modelo') }}</mat-label>
+              <select matNativeControl formControlName="modeloId">
+                @for (x of o.modelos; track x.id) {
+                  <option [ngValue]="x.id">{{ x.nome }}</option>
+                }
+              </select>
+              <mat-hint>{{ t('contrato.modelo_ajuda') }}</mat-hint>
+              <mat-error>{{ t('campos.required') }}</mat-error>
+            </mat-form-field>
+          } @else {
+            <p>
+              <strong>{{ modelo()?.nome }}</strong>
+            </p>
+          }
+          @if (modelo()) {
+            <cca-campos-condicoes [grupo]="c.condicoes" />
+          }
           <p class="suave">{{ t('contrato.sem_cobranca') }}</p>
           <div class="acoes">
             <button mat-flat-button [disabled]="ocupado()">{{ t('matriculas.conferir') }}</button>

@@ -2214,7 +2214,10 @@
     "c_condicoes": "Curso y valores",
     "c_quadro": "Cuadro de valores",
     "c_assinadoEm": "Firmado el",
-    "c_padrao": "Valores sugeridos"
+    "c_padrao": "Valores sugeridos",
+    "c_modelo": "Modelo de contrato",
+    "c_modelos": "Modelos de contrato",
+    "c_colecoes": "Colecciones"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2585,22 +2588,30 @@
     "meses": "Plazo máximo (meses)",
     "horasSemana": "Horas por semana",
     "parcelas": "Número de cuotas",
-    "parcela": "Valor de la cuota (R$)",
-    "desconto": "Descuento en fecha (R$)",
+    "parcela": "Mensualidad (R$)",
+    "desconto": "Descuento (R$)",
     "primeiroDia": "Día de la 1.ª mensualidad",
     "dia": "Día de los demás vencimientos",
     "material": "Valor del material (R$)",
     "materialIncluso": "Material didáctico incluido en el curso",
-    "conta": "Total del contrato: R$ {{total}}. Cuota con descuento: R$ {{valor}}.",
+    "conta": "Total del contrato: R$ {{total}}. Mensualidad con descuento: R$ {{valor}}.",
     "sem_cobranca": "Los valores salen solo en el contrato. El sistema no controla pagos.",
-    "padrao": "Valores que ya vienen completados",
-    "padrao_ajuda": "Valen para los próximos contratos. La secretaría puede cambiarlos en cada uno.",
     "textos": "Texto del contrato",
     "empresa": "Nombre de la empresa arriba",
     "quadro": "Cuadro de valores",
     "texto": "Cláusulas",
     "campos": "Campos que el sistema rellena",
     "campos_ajuda": "Escriba el nombre entre corchetes en el texto. Se cambia por el valor de cada contrato.",
-    "formato": "Empiece la línea con # para título o > para fondo gris. Use **asteriscos** para negrita."
+    "formato": "Empiece la línea con # para título o > para fondo gris. Use **asteriscos** para negrita.",
+    "desconto_ajuda": "Por mes, para quien paga hasta el vencimiento. Sin descuento, escriba 0.",
+    "modelo": "Modelo de contrato",
+    "modelo_ajuda": "La colección de este libro aún no tiene modelo.",
+    "modelo_n": "Modelo {{n}}",
+    "modelos_ajuda": "La mensualidad de cada modelo es fija. El descuento se escribe en cada contrato, por quien hace la matrícula.",
+    "nome_modelo": "Nombre del modelo",
+    "colecoes": "Modelo de cada colección",
+    "colecoes_ajuda": "El sistema elige el modelo por el libro del alumno.",
+    "na_hora": "Elegir en cada contrato",
+    "mensalidade_fixa": "Mensualidad sin descuento: R$ {{valor}} (valor fijo)"
   }
 }

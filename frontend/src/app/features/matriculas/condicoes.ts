@@ -11,7 +11,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { map, startWith } from 'rxjs';
 import { Campo } from '../../shared/campo';
 import { lerReais, reais, validaReais } from '../../shared/dinheiro';
-import { comDesconto, Condicoes, LIMITES_CONDICOES, total } from './modelos';
+import { comDesconto, Condicoes, CondicoesModelo, LIMITES_CONDICOES, total } from './modelos';
 
 const INTEIROS = Object.keys(LIMITES_CONDICOES) as (keyof typeof LIMITES_CONDICOES)[];
 const inteiro =
@@ -46,13 +46,12 @@ export const grupoCondicoes = (fb: FormBuilder) => {
 };
 export type GrupoCondicoes = ReturnType<typeof grupoCondicoes>;
 
-export const paraCampos = (c: Condicoes) => ({
+export const paraCampos = (c: CondicoesModelo) => ({
   ...c,
   parcela: reais(c.parcela),
-  desconto: reais(c.desconto),
   material: reais(c.material),
 });
-/** Só com o formulário válido. */
+/** Campo de valor ainda inválido vira zero: confira o formulário antes de enviar. */
 export function lerCondicoes(g: GrupoCondicoes): Condicoes {
   const v = g.getRawValue();
   return {
@@ -77,20 +76,28 @@ export function lerCondicoes(g: GrupoCondicoes): Condicoes {
         <cca-campo rotulo="contrato.horasSemana" tipo="number" [controle]="c.horasSemana" />
       </div>
       <h3>{{ t('contrato.dos_valores') }}</h3>
+      @if (!modelo()) {
+        <p class="fixa">{{ t('contrato.mensalidade_fixa', { valor: conta.value()?.fixa }) }}</p>
+      }
       <div class="grade">
         <cca-campo rotulo="contrato.parcelas" tipo="number" [controle]="c.parcelas" />
-        <cca-campo
-          rotulo="contrato.parcela"
-          [decimal]="true"
-          [maximo]="12"
-          [controle]="c.parcela"
-        />
-        <cca-campo
-          rotulo="contrato.desconto"
-          [decimal]="true"
-          [maximo]="12"
-          [controle]="c.desconto"
-        />
+        @if (modelo()) {
+          <cca-campo
+            rotulo="contrato.parcela"
+            [decimal]="true"
+            [maximo]="12"
+            [controle]="c.parcela"
+          />
+        }
+        @if (!modelo()) {
+          <cca-campo
+            rotulo="contrato.desconto"
+            [decimal]="true"
+            [maximo]="12"
+            [controle]="c.desconto"
+            ajuda="contrato.desconto_ajuda"
+          />
+        }
         <cca-campo rotulo="contrato.primeiroDia" tipo="number" [controle]="c.primeiroDia" />
         <cca-campo rotulo="contrato.dia" tipo="number" [controle]="c.dia" />
         <cca-campo
@@ -105,7 +112,7 @@ export function lerCondicoes(g: GrupoCondicoes): Condicoes {
           t('contrato.materialIncluso')
         }}</span></label
       >
-      @if (conta.value(); as x) {
+      @if (!modelo() && conta.value()?.valores; as x) {
         <p class="conta" role="status">
           {{ t('contrato.conta', { total: x.total, valor: x.valor }) }}
         </p>
@@ -121,6 +128,9 @@ export function lerCondicoes(g: GrupoCondicoes): Condicoes {
       margin: 0;
       font-size: 1rem;
     }
+    .fixa {
+      margin: 0;
+    }
     .conta {
       margin: 0;
       padding: 12px 16px;
@@ -132,15 +142,19 @@ export function lerCondicoes(g: GrupoCondicoes): Condicoes {
 })
 export class CamposCondicoes {
   readonly grupo = input.required<GrupoCondicoes>();
+  /** Em Configurações: sem o desconto, que é combinado em cada contrato. */
+  readonly modelo = input(false);
   protected readonly conta = rxResource({
     params: () => this.grupo(),
     stream: ({ params: g }) =>
       g.valueChanges.pipe(
         startWith(null),
         map(() => {
-          if (g.invalid) return null;
           const c = lerCondicoes(g);
-          return { total: reais(total(c)), valor: reais(comDesconto(c)) };
+          return {
+            fixa: reais(c.parcela),
+            valores: g.invalid ? null : { total: reais(total(c)), valor: reais(comDesconto(c)) },
+          };
         }),
       ),
   });

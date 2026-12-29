@@ -113,11 +113,23 @@ export class NovoContrato {
     responsavelId: null as number | null,
     responsavelCpf: ['', validaCpf],
     responsavelRg: '',
+    modeloId: [null as number | null, Validators.required],
     condicoes: grupoCondicoes(this.fb),
   });
   private readonly responsavelId = toSignal(this.form.controls.responsavelId.valueChanges, {
     initialValue: null,
   });
+  private readonly idiomaEscolhido = toSignal(this.form.controls.idioma.valueChanges);
+  private readonly modeloId = toSignal(this.form.controls.modeloId.valueChanges);
+  protected readonly modelo = computed(() =>
+    this.opcoes.value()?.modelos.find((m) => m.id === this.modeloId()),
+  );
+  /** A coleção do livro não está em nenhum modelo: quem faz o contrato escolhe. */
+  protected readonly escolheModelo = computed(
+    () =>
+      this.opcoes.value()?.cursos.find((x) => x.idioma === this.idiomaEscolhido())?.modeloId ===
+      null,
+  );
   protected readonly comResponsavel = computed(() => this.responsavelId() !== null);
 
   protected readonly colunas: Coluna<AlunoParaContrato>[] = [
@@ -139,8 +151,15 @@ export class NovoContrato {
     });
     c.idioma.valueChanges.pipe(takeUntilDestroyed()).subscribe((idioma) => {
       const curso = this.opcoes.value()?.cursos.find((x) => x.idioma === idioma);
-      if (curso) c.condicoes.reset(paraCampos(curso.condicoes));
+      c.modeloId.setValue(curso?.modeloId ?? null);
     });
+    c.modeloId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
+      const m = this.opcoes.value()?.modelos.find((x) => x.id === id);
+      // O desconto começa vazio: é decidido em cada contrato.
+      if (m) c.condicoes.reset(paraCampos(m.condicoes));
+    });
+    // A mensalidade é fixa: aparece, mas só a direção muda, em Configurações.
+    c.condicoes.controls.parcela.disable();
     c.responsavelId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
       const o = this.opcoes.value();
       if (!o) return;
@@ -158,6 +177,7 @@ export class NovoContrato {
     const pedido = Number(this.ano());
     const ano = o.anos.includes(pedido) ? pedido : o.anos[0];
     const curso = o.cursos.find((x) => x.idioma === this.idioma()) ?? o.cursos.at(0);
+    const modelo = o.modelos.find((m) => m.id === curso?.modeloId);
     const p = o.pessoa;
     // Quem assina precisa ter CPF.
     const exigido = [Validators.required, validaCpf];
@@ -176,18 +196,20 @@ export class NovoContrato {
       ano,
       idioma: curso?.idioma ?? '',
       campanha: this.campanha(ano),
-      ...(curso && { condicoes: paraCampos(curso.condicoes) }),
+      modeloId: curso?.modeloId ?? null,
+      ...(modelo && { condicoes: paraCampos(modelo.condicoes) }),
     });
   }
 
   private pedido(): PedidoContrato {
-    const { tipo, ano, idioma, campanha, condicoes: _, ...p } = this.form.getRawValue();
+    const { tipo, ano, idioma, campanha, modeloId, condicoes: _, ...p } = this.form.getRawValue();
     return {
       alunoId: Number(this.aluno()),
       tipo,
       ano,
       idioma,
       campanha,
+      modeloId,
       condicoes: lerCondicoes(this.form.controls.condicoes),
       pessoa: {
         ...p,

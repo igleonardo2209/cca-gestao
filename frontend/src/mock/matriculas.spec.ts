@@ -36,6 +36,7 @@ const adulto = () => b.alunos.find((a) => a.id === 3)!;
 function pedido(x: Partial<PedidoContrato> = {}, condicoes: Partial<Condicoes> = {}) {
   const alunoId = x.alunoId ?? 3;
   const o = chamar<OpcoesContrato>('GET', `matriculas/opcoes/${alunoId}`);
+  const modelo = o.modelos.find((m) => m.id === o.cursos[0].modeloId) ?? o.modelos[0];
   return {
     alunoId,
     idioma: o.cursos[0].idioma,
@@ -47,7 +48,8 @@ function pedido(x: Partial<PedidoContrato> = {}, condicoes: Partial<Condicoes> =
       cpf: CPF,
       responsavelCpf: o.pessoa.responsavelId === null ? '' : CPF,
     },
-    condicoes: { ...o.cursos[0].condicoes, ...condicoes },
+    modeloId: null,
+    condicoes: { ...modelo.condicoes, desconto: 3000, ...condicoes },
     ...x,
   } satisfies PedidoContrato;
 }
@@ -67,11 +69,11 @@ describe('matrícula e rematrícula com contrato', () => {
   afterEach(() => vi.useRealTimers());
 
   it('preenche o contrato da escola sozinho, com a conta dos valores', () => {
-    const c = emitir({}, { parcelas: 10, parcela: 25000, desconto: 5000, material: 70000 });
+    const c = emitir({}, { parcelas: 10, desconto: 5000, material: 70000 });
     expect(c).toMatchObject({ numero: '0001/2027', situacao: 'EMITIDO', data: '2027-03-10' });
-    expect(c.quadro).toContain('R$ 2.500,00');
+    expect(c.quadro).toContain('R$ 1.999,00');
     expect(c.quadro).toContain('10 parcelas');
-    expect(c.quadro).toContain('R$ 200,00');
+    expect(c.quadro).toContain('R$ 149,90');
     expect(c.texto).toContain('R$ 700,00');
     expect(`${c.quadro}${c.texto}`).not.toMatch(/\[[A-ZÀ-Ú][^\]]*\]/);
     expect(c.empresa).toMatchObject({ razaoSocial: 'CCA IDIOMAS EIRELI', cnpj: '27044500000181' });
@@ -124,12 +126,11 @@ describe('matrícula e rematrícula com contrato', () => {
   });
   it('recusa valores que não fecham', () => {
     for (const x of [
-      { parcela: 0 },
       { desconto: 19990 },
       { parcelas: 0 },
       { dia: 32 },
       { material: -1 },
-      { parcela: 10.5 },
+      { desconto: 10.5 },
     ])
       expect(
         falha(() => emitir({}, x)),
@@ -187,12 +188,49 @@ describe('matrícula e rematrícula com contrato', () => {
     entrar('professor');
     expect(falha(() => chamar('GET', `arquivos/${pdf}`))).not.toBe('aceitou');
   });
-  it('a renovação já vem com os dados e valores do contrato anterior', () => {
-    const p = pedido({}, { parcela: 15000 });
+  it('a renovação já vem com os dados do contrato anterior', () => {
+    const p = pedido();
     chamar('POST', 'matriculas', { ...p, pessoa: { ...p.pessoa, rg: '1234', orgao: 'SSP' } });
     const o = chamar<OpcoesContrato>('GET', 'matriculas/opcoes/3');
     expect(o).toMatchObject({ renovacao: true, pessoa: { rg: '1234', orgao: 'SSP' } });
-    expect(o.cursos[0].condicoes.parcela).toBe(15000);
+  });
+  it('a mensalidade é a do modelo do livro, e só o desconto muda no contrato', () => {
+    const comLivro = (nome: string) => {
+      adulto().percursos.find((p) => p.situacao === 'EM_CURSO')!.livroId = b.livros.find(
+        (l) => l.nome === nome,
+      )!.id;
+      b.contratos = [];
+      const c = emitir({}, { parcela: 1, desconto: 4000 } as Partial<Condicoes>);
+      return [c.condicoes.parcela, c.condicoes.desconto];
+    };
+    for (const nome of ['Interchange Intro', 'Passages 2', 'Global Changer Starter'])
+      expect(comLivro(nome), nome).toEqual([19990, 4000]);
+    expect(comLivro('Espacio Joven A1')).toEqual([19990, 4000]);
+    expect(comLivro('Guess What III')).toEqual([17990, 4000]);
+  });
+  it('coleção nova pede o modelo; Pippa já está no segundo', () => {
+    const livro = b.livros.find(
+      (l) => l.id === adulto().percursos.find((p) => p.situacao === 'EM_CURSO')!.livroId,
+    )!;
+    livro.colecao = 'Coleção nova';
+    expect(falha(() => emitir())).toBe('dados_invalidos');
+    expect(emitir({ modeloId: 2 }).condicoes.parcela).toBe(17990);
+    b.contratos = [];
+    livro.colecao = ' pippa ';
+    // Com a coleção em um modelo, a escolha não vale.
+    expect(emitir({ modeloId: 1 }).condicoes.parcela).toBe(17990);
+  });
+  it('a direção muda a mensalidade de um modelo, sem coleção repetida', () => {
+    entrar('direcao');
+    const c = structuredClone(b.configuracao.contrato);
+    c.modelos[1].condicoes.parcela = 18990;
+    chamar('PUT', 'configuracoes/contrato', c);
+    expect(b.configuracao.contrato.modelos.map((m) => m.condicoes.parcela)).toEqual([19990, 18990]);
+    expect(b.mudancas.at(-1)!.mudancas).toEqual([
+      expect.objectContaining({ campo: 'contrato.parcela', de: 'R$ 179,90', para: 'R$ 189,90' }),
+    ]);
+    c.modelos[1].colecoes.push('Interchange');
+    expect(falha(() => chamar('PUT', 'configuracoes/contrato', c))).toBe('dados_invalidos');
   });
   it('a direção muda o texto, sem campo que o sistema não conhece', () => {
     const atual = b.configuracao.contrato;

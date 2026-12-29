@@ -25,7 +25,7 @@ test('dados da escola e documentos aparecem no boletim', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Usar a logo do sistema' })).toBeVisible();
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByText('Configurações salvas.')).toBeVisible();
-  await expect(page.getByText('de vazio para Escola Exemplo Ltda.')).toBeVisible();
+  await expect(page.getByText('de CCA IDIOMAS EIRELI para Escola Exemplo Ltda.')).toBeVisible();
   await semProblemas(page);
 
   await page.goto('/configuracoes/documentos');
