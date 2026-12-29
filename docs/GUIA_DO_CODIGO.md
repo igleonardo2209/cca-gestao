@@ -120,7 +120,8 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |
-| Pontos do Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |
+| Pontos da Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |
+| Encontros no dashboard de quem os dá | `clube.ts`, `encontrosDoProfessor` | D74 |
 | Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
 | As 46 turmas e seus professores | `turmas-escola.ts` | D71 |
 

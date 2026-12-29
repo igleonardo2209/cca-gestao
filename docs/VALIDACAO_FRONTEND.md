@@ -46,7 +46,8 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
-| Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença e os vencedores pontuam a turma sozinhos | D74 |
+| Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
+| Encontro no dashboard do professor escolhido | Cartão "Sua Conversation Club", com "Abrir Conversation Club" | D74 |
 | Perfil para a TV da recepção, com aniversariantes, avisos, CCA Champions e eventos | Acesso que só abre a tela da TV; painéis se alternam; o Champions tem a aparência do site da escola | D70 |
 | Gerador de documentos para todos os cargos e turmas com seus professores | Dez folhas iguais às do arquivo, preenchidas pela turma; 46 turmas cadastradas, faltando livro e horário | D71 |
 | Matrícula e rematrícula com o contrato da escola | Campos para direção e secretaria; o documento enviado sai preenchido, em duas folhas. Assinatura com cópia, lista de quem falta renovar, texto e valores em Configurações | D68 |

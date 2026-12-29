@@ -512,4 +512,6 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Escolha da escola: direção, coordenação e secretaria marcam qualquer encontro; o professor, só os que ele dá, e ali vê nome e turma de todos os alunos, sem mais nada.
 - Escolha da escola: não muda a frequência da turma, e quem não vai não leva falta. A ficha do aluno mostra a que encontros ele foi.
 - O dashboard do professor mostra os encontros que ele dá, no mesmo estilo da próxima aula, com "Abrir Conversation Club": os de hoje, os próximos e os dos últimos 7 dias sem presença.
+- Nos textos em português, o nome vai no feminino: "a Conversation Club".
+- O painel aberto lê os pontos de novo a cada minuto. Na demonstração, só vê o que foi marcado no mesmo navegador; entre aparelhos, depende do servidor.
 - No servidor (Fase 7): tabelas de encontro e de presença no encontro.

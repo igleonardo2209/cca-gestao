@@ -11,6 +11,7 @@
 ### Documentação
 - Guia do código, com o caminho de uma chamada, os módulos, onde está cada regra e receitas para mudanças comuns.
 - README, arquitetura e testes atualizados. O README ainda descrevia a versão antiga.
+- `CLAUDE.md`: a documentação passa a ser atualizada junto com cada pedido.
 
 ### Tela de entrada
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
@@ -28,7 +29,8 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
-- Conversation Club: encontros, presença e vencedores da dinâmica. Os pontos vão sozinhos para a turma no CCA Champions.
+- Conversation Club: encontros com alunos de todas as turmas. A presença é marcada pesquisando o nome do aluno e já fica salva; os pontos vão sozinhos para a turma no CCA Champions.
+- Dashboard do professor: cartão "Sua Conversation Club", com os encontros que ele dá e o botão "Abrir Conversation Club".
 - Gerador de documentos: lista de presença, Conversation Club, diário, tabelas de notas, Thematic Class, folhas para aulas, materiais, solicitação de livros e calendário, em inglês e espanhol.
 - As 46 turmas da escola com seus professores; feriados móveis, do Distrito Federal e recesso de julho no Calendário.
 - Painéis para a TV: acesso próprio, com aniversariantes, avisos, CCA Champions e eventos se alternando.
