@@ -12,6 +12,7 @@ import {
   mdiClipboardTextOutline,
   mdiClockOutline,
   mdiCogOutline,
+  mdiFileSign,
   mdiHumanMaleBoard,
   mdiImageMultipleOutline,
   mdiPencilOutline,
@@ -48,6 +49,7 @@ export const MENU: GrupoMenu[] = [
     id: 'pessoas',
     itens: [
       item('alunos', mdiAccountMultiple, 3, true),
+      item('matriculas', mdiFileSign, 4, true),
       item('professores', mdiHumanMaleBoard, 3, true),
       item('funcionarios', mdiAccountTie, 3, true),
     ],

@@ -594,6 +594,27 @@ T['reposição: marcar e confirmar'] = async (f) => {
   await f.achar('texto', 'Reposição marcada.');
   await f.ok('marcada');
 };
+T['matrícula: preencher o contrato e assinar'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/matriculas');
+  await f.achar('titulo', /^Rematrícula 20/);
+  await f.ok('matrículas');
+  await f.foto('matriculas');
+  await f.tocar('link', /^Renovar: Camila Teixeira/);
+  await f.escrever('CPF do responsável', '111.444.777-35');
+  await f.ok('novo contrato');
+  await f.foto('contrato-campos');
+  await f.tocar('botao', 'Conferir contrato');
+  await f.achar('titulo', 'Confira o contrato');
+  await f.ok('prévia do contrato');
+  await f.foto('contrato-previa');
+  await f.tocar('botao', 'Emitir e numerar');
+  await f.tocar('botao', 'Registrar assinatura');
+  await f.ok('assinatura');
+  await f.tocar('botao', 'Salvar assinatura', D);
+  await f.achar('texto', 'Assinatura registrada.');
+  await f.ok('contrato assinado');
+};
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/turmas/1/editar');

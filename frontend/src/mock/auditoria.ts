@@ -122,6 +122,18 @@ export const COLECOES: Record<string, Colecao> = {
     texto: (_, x) => String(x['numero']),
     rota: (x) => `/documentos/${x['id']}`,
   },
+  contratos: {
+    modulo: 'matriculas',
+    pessoa: aluno,
+    texto: (_, x) => String(x['numero']),
+    rota: (x) => `/matriculas/${x['id']}`,
+  },
+  rematriculas: {
+    modulo: 'matriculas',
+    chave: (x) => String(x['ano']),
+    texto: (_, x) => String(x['ano']),
+    rota: () => '/matriculas',
+  },
   fotos: {
     modulo: 'fotos',
     chave: (x) => `${x['dono']}-${x['id']}`,
@@ -356,6 +368,21 @@ export function auditarConsulta(b: Banco, chamada: string, u: UsuarioSimulado): 
   for (const [exp, montar] of FICHAS) {
     const m = exp.exec(chamada);
     if (m) r = montar(Number(m[2]), m[1]);
+  }
+  // O contrato tem CPF, endereço e valores; a cópia assinada também.
+  const contrato = /^GET \/api\/(matriculas|arquivos)\/(\d+)$/.exec(chamada);
+  if (contrato) {
+    const id = Number(contrato[2]);
+    const c = b.contratos.find((x) =>
+      contrato[1] === 'matriculas' ? x.id === id : x.anexoIds.includes(id),
+    );
+    if (c)
+      r = {
+        modulo: 'matriculas',
+        pessoa: { tipo: 'alunos', id: c.alunoId },
+        texto: c.numero,
+        rota: `/matriculas/${c.id}`,
+      };
   }
   if (!r) return;
   const recentes = b.auditoria.filter(

@@ -48,6 +48,7 @@ GET /comunicados/1                               DCSP
 PUT /comunicados/1                               DS
 POST /comunicados/1/leitura                      DCSP
 GET /configuracoes                               D
+PUT /configuracoes/contrato                      D
 PUT /configuracoes/instituicao                   D
 PUT /configuracoes/regras                        D
 PUT /configuracoes/seguranca                     D
@@ -94,6 +95,16 @@ POST /livros                                     DCS
 GET /livros/1                                    DCSP
 PUT /livros/1                                    DCS
 DELETE /livros/1/rascunho                        DCS
+GET /matriculas                                  DS
+POST /matriculas                                 DS
+GET /matriculas/1                                DS
+PUT /matriculas/1/assinatura                     DS
+POST /matriculas/1/cancelamento                  DS
+GET /matriculas/aluno/1                          DS
+GET /matriculas/alunos                           DS
+GET /matriculas/opcoes/1                         DS
+PUT /matriculas/periodo                          D
+POST /matriculas/previa                          DS
 GET /mural                                       DCSP
 GET /notas                                       DCSP
 GET /notificacoes                                DCSP

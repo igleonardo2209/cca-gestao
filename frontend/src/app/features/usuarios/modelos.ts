@@ -78,6 +78,12 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'anotacoes:escrever', ...T, requer: 'anotacoes:ver' },
   ),
   grupo(
+    'matriculas',
+    ver('matriculas', { ...TODAS, somente: ['COORDENACAO', 'SECRETARIA'] }),
+    { codigo: 'matriculas:editar', ...TODAS, somente: ['SECRETARIA'] },
+    { codigo: 'matriculas:periodo', ...TODAS, somente: [] },
+  ),
+  grupo(
     'professores',
     ver('professores'),
     { codigo: 'professores:editar' },

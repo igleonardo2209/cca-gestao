@@ -19,6 +19,7 @@ import { ListaReposicoes } from '../reposicoes/lista-reposicoes';
 import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { enderecoTexto } from '../../shared/modelos-pessoa';
+import { ContratosAluno } from '../matriculas/contratos-aluno';
 import { LivrosService } from '../materiais/livros.service';
 import { ConflitosService } from '../turmas/conflitos';
 import { MedidaCartao } from '../turmas/medida-cartao';
@@ -37,6 +38,7 @@ import { ListaRisco } from '../painel/lista-risco';
     AutorizacaoDeImagem,
     FotoPerfil,
     ListaAnotacoes,
+    ContratosAluno,
     ListaReposicoes,
     ListaRisco,
     CabecalhoPagina,
@@ -69,6 +71,7 @@ export class FichaAluno {
   protected readonly podeEditar = inject(SessaoService).pode('alunos:editar');
   protected readonly podeFrequencia = inject(SessaoService).pode('frequencia:ver');
   protected readonly podeAnotacoes = inject(SessaoService).pode('anotacoes:ver');
+  protected readonly podeMatriculas = inject(SessaoService).pode('matriculas:ver');
   protected readonly podeDocumentos = inject(SessaoService).pode('documentos:ver');
   protected readonly tom = TOM_SITUACAO;
   protected readonly tomDoIdioma = tomDoIdioma;

@@ -14,10 +14,14 @@ import {
 } from '../app/features/configuracoes/modelos';
 import { montarPapel } from '../app/features/configuracoes/papel';
 import { IdiomaEnsino } from '../app/features/materiais/modelos';
+import { Condicoes, ConfiguracaoContrato } from '../app/features/matriculas/modelos';
+import { desconhecidos, linhas, MAX_TEXTO } from '../app/features/matriculas/texto-contrato';
 import { Mudanca } from '../app/features/usuarios/modelos';
+import { reais } from '../app/shared/dinheiro';
 import { cnpjValido, limparCnpj, soDigitos } from '../app/shared/formatos';
 import { ENDERECO_VAZIO, enderecoTexto } from '../app/shared/modelos-pessoa';
 import { Banco, UsuarioSimulado } from './dados';
+import { conferirCondicoes } from './matriculas';
 import { emailValido, exigirValido, Falha, semAcento } from './falha';
 import { historicoDe, registrarMudanca } from './usuarios';
 
@@ -187,12 +191,50 @@ function gravarIdiomas(b: Banco, enviados: IdiomaEnsino[]): Mudanca[] {
   return mudancas;
 }
 
+function gravarContrato(b: Banco, e: ConfiguracaoContrato): Mudanca[] {
+  const d: ConfiguracaoContrato = {
+    empresa: e.empresa.trim(),
+    quadro: e.quadro.trim(),
+    texto: e.texto.trim(),
+    padrao: conferirCondicoes(e.padrao),
+  };
+  exigirValido(
+    d.empresa &&
+      d.empresa.length <= 150 &&
+      d.quadro.length <= 3000 &&
+      d.texto.length <= MAX_TEXTO &&
+      linhas(d.quadro).length &&
+      linhas(d.texto).length,
+  );
+  const errados = desconhecidos(`${d.quadro}\n${d.texto}`);
+  if (errados.length) throw new Falha(400, 'campo_desconhecido', { campos: errados.join(', ') });
+  const a = b.configuracao.contrato;
+  b.configuracao.contrato = d;
+  const trocou = (campo: 'quadro' | 'texto') =>
+    a[campo] === d[campo]
+      ? []
+      : [{ campo: `contrato.${campo}`, trocado: true as const, de: null, para: '' }];
+  return [
+    { campo: 'contrato.empresa', de: a.empresa, para: d.empresa },
+    ...trocou('quadro'),
+    ...trocou('texto'),
+    ...(Object.keys(d.padrao) as (keyof Condicoes)[]).map((c) => ({
+      campo: `contrato.${c}`,
+      ...(['parcela', 'desconto', 'material'].includes(c)
+        ? { de: `R$ ${reais(Number(a.padrao[c]))}`, para: `R$ ${reais(Number(d.padrao[c]))}` }
+        : { de: a.padrao[c], para: d.padrao[c] }),
+    })),
+  ];
+}
+
 function gravar(b: Banco, secao: Secao, corpo: unknown): Mudanca[] {
   switch (secao) {
     case 'instituicao':
       return gravarInstituicao(b, corpo as Instituicao);
     case 'documentos':
       return gravarDocumentos(b, corpo as Documentos);
+    case 'contrato':
+      return gravarContrato(b, corpo as ConfiguracaoContrato);
     case 'idiomas':
       return gravarIdiomas(b, corpo as IdiomaEnsino[]);
     case 'regras': {

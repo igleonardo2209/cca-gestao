@@ -1,3 +1,4 @@
+import { enderecoTexto } from '../app/shared/modelos-pessoa';
 import type { AlertaSeguranca } from '../app/features/seguranca/modelos';
 import type { AcessoGravado, DoisFatores, SessaoGravada } from './acessos';
 import type { AuditoriaGravada } from './auditoria';
@@ -5,6 +6,9 @@ import type { Backup } from '../app/features/seguranca/privacidade';
 import { backupsIniciais, type RestauracaoGravada } from './backups';
 import type { ConsentimentoGravado, PedidoGravado } from './lgpd';
 import { segurancaInicial } from './seguranca-inicial';
+import type { PeriodoRematricula } from '../app/features/matriculas/modelos';
+import { contratoInicial } from '../app/features/matriculas/texto-contrato';
+import { contratosDeExemplo, type ContratoGravado } from './matriculas';
 import type { FotoGravada } from './fotos';
 import type { DocumentoGravado } from './documentos';
 import { resultadosIniciais } from './resultados-iniciais';
@@ -18,6 +22,7 @@ import {
 import {
   Configuracao,
   configuracaoInicial,
+  instituicaoInicial,
   Regras,
   REGRAS_PADRAO,
 } from '../app/features/configuracoes/modelos';
@@ -142,9 +147,12 @@ export interface Banco {
   restauracoes: RestauracaoGravada[];
   pedidosLgpd: PedidoGravado[];
   consentimentos: ConsentimentoGravado[];
+  contratos: ContratoGravado[];
+  /** Um período de rematrícula por ano letivo. */
+  rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 26;
+export const VERSAO_BANCO = 27;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -265,9 +273,23 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 23) pontosDoEspacio(b);
   if (b.versao < 24) turmasComPaises(b);
   if (b.versao < 25) comReposicoes(b);
-  boletinsNoHistorico(b);
+  if (b.versao < 26) boletinsNoHistorico(b);
+  comContratos(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+/** Os dados oficiais só entram onde a escola ainda não escreveu nada. */
+function comContratos(b: Banco): void {
+  const { instituicao: i } = b.configuracao;
+  const oficial = instituicaoInicial();
+  if (!i.razaoSocial && !i.cnpj)
+    Object.assign(i, { razaoSocial: oficial.razaoSocial, cnpj: oficial.cnpj });
+  if (!enderecoTexto(i.endereco)) i.endereco = oficial.endereco;
+  b.configuracao.contrato = contratoInicial();
+  const { permissoes, alcance } = b.cargos.SECRETARIA;
+  if (alcance === 'TODOS' && permissoes.includes('alunos:editar'))
+    permissoes.push('matriculas:ver', 'matriculas:editar');
+  contratosDeExemplo(b);
 }
 /** O histórico já emitido fica como saiu. A turma de exemplo entra junto das que a escola já tem. */
 function boletinsNoHistorico(b: Banco): void {
@@ -509,6 +531,8 @@ export const bancoInicial = (): Banco => {
     notificacoes: [],
     resultados: resultadosIniciais(pessoas.alunos, livros),
     documentos: [],
+    contratos: [],
+    rematriculas: [],
     fotos: [],
     parametros: { ...REGRAS_PADRAO },
     cargos: structuredClone(CARGOS_PADRAO),
@@ -517,6 +541,7 @@ export const bancoInicial = (): Banco => {
     mudancas: [],
   };
   turmaConcluida(b);
+  contratosDeExemplo(b);
   return b;
 };
 
@@ -552,6 +577,8 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'anotacoes:ver',
       'comunicados:editar',
       'alunos:editar',
+      'matriculas:ver',
+      'matriculas:editar',
       'turmas:editar',
       'professores:editar',
       'funcionarios:editar',

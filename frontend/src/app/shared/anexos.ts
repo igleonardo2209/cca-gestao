@@ -1,4 +1,4 @@
-import { Component, inject, input, model, signal } from '@angular/core';
+import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiClose, mdiPaperclip } from '@mdi/js';
@@ -54,11 +54,11 @@ const recusa = (codigo: string) => new ErroApi({ status: 400, codigo });
             hidden
             type="file"
             multiple
-            [accept]="aceitos"
+            [accept]="aceitos()"
             [attr.aria-label]="t('anexos.adicionar')"
             (change)="enviar(arquivo)"
           />
-          <p class="suave">{{ t('anexos.ajuda', { n: maximo }) }}</p>
+          <p class="suave">{{ t(ajuda(), { n: maximo }) }}</p>
         </div>
       }
     </ng-container>
@@ -106,10 +106,17 @@ export class Anexos {
   private readonly preferencias = inject(PreferenciasService).atual;
   readonly anexos = model.required<Anexo[]>();
   readonly editavel = input(false);
+  /** Só alguns dos tipos aceitos, quando o registro pede. */
+  readonly extensoes = input(EXTENSOES);
+  readonly ajuda = input('anexos.ajuda');
 
   protected readonly icones = { clipe: mdiPaperclip, remover: mdiClose };
   protected readonly maximo = MAX_ANEXOS;
-  protected readonly aceitos = EXTENSOES.map((e) => `.${e}`).join(',');
+  protected readonly aceitos = computed(() =>
+    this.extensoes()
+      .map((e) => `.${e}`)
+      .join(','),
+  );
   /** O formulário não deve ser salvo enquanto um arquivo sobe. */
   readonly ocupado = signal(false);
 
@@ -131,6 +138,9 @@ export class Anexos {
     await this.executar(async () => {
       for (const a of arquivos) {
         if (this.anexos().length >= MAX_ANEXOS) throw recusa('anexos_demais');
+        const tipo = a.name.split('.').at(-1)!.toLowerCase();
+        if (EXTENSOES.includes(tipo) && !this.extensoes().includes(tipo))
+          throw recusa('copia_tipo');
         if (a.size > MAX_BYTES) throw recusa('arquivo_grande');
         const anexo = await this.servico.enviar(a);
         this.anexos.update((l) => [...l, anexo]);

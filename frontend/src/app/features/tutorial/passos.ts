@@ -6,6 +6,7 @@ import {
   mdiCheckboxMarkedCirclePlusOutline,
   mdiClipboardTextClock,
   mdiCog,
+  mdiFileSign,
   mdiFlagCheckered,
   mdiGoogleClassroom,
   mdiHandWave,
@@ -56,6 +57,12 @@ const PASSOS: Regra[] = [
     icone: mdiAccountGroup,
     rota: '/alunos',
     frases: ['alunos:editar', 'alunos:editar', 'professores:ver'],
+  },
+  {
+    id: 'matriculas',
+    icone: mdiFileSign,
+    rota: '/matriculas',
+    frases: ['matriculas:editar', 'matriculas:ver', 'matriculas:editar'],
   },
   {
     id: 'turmas',

@@ -306,6 +306,29 @@ export const routes: Routes = [
           import('./features/notificacoes/notificacoes').then((m) => m.PaginaNotificacoes),
       },
       {
+        path: 'matriculas',
+        canActivate: [exigePermissao('matriculas:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/matriculas/matriculas').then((m) => m.Matriculas),
+          },
+          {
+            path: 'novo',
+            canActivate: [exigePermissao('matriculas:editar')],
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/matriculas/novo-contrato').then((m) => m.NovoContrato),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/matriculas/contrato').then((m) => m.PaginaContrato),
+          },
+        ],
+      },
+      {
         path: 'documentos',
         canActivate: [exigePermissao('documentos:ver')],
         children: [
@@ -374,6 +397,12 @@ export const routes: Routes = [
             canDeactivate: confirmaSaida,
             loadComponent: () =>
               import('./features/configuracoes/documentos').then((m) => m.PaginaDocumentos),
+          },
+          {
+            path: 'contrato',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/configuracoes/contrato').then((m) => m.PaginaTextoContrato),
           },
           {
             path: 'idiomas',

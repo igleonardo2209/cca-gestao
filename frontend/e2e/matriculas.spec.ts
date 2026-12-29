@@ -1,0 +1,107 @@
+import { expect, test } from '@playwright/test';
+import { entrarComo, semProblemas } from './apoio';
+
+const ANO = new Date().getFullYear() + 1;
+
+test('secretaria renova, imprime, registra a assinatura com a cópia e cancela', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/matriculas');
+  await expect(page.getByRole('heading', { name: `Rematrícula ${ANO}` })).toBeVisible();
+  // Só a direção mexe no período.
+  await expect(page.getByRole('button', { name: 'Mudar período' })).toHaveCount(0);
+  await semProblemas(page);
+  await page.getByRole('link', { name: 'Renovar: Camila Teixeira, Inglês' }).click();
+
+  await expect(page.getByLabel('Tipo')).toHaveValue('REMATRICULA');
+  await expect(page.getByLabel('Campanha')).toHaveValue(`CAMPANHA DE MATRÍCULAS ${ANO}`);
+  await semProblemas(page);
+  // Sem o CPF de quem assina, não passa.
+  await page.getByRole('button', { name: 'Conferir contrato' }).click();
+  const cpf = page.getByLabel('CPF do responsável');
+  await expect(cpf).toBeFocused();
+  await cpf.fill('111.444.777-35');
+  await page.getByLabel('Valor da parcela (R$)').fill('250,00');
+  await page.getByLabel('Desconto até vencer (R$)').fill('50');
+  await expect(page.getByText('Total do contrato: R$ 3.000,00')).toBeVisible();
+  await page.getByRole('button', { name: 'Conferir contrato' }).click();
+
+  const folha = page.locator('cca-folha-contrato');
+  await expect(folha).toContainText('Camila Teixeira');
+  await expect(folha).toContainText('111.444.777-35');
+  await expect(folha).toContainText('R$ 3.000,00');
+  await expect(folha).toContainText('Prévia, sem número');
+  // Mexeu em um campo: precisa conferir de novo.
+  await page.getByLabel('RG do responsável').fill('1234567');
+  await expect(folha).toHaveCount(0);
+  await page.getByRole('button', { name: 'Conferir contrato' }).click();
+  await expect(folha).toContainText('1234567');
+  await page.getByRole('button', { name: 'Emitir e numerar' }).click();
+
+  await expect(page).toHaveURL(/\/matriculas\/\d+$/);
+  await expect(folha).toContainText(/Nº 0003\//);
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Registrar assinatura' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.locator('input[type=file]').setInputFiles('public/favicon.png');
+  await expect(janela.getByText('favicon.png').first()).toBeVisible();
+  await semProblemas(page);
+  await janela.getByRole('button', { name: 'Salvar assinatura' }).click();
+  await expect(page.getByText('Assinatura registrada.')).toBeVisible();
+  await expect(page.getByText('favicon.png').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Cancelar contrato' }).click();
+  await janela.getByLabel('Motivo').fill('Mudou de cidade');
+  await janela.getByRole('button', { name: 'Cancelar contrato' }).click();
+  await expect(folha).toContainText('CONTRATO CANCELADO');
+  await expect(page.getByRole('button', { name: 'Registrar assinatura' })).toHaveCount(0);
+});
+
+test('o contrato cabe em duas folhas A4 em pé e em tela de 320 px', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/matriculas/1');
+  await expect(page.locator('cca-folha-contrato')).toBeVisible();
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  expect(pdf).toMatch(/\/MediaBox\s*\[0 0 59[45][.\d]* 84[12][.\d]*\]/);
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const url of ['/matriculas', '/matriculas/1', '/matriculas/novo?aluno=1']) {
+    await page.goto(url);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('cca-estado')).toHaveCount(0);
+    await semProblemas(page);
+  }
+});
+
+test('direção muda o período e os valores que já vêm preenchidos', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/matriculas');
+  await page.getByRole('button', { name: 'Mudar período' }).click();
+  await page.getByLabel('Fim').fill(`${ANO - 1}-01-02`);
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Salvar período' }).click();
+  await expect(page.getByText('Período salvo.')).toBeVisible();
+
+  await page.goto('/configuracoes/contrato');
+  await page.getByLabel('Valor da parcela (R$)').fill('300,00');
+  const texto = page.getByLabel('Cláusulas');
+  const antes = await texto.inputValue();
+  await texto.fill(`${antes}\n[Alunno]`);
+  await expect(page.getByRole('alert')).toContainText('Alunno');
+  await texto.fill(`${antes}\nCláusula nova para [Aluno].`);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Salvar', exact: false }).first().click();
+  await expect(page.getByText('Valor da parcela (R$)', { exact: false }).last()).toBeVisible();
+  await page.goto('/matriculas/novo?aluno=2');
+  await expect(page.getByLabel('Valor da parcela (R$)')).toHaveValue('300,00');
+});
+
+test('professor não vê contratos', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await expect(page.getByRole('link', { name: 'Matrículas' })).toHaveCount(0);
+  await page.goto('/alunos/1');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('Matrículas e contratos')).toHaveCount(0);
+});

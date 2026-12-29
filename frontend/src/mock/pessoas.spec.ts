@@ -186,6 +186,7 @@ describe('pessoas na API simulada', () => {
     expect(a).toMatchObject({ codigo: antes.codigo, situacao: 'ATIVO', exigeNivelamento: false });
     expect(a.movimentos.map((m) => m.tipo)).toEqual([
       'CADASTRO',
+      'CONTRATO_MATRICULA',
       'TURMA_SAIDA',
       'TURMA_SAIDA',
       'DESISTENCIA',

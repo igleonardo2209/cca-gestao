@@ -46,6 +46,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Lista de turmas mais agradável de ver | Cartões no lugar da tabela, que continua no botão "Lista" | D53 |
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
+| Matrícula e rematrícula com o contrato da escola | Campos para direção e secretaria; o documento enviado sai preenchido, em duas folhas. Assinatura com cópia, lista de quem falta renovar, texto e valores em Configurações | D68 |
 | Histórico com todos os boletins | A folha de resumo e, no mesmo arquivo, uma página em pé por ano letivo com os boletins do ano. As bordas não ficam rosa no PDF | D67 |
 | Reposição de aula por aluno | Página em Frequência, seção na ficha do aluno e na página inicial do professor; a falta reposta vira presença | D66 |
 | Escolher qualquer bandeira ou emoji ao criar ou editar a turma | Janela com categorias, busca e tons de pele | D65 |

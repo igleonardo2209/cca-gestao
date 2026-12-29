@@ -442,3 +442,13 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Livro feito antes do sistema não tem notas por prova: aparece no resumo, com o aviso "Sem boletim no sistema".
 - Vale a regra da segunda via: o histórico emitido guarda os boletins daquele dia e não muda depois. O emitido antes desta mudança fica como saiu. A anonimização da LGPD limpa também o nome e as observações guardados nele.
 - A demonstração ganhou uma turma concluída (Irlanda, Interchange Intro), para existir aluno com mais de um boletim.
+
+### D68 — Matrícula e rematrícula com contrato
+- Pedido da escola, 29/12/2026. O documento é o contrato que a escola usa ("INTER - PASSAGES"), com a mesma ordem, os mesmos quadros e as cláusulas sem mudança. O que varia virou campo, preenchido pelo cadastro ou por direção e secretaria.
+- Os valores ficam **só no contrato**: não há controle de pagamento. O total e o valor com desconto são calculados.
+- O contrato emitido guarda uma cópia de tudo e não muda depois. Para corrigir, cancela-se com motivo e faz-se outro. A numeração recomeça a cada ano e não repete número.
+- Um contrato válido por aluno, idioma e ano. Quem assina precisa ter CPF: o responsável do menor, ou o próprio aluno adulto.
+- A assinatura é no papel. A secretaria registra a data e anexa a cópia (PDF, JPG ou PNG), que pode vir depois.
+- Rematrícula todo ano: a direção abre o período, e a lista mostra quem falta renovar, quem falta assinar e quem já renovou, idioma por idioma.
+- Permissões: secretaria e direção fazem; só a direção muda o período, o texto e os valores sugeridos. A coordenação não vê, mas a direção pode liberar. Abrir um contrato ou a cópia assinada fica na auditoria. A exportação e a anonimização da LGPD incluem os contratos.
+- A confirmar com a escola: o texto cita material da Cambridge (13.1), então pode faltar um modelo para espanhol; a renovação automática (13.3) convive com a rematrícula anual; a numeração pula de 13.1 para 13.3 e tem dois itens "b)".

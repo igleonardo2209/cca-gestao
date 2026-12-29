@@ -11,7 +11,11 @@ export interface ArquivoGravado extends Anexo {
 }
 const DIA = 86_400_000;
 /** Tudo que pode ter anexo. */
-const registros = (b: Banco): { anexoIds: number[] }[] => [...b.eventos, ...b.comunicados];
+const registros = (b: Banco): { anexoIds: number[] }[] => [
+  ...b.eventos,
+  ...b.comunicados,
+  ...b.contratos,
+];
 
 export const anexosDe = (b: Banco, ids: number[]): Anexo[] =>
   b.arquivos

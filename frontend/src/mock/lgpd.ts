@@ -18,6 +18,7 @@ import { gravarAuditoria } from './auditoria';
 import { confirmarForte } from './backups';
 import type { AlunoGravado, Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
+import type { ContratoGravado } from './matriculas';
 import { alunosVisiveis, turmasDoAluno } from './turmas';
 
 export interface ConsentimentoGravado {
@@ -168,6 +169,19 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
       ['codigo', 'nome'],
       alunosDo(b, id).map((a) => [a.codigo, a.nome]),
     );
+    incluir(
+      'contratos',
+      ['data', 'numero', 'cpf', 'rg', 'situacao'],
+      b.contratos
+        .filter((c) => c.pessoa.responsavelId === id)
+        .map((c) => [
+          c.data,
+          c.numero,
+          c.pessoa.responsavelCpf,
+          c.pessoa.responsavelRg,
+          c.situacao,
+        ]),
+    );
     return secoes;
   }
   if (tipo === 'equipe') {
@@ -306,11 +320,59 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
     b.documentos.filter((d) => d.aluno.id === id).map((d) => [d.data, d.conteudo.tipo, d.numero]),
   );
   incluir(
+    'contratos',
+    ['data', 'numero', 'tipo', 'ano', 'livro', 'situacao', 'rg', 'endereco', 'telefone'],
+    b.contratos
+      .filter((c) => c.alunoId === id)
+      .map((c) => [
+        c.data,
+        c.numero,
+        c.tipo,
+        c.ano,
+        c.livro,
+        c.situacao,
+        c.pessoa.rg,
+        c.pessoa.endereco,
+        c.pessoa.celular,
+      ]),
+  );
+  incluir(
     'imagem',
     ['data', 'revogadaEm'],
     b.consentimentos.filter((c) => c.alunoId === id).map((c) => [c.data, c.revogadaEm]),
   );
   return secoes;
+}
+
+/** Fica só que houve um contrato: número, datas e valores. A cópia assinada é apagada. */
+function limparContratos(b: Banco, quais: (c: ContratoGravado) => boolean): void {
+  for (const c of b.contratos.filter(quais)) {
+    b.arquivos = b.arquivos.filter((a) => !c.anexoIds.includes(a.id));
+    c.anexoIds = [];
+    c.motivo = c.texto = c.quadro = '';
+    c.pessoa = {
+      ...c.pessoa,
+      nome: ANONIMO,
+      genero: '',
+      cpf: '',
+      rg: '',
+      orgao: '',
+      estadoCivil: 'OUTRO',
+      profissao: '',
+      endereco: '',
+      bairro: '',
+      cep: '',
+      cidade: '',
+      residencial: '',
+      celular: '',
+      referencia1: '',
+      referencia2: '',
+      nascimento: `${c.pessoa.nascimento.slice(0, 4)}-01-01`,
+      responsavel: c.pessoa.responsavel && ANONIMO,
+      responsavelCpf: '',
+      responsavelRg: '',
+    };
+  }
 }
 
 /**
@@ -335,6 +397,7 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
       endereco: ENDERECO_VAZIO,
       anonimizado: true,
     });
+    limparContratos(b, (c) => c.pessoa.responsavelId === rid);
     limpar('responsaveis', rid);
   };
   if (tipo === 'responsaveis') responsavel(id);
@@ -365,6 +428,7 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
     b.consentimentos = b.consentimentos.filter((c) => c.alunoId !== id);
     b.observacoes = b.observacoes.filter((o) => o.alunoId !== id);
     b.anotacoes = b.anotacoes.filter((o) => o.alunoId !== id);
+    limparContratos(b, (c) => c.alunoId === id);
     for (const p of b.aulas.flatMap((x) => x.presencas)) if (p.alunoId === id) p.justificativa = '';
     // As feitas ficam, sem o texto, porque contam na frequência da turma.
     b.reposicoes = b.reposicoes.filter((r) => r.alunoId !== id || r.situacao === 'FEITA');

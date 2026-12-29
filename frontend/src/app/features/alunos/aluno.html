@@ -83,6 +83,10 @@
 
     <cca-lista-risco titulo="riscos.atencao" [alunoId]="a.id" />
 
+    @if (podeMatriculas) {
+      <cca-contratos-aluno [alunoId]="a.id" [podeNovo]="a.situacao === 'ATIVO' && !a.anonimizado" />
+    }
+
     <section class="cartao pilha">
       <div class="topo">
         <h2>{{ t('alunos.idiomas') }}</h2>

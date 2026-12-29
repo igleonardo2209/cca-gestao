@@ -8,6 +8,7 @@ import {
   mdiChevronRight,
   mdiDomain,
   mdiFileDocumentOutline,
+  mdiFileSign,
   mdiLock,
   mdiPalette,
   mdiTranslate,
@@ -64,6 +65,7 @@ export class Configuracoes {
       itens: [
         { id: 'instituicao', rota: 'instituicao', icone: mdiDomain },
         { id: 'documentos', rota: 'documentos', icone: mdiFileDocumentOutline },
+        { id: 'contrato', rota: 'contrato', icone: mdiFileSign },
       ],
     },
     {

@@ -1,5 +1,7 @@
 import { Endereco, ENDERECO_VAZIO } from '../../shared/modelos-pessoa';
 import { IdiomaEnsino } from '../materiais/modelos';
+import { ConfiguracaoContrato } from '../matriculas/modelos';
+import { contratoInicial } from '../matriculas/texto-contrato';
 import { RegistroMudanca } from '../usuarios/modelos';
 
 /** Dados oficiais, usados em boletins, declarações e certificados. */
@@ -78,27 +80,44 @@ export interface Configuracao {
   regras: Regras;
   seguranca: Seguranca;
   idiomas: IdiomaEnsino[];
+  contrato: ConfiguracaoContrato;
 }
 export type Secao = keyof Configuracao;
-export const SECOES: Secao[] = ['instituicao', 'documentos', 'regras', 'idiomas', 'seguranca'];
+export const SECOES: Secao[] = [
+  'instituicao',
+  'documentos',
+  'regras',
+  'idiomas',
+  'seguranca',
+  'contrato',
+];
 export interface PaginaConfiguracao extends Configuracao {
   historico: Record<Secao, RegistroMudanca[]>;
 }
 
-export const configuracaoInicial = (): Omit<Configuracao, 'regras' | 'idiomas'> => ({
-  // Os dados oficiais serão informados pela escola; nada aqui é inventado.
-  instituicao: {
-    nomeFantasia: 'CCA — English School',
-    razaoSocial: '',
-    cnpj: '',
-    telefone: '',
-    email: '',
-    responsavel: '',
-    cargoResponsavel: '',
-    informacoes: '',
-    endereco: { ...ENDERECO_VAZIO },
-    logo: null,
+/** Do contrato da escola. O que ela ainda não informou fica vazio; nada aqui é inventado. */
+export const instituicaoInicial = (): Instituicao => ({
+  nomeFantasia: 'CCA — English School',
+  razaoSocial: 'CCA IDIOMAS EIRELI',
+  cnpj: '27044500000181',
+  telefone: '',
+  email: '',
+  responsavel: '',
+  cargoResponsavel: '',
+  informacoes: '',
+  endereco: {
+    ...ENDERECO_VAZIO,
+    logradouro: 'QD 01 MR 06 LOTE 29',
+    complemento: 'SOBRELOJA',
+    bairro: 'SETOR LESTE',
+    cidade: 'Planaltina',
+    uf: 'GO',
   },
+  logo: null,
+});
+
+export const configuracaoInicial = (): Omit<Configuracao, 'regras' | 'idiomas'> => ({
+  instituicao: instituicaoInicial(),
   documentos: {
     cabecalho: '',
     rodape: '',
@@ -106,6 +125,7 @@ export const configuracaoInicial = (): Omit<Configuracao, 'regras' | 'idiomas'> 
     certificados: ['razaoSocial', 'cnpj', 'endereco', 'contato', 'responsavel'],
   },
   seguranca: { ...SEGURANCA_PADRAO },
+  contrato: contratoInicial(),
 });
 
 /** O que sai no papel, já filtrado pelo que a escola escolheu mostrar. */

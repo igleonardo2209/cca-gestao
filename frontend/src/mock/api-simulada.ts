@@ -26,6 +26,7 @@ import { fotoDe, rotasFotos } from './fotos';
 import { rotasFrequencia } from './frequencia';
 import { rotasReposicoes } from './reposicoes';
 import { lerPlanilha, modeloPlanilha } from './planilha';
+import { contratosVisiveis, rotasMatriculas } from './matriculas';
 import { rotasLivros } from './livros';
 import { rotasPainel } from './painel';
 import { rotasPlanejamento } from './planejamento';
@@ -154,6 +155,7 @@ function atenderPessoa(
     return abrirArquivo(b, Number(arquivo[1]), u, [
       ...eventosVisiveis(b, u),
       ...comunicadosVisiveis(b, u),
+      ...contratosVisiveis(b, permissoesDe(b, u)),
     ]);
 
   const resposta =
@@ -178,6 +180,7 @@ function atenderPessoa(
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
+    rotasMatriculas(b, metodo, url, corpo, exigir, u) ??
     rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);
   if (resposta === undefined) throw new Falha(404, 'nao_encontrado');
