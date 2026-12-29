@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiBellOutline } from '@mdi/js';
@@ -86,6 +86,11 @@ export class Sino {
   private readonly router = inject(Router);
   protected readonly icones = { sino: mdiBellOutline };
   protected readonly desenhos = ICONE_AVISO;
+  private readonly menu = viewChild(MatMenuTrigger);
+
+  fechar(): void {
+    this.menu()?.closeMenu();
+  }
 
   protected async abrir(n: Notificacao): Promise<void> {
     void this.router.navigateByUrl(n.rota ?? '/notificacoes');

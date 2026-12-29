@@ -8,6 +8,9 @@
 - Relatórios: os filtros, que podem ter nome de aluno, não vão mais no endereço da consulta.
 - Em produção, o registro de erros do navegador não leva dados pessoais.
 
+### Corrigido
+- Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.
+
 ### Removido
 - CCA Champions, adiado para uma versão futura: menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 

@@ -8,10 +8,11 @@ import {
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
+import { MAT_MENU_DEFAULT_OPTIONS, MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
@@ -52,6 +53,19 @@ import { MenuLateral } from './menu-lateral';
   ],
   templateUrl: './aplicacao.html',
   styleUrl: './aplicacao.scss',
+  providers: [
+    {
+      // Sem a camada invisível do Material, que segurava a rolagem da tela com um menu aberto.
+      provide: MAT_MENU_DEFAULT_OPTIONS,
+      useValue: {
+        hasBackdrop: false,
+        overlapTrigger: false,
+        xPosition: 'after',
+        yPosition: 'below',
+        backdropClass: '',
+      },
+    },
+  ],
   host: { '(document:keydown.escape)': 'gaveta.set(false)' },
 })
 export class Aplicacao {
@@ -82,6 +96,8 @@ export class Aplicacao {
   protected readonly recolhido = computed(() => !this.larga() || this.preferencias().menuRecolhido);
   protected readonly gaveta = signal(false);
   private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudo');
+  private readonly menus = viewChildren(MatMenuTrigger);
+  private readonly sino = viewChild(Sino);
 
   constructor() {
     afterNextRender(() => this.tutorial.seForNovo());
@@ -100,6 +116,11 @@ export class Aplicacao {
       });
   }
 
+  /** Rolar a tela fecha os menus do topo. */
+  protected fecharMenus(): void {
+    for (const m of this.menus()) m.closeMenu();
+    this.sino()?.fechar();
+  }
   protected focarConteudo(): void {
     this.conteudo().nativeElement.focus({ preventScroll: true });
   }

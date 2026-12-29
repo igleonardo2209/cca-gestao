@@ -112,6 +112,47 @@ test('menu funciona por teclado', async ({ page, isMobile }) => {
   }
 });
 
+test('com um menu do topo aberto, a tela rola e o menu fecha', async ({ page, isMobile }) => {
+  await entrarComo(page, 'Direção');
+  const main = page.locator('main');
+  const rolagem = () => main.evaluate((e) => e.scrollTop);
+  await expect
+    .poll(() => main.evaluate((e) => e.scrollHeight - e.clientHeight))
+    .toBeGreaterThan(400);
+  const toque = isMobile ? await page.context().newCDPSession(page) : undefined;
+  const { width, height } = page.viewportSize()!;
+  const rolar = async () => {
+    if (!toque) {
+      await page.mouse.move(width / 2, height * 0.7);
+      return page.mouse.wheel(0, 300);
+    }
+    const x = 60;
+    await toque.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y: height * 0.8 }],
+    });
+    for (let y = height * 0.8 - 20; y > height * 0.4; y -= 20)
+      await toque.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await toque.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  for (const nome of [/Helena Prado/, 'Idioma', /^Notificações/]) {
+    await main.evaluate((e) => e.scrollTo(0, 0));
+    await page.locator('header').getByRole('button', { name: nome }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await rolar();
+    await expect.poll(rolagem).toBeGreaterThan(50);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  }
+  // Tocar fora também fecha.
+  await page
+    .locator('header')
+    .getByRole('button', { name: /Helena Prado/ })
+    .click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).click({ position: { x: 5, y: 5 }, force: true });
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
 test('busca do topo respeita o cargo e abre o registro', async ({ page, isMobile }) => {
   await entrarComo(page, 'Professor');
   if (isMobile) await page.getByRole('button', { name: 'Abrir a busca geral' }).click();

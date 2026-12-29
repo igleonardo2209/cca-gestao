@@ -556,6 +556,26 @@ T['notas e frequência: turmas em cartões'] = async (f) => {
   await f.tocar('link', 'Canadá');
   await f.achar('titulo', 'Aulas de Canadá');
 };
+T['topo: tela rola com o menu do perfil aberto'] = async (f) => {
+  const js = (c) => f.d.executeScript(c);
+  const menus = `document.querySelectorAll('[role=menu]').length`;
+  await f.entrar('Direção');
+  await f.achar('texto', 'Alunos ativos');
+  await f.tocar('botao', /Helena Prado/);
+  await f.d.wait(() => js(`return ${menus} === 1`), 4000);
+  await f.foto('menu-perfil');
+  // O dedo precisa cair na página, e não em uma camada por cima dela.
+  if (!(await js(`return !!document.elementFromPoint(60, innerHeight * 0.7).closest('main')`)))
+    throw new Error('algo cobre a página com o menu aberto');
+  await js(`document.querySelector('main').scrollBy(0, 300)`);
+  await f.d.wait(() => js(`return ${menus} === 0`), 4000);
+  if ((await js(`return document.querySelector('main').scrollTop`)) < 100)
+    throw new Error('a página não rolou');
+  await f.tocar('botao', /Helena Prado/);
+  await f.tocar('texto', 'Minha conta');
+  await f.achar('titulo', 'Minha conta');
+  await f.ok('minha conta pelo menu');
+};
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/turmas/1/editar');

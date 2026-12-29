@@ -93,7 +93,7 @@
         </mat-menu>
       }
     </header>
-    <main #conteudo tabindex="-1">
+    <main #conteudo tabindex="-1" (scroll)="fecharMenus()">
       <div class="londres" aria-hidden="true"></div>
       <router-outlet />
     </main>
