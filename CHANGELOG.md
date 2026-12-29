@@ -13,6 +13,9 @@
 - README, arquitetura e testes atualizados. O README ainda descrevia a versão antiga.
 - `CLAUDE.md`: a documentação passa a ser atualizada junto com cada pedido.
 
+### Certificado
+- Mais decorado: moldura dourada, arabescos, águia ao fundo, selo e nome do aluno em letra manuscrita. O texto não mudou.
+
 ### Tela de entrada
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.

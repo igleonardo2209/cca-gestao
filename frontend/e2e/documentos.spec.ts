@@ -51,6 +51,21 @@ test('certificado em uma página; histórico com os boletins, uma página por an
   // O número só existe depois de emitir; o resto do texto já está na prévia.
   await expect(folha(page).getByText('No. 0001/2027')).toBeVisible();
   await expect(folha(page).getByText(/on December 10, 2026/)).toBeVisible();
+  // Os enfeites não podem cobrir nem empurrar o texto para fora da folha.
+  await expect(folha(page).locator('cca-selo')).toBeVisible();
+  expect(
+    await folha(page).evaluate((f) => {
+      const selo = f.querySelector('cca-selo')!.getBoundingClientRect();
+      const cobre = (t: Element) => {
+        const r = t.getBoundingClientRect();
+        return (
+          r.left < selo.right && r.right > selo.left && r.top < selo.bottom && r.bottom > selo.top
+        );
+      };
+      return [...f.querySelectorAll('.texto, .assinatura, .registro, .escola')].filter(cobre)
+        .length;
+    }),
+  ).toBe(0);
   await semProblemas(page);
   // O texto do documento continua em português com a tela em inglês.
   await page.getByRole('button', { name: 'Idioma', exact: true }).click();

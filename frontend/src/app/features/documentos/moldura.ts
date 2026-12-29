@@ -1,8 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 import { ambiente } from '../../config/ambiente';
 import { paginaSemMargem } from '../../shared/pagina-sem-margem';
+import { Adornos } from './adornos';
 import { Canto } from './canto';
 import { Documento } from './modelos';
+import { Selo } from './selo';
 
 const TEXTOS = {
   'pt-BR': { direcao: 'Direção', numero: 'Nº', previa: 'Prévia, sem número' },
@@ -19,11 +21,14 @@ export const porExtenso = (d: string, idioma: IdiomaFolha) =>
  */
 @Component({
   selector: 'cca-moldura',
-  imports: [Canto],
-  host: { '[class.deitada]': 'deitada()' },
+  imports: [Adornos, Canto, Selo],
+  host: { '[class.deitada]': 'deitada()', '[class.decorada]': 'decorada()' },
   template: `
     @let d = documento();
     <article class="folha" [lang]="idioma()" [class.compacto]="compacto()">
+      @if (decorada()) {
+        <cca-adornos />
+      }
       <cca-canto class="canto cima" />
       <cca-canto class="canto baixo" />
       <div class="miolo">
@@ -52,6 +57,9 @@ export const porExtenso = (d: string, idioma: IdiomaFolha) =>
               }
               <span>{{ d.escola.nome }}</span>
             </div>
+            @if (decorada()) {
+              <cca-selo class="medalha" />
+            }
             <div class="registro">
               <span>{{ d.cidade ? d.cidade + ', ' : '' }}{{ data() }}</span>
               <span>{{ d.numero ? textos().numero + ' ' + d.numero : textos().previa }}</span>
@@ -79,6 +87,8 @@ export class Moldura {
   readonly faixa = input.required<string>();
   readonly idioma = input<IdiomaFolha>('pt-BR');
   readonly deitada = input(false);
+  /** Moldura dourada, arabescos e selo. Só o certificado. */
+  readonly decorada = input(false);
   /** O miolo é grande: o topo dá lugar a ele. */
   readonly apertada = input(false);
   /** Linha a mais junto do número. */

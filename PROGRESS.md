@@ -25,7 +25,7 @@ Comunicados e notificações, com dados simulados. O envio na hora pelo servidor
 
 Usuários, permissões e configurações, com dados simulados. O segundo fator fica com Segurança.
 
-Documentos acadêmicos, com dados simulados: declarações, certificado e histórico.
+Documentos acadêmicos, com dados simulados: declarações, certificado (decorado, com selo e moldura dourada) e histórico.
 
 Fotos de perfil e mural, com dados simulados.
 

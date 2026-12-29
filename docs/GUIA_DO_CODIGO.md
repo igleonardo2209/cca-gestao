@@ -96,7 +96,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Calendário | `calendario` | `calendario.ts` |
 | Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts` |
 | Relatórios | `relatorios` | `relatorios.ts` |
-| Declarações, certificado e histórico | `documentos` | `documentos.ts` |
+| Declarações, certificado e histórico (enfeites do certificado em `adornos.ts` e `selo.ts`) | `documentos` | `documentos.ts` |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts` |
 | Usuários e permissões | `usuarios` | `usuarios.ts` |

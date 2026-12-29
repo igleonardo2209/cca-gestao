@@ -35,7 +35,9 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
     @let certificado = c.tipo === 'CONCLUSAO';
     @let titulo = titulosDaFolha[c.tipo];
     <ng-template #nome>
-      <p class="nome" [class.longo]="d.aluno.nome.length > 40">{{ d.aluno.nome }}</p>
+      <p class="nome" [class.manuscrito]="certificado" [class.longo]="d.aluno.nome.length > 40">
+        {{ d.aluno.nome }}
+      </p>
     </ng-template>
     <cca-moldura
       [documento]="d"
@@ -44,6 +46,7 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
       [faixa]="faixa()"
       [idioma]="certificado ? 'en-US' : 'pt-BR'"
       [deitada]="certificado"
+      [decorada]="certificado"
       [apertada]="longo()"
       [registro]="certificado ? registro() : ''"
     >
