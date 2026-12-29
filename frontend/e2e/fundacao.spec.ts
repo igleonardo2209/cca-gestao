@@ -117,7 +117,7 @@ test('busca do topo respeita o cargo e abre o registro', async ({ page, isMobile
   if (isMobile) await page.getByRole('button', { name: 'Abrir a busca geral' }).click();
   const busca = page.getByRole('combobox', { name: 'Busca geral' });
   await busca.fill('intro tarde');
-  await expect(page.getByRole('option', { name: /Intro Tarde/ })).toBeVisible();
+  await expect(page.getByRole('option', { name: /Canadá/ })).toBeVisible();
   await semProblemas(page);
   // Aluno de turma de outra pessoa não aparece.
   await busca.fill('Daniela Freitas');
@@ -135,7 +135,7 @@ const PAGINAS = [
   ['/calendario?visao=semana', 'Toda a escola'],
   ['/calendario/novo', 'Para quem é'],
   ['/aniversariantes', 'Turma ou setor'],
-  ['/mural', 'Intro Tarde'],
+  ['/mural', 'Canadá'],
   ['/materiais', 'Passages 2'],
   ['/materiais/1', 'Total completo'],
   ['/materiais/novo', 'Dados do livro'],
@@ -150,8 +150,8 @@ const PAGINAS = [
   ['/avaliacoes/3/boletim/3', 'Média parcial'],
   ['/frequencia/3', 'Aulas dadas'],
   ['/turmas', 'Turmas'],
-  ['/turmas/1', 'Intro Tarde'],
-  ['/turmas/1/editar', 'Intro Tarde'],
+  ['/turmas/1', 'Canadá'],
+  ['/turmas/1/editar', 'Canadá'],
   ['/horarios', 'Horários'],
   ['/alunos', 'CCA0001'],
   ['/alunos/1', 'Cadastro criado'],

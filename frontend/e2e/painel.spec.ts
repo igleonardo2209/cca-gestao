@@ -32,8 +32,8 @@ test('números e gráficos levam aos registros', async ({ page }) => {
   const turmas = page.locator('cca-cartao-grafico', { hasText: 'Alunos por turma' });
   await turmas.getByText('Ver em tabela').click();
   await semProblemas(page);
-  await turmas.getByRole('link', { name: 'Passages 1 Noite' }).click();
-  await expect(page.getByRole('heading', { name: /Passages 1 Noite/ })).toBeVisible();
+  await turmas.getByRole('link', { name: 'Itália' }).click();
+  await expect(page.getByRole('heading', { name: /Itália/ })).toBeVisible();
 });
 
 test('filtros dos gráficos ficam no endereço', async ({ page }) => {

@@ -43,7 +43,7 @@ import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada
 import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
-import { turmasIniciais } from './turmas-iniciais';
+import { PAISES, turmasIniciais } from './turmas-iniciais';
 import {
   Avaliacao,
   Criterio,
@@ -141,7 +141,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 23;
+export const VERSAO_BANCO = 24;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -259,7 +259,8 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 20) tarefasEAnotacoes(b);
   if (b.versao < 21) notaPelasTarefas(b);
   if (b.versao < 22) secretariaELivrosInfantis(b);
-  pontosDoEspacio(b);
+  if (b.versao < 23) pontosDoEspacio(b);
+  turmasComPaises(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -312,6 +313,22 @@ function provasDoEspacio(b: Banco): void {
     livro.ativo = espacio(volume);
     avaliarTurmas(b, livro);
   }
+}
+/** Só troca nome e emoji de fábrica. Turma que alguém já renomeou fica como está. */
+function turmasComPaises(b: Banco): void {
+  const antes = [
+    '🦅 Intro Tarde',
+    '🦁 Interchange 1 Noite',
+    '🐬 Interchange 2 Tarde',
+    '🦊 Passages 1 Noite',
+    '🌻 Espacio Joven Manhã',
+    '🚀 Interchange 2 Noite',
+  ];
+  PAISES.forEach(([emoji, nome], i) => {
+    const t = b.turmas.find((x) => x.id === i + 1);
+    const livre = !b.turmas.some((x) => x.nome === nome);
+    if (t && livre && `${t.emoji} ${t.nome}` === antes[i]) Object.assign(t, { emoji, nome });
+  });
 }
 /** O que sobra da prova deixou de ser dividido pelo professor: a escola fixou os pontos. */
 function pontosDoEspacio(b: Banco): void {

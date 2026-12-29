@@ -48,7 +48,7 @@ test('mural: filtros por grupo, turma, nome e quem está sem foto', async ({ pag
   await page.goto('/mural');
   const titulos = page.locator('main section h2');
   await expect(titulos.filter({ hasText: 'Direção' })).toBeVisible();
-  await expect(titulos.filter({ hasText: 'Intro Tarde' })).toBeVisible();
+  await expect(titulos.filter({ hasText: 'Canadá' })).toBeVisible();
   await semProblemas(page);
 
   await page.getByLabel('Mostrar').selectOption({ label: 'Professores' });
@@ -58,7 +58,7 @@ test('mural: filtros por grupo, turma, nome e quem está sem foto', async ({ pag
   await page.getByLabel('Mostrar').selectOption({ label: 'Todos' });
   await page.getByLabel('Turma', { exact: true }).selectOption('1');
   await expect(titulos).toHaveCount(1);
-  await expect(titulos).toContainText('Intro Tarde');
+  await expect(titulos).toContainText('Canadá');
   await expect(page.locator('main section li small')).toHaveText(['Professor']);
   await page.getByLabel('Mostrar').selectOption({ label: 'Alunos' });
   await expect(page.locator('main section li small')).toHaveCount(0);
@@ -76,7 +76,7 @@ test('mural: filtros por grupo, turma, nome e quem está sem foto', async ({ pag
   await page.goto('/turmas/1');
   await page.getByRole('link', { name: 'Ver mural' }).click();
   await expect(titulos).toHaveCount(1);
-  await expect(titulos).toContainText('Intro Tarde');
+  await expect(titulos).toContainText('Canadá');
 });
 
 test('professor troca a própria foto e vê só os alunos dele', async ({ page }) => {

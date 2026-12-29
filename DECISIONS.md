@@ -411,3 +411,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Escola, 29/12/2026. Em todas as unidades dos cinco livros: Thematic Class vale 20, e Libro de ejercicios e Participação ficam com metade cada um do que sobra. Ex.: prova de 58, 20, 11 e 11. Sobra ímpar dá meio ponto (4,5 e 4,5 na unidade 2 do A2.2).
 - O professor não divide mais, e as notas podem ser lançadas direto. Prova escrita, mínimo de 40% e média 60 não mudam.
 - Na demonstração, unidade que já tem nota em Thematic Class, Libro ou Participação fica com a divisão que o professor fez, para não mudar o boletim. Livro que a escola mexeu e notas finalizadas também ficam.
+
+### D64 — Turmas fictícias com nome de país e bandeira
+- Pedido da escola, 29/12/2026. Só nos dados fictícios: Canadá, Japão, Austrália, Itália, México e Egito. Turma que a equipe já renomeou fica como está.
+- O Windows não desenha emoji de bandeira. O sistema leva uma fonte só de bandeiras (78 kB, Twemoji, licença em `public/fontes/LICENCA.txt`), baixada apenas quando há uma na tela. Vale para qualquer país que a escola escolher.

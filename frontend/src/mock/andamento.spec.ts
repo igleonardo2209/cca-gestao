@@ -166,7 +166,7 @@ it('no livro novo a contagem recomeça', () => {
 
 it('lista só as turmas ativas ao alcance da pessoa', () => {
   const nomes = () => chamar<Andamento[]>('GET', 'andamento').map((a) => a.nome);
-  expect(nomes()).toEqual(['Interchange 1 Noite', 'Interchange 2 Tarde', 'Intro Tarde']);
+  expect(nomes()).toEqual(['Austrália', 'Canadá', 'Japão']);
   entrar('direcao');
   expect(nomes()).toHaveLength(6);
 });

@@ -16,7 +16,7 @@ const trocarPara = async (page: Page, cargo: string) => {
 test('professor planeja, coordenação pede ajuste e o professor atende', async ({ page }) => {
   await entrarComo(page, 'Professor');
   const pendentes = page.getByRole('region', { name: 'Planejamentos pendentes' });
-  await pendentes.getByRole('link', { name: /Planejar: Intro Tarde/ }).click();
+  await pendentes.getByRole('link', { name: /Planejar: Canadá/ }).click();
   await expect(page.getByLabel('Material utilizado')).toHaveValue('Interchange Intro');
   await page.getByRole('button', { name: 'Salvar planejamento' }).click();
   await expect(page.getByText('Preencha este campo.')).toBeVisible();
@@ -42,7 +42,7 @@ test('professor planeja, coordenação pede ajuste e o professor atende', async 
   await trocarPara(page, 'Professor');
   await page
     .getByRole('region', { name: 'Planejamentos pendentes' })
-    .getByRole('link', { name: /^Seg 15 Mar Intro Tarde/ })
+    .getByRole('link', { name: /^Seg 15 Mar Canadá/ })
     .click();
   await expect(page.getByText('Inclua uma atividade de escuta.')).toBeVisible();
   await page.getByLabel('Atividades planejadas').fill('Áudio da página 20 e diálogo.');
@@ -64,7 +64,7 @@ test('semana: navega, filtra e mantém a escolha ao recarregar', async ({ page }
   await expect(
     page.getByRole('heading', { name: 'Semana de 15/03/2027 a 20/03/2027' }),
   ).toBeVisible();
-  await page.getByLabel('Turma', { exact: true }).selectOption('Intro Tarde');
+  await page.getByLabel('Turma', { exact: true }).selectOption('Canadá');
   await page.getByLabel('Situação').selectOption('Sem planejamento');
   const aulas = page.locator('section section li');
   await expect(aulas).toHaveCount(2);

@@ -157,7 +157,7 @@ describe('fechamento do livro', () => {
     expect(chamar<Boletim>('GET', 'turmas/1-1/boletins/7').resultado).toBe('REPROVADO');
     expect(falha(() => chamar('GET', `${url}/7`))).toBe('nao_encontrado');
     expect(falha(() => chamar('PUT', 'turmas/1-1/notas/1', []))).toBe('turma_encerrada');
-    expect(aluno(1).notas.filter((n) => n.turma === 'Intro Tarde')).toMatchObject([
+    expect(aluno(1).notas.filter((n) => n.turma === 'Canadá')).toMatchObject([
       { chave: '1-1', livro: 'Interchange Intro', resultado: 'APROVADO', fechado: true },
       { chave: '1', livro: 'Interchange 1', resultado: null, fechado: false },
     ]);

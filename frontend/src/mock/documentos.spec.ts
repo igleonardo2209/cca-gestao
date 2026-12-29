@@ -66,7 +66,7 @@ describe('documentos', () => {
     const d = emitir({ alunoId: 1, tipo: 'MATRICULA' });
     expect(conteudo(d, 'MATRICULA').turmas[0]).toMatchObject({
       idioma: 'Inglês',
-      turma: 'Intro Tarde',
+      turma: 'Canadá',
     });
     const fora = chamar<AlunoParaDocumento[]>('GET', 'documentos/alunos').find((a) => !a.ativo)!;
     expect(opcoes(fora.id).matricula).toBe(false);

@@ -40,7 +40,7 @@ test('cadastra turma com dois dias, valida e impede conflito para a secretaria',
   await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar turma' }).click();
   const conflito = page.getByRole('alertdialog');
-  await expect(conflito).toContainText('Daniel Nunes já dá aula em Intro Tarde');
+  await expect(conflito).toContainText('Daniel Nunes já dá aula em Canadá');
   await expect(conflito.getByRole('button', { name: 'Autorizar exceção' })).toHaveCount(0);
   await semProblemas(page);
   await conflito.getByRole('button', { name: 'Voltar e ajustar' }).click();
@@ -93,12 +93,12 @@ test('ficha do aluno mostra a turma e sugere turma com vaga', async ({ page }) =
   await entrarComo(page, 'Secretaria');
   await page.goto('/alunos/21');
   await expect(page.getByText('Sem turma.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Colocar em Interchange 2 Noite/ }).click();
-  await expect(ficha(page).getByRole('link', { name: 'Interchange 2 Noite' })).toBeVisible();
+  await page.getByRole('button', { name: /Colocar em Egito/ }).click();
+  await expect(ficha(page).getByRole('link', { name: 'Egito' })).toBeVisible();
   await semProblemas(page);
   await page.getByRole('link', { name: 'Ver na grade' }).click();
   await expect(page).toHaveURL(/\/horarios\?aluno=21/);
-  await expect(ficha(page).getByRole('link', { name: /Interchange 2 Noite/ })).toHaveCount(2);
+  await expect(ficha(page).getByRole('link', { name: /Egito/ })).toHaveCount(2);
 });
 
 test('substituição aparece na turma e na lista, e pode ser removida', async ({ page }) => {
@@ -138,11 +138,8 @@ test('turma com alunos não encerra; vazia, encerra e fica só para consulta', a
 test('secretaria muda o nome e o emoji de uma turma que já tem alunos', async ({ page }) => {
   await entrarComo(page, 'Secretaria');
   await page.goto('/turmas/1/editar');
-  await expect(page.getByLabel('Nome da turma')).toHaveValue('Intro Tarde');
-  await expect(page.getByRole('button', { name: 'Usar 🦅' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(page.getByLabel('Nome da turma')).toHaveValue('Canadá');
+  await expect(page.getByLabel('Outro emoji')).toHaveValue('🇨🇦');
   await page.getByLabel('Nome da turma').fill('Foguetes');
   await page.getByLabel('Outro emoji').fill('abc');
   await page.getByRole('button', { name: 'Salvar turma' }).click();
@@ -150,6 +147,10 @@ test('secretaria muda o nome e o emoji de uma turma que já tem alunos', async (
   await semProblemas(page);
   await page.getByRole('button', { name: 'Usar 🚀' }).click();
   await expect(page.getByLabel('Outro emoji')).toHaveValue('🚀');
+  await expect(page.getByRole('button', { name: 'Usar 🚀' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByRole('button', { name: 'Salvar turma' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '🚀 Foguetes' })).toBeVisible();
   await page.goto('/turmas');
@@ -183,8 +184,8 @@ test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma vi
   await page.getByRole('button', { name: 'Lista', exact: true }).click();
   await expect(page.locator('tbody tr')).toHaveCount(6);
   await semProblemas(page);
-  await page.getByRole('link', { name: 'Abrir turma: Intro Tarde' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Intro Tarde/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Abrir turma: Canadá' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Canadá/ })).toBeVisible();
   await page.goBack();
   await expect(page.locator('tbody tr')).toHaveCount(6);
   await page.getByRole('button', { name: 'Cartões' }).click();
@@ -207,7 +208,7 @@ test('grade filtra por professor e idioma e abre a turma', async ({ page }) => {
   await expect(page.getByText('Nenhuma aula com estes filtros.')).toBeVisible();
   await page.getByLabel('Professor', { exact: true }).selectOption('Todos');
   await aulas.first().click();
-  await expect(page.getByRole('heading', { name: 'Espacio Joven Manhã' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'México' })).toBeVisible();
 });
 
 test('professor vê só as próprias turmas e alunos, sem dados pessoais', async ({ page }) => {

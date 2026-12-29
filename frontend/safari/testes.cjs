@@ -268,7 +268,7 @@ T['turma: cadastro, conflito e exceção'] = async (f) => {
   await f.escrever('Início', '15:00');
   await f.escrever('Fim', '16:00');
   await f.tocar('botao', 'Salvar turma');
-  await f.achar('texto', /já dá aula em Intro Tarde/);
+  await f.achar('texto', /já dá aula em Canadá/);
   await f.ok('conflito');
   await f.foto('conflito');
   await conf(f)('Autorizar exceção');
@@ -530,13 +530,13 @@ T['turmas: cartões, busca e lista'] = async (f) => {
   await f.ok('cartões');
   await f.foto('turmas-cartoes');
   await f.tocar('botao', 'Lista');
-  await f.achar('link', 'Abrir turma: Intro Tarde');
+  await f.achar('link', 'Abrir turma: Canadá');
   await f.ok('lista de turmas');
   await f.tocar('botao', 'Cartões');
   await f.escrever('Buscar', 'renata');
   await f.achar('texto', 'Resultados: 1');
-  await f.tocar('link', 'Espacio Joven Manhã');
-  await f.achar('titulo', /Espacio Joven Manhã/);
+  await f.tocar('link', 'México');
+  await f.achar('titulo', /México/);
 };
 T['notas e frequência: turmas em cartões'] = async (f) => {
   await f.entrar('Direção');
@@ -544,17 +544,17 @@ T['notas e frequência: turmas em cartões'] = async (f) => {
   await f.achar('texto', 'Média da turma');
   await f.ok('notas em cartões');
   await f.foto('notas-cartoes');
-  await f.tocar('link', 'Intro Tarde');
-  await f.achar('titulo', 'Notas de Intro Tarde');
+  await f.tocar('link', 'Canadá');
+  await f.achar('titulo', 'Notas de Canadá');
   await f.ir('/frequencia');
   await f.achar('texto', /Aulas dadas: /);
   await f.ok('frequência em cartões');
   await f.foto('frequencia-cartoes');
   await f.tocar('botao', 'Lista');
-  await f.achar('link', 'Ver aulas: Intro Tarde');
+  await f.achar('link', 'Ver aulas: Canadá');
   await f.tocar('botao', 'Cartões');
-  await f.tocar('link', 'Intro Tarde');
-  await f.achar('titulo', 'Aulas de Intro Tarde');
+  await f.tocar('link', 'Canadá');
+  await f.achar('titulo', 'Aulas de Canadá');
 };
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');
@@ -563,7 +563,7 @@ T['turma: nome e emoji'] = async (f) => {
   await f.ok('emoji');
   await f.foto('emoji');
   await f.tocar('botao', 'Salvar turma');
-  await f.achar('titulo', '🚀 Intro Tarde');
+  await f.achar('titulo', '🚀 Canadá');
   await f.ok('turma com emoji');
 };
 
@@ -629,7 +629,7 @@ T['calendario: criar evento de turma, ver no dia e excluir'] = async (f) => {
   await f.escrever('Hora de início', '14:00');
   await f.escrever('Hora de término', '15:30');
   await f.tocar('campo', 'Só algumas turmas');
-  await f.tocar('campo', /Intro Tarde/);
+  await f.tocar('campo', /Canadá/);
   await f.ok('formulario');
   await f.tocar('botao', 'Salvar evento');
   await f.achar('titulo', 'Aula de culinária');
@@ -859,8 +859,8 @@ T['relatórios: lista, filtros e planilha'] = async (f) => {
   await f.ir('/relatorios/medias_alunos');
   await f.achar('texto', 'Provas completas');
   await f.tocar('summary');
-  await f.escolher('Turma', 'Intro Tarde');
-  await f.achar('texto', 'Intro Tarde');
+  await f.escolher('Turma', 'Canadá');
+  await f.achar('texto', 'Canadá');
   await f.ok('médias');
   await f.foto('relatorio-medias');
   await f.tocar('botao', /^Folha$/);
