@@ -102,3 +102,25 @@ test('excluir um encontro com presença avisa que os pontos saem', async ({ page
   await aviso.getByRole('button', { name: 'Excluir' }).click();
   await expect(linhas).toHaveCount(antes - 1);
 });
+
+test('o encontro marcado pela secretaria aparece no início do professor e abre a presença', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/conversation-club');
+  await page.getByRole('button', { name: 'Novo encontro' }).click();
+  const janela = page.getByRole('dialog');
+  await janela.getByLabel('Tema (opcional)').fill('Festas pelo mundo');
+  await expect(janela.getByLabel('Professor').locator('option:checked')).toHaveText('Daniel Nunes');
+  await janela.getByRole('button', { name: 'Salvar encontro' }).click();
+  await expect(page.getByText('Encontro salvo.')).toBeVisible();
+  await page.locator('header button.usuario').click();
+  await page.getByRole('menuitem', { name: 'Sair' }).click();
+  await expect(page.getByRole('button', { name: 'Professor', exact: true })).toBeVisible();
+  await entrarComo(page, 'Professor');
+  await expect(page.getByRole('heading', { name: 'Seu Conversation Club' })).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('link', { name: /^Abrir Conversation Club: Festas pelo mundo/ }).click();
+  await expect(page.getByRole('heading', { name: 'Festas pelo mundo' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Pesquisar aluno' })).toBeVisible();
+});

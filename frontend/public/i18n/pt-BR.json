@@ -2781,7 +2781,7 @@
     "trimestre_atual": "Classificação deste trimestre",
     "do_clube": "{{n}} no Conversation Club desta semana: +{{pontos}} pontos.",
     "do_clube_nada": "Vem da presença no Conversation Club. Nada nesta semana.",
-    "abrir_clube": "Abrir o Conversation Club",
+    "abrir_clube": "Abrir Conversation Club",
     "a_mao": "Lançado à mão"
   },
   "gerador": {
@@ -2905,6 +2905,7 @@
     "marcado": "Presença de {{nome}} salva.",
     "desmarcado": "Presença de {{nome}} retirada.",
     "tirar": "Tirar",
-    "presentes": "Presentes"
+    "presentes": "Presentes",
+    "seu": "Seu Conversation Club"
   }
 }

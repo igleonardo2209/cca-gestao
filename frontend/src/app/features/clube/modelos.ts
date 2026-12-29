@@ -20,6 +20,12 @@ export interface Encontro extends DadosEncontro {
   /** Só no dia ou depois. */
   podeRegistrar: boolean;
 }
+/** No início de quem dá o encontro. */
+export interface EncontroDoProfessor extends Encontro {
+  agora: boolean;
+  /** Já terminou e ninguém marcou a presença. */
+  pendente: boolean;
+}
 export interface PainelClube {
   podeMarcar: boolean;
   /** Quem pode dar o encontro. O professor só marca os dele. */

@@ -511,4 +511,5 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - **Os pontos são calculados da presença, não copiados.** Corrigir ou excluir o encontro corrige a classificação. Por isso as duas formas de pontuar não podem mais ser removidas nem lançadas à mão, a não ser em turma sem aluno cadastrado, por quantidade. O que já tinha sido lançado à mão continua valendo e pode ser diminuído.
 - Escolha da escola: direção, coordenação e secretaria marcam qualquer encontro; o professor, só os que ele dá, e ali vê nome e turma de todos os alunos, sem mais nada.
 - Escolha da escola: não muda a frequência da turma, e quem não vai não leva falta. A ficha do aluno mostra a que encontros ele foi.
+- O dashboard do professor mostra os encontros que ele dá, no mesmo estilo da próxima aula, com "Abrir Conversation Club": os de hoje, os próximos e os dos últimos 7 dias sem presença.
 - No servidor (Fase 7): tabelas de encontro e de presença no encontro.

@@ -2905,6 +2905,7 @@
     "marcado": "{{nome}}'s attendance saved.",
     "desmarcado": "{{nome}}'s attendance removed.",
     "tirar": "Remove",
-    "presentes": "Present"
+    "presentes": "Present",
+    "seu": "Your Conversation Club"
   }
 }

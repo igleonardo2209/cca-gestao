@@ -1130,6 +1130,15 @@ T['Conversation Club'] = async (f) => {
   await f.foto('clube-presenca');
 };
 
+T['Conversation Club no início do professor'] = async (f) => {
+  await f.entrar('Professor');
+  await f.achar('titulo', 'Seu Conversation Club');
+  await f.ok('início');
+  await f.foto('clube-professor');
+  await f.tocar('link', /^Abrir Conversation Club/);
+  await f.achar('texto', 'Pesquisar aluno');
+};
+
 T['gerador de documentos'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/gerador');

@@ -5,6 +5,7 @@ import {
   IdaAoClube,
   PainelClube,
 } from '../app/features/clube/modelos';
+import { MinhasAulas } from '../app/features/frequencia/modelos';
 import { SemanaChampions } from '../app/features/tv/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { lerBanco, responder } from './api-simulada';
@@ -218,6 +219,24 @@ describe('quem alcança', () => {
     expect(alunos.some((a) => !minhas.includes(a.turmaId))).toBe(true);
     // Só nome e turma, nada de contato.
     expect(Object.keys(alunos[0]).sort()).toEqual(['emoji', 'id', 'nome', 'turma', 'turmaId']);
+  });
+
+  it('o início de quem dá o encontro mostra os de hoje, os próximos e os sem presença', () => {
+    entrar('secretaria');
+    const outro = b.equipe.find(
+      (c) => c.tipo === 'professores' && c.id !== 1 && c.ativo && c.idiomas.includes('Inglês'),
+    )!;
+    criar({ professorId: outro.id });
+    const futuro = criar({ data: somarDias(HOJE, 30) });
+    const hoje = criar();
+    registrar(hoje, da(1));
+    const esquecido = criar({ data: somarDias(HOJE, -2) });
+    registrar(criar({ data: somarDias(HOJE, -1) }), da(1));
+    criar({ data: somarDias(HOJE, -20) });
+    entrar('professor');
+    const { clube } = chamar<MinhasAulas>('GET', 'aulas/minhas');
+    expect(clube.map((e) => e.id)).toEqual([esquecido, hoje, futuro]);
+    expect(clube.map((e) => e.pendente)).toEqual([true, false, false]);
   });
 
   it('a ficha do aluno mostra a que encontros ele foi', () => {

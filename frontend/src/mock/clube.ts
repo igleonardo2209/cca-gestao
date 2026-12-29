@@ -2,6 +2,7 @@ import {
   AlunoDoClube,
   DadosEncontro,
   Encontro,
+  EncontroDoProfessor,
   FolhaEncontro,
   IdaAoClube,
   MAX_TEMA,
@@ -83,6 +84,25 @@ function ler(b: Banco, e: EncontroGravado, u: UsuarioSimulado): Encontro {
     podeMudar,
     podeRegistrar: podeMudar && data <= hojeIso(),
   };
+}
+
+/** Os que este professor dá: de hoje em diante, e os dos últimos dias que ficaram sem presença. */
+export function encontrosDoProfessor(
+  b: Banco,
+  u: UsuarioSimulado,
+  hora: string,
+  dias: number,
+): EncontroDoProfessor[] {
+  const hoje = hojeIso();
+  return b.encontros
+    .filter((e) => e.professorId === u.colaboradorId && alcanca(b, u, 'ver', e))
+    .filter((e) => e.data >= hoje || (!e.pontos && e.data >= somarDias(hoje, -dias)))
+    .map((e) => ({
+      ...ler(b, e, u),
+      agora: e.data === hoje && e.inicio <= hora && hora < e.fim,
+      pendente: !e.pontos && (e.data < hoje || (e.data === hoje && e.fim <= hora)),
+    }))
+    .sort((x, y) => (x.data + x.inicio).localeCompare(y.data + y.inicio));
 }
 
 function painel(b: Banco, u: UsuarioSimulado): PainelClube {

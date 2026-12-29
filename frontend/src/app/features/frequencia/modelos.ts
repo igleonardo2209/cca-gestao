@@ -1,3 +1,4 @@
+import { EncontroDoProfessor } from '../clube/modelos';
 import { Paginas } from '../andamento/modelos';
 import { TarefaAnterior } from './tarefas';
 import { DadosPlano } from '../planejamento/modelos';
@@ -60,6 +61,8 @@ export interface MinhasAulas {
   semRegistro: AulaPrevista[];
   /** Marcadas com o professor, inclusive as que já passaram e esperam confirmação. */
   reposicoes: Reposicao[];
+  /** Encontros do Conversation Club com o professor: os de hoje, os próximos e os sem presença. */
+  clube: EncontroDoProfessor[];
 }
 
 export interface ConteudoAula {

@@ -24,6 +24,7 @@ import { type EntregaEnviada, temTarefa } from '../app/features/frequencia/taref
 import { MAX_PAGINAS } from '../app/features/andamento/modelos';
 import { conferirTarefa, tarefaAnterior, tarefasDaTurma, travaDaTarefa } from './tarefas';
 import { cicloNaData, diaLetivo } from './regras-turma';
+import { encontrosDoProfessor } from './clube';
 import { reposicoesCom, soltarReposicoes } from './reposicoes';
 import { cartaoDaTurma, anotar, TurmaGravada, turmasVisiveis } from './turmas';
 
@@ -227,6 +228,7 @@ function minhasAulas(b: Banco, u: UsuarioSimulado): MinhasAulas {
       : null,
     semRegistro,
     reposicoes: reposicoesCom(b, u),
+    clube: encontrosDoProfessor(b, u, hora, DIAS_SEM_REGISTRO),
   };
 }
 

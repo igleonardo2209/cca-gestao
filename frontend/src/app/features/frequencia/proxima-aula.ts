@@ -8,7 +8,7 @@ import { hojeIso } from '../../shared/formatos';
 import { DataAulaPipe } from './data-aula';
 import { FrequenciaService } from './frequencia.service';
 
-/** Na página inicial do professor: a próxima aula e as que ficaram sem chamada. */
+/** Na página inicial do professor: a próxima aula, os encontros do Conversation Club e as que ficaram sem chamada. */
 @Component({
   selector: 'cca-proxima-aula',
   imports: [DataAulaPipe, Estado, Etiqueta, MatButtonModule, RouterLink, TranslocoDirective],
@@ -60,6 +60,59 @@ import { FrequenciaService } from './frequencia.service';
           <p>{{ t('frequencia.sem_proxima') }}</p>
         }
       </section>
+      @if (dados()?.clube?.length) {
+        <section class="cartao destaque">
+          <h2>{{ t('clube.seu') }}</h2>
+          @for (e of dados()!.clube; track e.id) {
+            <div class="topo">
+              <div>
+                <p class="turma">{{ e.tema || t('modulos.clube') }}</p>
+                <p class="numero">{{ e.data | dataAula }}, {{ e.inicio }}–{{ e.fim }}</p>
+                <p class="suave">{{ e.idioma }}</p>
+                @if (e.agora || e.pendente || e.registrado) {
+                  <p class="situacao">
+                    @if (e.agora) {
+                      <cca-etiqueta tom="sucesso">{{ t('frequencia.agora') }}</cca-etiqueta>
+                    }
+                    @if (e.pendente) {
+                      <cca-etiqueta tom="aviso">{{ t('clube.falta_presenca') }}</cca-etiqueta>
+                    }
+                    @if (e.registrado) {
+                      <cca-etiqueta tom="sucesso">{{
+                        t(e.presentes === 1 ? 'clube.um_presente' : 'clube.n_presentes', {
+                          n: e.presentes,
+                        })
+                      }}</cca-etiqueta>
+                    }
+                  </p>
+                }
+              </div>
+              <div class="acoes">
+                @let nome =
+                  t('champions.abrir_clube') +
+                  ': ' +
+                  (e.tema ? e.tema + ', ' : '') +
+                  (e.data | dataAula);
+                @if (e.data <= hoje) {
+                  <a
+                    mat-flat-button
+                    [routerLink]="['/conversation-club', e.id]"
+                    [attr.aria-label]="nome"
+                    >{{ t('champions.abrir_clube') }}</a
+                  >
+                } @else {
+                  <a
+                    mat-stroked-button
+                    [routerLink]="['/conversation-club', e.id]"
+                    [attr.aria-label]="nome"
+                    >{{ t('champions.abrir_clube') }}</a
+                  >
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
       @if (dados()?.reposicoes?.length) {
         <section class="cartao pilha">
           <div>
@@ -124,6 +177,10 @@ import { FrequenciaService } from './frequencia.service';
       display: grid;
       gap: 12px;
       border-left: 4px solid var(--primaria);
+    }
+    .destaque .topo + .topo {
+      padding-top: 12px;
+      border-top: 1px solid var(--linha);
     }
     .turma {
       font-size: 1.375rem;
