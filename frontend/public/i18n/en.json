@@ -8,7 +8,7 @@
   "cargos": {
     "DIRECAO": "Management",
     "COORDENACAO": "Coordination",
-    "COORDENACAO_PROFESSOR": "Coordination, also teaching",
+    "COORDENACAO_PROFESSOR": "Coordinator/Teacher",
     "SECRETARIA": "Front office",
     "PROFESSOR": "Teacher",
     "OUTRO": "Other",
@@ -1645,7 +1645,7 @@
     "tv_usuario": "Username",
     "tv_usuario_ajuda": "The panel signs in with it. E.g. ccapainelrecep.",
     "tv_dados": "Username and role",
-    "cargo_ajuda": "\"Coordination, also teaching\" sees the whole school and, in their own classes, takes attendance and plans lessons. It requires a record under Teachers."
+    "cargo_ajuda": "\"Coordinator/Teacher\" sees the whole school and, in their own classes, takes attendance and plans lessons. It requires a record under Teachers."
   },
   "permissoes": {
     "titulo": "Role permissions",

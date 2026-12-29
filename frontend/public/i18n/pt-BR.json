@@ -8,7 +8,7 @@
   "cargos": {
     "DIRECAO": "Direção",
     "COORDENACAO": "Coordenação",
-    "COORDENACAO_PROFESSOR": "Coordenação que dá aula",
+    "COORDENACAO_PROFESSOR": "Coordenador/Professor",
     "SECRETARIA": "Secretaria",
     "PROFESSOR": "Professor",
     "OUTRO": "Outro setor",
@@ -1645,7 +1645,7 @@
     "tv_usuario": "Nome de usuário",
     "tv_usuario_ajuda": "É com ele que o painel entra. Ex.: ccapainelrecep.",
     "tv_dados": "Usuário e cargo",
-    "cargo_ajuda": "\"Coordenação que dá aula\" vê a escola toda e, nas próprias turmas, faz a chamada e o planejamento. Exige cadastro em Professores."
+    "cargo_ajuda": "\"Coordenador/Professor\" vê a escola toda e, nas próprias turmas, faz a chamada e o planejamento. Exige cadastro em Professores."
   },
   "permissoes": {
     "titulo": "Permissões dos cargos",

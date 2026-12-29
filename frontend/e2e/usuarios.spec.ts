@@ -148,21 +148,21 @@ test('coordenação que dá aula: a direção dá o cargo, e ela vê a escola e 
   await entrarComo(page, 'Direção');
   // Quem não tem ficha de professor não recebe este cargo.
   await page.goto('/usuarios/5');
-  await page.getByLabel('Cargo').selectOption('Coordenação que dá aula');
+  await page.getByLabel('Cargo').selectOption('Coordenador/Professor');
   await page.getByRole('button', { name: 'Salvar e-mail e cargo' }).click();
   await expect(page.getByText('Este cargo exige cadastro em Professores.')).toBeVisible();
   await page.goto('/usuarios/1');
-  await page.getByLabel('Cargo').selectOption('Coordenação que dá aula');
+  await page.getByLabel('Cargo').selectOption('Coordenador/Professor');
   await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar e-mail e cargo' }).click();
-  await expect(page.getByText('Cargo de acesso mudou para Coordenação que dá aula')).toBeVisible();
+  await expect(page.getByText('Cargo de acesso mudou para Coordenador/Professor')).toBeVisible();
   await page.goto('/usuarios/permissoes/COORDENACAO_PROFESSOR');
   await expect(page.getByText('Só nas turmas em que a pessoa dá aula').first()).toBeVisible();
   await semProblemas(page);
 
   await sair(page);
   await semProblemas(page);
-  await page.getByRole('button', { name: 'Coordenação que dá aula', exact: true }).click();
+  await page.getByRole('button', { name: 'Coordenador/Professor', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sua próxima aula' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sua Conversation Club' })).toBeVisible();
   await semProblemas(page);

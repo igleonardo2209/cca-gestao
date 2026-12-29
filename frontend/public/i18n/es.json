@@ -8,7 +8,7 @@
   "cargos": {
     "DIRECAO": "Dirección",
     "COORDENACAO": "Coordinación",
-    "COORDENACAO_PROFESSOR": "Coordinación que da clases",
+    "COORDENACAO_PROFESSOR": "Coordinador/Profesor",
     "SECRETARIA": "Secretaría",
     "PROFESSOR": "Profesor",
     "OUTRO": "Otro sector",
@@ -1645,7 +1645,7 @@
     "tv_usuario": "Nombre de usuario",
     "tv_usuario_ajuda": "Con él entra el panel. Ej.: ccapainelrecep.",
     "tv_dados": "Usuario y cargo",
-    "cargo_ajuda": "\"Coordinación que da clases\" ve toda la escuela y, en sus propios grupos, pasa lista y planifica. Exige ficha en Profesores."
+    "cargo_ajuda": "\"Coordinador/Profesor\" ve toda la escuela y, en sus propios grupos, pasa lista y planifica. Exige ficha en Profesores."
   },
   "permissoes": {
     "titulo": "Permisos de los cargos",

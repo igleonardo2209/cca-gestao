@@ -1142,10 +1142,10 @@ T['Conversation Club no início do professor'] = async (f) => {
 T['coordenação que dá aula'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/usuarios/1');
-  await f.escolher('Cargo', 'Coordenação que dá aula');
+  await f.escolher('Cargo', 'Coordenador/Professor');
   await f.tocar('botao', 'Salvar e-mail e cargo');
-  await f.achar('texto', /Cargo de acesso mudou para Coordenação que dá aula/);
-  await f.trocar('Coordenação que dá aula');
+  await f.achar('texto', /Cargo de acesso mudou para Coordenador\/Professor/);
+  await f.trocar('Coordenador/Professor');
   await f.achar('titulo', 'Sua próxima aula');
   await f.ok('início');
   await f.foto('coordenacao-professora');
