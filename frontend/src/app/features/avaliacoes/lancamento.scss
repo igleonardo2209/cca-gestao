@@ -1,0 +1,57 @@
+.aluno {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--linha);
+}
+.aluno p {
+  font-size: 0.875rem;
+}
+.notas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 0 12px;
+}
+/* Nome, máximo, campo e avisos nas mesmas linhas dos vizinhos: nada desalinha os campos. */
+label {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  margin-bottom: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.nome {
+  font-weight: 600;
+  align-self: end;
+}
+input,
+.valor {
+  margin-top: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+input {
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--contorno);
+  border-radius: 8px;
+}
+.invalida input {
+  border-color: var(--erro);
+}
+.valor {
+  padding-inline: 0;
+}
+
+.avisos {
+  display: grid;
+  align-content: start;
+}
+.calculada {
+  font-weight: 600;
+}

@@ -1,0 +1,88 @@
+<ng-container *transloco="let t">
+  @if (pagina.hasValue()) {
+    @let b = pagina.value();
+    <div class="acoes nao-imprime">
+      <a mat-stroked-button [routerLink]="['/avaliacoes', b.turmaId]">{{ t('notas.ver_turma') }}</a>
+      <a mat-stroked-button [routerLink]="['/alunos', b.aluno.id]">{{ t('boletim.ver_aluno') }}</a>
+      <button mat-flat-button type="button" (click)="imprimir()">
+        {{ t('boletim.imprimir') }}
+      </button>
+    </div>
+
+    <cca-folha-boletim [boletim]="b">
+      @if (b.observacoes.length) {
+        <section class="observacoes">
+          <h2>{{ t('boletim.observacoes') }}</h2>
+          <ul class="itens">
+            @for (o of b.observacoes; track o.id) {
+              <li>
+                <span>
+                  {{ o.texto }}
+                  <span class="autor">{{ o.por }} · {{ o.em | dataLocal }}</span>
+                </span>
+                @if (o.podeRemover) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="nao-imprime"
+                    [disabled]="ocupado()"
+                    (click)="remover(o.id)"
+                    [attr.aria-label]="t('boletim.remover') + ': ' + o.texto"
+                  >
+                    {{ t('boletim.remover') }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </cca-folha-boletim>
+
+    @if (b.podeObservar) {
+      <form class="cartao pilha nao-imprime" [formGroup]="form" (ngSubmit)="observar()" novalidate>
+        <h2>{{ t('boletim.nova_observacao') }}</h2>
+        <cca-campo
+          rotulo="boletim.observacao"
+          ajuda="boletim.observacao_ajuda"
+          [linhas]="3"
+          [maximo]="500"
+          [controle]="form.controls.texto"
+        />
+        <div class="acoes">
+          <button mat-flat-button [disabled]="ocupado()">{{ t('boletim.acrescentar') }}</button>
+        </div>
+      </form>
+    }
+    @if (b.alteracoes?.length) {
+      <section class="cartao pilha nao-imprime">
+        <h2>{{ t('boletim.alteracoes') }}</h2>
+        <ul class="itens">
+          @for (a of b.alteracoes; track $index) {
+            <li>
+              <span>
+                <strong>{{ a.avaliacao }}, {{ a.prova }}</strong>
+                <span class="suave"
+                  >{{
+                    a.tentativa
+                      ? t('boletim.tentativa', { n: a.tentativa })
+                      : t('boletim.original')
+                  }}: {{ a.de | nota }} → {{ a.para | nota }}</span
+                >
+                <span class="suave">{{ a.por }} · {{ a.em | dataLocal }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>

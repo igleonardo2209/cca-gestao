@@ -1,0 +1,79 @@
+/* Miolo dos documentos. As medidas em `em` acompanham a folha (moldura.scss). */
+p,
+dl,
+dd {
+  margin: 0;
+}
+.nome {
+  min-width: 60%;
+  padding: 0 1em 0.15em;
+  border-bottom: 1px solid var(--azul);
+  font-size: 1.9em;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--azul);
+
+  &.longo {
+    font-size: 1.45em;
+  }
+}
+.texto {
+  max-width: 44em;
+  text-wrap: balance;
+}
+small,
+.nota,
+dt {
+  font-size: 0.85em;
+  color: var(--papel-suave);
+}
+small {
+  display: block;
+}
+.aluno {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 3em;
+  justify-content: center;
+}
+.tabela {
+  width: 100%;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  /* No celular a tabela rola para o lado, em vez de quebrar as palavras. */
+  overflow-wrap: normal;
+  font-size: 0.95em;
+}
+th,
+td {
+  padding: 0.55em 0.7em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--traco);
+}
+thead th {
+  color: #fff;
+  background: var(--azul);
+}
+.longa :is(th, td) {
+  padding-block: 0.25em;
+}
+.data {
+  white-space: nowrap;
+}
+.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .tabela {
+    overflow: visible;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}
