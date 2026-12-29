@@ -1,0 +1,96 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('emojis.titulo') }}</h2>
+  <mat-dialog-content class="pilha">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ t('emojis.buscar') }}</mat-label>
+      <input
+        matInput
+        #campo
+        type="search"
+        autocomplete="off"
+        [value]="busca()"
+        (input)="buscar(campo.value)"
+      />
+      <mat-hint>{{ t('emojis.buscar_ajuda') }}</mat-hint>
+    </mat-form-field>
+    <div class="abas" role="group" [attr.aria-label]="t('emojis.categorias')">
+      @for (c of categorias; track c.g) {
+        <button
+          type="button"
+          [attr.aria-pressed]="!busca().trim() && categoria() === c.g"
+          [attr.aria-label]="t('emojis.' + c.chave)"
+          [title]="t('emojis.' + c.chave)"
+          (click)="abrir(c.g)"
+        >
+          {{ c.icone }}
+        </button>
+      }
+    </div>
+    @if (pagina.hasValue()) {
+      <div class="topo">
+        <h3 role="status">
+          @if (busca().trim()) {
+            {{ t('emojis.achados', { n: total() }) }}
+          } @else {
+            @for (c of categorias; track c.g) {
+              @if (c.g === categoria()) {
+                {{ t('emojis.' + c.chave) }}
+              }
+            }
+          }
+        </h3>
+        @if (temTom()) {
+          <div class="tons" role="group" [attr.aria-label]="t('emojis.tom')">
+            @for (x of tons; track x; let i = $index) {
+              <button
+                type="button"
+                [attr.aria-pressed]="tom() === i"
+                [attr.aria-label]="t('emojis.tom_' + i)"
+                (click)="tom.set(i)"
+              >
+                {{ x }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div
+        #grade
+        class="grade-emojis"
+        role="group"
+        [attr.aria-label]="t('emojis.lista')"
+        (keydown)="andar($event)"
+      >
+        @for (x of visiveis(); track x.e; let i = $index) {
+          <button
+            type="button"
+            [attr.aria-label]="x.nome"
+            [title]="x.nome"
+            [attr.aria-pressed]="x.e === atual"
+            [tabindex]="i === foco() ? 0 : -1"
+            (focus)="foco.set(i)"
+            (click)="escolher(x.e)"
+          >
+            {{ x.e }}
+          </button>
+        } @empty {
+          <p class="suave">{{ t('emojis.nenhum') }}</p>
+        }
+      </div>
+      @if (total() > visiveis().length) {
+        <p class="suave">{{ t('emojis.mais', { n: visiveis().length }) }}</p>
+      }
+    } @else if (pagina.isLoading()) {
+      <cca-estado tipo="carregando" />
+    } @else {
+      <cca-estado tipo="erro"
+        ><button mat-stroked-button (click)="pagina.reload()">
+          {{ t('acoes.tentar_de_novo') }}
+        </button></cca-estado
+      >
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button mat-dialog-close>{{ t('acoes.cancelar') }}</button>
+  </mat-dialog-actions>
+</ng-container>

@@ -139,18 +139,34 @@ test('secretaria muda o nome e o emoji de uma turma que já tem alunos', async (
   await entrarComo(page, 'Secretaria');
   await page.goto('/turmas/1/editar');
   await expect(page.getByLabel('Nome da turma')).toHaveValue('Canadá');
-  await expect(page.getByLabel('Outro emoji')).toHaveValue('🇨🇦');
+  await expect(page.getByRole('img', { name: 'Escolhido: 🇨🇦' })).toBeVisible();
   await page.getByLabel('Nome da turma').fill('Foguetes');
-  await page.getByLabel('Outro emoji').fill('abc');
-  await page.getByRole('button', { name: 'Salvar turma' }).click();
-  await expect(page.getByText('Use um único emoji.')).toBeVisible();
-  await semProblemas(page);
-  await page.getByRole('button', { name: 'Usar 🚀' }).click();
-  await expect(page.getByLabel('Outro emoji')).toHaveValue('🚀');
-  await expect(page.getByRole('button', { name: 'Usar 🚀' })).toHaveAttribute(
+  await page.getByRole('button', { name: 'Trocar bandeira ou emoji' }).click();
+  const janela = page.getByRole('dialog');
+  const lista = janela.getByRole('group', { name: 'Emojis' });
+  // Bandeiras primeiro, com todos os países.
+  await expect(lista.getByRole('button', { name: 'bandeira: Canadá' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+  expect(await lista.getByRole('button').count()).toBeGreaterThan(260);
+  // Bandeira que a fonte não tem sairia como letras.
+  await expect(lista.getByText('🇨🇶')).toHaveCount(0);
+  await semProblemas(page);
+  await lista.getByRole('button').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(lista.getByRole('button').nth(1)).toBeFocused();
+  await janela.getByRole('button', { name: 'Pessoas e gestos' }).click();
+  await janela.getByRole('button', { name: 'Pele morena escura' }).click();
+  await expect(lista.getByRole('button', { name: 'mão acenando', exact: true })).toHaveText('👋🏾');
+  await semProblemas(page);
+  await janela.getByLabel('Buscar').fill('xyzw');
+  await expect(janela.getByText('Nenhum emoji encontrado.')).toBeVisible();
+  await janela.getByLabel('Buscar').fill('foguete');
+  await lista.getByRole('button', { name: 'foguete', exact: true }).click();
+  await expect(janela).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Escolhido: 🚀' })).toBeVisible();
+  await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar turma' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '🚀 Foguetes' })).toBeVisible();
   await page.goto('/turmas');

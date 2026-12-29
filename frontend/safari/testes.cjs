@@ -559,7 +559,16 @@ T['notas e frequência: turmas em cartões'] = async (f) => {
 T['turma: nome e emoji'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/turmas/1/editar');
-  await f.tocar('botao', 'Usar 🚀');
+  await f.tocar('botao', 'Trocar bandeira ou emoji');
+  await f.achar('botao', 'bandeira: Brasil', D);
+  await f.ok('lista de bandeiras');
+  await f.foto('bandeiras');
+  await f.escrever('Buscar', 'foguete', D);
+  await f.tocar('botao', 'foguete', D);
+  await f.d.wait(
+    () => f.d.executeScript(`return document.querySelector('.previa').textContent.trim() === '🚀'`),
+    4000,
+  );
   await f.ok('emoji');
   await f.foto('emoji');
   await f.tocar('botao', 'Salvar turma');

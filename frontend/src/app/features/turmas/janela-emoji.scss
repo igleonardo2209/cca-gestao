@@ -1,0 +1,57 @@
+.abas,
+.tons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+h3 {
+  margin: 0;
+}
+button:not([mat-stroked-button]) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.625rem;
+  line-height: 1;
+  color: var(--texto);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.abas button {
+  flex: 1 0 44px;
+  font-size: 1.375rem;
+  background: var(--superficie);
+  border-color: var(--linha);
+}
+button:not([mat-stroked-button]):hover {
+  background: var(--realce);
+}
+button[aria-pressed='true'] {
+  background: var(--realce);
+  outline: 2px solid var(--primaria);
+  outline-offset: -2px;
+}
+.grade-emojis {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  align-content: start;
+  gap: 4px;
+  /* Altura fixa: a janela não pula ao trocar de categoria. */
+  height: min(300px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.grade-emojis p {
+  grid-column: 1 / -1;
+}

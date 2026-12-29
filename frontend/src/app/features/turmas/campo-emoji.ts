@@ -1,30 +1,39 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectorRef, Component, effect, inject, input } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Campo } from '../../shared/campo';
-import { EMOJIS } from './emoji';
+import { firstValueFrom } from 'rxjs';
+import { JanelaEmoji } from './janela-emoji';
 
-/** Emoji da turma: um toque nas sugestões ou qualquer outro pelo teclado do aparelho. */
+/** Emoji da turma: mostra o escolhido e abre a lista com todas as bandeiras e emojis. */
 @Component({
   selector: 'cca-campo-emoji',
-  imports: [Campo, TranslocoDirective],
+  imports: [MatButtonModule, TranslocoDirective],
   template: `
     <fieldset *transloco="let t">
       <legend>{{ t('turmas.emoji') }}</legend>
       <p class="suave">{{ t('turmas.emoji_ajuda') }}</p>
-      <div class="opcoes">
-        @for (e of emojis; track e) {
-          <button
-            type="button"
-            [attr.aria-pressed]="controle().value === e"
-            [attr.aria-label]="t('turmas.emoji_usar', { emoji: e })"
-            (click)="escolher(e)"
+      <div class="linha">
+        @if (controle().value; as e) {
+          <span
+            class="previa"
+            role="img"
+            [attr.aria-label]="t('turmas.emoji_atual', { emoji: e })"
+            >{{ e }}</span
           >
-            {{ e }}
+        } @else {
+          <span class="previa vazia" aria-hidden="true"></span>
+        }
+        <button type="button" mat-stroked-button (click)="abrir()">
+          {{ t(controle().value ? 'turmas.emoji_trocar' : 'turmas.emoji_escolher') }}
+        </button>
+        @if (controle().value) {
+          <button type="button" mat-button (click)="mudar('')">
+            {{ t('turmas.emoji_tirar') }}
           </button>
         }
       </div>
-      <cca-campo rotulo="turmas.emoji_outro" [maximo]="16" [controle]="controle()" />
     </fieldset>
   `,
   styles: `
@@ -41,41 +50,54 @@ import { EMOJIS } from './emoji';
     p {
       margin: 4px 0 12px;
     }
-    .opcoes {
+    .linha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .previa {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-    button {
-      min-height: 44px;
-      padding: 0;
-      font-size: 1.5rem;
+      place-items: center;
+      width: 60px;
+      height: 60px;
+      font-size: 2rem;
       line-height: 1;
-      color: inherit;
-      background: var(--superficie);
-      border: 1px solid var(--linha);
-      border-radius: 8px;
-      cursor: pointer;
+      background: var(--azul-selo);
+      border-radius: 12px;
     }
-    button[aria-pressed='true'] {
-      background: var(--realce);
-      outline: 2px solid var(--primaria);
-      outline-offset: -2px;
-    }
-    cca-campo {
-      max-width: 260px;
+    .vazia {
+      background: none;
+      border: 2px dashed var(--contorno);
     }
   `,
 })
 export class CampoEmoji {
+  private readonly janela = inject(MatDialog);
   readonly controle = input.required<FormControl<string>>();
-  protected readonly emojis = EMOJIS;
 
-  /** Tocar de novo no escolhido tira o emoji. */
-  protected escolher(e: string): void {
-    const c = this.controle();
-    c.setValue(c.value === e ? '' : e);
-    c.markAsDirty();
+  constructor() {
+    const tela = inject(ChangeDetectorRef);
+    // Trocar o valor do formulário não avisa a tela sozinho.
+    effect((limpar) => {
+      const s = this.controle().valueChanges.subscribe(() => tela.markForCheck());
+      limpar(() => s.unsubscribe());
+    });
+  }
+
+  protected async abrir(): Promise<void> {
+    const ref = this.janela.open<JanelaEmoji, string, string>(JanelaEmoji, {
+      data: this.controle().value,
+      width: '560px',
+      maxWidth: '95vw',
+      // No celular, focar a busca abriria o teclado por cima da lista.
+      autoFocus: 'dialog',
+    });
+    const novo = await firstValueFrom(ref.afterClosed());
+    if (novo) this.mudar(novo);
+  }
+  protected mudar(e: string): void {
+    this.controle().setValue(e);
+    this.controle().markAsDirty();
   }
 }

@@ -415,3 +415,10 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 ### D64 — Turmas fictícias com nome de país e bandeira
 - Pedido da escola, 29/12/2026. Só nos dados fictícios: Canadá, Japão, Austrália, Itália, México e Egito. Turma que a equipe já renomeou fica como está.
 - O Windows não desenha emoji de bandeira. O sistema leva uma fonte só de bandeiras (78 kB, Twemoji, licença em `public/fontes/LICENCA.txt`), baixada apenas quando há uma na tela. Vale para qualquer país que a escola escolher.
+
+### D65 — Escolha de bandeira ou emoji da turma
+- Pedido da escola, 29/12/2026: escolher qualquer bandeira ou emoji ao criar ou editar uma turma. Substitui a lista curta e o campo de digitar.
+- Janela com 1.923 emojis em 9 categorias, bandeiras primeiro, busca por nome no idioma da pessoa e tons de pele. Quem quiser um que não está na lista, como um casal com tons diferentes, cola na busca.
+- Dados do pacote emojibase-data 18 (MIT), gerados por `scripts/gerar-emojis.mjs` em `public/emojis`. São baixados só ao abrir a janela.
+- **O desenho é o do aparelho de quem vê:** no iPhone, os da Apple; no Windows e no Android, os deles. Os desenhos da Apple são protegidos e não podem ser distribuídos com o sistema. As bandeiras de países usam a fonte da D64, iguais em todo lugar.
+- Emoji recente que o aparelho não desenha some da lista dele. Falta a bandeira de Sark, que a fonte ainda não tem.
