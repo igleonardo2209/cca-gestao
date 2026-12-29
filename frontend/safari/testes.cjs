@@ -1133,7 +1133,8 @@ T['só com o cadastro da escola'] = async (f) => {
   await f.tocar('botao', 'Apagar tudo e recomeçar');
   await f.tocar('botao', 'Apagar tudo e recomeçar', '[role=alertdialog]');
   await f.achar('texto', 'O sistema voltou ao início.');
-  await f.entrar('Direção');
+  await f.tocar('botao', 'Direção');
+  await f.achar('titulo', /^Olá/);
   await f.ok('início');
   for (const rota of ['alunos', 'professores', 'turmas', 'turmas/1', 'frequencia', 'avaliacoes']) {
     await f.ir('/' + rota);
