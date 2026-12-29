@@ -106,8 +106,8 @@ export class FolhaRelatorio {
     const linhas = [...this.el.querySelectorAll('.corpo')][0].querySelectorAll('tbody tr');
     const colunas = [...titulos.querySelectorAll('th')].map((c) => c.getBoundingClientRect().width);
     const total = colunas.reduce((s, l) => s + l, 0);
-    // Uma linha de folga: na tela a folha é menor, e uma palavra pode quebrar a mais.
-    const usado = altura(titulos) + 18;
+    // Duas linhas de folga: na tela a folha é menor, mas as divisórias seguem com 1px e somam.
+    const usado = altura(titulos) + 36;
     return {
       larguras: colunas.map((l) => (l / total) * 100),
       inicios: repartir([...linhas].map(altura), primeira - usado, demais - usado),

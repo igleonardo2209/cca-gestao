@@ -262,7 +262,7 @@ test('professores e funcionários em cartões: busca pela turma, lista e ficha',
   const cartoes = page.locator('cca-cartao-colaborador');
   await expect(cartoes).toHaveCount(3);
   await semProblemas(page);
-  await page.getByLabel('Buscar').fill('espacio joven');
+  await page.getByLabel('Buscar').fill('mexico');
   await expect(cartoes).toHaveCount(1);
   await expect(cartoes).toContainText('Renata Vilar');
   await expect(cartoes).toContainText('Espanhol');

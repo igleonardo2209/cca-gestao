@@ -310,7 +310,7 @@ T['grade: filtro por professor'] = async (f) => {
   await f.escolher('Professor', 'Caio Mendonça');
   await f.conta('main section li a', null, 4);
   await f.tocar('main section li a', null);
-  await f.achar('titulo', /Passages|Interchange/);
+  await f.achar('titulo', /Canadá|Japão|Austrália|Itália|México|Egito/);
 };
 T['próxima aula, chamada e correção'] = async (f) => {
   await f.entrar('Professor');

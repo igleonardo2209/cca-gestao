@@ -9,6 +9,7 @@
 - Em produção, o registro de erros do navegador não leva dados pessoais.
 
 ### Corrigido
+- Folha dos relatórios: linhas podiam passar do fim da página quando uma coluna tinha a largura exata do texto.
 - Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.
 
 ### Removido

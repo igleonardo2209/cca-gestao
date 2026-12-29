@@ -81,6 +81,10 @@ td {
   /* Só quebra dentro da palavra se ela não couber sozinha: a coluna já nasce com a largura da maior. */
   overflow-wrap: break-word;
 }
+/* Mede com folga: na tela a folha é menor, e um texto na largura exata da coluna quebraria. */
+:host(.medindo) :is(th, td) {
+  padding-inline: 0.75em;
+}
 thead th {
   color: #fff;
   background: var(--azul);
