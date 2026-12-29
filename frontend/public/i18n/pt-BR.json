@@ -361,7 +361,7 @@
     "livre_curto": "professor",
     "livre_sobra": "{{pontos}} para o professor dividir",
     "ativar_ajuda_livre": "Dá para salvar agora e ativar depois, quando cada prova tiver os valores fixos, abaixo de 100, e os mínimos preenchidos.",
-    "tarefas": "Critério com nota pelas tarefas de casa",
+    "tarefas": "Nota pelas tarefas de casa",
     "tarefas_nenhum": "Nenhum, o professor digita",
     "tarefas_ajuda": "Fez vale 1, em parte vale metade e não fez vale 0.",
     "regra_tarefas": "{{nome}}: a nota sai das tarefas de casa das unidades da prova, e o professor pode mudar."

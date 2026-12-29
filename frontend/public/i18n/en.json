@@ -361,7 +361,7 @@
     "livre_curto": "teacher",
     "livre_sobra": "{{pontos}} for the teacher to split",
     "ativar_ajuda_livre": "You can save now and activate later, once every test has its fixed values, below 100, and its minimums.",
-    "tarefas": "Criterion graded from homework",
+    "tarefas": "Graded from homework",
     "tarefas_nenhum": "None, the teacher types it",
     "tarefas_ajuda": "Done is worth 1, partly done half, and not done 0.",
     "regra_tarefas": "{{nome}}: the grade comes from the homework in the units of the test, and the teacher can change it."

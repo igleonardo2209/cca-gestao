@@ -242,7 +242,7 @@ test('nota pelas tarefas de casa vai para o boletim, e a do professor vale mais'
 test('o critério das tarefas de casa é escolhido no cadastro do livro', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/materiais/3');
-  const campo = page.getByLabel('Critério com nota pelas tarefas de casa');
+  const campo = page.getByLabel('Nota pelas tarefas de casa');
   await expect(campo.locator('option:checked')).toHaveText('Workbook');
   await campo.selectOption({ label: 'Participação' });
   await expect(page.getByText(/^Participação: a nota sai das tarefas de casa/)).toBeVisible();

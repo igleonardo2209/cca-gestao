@@ -361,7 +361,7 @@
     "livre_curto": "profesor",
     "livre_sobra": "{{pontos}} para que el profesor divida",
     "ativar_ajuda_livre": "Puede guardar ahora y activar después, cuando cada prueba tenga los valores fijos, por debajo de 100, y los mínimos completos.",
-    "tarefas": "Criterio con nota por las tareas",
+    "tarefas": "Nota por las tareas",
     "tarefas_nenhum": "Ninguno, lo escribe el profesor",
     "tarefas_ajuda": "Hecha vale 1, en parte vale la mitad y no hecha vale 0.",
     "regra_tarefas": "{{nome}}: la nota sale de las tareas de las unidades del examen, y el profesor puede cambiarla."
