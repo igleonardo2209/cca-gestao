@@ -16,12 +16,12 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 29/12/2026
 
-Última versão publicada no link da equipe, com os dois perfis de coordenação:
+Última versão publicada no link da equipe, com as turmas do professor em botões e a saudação conforme a hora:
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 451 aprovados |
-| Navegador, computador, tablet e celular | 575 aprovados e 1 pulado |
+| Regras (`npm test`) | 459 aprovados |
+| Navegador, computador, tablet e celular | 584 aprovados e 1 pulado |
 | Motor do Safari | 69 aprovados |
 
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
