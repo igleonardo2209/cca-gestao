@@ -64,6 +64,12 @@ export class Login {
   protected readonly sessao = inject(SessaoService);
   protected readonly preferencias = inject(PreferenciasService).atual;
   protected readonly idiomas = IDIOMAS;
+  /** O nome do idioma continua no botão, para o leitor de tela. */
+  protected readonly bandeiras: Record<(typeof IDIOMAS)[number]['codigo'], string> = {
+    'pt-BR': '🇧🇷',
+    en: '🇺🇸',
+    es: '🇪🇸',
+  };
   protected readonly icones = {
     pessoa: mdiAccountOutline,
     senha: mdiLockOutline,

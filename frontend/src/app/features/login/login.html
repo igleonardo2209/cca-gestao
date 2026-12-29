@@ -18,10 +18,12 @@
           <button
             type="button"
             [attr.lang]="i.codigo"
+            [attr.aria-label]="i.nome"
+            [title]="i.nome"
             [attr.aria-pressed]="preferencias().idioma === i.codigo"
             (click)="sessao.preferir({ idioma: i.codigo })"
           >
-            {{ i.nome }}
+            <span aria-hidden="true">{{ bandeiras[i.codigo] }}</span>
           </button>
         }
       </div>

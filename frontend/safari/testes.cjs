@@ -66,6 +66,14 @@ for (const tema of ['claro', 'escuro'])
 T['login, senha errada, bloqueio e menu'] = async (f) => {
   await f.ir('/entrar');
   await f.ok('login');
+  await f.tocar('botao', 'Español');
+  await f.achar('titulo', 'Iniciar sesión');
+  await f.tocar('botao', 'Português');
+  await f.tocar('botao', 'Usar tema escuro');
+  await f.espera(300);
+  await f.ok('login escuro');
+  await f.foto('login-escuro');
+  await f.tocar('botao', 'Usar tema claro');
   await f.escrever('E-mail ou usuário', 'professor@demo.example');
   await f.escrever('Senha', 'errada');
   for (let i = 0; i < 5; i++) {
