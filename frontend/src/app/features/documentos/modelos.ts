@@ -1,4 +1,5 @@
 import { Resultado } from '../ano-letivo/modelos';
+import { Boletim } from '../avaliacoes/modelos';
 import { Papel } from '../configuracoes/modelos';
 
 export const TIPOS_DOCUMENTO = ['MATRICULA', 'FREQUENCIA', 'CONCLUSAO', 'HISTORICO'] as const;
@@ -45,8 +46,12 @@ export type Conteudo =
         media: number;
         percentual: number | null;
         resultado: Resultado;
+        /** Livro feito antes do sistema: as notas de cada prova não estão aqui. */
+        semBoletim: boolean;
       })[];
       emCurso: LivroCursado[];
+      /** Um por livro, do primeiro ao atual. */
+      boletins: Boletim[];
     };
 
 /** O documento como sai no papel. Depois de emitido, não muda mais. */

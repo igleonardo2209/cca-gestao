@@ -1,5 +1,5 @@
 /* Vai dentro da folha, que é sempre clara. */
-.observacoes {
+section {
   padding: 0 0.75em;
 
   h2 {
@@ -22,17 +22,17 @@
   color: #4a5270;
 }
 @media (max-width: 767px) {
-  .observacoes li {
+  li {
     flex-wrap: wrap;
   }
-  .observacoes li > span {
+  li > span {
     flex-basis: 100%;
   }
 }
 
 /* No papel, bem juntas: algumas observações ainda cabem na mesma página. */
 @media print {
-  .observacoes li {
+  li {
     min-height: 0;
     padding: 0.15em 0;
     border: 0;

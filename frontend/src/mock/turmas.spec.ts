@@ -46,7 +46,7 @@ describe('turmas na API simulada', () => {
   });
 
   it('dados iniciais respeitam as próprias regras', () => {
-    for (const t of b.turmas)
+    for (const t of b.turmas.filter((x) => x.situacao === 'ATIVA'))
       for (const v of t.vinculos) {
         const a = b.alunos.find((x) => x.id === v.alunoId)!;
         expect(a.situacao).toBe('ATIVO');
@@ -59,20 +59,21 @@ describe('turmas na API simulada', () => {
       'LIVRE',
       'LIVRE',
       'LIVRE',
+      'LIVRE',
     ]);
   });
 
   it('cria com código próprio e a avaliação do livro congelada', () => {
     const t = chamar('POST', 'turmas', turma());
     expect(t).toMatchObject({
-      codigo: 'T007',
+      codigo: 'T008',
       professor: 'Daniel Nunes',
       nivel: 'B1',
       vagas: 10,
       semAvaliacao: false,
     });
     b.livros.find((l) => l.id === 4)!.ativo!.mediaMinima = 99;
-    expect(b.turmas[6].avaliacao!.mediaMinima).toBe(60);
+    expect(b.turmas[7].avaliacao!.mediaMinima).toBe(60);
   });
 
   it('turma sem avaliação recebe a primeira que for ativada no livro', () => {
@@ -142,7 +143,7 @@ describe('turmas na API simulada', () => {
   it('só a direção autoriza exceção, que fica no histórico', () => {
     const dados = { ...turma({ horarios: [h(1, '15:00', '16:00')] }), autorizar: true };
     expect(falha(() => chamar('POST', 'turmas', dados))).toBe('sem_permissao');
-    expect(b.turmas).toHaveLength(6);
+    expect(b.turmas).toHaveLength(7);
     entrar('direcao');
     const t = chamar('POST', 'turmas', dados);
     expect(t.movimentos.map((m) => [m.tipo, m.dados['conflito']])).toEqual([
@@ -338,6 +339,7 @@ describe('nome e emoji da turma', () => {
       '🇮🇹 Itália',
       '🇲🇽 México',
       '🇪🇬 Egito',
+      '🇮🇪 Irlanda',
     ]);
     expect(b.turmas.every((t) => emojiValido(t.emoji))).toBe(true);
     b.versao = 23;

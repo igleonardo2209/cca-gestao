@@ -14,6 +14,7 @@ import { papelDe } from './configuracoes';
 import type { AlunoGravado, Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { frequenciaNoPeriodo } from './frequencia';
+import { boletinsDoAluno } from './notas';
 import { anotar } from './turmas';
 
 /**
@@ -64,7 +65,12 @@ const emCursoDe = (b: Banco, a: AlunoGravado): LivroCursado[] =>
       return { idioma: p.idioma, livro: nome, nivel };
     });
 
-function montarConteudo(b: Banco, a: AlunoGravado, p: PedidoDocumento): Conteudo {
+function montarConteudo(
+  b: Banco,
+  a: AlunoGravado,
+  p: PedidoDocumento,
+  u: UsuarioSimulado,
+): Conteudo {
   switch (p.tipo) {
     case 'MATRICULA': {
       const turmas = turmasAtuais(b, a);
@@ -88,6 +94,8 @@ function montarConteudo(b: Banco, a: AlunoGravado, p: PedidoDocumento): Conteudo
       return { tipo: p.tipo, idioma, livro, nivel, em: hojeIso(new Date(em)) };
     }
     case 'HISTORICO': {
+      const boletins = boletinsDoAluno(b, a.id, u);
+      const comBoletim = new Set(boletins.map((x) => parseInt(x.turmaId)));
       const livros = resultadosDe(b, a.id).map((r) => ({
         ano: r.ano,
         idioma: r.idioma,
@@ -96,10 +104,12 @@ function montarConteudo(b: Banco, a: AlunoGravado, p: PedidoDocumento): Conteudo
         media: r.media,
         percentual: r.presencas + r.faltas ? (r.presencas / (r.presencas + r.faltas)) * 100 : null,
         resultado: r.resultado,
+        semBoletim: !comBoletim.has(r.turmaId),
       }));
       const emCurso = emCursoDe(b, a);
-      if (!livros.length && !emCurso.length) throw new Falha(409, 'documento_sem_historico');
-      return { tipo: p.tipo, livros, emCurso };
+      if (!livros.length && !emCurso.length && !boletins.length)
+        throw new Falha(409, 'documento_sem_historico');
+      return { tipo: p.tipo, livros, emCurso, boletins };
     }
   }
 }
@@ -117,7 +127,7 @@ function montar(b: Banco, p: PedidoDocumento, u: UsuarioSimulado): Documento {
     escola: papelDe(b, 'certificados'),
     assinatura: { nome: responsavel, cargo: cargoResponsavel },
     aluno: { id: a.id, codigo: a.codigo, nome: a.nome, nascimento: a.nascimento, cpf: a.cpf },
-    conteudo: montarConteudo(b, a, p),
+    conteudo: montarConteudo(b, a, p, u),
     por: u.nome,
     valido: true,
   };
@@ -125,11 +135,19 @@ function montar(b: Banco, p: PedidoDocumento, u: UsuarioSimulado): Documento {
 
 const vale = (b: Banco, d: DocumentoGravado) =>
   !d.resultado || concluidosDe(b, d.aluno.id).some((r) => chaveDoResultado(r) === d.resultado);
-const abrir = (b: Banco, { resultado: _, ...d }: DocumentoGravado, valido: boolean): Documento => ({
-  ...d,
-  escola: { ...d.escola, logo: b.configuracao.instituicao.logo },
-  valido,
-});
+const comLogo = (c: Conteudo, logo: string | null): Conteudo =>
+  c.tipo === 'HISTORICO'
+    ? { ...c, boletins: c.boletins.map((x) => ({ ...x, escola: { ...x.escola, logo } })) }
+    : c;
+const abrir = (b: Banco, { resultado: _, ...d }: DocumentoGravado, valido: boolean): Documento => {
+  const { logo } = b.configuracao.instituicao;
+  return {
+    ...d,
+    escola: { ...d.escola, logo },
+    conteudo: comLogo(d.conteudo, logo),
+    valido,
+  };
+};
 
 function emitir(b: Banco, p: PedidoDocumento, u: UsuarioSimulado): Documento {
   const d = montar(b, p, u);
@@ -141,6 +159,7 @@ function emitir(b: Banco, p: PedidoDocumento, u: UsuarioSimulado): Documento {
     id: b.documentos.length + 1,
     numero: `${String(ordem).padStart(4, '0')}/${ano}`,
     escola: { ...d.escola, logo: null },
+    conteudo: comLogo(d.conteudo, null),
     resultado: p.tipo === 'CONCLUSAO' ? p.livro! : null,
   };
   b.documentos.push(gravado);
@@ -161,12 +180,14 @@ const paraEscolha = (a: AlunoGravado): AlunoParaDocumento => ({
   nome: a.nome,
   ativo: a.situacao === 'ATIVO',
 });
-function opcoes(b: Banco, a: AlunoGravado): OpcoesDocumento {
+function opcoes(b: Banco, a: AlunoGravado, u: UsuarioSimulado): OpcoesDocumento {
   const concluidos = concluidosDe(b, a.id);
   return {
     aluno: paraEscolha(a),
     matricula: turmasAtuais(b, a).length > 0,
-    historico: resultadosDe(b, a.id).length + emCursoDe(b, a).length > 0,
+    historico:
+      resultadosDe(b, a.id).length + emCursoDe(b, a).length + boletinsDoAluno(b, a.id, u).length >
+      0,
     concluidos: concluidos.map((r) => ({
       chave: chaveDoResultado(r),
       idioma: r.idioma,
@@ -209,7 +230,7 @@ export function rotasDocumentos(
     case 'GET opcoes': {
       const a = b.alunos.find((x) => x.id === Number(id));
       if (!a) throw new Falha(404, 'nao_encontrado');
-      return opcoes(b, a);
+      return opcoes(b, a, u);
     }
     case 'GET :id': {
       const d = b.documentos.find((x) => x.id === Number(parte));

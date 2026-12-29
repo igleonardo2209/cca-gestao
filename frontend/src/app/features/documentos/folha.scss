@@ -1,3 +1,8 @@
+/* No histórico, os boletins vêm depois da primeira folha. No papel, cada um em sua página. */
+cca-folha-boletim {
+  max-width: 1200px;
+  margin: 24px auto 0;
+}
 /* Miolo dos documentos. As medidas em `em` acompanham a folha (moldura.scss). */
 p,
 dl,
@@ -70,6 +75,19 @@ thead th {
 }
 
 @media print {
+  cca-folha-boletim {
+    max-width: none;
+    margin: 0;
+  }
+  /*
+   * A largura seguiria a da primeira folha, que é em pé. O Safari fica de fora: se ele não girar a
+   * página, o boletim sai menor, mas inteiro.
+   */
+  @supports not (font: -apple-system-body) {
+    cca-folha-boletim {
+      width: 297mm;
+    }
+  }
   .tabela {
     overflow: visible;
   }

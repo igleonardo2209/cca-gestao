@@ -11,31 +11,11 @@
 
     <cca-folha-boletim [boletim]="b">
       @if (b.observacoes.length) {
-        <section class="observacoes">
-          <h2>{{ t('boletim.observacoes') }}</h2>
-          <ul class="itens">
-            @for (o of b.observacoes; track o.id) {
-              <li>
-                <span>
-                  {{ o.texto }}
-                  <span class="autor">{{ o.por }} · {{ o.em | dataLocal }}</span>
-                </span>
-                @if (o.podeRemover) {
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    class="nao-imprime"
-                    [disabled]="ocupado()"
-                    (click)="remover(o.id)"
-                    [attr.aria-label]="t('boletim.remover') + ': ' + o.texto"
-                  >
-                    {{ t('boletim.remover') }}
-                  </button>
-                }
-              </li>
-            }
-          </ul>
-        </section>
+        <cca-observacoes-boletim
+          [observacoes]="b.observacoes"
+          [ocupado]="ocupado()"
+          (remover)="remover($event)"
+        />
       }
     </cca-folha-boletim>
 

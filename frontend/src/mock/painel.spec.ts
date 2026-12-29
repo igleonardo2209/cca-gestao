@@ -102,6 +102,7 @@ describe('dashboard', () => {
   });
 
   it('aprovação só conta livros fechados no período', () => {
+    b.resultados = b.resultados.filter((r) => r.turmaId === 0);
     expect(serie('aprovacao')).toEqual([]);
     const r = { turmaId: 1, em: '2027-03-01T12:00:00.000Z' };
     b.resultados.push(

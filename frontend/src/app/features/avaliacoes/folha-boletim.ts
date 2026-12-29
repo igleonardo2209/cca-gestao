@@ -18,12 +18,16 @@ import { NotaPipe } from './nota';
   imports: [DataLocalPipe, NgTemplateOutlet, NotaPipe, PercentualPipe, TranslocoDirective],
   templateUrl: './folha-boletim.html',
   styleUrl: './folha-boletim.scss',
+  host: { '[class.anexo]': '!!anexo()' },
 })
 export class FolhaBoletim {
   readonly boletim = input.required<Boletim>();
+  /** Dentro do histórico: a data dele. O texto é oficial, em português em qualquer tela. */
+  readonly anexo = input('');
 
   protected readonly icones = ICONES;
-  protected readonly hoje = hojeIso();
+  protected readonly idioma = computed(() => (this.anexo() ? 'pt-BR' : undefined));
+  protected readonly emitido = computed(() => this.anexo() || hojeIso());
   protected readonly provas = computed(() =>
     this.boletim().provas.map((p) => ({ texto: p.replace('-', ' – '), varias: p.includes('-') })),
   );
@@ -57,6 +61,9 @@ export class FolhaBoletim {
   });
 
   constructor() {
-    paginaSemMargem(() => true);
+    paginaSemMargem(
+      () => true,
+      () => (this.anexo() ? 'boletim' : ''),
+    );
   }
 }

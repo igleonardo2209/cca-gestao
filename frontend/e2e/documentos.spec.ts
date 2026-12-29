@@ -39,7 +39,7 @@ test('declarações: escolher aluno, conferir a prévia e emitir', async ({ page
   await expect(folha(page).getByText('Nº 0001/2027')).toBeVisible();
 });
 
-test('certificado e histórico a partir da ficha, em uma página de papel', async ({
+test('certificado em uma página; histórico com todos os boletins, um por página', async ({
   page,
 }, info) => {
   await entrarComo(page, 'Direção');
@@ -76,7 +76,21 @@ test('certificado e histórico a partir da ficha, em uma página de papel', asyn
   await expect(folha(page).getByRole('cell', { name: 'Aprovação' })).toBeVisible();
   await page.getByRole('button', { name: 'Issue and number' }).click();
   await expect(folha(page).getByText('Nº 0002/2027')).toBeVisible();
-  if (info.project.name === 'computador') expect(await paginas()).toEqual({ n: 1, deitada: false });
+  // A folha do histórico e um boletim por livro, em português mesmo com a tela em inglês.
+  const boletins = page.locator('cca-folha-boletim');
+  await expect(boletins).toHaveCount(2);
+  await expect(boletins.nth(0)).toContainText('Interchange Intro');
+  await expect(boletins.nth(1)).toContainText('Interchange 1');
+  await expect(boletins.getByRole('heading', { name: 'Boletim escolar' })).toHaveCount(2);
+  await expect(boletins.nth(0)).toContainText('Emitido em: ');
+  await semProblemas(page);
+  if (info.project.name === 'computador') {
+    expect(await paginas()).toEqual({ n: 3, deitada: false });
+    // No papel, o boletim ocupa a A4 deitada inteira, e não a largura da primeira folha.
+    await page.emulateMedia({ media: 'print' });
+    const largura = await boletins.nth(0).evaluate((e) => e.getBoundingClientRect().width);
+    expect(Math.round((largura * 25.4) / 96)).toBe(297);
+  }
 });
 
 test('certificado de resultado que mudou não pode ser impresso', async ({ page }) => {

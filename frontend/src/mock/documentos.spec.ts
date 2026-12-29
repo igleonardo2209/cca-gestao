@@ -1,3 +1,4 @@
+import { Boletim } from '../app/features/avaliacoes/modelos';
 import {
   AlunoParaDocumento,
   Conteudo,
@@ -6,7 +7,7 @@ import {
   OpcoesDocumento,
 } from '../app/features/documentos/modelos';
 import { responder } from './api-simulada';
-import { Banco, bancoInicial } from './dados';
+import { Banco, bancoInicial, migrar, VERSAO_BANCO } from './dados';
 
 let b: Banco;
 const chamar = <T = Documento>(metodo: string, url: string, corpo: unknown = null) =>
@@ -131,6 +132,81 @@ describe('documentos', () => {
     const h = conteudo(emitir({ alunoId, tipo: 'HISTORICO' }), 'HISTORICO');
     expect(h.livros.map((l) => l.resultado)).toEqual(['REPROVADO', 'APROVADO']);
     expect(h.emCurso.length).toBeGreaterThan(0);
+  });
+
+  it('histórico traz todos os boletins, do primeiro livro ao atual, com as notas de cada um', () => {
+    const h = conteudo(emitir({ alunoId: 2, tipo: 'HISTORICO' }), 'HISTORICO');
+    expect(h.boletins.map((x) => x.livro)).toEqual(['Interchange Intro', 'Interchange 1']);
+    const [intro, atual] = h.boletins;
+    expect(intro).toMatchObject({
+      parcial: false,
+      resultado: 'APROVADO',
+      media: h.livros[0].media,
+    });
+    expect(intro.resultados.every((r) => r.completa)).toBe(true);
+    expect(intro.frequencia.percentual).toBeCloseTo(h.livros[0].percentual!, 5);
+    expect(atual).toMatchObject({ parcial: true, resultado: null });
+    expect(h.livros[0].semBoletim).toBe(false);
+    // O mesmo que a tela do boletim mostra, sem o que é só da tela.
+    const tela = chamar<Boletim>('GET', `turmas/${intro.turmaId}/boletins/2`);
+    expect(intro).toEqual({ ...tela, podeObservar: false, alteracoes: null });
+  });
+
+  it('histórico avisa o livro que é de antes do sistema', () => {
+    const r = b.resultados.find((x) => x.turmaId === 0)!;
+    const h = conteudo(emitir({ alunoId: r.alunoId, tipo: 'HISTORICO' }), 'HISTORICO');
+    expect(h.livros.find((l) => l.livro === r.livro)!.semBoletim).toBe(true);
+    expect(h.boletins.some((x) => x.livro === r.livro)).toBe(false);
+  });
+
+  it('quem trocou de turma no meio do livro tem um boletim só', () => {
+    const [antiga, nova] = [3, 6].map((id) => b.turmas.find((t) => t.id === id)!);
+    const v = antiga.vinculos.find((x) => x.alunoId === 9)!;
+    for (const saida of ['TRANSFERENCIA', 'RETIRADA'] as const) {
+      Object.assign(v, { fim: '2027-03-01', saida });
+      nova.vinculos = [{ alunoId: 9, inicio: '2027-03-02', fim: null, saida: null, desde: 1 }];
+      const { boletins } = conteudo(emitir({ alunoId: 9, tipo: 'HISTORICO' }), 'HISTORICO');
+      expect(boletins.map((x) => x.turmaId)).toEqual(['6']);
+      expect(boletins[0].media).not.toBeNull();
+    }
+  });
+
+  it('histórico emitido não muda com notas novas, e não guarda a logo', () => {
+    b.configuracao.instituicao.logo = 'data:image/png;base64,AAAA';
+    b.observacoes.push({
+      id: 1,
+      alunoId: 2,
+      turmaId: 2,
+      ciclo: 1,
+      texto: 'Muito participativo.',
+      por: 'Daniel Nunes',
+      em: '2027-03-01T12:00:00.000Z',
+    });
+    const d = emitir({ alunoId: 2, tipo: 'HISTORICO' });
+    const { boletins } = conteudo(d, 'HISTORICO');
+    expect(boletins.at(-1)!.observacoes).toMatchObject([
+      { texto: 'Muito participativo.', podeRemover: false },
+    ]);
+    expect(boletins.every((x) => x.escola.logo?.includes('AAAA'))).toBe(true);
+    b.notas = [];
+    b.observacoes = [];
+    expect(chamar('GET', `documentos/${d.id}`)).toEqual(d);
+    expect(JSON.stringify(b.documentos)).not.toContain('AAAA');
+  });
+
+  it('quem já usava a demonstração mantém o histórico emitido e ganha a turma concluída', () => {
+    const d = emitir({ alunoId: 2, tipo: 'HISTORICO' });
+    const antigo = structuredClone(b);
+    antigo.versao = 25;
+    antigo.turmas = antigo.turmas.filter((t) => t.nome !== 'Irlanda');
+    antigo.resultados.forEach((r) => (r.turmaId = 0));
+    const c = conteudo(antigo.documentos[0] as unknown as Documento, 'HISTORICO');
+    delete (c as Partial<typeof c>).boletins;
+    b = migrar(antigo)!;
+    expect(b.versao).toBe(VERSAO_BANCO);
+    expect(b.turmas.at(-1)).toMatchObject({ nome: 'Irlanda', situacao: 'ENCERRADA' });
+    const depois = conteudo(chamar('GET', `documentos/${d.id}`), 'HISTORICO');
+    expect(depois).toMatchObject({ boletins: [], livros: [{ livro: 'Interchange Intro' }] });
   });
 
   it('a segunda via sai igual, mesmo com o cadastro mudado', () => {

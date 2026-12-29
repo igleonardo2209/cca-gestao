@@ -892,7 +892,10 @@ T['documentos: declaração, certificado e histórico'] = async (f) => {
   await f.tocar('campo', /^Histórico/);
   await f.tocar('botao', 'Emitir e numerar');
   await f.achar('texto', 'Nº 0002/2027');
+  await f.achar('texto', /Acompanham 2 boletins/);
+  await f.achar('titulo', 'Boletim escolar');
   await f.ok('histórico');
+  await f.foto('documento-historico');
   await f.ir('/documentos');
   await f.ok('lista');
 };

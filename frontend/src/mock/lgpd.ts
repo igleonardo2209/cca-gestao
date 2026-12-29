@@ -372,8 +372,14 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
     for (const m of b.correcoes.flatMap((x) => x.mudancas))
       if (m.alunoId === id) m.justificativa = '';
     for (const d of b.documentos)
-      if (d.aluno.id === id)
+      if (d.aluno.id === id) {
         d.aluno = { ...d.aluno, nome: ANONIMO, cpf: '', nascimento: a.nascimento };
+        if (d.conteudo.tipo === 'HISTORICO')
+          for (const x of d.conteudo.boletins) {
+            x.aluno.nome = ANONIMO;
+            x.observacoes = [];
+          }
+      }
     limpar('alunos', id);
   }
   // O nome também fica na linha do tempo das turmas e da equipe.

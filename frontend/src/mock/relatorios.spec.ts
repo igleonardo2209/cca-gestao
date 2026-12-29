@@ -139,7 +139,7 @@ describe('relatórios', () => {
     expect(gerar('turmas').de).toBeNull();
   });
   it('livros feitos antes de a turma existir no sistema também contam', () => {
-    const r = b.resultados[0];
+    const r = b.resultados.find((x) => x.turmaId === 0)!;
     const { codigo } = b.alunos.find((a) => a.id === r.alunoId)!;
     expect(b.turmas.some((t) => t.id === r.turmaId)).toBe(false);
     expect(gerar('aprovacao').linhas).toHaveLength(b.resultados.length);
@@ -164,7 +164,7 @@ describe('relatórios', () => {
   });
 
   it('aula de substituto conta para quem deu a aula', () => {
-    const aula = b.aulas.at(-1)!;
+    const aula = b.aulas.filter((a) => a.data >= '2027').at(-1)!;
     const t = b.turmas.find((x) => x.id === aula.turmaId)!;
     const outro = b.equipe.find((c) => c.tipo === 'professores' && c.id !== t.professorId)!;
     const registradas = (codigo: string) =>

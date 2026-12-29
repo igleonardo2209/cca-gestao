@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { mascarar } from '../../shared/formatos';
+import { FolhaBoletim } from '../avaliacoes/folha-boletim';
 import { NotaPipe } from '../avaliacoes/nota';
+import { ObservacoesBoletim } from '../avaliacoes/observacoes-boletim';
 import { Documento, LivroCursado, TipoDocumento } from './modelos';
 import { Moldura, porExtenso } from './moldura';
 
@@ -27,7 +29,7 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
  */
 @Component({
   selector: 'cca-folha-documento',
-  imports: [Moldura, NgTemplateOutlet, NotaPipe],
+  imports: [FolhaBoletim, Moldura, NgTemplateOutlet, NotaPipe, ObservacoesBoletim],
   template: `
     @let d = documento();
     @let c = d.conteudo;
@@ -184,9 +186,32 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
               }
             </p>
           }
+          @if (c.boletins.length) {
+            <p>
+              {{
+                c.boletins.length === 1
+                  ? 'Acompanha 1 boletim, na próxima folha.'
+                  : 'Acompanham ' +
+                    c.boletins.length +
+                    ' boletins, um por livro, nas próximas folhas.'
+              }}
+            </p>
+          }
+          @if (semBoletim(); as livros) {
+            <p class="nota">Sem boletim no sistema: {{ livros }}.</p>
+          }
         }
       }
     </cca-moldura>
+    @if (c.tipo === 'HISTORICO') {
+      @for (b of c.boletins; track b.turmaId) {
+        <cca-folha-boletim [boletim]="b" [anexo]="d.data">
+          @if (b.observacoes.length) {
+            <cca-observacoes-boletim [observacoes]="b.observacoes" idioma="pt-BR" />
+          }
+        </cca-folha-boletim>
+      }
+    }
   `,
   styleUrl: './folha.scss',
 })
@@ -224,6 +249,14 @@ export class FolhaDocumento {
   protected readonly longo = computed(() => {
     const c = this.documento().conteudo;
     return c.tipo === 'HISTORICO' && c.livros.length > 8;
+  });
+  protected readonly semBoletim = computed(() => {
+    const c = this.documento().conteudo;
+    if (c.tipo !== 'HISTORICO') return '';
+    return c.livros
+      .filter((l) => l.semBoletim)
+      .map((l) => `${l.livro} (${l.ano})`)
+      .join(', ');
   });
   protected readonly livro = (l: LivroCursado) => (l.nivel ? `${l.livro} (${l.nivel})` : l.livro);
   protected readonly porcento = (v: number | null) => (v === null ? '–' : `${Math.round(v)}%`);

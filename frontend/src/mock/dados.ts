@@ -8,6 +8,7 @@ import { segurancaInicial } from './seguranca-inicial';
 import type { FotoGravada } from './fotos';
 import type { DocumentoGravado } from './documentos';
 import { resultadosIniciais } from './resultados-iniciais';
+import { turmaConcluida } from './turma-concluida';
 import {
   CargoEditavel,
   expandir,
@@ -143,7 +144,7 @@ export interface Banco {
   consentimentos: ConsentimentoGravado[];
 }
 
-export const VERSAO_BANCO = 25;
+export const VERSAO_BANCO = 26;
 const SENHA = 'demo-cca-2027';
 const usuario = (
   colaboradorId: number,
@@ -263,9 +264,19 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 22) secretariaELivrosInfantis(b);
   if (b.versao < 23) pontosDoEspacio(b);
   if (b.versao < 24) turmasComPaises(b);
-  comReposicoes(b);
+  if (b.versao < 25) comReposicoes(b);
+  boletinsNoHistorico(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+/** O histórico já emitido fica como saiu. A turma de exemplo entra junto das que a escola já tem. */
+function boletinsNoHistorico(b: Banco): void {
+  for (const { conteudo: c } of b.documentos)
+    if (c.tipo === 'HISTORICO') {
+      c.boletins = [];
+      c.livros.forEach((l) => (l.semBoletim = false));
+    }
+  turmaConcluida(b);
 }
 function comReposicoes(b: Banco): void {
   b.reposicoes = [];
@@ -464,7 +475,7 @@ export const bancoInicial = (): Banco => {
   const turmas = turmasIniciais(pessoas.alunos, pessoas.equipe);
   for (const t of turmas)
     t.avaliacao = structuredClone(livros.find((l) => l.id === t.livroId)!.ativo);
-  return {
+  const b: Banco = {
     versao: VERSAO_BANCO,
     sessao: null,
     ...segurancaInicial(),
@@ -505,6 +516,8 @@ export const bancoInicial = (): Banco => {
     idiomas: idiomasIniciais(),
     mudancas: [],
   };
+  turmaConcluida(b);
+  return b;
 };
 
 const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];

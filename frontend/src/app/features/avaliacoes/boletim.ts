@@ -13,6 +13,7 @@ import { AvaliacoesService } from './avaliacoes.service';
 import { FolhaBoletim } from './folha-boletim';
 import { Boletim } from './modelos';
 import { NotaPipe } from './nota';
+import { ObservacoesBoletim } from './observacoes-boletim';
 
 /** Boletim do aluno em um livro. O PDF sai pela impressão do navegador até existir o backend (D17). */
 @Component({
@@ -23,12 +24,12 @@ import { NotaPipe } from './nota';
     FolhaBoletim,
     MatButtonModule,
     NotaPipe,
+    ObservacoesBoletim,
     ReactiveFormsModule,
     RouterLink,
     TranslocoDirective,
   ],
   templateUrl: './boletim.html',
-  styleUrl: './boletim.scss',
 })
 export class PaginaBoletim {
   private readonly servico = inject(AvaliacoesService);

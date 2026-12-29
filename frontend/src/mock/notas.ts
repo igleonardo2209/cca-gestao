@@ -552,6 +552,37 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
   };
 }
 
+/**
+ * Todos os boletins do aluno, do primeiro livro ao atual, como saem no papel.
+ * Quem trocou de turma no meio do livro tem um só, o da turma nova, que já traz as notas.
+ */
+export function boletinsDoAluno(b: Banco, alunoId: number, u: UsuarioSimulado): Boletim[] {
+  const desde = (t: TurmaGravada) => {
+    const { inicio } = t.vinculos.filter((v) => v.alunoId === alunoId).at(-1)!;
+    return inicio > t.cicloInicio ? inicio : t.cicloInicio;
+  };
+  const feitos = b.turmas
+    .flatMap(ciclosDe)
+    .filter(
+      (t) =>
+        t.avaliacao && t.vinculos.some((v) => v.alunoId === alunoId && v.saida !== 'TRANSFERENCIA'),
+    );
+  const seguiu = (t: TurmaGravada) =>
+    feitos.some(
+      (x) =>
+        desde(x) > desde(t) &&
+        origens(b, x, alunoId).some((o) => o.id === t.id && o.ciclo === t.ciclo),
+    );
+  return feitos
+    .filter((t) => !seguiu(t))
+    .sort((x, y) => desde(x).localeCompare(desde(y)) || x.id - y.id)
+    .map((t) => {
+      const r = boletim(b, t, alunoId, u);
+      const observacoes = r.observacoes.map((o) => ({ ...o, podeRemover: false }));
+      return { ...r, observacoes, podeObservar: false, alteracoes: null };
+    });
+}
+
 // ───────────── Gravação ─────────────
 
 const doisDecimais = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;

@@ -431,3 +431,12 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - "Não veio" mantém a falta, que pode ser marcada de novo. Falta já reposta precisa ter a reposição corrigida antes de a chamada ser corrigida ou a aula excluída.
 - Falta sem justificativa precisa ser justificada na chamada antes. Se uma correção tira a justificativa, a reposição marcada sai junto.
 - Podem ser repostas as faltas justificadas do ano ou do livro atual, de quem segue estudando o idioma. O professor recebe um aviso quando outra pessoa marca com ele.
+
+### D67 — Histórico escolar com todos os boletins
+- Pedido da escola, 29/12/2026: o histórico traz, no mesmo arquivo, todos os boletins do aluno, do primeiro livro ao atual. O boletim é o mesmo da tela (D51), com as observações.
+- A primeira folha continua em pé, com o resumo; cada boletim sai em uma A4 deitada. O livro em andamento entra com a média parcial.
+- Quem trocou de turma no meio do livro tem um boletim só, o da turma nova, que já traz as notas.
+- Livro feito antes do sistema não tem notas por prova: aparece no resumo, com o aviso "Sem boletim no sistema".
+- Vale a regra da segunda via: o histórico emitido guarda os boletins daquele dia e não muda depois. O emitido antes desta mudança fica como saiu. A anonimização da LGPD limpa também o nome e as observações guardados nele.
+- A demonstração ganhou uma turma concluída (Irlanda, Interchange Intro), para existir aluno com mais de um boletim.
+- No Safari, a impressão com folhas em pé e deitadas no mesmo arquivo não foi testada; se a página não girar, o boletim sai menor, mas inteiro.

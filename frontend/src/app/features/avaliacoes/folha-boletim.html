@@ -6,7 +6,7 @@
 
 @let b = boletim();
 <article
-  *transloco="let t"
+  *transloco="let t; lang: idioma()"
   class="folha"
   [style.--provas]="b.provas.length"
   [style.--criterios]="b.criterios.length"
@@ -48,7 +48,12 @@
       </p>
     </div>
 
-    <div class="rolagem" tabindex="0" role="region" [attr.aria-label]="t('notas.titulo')">
+    <div
+      class="rolagem"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="t('notas.titulo') + ': ' + b.livro"
+    >
       <table>
         <thead>
           <tr>
@@ -162,7 +167,7 @@
           <span>{{ t('boletim.legenda_opcional') }}</span>
         }
       </p>
-      <span>{{ t('boletim.emitido', { data: hoje | dataLocal }) }}</span>
+      <span>{{ t('boletim.emitido', { data: emitido() | dataLocal }) }}</span>
       @if (temEscola()) {
         <p class="escola">
           @if (b.escola.cabecalho) {

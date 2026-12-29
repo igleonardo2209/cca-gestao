@@ -538,6 +538,10 @@ footer {
   :host {
     --piso: 0rem;
   }
+  :host(.anexo) {
+    page: boletim;
+    break-before: page;
+  }
   /* A4 deitada, um pouco mais baixa, para não abrir uma segunda página à toa. */
   .folha {
     /* Cada observação aperta um pouco o resto, até oito, para continuar em uma página. */
