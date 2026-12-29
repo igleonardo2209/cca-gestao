@@ -87,7 +87,7 @@ export class Moldura {
   readonly faixa = input.required<string>();
   readonly idioma = input<IdiomaFolha>('pt-BR');
   readonly deitada = input(false);
-  /** Moldura dourada, arabescos e selo. Só o certificado. */
+  /** Moldura trançada, águia ao fundo e selo. Só o certificado. */
   readonly decorada = input(false);
   /** O miolo é grande: o topo dá lugar a ele. */
   readonly apertada = input(false);

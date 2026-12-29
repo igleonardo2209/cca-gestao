@@ -14,7 +14,7 @@
 - `CLAUDE.md`: a documentação passa a ser atualizada junto com cada pedido.
 
 ### Certificado
-- Mais decorado: moldura dourada, arabescos, águia ao fundo, selo e nome do aluno em letra manuscrita. O texto não mudou.
+- Mais decorado: moldura trançada em azul e vermelho, rosetas nos cantos, águia ao fundo, fita com o livro, selo com louros e nome do aluno em letra manuscrita. O texto não mudou.
 
 ### Tela de entrada
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.

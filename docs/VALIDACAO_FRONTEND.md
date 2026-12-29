@@ -39,6 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| Certificado mais decorado, sem dourado | Moldura trançada, rosetas, águia ao fundo, fita com o livro e selo com louros, em azul e vermelho; cabe sempre em uma folha | D40 |
 | No Espacio Joven, a prova escrita de cada unidade vale um valor diferente | O livro pode ter pontos e mínimo próprios em cada prova, sempre somando 100. Os valores dos cinco livros já estão preenchidos | D50, D54 |
 | Nesses livros, o professor decide como dividir o resto dos pontos | Tela "Divisão dos pontos" na unidade, antes de lançar notas | D54 |
 | Todos os boletins com a aparência da imagem enviada | Boletim refeito no modelo, na tela, na impressão e no PDF | D51 |

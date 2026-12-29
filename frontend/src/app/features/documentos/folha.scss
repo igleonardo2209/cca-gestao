@@ -23,10 +23,9 @@ dd {
   }
 }
 .nome.manuscrito {
-  /* Linha dourada com um losango no meio. */
+  /* Linha com uma estrela no meio. */
   position: relative;
   padding-bottom: 0.1em;
-  border-bottom-color: #c99a2e;
   font-family: 'Great Vibes', cursive;
   font-size: 3.3em;
   font-weight: 400;
@@ -37,11 +36,11 @@ dd {
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: 0.2em;
-    height: 0.2em;
-    background: #c99a2e;
-    box-shadow: 0 0 0 0.05em #fff;
-    transform: translate(-50%, 50%) rotate(45deg);
+    width: 1.1em;
+    height: 0.5em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -3 26 25'%3E%3Cpath fill='%23c8141e' stroke='%23fff' stroke-width='5' paint-order='stroke' d='M10 0l2.4 7.300h7.600l-6.200 4.500 2.400 7.200-6.200-4.500-6.200 4.500 2.400-7.200L0 7.300h7.600z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transform: translate(-50%, 50%);
   }
   &.longo {
     font-size: 2.2em;

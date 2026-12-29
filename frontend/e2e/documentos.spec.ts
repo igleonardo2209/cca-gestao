@@ -159,3 +159,43 @@ test('certificado de resultado que mudou não pode ser impresso', async ({ page 
   await expect(page.getByText('Sem validade', { exact: true })).toBeVisible();
   await semProblemas(page);
 });
+
+test('certificado com nome e textos no limite ainda cabe em uma página', async ({ page }, info) => {
+  test.skip(info.project.name !== 'computador', 'O papel é o mesmo em qualquer tela');
+  await entrarComo(page, 'Direção');
+  await page.evaluate(() => {
+    const banco = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    const { instituicao, documentos } = banco.configuracao;
+    Object.assign(instituicao, {
+      responsavel: 'Maria Aparecida Exemplo dos Santos',
+      cargoResponsavel: 'Diretora pedagógica',
+      informacoes: 'Informação institucional. '.repeat(40).slice(0, 1000),
+    });
+    documentos.certificados = [
+      'razaoSocial',
+      'cnpj',
+      'endereco',
+      'contato',
+      'responsavel',
+      'informacoes',
+    ];
+    documentos.cabecalho = 'Texto de cabeçalho. '.repeat(20).slice(0, 300);
+    documentos.rodape = 'Texto de rodapé da escola. '.repeat(12).slice(0, 300);
+    Object.assign(
+      banco.alunos.find((a: { id: number }) => a.id === 2),
+      {
+        nome: 'Maximiliano Bartolomeu Fernandes de Albuquerque Cavalcanti e Vasconcelos Neto',
+        cpf: '11144477735',
+      },
+    );
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(banco);
+  });
+  await page.goto('/documentos/novo?aluno=2');
+  await page.getByRole('radio', { name: /Certificado/ }).check();
+  await page.getByRole('button', { name: 'Emitir e numerar' }).click();
+  await expect(folha(page).getByText('No. 0001/2027')).toBeVisible();
+  await expect(folha(page).getByText(/Maximiliano Bartolomeu/)).toBeVisible();
+  await expect(folha(page).getByText(/CPF 111\.444\.777-35/)).toBeVisible();
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type \/Page\b(?!s)/g)).toHaveLength(1);
+});

@@ -225,7 +225,7 @@ export class FolhaDocumento {
   protected readonly registro = computed(() => {
     const { codigo, nascimento, cpf } = this.documento().aluno;
     const nasceu = `born ${porExtenso(nascimento, 'en-US')}`;
-    return [`ID ${codigo}`, nasceu, cpf && `CPF ${this.cpf()}`].filter(Boolean).join(' · ');
+    return `ID ${codigo} · ${nasceu}` + (cpf ? `\nCPF ${this.cpf()}` : '');
   });
   /** O livro, no certificado; nos outros, os cursos do aluno. */
   protected readonly faixa = computed(() => {
