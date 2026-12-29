@@ -499,6 +499,7 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
   const resultados = colunas.map((c, i) => julgar(t, id, provas[i], c));
   const usadas = new Set(colunas.flat().flatMap((c) => c.avaliacoes.map((a) => a.id)));
   const final = resultadoFinal(b, t, id);
+  const saiu = t.vinculos.filter((v) => v.alunoId === id).at(-1)?.fim;
   const observar = 'boletim:observar' in permissoesDe(b, u) && emAberto(t);
   const todas = permissoesDe(b, u)['boletim:observar'] === 'TODOS';
   return {
@@ -510,7 +511,9 @@ function boletim(b: Banco, t: TurmaGravada, alunoId: number, u: UsuarioSimulado)
     livro: livro.nome,
     nivel: livro.nivel,
     professor: nomeDe(b, t.professorId),
-    ano: final?.ano ?? Math.max(t.ano, new Date().getFullYear()),
+    // Quem saiu no meio do livro fica no ano em que saiu.
+    ano:
+      final?.ano ?? (saiu ? Number(saiu.slice(0, 4)) : Math.max(t.ano, new Date().getFullYear())),
     mediaMinima: t.avaliacao.mediaMinima,
     provas,
     criterios: t.avaliacao.criterios.map((c, i) => ({

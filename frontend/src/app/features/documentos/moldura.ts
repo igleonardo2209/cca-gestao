@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { ambiente } from '../../config/ambiente';
 import { paginaSemMargem } from '../../shared/pagina-sem-margem';
+import { Canto } from './canto';
 import { Documento } from './modelos';
 
 const TEXTOS = {
@@ -18,12 +19,13 @@ export const porExtenso = (d: string, idioma: IdiomaFolha) =>
  */
 @Component({
   selector: 'cca-moldura',
+  imports: [Canto],
   host: { '[class.deitada]': 'deitada()' },
   template: `
     @let d = documento();
     <article class="folha" [lang]="idioma()" [class.compacto]="compacto()">
-      <span class="canto cima" aria-hidden="true"></span>
-      <span class="canto baixo" aria-hidden="true"></span>
+      <cca-canto class="canto cima" />
+      <cca-canto class="canto baixo" />
       <div class="miolo">
         <div class="bloco">
           <img

@@ -58,15 +58,6 @@
   position: absolute;
   width: var(--canto);
   height: var(--canto);
-  background: linear-gradient(
-    135deg,
-    var(--azul) 0 33%,
-    #fff 33% 34.5%,
-    var(--vermelho) 34.5% 42%,
-    #fff 42% 43.5%,
-    var(--azul) 43.5% 45.5%,
-    transparent 45.5%
-  );
 }
 .cima {
   top: 0;

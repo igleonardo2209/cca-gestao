@@ -639,7 +639,7 @@ T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
   await f.entrar('Direção');
   await f.achar('titulo', 'Alunos por turma');
   await f.ok('dashboard');
-  await f.conta('cca-grafico svg', null, 6);
+  await f.conta('cca-grafico svg', null, 7);
   await f.foto('dashboard');
   await f.tocar('botao', 'Personalizar');
   await f.tocar('botao', 'Remover: Alunos inativos');
@@ -892,7 +892,7 @@ T['documentos: declaração, certificado e histórico'] = async (f) => {
   await f.tocar('campo', /^Histórico/);
   await f.tocar('botao', 'Emitir e numerar');
   await f.achar('texto', 'Nº 0002/2027');
-  await f.achar('texto', /Acompanham 2 boletins/);
+  await f.achar('texto', /Acompanham os boletins de/);
   await f.achar('titulo', 'Boletim escolar');
   await f.ok('histórico');
   await f.foto('documento-historico');

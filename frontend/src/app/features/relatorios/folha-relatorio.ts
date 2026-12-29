@@ -12,6 +12,7 @@ import {
 
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ambiente } from '../../config/ambiente';
+import { Canto } from '../documentos/canto';
 import { CelulasRelatorio } from './celulas';
 import { ColunaRelatorio, LinhaRelatorio, Relatorio } from './modelos';
 
@@ -42,7 +43,7 @@ export function repartir(alturas: number[], primeira: number, demais: number): n
  */
 @Component({
   selector: 'cca-folha-relatorio',
-  imports: [TranslocoDirective],
+  imports: [Canto, TranslocoDirective],
   host: { class: 'deitada', '[class.medindo]': '!divisao()' },
   templateUrl: './folha-relatorio.html',
   styleUrls: ['../documentos/moldura.scss', './folha-relatorio.scss'],

@@ -39,7 +39,7 @@ test('declarações: escolher aluno, conferir a prévia e emitir', async ({ page
   await expect(folha(page).getByText('Nº 0001/2027')).toBeVisible();
 });
 
-test('certificado em uma página; histórico com todos os boletins, um por página', async ({
+test('certificado em uma página; histórico com os boletins, uma página por ano letivo', async ({
   page,
 }, info) => {
   await entrarComo(page, 'Direção');
@@ -76,7 +76,7 @@ test('certificado em uma página; histórico com todos os boletins, um por pági
   await expect(folha(page).getByRole('cell', { name: 'Aprovação' })).toBeVisible();
   await page.getByRole('button', { name: 'Issue and number' }).click();
   await expect(folha(page).getByText('Nº 0002/2027')).toBeVisible();
-  // A folha do histórico e um boletim por livro, em português mesmo com a tela em inglês.
+  // A folha do histórico e uma folha por ano letivo, tudo em pé, em português mesmo com a tela em inglês.
   const boletins = page.locator('cca-folha-boletim');
   await expect(boletins).toHaveCount(2);
   await expect(boletins.nth(0)).toContainText('Interchange Intro');
@@ -86,10 +86,40 @@ test('certificado em uma página; histórico com todos os boletins, um por pági
   await semProblemas(page);
   if (info.project.name === 'computador') {
     expect(await paginas()).toEqual({ n: 3, deitada: false });
-    // No papel, o boletim ocupa a A4 deitada inteira, e não a largura da primeira folha.
-    await page.emulateMedia({ media: 'print' });
-    const largura = await boletins.nth(0).evaluate((e) => e.getBoundingClientRect().width);
-    expect(Math.round((largura * 25.4) / 96)).toBe(297);
+    // Livros do mesmo ano dividem a página, mesmo com muitas observações.
+    for (const [livros, observacoes] of [
+      [2, 1],
+      [3, 2],
+      [4, 3],
+      [1, 8],
+    ]) {
+      await page.evaluate(
+        ([n, obs]) => {
+          const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+          const c = b.documentos.find(
+            (d: { conteudo: { tipo: string } }) => d.conteudo.tipo === 'HISTORICO',
+          ).conteudo;
+          const texto = 'Participa bem das aulas e melhorou muito na conversação. '.repeat(4);
+          c.boletins = Array.from({ length: n }, (_, i) => ({
+            ...c.boletins[0],
+            turmaId: `9${i}`,
+            observacoes: Array.from({ length: obs }, (_, id) => ({
+              id,
+              texto,
+              por: 'Daniel Nunes',
+              em: '2027-03-01T12:00:00.000Z',
+              podeRemover: false,
+            })),
+          }));
+          localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+        },
+        [livros, observacoes],
+      );
+      await page.reload();
+      await expect(boletins).toHaveCount(1);
+      await expect(boletins.getByRole('table')).toHaveCount(livros);
+      expect(await paginas()).toEqual({ n: 2, deitada: false });
+    }
   }
 });
 

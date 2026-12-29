@@ -171,6 +171,15 @@ describe('documentos', () => {
     }
   });
 
+  it('quem saiu no meio do livro fica no ano em que saiu', () => {
+    const t = b.turmas.find((x) => x.id === 3)!;
+    t.cicloInicio = '2026-02-01';
+    const v = t.vinculos.find((x) => x.alunoId === 9)!;
+    Object.assign(v, { inicio: '2026-02-01', fim: '2026-08-10', saida: 'RETIRADA' });
+    const { boletins } = conteudo(emitir({ alunoId: 9, tipo: 'HISTORICO' }), 'HISTORICO');
+    expect(boletins.map((x) => [x.turmaId, x.ano])).toEqual([['3', 2026]]);
+  });
+
   it('histórico emitido não muda com notas novas, e não guarda a logo', () => {
     b.configuracao.instituicao.logo = 'data:image/png;base64,AAAA';
     b.observacoes.push({

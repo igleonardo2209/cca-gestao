@@ -434,9 +434,10 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 
 ### D67 — Histórico escolar com todos os boletins
 - Pedido da escola, 29/12/2026: o histórico traz, no mesmo arquivo, todos os boletins do aluno, do primeiro livro ao atual. O boletim é o mesmo da tela (D51), com as observações.
-- A primeira folha continua em pé, com o resumo; cada boletim sai em uma A4 deitada. O livro em andamento entra com a média parcial.
+- Ajuste da escola no mesmo dia: o documento inteiro é em pé, com uma página por ano letivo. Os livros feitos no mesmo ano dividem a página, e o tamanho se ajusta para caber. O livro em andamento entra com a média parcial. O boletim avulso continua deitado, no modelo aprovado (D51).
+- Quem saiu no meio de um livro tem o boletim no ano em que saiu.
+- Os cantos das folhas passaram a ser formas de cor cheia (`canto.ts`), e não um degradê: alguns leitores de PDF borravam o degradê, e a borda vermelha ficava rosa. Vale para todos os documentos e relatórios.
 - Quem trocou de turma no meio do livro tem um boletim só, o da turma nova, que já traz as notas.
 - Livro feito antes do sistema não tem notas por prova: aparece no resumo, com o aviso "Sem boletim no sistema".
 - Vale a regra da segunda via: o histórico emitido guarda os boletins daquele dia e não muda depois. O emitido antes desta mudança fica como saiu. A anonimização da LGPD limpa também o nome e as observações guardados nele.
 - A demonstração ganhou uma turma concluída (Irlanda, Interchange Intro), para existir aluno com mais de um boletim.
-- No Safari, a impressão com folhas em pé e deitadas no mesmo arquivo não foi testada; se a página não girar, o boletim sai menor, mas inteiro.

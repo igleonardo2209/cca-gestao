@@ -3,7 +3,6 @@ import { Component, computed, input } from '@angular/core';
 import { mascarar } from '../../shared/formatos';
 import { FolhaBoletim } from '../avaliacoes/folha-boletim';
 import { NotaPipe } from '../avaliacoes/nota';
-import { ObservacoesBoletim } from '../avaliacoes/observacoes-boletim';
 import { Documento, LivroCursado, TipoDocumento } from './modelos';
 import { Moldura, porExtenso } from './moldura';
 
@@ -29,7 +28,7 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
  */
 @Component({
   selector: 'cca-folha-documento',
-  imports: [FolhaBoletim, Moldura, NgTemplateOutlet, NotaPipe, ObservacoesBoletim],
+  imports: [FolhaBoletim, Moldura, NgTemplateOutlet, NotaPipe],
   template: `
     @let d = documento();
     @let c = d.conteudo;
@@ -186,15 +185,12 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
               }
             </p>
           }
-          @if (c.boletins.length) {
+          @if (anos().length === 1) {
+            <p>Acompanha o boletim de {{ anos()[0].ano }}, na próxima folha.</p>
+          } @else if (anos().length) {
             <p>
-              {{
-                c.boletins.length === 1
-                  ? 'Acompanha 1 boletim, na próxima folha.'
-                  : 'Acompanham ' +
-                    c.boletins.length +
-                    ' boletins, um por livro, nas próximas folhas.'
-              }}
+              Acompanham os boletins de {{ anos()[0].ano }} a {{ anos().at(-1)!.ano }}, uma folha
+              por ano letivo.
             </p>
           }
           @if (semBoletim(); as livros) {
@@ -203,14 +199,8 @@ const EM_INGLES: Record<string, string> = { Inglês: 'English', Espanhol: 'Spani
         }
       }
     </cca-moldura>
-    @if (c.tipo === 'HISTORICO') {
-      @for (b of c.boletins; track b.turmaId) {
-        <cca-folha-boletim [boletim]="b" [anexo]="d.data">
-          @if (b.observacoes.length) {
-            <cca-observacoes-boletim [observacoes]="b.observacoes" idioma="pt-BR" />
-          }
-        </cca-folha-boletim>
-      }
+    @for (a of anos(); track a.ano) {
+      <cca-folha-boletim [boletins]="a.boletins" [anexo]="d.data" />
     }
   `,
   styleUrl: './folha.scss',
@@ -249,6 +239,14 @@ export class FolhaDocumento {
   protected readonly longo = computed(() => {
     const c = this.documento().conteudo;
     return c.tipo === 'HISTORICO' && c.livros.length > 8;
+  });
+  /** Os boletins do histórico: uma folha por ano letivo, com todos os livros do ano. */
+  protected readonly anos = computed(() => {
+    const c = this.documento().conteudo;
+    const boletins = c.tipo === 'HISTORICO' ? c.boletins : [];
+    return [...new Set(boletins.map((b) => b.ano))]
+      .sort((x, y) => x - y)
+      .map((ano) => ({ ano, boletins: boletins.filter((b) => b.ano === ano) }));
   });
   protected readonly semBoletim = computed(() => {
     const c = this.documento().conteudo;

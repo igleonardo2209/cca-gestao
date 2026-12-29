@@ -2,8 +2,8 @@
   @let r = relatorio();
   @for (p of paginas(); track $index) {
     <article class="folha" [class.compacto]="p.primeira" [class.seguinte]="!p.primeira">
-      <span class="canto cima" aria-hidden="true"></span>
-      <span class="canto baixo" aria-hidden="true"></span>
+      <cca-canto class="canto cima" />
+      <cca-canto class="canto baixo" />
       <div class="miolo">
         <div class="bloco">
           <img

@@ -105,6 +105,10 @@
   right: calc(4 * var(--u));
   width: calc(342 * var(--u));
 }
+/* Na folha deitada há um livro só, e as peças dele ficam direto na folha. */
+.livro {
+  display: contents;
+}
 p,
 h1,
 dl,
@@ -200,6 +204,7 @@ h1 {
   }
   dt {
     align-self: end;
+    font-size: inherit;
   }
   dd {
     font-size: max(var(--piso), calc(26 * var(--u)));
@@ -437,6 +442,98 @@ footer {
   }
 }
 
+/* Histórico: em pé, com os livros do ano um embaixo do outro. A largura da tabela é a da folha. */
+@container (min-width: 700.02px) {
+  .em-pe {
+    --u: calc(100cqw / (1086 * var(--escala)));
+    --m: calc(100cqw / 1086);
+    aspect-ratio: 210 / 296;
+
+    header {
+      padding: 0 calc(190 * var(--u)) 0 calc(20 * var(--u));
+    }
+    .aguia {
+      width: calc(215 * var(--u));
+    }
+    .logo {
+      width: calc(275 * var(--u));
+      height: calc(110 * var(--u));
+    }
+    .titulo {
+      margin-left: calc(30 * var(--u));
+      padding-left: calc(30 * var(--u));
+      white-space: nowrap;
+
+      p::before,
+      p::after {
+        width: calc(60 * var(--u));
+      }
+    }
+    h1 {
+      font-size: calc(42 * var(--u));
+    }
+    .livro {
+      display: grid;
+      gap: calc(12 * var(--u));
+    }
+    th,
+    td {
+      height: calc(var(--linha) * var(--u));
+    }
+    th:first-child {
+      width: 20%;
+      padding-left: calc(20 * var(--u));
+    }
+    td {
+      font-size: max(var(--piso), min(calc(28 * var(--u)), calc(78cqw / var(--provas) / 3)));
+    }
+    thead th:not(:first-child) {
+      font-size: max(var(--piso), min(calc(19 * var(--u)), calc(78cqw / var(--provas) / 4.9)));
+    }
+    .total td {
+      font-size: max(var(--piso), min(calc(32 * var(--u)), calc(78cqw / var(--provas) / 3)));
+    }
+    td small {
+      font-size: max(var(--piso), min(calc(16 * var(--u)), calc(78cqw / var(--provas) / 4)));
+    }
+    .resumo {
+      grid-template-columns: 24fr 44fr 32fr;
+      white-space: nowrap;
+
+      > div,
+      > div:last-child {
+        padding-left: calc(24 * var(--u));
+        column-gap: calc(18 * var(--u));
+      }
+      .icone {
+        width: calc(54 * var(--u));
+      }
+    }
+    .contagem {
+      font-size: max(var(--piso), calc(18 * var(--u)));
+    }
+    .contagem span + span::before {
+      margin: 0 calc(6 * var(--u));
+    }
+    .etiqueta {
+      padding-inline: calc(18 * var(--u));
+      font-size: max(var(--piso), calc(25 * var(--u)));
+    }
+    .assinaturas {
+      padding-inline: calc(20 * var(--u));
+      gap: 0 calc(80 * var(--u));
+    }
+    footer {
+      gap: calc(6 * var(--u)) calc(22 * var(--u));
+      padding: 0 calc(16 * var(--u));
+    }
+    .legenda {
+      gap: 0 calc(14 * var(--u));
+      font-size: max(var(--piso), calc(16 * var(--u)));
+    }
+  }
+}
+
 /* Celular: as mesmas peças, uma embaixo da outra. */
 @container (max-width: 700px) {
   .folha {
@@ -444,6 +541,11 @@ footer {
     --m: calc(100cqw / 760);
     --piso: 0.875rem;
     aspect-ratio: auto;
+  }
+  .livro {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
   }
   .papel {
     gap: 16px;
@@ -539,7 +641,6 @@ footer {
     --piso: 0rem;
   }
   :host(.anexo) {
-    page: boletim;
     break-before: page;
   }
   /* A4 deitada, um pouco mais baixa, para não abrir uma segunda página à toa. */
@@ -547,6 +648,10 @@ footer {
     /* Cada observação aperta um pouco o resto, até oito, para continuar em uma página. */
     --u: calc(100cqw / (1536 + 55 * var(--observacoes)));
     aspect-ratio: 297 / 208;
+  }
+  .em-pe {
+    --u: calc(100cqw / (1086 * var(--escala)));
+    aspect-ratio: 210 / 296;
   }
   .rolagem {
     overflow: visible;
