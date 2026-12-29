@@ -56,7 +56,7 @@ test('rever pelo menu, ir a um assunto e abrir a tela', async ({ page, isMobile 
   const janela = page.getByRole('dialog', { name: 'Tutorial' });
   await janela
     .getByLabel('Ir para o assunto')
-    .selectOption({ label: '10. Documentos e relatórios' });
+    .selectOption({ label: '11. Documentos e relatórios' });
   await expect(janela.getByText(/saem em PDF ou Excel/)).toBeVisible();
   await semProblemas(page);
   await janela.getByRole('button', { name: 'Abrir esta tela' }).click();
