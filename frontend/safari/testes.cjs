@@ -1132,7 +1132,7 @@ T['Conversation Club'] = async (f) => {
 
 T['Conversation Club no início do professor'] = async (f) => {
   await f.entrar('Professor');
-  await f.achar('titulo', 'Seu Conversation Club');
+  await f.achar('titulo', 'Sua Conversation Club');
   await f.ok('início');
   await f.foto('clube-professor');
   await f.tocar('link', /^Abrir Conversation Club/);

@@ -258,7 +258,7 @@
     "campo_desconhecido": "O sistema não conhece estes campos entre colchetes: {{campos}}.",
     "copia_tipo": "A cópia precisa ser PDF, JPG ou PNG.",
     "usuario_em_uso": "Este nome de usuário já é usado em outro acesso.",
-    "pontos_do_clube": "Estes pontos vêm da presença no Conversation Club.",
+    "pontos_do_clube": "Estes pontos vêm da presença na Conversation Club.",
     "encontro_repetido": "Este professor já tem um encontro neste horário.",
     "encontro_com_presenca": "A presença já foi salva: o idioma não muda e o dia não pode ser futuro.",
     "encontro_futuro": "A presença só pode ser marcada no dia do encontro ou depois."
@@ -1712,8 +1712,8 @@
     "champions:editar": "Alterar as formas de pontuar do CCA Champions",
     "gerador:ver": "Gerar e imprimir documentos de aula",
     "gerador:editar": "Pedir materiais e livros no gerador",
-    "clube:ver": "Ver o Conversation Club",
-    "clube:marcar": "Criar encontros do Conversation Club e marcar a presença"
+    "clube:ver": "Ver a Conversation Club",
+    "clube:marcar": "Criar encontros da Conversation Club e marcar a presença"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -2269,7 +2269,7 @@
     "c_tema": "Tema",
     "c_presentes": "Presentes",
     "c_vencedores": "Vencedores",
-    "c_doClube": "Origem no Conversation Club"
+    "c_doClube": "Origem na Conversation Club"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2460,7 +2460,7 @@
     "conta_3": "Veja em quais aparelhos você está conectado e saia dos que não usa.",
     "fim_1": "Para rever o tutorial, toque aqui. No celular, toque no seu nome e depois em Central de ajuda.",
     "documentos_3": "Aqui você imprime lista de presença, diário, tabela de notas e calendário. Escolha a turma e o resto se preenche.",
-    "escola_6": "No Conversation Club, crie o encontro, pesquise o nome e marque quem veio. Os pontos vão sozinhos para o CCA Champions."
+    "escola_6": "Na Conversation Club, crie o encontro, pesquise o nome e marque quem veio. Os pontos vão sozinhos para o CCA Champions."
   },
   "busca_geral": {
     "rotulo": "Busca geral",
@@ -2779,8 +2779,8 @@
     "remover_texto": "Os pontos já lançados continuam valendo.",
     "sem_criterios": "Nenhuma forma de pontuar cadastrada.",
     "trimestre_atual": "Classificação deste trimestre",
-    "do_clube": "{{n}} no Conversation Club desta semana: +{{pontos}} pontos.",
-    "do_clube_nada": "Vem da presença no Conversation Club. Nada nesta semana.",
+    "do_clube": "{{n}} na Conversation Club desta semana: +{{pontos}} pontos.",
+    "do_clube_nada": "Vem da presença na Conversation Club. Nada nesta semana.",
     "abrir_clube": "Abrir Conversation Club",
     "a_mao": "Lançado à mão"
   },
@@ -2906,6 +2906,6 @@
     "desmarcado": "Presença de {{nome}} retirada.",
     "tirar": "Tirar",
     "presentes": "Presentes",
-    "seu": "Seu Conversation Club"
+    "seu": "Sua Conversation Club"
   }
 }

@@ -48,7 +48,7 @@ test('secretaria cria um encontro, marca a presença e os pontos vão para o Cha
   await page.goto('/champions');
   await page.getByRole('button', { name: /Colômbia/ }).click();
   const presenca = page.getByRole('group', { name: /Presença/ });
-  await expect(presenca.getByText(/no Conversation Club desta semana/)).toBeVisible();
+  await expect(presenca.getByText(/na Conversation Club desta semana/)).toBeVisible();
   await expect(presenca.getByRole('button')).toHaveCount(0);
   await semProblemas(page);
 });
@@ -118,7 +118,7 @@ test('o encontro marcado pela secretaria aparece no início do professor e abre 
   await page.getByRole('menuitem', { name: 'Sair' }).click();
   await expect(page.getByRole('button', { name: 'Professor', exact: true })).toBeVisible();
   await entrarComo(page, 'Professor');
-  await expect(page.getByRole('heading', { name: 'Seu Conversation Club' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sua Conversation Club' })).toBeVisible();
   await semProblemas(page);
   await page.getByRole('link', { name: /^Abrir Conversation Club: Festas pelo mundo/ }).click();
   await expect(page.getByRole('heading', { name: 'Festas pelo mundo' })).toBeVisible();
