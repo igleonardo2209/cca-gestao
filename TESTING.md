@@ -16,13 +16,13 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 29/12/2026
 
-Última versão publicada no link da equipe, com a logo centralizada na tela de entrada:
+Última versão publicada no link da equipe, com a Conversation Club:
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 426 aprovados |
-| Navegador, computador, tablet e celular | 554 aprovados e 1 pulado |
-| Motor do Safari | 66 aprovados |
+| Regras (`npm test`) | 444 aprovados |
+| Navegador, computador, tablet e celular | 569 aprovados e 1 pulado |
+| Motor do Safari | 68 aprovados |
 
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
