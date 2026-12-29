@@ -1004,7 +1004,10 @@ T['tutorial: rever pelo menu'] = async (f) => {
   await f.ok('abertura');
   await f.foto('tutorial-abertura');
   await f.tocar('botao', 'Começar o passeio');
-  const total = Number((await (await f.achar('texto', /^Passo 1 de/)).getText()).split(' ')[3]);
+  // `textContent`: logo depois da troca, o motor às vezes ainda devolve o texto visível vazio.
+  const passo = await f.achar('texto', /^Passo 1 de \d+$/);
+  const total = Number((await passo.getAttribute('textContent')).trim().split(' ')[3]);
+  if (!(total > 20)) throw Error(`total de paradas: ${total}`);
   await f.ok('primeira parada');
   await f.foto('tutorial-menu-destaque');
   for (let i = 1; i < total; i++) {
