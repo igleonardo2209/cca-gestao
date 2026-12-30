@@ -2964,7 +2964,7 @@
     "venceu": "Venceu a dinâmica",
     "pontos": "Pontos para as turmas",
     "buscar": "Pesquisar aluno",
-    "buscar_dica": "Digite o nome. A busca olha todas as turmas.",
+    "buscar_dica": "Digite o começo do nome. A busca olha todas as turmas.",
     "escolha": "Escolha o aluno e a presença já fica salva. Cada uma vale {{n}} pontos para a turma.",
     "nao_achou": "Nenhum aluno com este nome.",
     "ja_marcado": "já marcado",

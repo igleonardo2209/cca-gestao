@@ -80,14 +80,15 @@ export class PaginaEncontro {
   protected readonly termo = signal('');
   protected readonly vazio = () => '';
 
-  /** Por pedaços do nome ou da turma, em qualquer ordem e sem ligar para acento. */
+  /** Só nomes que começam com o que foi digitado, em ordem alfabética e sem ligar para acento. */
   protected readonly achados = computed(() => {
-    const partes = simplificar(this.termo()).split(/\s+/).filter(Boolean);
+    const inicio = simplificar(this.termo()).trimStart().replace(/\s+/g, ' ');
     const d = this.dados();
-    if (!partes.length || !d) return [];
+    if (!inicio || !d) return [];
     const vieram = new Set(d.presentes.map((a) => a.id));
     return d.alunos
-      .filter((a) => partes.every((p) => simplificar(`${a.nome} ${a.turma}`).includes(p)))
+      .filter((a) => simplificar(a.nome).startsWith(inicio))
+      .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'))
       .slice(0, MAX_ACHADOS)
       .map((a) => ({ ...a, marcado: vieram.has(a.id) }));
   });

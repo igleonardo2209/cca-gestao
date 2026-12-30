@@ -2964,7 +2964,7 @@
     "venceu": "Won the activity",
     "pontos": "Points for the classes",
     "buscar": "Search student",
-    "buscar_dica": "Type a name. The search covers every class.",
+    "buscar_dica": "Type the start of the name. The search covers every class.",
     "escolha": "Pick the student and attendance is saved right away. Each one earns {{n}} points for the class.",
     "nao_achou": "No student with this name.",
     "ja_marcado": "already marked",

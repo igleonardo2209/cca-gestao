@@ -39,6 +39,7 @@
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 
 ### Corrigido
+- Conversation Club: a busca do aluno mostra só os nomes que começam com as letras digitadas, em ordem alfabética. Antes, também achava pelo sobrenome e pela turma.
 - Conversation Club: quem digitava o nome e apertava Enter muito rápido não marcava a presença, e o nome seguinte se juntava ao anterior.
 - Telas com notas ficavam lentas com muitas turmas.
 - Folha dos relatórios: linhas podiam passar do fim da página quando uma coluna tinha a largura exata do texto.

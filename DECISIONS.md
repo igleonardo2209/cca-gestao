@@ -507,7 +507,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 ### D74 — Conversation Club
 - Pedido da escola em 29/12/2026: aula de conversação com presença, que dá pontos à turma no CCA Champions.
 - Cada encontro tem dia, horário, idioma, professor e tema opcional, como na folha da escola, e junta alunos de todas as turmas ativas. Pode ser marcado antes; a presença, só no dia ou depois.
-- A presença é marcada pela busca do nome, que olha todas as turmas. Escolher o aluno já salva; não há botão de salvar. Quem estuda dois idiomas pontua para a turma do idioma do encontro.
+- A presença é marcada pela busca do nome, que olha todas as turmas. A pedido da escola, aparecem só os nomes que começam com as letras digitadas, na mesma sequência e em ordem alfabética: sobrenome e turma não entram, e acento não atrapalha. Escolher o aluno já salva; não há botão de salvar. Quem estuda dois idiomas pontua para a turma do idioma do encontro.
 - Cada aluno presente vale 10 pontos para a turma dele, e cada vencedor da dinâmica, mais 5: os valores que já existiam no Champions, que continuam editáveis. Mudar o valor não muda encontro já registrado.
 - **Os pontos são calculados da presença, não copiados.** Corrigir ou excluir o encontro corrige a classificação. Por isso as duas formas de pontuar não podem mais ser removidas nem lançadas à mão, a não ser em turma sem aluno cadastrado, por quantidade. O que já tinha sido lançado à mão continua valendo e pode ser diminuído.
 - Escolha da escola: direção, coordenação e secretaria marcam qualquer encontro; o professor, só os que ele dá, e ali vê nome e turma de todos os alunos, sem mais nada.

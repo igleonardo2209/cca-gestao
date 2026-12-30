@@ -26,7 +26,7 @@ test('secretaria cria um encontro, marca a presença e os pontos vão para o Cha
     await expect(busca).toHaveValue('');
   };
   await marcar('gabri', 'Gabriela Souto');
-  await marcar('ana col', 'Ana Clara Moura');
+  await marcar('ana cl', 'Ana Clara Moura');
   await expect(page.getByRole('heading', { name: 'Presentes (2)' })).toBeVisible();
   // Quem já veio aparece na busca, mas não entra de novo.
   await busca.fill('gabri');
@@ -71,6 +71,34 @@ test('marca pelo teclado, uma pessoa atrás da outra, e tira quem entrou por eng
   await page.getByRole('button', { name: 'Tirar: Érica Lima' }).click();
   await expect(page.getByRole('heading', { name: 'Presentes (1)' })).toBeVisible();
   await expect(busca).toBeFocused();
+});
+
+test('a busca mostra só os nomes que começam com as letras digitadas', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/conversation-club/5');
+  const busca = page.getByRole('combobox', { name: 'Pesquisar aluno' });
+  const nomes = page.getByRole('option').locator('strong');
+  for (const letras of ['c', 'ca', 'CA', 'm']) {
+    await busca.fill(letras);
+    // Espera a lista trocar: todos os nomes começam com as letras.
+    await expect
+      .poll(async () => {
+        const lista = await nomes.allInnerTexts();
+        return (
+          lista.length > 0 &&
+          lista.every((n) => n.toLowerCase().startsWith(letras.toLowerCase())) &&
+          lista.join() === [...lista].sort((a, b) => a.localeCompare(b, 'pt-BR')).join()
+        );
+      })
+      .toBe(true);
+  }
+  // Sobrenome e turma não entram na busca; acento e espaço a mais não atrapalham.
+  for (const texto of ['souto', 'colombia']) {
+    await busca.fill(texto);
+    await expect(page.getByText('Nenhum aluno com este nome.')).toBeVisible();
+  }
+  await busca.fill(' erica  li');
+  await expect(nomes).toHaveText(['Érica Lima']);
 });
 
 test('Enter antes de a sugestão ficar marcada também marca a presença', async ({ page }) => {

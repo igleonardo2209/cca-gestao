@@ -2964,7 +2964,7 @@
     "venceu": "Ganó la dinámica",
     "pontos": "Puntos para los grupos",
     "buscar": "Buscar alumno",
-    "buscar_dica": "Escribe el nombre. La búsqueda abarca todos los grupos.",
+    "buscar_dica": "Escribe el comienzo del nombre. La búsqueda abarca todos los grupos.",
     "escolha": "Elige al alumno y la asistencia queda guardada. Cada una vale {{n}} puntos para el grupo.",
     "nao_achou": "Ningún alumno con este nombre.",
     "ja_marcado": "ya marcado",
