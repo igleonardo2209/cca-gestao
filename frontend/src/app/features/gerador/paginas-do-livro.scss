@@ -81,6 +81,10 @@ ul {
 @media (min-width: 1100px) {
   :host {
     grid-template-columns: 360px minmax(0, 1fr);
+
+    > cca-estante {
+      grid-column: 1 / -1;
+    }
   }
   section.cartao {
     position: sticky;

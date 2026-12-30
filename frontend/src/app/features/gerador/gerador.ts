@@ -21,6 +21,7 @@ import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { dataValida, hojeIso } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
+import { PdfDoLivro } from '../materiais/modelos';
 import { DatasMarcadas } from './datas-marcadas';
 import { FolhaImpressa } from './folha-impressa';
 import { emPe } from './folhas';
@@ -244,6 +245,11 @@ export class PaginaGerador {
   protected tirarTema(d: string): void {
     this.temas.update((l) => l.filter((x) => x !== d));
     this.semTema.update((l) => [...l, d]);
+  }
+  protected receberPdf(id: number, pdf: PdfDoLivro): void {
+    this.painel.update(
+      (p) => p && { ...p, livros: p.livros.map((l) => (l.id === id ? { ...l, pdf } : l)) },
+    );
   }
   protected guardar(p: PainelGerador): void {
     this.painel.set(p);

@@ -5,6 +5,7 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   resource,
   signal,
 } from '@angular/core';
@@ -20,6 +21,8 @@ import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
 import { paginaSemMargem } from '../../shared/pagina-sem-margem';
 import { PdfDoLivroService } from '../materiais/pdf-do-livro.service';
+import { PdfDoLivro } from '../materiais/modelos';
+import { Estante } from './estante';
 import { abrirPdf, imagemDaPagina } from './leitor-pdf';
 import { Miniatura } from './miniatura';
 import { LivroDoGerador } from './modelos';
@@ -36,6 +39,7 @@ const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
   selector: 'cca-paginas-do-livro',
   imports: [
     Estado,
+    Estante,
     Icone,
     MatButtonModule,
     MatFormFieldModule,
@@ -56,6 +60,7 @@ export class PaginasDoLivro {
 
   readonly livros = input.required<LivroDoGerador[]>();
   readonly inicial = input<number | null>(null);
+  readonly enviou = output<{ id: number; pdf: PdfDoLivro }>();
   protected readonly livroId = linkedSignal(() => this.inicial());
   protected readonly livro = computed(
     () => this.livros().find((l) => l.id === this.livroId()) ?? null,

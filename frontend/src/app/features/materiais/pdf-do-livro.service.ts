@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { PdfDoLivro } from './modelos';
+import { ErroApi } from '../../core/erros';
+import { MAX_PDF, PdfDoLivro } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class PdfDoLivroService {
@@ -9,7 +10,8 @@ export class PdfDoLivroService {
   private readonly rota = (id: number) => `/api/livros/${id}/pdf`;
 
   abrir = (id: number) => firstValueFrom(this.http.get(this.rota(id), { responseType: 'blob' }));
-  enviar(id: number, arquivo: File): Promise<PdfDoLivro> {
+  async enviar(id: number, arquivo: File): Promise<PdfDoLivro> {
+    if (arquivo.size > MAX_PDF) throw new ErroApi({ status: 400, codigo: 'pdf_grande' });
     const corpo = new FormData();
     corpo.append('arquivo', arquivo);
     return firstValueFrom(this.http.put<PdfDoLivro>(this.rota(id), corpo));

@@ -1239,6 +1239,11 @@ T['páginas do livro em PDF'] = async (f) => {
   );
   await f.achar('texto', 'livro-ficticio.pdf');
   await f.ok('PDF no perfil do livro');
+  await f.ir('/gerador');
+  await f.tocar('.tipo', 'Páginas do livro');
+  await f.achar('titulo', 'Passages 2');
+  await f.ok('um lugar para cada livro');
+  await f.foto('gerador-estante');
   await f.ir('/gerador?livro=1');
   await f.tocar('botao', 'Só pares');
   await f.achar('texto', 'Páginas marcadas: 6');

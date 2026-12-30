@@ -68,6 +68,25 @@ test('o PDF do livro abre no gerador, e só as páginas marcadas são impressas'
   expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(4);
 });
 
+test('cada livro cadastrado tem o seu lugar, com envio ali mesmo', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/gerador');
+  await page.locator('.tipo', { hasText: 'Páginas do livro' }).click();
+  const estante = page.locator('cca-estante');
+  for (const livro of ['Interchange Intro', 'Passages 2', 'Guess What III', 'Espacio Joven A1'])
+    await expect(estante.getByRole('heading', { name: livro, exact: true })).toBeVisible();
+  await semProblemas(page);
+  const escolha = page.waitForEvent('filechooser');
+  await estante.getByRole('button', { name: 'Enviar PDF: Passages 2' }).click();
+  await (
+    await escolha
+  ).setFiles({ name: 'p2.pdf', mimeType: 'application/pdf', buffer: pdfFicticio(3) });
+  await estante.getByRole('button', { name: 'Ver páginas: Passages 2' }).click();
+  await expect(page.getByRole('button', { name: 'Página 3', exact: true })).toBeVisible();
+  await page.getByLabel('Livro', { exact: true }).selectOption({ label: 'Ver todos os livros' });
+  await expect(estante.getByText('PDF enviado', { exact: true })).toHaveCount(1);
+});
+
 test('professor imprime, mas não envia nem troca o PDF', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.goto('/materiais/1');

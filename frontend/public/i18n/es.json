@@ -2949,8 +2949,6 @@
     "apagar_titulo": "¿Borrar de la lista?",
     "apagar_texto": "{{nome}} sale de la lista de todo el equipo.",
     "doc_livro": "Páginas del libro",
-    "escolha_livro": "Elija el libro",
-    "escolha_livro_ajuda": "Elija un libro para ver sus páginas.",
     "sem_pdf": "{{livro}} todavía no tiene PDF.",
     "enviar_no_perfil": "Subir en el perfil del libro",
     "intervalo": "Marcar por intervalo",
@@ -2970,7 +2968,11 @@
     "paginas_do_livro": "Páginas del libro",
     "toque_paginas": "Toque las páginas que quiere imprimir.",
     "pagina_n": "Página {{n}}",
-    "pagina_do_inicio": "Inicio, hoja {{n}}"
+    "pagina_do_inicio": "Inicio, hoja {{n}}",
+    "todos_livros": "Ver todos los libros",
+    "com_pdf": "PDF enviado",
+    "falta_pdf": "Sin PDF",
+    "ver_paginas": "Ver páginas"
   },
   "clube": {
     "descricao": "Clases de conversación con alumnos de varios grupos. La asistencia da puntos en CCA Champions.",

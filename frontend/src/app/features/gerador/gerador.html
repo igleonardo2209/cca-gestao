@@ -39,7 +39,11 @@
       </div>
     </fieldset>
     @if (paginasDoLivro()) {
-      <cca-paginas-do-livro [livros]="p.livros" [inicial]="livroDoEndereco()" />
+      <cca-paginas-do-livro
+        [livros]="p.livros"
+        [inicial]="livroDoEndereco()"
+        (enviou)="receberPdf($event.id, $event.pdf)"
+      />
     } @else {
       <div class="corpo">
         <section class="cartao pilha nao-imprime" aria-labelledby="titulo-dados">

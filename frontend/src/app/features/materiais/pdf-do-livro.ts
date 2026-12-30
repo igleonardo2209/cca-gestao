@@ -4,9 +4,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AvisosService } from '../../core/avisos.service';
-import { ErroApi } from '../../core/erros';
 import { ConfirmacaoService } from '../../shared/confirmacao';
-import { Livro, MAX_PDF, MAX_PRIMEIRA } from './modelos';
+import { Livro, MAX_PRIMEIRA } from './modelos';
 import { PdfDoLivroService } from './pdf-do-livro.service';
 
 /** O PDF do livro, que o gerador de documentos usa para imprimir páginas. */
@@ -94,7 +93,6 @@ export class PdfDoLivroCartao {
     campo.value = '';
     if (!arquivo) return;
     await this.executar(async () => {
-      if (arquivo.size > MAX_PDF) throw new ErroApi({ status: 400, codigo: 'pdf_grande' });
       this.pdf.set(await this.servico.enviar(this.livro().id, arquivo));
     }, 'livros.pdf_salvo');
   }

@@ -2949,8 +2949,6 @@
     "apagar_titulo": "Delete from the list?",
     "apagar_texto": "{{nome}} will be removed from the whole team's list.",
     "doc_livro": "Book pages",
-    "escolha_livro": "Choose the book",
-    "escolha_livro_ajuda": "Choose a book to see its pages.",
     "sem_pdf": "{{livro}} has no PDF yet.",
     "enviar_no_perfil": "Upload in the book profile",
     "intervalo": "Select a range",
@@ -2970,7 +2968,11 @@
     "paginas_do_livro": "Book pages",
     "toque_paginas": "Tap the pages you want to print.",
     "pagina_n": "Page {{n}}",
-    "pagina_do_inicio": "Front matter, sheet {{n}}"
+    "pagina_do_inicio": "Front matter, sheet {{n}}",
+    "todos_livros": "See all books",
+    "com_pdf": "PDF uploaded",
+    "falta_pdf": "No PDF",
+    "ver_paginas": "See pages"
   },
   "clube": {
     "descricao": "Conversation classes with students from several classes. Attendance earns CCA Champions points.",

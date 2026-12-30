@@ -19,7 +19,7 @@
 
 ### Páginas do livro
 - Botão "Imprimir páginas do livro" no perfil de cada livro e novo documento no gerador, com escolha por intervalo, pares, ímpares, números digitados ou toque na página.
-- Envio do PDF no perfil do livro, para quem edita os materiais.
+- Um lugar para cada livro cadastrado, com a situação do PDF. O envio é ali mesmo ou no perfil do livro, para quem edita os materiais.
 - Simulação: a leitura e a gravação do banco voltam a acontecer juntas; um teste garante que chamadas simultâneas não se apagam.
 
 ### CCA Champions

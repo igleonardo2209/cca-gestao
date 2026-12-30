@@ -1,147 +1,154 @@
 <ng-container *transloco="let t">
-  <section class="cartao pilha nao-imprime" aria-labelledby="titulo-paginas">
-    <h2 id="titulo-paginas">{{ t('gerador.doc_livro') }}</h2>
-    <mat-form-field appearance="outline">
-      <mat-label>{{ t('gerador.livro') }}</mat-label>
-      <select matNativeControl (change)="livroId.set(+$any($event.target).value || null)">
-        <option value="" [selected]="!livro()">{{ t('gerador.escolha_livro') }}</option>
-        @for (x of livros(); track x.id) {
-          <option [value]="x.id" [selected]="x.id === livro()?.id">{{ x.nome }}</option>
+  @if (!livro()) {
+    <cca-estante
+      class="nao-imprime"
+      [livros]="livros()"
+      (escolheu)="livroId.set($event)"
+      (enviou)="enviou.emit($event)"
+    />
+  } @else {
+    <section class="cartao pilha nao-imprime" aria-labelledby="titulo-paginas">
+      <h2 id="titulo-paginas">{{ t('gerador.doc_livro') }}</h2>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('gerador.livro') }}</mat-label>
+        <select matNativeControl (change)="livroId.set(+$any($event.target).value || null)">
+          <option value="" [selected]="!livro()">{{ t('gerador.todos_livros') }}</option>
+          @for (x of livros(); track x.id) {
+            <option [value]="x.id" [selected]="x.id === livro()?.id">{{ x.nome }}</option>
+          }
+        </select>
+      </mat-form-field>
+      @if (pronto()) {
+        <fieldset class="limpo">
+          <legend>{{ t('gerador.intervalo') }}</legend>
+          <div class="dupla">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('gerador.da_pagina') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [max]="ultima()"
+                [value]="de()"
+                (input)="de.set(+$any($event.target).value)"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('gerador.ate_pagina') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [max]="ultima()"
+                [value]="ate()"
+                (input)="ate.set(+$any($event.target).value)"
+              />
+            </mat-form-field>
+          </div>
+          <div class="escolhas">
+            @for (q of quais; track q) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="!intervaloValido()"
+                (click)="marcar(q)"
+              >
+                {{ t('gerador.paginas_' + q) }}
+              </button>
+            }
+          </div>
+          @if (!intervaloValido()) {
+            <p class="erro" role="status">
+              {{ t('gerador.intervalo_invalido', { n: ultima() }) }}
+            </p>
+          }
+        </fieldset>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('gerador.digite_paginas') }}</mat-label>
+          <input
+            matInput
+            autocomplete="off"
+            placeholder="1, 3, 5-8"
+            [value]="texto()"
+            [attr.aria-invalid]="invalido()"
+            (input)="digitar($any($event.target).value)"
+          />
+          <mat-hint>{{ t('gerador.digite_ajuda') }}</mat-hint>
+        </mat-form-field>
+        @if (invalido()) {
+          <p class="erro" role="status">{{ t('gerador.paginas_invalidas', { n: ultima() }) }}</p>
         }
-      </select>
-    </mat-form-field>
-    @if (pronto()) {
-      <fieldset class="limpo">
-        <legend>{{ t('gerador.intervalo') }}</legend>
-        <div class="dupla">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ t('gerador.da_pagina') }}</mat-label>
-            <input
-              matInput
-              type="number"
-              inputmode="numeric"
-              min="1"
-              [max]="ultima()"
-              [value]="de()"
-              (input)="de.set(+$any($event.target).value)"
-            />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>{{ t('gerador.ate_pagina') }}</mat-label>
-            <input
-              matInput
-              type="number"
-              inputmode="numeric"
-              min="1"
-              [max]="ultima()"
-              [value]="ate()"
-              (input)="ate.set(+$any($event.target).value)"
-            />
-          </mat-form-field>
-        </div>
+        <p class="total" role="status">{{ t('gerador.marcadas', { n: marcadas().size }) }}</p>
         <div class="escolhas">
-          @for (q of quais; track q) {
-            <button
-              mat-stroked-button
-              type="button"
-              [disabled]="!intervaloValido()"
-              (click)="marcar(q)"
-            >
-              {{ t('gerador.paginas_' + q) }}
-            </button>
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="!marcadas().size || invalido() || preparando() !== null"
+            (click)="imprimir()"
+          >
+            {{
+              preparando() === null
+                ? t('gerador.imprimir_marcadas')
+                : t('gerador.preparando', { n: preparando(), total: marcadas().size })
+            }}
+          </button>
+          <button mat-stroked-button type="button" [disabled]="!marcadas().size" (click)="limpar()">
+            {{ t('gerador.limpar') }}
+          </button>
+        </div>
+      }
+    </section>
+    <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas_do_livro')">
+      @if (!livro()!.pdf) {
+        <div class="cartao pilha">
+          <p>{{ t('gerador.sem_pdf', { livro: livro()!.nome }) }}</p>
+          @if (podeEnviar) {
+            <div>
+              <a mat-stroked-button [routerLink]="['/materiais', livro()!.id]">{{
+                t('gerador.enviar_no_perfil')
+              }}</a>
+            </div>
           }
         </div>
-        @if (!intervaloValido()) {
-          <p class="erro" role="status">
-            {{ t('gerador.intervalo_invalido', { n: ultima() }) }}
-          </p>
-        }
-      </fieldset>
-      <mat-form-field appearance="outline">
-        <mat-label>{{ t('gerador.digite_paginas') }}</mat-label>
-        <input
-          matInput
-          autocomplete="off"
-          placeholder="1, 3, 5-8"
-          [value]="texto()"
-          [attr.aria-invalid]="invalido()"
-          (input)="digitar($any($event.target).value)"
-        />
-        <mat-hint>{{ t('gerador.digite_ajuda') }}</mat-hint>
-      </mat-form-field>
-      @if (invalido()) {
-        <p class="erro" role="status">{{ t('gerador.paginas_invalidas', { n: ultima() }) }}</p>
+      } @else if (documento.isLoading()) {
+        <cca-estado tipo="carregando" />
+      } @else if (pronto(); as pdf) {
+        <p class="suave">{{ t('gerador.toque_paginas') }}</p>
+        <ul>
+          @for (n of todas(); track n) {
+            <li>
+              <button
+                type="button"
+                class="pagina"
+                [attr.aria-pressed]="marcadas().has(n)"
+                (click)="alternar(n)"
+              >
+                <cca-miniatura [pdf]="pdf" [numero]="noPdf(n)" />
+                <span>
+                  @if (marcadas().has(n)) {
+                    <cca-icone [desenho]="iconeMarcada" />
+                  }
+                  {{
+                    n > 0
+                      ? t('gerador.pagina_n', { n })
+                      : t('gerador.pagina_do_inicio', { n: noPdf(n) })
+                  }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <cca-estado tipo="erro">
+          <button mat-stroked-button type="button" (click)="documento.reload()">
+            {{ t('acoes.tentar_de_novo') }}
+          </button>
+        </cca-estado>
       }
-      <p class="total" role="status">{{ t('gerador.marcadas', { n: marcadas().size }) }}</p>
-      <div class="escolhas">
-        <button
-          mat-flat-button
-          type="button"
-          [disabled]="!marcadas().size || invalido() || preparando() !== null"
-          (click)="imprimir()"
-        >
-          {{
-            preparando() === null
-              ? t('gerador.imprimir_marcadas')
-              : t('gerador.preparando', { n: preparando(), total: marcadas().size })
-          }}
-        </button>
-        <button mat-stroked-button type="button" [disabled]="!marcadas().size" (click)="limpar()">
-          {{ t('gerador.limpar') }}
-        </button>
-      </div>
-    }
-  </section>
-  <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas_do_livro')">
-    @if (!livro()) {
-      <p class="cartao suave">{{ t('gerador.escolha_livro_ajuda') }}</p>
-    } @else if (!livro()!.pdf) {
-      <div class="cartao pilha">
-        <p>{{ t('gerador.sem_pdf', { livro: livro()!.nome }) }}</p>
-        @if (podeEnviar) {
-          <div>
-            <a mat-stroked-button [routerLink]="['/materiais', livro()!.id]">{{
-              t('gerador.enviar_no_perfil')
-            }}</a>
-          </div>
-        }
-      </div>
-    } @else if (documento.isLoading()) {
-      <cca-estado tipo="carregando" />
-    } @else if (pronto(); as pdf) {
-      <p class="suave">{{ t('gerador.toque_paginas') }}</p>
-      <ul>
-        @for (n of todas(); track n) {
-          <li>
-            <button
-              type="button"
-              class="pagina"
-              [attr.aria-pressed]="marcadas().has(n)"
-              (click)="alternar(n)"
-            >
-              <cca-miniatura [pdf]="pdf" [numero]="noPdf(n)" />
-              <span>
-                @if (marcadas().has(n)) {
-                  <cca-icone [desenho]="iconeMarcada" />
-                }
-                {{
-                  n > 0
-                    ? t('gerador.pagina_n', { n })
-                    : t('gerador.pagina_do_inicio', { n: noPdf(n) })
-                }}
-              </span>
-            </button>
-          </li>
-        }
-      </ul>
-    } @else {
-      <cca-estado tipo="erro">
-        <button mat-stroked-button type="button" (click)="documento.reload()">
-          {{ t('acoes.tentar_de_novo') }}
-        </button>
-      </cca-estado>
-    }
-  </section>
+    </section>
+  }
 </ng-container>
 <div class="papel" aria-hidden="true">
   @for (e of folhas(); track e) {
