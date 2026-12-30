@@ -41,6 +41,11 @@ Risco vencido volta a impedir a publicação.
 | --- | --- | --- | --- | --- | --- |
 | — | Nenhum | | | | |
 
+## Site de divulgação
+
+Sem login, cookies, banco ou serviços externos. O que a pessoa escreve no formulário não sai do navegador até ela mesma enviar pelo WhatsApp.
+Os cabeçalhos em `site/publico/_headers` só permitem arquivos do próprio site.
+
 ## Verificação de 28/12/2026
 
 | Item | Resultado |

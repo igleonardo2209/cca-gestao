@@ -1,0 +1,118 @@
+// Confere o site em três tamanhos. Uso: node site/teste.cjs [pasta das fotos]
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const raiz = path.join(__dirname, 'publico');
+const fotos = process.argv[2];
+const TIPO = {
+  html: 'text/html',
+  css: 'text/css',
+  js: 'text/javascript',
+  webp: 'image/webp',
+  png: 'image/png',
+  woff2: 'font/woff2',
+};
+const csp = /Content-Security-Policy: (.*)/.exec(
+  fs.readFileSync(path.join(raiz, '_headers'), 'utf8'),
+)[1];
+const servidor = http.createServer((q, r) => {
+  const nome = path.normalize(new URL(q.url, 'http://x').pathname);
+  const arquivo = path.join(raiz, nome === '/' ? 'index.html' : nome);
+  if (!arquivo.startsWith(raiz) || !fs.existsSync(arquivo)) return r.writeHead(404).end();
+  r.writeHead(200, {
+    'content-type': TIPO[path.extname(arquivo).slice(1)],
+    'content-security-policy': csp,
+  });
+  r.end(fs.readFileSync(arquivo));
+});
+const erros = [];
+const conferir = (ok, texto) => ok || erros.push(texto);
+(async () => {
+  await new Promise((f) => servidor.listen(0, f));
+  const url = `http://localhost:${servidor.address().port}/`;
+  const b = await chromium.launch();
+  await Promise.all(
+    [
+      [1366, 800],
+      [768, 1024],
+      [360, 740],
+    ].map(async ([width, height]) => {
+      const t = `${width}px: `;
+      const ctx = await b.newContext({
+        viewport: { width, height },
+        bypassCSP: false,
+        deviceScaleFactor: fotos ? 2 : 1,
+      });
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => erros.push(t + e.message));
+      p.on('console', (m) => m.type() === 'error' && erros.push(t + m.text()));
+      p.on('response', (r) => r.status() >= 400 && erros.push(t + r.url()));
+      await p.goto(url);
+      await p.evaluate(() => document.fonts.ready);
+      if (fotos) {
+        await p.screenshot({ path: `${fotos}/site-${width}.png` });
+        for (const i of await p.locator('img').all()) await i.scrollIntoViewIfNeeded();
+        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await p.screenshot({ path: `${fotos}/site-${width}-todo.png`, fullPage: true });
+      }
+      conferir(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        t + 'passa da largura',
+      );
+      conferir(
+        await p.evaluate(() =>
+          [...document.querySelectorAll('a[href^="#"]')].every((a) =>
+            document.querySelector(a.getAttribute('href')),
+          ),
+        ),
+        t + 'link sem destino',
+      );
+      if (width < 960) {
+        await p.click('#abrir-menu');
+        await p.click('#menu a[href="#cursos"]');
+        conferir(!(await p.locator('#menu').isVisible()), t + 'menu não fechou');
+      }
+      await p.click('#mensagem button');
+      conferir(await p.locator('#erro-nome').isVisible(), t + 'aceitou sem nome');
+      await p.fill('#nome', 'Pessoa Exemplo');
+      await p.selectOption('#idioma', 'espanhol');
+      await p.click('#mensagem button');
+      conferir(
+        (await p.locator('#resposta').innerText()).includes('curso de espanhol para mim'),
+        t + 'mensagem errada',
+      );
+      await ctx.close();
+      // Com o WhatsApp informado, o aviso daquele campo some e a conversa abre com o texto.
+      const c2 = await b.newContext({ viewport: { width, height }, bypassCSP: true });
+      const q = await c2.newPage();
+      await c2.route('**/contato.js', (r) =>
+        r.fulfill({
+          contentType: 'text/javascript',
+          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:'Segunda a sexta',instagram:'exemplo'}`,
+        }),
+      );
+      await c2.route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
+      await q.goto(url);
+      conferir(!(await q.locator('#previa').isVisible()), t + 'aviso com tudo preenchido');
+      conferir((await q.locator('#dados-contato a').count()) === 5, t + 'faltou contato');
+      await q.fill('#nome', 'Ana & Bia');
+      const [nova] = await Promise.all([c2.waitForEvent('page'), q.click('#mensagem button')]);
+      await nova.waitForURL(/wa\.me/);
+      conferir(
+        new URL(nova.url()).searchParams.get('text').startsWith('Olá! Meu nome é Ana & Bia.'),
+        t + 'texto do WhatsApp',
+      );
+      await q.addScriptTag({
+        path: require.resolve('axe-core', { paths: [path.join(__dirname, '../frontend')] }),
+      });
+      const { violations } = await q.evaluate(() => window.axe.run());
+      for (const v of violations) erros.push(`${t}${v.id}: ${v.nodes[0].html.slice(0, 120)}`);
+      await c2.close();
+    }),
+  );
+  await b.close();
+  servidor.close();
+  console.log(erros.length ? erros.join('\n') : 'site: tudo certo em 3 tamanhos');
+  process.exit(erros.length ? 1 : 0);
+})();

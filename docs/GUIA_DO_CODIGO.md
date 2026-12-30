@@ -53,6 +53,7 @@ frontend/
   scripts/            conferência da produção, lista de emojis, servidor local da demonstração
   demonstracao/       cabeçalhos de segurança do link da equipe
 docs/                 análise, design system, segurança, banco, este guia
+site/                 site de divulgação: publico/ vai ao ar (contato.js tem os dados da escola); os testes ficam fora dela
 ```
 
 ## O caminho de um clique

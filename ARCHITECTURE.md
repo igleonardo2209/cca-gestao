@@ -58,6 +58,7 @@ backend/
   src/main/resources/db/migration/
 infra/                    containers, pipelines, backup e restauração
 docs/                     análise, design system, modelo de dados, manuais
+site/                     site de divulgação, independente do sistema (D82)
 ```
 
 Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,

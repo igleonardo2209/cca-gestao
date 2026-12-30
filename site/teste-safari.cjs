@@ -1,0 +1,92 @@
+// O site no motor do Safari, em tela de iPhone. Uso: node site/teste-safari.cjs [pasta da foto]
+const { abrir, espera, By } = require('../frontend/safari/base.cjs');
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const raiz = path.join(__dirname, 'publico');
+const TIPO = {
+  html: 'text/html',
+  css: 'text/css',
+  js: 'text/javascript',
+  webp: 'image/webp',
+  png: 'image/png',
+  woff2: 'font/woff2',
+};
+const servidor = http.createServer((q, r) => {
+  const nome = path.normalize(new URL(q.url, 'http://x').pathname);
+  if (nome === '/__fone')
+    return r
+      .writeHead(200, { 'content-type': 'text/html' })
+      .end(
+        '<body style="margin:0"><iframe id=f src="/" style="width:390px;height:844px;border:0"></iframe>',
+      );
+  const arquivo = path.join(raiz, nome === '/' ? 'index.html' : nome);
+  if (!arquivo.startsWith(raiz) || !fs.existsSync(arquivo)) return r.writeHead(404).end();
+  r.writeHead(200, { 'content-type': TIPO[path.extname(arquivo).slice(1)] }).end(
+    fs.readFileSync(arquivo),
+  );
+});
+(async () => {
+  await new Promise((f) => servidor.listen(4401, f));
+  const { nav, fechar } = await abrir(9);
+  let falha;
+  const conferir = (ok, texto) => {
+    if (!ok) throw Error(texto);
+  };
+  try {
+    await nav.get('http://127.0.0.1:4401/__fone');
+    await espera(1500);
+    const moldura = await nav.findElement(By.css('#f'));
+    if (process.argv[2])
+      fs.writeFileSync(
+        `${process.argv[2]}/site-iphone.png`,
+        await moldura.takeScreenshot(),
+        'base64',
+      );
+    await nav.switchTo().frame(moldura);
+    const css = (x) => nav.findElement(By.css(x));
+    conferir(
+      await nav.executeScript('return document.documentElement.scrollWidth <= innerWidth'),
+      'passa da largura',
+    );
+    conferir(
+      await nav.executeScript(`return document.fonts.check("700 20px 'Zilla Slab'")`),
+      'letra do título não carregou',
+    );
+    conferir(
+      await nav.executeScript(
+        'return [...document.querySelectorAll("input,select,textarea")].every(e=>parseFloat(getComputedStyle(e).fontSize)>=16)',
+      ),
+      'campo pequeno: o iPhone daria zoom',
+    );
+    await css('#abrir-menu').click();
+    await css('#menu a[href="#contato"]').click();
+    await espera(1500);
+    conferir(!(await css('#menu').isDisplayed()), 'menu não fechou');
+    await css('#mensagem button').click();
+    conferir(await css('#erro-nome').isDisplayed(), 'aceitou sem nome');
+    await css('#nome').sendKeys('Pessoa Exemplo');
+    await css('#mensagem button').click();
+    conferir(
+      (await css('#resposta').getText()).includes('Pessoa Exemplo'),
+      'mensagem não apareceu',
+    );
+    await nav.executeScript(axe());
+    const v = await nav.executeAsyncScript(
+      'const f=arguments[0];axe.run().then(r=>f(r.violations.map(x=>x.id+": "+x.nodes[0].html.slice(0,120))))',
+    );
+    conferir(!v.length, v.join('\n'));
+  } catch (e) {
+    falha = e.message;
+  }
+  await fechar();
+  servidor.close();
+  console.log(falha ?? 'site no motor do Safari: tudo certo');
+  process.exit(falha ? 1 : 0);
+})();
+function axe() {
+  return fs.readFileSync(
+    path.join(__dirname, '../frontend/node_modules/axe-core/axe.min.js'),
+    'utf8',
+  );
+}

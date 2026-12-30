@@ -50,6 +50,8 @@ Entrada sempre no dashboard (D79).
 
 Thematic Class com dias, tema, quatro critérios e nota direto no boletim (D80).
 
+Site de divulgação pronto para a revisão da escola (D82). Falta: contatos, endereço, horário, fotos, registro do domínio e publicação.
+
 Dois perfis de coordenação: com e sem aulas (D75).
 
 Conversation Club, com a presença valendo pontos no CCA Champions (D74).

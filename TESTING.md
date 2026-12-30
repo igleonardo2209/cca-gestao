@@ -28,6 +28,17 @@ Dentro de `frontend/`:
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
 
+## Site de divulgação, 30/12/2026
+
+Na raiz do projeto: `node site/teste.cjs` e `node site/teste-safari.cjs`.
+
+| Verificação | Resultado |
+| --- | --- |
+| Chromium em 1366, 768 e 360 px: largura, links, menu, formulário, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
+| Motor do Safari em 390 px: largura, letra, menu, formulário e acessibilidade | Aprovado |
+
+Não testado: iPhone físico e envio a um WhatsApp real, porque o número ainda não foi informado.
+
 ## Segurança, 28/12/2026
 
 | Verificação | Resultado |

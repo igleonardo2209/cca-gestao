@@ -569,3 +569,10 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
 - O endereço do sistema (domínio principal ou um subdomínio) e o e-mail da escola são definidos na mesma etapa.
+
+### D82 — Site de divulgação separado do sistema
+- Pedido da escola em 30/12/2026: um site para o público no domínio principal. O sistema fica em outro endereço, um subdomínio (D81).
+- Páginas estáticas em `site/publico/`, sem bibliotecas nem serviços externos. Nada é guardado: o formulário só monta a mensagem, e a própria pessoa envia pelo WhatsApp dela.
+- Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos. Os níveis dos livros de inglês não aparecem, porque ainda são sugestão.
+- As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola.
+- Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
