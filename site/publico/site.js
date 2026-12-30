@@ -67,7 +67,7 @@
     id('dados-contato').append(linha);
   }
 
-  // Painel do colaborador: só um link para a tela de entrada do sistema.
+  // Portal do colaborador: só um link para a tela de entrada do sistema.
   if (c.sistema) {
     for (const a of document.querySelectorAll('[data-sistema]')) a.href = c.sistema;
     id('entrar').hidden = false;

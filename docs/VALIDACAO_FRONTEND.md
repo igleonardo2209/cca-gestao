@@ -42,9 +42,10 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Site de divulgação para o domínio principal, com entrada para o painel do colaborador | Site de uma página em `site/`, à espera da aprovação | D82 |
 | Site com a cara da logo e as cores da tela de login; endereço e horários da escola | Paleta, águia e faixas do login; parte "Venha nos visitar" com mapa e horários | D82 |
 | Cabeçalho do site com destaque e integrado ao restante | Azul da página, logo grande no centro e curva da marca; menu dos dois lados | D82 |
-| Endereço do sistema: subdomínio `painelcolaborador` | Botão do site ligado ao subdomínio | D81 |
+| Endereço do sistema: subdomínio `painelcolaborador` | Caminho testado; a ligação é feita na implantação | D81 |
 | Clicar em um livro do site e ver o nível, com resumo do CEFR | Janela com a escala, o resumo e exemplos, nos 20 livros | D82 |
 | Áudios de nativos nas frases do site, em ritmo lento e natural | Frases trocadas por outras do dia a dia; botões Natural e Lento prontos, à espera das gravações da escola | D82 |
+| "Portal do colaborador" no lugar de "Painel do colaborador"; ligar site e sistema só na implantação | Nome trocado e botão desligado até lá | D81 |
 | Thematic Class dentro da turma, com dias, tema, notas por critério e soma no boletim | Seção no perfil da turma, página própria com "Definir dias" para várias datas e turmas, conforme o horário de cada uma, folha de notas e dias no calendário | D80 |
 | Abrir sempre no dashboard ao entrar | A página de antes não é lembrada; atualizar a página com a sessão aberta mantém onde está | D79 |
 | Dados fictícios para testar, com uma turma por livro, notas e faltas | 20 turmas "Teste", com cinco alunos cada, em situações variadas | D76 |

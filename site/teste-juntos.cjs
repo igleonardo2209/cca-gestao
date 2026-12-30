@@ -44,7 +44,11 @@ const responder = (rota) => {
   return rota.fulfill({
     headers: cabecalhos[pasta],
     contentType: TIPO[path.extname(arquivo).slice(1)] ?? 'application/octet-stream',
-    body: fs.readFileSync(arquivo),
+    // A ligação só é feita na implantação (D81): aqui o teste informa o endereço, como será lá.
+    body:
+      pasta === site && nome === '/contato.js'
+        ? `${fs.readFileSync(arquivo, 'utf8')}\nwindow.CCA_CONTATO.sistema = '${SISTEMA}';`
+        : fs.readFileSync(arquivo),
   });
 };
 (async () => {
@@ -100,16 +104,6 @@ const responder = (rota) => {
     }),
   );
   await b.close();
-  // O endereço do sistema acompanha o do site, e no endereço provisório não há botão que leve a lugar nenhum.
-  for (const [hostname, certo] of [
-    ['escola.test', SISTEMA],
-    ['www.escola.test', SISTEMA],
-    ['cca-site.exemplo.workers.dev', ''],
-  ]) {
-    const w = { window: {}, location: { hostname } };
-    require('vm').runInNewContext(fs.readFileSync(path.join(site, 'contato.js'), 'utf8'), w);
-    if (w.window.CCA_CONTATO.sistema !== certo) erros.push(`sistema em ${hostname}`);
-  }
   console.log(erros.length ? [...new Set(erros)].join('\n') : 'site e sistema juntos: tudo certo');
   process.exit(erros.length ? 1 : 0);
 })();

@@ -50,7 +50,7 @@ Entrada sempre no dashboard (D79).
 
 Thematic Class com dias, tema, quatro critérios e nota direto no boletim (D80).
 
-Site de divulgação aprovado para publicar (D82); falta criar o projeto `cca-site` na Cloudflare (`docs/DEMONSTRACAO_ONLINE.md`). Leva ao sistema pelo Painel do colaborador. O sistema fica no subdomínio `painelcolaborador`, e o caminho do site até o dashboard está testado. Falta: áudios das seis frases, que a escola vai gravar, fotos, registro do domínio e publicação.
+Site de divulgação aprovado para publicar (D82); falta criar o projeto `cca-site` na Cloudflare (`docs/DEMONSTRACAO_ONLINE.md`). A ligação com o sistema, pelo Portal do colaborador, fica para a implantação (Fase 9). O sistema fica no subdomínio `painelcolaborador`, e o caminho do site até o dashboard está testado. Falta: áudios das seis frases, que a escola vai gravar, fotos, registro do domínio e publicação.
 
 Dois perfis de coordenação: com e sem aulas (D75).
 

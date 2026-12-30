@@ -570,6 +570,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - No mesmo dia a escolha mudou para outro nome, que substitui o primeiro. Confirmar o nome atual com quem responde pelo projeto antes de configurar.
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
 - O site fica no domínio principal e o sistema no subdomínio `painelcolaborador`, escolha de 30/12/2026. Substitui o caminho `/painelcolaborador`, pedido antes: o subdomínio não custa outro domínio, separa a sessão do sistema da página pública e deixa hospedar e atualizar cada um por conta própria.
+- A ligação entre site e sistema é feita na implantação oficial (Fase 9), a pedido da escola: preencher `sistema` em `site/publico/contato.js`. Até lá o botão não aparece.
 - O cookie de sessão vale só para o subdomínio, sem `Domain`, para o site nunca o receber.
 - As imagens, letras e traduções do sistema não dependem mais da raiz do endereço, o que também permite usar um caminho.
 
@@ -586,9 +587,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Seis frases do dia a dia: "How are you?", "Nice to meet you!", "See you tomorrow!", "¿Cómo estás?", "¡Mucho gusto!" e "¡Hasta mañana!". A própria escola vai gravar os áudios, em ritmo natural e lento; até lá ficam só escritas. A voz artificial do aparelho saiu porque soava robótica, e as gravações livres encontradas tinham som ruim ou frases pouco úteis.
 - Cada frase com gravação tem `som/nome.mp3` e `som/nome-lento.mp3`, e `data-som="nome"` faz aparecer os botões Natural e Lento. O lento é gravado devagar: esticar o som deixa a voz metálica. Quem gravar precisa autorizar o uso da voz no site.
 - WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
-- Publicação aprovada em 30/12/2026, em um projeto próprio (`cca-site`) que publica a branch `site`. Até o registro do domínio, usa o endereço provisório da Cloudflare, sem o botão do sistema.
+- Publicação aprovada em 30/12/2026, em um projeto próprio (`cca-site`) que publica a branch `site`. Até o registro do domínio, usa o endereço provisório da Cloudflare.
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).
-- O site leva à entrada do sistema pelo **Painel do colaborador**, no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
+- O site leva à entrada do sistema pelo **Portal do colaborador** (antes Painel do colaborador), no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
 - O **Painel do aluno** também tem aba, a pedido da escola. O portal em si continua no futuro distante (D78): até existir, a página diz que está em preparação e leva à secretaria pelo WhatsApp.
 - O endereço do sistema fica em `contato.js`, montado a partir do domínio em que o site está, sem escrever o nome dele no código. Se ficar vazio, o botão não aparece e a página diz o que falta.
