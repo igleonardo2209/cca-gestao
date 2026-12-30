@@ -126,13 +126,13 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       await c2.route('**/contato.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
-          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:'Segunda a sexta',instagram:'exemplo',sistema:'https://sistema.exemplo.com/entrar',aluno:'https://aluno.exemplo.com'}`,
+          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:[{nome:'Segunda',dias:[1],turnos:[['08:30','12:00'],['14:00','20:00']]},{nome:'Domingo',dias:[0],turnos:[]}],instagram:'exemplo',sistema:'https://sistema.exemplo.com/entrar',aluno:'https://aluno.exemplo.com'}`,
         }),
       );
       await c2.route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
       await q.goto(url);
       conferir(!(await q.locator('#previa').isVisible()), t + 'aviso com tudo preenchido');
-      conferir((await q.locator('#dados-contato a').count()) === 5, t + 'faltou contato');
+      conferir((await q.locator('#dados-contato a').count()) === 4, t + 'faltou contato');
       await q.fill('#nome', 'Ana & Bia');
       conferir(
         (await q.locator('#menu [data-aluno]').getAttribute('href')) ===
@@ -141,6 +141,27 @@ const conferir = (ok, texto) => ok || erros.push(texto);
           !(await q.locator('#sem-aluno').isVisible()),
         t + 'painel do aluno com endereço',
       );
+      conferir(
+        (await q.locator('#onde-mapa').getAttribute('href')).endsWith('Rua%20Exemplo%2C%201') &&
+          (await q.locator('#horas tr').count()) === 2,
+        t + 'onde estamos',
+      );
+      // Segunda-feira, 4/1/2027, em Brasília (UTC-3).
+      const horas = {
+        '11:29': 'Fechado agora',
+        '11:30': 'Aberto agora, até 12:00',
+        '15:00': 'Fechado agora',
+        '22:59': 'Aberto agora, até 20:00',
+        '23:00': 'Fechado agora',
+      };
+      for (const [utc, certo] of Object.entries(horas))
+        conferir(
+          (await q.evaluate(
+            (d) => window.CCA_ABERTO(window.CCA_CONTATO.horario, new Date(d)),
+            `2027-01-04T${utc}:00Z`,
+          )) === certo,
+          `${t}horário ${utc}`,
+        );
       const links = await q.locator('[data-sistema]').evaluateAll((l) => l.map((a) => a.href));
       conferir(
         links.length === 2 && links.every((x) => x === 'https://sistema.exemplo.com/entrar'),
@@ -181,7 +202,16 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       await q.evaluate(() =>
         document.querySelector('#aulas').scrollIntoView({ behavior: 'instant' }),
       );
-      await q.waitForFunction(() => document.querySelector('.topo').classList.contains('rolou'));
+      // O destaque muda no evento de rolagem, que vem um quadro depois.
+      await q
+        .waitForFunction(
+          () =>
+            document.querySelector('.topo').classList.contains('rolou') &&
+            document.querySelector('#menu [aria-current]')?.textContent.trim() === 'Aulas',
+          null,
+          { timeout: 3000 },
+        )
+        .catch(() => {});
       conferir(
         (await q
           .locator('#menu [aria-current]')

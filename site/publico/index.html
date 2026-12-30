@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="estilo.css" />
     <script src="contato.js" defer></script>
     <script src="curso.js" defer></script>
+    <script src="horario.js" defer></script>
     <script src="site.js" defer></script>
   </head>
   <body>
@@ -206,15 +207,12 @@
             <span class="balao b3" lang="en">Let's talk!</span>
           </div>
         </div>
+        <svg class="faixas" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 150C230 300 520 240 800 20V90C540 270 240 320 0 185Z" fill="#e3101e" />
+          <path d="M0 185C240 320 540 270 800 90V145C540 300 240 335 0 208Z" fill="#fff" />
+          <path d="M0 206C240 333 540 298 800 143V262H0Z" fill="#edf1fa" />
+        </svg>
       </section>
-
-      <div class="fita" aria-hidden="true">
-        <p>
-          Good morning <i></i> Buenos días <i></i> How are you? <i></i> ¿Cómo estás? <i></i> Let's
-          go! <i></i> ¡Vamos! <i></i> See you soon <i></i> Hasta pronto <i></i> Well done
-          <i></i> ¡Muy bien!
-        </p>
-      </div>
 
       <section id="descubra" class="faixa descubra">
         <div class="titulo">
@@ -688,6 +686,22 @@
         </div>
       </section>
 
+      <section id="onde" class="faixa onde" hidden>
+        <div>
+          <div class="titulo"><h2>Venha nos visitar</h2></div>
+          <address id="onde-endereco"></address>
+          <a id="onde-mapa" class="botao vermelho grande">Ver no mapa</a>
+        </div>
+        <div class="horas">
+          <h3>Horário de atendimento</h3>
+          <p id="aberto" class="aberto"></p>
+          <table id="horas">
+            <tbody></tbody>
+          </table>
+          <p>Em feriados e recessos, confirme pelo WhatsApp.</p>
+        </div>
+      </section>
+
       <section id="contato" class="faixa contato">
         <div class="convite">
           <h2>Sua turma está esperando você</h2>
@@ -794,12 +808,17 @@
       <nav aria-label="Rodapé">
         <a href="#descubra">Descobrir meu curso</a><a href="#cursos">Cursos</a
         ><a href="#aulas">Aulas</a><a href="#notas">Notas</a><a href="#comecar">Como começar</a
-        ><a href="#contato">Contato</a>
+        ><a href="#onde">Onde estamos</a><a href="#contato">Contato</a>
       </nav>
       <p class="miudo">
         Interchange, Passages, Guess What, Global Changer, Pippa and Pop e Espacio Joven são livros
         de suas editoras, usados nas aulas.
       </p>
+      <svg class="faixas" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 150C230 300 520 240 800 20V90C540 270 240 320 0 185Z" fill="#e3101e" />
+        <path d="M0 185C240 320 540 270 800 90V145C540 300 240 335 0 208Z" fill="#fff" />
+        <path d="M0 206C240 333 540 298 800 143V262H0Z" fill="#04122f" />
+      </svg>
     </footer>
     <aside aria-label="Atalho">
       <a id="flutuante" class="flutuante" href="#contato" data-whats hidden

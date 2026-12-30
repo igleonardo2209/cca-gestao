@@ -10,8 +10,28 @@ window.CCA_CONTATO = {
   // E-mail e Instagram já informados: entram junto com o domínio (D81).
   email: '',
   // Rua, número, bairro, cidade e estado.
-  endereco: '',
-  horario: '',
+  endereco: 'Qd 01 MR 06 Lote 29, Sobreloja, Setor Leste, Planaltina de Goiás, GO',
+  // Dias: 0 é domingo e 6 é sábado.
+  horario: [
+    {
+      nome: 'Segunda a quinta',
+      dias: [1, 2, 3, 4],
+      turnos: [
+        ['08:30', '12:00'],
+        ['14:00', '20:00'],
+      ],
+    },
+    {
+      nome: 'Sexta',
+      dias: [5],
+      turnos: [
+        ['09:00', '12:00'],
+        ['14:00', '17:00'],
+      ],
+    },
+    { nome: 'Sábado', dias: [6], turnos: [['08:00', '13:00']] },
+    { nome: 'Domingo', dias: [0], turnos: [] },
+  ],
   // Só o nome do perfil, sem @.
   instagram: '',
   // Tela de entrada do sistema, para o Painel do colaborador. Exemplo: 'https://sistema.exemplo.com.br/entrar'

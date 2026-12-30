@@ -40,12 +40,7 @@
     ['whatsapp', 'WhatsApp', c.whatsapp && `https://wa.me/${c.whatsapp}`],
     ['telefone', 'Telefone', c.telefone && `tel:${c.telefone.replace(/[^\d+]/g, '')}`],
     ['email', 'E-mail', c.email && `mailto:${c.email}`],
-    [
-      'endereco',
-      'Endereço',
-      c.endereco &&
-        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco)}`,
-    ],
+    ['endereco', 'Endereço', ''],
     ['horario', 'Horário de atendimento', ''],
     ['sistema', 'Endereço do sistema', ''],
     ['instagram', 'Instagram', c.instagram && `https://www.instagram.com/${c.instagram}/`],
@@ -56,7 +51,7 @@
     id('previa').hidden = false;
   }
   for (const [k, nome, link] of campos) {
-    if (!c[k] || k === 'sistema') continue;
+    if (!c[k] || ['sistema', 'endereco', 'horario'].includes(k)) continue;
     const linha = document.createElement('div');
     const dt = document.createElement('dt');
     const dd = document.createElement('dd');
@@ -82,6 +77,30 @@
     for (const a of document.querySelectorAll('[data-aluno]')) a.href = c.aluno;
     for (const x of ['entrar-aluno', 'aluno-pronto']) id(x).hidden = false;
     for (const x of ['secretaria', 'sem-aluno']) id(x).hidden = true;
+  }
+
+  // Onde estamos: só com endereço e horário.
+  if (c.endereco && c.horario) {
+    id('onde').hidden = false;
+    id('onde-endereco').textContent = c.endereco;
+    id('onde-mapa').href =
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco)}`;
+    for (const h of c.horario) {
+      const linha = id('horas').tBodies[0].insertRow();
+      const dia = document.createElement('th');
+      dia.scope = 'row';
+      dia.textContent = h.nome;
+      linha.append(dia);
+      linha.insertCell().textContent =
+        h.turnos.map(([de, ate]) => `${de} às ${ate}`).join('\n') || 'Fechado';
+    }
+    const ver = () => {
+      const texto = window.CCA_ABERTO(c.horario);
+      if (id('aberto').textContent !== texto) id('aberto').textContent = texto;
+      id('aberto').classList.toggle('sim', texto.startsWith('Aberto'));
+    };
+    ver();
+    setInterval(ver, 30_000);
   }
 
   // Botões do WhatsApp: com o número, abrem a conversa; sem ele, levam ao contato.

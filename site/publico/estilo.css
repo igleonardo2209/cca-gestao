@@ -10,15 +10,22 @@
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url(fontes/alfa-slab-one-latin-400-normal.woff2) format('woff2');
+  font-display: swap;
+}
 :root {
   --margem: max(5vw, 16px, calc((100vw - 1240px) / 2));
   --folga: 24px;
   color-scheme: light;
   --noite: #051740;
-  --azul: #0b2687;
-  --royal: #1f4bd1;
-  --ceu: #cfdfff;
+  --azul: #0e3596;
+  --royal: #0e3596;
+  --ceu: #edf1fa;
   --vermelho: #cb0a20;
+  --logo: linear-gradient(#e3000b, #a80000);
+  --noturno: radial-gradient(circle at 50% 34%, #0e3596, #051740 76%);
   --tinta: #0a1030;
   --suave: #434e69;
   --linha: #cfd8ec;
@@ -61,10 +68,10 @@ h4 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  font-size: clamp(2.125rem, 4.3vw, 3.625rem);
 }
 h2 {
-  font-size: clamp(2.125rem, 4.4vw, 3.25rem);
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 h3 {
   font-size: clamp(1.625rem, 2.4vw, 2rem);
@@ -84,6 +91,21 @@ ol {
   padding: 0;
   list-style: none;
 }
+h1,
+h2 {
+  font-family: 'Alfa Slab One', 'Zilla Slab', Rockwell, serif;
+  font-weight: 400;
+  line-height: 1.12;
+}
+.titulo h2::after {
+  content: '';
+  display: block;
+  width: 132px;
+  height: 6px;
+  margin-top: 18px;
+  background: var(--logo);
+}
+
 :focus-visible {
   outline: 3px solid var(--foco, var(--royal));
   outline-offset: 3px;
@@ -160,11 +182,12 @@ ol {
   font-size: 1.1875rem;
 }
 .vermelho {
-  background: var(--vermelho);
   color: #fff;
+  background: var(--logo);
+  border-color: #fff;
 }
 .vermelho:hover {
-  background: #a80619;
+  background: #a80000;
 }
 .claro {
   background: #fff;
@@ -277,8 +300,45 @@ ol {
   --foco: #fff;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(#0b2687, #2b5ae0 75%, #7ea3fa);
   color: #fff;
+  background: radial-gradient(circle at 72% 46%, #1244bd, #0e3596 26%, #051740 72%);
+}
+.capa::before,
+.noite::before,
+.rota::before,
+footer::before {
+  content: '';
+  position: absolute;
+  top: 2%;
+  left: -12%;
+  width: min(70%, 900px);
+  aspect-ratio: 960 / 639;
+  background: url(marca/aguia.svg) center / contain no-repeat;
+  opacity: 0.5;
+  rotate: -8deg;
+  pointer-events: none;
+}
+.noite::before {
+  left: auto;
+  right: -10%;
+  top: -6%;
+}
+.rota::before {
+  left: 34%;
+  top: -30%;
+}
+footer::before {
+  left: auto;
+  right: -6%;
+  top: -10%;
+  width: min(60%, 620px);
+}
+.faixas {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(80px, 11vw, 170px);
 }
 .abertura {
   position: relative;
@@ -318,8 +378,9 @@ ol {
   width: 86%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f5344a, #b80519);
   transform: translateX(-50%);
+  background: linear-gradient(#fa0409, #a80000);
+  border: clamp(6px, 0.9vw, 12px) solid #fff;
 }
 .turma {
   position: relative;
@@ -346,7 +407,7 @@ ol {
 }
 .b1 {
   left: 2%;
-  top: 16%;
+  top: 9%;
   animation-delay: 0.3s;
 }
 .b1::after {
@@ -398,66 +459,37 @@ ol {
   }
 }
 .longe {
-  fill: #4d7df0;
+  fill: #0c2d80;
 }
 .meio {
-  fill: #17379f;
+  fill: #1a46ac;
 }
 .meio .luz {
-  fill: #2c56cc;
+  fill: #2c5cc8;
 }
 .meio .janela {
-  fill: #ffd98a;
+  fill: #dbe5ff;
 }
 .relogio {
   fill: #fff;
 }
 .traco {
-  stroke: #17379f;
   stroke-width: 2.4;
   stroke-linecap: round;
+  stroke: #1a46ac;
 }
 .roda,
 .raio,
 .cruz {
   fill: none;
-  stroke: #17379f;
   stroke-width: 5;
+  stroke: #1a46ac;
 }
 .raio {
   stroke-width: 1.5;
 }
 .cruz {
   stroke-width: 3;
-}
-
-.fita {
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-  width: 104vw;
-  margin: -34px -2vw -24px;
-  padding: 14px 0;
-  background: var(--vermelho);
-  color: #fff;
-  transform: rotate(-1.4deg);
-}
-.fita p {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
-  font:
-    700 1.625rem/1.2 'Zilla Slab',
-    serif;
-  white-space: nowrap;
-}
-.fita i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  background: #fff;
-  transform: rotate(45deg);
 }
 
 .faixa {
@@ -544,8 +576,8 @@ legend {
   min-height: 330px;
   padding: clamp(26px, 3vw, 44px);
   border-radius: 28px;
-  background: var(--vermelho);
   color: #fff;
+  background: var(--logo);
 }
 .resultado h3 {
   font-size: clamp(2.25rem, 4vw, 3.25rem);
@@ -583,20 +615,20 @@ legend {
 .criancas {
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1.3fr) 280px;
-  background: #ffb59a;
+  background: var(--logo);
+  color: #fff;
 }
 .criancas > img {
   width: 270px;
 }
 .adultos {
   --foco: #fff;
-  background: var(--royal);
   color: #fff;
+  background: var(--noturno);
 }
 .espanhol {
-  --foco: #fff;
-  background: var(--vermelho);
-  color: #fff;
+  background: #dbe2f1;
+  color: var(--tinta);
 }
 .escadas {
   position: relative;
@@ -659,13 +691,15 @@ legend {
   min-height: 90px;
 }
 .criancas .escada li {
-  background: #ffb59a;
+  background: #fff;
 }
 .adultos .escada li {
-  background: #a9c3ff;
+  background: var(--logo);
+  color: #fff;
 }
 .espanhol .escada li {
-  background: #ffc3c9;
+  background: var(--logo);
+  color: #fff;
 }
 
 .frases {
@@ -683,20 +717,19 @@ legend {
   justify-items: start;
   padding: 26px;
   border-radius: 22px 22px 22px 4px;
-  background: #e4ecff;
+  background: var(--noturno);
+  color: #fff;
+  --foco: #fff;
 }
 .frases li:nth-child(n + 4) {
   border-radius: 22px 22px 4px 22px;
-  background: #ffe0e3;
+  background: var(--logo);
 }
 .fala {
-  color: var(--azul);
   font:
     700 1.5rem/1.15 'Zilla Slab',
     serif;
-}
-.frases li:nth-child(n + 4) .fala {
-  color: #9d0718;
+  color: #fff;
 }
 .ouvir {
   display: inline-flex;
@@ -707,15 +740,15 @@ legend {
   padding: 8px 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--noite);
-  color: #fff;
   font:
     700 1rem 'Public Sans',
     sans-serif;
   cursor: pointer;
+  background: #fff;
+  color: var(--noite);
 }
 .ouvir:hover {
-  background: var(--royal);
+  background: #dbe5ff;
 }
 .nota {
   margin-top: 18px;
@@ -724,13 +757,16 @@ legend {
 
 .noite {
   --foco: #fff;
-  background: var(--noite);
   color: #fff;
+  background: var(--noturno);
+  position: relative;
+  overflow: hidden;
 }
 .jeitos {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px;
+  position: relative;
 }
 .jeitos article {
   display: grid;
@@ -744,7 +780,8 @@ legend {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 24px 56px;
   align-items: center;
-  background: linear-gradient(120deg, #2b5ae0, #17379f);
+  background: linear-gradient(#0e3596, #082468);
+  border: 3px solid #fff;
 }
 .champions img {
   width: 100%;
@@ -759,7 +796,7 @@ legend {
   font-size: 1.1875rem;
 }
 .clube {
-  background: var(--vermelho);
+  background: var(--logo);
 }
 .tematica {
   background: #fff;
@@ -885,14 +922,14 @@ figure p {
   width: 60%;
 }
 .barras li:nth-child(2) .barra {
-  background: #ff5b6c;
+  background: #ff2a33;
 }
 
 .rota {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(#1f4bd1, #2b5ae0);
   color: #fff;
+  background: var(--noturno);
 }
 .aviao-rota {
   position: absolute;
@@ -926,7 +963,7 @@ figure p {
   width: 74px;
   height: 74px;
   margin-bottom: 20px;
-  border: 6px solid #2350d6;
+  border: 6px solid var(--vermelho);
   border-radius: 50%;
   background: #fff;
   color: var(--vermelho);
@@ -954,7 +991,7 @@ figure p {
 details {
   margin-bottom: 12px;
   border-radius: 16px;
-  background: #edf2ff;
+  background: var(--ceu);
 }
 summary {
   padding: 18px 22px;
@@ -970,6 +1007,59 @@ details p {
   padding: 0 22px 20px;
 }
 
+.onde {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px 72px;
+  align-items: center;
+  background: var(--ceu);
+}
+address {
+  margin-bottom: 28px;
+  font-size: 1.375rem;
+  font-style: normal;
+  line-height: 1.45;
+}
+.horas {
+  --foco: #fff;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 28px;
+  background: var(--noturno);
+  color: #fff;
+}
+.aberto {
+  display: inline-block;
+  margin: 16px 0 8px;
+  padding: 6px 16px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.aberto.sim {
+  background: #fff;
+  color: var(--azul);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff33;
+  text-align: left;
+  vertical-align: top;
+}
+td {
+  text-align: right;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+.horas > p:last-child {
+  margin-top: 18px;
+  font-size: 0.9375rem;
+}
+
 .contato {
   --foco: #fff;
   display: grid;
@@ -977,8 +1067,8 @@ details p {
   gap: 40px 64px;
   align-items: center;
   padding-bottom: 0;
-  background: linear-gradient(120deg, #cb0a20, #a80619);
   color: #fff;
+  background: linear-gradient(#cb0a20, #8f0000);
 }
 .convite {
   display: grid;
@@ -1073,6 +1163,9 @@ form#mensagem {
 .paineis #colaborador {
   background: var(--azul);
 }
+.paineis #aluno {
+  background: var(--logo);
+}
 .paineis .icone {
   width: 52px;
   height: 52px;
@@ -1097,9 +1190,14 @@ footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 32px 72px;
-  padding: 56px max(5vw, 16px, calc((100vw - 1240px) / 2)) 96px;
-  background: var(--noite);
   color: #fff;
+  position: relative;
+  overflow: hidden;
+  background: var(--noturno);
+  padding: 72px var(--margem) clamp(120px, 16vw, 230px);
+}
+footer > :not(.faixas) {
+  position: relative;
 }
 footer img {
   width: 230px;
@@ -1129,13 +1227,13 @@ footer nav a {
   height: 64px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #11703a;
   color: #fff;
   font-size: 1.625rem;
   box-shadow: 0 4px 16px #05174066;
+  background: var(--logo);
 }
 .flutuante:hover {
-  background: #0c5a2d;
+  background: #a80000;
 }
 
 @media (max-width: 1340px) {
@@ -1177,6 +1275,9 @@ footer nav a {
   }
 }
 @media (max-width: 960px) {
+  .onde {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .convite {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1255,9 +1356,6 @@ footer nav a {
   .basilica {
     transform: translateX(-222px);
   }
-  .fita p {
-    font-size: 1.25rem;
-  }
   .jeitos,
   .jeitos .champions,
   .diploma,
@@ -1294,9 +1392,6 @@ footer nav a {
   }
   .aviao-rota {
     display: none;
-  }
-  .fita p {
-    justify-content: flex-start;
   }
 }
 @media (prefers-reduced-motion: reduce) {

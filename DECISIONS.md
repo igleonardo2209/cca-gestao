@@ -577,6 +577,8 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos. Os níveis dos livros de inglês não aparecem, porque ainda são sugestão.
 - As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola. Valem também para as sugestões de "Qual é o seu curso?" (`curso.js`), que sempre lembram o nivelamento de quem já estudou.
 - Visual refeito a pedido da escola: desenhos de alunos feitos para o site (`arte/`), sem fotos nem pessoas reais, descoberta do curso, frases com a voz do próprio aparelho e atalhos para o WhatsApp.
+- Paleta e elementos da tela de login, a pedido da escola: azul-marinho com brilho, águia ao fundo, faixas vermelha e branca, vermelho da logo com contorno branco e títulos em letra pesada, parecida com a da logo (Alfa Slab One, licença livre).
+- Endereço e horários enviados pela escola em 30/12/2026; a cidade vem do contrato. "Aberto agora" usa o horário de Brasília e não conhece feriados.
 - Cabeçalho integrado à abertura, a pedido da escola: transparente no topo, azul da marca ao rolar, com a parte atual marcada. O aviso de prévia foi para o canto de baixo.
 - WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
