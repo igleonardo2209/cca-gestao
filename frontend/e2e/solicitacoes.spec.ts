@@ -132,7 +132,11 @@ test('com a página aberta, o pedido novo aparece e toca sozinho', async ({ page
   await expect(cartao.getByRole('button', { name: 'Som desligado' })).toBeVisible();
   await chegar(2);
   await expect(cartao.getByText('Projetor 2')).toBeVisible();
-  expect(await toques()).toBe(3);
+  // Desligar tocou uma vez, no clique; o pedido que chegou depois, não.
+  expect(await toques()).toBe(6);
+  await cartao.getByRole('button', { name: 'Som desligado' }).click();
+  await expect(cartao.getByRole('button', { name: 'Som ligado' })).toBeVisible();
+  await expect.poll(toques).toBe(9);
 });
 
 test('do gerador, o professor pede as páginas que marcou; e pode cancelar', async ({ page }) => {

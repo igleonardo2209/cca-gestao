@@ -655,7 +655,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Todos os cargos podem pedir. Vê o pedido quem fez e o setor que recebe; a direção vê e atende todos. Para os outros, o pedido não existe (404).
 - Situações: nova, em andamento, concluída, recusada (com motivo) e cancelada (só por quem pediu). Pedido encerrado não reabre; faz-se outro.
 - O cartão é o primeiro do dashboard, no mesmo estilo dos outros (a faixa azul da primeira versão destoava, segundo a escola), e o destaque são três números que abrem a lista: pendentes, em andamento e realizadas. Quem atende conta o que é do setor; a direção, todos os setores; o professor, o que ele pediu. Recusadas e canceladas não entram nos números e ficam em "Encerradas".
-- O som toca uma vez por aviso novo, em qualquer página, só para quem recebe. Cada pessoa pode desligar o seu. O navegador só permite som depois do primeiro clique na página; se o pedido chegar antes, toca nesse clique.
+- O som toca uma vez por aviso novo, em qualquer página, só para quem recebe. Cada pessoa pode desligar o seu; o botão toca o som ao ligar e ao desligar, a pedido da escola. O navegador só permite som depois do primeiro clique na página; se o pedido chegar antes, toca nesse clique.
 - O aviso de solicitação não pode ser desligado nas notificações, como o de comunicado, porque alguém espera resposta.
 - **Limite da demonstração:** os dados ficam em um navegador só. O pedido feito em um computador não chega a outro; isso começa na Fase 7, com o servidor (D16).
 - No servidor: `GET/POST /api/solicitacoes`, `GET /api/solicitacoes/opcoes`, `GET /api/solicitacoes/{id}`, `PUT /{id}/situacao` e `POST /{id}/mensagens`.

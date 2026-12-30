@@ -9,7 +9,7 @@ const TOCAM = new Set(['SOLICITACAO_NOVA', 'SOLICITACAO_URGENTE']);
 const CHAVE = 'cca.campainha.';
 const GESTOS = ['pointerdown', 'keydown'] as const;
 
-/** Duas notas de sino, feitas pelo próprio navegador: não há arquivo de som para baixar. */
+/** Três notas de sino, feitas pelo próprio navegador: não há arquivo de som para baixar. */
 function notas(c: AudioContext): void {
   [880, 1174.66, 1760].forEach((frequencia, i) => {
     const inicio = c.currentTime + 0.02 + i * 0.17;

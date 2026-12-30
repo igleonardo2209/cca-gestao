@@ -8,7 +8,7 @@ import { SessaoService } from '../../core/sessao.service';
 import { Icone } from '../../shared/icone';
 import { Campainha } from './campainha';
 
-/** Liga e desliga o som de solicitação nova. Ao ligar, toca, para a pessoa conhecer o som. */
+/** Liga e desliga o som de solicitação nova. O clique toca o som nos dois casos. */
 @Component({
   selector: 'cca-botao-som',
   imports: [Icone, MatButtonModule, TranslocoDirective],
@@ -42,7 +42,8 @@ export class BotaoSom {
 
   protected async alternar(): Promise<void> {
     const ligar = !this.ligado();
-    if (ligar) void this.campainha.tocar();
+    // Toca ao ligar e ao desligar, para a pessoa saber de que som se trata.
+    void this.campainha.tocar();
     await this.sessao
       .preferir({ somSolicitacoes: ligar })
       .catch((e: unknown) => this.avisos.erro(e));
