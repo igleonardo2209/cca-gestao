@@ -61,7 +61,7 @@ test('cada pessoa monta o seu dashboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Personalizar' }).click();
   const pecas = page.locator('.peca');
   const nomes = () => pecas.locator('strong').allTextContents();
-  await expect(pecas.first()).toContainText('Alunos ativos');
+  await expect(pecas.first()).toContainText('Solicitações');
   await semProblemas(page);
 
   // Arrasta o primeiro para o lugar do segundo.
@@ -74,7 +74,7 @@ test('cada pessoa monta o seu dashboard', async ({ page }) => {
   await page.mouse.up();
   await expect
     .poll(async () => (await nomes()).slice(0, 2))
-    .toEqual(['Alunos inativos', 'Alunos ativos']);
+    .toEqual(['Alunos ativos', 'Solicitações']);
 
   await page.getByRole('button', { name: 'Mover para antes: Turmas ativas' }).click();
   await page.getByRole('button', { name: /Pequeno.*: Alunos em risco/ }).click();

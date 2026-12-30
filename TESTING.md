@@ -17,15 +17,19 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com os pontos automáticos da Thematic Class e o histórico de pontos do Champions, aberto a todos os cargos com todas as turmas (D85):
+Última versão publicada no link da equipe, com as solicitações entre a equipe e o som de aviso (D89):
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 516 aprovados |
-| Navegador, computador, tablet e celular | 641 aprovados e 1 pulado |
-| Motor do Safari | 75 aprovados |
+| Regras (`npm test`) | 524 aprovados |
+| Navegador, computador, tablet e celular | 653 aprovados e 1 pulado |
+| Motor do Safari | 76 aprovados |
 
-Na bateria anterior, "observações do professor" falhou no celular porque o contraste foi medido com o aviso ainda surgindo. `semProblemas` agora espera até não haver animação em curso.
+Na bateria completa, "cada pessoa monta o seu dashboard" falhou nos três aparelhos porque ainda esperava "Alunos ativos" como primeiro cartão; agora o primeiro é "Solicitações". Só o teste mudou, e ele passou em 9 repetições e com o arquivo inteiro do dashboard.
+
+O som é conferido pelas notas que o navegador manda tocar. Ninguém ouviu ainda em um computador da escola.
+
+Em uma bateria mais antiga, "observações do professor" falhou no celular porque o contraste foi medido com o aviso ainda surgindo. `semProblemas` agora espera até não haver animação em curso.
 
 As falhas antigas foram revistas: nenhuma continua aberta. Cinco testes que tinham falhado em um só aparelho foram repetidos, 50 execuções no tablet e no celular, sem falha. A causa exata de uma delas, a sugestão de aluno que não apareceu a tempo na Conversation Club, não foi descoberta.
 
