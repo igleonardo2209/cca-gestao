@@ -20,6 +20,7 @@
 ### Solicitações
 - Novo cartão no dashboard e página própria para pedir impressão de prova, páginas do livro, material ou outra coisa à secretaria, à coordenação ou à direção.
 - Quem recebe é avisado com som, no sino e no cartão; o som pode ser desligado. Quem pediu acompanha a situação e troca mensagens no próprio pedido.
+- O cartão fica no alto do dashboard e mostra quantas estão pendentes, em andamento e realizadas. Cada número abre a lista correspondente.
 - "Pedir impressão" no gerador, para quem não envia os PDFs, e "Abrir e imprimir" no pedido, já com o livro e a prova escolhidos.
 - As notificações passam a ser conferidas também com a aba em segundo plano.
 

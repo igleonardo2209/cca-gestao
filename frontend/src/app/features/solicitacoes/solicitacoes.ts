@@ -3,6 +3,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   linkedSignal,
   resource,
   signal,
@@ -16,15 +17,16 @@ import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { BotaoSom } from './botao-som';
 import { ListaSolicitacoes } from './lista-solicitacoes';
-import { emAberto, porPrioridade, setorDe, Solicitacao } from './modelos';
+import { CONTADAS, emAberto, porPrioridade, setorDe, Solicitacao } from './modelos';
+import { NumerosSolicitacoes } from './numeros-solicitacoes';
 import { SolicitacoesService } from './solicitacoes.service';
 
 const PAGINA = 20;
-type Aba = 'para_atender' | 'minhas' | 'outros_setores';
+type Aba = 'todas' | 'para_atender' | 'minhas';
 const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
   para_atender: (s) => s.paraMim,
   minhas: (s) => s.minha,
-  outros_setores: (s) => !s.paraMim && !s.minha,
+  todas: () => true,
 };
 
 /** Todas as solicitações ao alcance da pessoa: as que atende, as que fez e, para a direção, as demais. */
@@ -35,6 +37,7 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
     Estado,
     ListaSolicitacoes,
     MatButtonModule,
+    NumerosSolicitacoes,
     RouterLink,
     TranslocoDirective,
   ],
@@ -64,26 +67,50 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
             }
           </div>
         }
-        <section class="cartao pilha" aria-labelledby="titulo-abertas">
-          <h2 id="titulo-abertas">{{ t('solicitacoes.abertas') }}</h2>
-          @if (abertas().length) {
-            <cca-lista-solicitacoes [itens]="abertas()" />
-          } @else {
-            <cca-estado tipo="vazio" [mensagem]="t('solicitacoes.sem_abertas')" />
-          }
-        </section>
-        @if (encerradas().length) {
-          <section class="cartao pilha" aria-labelledby="titulo-encerradas">
-            <h2 id="titulo-encerradas">{{ t('solicitacoes.encerradas') }}</h2>
-            <cca-lista-solicitacoes [itens]="encerradas().slice(0, limite())" />
-            @if (encerradas().length > limite()) {
-              <div>
-                <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
-                  {{ t('reposicoes.mais') }}
-                </button>
-              </div>
+        <cca-numeros-solicitacoes [itens]="daAba()" [escolhida]="contada()" />
+        @if (contada(); as c) {
+          <section class="cartao pilha" aria-labelledby="titulo-situacao">
+            <div class="topo">
+              <h2 id="titulo-situacao">{{ t('solicitacoes.total_' + c) }}</h2>
+              <a mat-stroked-button routerLink="/solicitacoes">{{
+                t('solicitacoes.mostrar_todas')
+              }}</a>
+            </div>
+            @if (daSituacao().length) {
+              <cca-lista-solicitacoes [itens]="daSituacao().slice(0, limite())" />
+              @if (daSituacao().length > limite()) {
+                <div>
+                  <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
+                    {{ t('reposicoes.mais') }}
+                  </button>
+                </div>
+              }
+            } @else {
+              <cca-estado tipo="vazio" [mensagem]="t('solicitacoes.nenhuma')" />
             }
           </section>
+        } @else {
+          <section class="cartao pilha" aria-labelledby="titulo-abertas">
+            <h2 id="titulo-abertas">{{ t('solicitacoes.abertas') }}</h2>
+            @if (abertas().length) {
+              <cca-lista-solicitacoes [itens]="abertas()" />
+            } @else {
+              <cca-estado tipo="vazio" [mensagem]="t('solicitacoes.sem_abertas')" />
+            }
+          </section>
+          @if (encerradas().length) {
+            <section class="cartao pilha" aria-labelledby="titulo-encerradas">
+              <h2 id="titulo-encerradas">{{ t('solicitacoes.encerradas') }}</h2>
+              <cca-lista-solicitacoes [itens]="encerradas().slice(0, limite())" />
+              @if (encerradas().length > limite()) {
+                <div>
+                  <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
+                    {{ t('reposicoes.mais') }}
+                  </button>
+                </div>
+              }
+            </section>
+          }
         }
       } @else if (lista.error()) {
         <cca-estado tipo="erro"
@@ -104,7 +131,7 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
       background: var(--realce);
       box-shadow: inset 0 0 0 1px var(--primaria);
     }
-    section + section {
+    section {
       margin-top: 20px;
     }
   `,
@@ -115,15 +142,24 @@ export class PaginaSolicitacoes {
   protected readonly setor = setorDe(inject(SessaoService).atual()?.cargo ?? 'PROFESSOR');
   protected readonly abas: Aba[] =
     this.setor === 'DIRECAO'
-      ? ['para_atender', 'minhas', 'outros_setores']
+      ? ['todas', 'para_atender', 'minhas']
       : this.setor
         ? ['para_atender', 'minhas']
         : ['minhas'];
   protected readonly aba = signal<Aba>(this.abas[0]);
-  protected readonly limite = linkedSignal({ source: this.aba, computation: () => PAGINA });
+  protected readonly limite = linkedSignal({
+    source: () => [this.aba(), this.situacao()],
+    computation: () => PAGINA,
+  });
   protected readonly lista = resource({ loader: () => this.servico.listar() });
-  private readonly daAba = computed(() =>
+  protected readonly daAba = computed(() =>
     this.lista.hasValue() ? this.lista.value().filter(DA_ABA[this.aba()]).sort(porPrioridade) : [],
+  );
+  /** Do endereço: a situação tocada nos números. */
+  readonly situacao = input<string>();
+  protected readonly contada = computed(() => CONTADAS.find((c) => c === this.situacao()) ?? null);
+  protected readonly daSituacao = computed(() =>
+    this.daAba().filter((s) => s.situacao === this.contada()),
   );
   protected readonly abertas = computed(() => this.daAba().filter((s) => emAberto(s.situacao)));
   protected readonly encerradas = computed(() => this.daAba().filter((s) => !emAberto(s.situacao)));

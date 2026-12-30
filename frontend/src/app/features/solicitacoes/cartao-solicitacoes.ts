@@ -2,11 +2,14 @@ import { Component, computed, effect, inject, resource, untracked } from '@angul
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { mdiHeadset } from '@mdi/js';
 import { SessaoService } from '../../core/sessao.service';
 import { Estado } from '../../shared/estado';
+import { Icone } from '../../shared/icone';
 import { BotaoSom } from './botao-som';
 import { ListaSolicitacoes } from './lista-solicitacoes';
 import { emAberto, porPrioridade, setorDe } from './modelos';
+import { NumerosSolicitacoes } from './numeros-solicitacoes';
 import { SolicitacoesService } from './solicitacoes.service';
 
 const NA_FILA = 5;
@@ -15,26 +18,34 @@ const MINHAS = 3;
 /** No dashboard: a fila de quem atende, os pedidos de quem pediu e o botão de pedir. */
 @Component({
   selector: 'cca-cartao-solicitacoes',
-  imports: [BotaoSom, Estado, ListaSolicitacoes, MatButtonModule, RouterLink, TranslocoDirective],
+  imports: [
+    BotaoSom,
+    Estado,
+    Icone,
+    ListaSolicitacoes,
+    MatButtonModule,
+    NumerosSolicitacoes,
+    RouterLink,
+    TranslocoDirective,
+  ],
   template: `
     <section class="cartao pilha" *transloco="let t">
-      <div class="topo">
-        <h2>
-          {{ t('cartoes.solicitacoes') }}
-          @if (fila().length) {
-            <span class="conta"
-              ><span class="so-leitor">{{ t('solicitacoes.para_atender') }}: </span
-              >{{ fila().length }}</span
-            >
-          }
-        </h2>
+      <div class="faixa">
+        <span class="selo"><cca-icone [desenho]="icone" /></span>
+        <div class="titulo">
+          <h2>{{ t('cartoes.solicitacoes') }}</h2>
+          <p>{{ t('solicitacoes.resumo_' + (setor ?? 'PROFESSOR')) }}</p>
+        </div>
         <div class="acoes">
           <a mat-stroked-button routerLink="/solicitacoes">{{ t('solicitacoes.ver_todas') }}</a>
-          <a mat-flat-button routerLink="/solicitacoes/nova">{{ t('solicitacoes.nova') }}</a>
+          <a mat-flat-button class="cheio" routerLink="/solicitacoes/nova">{{
+            t('solicitacoes.nova')
+          }}</a>
         </div>
       </div>
       @if (lista.hasValue()) {
-        @if (atende) {
+        <cca-numeros-solicitacoes [itens]="contadas()" />
+        @if (setor) {
           <div>
             <h3>{{ t('solicitacoes.para_atender') }}</h3>
             @if (fila().length) {
@@ -49,10 +60,10 @@ const MINHAS = 3;
             <h3>{{ t('solicitacoes.minhas') }}</h3>
             <cca-lista-solicitacoes [itens]="minhas()" />
           </div>
-        } @else if (!atende) {
+        } @else if (!setor) {
           <p class="suave">{{ t('solicitacoes.convite') }}</p>
         }
-        @if (atende) {
+        @if (setor) {
           <div><cca-botao-som /></div>
         }
       } @else if (lista.error()) {
@@ -70,36 +81,82 @@ const MINHAS = 3;
     p {
       margin: 0;
     }
-    .conta {
-      display: inline-block;
-      min-width: 24px;
-      box-sizing: border-box;
-      margin-left: 6px;
-      padding: 0 7px;
-      border-radius: 12px;
-      background: #cb0a20;
+    section {
+      --respiro: 20px;
+      overflow: hidden;
+      padding: var(--respiro);
+      border: 2px solid light-dark(#0b2687, #3557c9);
+      box-shadow: 0 6px 20px light-dark(#0b26872e, #0006);
+    }
+    /* Vai de borda a borda do cartão. */
+    .faixa {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      margin: calc(-1 * var(--respiro)) calc(-1 * var(--respiro)) 0;
+      padding: 18px var(--respiro);
+      border-bottom: 4px solid #cb0a20;
+      background: linear-gradient(100deg, #051740, #0b2f9e);
       color: #fff;
-      font-size: 0.875rem;
-      line-height: 24px;
-      text-align: center;
-      vertical-align: middle;
+
+      h2,
+      p {
+        margin: 0;
+        color: inherit;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+    .titulo {
+      flex: 1 1 200px;
+    }
+    .selo {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #cb0a20;
+    }
+    .faixa .selo cca-icone {
+      color: #fff;
+    }
+    .faixa .cheio {
+      background-color: #fff;
+    }
+    .faixa a:not(.cheio) {
+      background-color: transparent;
+    }
+    .faixa a {
+      --mat-button-outlined-label-text-color: #fff;
+      --mat-button-outlined-outline-color: #ffffffa6;
+      --mat-button-outlined-state-layer-color: #fff;
+      --mat-button-filled-container-color: #fff;
+      --mat-button-filled-label-text-color: #0b2687;
+      --mat-button-filled-state-layer-color: #0b2687;
     }
   `,
 })
 export class CartaoSolicitacoes {
   private readonly servico = inject(SolicitacoesService);
-  protected readonly atende = !!setorDe(inject(SessaoService).atual()?.cargo ?? 'PROFESSOR');
+  protected readonly icone = mdiHeadset;
+  protected readonly setor = setorDe(inject(SessaoService).atual()?.cargo ?? 'PROFESSOR');
   protected readonly naFila = NA_FILA;
   protected readonly lista = resource({ loader: () => this.servico.listar() });
   private readonly todas = computed(() =>
     this.lista.hasValue() ? [...this.lista.value()].sort(porPrioridade) : [],
   );
-  protected readonly fila = computed(() =>
-    this.todas().filter((s) => s.paraMim && emAberto(s.situacao)),
+  /** Quem atende conta o que é do setor; a direção, tudo; os outros, o que pediram. */
+  protected readonly contadas = computed(() =>
+    this.todas().filter((s) => (this.setor ? s.podeAtender : s.minha)),
   );
+  protected readonly fila = computed(() => this.contadas().filter((s) => emAberto(s.situacao)));
   protected readonly minhas = computed(() =>
     this.todas()
-      .filter((s) => s.minha)
+      // O que já está na fila não se repete aqui.
+      .filter((s) => s.minha && !(this.setor && s.podeAtender))
       .slice(0, MINHAS),
   );
 

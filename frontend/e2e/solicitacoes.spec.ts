@@ -1,4 +1,4 @@
-import { expect, Page, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
 
 /** Conta as notas que o navegador tocaria. */
@@ -14,7 +14,7 @@ async function ouvir(page: Page): Promise<() => Promise<number>> {
   });
   return () => page.evaluate(() => (window as unknown as { toques: number }).toques);
 }
-async function sairE(page: Page, conta: 'Secretaria' | 'Professor'): Promise<void> {
+async function sairE(page: Page, conta: 'Secretaria' | 'Professor' | 'Direção'): Promise<void> {
   await page.locator('header button.usuario').click();
   await page.getByRole('menuitem', { name: 'Sair' }).click();
   await entrarComo(page, conta);
@@ -47,7 +47,16 @@ test('professor pede a prova, a secretaria ouve, atende e ele é avisado', async
   await sairE(page, 'Secretaria');
   await expect(page.getByText('Nova solicitação de Daniel Nunes.')).toBeVisible();
   await expect.poll(toques).toBe(3);
-  await expect(cartao.getByRole('heading', { name: 'Solicitações Para atender: 1' })).toBeVisible();
+  const numeros = (onde: Locator | Page) => onde.locator('cca-numeros-solicitacoes a');
+  // A faixa é um degradê, que o axe não mede: o texto não pode ter a cor do próprio botão.
+  for (const nome of ['Ver solicitações', 'Nova solicitação']) {
+    const cores = await cartao.getByRole('link', { name: nome }).evaluate((e) => {
+      const c = getComputedStyle(e);
+      return [c.color, c.backgroundColor];
+    });
+    expect(cores[0]).not.toBe(cores[1]);
+  }
+  await expect(numeros(cartao)).toHaveText(['1Pendentes', '0Em andamento', '0Realizadas']);
   await semProblemas(page);
   // Recarregar não toca de novo.
   await page.reload();
@@ -70,8 +79,21 @@ test('professor pede a prova, a secretaria ouve, atende e ele é avisado', async
   await page.getByRole('button', { name: 'Concluir' }).click();
   await expect(page.getByRole('button', { name: 'Concluir' })).toHaveCount(0);
 
+  // Cada número abre a lista dele; tocar de novo mostra todas.
+  await page.goto('/dashboard');
+  await expect(numeros(cartao)).toHaveText(['0Pendentes', '0Em andamento', '1Realizadas']);
+  await numeros(cartao).nth(2).click();
+  await expect(page).toHaveURL(/situacao=CONCLUIDA$/);
+  await expect(page.getByRole('heading', { name: 'Realizadas' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Imprimir prova 3-4/ })).toBeVisible();
+  await semProblemas(page);
+  await numeros(page).nth(0).click();
+  await expect(page.getByText('Nenhuma solicitação aqui.')).toBeVisible();
+  await numeros(page).nth(0).click();
+  await expect(page.getByRole('heading', { name: 'Encerradas' })).toBeVisible();
+
   await sairE(page, 'Professor');
-  await expect(cartao.getByText('Concluída', { exact: true })).toBeVisible();
+  await expect(cartao.getByText('Realizada', { exact: true })).toBeVisible();
   await page.goto('/notificacoes');
   await expect(
     page.getByText('Solicitação concluída: Imprimir prova 3-4 · Interchange 1'),
@@ -138,4 +160,21 @@ test('do gerador, o professor pede as páginas que marcou; e pode cancelar', asy
   await page.getByRole('link', { name: 'Ver solicitações' }).click();
   await expect(page.getByRole('heading', { name: 'Encerradas' })).toBeVisible();
   await semProblemas(page);
+});
+
+test('a direção conta os pedidos de todos os setores', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/solicitacoes/nova?livro=1&prova=1-2');
+  await page.getByLabel('Quantidade de cópias').fill('5');
+  await page.getByRole('button', { name: 'Enviar solicitação' }).click();
+  await expect(page).toHaveURL(/\/solicitacoes\/1$/);
+  await sairE(page, 'Direção');
+  const cartao = page.locator('cca-cartao-solicitacoes');
+  await expect(cartao.locator('cca-numeros-solicitacoes a')).toHaveText([
+    ...['1Pendentes', '0Em andamento', '0Realizadas'],
+  ]);
+  await cartao.locator('cca-numeros-solicitacoes a').first().click();
+  await expect(page.getByRole('link', { name: /Imprimir prova 1-2/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Para atender (0)' }).click();
+  await expect(page.getByText('Nenhuma solicitação aqui.')).toBeVisible();
 });

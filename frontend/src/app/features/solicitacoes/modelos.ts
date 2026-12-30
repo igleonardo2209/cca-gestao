@@ -20,6 +20,9 @@ export const MAX_TEXTO = 1000;
 export const MAX_PAGINA = 2000;
 
 export const deImpressao = (t: TipoSolicitacao): boolean => t === 'PROVA' || t === 'PAGINAS';
+/** As que o cartão e a página contam. Recusada e cancelada ficam só na lista das encerradas. */
+export const CONTADAS = ['ABERTA', 'ANDAMENTO', 'CONCLUIDA'] as const;
+export type SituacaoContada = (typeof CONTADAS)[number];
 export const emAberto = (s: SituacaoSolicitacao): boolean => s === 'ABERTA' || s === 'ANDAMENTO';
 /** Professor não recebe: não tem setor. */
 export const setorDe = (cargo: Cargo): Setor | null =>

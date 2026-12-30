@@ -213,8 +213,5 @@ export function comSolicitacoes(b: Banco): void {
     if (!permissoes.includes('solicitacoes:ver')) permissoes.push('solicitacoes:ver');
   for (const { painel } of b.usuarios)
     if (painel && !painel.itens.some((i) => i.id === 'solicitacoes'))
-      painel.itens.splice(painel.itens[0]?.id === 'proxima_aula' ? 1 : 0, 0, {
-        id: 'solicitacoes',
-        tamanho: 'G',
-      });
+      painel.itens.unshift({ id: 'solicitacoes', tamanho: 'G' });
 }
