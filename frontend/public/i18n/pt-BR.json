@@ -2833,6 +2833,7 @@
     "geral": "Histórico geral: todas as turmas",
     "filtrar": "Filtrar o histórico",
     "ver_mais_pontos": "Mostrar mais pontos",
+    "por_aluno": "+{{n}} pontos por aluno",
     "sem_pontos_no_periodo": "Ainda não há pontos neste período.",
     "historico_vazio": "Nenhum ponto com estes filtros.",
     "voltar": "Voltar ao CCA Champions",

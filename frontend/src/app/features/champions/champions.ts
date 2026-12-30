@@ -11,12 +11,12 @@ import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
-import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, dataValida, hojeIso, somarDias } from '../../shared/formatos';
 import { CriterioChampions, ItemSemana, trimestreDe, TurmaDaSemana } from '../tv/modelos';
 import { TvService } from '../tv/tv.service';
 import { JanelaCriterio } from './janela-criterio';
 import { ListaPontos } from './lista-pontos';
+import { SeloPonto } from './selo-ponto';
 
 const MAX = 999;
 
@@ -26,12 +26,12 @@ const MAX = 999;
     CabecalhoPagina,
     DataLocalPipe,
     Estado,
-    Etiqueta,
     ListaPontos,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     RouterLink,
+    SeloPonto,
     TranslocoDirective,
   ],
   templateUrl: './champions.html',
@@ -64,6 +64,27 @@ const MAX = 999;
     }
     .linha {
       justify-content: space-between;
+    }
+    .como {
+      gap: 12px;
+      padding: 16px 20px;
+    }
+    .como ul {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 8px 20px;
+    }
+    .como li {
+      gap: 8px 12px;
+      padding: 0;
+      border: 0;
+    }
+    .como li > :first-child {
+      flex: none;
+    }
+    .como li > div:nth-child(2) {
+      flex: 1 1 150px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .mais {
       justify-self: center;
@@ -157,6 +178,14 @@ export class PaginaChampions {
   /** Todas as turmas juntas, do mais novo para o mais antigo. */
   protected readonly historico = resource({ loader: () => this.servico.historico('geral') });
   protected readonly aVista = signal(5);
+  /** Ficam no topo da página: ao trocar de semana, continuam lá enquanto a nova chega. */
+  protected readonly criterios = linkedSignal<
+    CriterioChampions[] | undefined,
+    CriterioChampions[] | undefined
+  >({
+    source: () => (this.pagina.hasValue() ? this.pagina.value().criterios : undefined),
+    computation: (novos, antes) => novos ?? antes?.value,
+  });
   protected readonly fim = computed(() => somarDias(this.pagina.value()!.semana, 6));
   protected readonly trimestre = computed(() => trimestreDe(this.pagina.value()!.semana));
   protected readonly turma = computed(() =>

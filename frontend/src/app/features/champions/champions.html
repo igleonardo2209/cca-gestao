@@ -9,6 +9,50 @@
       }}</a>
     }
   </cca-cabecalho-pagina>
+  @if (criterios(); as formas) {
+    <section class="cartao pilha como" aria-labelledby="titulo-como">
+      <div class="linha">
+        <h2 id="titulo-como">{{ t('champions.como') }}</h2>
+        @if (podeEditar) {
+          <button mat-stroked-button type="button" (click)="editarCriterio(null)">
+            {{ t('champions.novo_criterio') }}
+          </button>
+        }
+      </div>
+      @if (formas.length) {
+        <ul>
+          @for (c of formas; track c.id) {
+            <li>
+              <cca-selo-ponto [tipo]="c.origem ?? null" />
+              <div>
+                <p>{{ c.nome }}</p>
+                <span class="suave">{{ t('champions.por_aluno', { n: c.pontos }) }}</span>
+              </div>
+              @if (podeEditar) {
+                <div class="acoes">
+                  <button mat-stroked-button type="button" (click)="editarCriterio(c)">
+                    {{ t('tv.editar') }}
+                  </button>
+                  @if (!c.origem) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="ocupado()"
+                      (click)="apagarCriterio(c)"
+                    >
+                      {{ t('champions.remover') }}
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_criterios')" />
+      }
+    </section>
+  }
   <section class="pilha" aria-labelledby="titulo-geral">
     <div class="linha">
       <h2 id="titulo-geral">{{ t('champions.geral') }}</h2>
@@ -184,45 +228,6 @@
           </li>
         }
       </ul>
-    </section>
-    <section class="cartao pilha">
-      <div class="linha">
-        <h2>{{ t('champions.como') }}</h2>
-        @if (podeEditar) {
-          <button mat-stroked-button type="button" (click)="editarCriterio(null)">
-            {{ t('champions.novo_criterio') }}
-          </button>
-        }
-      </div>
-      @if (x.criterios.length) {
-        <ul>
-          @for (c of x.criterios; track c.id) {
-            <li>
-              <p>{{ c.nome }}</p>
-              <cca-etiqueta>+{{ t('champions.n_pontos', { n: c.pontos }) }}</cca-etiqueta>
-              @if (podeEditar) {
-                <div class="acoes">
-                  <button mat-stroked-button type="button" (click)="editarCriterio(c)">
-                    {{ t('tv.editar') }}
-                  </button>
-                  @if (!c.origem) {
-                    <button
-                      mat-stroked-button
-                      type="button"
-                      [disabled]="ocupado()"
-                      (click)="apagarCriterio(c)"
-                    >
-                      {{ t('champions.remover') }}
-                    </button>
-                  }
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      } @else {
-        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_criterios')" />
-      }
     </section>
   }
 </ng-container>

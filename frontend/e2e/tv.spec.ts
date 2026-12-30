@@ -111,7 +111,8 @@ test('direção cria e remove uma forma de pontuar', async ({ page }) => {
   await janela.getByLabel('Pontos por aluno').fill('15');
   await janela.getByRole('button', { name: 'Salvar forma de pontuar' }).click();
   const linha = page.getByRole('listitem').filter({ hasText: 'Gincana' });
-  await expect(linha.getByText('+15 pontos')).toBeVisible();
+  await expect(linha.getByText('+15 pontos por aluno')).toBeVisible();
+  await semProblemas(page);
   await linha.getByRole('button', { name: 'Remover' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Remover' }).click();
   await expect(linha).toHaveCount(0);
@@ -147,8 +148,10 @@ test('professor vê o histórico de pontos de todas as turmas', async ({ page })
   const atalhos = page.getByRole('link', { name: /^Ver histórico: / });
   await expect(atalhos.first()).toBeVisible();
   const turmas = await atalhos.count();
-  // A página já abre com os pontos de todas as turmas, antes de qualquer outra parte.
-  await expect(page.locator('main h2').first()).toHaveText('Histórico geral: todas as turmas');
+  // No topo, como pontuar; logo abaixo, os pontos de todas as turmas.
+  await expect(page.locator('main h2').nth(0)).toHaveText('Como pontuar');
+  await expect(page.locator('main h2').nth(1)).toHaveText('Histórico geral: todas as turmas');
+  await expect(page.getByText('+10 pontos por aluno')).toBeVisible();
   const pontos = page.locator('cca-cartao-ponto');
   await expect(pontos).toHaveCount(5);
   await page.getByRole('button', { name: 'Mostrar mais pontos' }).click();

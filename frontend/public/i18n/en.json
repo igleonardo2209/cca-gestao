@@ -2833,6 +2833,7 @@
     "geral": "Full history: all classes",
     "filtrar": "Filter the history",
     "ver_mais_pontos": "Show more points",
+    "por_aluno": "+{{n}} points per student",
     "sem_pontos_no_periodo": "No points in this period yet.",
     "historico_vazio": "No points with these filters.",
     "voltar": "Back to CCA Champions",
