@@ -17,12 +17,12 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com os pontos automáticos da Thematic Class e o histórico de pontos do Champions (D85):
+Última versão publicada no link da equipe, com os pontos automáticos da Thematic Class e o histórico de pontos do Champions, aberto a todos os cargos com todas as turmas (D85):
 
 | Verificação | Resultado |
 | --- | --- |
 | Regras (`npm test`) | 502 aprovados |
-| Navegador, computador, tablet e celular | 611 aprovados e 1 pulado |
+| Navegador, computador, tablet e celular | 614 aprovados e 1 pulado |
 | Motor do Safari | 73 aprovados |
 
 Na bateria anterior, "observações do professor" falhou no celular porque o contraste foi medido com o aviso ainda surgindo. `semProblemas` agora espera até não haver animação em curso.
