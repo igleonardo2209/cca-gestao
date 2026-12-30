@@ -17,15 +17,17 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com os horários da escola toda (D84) e os novos recados e notificações (D83):
+Última versão publicada no link da equipe, com os pontos automáticos da Thematic Class e o histórico de pontos do Champions (D85):
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 493 aprovados |
+| Regras (`npm test`) | 502 aprovados |
 | Navegador, computador, tablet e celular | 611 aprovados e 1 pulado |
-| Motor do Safari | 72 aprovados |
+| Motor do Safari | 73 aprovados |
 
 Na bateria anterior, "observações do professor" falhou no celular porque o contraste foi medido com o aviso ainda surgindo. `semProblemas` agora espera até não haver animação em curso.
+
+As falhas antigas foram revistas: nenhuma continua aberta. Cinco testes que tinham falhado em um só aparelho foram repetidos, 50 execuções no tablet e no celular, sem falha. A causa exata de uma delas, a sugestão de aluno que não apareceu a tempo na Conversation Club, não foi descoberta.
 
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
