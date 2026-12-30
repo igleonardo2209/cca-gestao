@@ -21,7 +21,7 @@ Nas Fases 2 a 5 o estado máximo é **"pronta com dados simulados"**. Só vira *
 | 6. Backend e banco | 5 | API, migrations, regras, segurança, auditoria, listas por página e índices | Testes de regras e de autorização em todas as rotas aprovados |
 | 7. Integração | 6 | Fim da simulação, notificações, anexos, PDF e XLSX reais | Mock removido; fluxos completos com dados persistidos |
 | 8. Testes completos | 7 | Segurança, permissões, acadêmico, backup, dispositivos, carga | Nenhuma falha crítica ou alta aberta (`docs/SEGURANCA.md`); **teste de carga aprovado** (D77) |
-| 9. Infraestrutura | 8 | Ambientes, domínio, HTTPS, backups, monitoramento, reversão | Restauração, reversão e plano de incidentes ensaiados |
+| 9. Infraestrutura | 8 | Ambientes, domínio escolhido pela escola (D81), HTTPS, backups, monitoramento, reversão | Restauração, reversão e plano de incidentes ensaiados |
 | 10. Homologação e entrega | 9 | Simulação da rotina da escola, manuais | **Aprovação da direção** antes de publicar |
 
 Na Fase 3, os módulos são feitos nesta ordem, em entregas separadas:

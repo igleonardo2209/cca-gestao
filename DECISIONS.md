@@ -564,3 +564,8 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Turma sem livro definido, ou com livro sem este critério (Pippa and Pop), aceita o dia, mas não a nota.
 - Com notas lançadas, não dá para apagar, passar para data futura ou trocar por unidade de outro valor. O sistema não descarta nota nem recuperação sem alguém pedir.
 - Os pontos do CCA Champions pela apresentação continuam lançados à mão: a escola não pediu para ligar os dois.
+
+### D81 — Domínio próprio na versão oficial
+- Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
+- O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
+- O endereço do sistema (domínio principal ou um subdomínio) e o e-mail da escola são definidos na mesma etapa.
