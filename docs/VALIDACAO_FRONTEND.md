@@ -65,8 +65,8 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
 | Tutorial guiado do CCA Champions e de todas as telas | Cinco assuntos novos e mais passos nos outros, conforme o cargo; à espera da aprovação da publicação | D93 |
-| Som ligado a cada entrada, tocando se houver pedido pendente; solicitações no tutorial | O som volta ligado ao entrar e toca uma vez com o número de pendentes; assunto novo no tutorial, conforme o cargo; à espera da aprovação da publicação | D92 |
-| Som das solicitações como o do vídeo enviado | Notas, tempos e volumes medidos no vídeo e recriados pelo navegador; à espera da aprovação da publicação | D91 |
+| Som ligado a cada entrada, tocando se houver pedido pendente; solicitações no tutorial | O som volta ligado ao entrar e toca uma vez com o número de pendentes; assunto novo no tutorial, conforme o cargo; publicado em 30/12/2026 com a bateria completa aprovada | D92 |
+| Som das solicitações como o do vídeo enviado | Notas, tempos e volumes medidos no vídeo e recriados pelo navegador; publicado em 30/12/2026 com a bateria completa aprovada | D91 |
 | Solicitações no dashboard, como um help desk, com som | Pedido de impressão, material ou outro assunto para um setor, com situação, mensagens e os números de pendentes, em andamento e realizadas; aprovado pela escola | D89 |
 | Provas em PDF | Uma por lacuna do boletim, no perfil do livro e no gerador, com seletor de unidades; aprovado pela escola | D88 |
 | Páginas do livro em PDF no gerador | Um lugar para cada livro, envio ali ou no perfil do livro e impressão só das páginas escolhidas; aprovado pela escola | D87 |
@@ -85,7 +85,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Reposição de aula por aluno | Página em Frequência, seção na ficha do aluno e na página inicial do professor; a falta reposta vira presença | D66 |
 | Escolher qualquer bandeira ou emoji ao criar ou editar a turma | Janela com categorias, busca e tons de pele | D65 |
 | Turmas fictícias com nome de país e a bandeira | Seis países; bandeiras aparecem em todo aparelho | D64 |
-| Novos critérios dos livros de espanhol | Tabela da escola nos cinco livros, com Libro valendo mais que Participação; à espera da aprovação da publicação | D90 |
+| Novos critérios dos livros de espanhol | Tabela da escola nos cinco livros, com Libro valendo mais que Participação; publicado em 30/12/2026 com a bateria completa aprovada | D90 |
 | Espacio Joven: Thematic Class 20 e o resto dividido por igual (mudou na D90) | Pontos fixos em todas as unidades; o professor não divide mais | D63 |
 | Secretaria vê as observações do professor; avaliação do Guess What e do Global Changer | Só leitura para a secretaria; os seis livros infantis liberados para notas | D61 |
 | Nota de workbook pelas tarefas de casa | Calculada por unidade, direto no boletim; o professor pode mudar | D60 |
