@@ -17,6 +17,24 @@
     abrir.focus();
   });
 
+  // O cabeçalho é transparente na abertura e fica sólido depois; o menu marca a parte que está na tela.
+  const topo = document.querySelector('.topo');
+  const partes = [...menu.querySelectorAll('a[href^="#"]:not(.botao, .equipe)')].map((a) => [
+    a,
+    document.querySelector(a.hash),
+  ]);
+  const acompanhar = () => {
+    topo.classList.toggle('rolou', scrollY > 24);
+    for (const [a, parte] of partes) {
+      const r = parte.getBoundingClientRect();
+      if (r.top <= innerHeight / 3 && r.bottom > innerHeight / 3)
+        a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  addEventListener('scroll', acompanhar, { passive: true });
+  acompanhar();
+
   // Dados da escola: o que falta não aparece, e a prévia diz o que é.
   const campos = [
     ['whatsapp', 'WhatsApp', c.whatsapp && `https://wa.me/${c.whatsapp}`],

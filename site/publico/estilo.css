@@ -11,6 +11,8 @@
   font-display: swap;
 }
 :root {
+  --margem: max(5vw, 16px, calc((100vw - 1240px) / 2));
+  --folga: 24px;
   color-scheme: light;
   --noite: #051740;
   --azul: #0b2687;
@@ -27,7 +29,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 40px;
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -111,11 +113,17 @@ ol {
   top: 12px;
 }
 .previa {
-  padding: 10px max(5vw, 16px);
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 4;
+  max-width: min(340px, calc(100vw - 120px));
+  padding: 10px 16px;
+  border-radius: 14px;
   background: #ffe28a;
   color: #3d2b00;
-  font-size: 0.9375rem;
-  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 .icone {
   flex: none;
@@ -182,47 +190,80 @@ ol {
 
 .topo {
   --foco: #fff;
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: 12px;
+  left: calc(var(--margem) - var(--folga));
+  right: calc(var(--margem) - var(--folga));
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 10px max(5vw, 16px);
-  background: var(--noite);
+  gap: 20px;
+  padding: 9px var(--folga);
+  border: 1px solid #ffffff38;
+  border-radius: 44px;
+  background: #ffffff1c;
   color: #fff;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+.topo.rolou,
+.topo:has(.aberto) {
+  border-color: #ffffff24;
+  background: var(--azul);
+  box-shadow: 0 10px 30px #05174052;
+}
+.logo {
+  border-radius: 8px;
 }
 .logo img {
-  width: 150px;
+  width: 158px;
 }
 .topo nav {
+  white-space: nowrap;
   display: flex;
   align-items: center;
-  gap: 4px 24px;
+  gap: 2px;
 }
 .topo nav a:not(.botao) {
-  padding: 11px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 0.15s;
 }
 .topo nav a:not(.botao):hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  background: #ffffff24;
+}
+.topo nav a[aria-current] {
+  background: #fff;
+  color: var(--azul);
+}
+.topo nav a[aria-current]:hover {
+  background: #fff !important;
+}
+.topo nav .equipe {
+  margin-left: 14px;
 }
 .topo nav .botao {
-  min-height: 46px;
-  padding: 8px 18px;
-  font-size: 1rem;
+  min-height: 50px;
+  margin-left: 8px;
+  padding: 10px 24px;
+  font-size: 1.0625rem;
 }
 .abrir-menu {
   display: none;
-  min-height: 44px;
-  padding: 8px 20px;
-  border: 2px solid #fff;
+  min-height: 46px;
+  padding: 8px 22px;
+  border: 0;
   border-radius: 999px;
-  background: none;
-  color: #fff;
+  background: #fff;
+  color: var(--azul);
   font:
     700 1rem 'Public Sans',
     sans-serif;
@@ -242,9 +283,8 @@ ol {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   gap: 24px;
   align-items: end;
-  max-width: 1400px;
-  margin: auto;
-  padding: 48px max(5vw, 16px) 0;
+
+  padding: 136px var(--margem) 0;
 }
 .frase {
   display: grid;
@@ -331,7 +371,7 @@ ol {
 .aviao {
   position: absolute;
   right: 4%;
-  top: 26px;
+  top: 112px;
   width: 150px;
   animation: voa 3.5s ease-out both;
 }
@@ -1019,6 +1059,9 @@ form#mensagem {
   background: var(--azul);
   color: #fff;
 }
+#colaborador {
+  scroll-margin-top: 60px;
+}
 .colaborador h2 {
   font-size: 1.875rem;
 }
@@ -1072,24 +1115,42 @@ footer nav a {
   background: #0c5a2d;
 }
 
-@media (max-width: 1160px) {
+@media (max-width: 1300px) {
   .abrir-menu {
     display: block;
+  }
+  .topo:has(.aberto) {
+    border-radius: 32px 32px 0 0;
   }
   .topo nav {
     display: none;
     position: absolute;
     top: 100%;
-    left: 0;
-    right: 0;
+    left: -1px;
+    right: -1px;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-    padding: 8px max(5vw, 16px) 24px;
-    background: var(--noite);
+    gap: 4px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 8px var(--folga) 24px;
+    border-radius: 0 0 32px 32px;
+    background: var(--azul);
+    box-shadow: 0 24px 30px #05174052;
   }
   .topo nav.aberto {
     display: flex;
+  }
+  .topo nav a:not(.botao) {
+    min-height: 50px;
+    font-size: 1.125rem;
+  }
+  .topo nav .equipe,
+  .topo nav .botao {
+    margin-left: 0;
+  }
+  .topo nav .botao {
+    margin-top: 10px;
   }
 }
 @media (max-width: 960px) {
@@ -1134,9 +1195,20 @@ footer nav a {
   }
 }
 @media (max-width: 720px) {
+  :root {
+    --folga: 10px;
+  }
+  .topo {
+    padding-block: 7px;
+  }
+  .topo .logo img {
+    width: 132px;
+    margin-left: 6px;
+  }
+
   .abertura {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: 36px;
+    padding-top: 116px;
   }
   .frase {
     padding-bottom: 0;

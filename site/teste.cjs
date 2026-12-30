@@ -37,6 +37,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   await Promise.all(
     [
       [1366, 800],
+      [1310, 800],
       [1180, 800],
       [768, 1024],
       [360, 740],
@@ -82,7 +83,9 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         ),
         t + 'link sem destino',
       );
-      if (width < 1160) {
+      const altura = await p.evaluate(() => document.querySelector('.topo').offsetHeight);
+      conferir(altura < 90, `${t}cabeçalho quebrou em linhas (${altura}px)`);
+      if (width < 1300) {
         await p.click('#abrir-menu');
         await p.click('#menu a[href="#cursos"]');
         conferir(!(await p.locator('#menu').isVisible()), t + 'menu não fechou');
@@ -163,6 +166,24 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       conferir(whats, t + 'botão sem WhatsApp');
       await q.locator('.ouvir').nth(3).click();
       conferir((await q.evaluate(() => window.falou)) === 'es-ES ¡Mucho gusto!', t + 'voz errada');
+      await q.evaluate(() =>
+        document.querySelector('#aulas').scrollIntoView({ behavior: 'instant' }),
+      );
+      await q.waitForFunction(() => document.querySelector('.topo').classList.contains('rolou'));
+      conferir(
+        (await q
+          .locator('#menu [aria-current]')
+          .evaluateAll((l) => l.map((x) => x.textContent.trim()).join())) === 'Aulas',
+        t + 'menu não marca a parte',
+      );
+      conferir(
+        await q.evaluate(
+          () =>
+            document.querySelector('#aulas h2').getBoundingClientRect().top >
+            document.querySelector('.topo').getBoundingClientRect().bottom,
+        ),
+        t + 'cabeçalho cobre o título',
+      );
       const [nova] = await Promise.all([c2.waitForEvent('page'), q.click('#mensagem button')]);
       await nova.waitForURL(/wa\.me/);
       conferir(
@@ -179,6 +200,6 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   );
   await b.close();
   servidor.close();
-  console.log(erros.length ? erros.join('\n') : 'site: tudo certo em 4 tamanhos');
+  console.log(erros.length ? erros.join('\n') : 'site: tudo certo em 5 tamanhos');
   process.exit(erros.length ? 1 : 0);
 })();
