@@ -665,3 +665,8 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Tabela enviada pela escola em 30/12/2026, para os cinco livros do Espacio Joven. Prova escrita, mínimo de 40%, Thematic Class 20 e média 60 não mudam.
 - O que sobra é repartido em números inteiros, com o Libro de ejercicios sempre valendo mais que a Participação: 22 vira 12 e 10; 13 vira 7 e 6. Os 30 conjuntos da tabela seguem essa conta, e um teste guarda a tabela inteira.
 - Turmas em andamento passam para os novos valores nas unidades em que Libro e Participação ainda não têm nota lançada. Unidade com nota fica como estava, para o boletim não mudar, assim como livro que a escola alterou e notas finalizadas. Nas turmas de teste, as notas são ajustadas na mesma proporção.
+
+### D91 · Som de chegada das solicitações
+- A escola enviou em 30/12/2026 um vídeo com o som que quer: duas notas de sino quase juntas (sol♯ e ré♯) e uma mais aguda logo depois (dó), que somem em pouco mais de um segundo.
+- O som é recriado pelo próprio navegador (`som.ts`), com as notas, os tempos e os volumes medidos no vídeo. O áudio do vídeo não foi copiado: é de outra pessoa, e o repositório é público.
+- Substitui as três notas da D89. Quando toca, para quem e como desligar não mudam.

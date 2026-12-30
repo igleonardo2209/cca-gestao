@@ -1,14 +1,14 @@
 import { expect, Locator, Page, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
 
-/** Conta as notas que o navegador tocaria. */
+/** Conta quantas vezes o sino tocaria: a nota mais aguda da melodia soa uma vez em cada toque. */
 async function ouvir(page: Page): Promise<() => Promise<number>> {
   await page.addInitScript(() => {
     const w = window as unknown as { toques: number };
     w.toques = 0;
     const iniciar = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (quando?: number) {
-      w.toques++;
+      if (this.frequency.value === 2093) w.toques++;
       return iniciar.call(this, quando);
     };
   });
@@ -46,7 +46,7 @@ test('professor pede a prova, a secretaria ouve, atende e ele é avisado', async
 
   await sairE(page, 'Secretaria');
   await expect(page.getByText('Nova solicitação de Daniel Nunes.')).toBeVisible();
-  await expect.poll(toques).toBe(3);
+  await expect.poll(toques).toBe(1);
   const numeros = (onde: Locator | Page) => onde.locator('cca-numeros-solicitacoes a');
   await expect(numeros(cartao)).toHaveText(['1Pendentes', '0Em andamento', '0Realizadas']);
   await semProblemas(page);
@@ -126,17 +126,17 @@ test('com a página aberta, o pedido novo aparece e toca sozinho', async ({ page
   await chegar(1);
   await expect(cartao.getByText('Projetor 1')).toBeVisible();
   await expect(page.getByText('Solicitação urgente de Ana.')).toBeVisible();
-  await expect.poll(toques).toBe(3);
+  await expect.poll(toques).toBe(1);
 
   await cartao.getByRole('button', { name: 'Som ligado' }).click();
   await expect(cartao.getByRole('button', { name: 'Som desligado' })).toBeVisible();
   await chegar(2);
   await expect(cartao.getByText('Projetor 2')).toBeVisible();
   // Desligar tocou uma vez, no clique; o pedido que chegou depois, não.
-  expect(await toques()).toBe(6);
+  expect(await toques()).toBe(2);
   await cartao.getByRole('button', { name: 'Som desligado' }).click();
   await expect(cartao.getByRole('button', { name: 'Som ligado' })).toBeVisible();
-  await expect.poll(toques).toBe(9);
+  await expect.poll(toques).toBe(3);
 });
 
 test('do gerador, o professor pede as páginas que marcou; e pode cancelar', async ({ page }) => {

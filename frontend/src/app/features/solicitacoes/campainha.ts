@@ -3,29 +3,12 @@ import { AvisosService } from '../../core/avisos.service';
 import { PreferenciasService } from '../../core/preferencias.service';
 import { SessaoService } from '../../core/sessao.service';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
+import { tocarSino } from './som';
 
 /** Os avisos que tocam: só pedido novo, e só para quem o recebe. */
 const TOCAM = new Set(['SOLICITACAO_NOVA', 'SOLICITACAO_URGENTE']);
 const CHAVE = 'cca.campainha.';
 const GESTOS = ['pointerdown', 'keydown'] as const;
-
-/** Três notas de sino, feitas pelo próprio navegador: não há arquivo de som para baixar. */
-function notas(c: AudioContext): void {
-  [880, 1174.66, 1760].forEach((frequencia, i) => {
-    const inicio = c.currentTime + 0.02 + i * 0.17;
-    const volume = c.createGain();
-    volume.gain.setValueAtTime(0.0001, inicio);
-    volume.gain.exponentialRampToValueAtTime(0.28, inicio + 0.015);
-    volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.85);
-    volume.connect(c.destination);
-    const som = c.createOscillator();
-    som.type = 'sine';
-    som.frequency.value = frequencia;
-    som.connect(volume);
-    som.start(inicio);
-    som.stop(inicio + 0.9);
-  });
-}
 
 /** Toca quando chega uma solicitação nova. Cada uma toca uma vez, em qualquer página do sistema. */
 @Injectable({ providedIn: 'root' })
@@ -67,7 +50,7 @@ export class Campainha {
       // Fica pendente, sem erro, até a pessoa mexer na página.
       void this.contexto.resume().catch(() => undefined);
     await Promise.resolve();
-    if (this.contexto.state === 'running') return notas(this.contexto);
+    if (this.contexto.state === 'running') return tocarSino(this.contexto);
     this.quandoPuder();
   }
   /** O navegador só libera som depois de um toque ou tecla na página. */
@@ -79,7 +62,7 @@ export class Campainha {
       this.contexto?.removeEventListener('statechange', mudou);
       this.esperando = false;
       await this.contexto?.resume().catch(() => undefined);
-      if (this.contexto?.state === 'running') notas(this.contexto);
+      if (this.contexto?.state === 'running') tocarSino(this.contexto);
     };
     const mudou = () => {
       if (this.contexto?.state === 'running') void liberar();
