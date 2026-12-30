@@ -2544,7 +2544,12 @@
     "fim_1": "To see the tutorial again, tap here. On a phone, tap your name and then Help center.",
     "documentos_3": "Print attendance lists, diaries, grade sheets and the calendar here. Choose the class and the rest fills in.",
     "escola_6": "In Conversation Club, create the session, search for the name and mark who came. The points go to CCA Champions on their own.",
-    "escola_7": "Set the Thematic Class days here. They appear in each class profile, where the teacher picks the unit and enters the grades."
+    "escola_7": "Set the Thematic Class days here. They appear in each class profile, where the teacher picks the unit and enters the grades.",
+    "solicitacoes": "Requests",
+    "solicitacoes_1": "Need a printed test, some material or help? Tap here, choose the type and who should receive the request.",
+    "solicitacoes_2": "Follow the requests: pending, in progress and done. Tap a number to see the list.",
+    "solicitacoes_3": "Requests are listed here. Open one, tap Start working on it and, when finished, Complete. The person who asked is notified.",
+    "solicitacoes_4": "A new request plays a sound. It is on every time you sign in, and plays right away if a request is pending. Tap here to turn it off."
   },
   "busca_geral": {
     "rotulo": "General search",
@@ -3218,6 +3223,8 @@
     "resumo_DIRECAO": "Team requests in every department",
     "todas": "All",
     "mostrar_todas": "Show all",
-    "nenhuma": "No requests here."
+    "nenhuma": "No requests here.",
+    "espera_uma": "You have 1 pending request.",
+    "esperam": "You have {{n}} pending requests."
   }
 }

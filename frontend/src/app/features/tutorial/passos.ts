@@ -9,13 +9,15 @@ import {
   mdiFileSign,
   mdiFlagCheckered,
   mdiGoogleClassroom,
+  mdiHeadset,
   mdiHumanMaleBoard,
   mdiMenu,
   mdiPencilRuler,
   mdiViewDashboard,
 } from '@mdi/js';
 import { MENU } from '../../config/menu';
-import { Escopo } from '../../core/modelos';
+import { Cargo, Escopo } from '../../core/modelos';
+import { setorDe } from '../solicitacoes/modelos';
 
 interface RegraParada {
   /** Tela onde fica; vazio vale para qualquer uma. */
@@ -23,6 +25,8 @@ interface RegraParada {
   /** Seletores do que destacar, em ordem de preferência. O texto é `tutorial.<assunto>_<n>`. */
   alvo: string[];
   permissao?: string;
+  /** Só para quem atende solicitações. */
+  atende?: true;
 }
 interface Regra {
   id: string;
@@ -73,8 +77,18 @@ const ASSUNTOS: Regra[] = [
     icone: mdiViewDashboard,
     alcance: ['alunos:ver', 'TODOS'],
     paradas: [
-      { rota: '/dashboard', alvo: ['.painel-grade > div:nth-child(-n + 4)'] },
+      { rota: '/dashboard', alvo: ['.painel-grade > .P:nth-child(-n + 5)', '.painel-grade > .P'] },
       { rota: '/dashboard', alvo: ['main .personalizar'] },
+    ],
+  },
+  {
+    id: 'solicitacoes',
+    icone: mdiHeadset,
+    paradas: [
+      { rota: '/solicitacoes', alvo: ['main a[href$="/solicitacoes/nova"]'] },
+      { rota: '/solicitacoes', alvo: ['main cca-numeros-solicitacoes'] },
+      { rota: '/solicitacoes', alvo: ['main section.cartao:first-of-type'], atende: true },
+      { rota: '/solicitacoes', alvo: ['main cca-botao-som'], atende: true },
     ],
   },
   {
@@ -214,15 +228,15 @@ const moduloDe = (rota: string) =>
   MENU.flatMap((g) => g.itens).find((i) => i.rota === rota)?.id ?? rota.slice(1);
 
 /** Cada pessoa vê só o que o cargo dela usa, e só telas que ela pode abrir. */
-export function assuntosPara(permissoes: Record<string, Escopo>): Assunto[] {
+export function assuntosPara(permissoes: Record<string, Escopo>, cargo: Cargo): Assunto[] {
   const abre = (rota?: string) =>
     !rota || rota === '/conta' || `${moduloDe(rota)}:ver` in permissoes;
   return ASSUNTOS.filter((a) => !a.alcance || permissoes[a.alcance[0]] === a.alcance[1])
     .map(({ id, icone, paradas }) => ({
       id,
       icone,
-      paradas: paradas.flatMap(({ rota, alvo, permissao }, i) =>
-        abre(rota) && (!permissao || permissao in permissoes)
+      paradas: paradas.flatMap(({ rota, alvo, permissao, atende }, i) =>
+        abre(rota) && (!permissao || permissao in permissoes) && (!atende || setorDe(cargo))
           ? [{ assunto: id, texto: `tutorial.${id}_${i + 1}`, rota, alvo }]
           : [],
       ),

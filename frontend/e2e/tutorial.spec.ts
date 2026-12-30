@@ -126,6 +126,18 @@ test('explicar a tela atual, ir a um assunto e ficar nele', async ({ page, isMob
     })
     .toBe(true);
 
+  // O passo dos números destaca os números, e não o cartão de solicitações, que vem antes.
+  await janela.getByRole('button', { name: 'Assuntos' }).click();
+  await janela.getByRole('button', { name: 'Dashboard', exact: true }).click();
+  await expect(janela.getByText(/Os números da escola/)).toBeVisible();
+  await expect
+    .poll(async () => {
+      const f = await page.locator('.foco').boundingBox();
+      const c = await page.locator('cca-cartao-solicitacoes').boundingBox();
+      return !!f && !!c && f.y >= c.y + c.height - 8;
+    })
+    .toBe(true);
+
   await janela.getByRole('button', { name: 'Assuntos' }).click();
   await janela.getByRole('button', { name: 'Documentos e relatórios' }).click();
   await expect(janela.getByText(/emite declarações/)).toBeVisible();

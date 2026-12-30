@@ -267,7 +267,7 @@ export class Guia {
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
   protected readonly icones = { fechar: mdiClose };
   protected readonly nome = this.sessao.nome.split(' ')[0];
-  protected readonly assuntos = assuntosPara(this.sessao.permissoes);
+  protected readonly assuntos = assuntosPara(this.sessao.permissoes, this.sessao.cargo);
   protected readonly paradas = this.assuntos.flatMap((a) => a.paradas);
   /** Onde a pessoa estava: o passeio completo termina ali. */
   private readonly origem = this.router.url;

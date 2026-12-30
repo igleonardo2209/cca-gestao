@@ -2544,7 +2544,12 @@
     "fim_1": "Para rever o tutorial, toque aqui. No celular, toque no seu nome e depois em Central de ajuda.",
     "documentos_3": "Aqui você imprime lista de presença, diário, tabela de notas e calendário. Escolha a turma e o resto se preenche.",
     "escola_6": "Na Conversation Club, crie o encontro, pesquise o nome e marque quem veio. Os pontos vão sozinhos para o CCA Champions.",
-    "escola_7": "Defina aqui os dias de Thematic Class. Eles aparecem no perfil de cada turma, onde o professor coloca a unidade e lança as notas."
+    "escola_7": "Defina aqui os dias de Thematic Class. Eles aparecem no perfil de cada turma, onde o professor coloca a unidade e lança as notas.",
+    "solicitacoes": "Solicitações",
+    "solicitacoes_1": "Precisa de uma prova impressa, de um material ou de ajuda? Toque aqui, escolha o tipo e para quem vai o pedido.",
+    "solicitacoes_2": "Acompanhe os pedidos: pendentes, em andamento e realizados. Toque em um número para ver a lista.",
+    "solicitacoes_3": "Os pedidos ficam aqui. Abra um, toque em Começar a atender e, no fim, em Concluir. Quem pediu é avisado.",
+    "solicitacoes_4": "Pedido novo faz um som. Ele vem ligado sempre que você entra no sistema, e já toca se houver pedido pendente. Toque aqui para desligar."
   },
   "busca_geral": {
     "rotulo": "Busca geral",
@@ -3218,6 +3223,8 @@
     "resumo_DIRECAO": "Pedidos da equipe em todos os setores",
     "todas": "Todas",
     "mostrar_todas": "Mostrar todas",
-    "nenhuma": "Nenhuma solicitação aqui."
+    "nenhuma": "Nenhuma solicitação aqui.",
+    "espera_uma": "Há 1 solicitação pendente para você.",
+    "esperam": "Há {{n}} solicitações pendentes para você."
   }
 }

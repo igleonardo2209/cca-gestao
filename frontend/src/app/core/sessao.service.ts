@@ -24,6 +24,8 @@ export class SessaoService {
   private escolhido: Partial<Preferencias> = {};
 
   readonly atual = this.estado.asReadonly();
+  /** Quantas vezes alguém entrou nesta página. Recarregar com a sessão aberta não conta. */
+  readonly entradas = signal(0);
   readonly menu = computed(() => menuPermitido(this.estado()?.permissoes ?? {}));
 
   /** Só esconde o que não se aplica: quem decide de fato é a API. */
@@ -51,11 +53,18 @@ export class SessaoService {
       this.http.post<Sessao | { etapa: 'CODIGO' }>('/api/sessao', { email, senha }),
     );
     if ('etapa' in r) return false;
-    this.iniciar(r);
+    this.chegar(r);
     return true;
   }
   async entrarComCodigo(codigo: string): Promise<void> {
-    this.iniciar(await firstValueFrom(this.http.post<Sessao>('/api/sessao/codigo', { codigo })));
+    this.chegar(await firstValueFrom(this.http.post<Sessao>('/api/sessao/codigo', { codigo })));
+  }
+  /** A cada entrada, o som de solicitação volta ligado, mesmo que tenha sido desligado antes (D92). */
+  private chegar(s: Sessao): void {
+    if (s.preferencias.somSolicitacoes === false)
+      this.escolhido = { ...this.escolhido, somSolicitacoes: true };
+    this.entradas.update((n) => n + 1);
+    this.iniciar(s);
   }
 
   /** Depois de mudar algo que a sessão carrega: senha, permissões ou valores da escola. */

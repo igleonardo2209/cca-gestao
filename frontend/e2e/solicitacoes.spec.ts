@@ -139,6 +139,47 @@ test('com a página aberta, o pedido novo aparece e toca sozinho', async ({ page
   await expect.poll(toques).toBe(3);
 });
 
+test('ao entrar, o som volta ligado e toca se houver pedido pendente', async ({ page }) => {
+  const toques = await ouvir(page);
+  await entrarComo(page, 'Professor');
+  await page.goto('/solicitacoes/nova?livro=1&prova=1-2');
+  await page.getByLabel('Quantidade de cópias').fill('5');
+  await page.getByRole('button', { name: 'Enviar solicitação' }).click();
+  await expect(page).toHaveURL(/\/solicitacoes\/1$/);
+  await sairE(page, 'Secretaria');
+  await expect.poll(toques).toBe(1);
+  await page.getByRole('button', { name: 'Som ligado' }).click();
+  await expect(page.getByRole('button', { name: 'Som desligado' })).toBeVisible();
+  await expect.poll(toques).toBe(2);
+
+  // O aviso já tinha tocado; mesmo assim, quem entra de novo ouve que há pedido à espera.
+  await sairE(page, 'Secretaria');
+  await expect(page.getByText('Há 1 solicitação pendente para você.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Som ligado' })).toBeVisible();
+  await expect.poll(toques).toBe(1);
+  // O mesmo sem recarregar a página entre sair e entrar.
+  await page.locator('header button.usuario').click();
+  await page.getByRole('menuitem', { name: 'Sair' }).click();
+  await page.getByRole('button', { name: 'Secretaria', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Som ligado' })).toBeVisible();
+  await expect.poll(toques).toBe(2);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Som ligado' })).toBeVisible();
+  await page.mouse.click(5, 5);
+  expect(await toques()).toBe(0);
+
+  // Em andamento já não é pendente.
+  await page.goto('/solicitacoes/1');
+  await page.getByRole('button', { name: 'Começar a atender' }).click();
+  await expect(page.getByText('começou a atender')).toBeVisible();
+  await sairE(page, 'Secretaria');
+  await expect(page.locator('cca-numeros-solicitacoes a')).toHaveText([
+    ...['0Pendentes', '1Em andamento', '0Realizadas'],
+  ]);
+  await expect(page.getByText(/pendentes? para você/)).toHaveCount(0);
+  expect(await toques()).toBe(0);
+});
+
 test('do gerador, o professor pede as páginas que marcou; e pode cancelar', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.goto('/gerador?livro=1&prova=1-2');

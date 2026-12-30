@@ -64,6 +64,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
+| Som ligado a cada entrada, tocando se houver pedido pendente; solicitações no tutorial | O som volta ligado ao entrar e toca uma vez com o número de pendentes; assunto novo no tutorial, conforme o cargo; à espera da aprovação da publicação | D92 |
 | Som das solicitações como o do vídeo enviado | Notas, tempos e volumes medidos no vídeo e recriados pelo navegador; à espera da aprovação da publicação | D91 |
 | Solicitações no dashboard, como um help desk, com som | Pedido de impressão, material ou outro assunto para um setor, com situação, mensagens e os números de pendentes, em andamento e realizadas; aprovado pela escola | D89 |
 | Provas em PDF | Uma por lacuna do boletim, no perfil do livro e no gerador, com seletor de unidades; aprovado pela escola | D88 |

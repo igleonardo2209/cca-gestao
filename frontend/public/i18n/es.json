@@ -2544,7 +2544,12 @@
     "fim_1": "Para volver a ver el tutorial, toca aquí. En el celular, toca tu nombre y luego el centro de ayuda.",
     "documentos_3": "Aquí imprime lista de asistencia, diario, tabla de notas y calendario. Elija el grupo y el resto se completa.",
     "escola_6": "En Conversation Club, crea el encuentro, busca el nombre y marca quién vino. Los puntos van solos a CCA Champions.",
-    "escola_7": "Defina aquí los días de Thematic Class. Aparecen en el perfil de cada grupo, donde el profesor elige la unidad y registra las notas."
+    "escola_7": "Defina aquí los días de Thematic Class. Aparecen en el perfil de cada grupo, donde el profesor elige la unidad y registra las notas.",
+    "solicitacoes": "Solicitudes",
+    "solicitacoes_1": "¿Necesitas un examen impreso, un material o ayuda? Toca aquí, elige el tipo y quién recibe la solicitud.",
+    "solicitacoes_2": "Sigue las solicitudes: pendientes, en curso y realizadas. Toca un número para ver la lista.",
+    "solicitacoes_3": "Las solicitudes están aquí. Abre una, toca Empezar a atender y, al terminar, Concluir. Quien la pidió recibe un aviso.",
+    "solicitacoes_4": "Una solicitud nueva hace un sonido. Está activado cada vez que entras en el sistema, y suena enseguida si hay una solicitud pendiente. Toca aquí para desactivarlo."
   },
   "busca_geral": {
     "rotulo": "Búsqueda general",
@@ -3218,6 +3223,8 @@
     "resumo_DIRECAO": "Pedidos del equipo en todos los sectores",
     "todas": "Todas",
     "mostrar_todas": "Mostrar todas",
-    "nenhuma": "Ninguna solicitud aquí."
+    "nenhuma": "Ninguna solicitud aquí.",
+    "espera_uma": "Tienes 1 solicitud pendiente.",
+    "esperam": "Tienes {{n}} solicitudes pendientes."
   }
 }

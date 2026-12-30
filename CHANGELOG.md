@@ -21,6 +21,8 @@
 - Nova tabela da escola para o Espacio Joven: Libro de ejercicios vale um pouco mais que Participação, sempre em números inteiros.
 
 ### Solicitações
+- O som volta ligado a cada entrada no sistema e toca se houver pedido pendente para o setor.
+- O tutorial guiado explica as solicitações, e o passo dos números do dashboard voltou a destacar os números.
 - Som de chegada novo, no estilo do vídeo enviado pela escola: três notas curtas de sino.
 - Novo cartão no dashboard e página própria para pedir impressão de prova, páginas do livro, material ou outra coisa à secretaria, à coordenação ou à direção.
 - Quem recebe é avisado com som, no sino e no cartão; o som pode ser desligado, e o botão toca o som ao ligar e ao desligar. Quem pediu acompanha a situação e troca mensagens no próprio pedido.
