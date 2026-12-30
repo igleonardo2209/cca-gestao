@@ -34,7 +34,7 @@ Na raiz do projeto: `node site/teste.cjs` e `node site/teste-safari.cjs`.
 
 | Verificação | Resultado |
 | --- | --- |
-| Chromium em 1366, 768 e 360 px: largura, links, menu, formulário, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
+| Chromium em 1366, 1180, 768 e 360 px: largura, links, menu, formulário, Painel do colaborador com e sem endereço, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
 | Motor do Safari em 390 px: largura, letra, menu, formulário e acessibilidade | Aprovado |
 
 Não testado: iPhone físico e envio a um WhatsApp real, porque o número ainda não foi informado.

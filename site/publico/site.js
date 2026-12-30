@@ -29,6 +29,7 @@
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco)}`,
     ],
     ['horario', 'Horário de atendimento', ''],
+    ['sistema', 'Endereço do sistema', ''],
     ['instagram', 'Instagram', c.instagram && `https://www.instagram.com/${c.instagram}/`],
   ];
   const falta = campos.filter(([k]) => !c[k]).map(([, nome]) => nome);
@@ -37,7 +38,7 @@
     id('previa').hidden = false;
   }
   for (const [k, nome, link] of campos) {
-    if (!c[k]) continue;
+    if (!c[k] || k === 'sistema') continue;
     const linha = document.createElement('div');
     const dt = document.createElement('dt');
     const dd = document.createElement('dd');
@@ -51,6 +52,13 @@
     } else dd.textContent = texto;
     linha.append(dt, dd);
     id('dados-contato').append(linha);
+  }
+
+  // Painel do colaborador: só um link para a tela de entrada do sistema.
+  if (c.sistema) {
+    for (const a of document.querySelectorAll('[data-sistema]')) a.href = c.sistema;
+    id('entrar').hidden = false;
+    id('sem-sistema').hidden = true;
   }
 
   // A mensagem só é montada aqui: quem envia é a própria pessoa, no WhatsApp dela.

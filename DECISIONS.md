@@ -567,6 +567,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 
 ### D81 — Domínio próprio na versão oficial
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
+- No mesmo dia a escolha mudou para outro nome, que substitui o primeiro. Confirmar o nome atual com quem responde pelo projeto antes de configurar.
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
 - O endereço do sistema (domínio principal ou um subdomínio) e o e-mail da escola são definidos na mesma etapa.
 
@@ -576,3 +577,6 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos. Os níveis dos livros de inglês não aparecem, porque ainda são sugestão.
 - As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola.
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
+- No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).
+- O site leva à entrada do sistema pelo **Painel do colaborador**, no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
+- O endereço do sistema fica em `contato.js`. Enquanto estiver vazio, o botão não aparece e a página diz o que falta.

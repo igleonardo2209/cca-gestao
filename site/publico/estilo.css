@@ -635,6 +635,22 @@ form .botao {
   white-space: pre-line;
 }
 
+.colaborador {
+  --foco: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding-block: 48px;
+  background: var(--azul);
+  color: #fff;
+}
+.colaborador p {
+  max-width: 60ch;
+  margin-top: 12px;
+}
+
 footer {
   display: grid;
   gap: 10px;
@@ -653,14 +669,7 @@ footer img {
   font-size: 0.875rem;
 }
 
-@media (max-width: 960px) {
-  .sol {
-    width: 80%;
-  }
-  .basilica {
-    transform: translateX(-170px);
-  }
-
+@media (max-width: 1160px) {
   .abrir-menu {
     display: block;
   }
@@ -678,6 +687,15 @@ footer img {
   nav.aberto {
     display: flex;
   }
+}
+@media (max-width: 960px) {
+  .sol {
+    width: 80%;
+  }
+  .basilica {
+    transform: translateX(-170px);
+  }
+
   .jeitos {
     grid-template-columns: minmax(0, 1fr);
     max-width: 560px;

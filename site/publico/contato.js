@@ -13,4 +13,6 @@ window.CCA_CONTATO = {
   horario: '',
   // Só o nome do perfil, sem @.
   instagram: '',
+  // Tela de entrada do sistema, para o Painel do colaborador. Exemplo: 'https://sistema.exemplo.com.br/entrar'
+  sistema: '',
 };

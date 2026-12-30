@@ -31,7 +31,7 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
-- Site de divulgação da escola, em `site/`, separado do sistema: cursos, como são as aulas, acompanhamento, como começar, perguntas e contato pelo WhatsApp. Ainda não publicado: faltam os dados de contato.
+- Site de divulgação da escola, em `site/`, separado do sistema: cursos, como são as aulas, acompanhamento, como começar, perguntas, contato pelo WhatsApp e entrada para o Painel do colaborador. Ainda não publicado: faltam os dados de contato.
 - Thematic Class: a secretaria escolhe uma ou mais datas, o sistema mostra as turmas com aula nelas, e quem tem aula em mais de uma recebe a data escolhida. Os dias aparecem no perfil da turma e no calendário. A nota tem quatro critérios de mesmo valor (fala, desenvoltura, criatividade e capricho), e a soma vai sozinha para o boletim, em uma ou mais unidades.
 - Quem entra começa sempre no dashboard. A página aberta antes, ou a do link usado, não é mais lembrada.
 - Link de teste: uma turma fictícia para cada um dos 20 livros, com 100 alunos, notas, chamadas, faltas e tarefas. As turmas da escola não mudam.

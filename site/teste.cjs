@@ -35,6 +35,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   await Promise.all(
     [
       [1366, 800],
+      [1180, 800],
       [768, 1024],
       [360, 740],
     ].map(async ([width, height]) => {
@@ -68,11 +69,15 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         ),
         t + 'link sem destino',
       );
-      if (width < 960) {
+      if (width < 1160) {
         await p.click('#abrir-menu');
         await p.click('#menu a[href="#cursos"]');
         conferir(!(await p.locator('#menu').isVisible()), t + 'menu não fechou');
       }
+      conferir(
+        !(await p.locator('#entrar').isVisible()) && (await p.locator('#sem-sistema').isVisible()),
+        t + 'botão do sistema sem endereço',
+      );
       await p.click('#mensagem button');
       conferir(await p.locator('#erro-nome').isVisible(), t + 'aceitou sem nome');
       await p.fill('#nome', 'Pessoa Exemplo');
@@ -89,7 +94,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       await c2.route('**/contato.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
-          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:'Segunda a sexta',instagram:'exemplo'}`,
+          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:'Segunda a sexta',instagram:'exemplo',sistema:'https://sistema.exemplo.com/entrar'}`,
         }),
       );
       await c2.route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
@@ -97,6 +102,12 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       conferir(!(await q.locator('#previa').isVisible()), t + 'aviso com tudo preenchido');
       conferir((await q.locator('#dados-contato a').count()) === 5, t + 'faltou contato');
       await q.fill('#nome', 'Ana & Bia');
+      const links = await q.locator('[data-sistema]').evaluateAll((l) => l.map((a) => a.href));
+      conferir(
+        links.length === 2 && links.every((x) => x === 'https://sistema.exemplo.com/entrar'),
+        t + 'link do sistema',
+      );
+      conferir(!(await q.locator('#sem-sistema').isVisible()), t + 'diz que falta o sistema');
       const [nova] = await Promise.all([c2.waitForEvent('page'), q.click('#mensagem button')]);
       await nova.waitForURL(/wa\.me/);
       conferir(
@@ -113,6 +124,6 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   );
   await b.close();
   servidor.close();
-  console.log(erros.length ? erros.join('\n') : 'site: tudo certo em 3 tamanhos');
+  console.log(erros.length ? erros.join('\n') : 'site: tudo certo em 4 tamanhos');
   process.exit(erros.length ? 1 : 0);
 })();

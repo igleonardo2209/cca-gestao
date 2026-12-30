@@ -39,7 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
-| Site de divulgação para o domínio principal | Site de uma página em `site/`, à espera dos dados de contato e da aprovação | D82 |
+| Site de divulgação para o domínio principal, com entrada para o painel do colaborador | Site de uma página em `site/`, à espera dos dados de contato e da aprovação | D82 |
 | Thematic Class dentro da turma, com dias, tema, notas por critério e soma no boletim | Seção no perfil da turma, página própria com "Definir dias" para várias datas e turmas, conforme o horário de cada uma, folha de notas e dias no calendário | D80 |
 | Abrir sempre no dashboard ao entrar | A página de antes não é lembrada; atualizar a página com a sessão aberta mantém onde está | D79 |
 | Dados fictícios para testar, com uma turma por livro, notas e faltas | 20 turmas "Teste", com cinco alunos cada, em situações variadas | D76 |
