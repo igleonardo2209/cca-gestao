@@ -1,0 +1,102 @@
+package br.com.cca.gestao.apoio;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import java.sql.SQLException;
+import java.util.EnumMap;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.test.context.ContextConfiguration;
+
+/** Servidor no ar, banco limpo e uma pessoa de cada cargo antes de cada teste. */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@ContextConfiguration(initializers = Banco.class)
+public abstract class ComServidor {
+  public static final String SENHA = "uma-senha-de-teste";
+  private static final String HASH = new Argon2PasswordEncoder(16, 32, 1, 19_456, 2).encode(SENHA);
+
+  @LocalServerPort private int porta;
+
+  /** O usuário da aplicação, com os limites que ele tem na produção. */
+  @Autowired protected JdbcClient app;
+
+  /** O dono do banco, só para preparar e conferir. */
+  protected JdbcClient dono;
+
+  protected final Map<Cargo, Long> ids = new EnumMap<>(Cargo.class);
+
+  @BeforeEach
+  void limpar() throws SQLException {
+    dono = JdbcClient.create(Banco.PG.getDatabase("postgres", "cca"));
+    dono.sql(
+            """
+            SET session_replication_role = replica;
+            TRUNCATE auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
+              usuario_movimento, usuario, colaborador, configuracao RESTART IDENTITY CASCADE;
+            RESET session_replication_role;
+            """)
+        .update();
+    for (Cargo c : Cargo.values()) ids.put(c, pessoa(c, c.name().toLowerCase()));
+  }
+
+  /** Cria a pessoa e o acesso, já com senha definitiva. Devolve o número do cadastro. */
+  protected long pessoa(Cargo cargo, String nome) {
+    long id = semAcesso(nome, cargo == Cargo.PROFESSOR ? "PROFESSOR" : "FUNCIONARIO", cargo.name());
+    dono.sql(
+            """
+            INSERT INTO usuario (colaborador_id, cargo, email, senha_hash, senha_desde, provisoria,
+              preferencias)
+            VALUES (?, ?, ?, ?, now(), false,
+              '{"idioma":"pt-BR","tema":"claro","tamanhoTexto":100,"menuRecolhido":false,"tutorialVisto":true}')
+            """)
+        .params(id, cargo.name(), nome + "@teste.local", HASH)
+        .update();
+    return id;
+  }
+
+  protected long semAcesso(String nome, String tipo, String cargo) {
+    return dono.sql(
+            """
+            INSERT INTO colaborador (codigo, tipo, nome, cargo)
+            VALUES ('T' || (SELECT count(*) + 1 FROM colaborador), ?, ?, ?) RETURNING id
+            """)
+        .params(tipo, nome, cargo)
+        .query(Long.class)
+        .single();
+  }
+
+  protected Cliente navegador() {
+    return new Cliente(porta, "Mozilla/5.0 (iPhone) Version/19 Safari/605");
+  }
+
+  protected Cliente navegador(String agente) {
+    return new Cliente(porta, agente);
+  }
+
+  protected Cliente como(Cargo cargo) {
+    return como(cargo.name().toLowerCase());
+  }
+
+  protected Cliente como(String nome) {
+    Cliente c = navegador();
+    assertThat(c.entrar(nome + "@teste.local", SENHA).status()).isEqualTo(200);
+    return c;
+  }
+
+  protected void configurar(String json) {
+    dono.sql("INSERT INTO configuracao (chave, valor) VALUES ('seguranca', ?::jsonb)")
+        .param(json)
+        .update();
+  }
+
+  protected long contar(String sql, Object... valores) {
+    return dono.sql("SELECT count(*) FROM " + sql).params(valores).query(Long.class).single();
+  }
+}

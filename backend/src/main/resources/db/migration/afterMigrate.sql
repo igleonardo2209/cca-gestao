@@ -1,0 +1,6 @@
+-- Roda depois de cada atualização: a aplicação lê e grava, mas não muda a estrutura nem reescreve o histórico.
+GRANT USAGE ON SCHEMA public TO ${aplicacao};
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${aplicacao};
+REVOKE UPDATE, DELETE ON auditoria, acesso_log, senha_historico FROM ${aplicacao};
+REVOKE ALL ON flyway_schema_history FROM ${aplicacao};
+REVOKE INSERT, DELETE ON perfil FROM ${aplicacao};

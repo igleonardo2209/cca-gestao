@@ -1,6 +1,6 @@
 # Progresso
 
-**Fase atual:** 5, validação do frontend. Atualizado em 30/12/2026.
+**Fase atual:** 6, servidor e banco de dados, autorizada em 30/12/2026. A escola continua testando as telas e mandando comentários.
 
 | Fase | Situação |
 | --- | --- |
@@ -8,8 +8,8 @@
 | 2. Fundação do frontend | Pronta com dados simulados |
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
 | 4. Frontend administrativo | Pronta com dados simulados, aprovada |
-| 5. Validação do frontend | Varredura técnica concluída (`docs/VALIDACAO_FRONTEND.md`); falta a revisão da escola |
-| 6. Backend | Só a base, na branch `claude/fase-6-base` (D49). O resto espera a revisão da escola |
+| 5. Validação do frontend | Aprovada para começar o servidor; comentários da escola continuam entrando (`docs/VALIDACAO_FRONTEND.md`) |
+| 6. Backend | Em andamento (`backend/`, branch `claude/fase-6`). Pronto: acesso, permissões e auditoria (D49) |
 | 7 a 10 | Não iniciadas |
 
 ## Fase 4

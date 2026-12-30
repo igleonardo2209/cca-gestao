@@ -312,6 +312,17 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Não há servidor: cada navegador guarda os próprios dados, e quem tem o link entra pelas contas de exemplo. **Nunca** usar dados reais.
 - Não é a hospedagem oficial, que será escolhida na Fase 9.
 
+### D49 — Base do servidor
+- Feita antes da aprovação das telas só no que não depende dela: acesso, permissões, configurações lidas do banco e auditoria. Alunos, turmas, notas e os demais módulos esperam a revisão da escola.
+- **Permissão:** cada rota declara o que exige. A que não declara é recusada, e um teste percorre todas com cada cargo. A conferência vem antes de ler o que foi enviado. Cargo e permissões são lidos do banco a cada pedido: retirar um acesso vale na hora.
+- **Entrada:** conta inexistente, bloqueada e senha errada têm a mesma resposta, no mesmo tempo. Isso muda a demonstração, que avisava "conta bloqueada": quem olha de fora não descobre mais quais contas existem. O texto do erro já explica o bloqueio.
+- **Limites:** 5 erros bloqueiam a conta. Em 15 minutos, 10 erros no mesmo aparelho e rede, ou 30 na rede inteira, barram novas tentativas. A escola sai toda por um endereço só, por isso os dois números.
+- **Senha certa não zera os erros** enquanto faltar o código da segunda etapa. Errar a senha atual em Minha conta também conta.
+- **Dois usuários no banco:** o do sistema não altera a estrutura, a auditoria nem o registro de acessos.
+- **Auditoria** ligada à gravação das entidades, na mesma transação. Toda entidade é auditada ou diz por que não.
+- **Registro do sistema** sem mensagens de erro do banco, que repetiriam CPF ou e-mail: ficam o tipo da falha e o número do pedido.
+- **Primeiro acesso e emergência** por comando no servidor, com senha provisória mostrada uma vez.
+
 ### D50 — Valores próprios em cada prova
 - Pedido da escola na revisão: no Espacio Joven, a prova escrita de cada unidade vale um valor diferente. A unidade continua valendo 100, e os outros critérios mudam junto.
 - O livro escolhe entre um valor por critério (Interchange, Passages) e um valor por critério **em cada prova**, com mínimo opcional também por prova. Vale para qualquer livro.
