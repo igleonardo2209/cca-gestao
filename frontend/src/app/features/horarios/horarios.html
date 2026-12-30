@@ -53,7 +53,16 @@
         </select>
       </mat-form-field>
     </div>
-    @if (filtradas().length) {
+    @if (geral && filtradas().length) {
+      <cca-todas-as-aulas
+        class="cartao"
+        [turmas]="filtradas()"
+        [idiomas]="idiomas()"
+        [visao]="visao()"
+        [dia]="dia()"
+        [deUmSo]="!!(professor() || turma() || aluno())"
+      />
+    } @else if (filtradas().length) {
       <div class="cartao grade-semana" [style.--horas]="horas().length">
         <div class="horas" aria-hidden="true">
           @for (h of horas(); track h) {

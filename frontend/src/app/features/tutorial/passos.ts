@@ -116,7 +116,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       { rota: '/turmas', alvo: ['main a[href$="/turmas/nova"]'], permissao: 'turmas:editar' },
       { rota: '/turmas', alvo: ['main li:first-child > cca-cartao-turma', VAZIO] },
-      { rota: '/horarios', alvo: ['main .grade-semana'] },
+      { rota: '/horarios', alvo: ['main cca-todas-as-aulas', 'main .grade-semana'] },
     ],
   },
   {

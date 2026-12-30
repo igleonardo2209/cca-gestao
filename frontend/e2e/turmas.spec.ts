@@ -213,9 +213,22 @@ test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma vi
 test('grade filtra por professor e idioma e abre a turma', async ({ page }) => {
   await entrarComo(page, 'Secretaria');
   await page.goto('/horarios');
-  const aulas = ficha(page).locator('section li a');
+  const aulas = ficha(page).locator('cca-cartao-aula a');
+  await page.getByRole('button', { name: 'Semana', exact: true }).click();
   await expect(aulas).toHaveCount(12);
   await semProblemas(page);
+  await page.getByRole('button', { name: 'Por professor' }).click();
+  await expect(page).toHaveURL(/visao=professores/);
+  await expect(aulas).toHaveCount(12);
+  await expect(ficha(page).locator('tbody th', { hasText: 'Caio Mendonça' })).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Por dia' }).click();
+  await page.getByRole('button', { name: /^Seg/ }).click();
+  const naSegunda = await aulas.count();
+  expect(naSegunda).toBeGreaterThan(0);
+  expect(naSegunda).toBeLessThan(12);
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Semana', exact: true }).click();
   await page.getByLabel('Professor', { exact: true }).selectOption('Caio Mendonça');
   await expect(aulas).toHaveCount(4);
   await page.reload();
@@ -225,6 +238,36 @@ test('grade filtra por professor e idioma e abre a turma', async ({ page }) => {
   await page.getByLabel('Professor', { exact: true }).selectOption('Todos');
   await aulas.first().click();
   await expect(page.getByRole('heading', { name: 'Peru' })).toBeVisible();
+});
+
+test('horários da escola: nenhuma aula cobre outra, nem com muitas no mesmo horário', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.removeItem('CCA_EXEMPLOS'));
+  await entrarComo(page, 'Direção');
+  for (const visao of ['semana', 'dia', 'professores']) {
+    await page.goto(`/horarios?visao=${visao}&dia=1`);
+    const aulas = page.locator('cca-cartao-aula a');
+    await expect(aulas.first()).toBeVisible();
+    const problemas = await aulas.evaluateAll((todas) => {
+      const r = todas.map((e) => e.getBoundingClientRect());
+      const cobre = r.some((a, i) =>
+        r.some(
+          (b, j) =>
+            j > i &&
+            a.left < b.right - 1 &&
+            b.left < a.right - 1 &&
+            a.top < b.bottom - 1 &&
+            b.top < a.bottom - 1,
+        ),
+      );
+      return { cobre, cortadas: todas.filter((e) => e.scrollHeight > e.clientHeight + 1).length };
+    });
+    expect(problemas, visao).toEqual({ cobre: false, cortadas: 0 });
+  }
+  await page.getByText(/^Turmas sem horário: \d+/).click();
+  await expect(page.locator('cca-todas-as-aulas details a').first()).toBeVisible();
+  await semProblemas(page);
 });
 
 test('professor vê só as próprias turmas e alunos, sem dados pessoais', async ({ page }) => {

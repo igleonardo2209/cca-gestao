@@ -855,7 +855,14 @@
     "sem_aulas": "Sem aulas.",
     "vazio": "Nenhuma aula com estes filtros.",
     "substituindo": "Substituição",
-    "ver": "Ver na grade"
+    "ver": "Ver na grade",
+    "semana": "Semana",
+    "dia": "Por dia",
+    "professores": "Por professor",
+    "turmas_n": "Turmas: {{n}}",
+    "sem_horario": "Turmas sem horário: {{n}}",
+    "sem_horario_ajuda": "Abra a turma e adicione os dias e as horas para ela aparecer aqui.",
+    "so_sem_horario": "Nenhuma destas turmas tem horário cadastrado."
   },
   "presenca": {
     "PRESENTE": "Presente",

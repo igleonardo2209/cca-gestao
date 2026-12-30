@@ -11,6 +11,7 @@ import { DIAS } from '../../shared/modelos-pessoa';
 import { AlunosService } from '../alunos/alunos.service';
 import { TurmasService } from '../turmas/turmas.service';
 import { blocosDoDia, limites } from './grade';
+import { TodasAsAulas } from './todas-as-aulas';
 
 /** Grade semanal. Os filtros ficam no endereço, então dá para abrir já no professor ou no aluno. */
 @Component({
@@ -21,6 +22,7 @@ import { blocosDoDia, limites } from './grade';
     MatFormFieldModule,
     MatInputModule,
     RouterLink,
+    TodasAsAulas,
     TranslocoDirective,
   ],
   templateUrl: './horarios.html',
@@ -37,6 +39,8 @@ export class Horarios {
   readonly professor = input<string>();
   readonly turma = input<string>();
   readonly aluno = input<string>();
+  readonly visao = input<string>();
+  readonly dia = input<string>();
 
   protected readonly pagina = resource({
     loader: async () => {

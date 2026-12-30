@@ -332,10 +332,17 @@ T['turma: incluir, transferir e substituir'] = async (f) => {
 T['grade: filtro por professor'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/horarios');
-  await f.conta('main section li a', null, 12);
+  await f.tocar('botao', 'Por professor');
+  await f.conta('main cca-cartao-aula a', null, 12);
+  await f.ok('por professor');
+  await f.tocar('botao', 'Por dia');
+  await f.ok('por dia');
+  await f.foto('horarios-dia');
+  await f.tocar('botao', 'Semana');
+  await f.ok('semana');
   await f.escolher('Professor', 'Caio Mendonça');
-  await f.conta('main section li a', null, 4);
-  await f.tocar('main section li a', null);
+  await f.conta('main cca-cartao-aula a', null, 4);
+  await f.tocar('main cca-cartao-aula a', null);
   await f.achar('titulo', /Colômbia|Jordânia|Argentina|Itália|Peru|Egito/);
 };
 T['próxima aula, chamada e correção'] = async (f) => {

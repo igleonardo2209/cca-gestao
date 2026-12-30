@@ -17,6 +17,10 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### Horários
+- Quem vê a escola toda escolhe entre semana, por dia e por professor. Todas as aulas aparecem por inteiro, mesmo com muitas turmas no mesmo horário.
+- Turmas sem horário cadastrado aparecem em uma lista no fim da página.
+
 ### Recados e notificações
 - Comunicados separados em "Para ler", "Agendados" e "Já publicados", com o começo do texto à vista e a quantidade em cada filtro.
 - Quem confirma a leitura já pode ir para o próximo recado. A direção vê na lista quantos confirmaram.

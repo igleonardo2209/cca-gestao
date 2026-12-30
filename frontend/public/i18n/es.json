@@ -855,7 +855,14 @@
     "sem_aulas": "Sin clases.",
     "vazio": "Ninguna clase con estos filtros.",
     "substituindo": "Sustitución",
-    "ver": "Ver en la grilla"
+    "ver": "Ver en la grilla",
+    "semana": "Semana",
+    "dia": "Por día",
+    "professores": "Por profesor",
+    "turmas_n": "Grupos: {{n}}",
+    "sem_horario": "Grupos sin horario: {{n}}",
+    "sem_horario_ajuda": "Abre el grupo y agrega los días y las horas para que aparezca aquí.",
+    "so_sem_horario": "Ninguno de estos grupos tiene horario registrado."
   },
   "presenca": {
     "PRESENTE": "Presente",

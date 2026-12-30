@@ -855,7 +855,14 @@
     "sem_aulas": "No classes.",
     "vazio": "No classes with these filters.",
     "substituindo": "Substitution",
-    "ver": "See in timetable"
+    "ver": "See in timetable",
+    "semana": "Week",
+    "dia": "By day",
+    "professores": "By teacher",
+    "turmas_n": "Classes: {{n}}",
+    "sem_horario": "Classes without a schedule: {{n}}",
+    "sem_horario_ajuda": "Open the class and add its days and times to show it here.",
+    "so_sem_horario": "None of these classes has a schedule yet."
   },
   "presenca": {
     "PRESENTE": "Present",

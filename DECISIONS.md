@@ -604,3 +604,11 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Urgente vem primeiro no sino e em "Para ler". Na página de notificações, a ordem continua pela hora.
 - Notificações separadas em Hoje, Ontem, Últimos 7 dias e Antes, com um ícone e uma cor por assunto. Os filtros são botões com a quantidade, e só aparecem os assuntos que a pessoa recebeu.
 - Para o servidor: a lista de comunicados passa a trazer `trecho`, `mudou` e `confirmacoes` (`null` para quem não tem `comunicados:leituras`).
+
+### D84 — Horários da escola toda
+- Vale para quem vê todas as turmas. O professor continua com a grade das próprias aulas.
+- Três formas de ver, guardadas no endereço: **Semana** (horas nas linhas, dias nas colunas), **Por dia** (um dia, com o livro de cada turma) e **Por professor** (um professor por linha).
+- Aulas no mesmo horário ficam uma embaixo da outra e a linha cresce. Antes dividiam a largura do dia e, com seis turmas, o texto sumia.
+- Computador abre na semana; tela estreita abre no dia de hoje. Com professor, turma ou aluno escolhido, abre sempre na semana, que mostra tudo dele.
+- Sábado só aparece quando há aula. Turma sem horário não some: fica em uma lista no fim, com link para completar o cadastro.
+- Na visão por professor, a aula com substituto continua na linha do titular, com o nome de quem substitui.

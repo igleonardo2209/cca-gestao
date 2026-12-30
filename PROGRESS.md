@@ -38,6 +38,8 @@ Tutorial guiado sobre as telas reais, por cargo, nos três idiomas (D47).
 TV da recepção com acesso próprio e pontos do CCA Champions (D70).
 Gerador de documentos da escola e cadastro das 46 turmas (D71).
 
+Horários da escola toda em três visões: semana, dia e professor (D84).
+
 Matrícula e rematrícula com contrato (D68), reposição de aula (D66) e tarefa de casa com nota no boletim (D58, D60).
 
 O CCA Champions tinha sido adiado (D43) e voltou com os painéis (D70).
