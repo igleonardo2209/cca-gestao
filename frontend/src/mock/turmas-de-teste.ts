@@ -9,7 +9,7 @@ import type { AlunoGravado, Banco } from './dados';
 import { aulasNoDia } from './frequencia';
 import { planosIniciais } from './planos-iniciais';
 import { provasDe } from './regras-turma';
-import type { ThematicGravada } from './thematic';
+import { type ThematicGravada, valorDaApresentacao } from './thematic';
 import { FECHAMENTO_VAZIO, type TurmaGravada } from './turmas';
 
 /** Marca as turmas e os alunos inventados, para a equipe não confundir com os da escola. */
@@ -365,6 +365,7 @@ export function thematicsDeTeste(b: Banco): Banco {
     feitas.forEach((a, i) => {
       const x = incluir(a.data!, temas[i % temas.length], [a.prova]);
       x.ciclo = t.ciclo;
+      x.pontos = valorDaApresentacao(b);
       x.notas = b.notas
         .filter((n) => n.avaliacaoId === a.id)
         .map((n) => ({ alunoId: n.alunoId, valores: emQuatro(n.tentativas[0].valor) }));

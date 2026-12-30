@@ -157,7 +157,7 @@ export const COLECOES: Record<string, Colecao> = {
     modulo: 'thematic',
     texto: (b, x) => [turma(b, x['turmaId']), x['data'], x['tema']].filter(Boolean).join(' · '),
     // As notas têm registro próprio, por aluno.
-    ignora: ['notas', 'ciclo'],
+    ignora: ['notas', 'ciclo', 'pontos'],
     rota: (x) => `/thematic-class/${x['id']}`,
   },
   fotos: {

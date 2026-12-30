@@ -51,6 +51,12 @@
         <p class="suave">{{ t('thematic.' + m) }}</p>
       }
       @if (d.pontos !== null && (x.podeLancar || x.comNota)) {
+        <p class="suave">
+          {{ t('thematic.champions', { n: d.champions }) }}
+          @if (podeVerChampions) {
+            <a routerLink="/champions">{{ t('clube.ir_champions') }}</a>
+          }
+        </p>
         <div formArrayName="alunos">
           @for (a of d.alunos; track a.id; let i = $index) {
             <div

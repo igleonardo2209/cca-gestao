@@ -43,7 +43,7 @@ beforeEach(() => {
   b.championsPontos = [];
   // O Conversation Club tem testes próprios; aqui, as três formas são lançadas à mão.
   b.encontros = [];
-  for (const c of b.championsCriterios) delete c.doClube;
+  for (const c of b.championsCriterios) delete c.origem;
 });
 
 describe('conta da TV', () => {

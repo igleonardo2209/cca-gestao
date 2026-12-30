@@ -66,7 +66,7 @@ import {
 } from '../app/features/materiais/modelos';
 import { AjustesTv, AvisoTv, CriterioChampions } from '../app/features/tv/modelos';
 import type { PontosGravados } from './champions';
-import { comClube, exemplosDaTv, tvInicial } from './tv-inicial';
+import { comClube, comPontosDaThematic, exemplosDaTv, tvInicial } from './tv-inicial';
 import { PRIMEIRA_TV } from './usuarios';
 
 /** Dados fictícios. Nenhuma pessoa daqui existe. O marcador abaixo denuncia o mock num build de produção. */
@@ -173,7 +173,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 34;
+export const VERSAO_BANCO = 35;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -329,6 +329,7 @@ export function migrar(b: Banco): Banco | null {
   // Parte do que a escola já tinha mudado na coordenação.
   if (b.versao < 32) b.cargos.COORDENACAO_PROFESSOR = comAulas(b.cargos.COORDENACAO);
   if (b.versao < 34) comThematic(b);
+  if (b.versao < 35) comPontosDaThematic(b);
   b.versao = VERSAO_BANCO;
   return b;
 }

@@ -83,7 +83,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Matrículas e contratos | `matriculas` | `matriculas.ts` |
 | Professores e funcionários | `equipe` | `equipe.ts` |
 | Turmas e emojis | `turmas` | `turmas.ts`, `regras-turma.ts` |
-| Horários | `horarios` | `turmas.ts` |
+| Horários | `horarios` (`organizar.ts` monta semana, dia e professor) | `turmas.ts` |
 | Aulas, chamada e tarefa de casa | `frequencia` | `frequencia.ts`, `tarefas.ts` |
 | Reposições | `reposicoes` | `reposicoes.ts` |
 | Andamento por páginas | `andamento` | `andamento.ts`, `paginas.ts` |
@@ -122,6 +122,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |
+| Pontos que vêm sozinhos: presença e nota da Thematic Class | `clube.ts` (`pontosDoClube`), `thematic.ts` (`pontosDaThematic`) | D74, D85 |
 | Pontos da Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |
 | Botão que abre a turma | `features/turmas/botao-turma.ts` | – |
 | Saudação do dashboard | `features/painel/saudacao.ts` | – |

@@ -3,6 +3,7 @@ import { hojeIso, somarDias } from '../app/shared/formatos';
 import { segundaDe } from './champions';
 import { encontrosDeExemplo } from './clube';
 import type { Banco } from './dados';
+import { valorDaApresentacao } from './thematic';
 
 const AJUSTES: AjustesTv = {
   aniversariantes: true,
@@ -12,21 +13,21 @@ const AJUSTES: AjustesTv = {
   segundos: SEGUNDOS.padrao,
 };
 /** Os critérios são os que a escola já usa na competição. */
-const CRITERIOS: [string, number, CriterioChampions['doClube']?][] = [
+const CRITERIOS: [string, number, CriterioChampions['origem']?][] = [
   ['Presença | Conversation Club', 10, 'PRESENCA'],
   ['Vencedor Dinâmica | Conversation Club', 5, 'VENCEDOR'],
-  ['Apresentação | Thematic Class', 5],
+  ['Apresentação | Thematic Class', 5, 'THEMATIC'],
 ];
 
 /** Só o que é da escola; vale também para quem já usa a demonstração. */
 export const tvInicial = () => ({
   tv: { ...AJUSTES },
   avisosTv: [] as Banco['avisosTv'],
-  championsCriterios: CRITERIOS.map(([nome, pontos, doClube], i): CriterioChampions => ({
+  championsCriterios: CRITERIOS.map(([nome, pontos, origem], i): CriterioChampions => ({
     id: i + 1,
     nome,
     pontos,
-    ...(doClube && { doClube }),
+    ...(origem && { origem }),
   })),
   championsPontos: [] as Banco['championsPontos'],
   encontros: [] as Banco['encontros'],
@@ -45,7 +46,8 @@ export function exemplosDaTv(b: Banco): void {
     ativas.forEach((t, i) => {
       const alunos = t.vinculos.filter((v) => !v.fim).map((v) => v.alunoId);
       for (const c of b.championsCriterios) {
-        if (c.doClube) continue;
+        // A apresentação fica como lançada à mão, de antes de vir da nota.
+        if (c.origem && c.origem !== 'THEMATIC') continue;
         const alunoIds = alunos.filter((id) => (id * 7 + s * 3 + c.id * 5 + i) % (c.id + 2) === 0);
         if (!alunoIds.length) continue;
         b.championsPontos.push({
@@ -64,23 +66,39 @@ export function exemplosDaTv(b: Banco): void {
   encontrosDeExemplo(b);
 }
 
-/** Quem já usava: as duas formas de pontuar do clube passam a ser dele, com o nome e o valor que têm. */
-export function comClube(b: Banco): void {
-  b.encontros ??= [];
-  for (const [nome, pontos, doClube] of CRITERIOS) {
-    if (!doClube || b.championsCriterios.some((c) => c.doClube === doClube)) continue;
-    const c = b.championsCriterios.find((x) => x.nome === nome);
-    if (c) c.doClube = doClube;
+/** Quem já usava: as formas de pontuar que passaram a ser automáticas mantêm o nome e o valor que têm. */
+function comOrigens(b: Banco): void {
+  for (const c of b.championsCriterios as (CriterioChampions & {
+    doClube?: CriterioChampions['origem'];
+  })[]) {
+    if (c.doClube) c.origem = c.doClube;
+    delete c.doClube;
+  }
+  for (const [nome, pontos, origem] of CRITERIOS) {
+    if (!origem || b.championsCriterios.some((c) => c.origem === origem)) continue;
+    const livres = b.championsCriterios.filter((c) => !c.origem);
+    const c =
+      livres.find((x) => x.nome === nome) ??
+      livres.find((x) => origem === 'THEMATIC' && /thematic/i.test(x.nome));
+    if (c) c.origem = origem;
     else {
       const usados = [
         ...b.championsCriterios,
         ...b.championsPontos.map((p) => ({ id: p.criterioId })),
       ];
       const id = Math.max(0, ...usados.map((x) => x.id)) + 1;
-      b.championsCriterios.push({ id, nome, pontos, doClube });
+      b.championsCriterios.push({ id, nome, pontos, origem });
     }
   }
+}
+export function comClube(b: Banco): void {
+  b.encontros ??= [];
+  comOrigens(b);
   for (const { permissoes } of Object.values(b.cargos))
     if (permissoes.includes('champions:ver') && !permissoes.includes('clube:ver'))
       permissoes.push('clube:ver', 'clube:marcar');
+}
+export function comPontosDaThematic(b: Banco): void {
+  comOrigens(b);
+  for (const x of b.thematics) if (x.notas.length) x.pontos ??= valorDaApresentacao(b);
 }

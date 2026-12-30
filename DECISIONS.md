@@ -563,7 +563,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - As unidades escolhidas juntas precisam dar os mesmos pontos. Se a unidade já tem outra nota de Thematic Class, vale a média, que é a regra de sempre para duas avaliações do mesmo critério, e a tela avisa.
 - Turma sem livro definido, ou com livro sem este critério (Pippa and Pop), aceita o dia, mas não a nota.
 - Com notas lançadas, não dá para apagar, passar para data futura ou trocar por unidade de outro valor. O sistema não descarta nota nem recuperação sem alguém pedir.
-- Os pontos do CCA Champions pela apresentação continuam lançados à mão: a escola não pediu para ligar os dois.
+- Os pontos do CCA Champions pela apresentação vêm da nota desde a D85.
 
 ### D81 — Domínio próprio na versão oficial
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
@@ -612,3 +612,12 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Computador abre na semana; tela estreita abre no dia de hoje. Com professor, turma ou aluno escolhido, abre sempre na semana, que mostra tudo dele.
 - Sábado só aparece quando há aula. Turma sem horário não some: fica em uma lista no fim, com link para completar o cadastro.
 - Na visão por professor, a aula com substituto continua na linha do titular, com o nome de quem substitui.
+
+### D85 — Pontos do Champions pela Thematic Class
+- Pedido da escola em 30/12/2026: ao receber a nota da Thematic Class, o aluno já dá à turma os pontos de "Apresentação | Thematic Class" (hoje, 5).
+- Vale ter apresentado, não o valor da nota. Zero nos quatro critérios não pontua.
+- Uma vez por Thematic Class, mesmo com a nota em várias unidades. Conta na semana do dia dela, ainda que a nota seja lançada depois; mudar a data muda a semana.
+- Os pontos são calculados da nota, como os do Conversation Club (D74): corrigir ou apagar a nota corrige a classificação. O valor fica fixado na primeira nota.
+- Por isso esta forma de pontuar não pode mais ser removida nem lançada à mão. Exceções: turma sem aluno cadastrado, por quantidade, e turma sem livro ou com livro sem esta nota (Pippa and Pop), que de outro modo nunca pontuaria.
+- O que já estava lançado à mão na mesma semana continua valendo e não soma de novo com a nota.
+- No servidor (Fase 7): `origem` na forma de pontuar e o valor fixado na Thematic Class.

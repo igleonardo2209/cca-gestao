@@ -70,20 +70,25 @@
         @let i = itens()[k.id];
         <fieldset>
           <legend>{{ k.nome }} · +{{ t('champions.n_pontos', { n: valor(c, k.id) }) }}</legend>
-          @if (k.doClube) {
-            @let veio = doClube(c, k.id);
+          @let veio = automatico(c, k.id);
+          @if (veio) {
+            @let chave = k.origem === 'THEMATIC' ? 'champions.da_thematic' : 'champions.do_clube';
             <p>
               {{
-                veio
-                  ? t('champions.do_clube', { n: veio.quantidade, pontos: veio.pontos })
-                  : t('champions.do_clube_nada')
+                veio.quantidade
+                  ? t(chave, { n: veio.quantidade, pontos: veio.pontos })
+                  : t(chave + '_nada')
               }}
-              @if (podeVerClube) {
+              @if (k.origem === 'THEMATIC') {
+                @if (podeVerThematic) {
+                  <a routerLink="/thematic-class">{{ t('thematic.abrir_uma') }}</a>
+                }
+              } @else if (podeVerClube) {
                 <a routerLink="/conversation-club">{{ t('champions.abrir_clube') }}</a>
               }
             </p>
           }
-          @if (c.alunos.length && !k.doClube) {
+          @if (c.alunos.length && !veio) {
             <div class="fichas">
               @for (a of c.alunos; track a.id) {
                 <button
@@ -101,7 +106,7 @@
           }
           @if (aMao(c, k)) {
             <mat-form-field class="quantos" appearance="outline" subscriptSizing="dynamic">
-              <mat-label>{{ t(k.doClube ? 'champions.a_mao' : 'champions.quantidade') }}</mat-label>
+              <mat-label>{{ t(veio ? 'champions.a_mao' : 'champions.quantidade') }}</mat-label>
               <input
                 matInput
                 type="number"
@@ -109,18 +114,20 @@
                 #n
                 [max]="max"
                 [value]="i.quantidade || ''"
-                [readonly]="!!i.alunoIds.length && !k.doClube"
+                [readonly]="!!i.alunoIds.length && !veio"
                 (input)="contar(k.id, n.value)"
               />
             </mat-form-field>
           }
         </fieldset>
       }
-      <div class="acoes">
-        <button mat-flat-button type="button" [disabled]="ocupado()" (click)="salvar(c)">
-          {{ t('champions.salvar') }}
-        </button>
-      </div>
+      @if (temAMao(c)) {
+        <div class="acoes">
+          <button mat-flat-button type="button" [disabled]="ocupado()" (click)="salvar(c)">
+            {{ t('champions.salvar') }}
+          </button>
+        </div>
+      }
     </section>
   } @else if (podeLancar && pagina.value().turmas.length && pagina.value().criterios.length) {
     <p class="suave">{{ t('champions.toque') }}</p>
@@ -164,7 +171,7 @@
                   <button mat-stroked-button type="button" (click)="editarCriterio(c)">
                     {{ t('tv.editar') }}
                   </button>
-                  @if (!c.doClube) {
+                  @if (!c.origem) {
                     <button
                       mat-stroked-button
                       type="button"

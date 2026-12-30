@@ -73,12 +73,14 @@ export interface Placar {
   turmas: TurmaNoPlacar[];
   pessoas: PessoaNoPlacar[];
 }
+/** Presença e dinâmica do Conversation Club, e nota da Thematic Class. */
+export type OrigemDosPontos = 'PRESENCA' | 'VENCEDOR' | 'THEMATIC';
 export interface CriterioChampions {
   id: number;
   nome: string;
   pontos: number;
-  /** Vem da presença no Conversation Club, não do lançamento à mão. */
-  doClube?: 'PRESENCA' | 'VENCEDOR';
+  /** De onde os pontos vêm sozinhos. Sem origem, são lançados à mão. */
+  origem?: OrigemDosPontos;
 }
 /** Tudo o que a tela da recepção mostra, e nada além disso. */
 export interface TelaTv {
@@ -109,8 +111,11 @@ export interface TurmaDaSemana {
   professor: string;
   alunos: { id: number; nome: string }[];
   itens: (ItemSemana & { pontos: number })[];
-  /** O que veio do Conversation Club na semana. `pontos` já é o total. */
-  clube: { criterioId: number; quantidade: number; pontos: number }[];
+  /**
+   * Os critérios que nesta turma pontuam sozinhos, com o que veio na semana.
+   * `pontos` já é o total. Os outros são lançados à mão.
+   */
+  automaticos: { criterioId: number; quantidade: number; pontos: number }[];
 }
 export interface SemanaChampions {
   /** Segunda-feira. */

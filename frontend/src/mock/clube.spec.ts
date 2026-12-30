@@ -93,9 +93,9 @@ describe('pontos do Conversation Club', () => {
     registrar(criar({ inicio: '19:00', fim: '20:00' }), [x]);
     expect(pontosDa(1)).toBe(20);
     const semana = chamar<SemanaChampions>('GET', `champions/semanas/${HOJE}`);
-    expect(semana.turmas.find((t) => t.id === 1)!.clube).toEqual([
-      { criterioId: 1, quantidade: 2, pontos: 20 },
-    ]);
+    expect(semana.turmas.find((t) => t.id === 1)!.automaticos[0]).toEqual({
+      ...{ criterioId: 1, quantidade: 2, pontos: 20 },
+    });
   });
 
   it('mudar o valor não muda encontro já registrado', () => {
@@ -253,7 +253,7 @@ describe('quem já usava o sistema', () => {
     const v = bancoDaEscola() as Banco;
     v.versao = 30;
     delete (v as Partial<Banco>).encontros;
-    for (const c of v.championsCriterios) delete c.doClube;
+    for (const c of v.championsCriterios) delete c.origem;
     for (const r of Object.values(v.cargos))
       r.permissoes = r.permissoes.filter((p) => !p.startsWith('clube:'));
     return v;
@@ -282,7 +282,7 @@ describe('quem já usava o sistema', () => {
     expect(b.sessoes).toHaveLength(1);
     expect(b.livros[0].paginas).toBe(150);
     expect(pontosDa(v.turmas[0].id)).toBe(40);
-    expect(b.championsCriterios.map((c) => c.doClube)).toEqual(['PRESENCA', 'VENCEDOR', undefined]);
+    expect(b.championsCriterios.map((c) => c.origem)).toEqual(['PRESENCA', 'VENCEDOR', 'THEMATIC']);
     for (const r of Object.values(b.cargos)) expect(r.permissoes).toContain('clube:marcar');
   });
 
@@ -290,7 +290,7 @@ describe('quem já usava o sistema', () => {
     const v = antigo();
     v.championsCriterios = v.championsCriterios.filter((c) => c.id === 3);
     const novo = migrar(v)!;
-    expect(novo.championsCriterios.filter((c) => c.doClube)).toHaveLength(2);
+    expect(novo.championsCriterios.filter((c) => c.origem)).toHaveLength(3);
     expect(new Set(novo.championsCriterios.map((c) => c.id)).size).toBe(3);
   });
 

@@ -1139,6 +1139,15 @@ T['avisos dos painéis e pontos do Champions'] = async (f) => {
   await f.achar('texto', 'Pontos salvos.');
 };
 
+T['nota da Thematic Class dá pontos no Champions'] = async (f) => {
+  await f.entrar('Secretaria');
+  await f.ir('/champions');
+  await f.tocar('botao', /Colômbia/);
+  await f.achar('texto', /(da Thematic Class|na Thematic Class desta semana)/);
+  await f.ok('pontos automáticos');
+  await f.foto('thematic-champions');
+};
+
 T['Conversation Club'] = async (f) => {
   await f.entrar('Secretaria');
   await f.ir('/conversation-club');

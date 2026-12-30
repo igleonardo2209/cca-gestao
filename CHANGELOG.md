@@ -17,6 +17,9 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### CCA Champions
+- A nota da Thematic Class já dá à turma os pontos da apresentação, sem lançar de novo.
+
 ### Horários
 - Quem vê a escola toda escolhe entre semana, por dia e por professor. Todas as aulas aparecem por inteiro, mesmo com muitas turmas no mesmo horário.
 - Turmas sem horário cadastrado aparecem em uma lista no fim da página.

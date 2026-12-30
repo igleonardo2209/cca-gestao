@@ -17,9 +17,10 @@ import {
   ThematicsDaTurma,
   UnidadeThematic,
 } from '../app/features/thematic/modelos';
-import { dataValida, hojeIso } from '../app/shared/formatos';
+import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { proximoId } from './acessos';
 import { diaSemAula } from './calendario';
+import { type PontosGravados, segundaDe } from './champions';
 import { aulasNoDia } from './frequencia';
 import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
@@ -43,6 +44,8 @@ export interface ThematicGravada extends DadosThematic {
   ciclo: number | null;
   /** Os quatro critérios de cada aluno. A soma fica em `notas`, de onde sai o boletim. */
   notas: { alunoId: number; valores: number[] }[];
+  /** Quanto cada apresentação dá no Champions, fixado na primeira nota. */
+  pontos?: number;
   por: string;
   em: string;
 }
@@ -158,6 +161,7 @@ function folha(b: Banco, x: ThematicGravada, u: UsuarioSimulado): FolhaThematic 
     thematic,
     unidades,
     pontos: unidades.find((y) => y.prova === thematic.provas[0])?.pontos ?? null,
+    champions: x.pontos ?? valorDaApresentacao(b),
     alunos: alunosDe(b, t).map(({ id, codigo, nome }): AlunoThematic => ({
       id,
       codigo,
@@ -165,6 +169,52 @@ function folha(b: Banco, x: ThematicGravada, u: UsuarioSimulado): FolhaThematic 
       valores: x.notas.find((n) => n.alunoId === id)?.valores ?? null,
     })),
   };
+}
+
+// ───────────── CCA Champions ─────────────
+
+const criterioDaApresentacao = (b: Banco) =>
+  b.championsCriterios.find((c) => c.origem === 'THEMATIC')!;
+export const valorDaApresentacao = (b: Banco): number => criterioDaApresentacao(b).pontos;
+
+/** Sem livro, ou com livro sem esta nota, a turma só pontua se alguém lançar à mão. */
+export const temNotaNaSemana = (b: Banco, t: TurmaGravada, semana: string): boolean =>
+  unidadesDe(b, cicloNaData(t, somarDias(semana, 6))).length > 0;
+
+/**
+ * Quem apresentou dá pontos à turma, uma vez por Thematic Class, na semana do dia dela.
+ * Calculados a cada leitura, como os do Conversation Club: corrigir a nota corrige o Champions.
+ */
+export function pontosDaThematic(b: Banco): PontosGravados[] {
+  if (!b.thematics.some((x) => x.notas.length)) return [];
+  const criterioId = criterioDaApresentacao(b).id;
+  // O que já foi lançado à mão na semana era pelas mesmas apresentações: não soma de novo.
+  const aMao = new Map(
+    b.championsPontos
+      .filter((p) => p.criterioId === criterioId)
+      .map((p) => [
+        `${p.turmaId} ${p.semana}`,
+        { nomes: new Set(p.alunoIds), semNome: p.alunoIds.length ? 0 : p.quantidade },
+      ]),
+  );
+  return [...b.thematics]
+    .sort((x, y) => x.data.localeCompare(y.data))
+    .flatMap((x) => {
+      const semana = segundaDe(x.data);
+      const ja = aMao.get(`${x.turmaId} ${semana}`);
+      const alunoIds = x.notas
+        // Zero nos quatro critérios é de quem não apresentou.
+        .filter((n) => n.valores.some((v) => v > 0))
+        .map((n) => n.alunoId)
+        .filter((id) => !ja || !(ja.nomes.delete(id) || ja.semNome-- > 0));
+      if (!alunoIds.length || !x.pontos) return [];
+      return [
+        {
+          ...{ id: 0, semana, turmaId: x.turmaId, criterioId, alunoIds, pontos: x.pontos },
+          ...{ quantidade: alunoIds.length, por: x.por, em: x.em },
+        },
+      ];
+    });
 }
 
 // ───────────── Gravação ─────────────
@@ -275,6 +325,7 @@ function levarAoBoletim(
   b.avaliacoes = b.avaliacoes.filter((a) => !saem.has(a.id));
   b.alteracoes = b.alteracoes.filter((a) => !saem.has(a.avaliacaoId));
   x.ciclo = provas.length ? t.ciclo : null;
+  x.pontos = provas.length ? (x.pontos ?? valorDaApresentacao(b)) : undefined;
   for (const prova of provas) {
     const c = criterioNa(t, prova)!;
     const nome = nomeNaNota(x.tema);

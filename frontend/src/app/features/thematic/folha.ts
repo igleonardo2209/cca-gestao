@@ -1,3 +1,4 @@
+import { SessaoService } from '../../core/sessao.service';
 import {
   Component,
   computed,
@@ -47,6 +48,8 @@ export class PaginaFolha {
   private readonly janela = inject(MatDialog);
   private readonly fb = inject(FormBuilder);
   private readonly formato = new NotaPipe();
+
+  protected readonly podeVerChampions = inject(SessaoService).pode('champions:ver');
 
   /** Do endereço. */
   readonly id = input.required<string>();

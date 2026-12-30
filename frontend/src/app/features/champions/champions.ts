@@ -136,6 +136,7 @@ export class PaginaChampions {
   protected readonly podeLancar = this.sessao.pode('champions:lancar');
   protected readonly podeEditar = this.sessao.pode('champions:editar');
   protected readonly podeVerClube = this.sessao.pode('clube:ver');
+  protected readonly podeVerThematic = this.sessao.pode('thematic:ver');
   protected readonly podeVerPainel = this.sessao.pode('tv:ver');
   protected readonly hoje = hojeIso();
   protected readonly max = MAX;
@@ -173,7 +174,7 @@ export class PaginaChampions {
       .value()!
       .criterios.reduce(
         (s, c) => s + this.itens()[c.id].quantidade * this.valor(t, c.id),
-        this.somadoNoClube(t),
+        this.somadoSozinho(t),
       );
   });
 
@@ -185,17 +186,23 @@ export class PaginaChampions {
     );
   }
   protected somado(t: TurmaDaSemana): number {
-    return t.itens.reduce((s, i) => s + i.quantidade * i.pontos, 0) + this.somadoNoClube(t);
+    return t.itens.reduce((s, i) => s + i.quantidade * i.pontos, 0) + this.somadoSozinho(t);
   }
-  private somadoNoClube(t: TurmaDaSemana): number {
-    return t.clube.reduce((s, i) => s + i.pontos, 0);
+  private somadoSozinho(t: TurmaDaSemana): number {
+    return t.automaticos.reduce((s, i) => s + i.pontos, 0);
   }
-  protected doClube(t: TurmaDaSemana, criterioId: number) {
-    return t.clube.find((i) => i.criterioId === criterioId);
+  protected automatico(t: TurmaDaSemana, criterioId: number) {
+    return t.automaticos.find((i) => i.criterioId === criterioId);
   }
-  /** O que é do Conversation Club só se lança à mão em turma sem aluno cadastrado. */
+  /** O que pontua sozinho só se lança à mão em turma sem aluno cadastrado. */
   protected aMao(t: TurmaDaSemana, c: CriterioChampions): boolean {
-    return !c.doClube || !t.alunos.length || t.itens.some((i) => i.criterioId === c.id);
+    return (
+      !this.automatico(t, c.id) || !t.alunos.length || t.itens.some((i) => i.criterioId === c.id)
+    );
+  }
+  /** Com tudo automático, não há o que salvar. */
+  protected temAMao(t: TurmaDaSemana): boolean {
+    return this.pagina.value()!.criterios.some((c) => this.aMao(t, c));
   }
   protected async escolher(id: number): Promise<void> {
     if (id === this.turmaId() || !(await this.podeSair())) return;

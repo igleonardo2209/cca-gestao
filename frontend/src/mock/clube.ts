@@ -29,7 +29,7 @@ export interface EncontroGravado extends DadosEncontro {
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const criterioDe = (b: Banco, qual: 'PRESENCA' | 'VENCEDOR') =>
-  b.championsCriterios.find((c) => c.doClube === qual)!;
+  b.championsCriterios.find((c) => c.origem === qual)!;
 const valores = (b: Banco): PontosDoClube => ({
   presenca: criterioDe(b, 'PRESENCA').pontos,
   vencedor: criterioDe(b, 'VENCEDOR').pontos,

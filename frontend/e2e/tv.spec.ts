@@ -119,12 +119,18 @@ test('direção cria e remove uma forma de pontuar', async ({ page }) => {
 
 test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page }) => {
   await entrarComo(page, 'Professor');
+  // As três formas da escola vêm sozinhas; à mão, só as que a direção criar.
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    b.championsCriterios.push({ id: 9, nome: 'Gincana', pontos: 15 });
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
   await page.goto('/champions');
   await expect(page.getByRole('button', { name: 'Nova forma de pontuar' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Peru/ })).toHaveCount(0);
   await page.getByRole('button', { name: /Colômbia/ }).click();
-  const apresentacao = page.getByRole('group', { name: /Apresentação/ });
-  await apresentacao.getByRole('button', { name: 'Gabriela Souto' }).click();
+  const gincana = page.getByRole('group', { name: /Gincana/ });
+  await gincana.getByRole('button', { name: 'Gabriela Souto' }).click();
   await semProblemas(page);
   // Sair com pontos marcados pergunta antes.
   await page.getByRole('button', { name: /Jordânia/ }).click();

@@ -101,6 +101,17 @@ test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as uni
   await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar notas' }).click();
   await expect(page.getByText('Notas salvas. A soma já está no boletim.')).toBeVisible();
+  // Uma nota, 5 pontos para a turma no Champions, sem lançar nada lá.
+  await page.getByRole('link', { name: 'Abrir o CCA Champions' }).click();
+  await page.getByRole('button', { name: /Teste Interchange 1/ }).click();
+  const apresentacao = page.getByRole('group', { name: /Apresentação/ });
+  await expect(
+    apresentacao.getByText(/com nota na Thematic Class desta semana: \+\d/),
+  ).toBeVisible();
+  await expect(apresentacao.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Salvar pontos' })).toHaveCount(0);
+  await semProblemas(page);
+  await page.goBack();
   await page.reload();
   await expect(aluno.getByLabel('Capricho')).toHaveValue('3,5');
 
