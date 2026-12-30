@@ -19,7 +19,7 @@
 
 ### CCA Champions
 - A nota da Thematic Class já dá à turma os pontos da apresentação, sem lançar de novo, e um aviso mostra quantos pontos entraram.
-- Histórico de pontos: de onde veio cada um, com o dia, a atividade, os alunos e a conta. Todos os cargos veem o de todas as turmas.
+- Histórico de pontos: de onde veio cada um, com o dia, a atividade, os alunos e a conta. Todos os cargos veem o de todas as turmas, juntas ou uma por vez.
 
 ### Horários
 - Quem vê a escola toda escolhe entre semana, por dia e por professor. Todas as aulas aparecem por inteiro, mesmo com muitas turmas no mesmo horário.

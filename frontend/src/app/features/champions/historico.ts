@@ -45,23 +45,31 @@ interface GrupoDoDia {
         <a mat-stroked-button routerLink="/champions">{{ t('champions.voltar') }}</a>
       </cca-cabecalho-pagina>
       <div class="filtros-topo">
+        <div class="turmas">
+          <cca-filtro-rapido
+            [rotulo]="t('champions.quais_turmas')"
+            [opcoes]="[{ id: 'todas', rotulo: t('champions.todas_juntas') }]"
+            [ativo]="semFiltro() ? 'todas' : ''"
+            (escolher)="verTudo()"
+          />
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('turmas.turma') }}</mat-label>
+            <select matNativeControl #u (change)="filtrar('turma', u.value)">
+              <option value="">{{ t('alunos.todas') }}</option>
+              @for (x of dados()?.turmas; track x.id) {
+                <option [value]="x.id" [selected]="x.id === +(turma() ?? 0)">
+                  {{ x.emoji }} {{ x.nome }}
+                </option>
+              }
+            </select>
+          </mat-form-field>
+        </div>
         <cca-filtro-rapido
           [rotulo]="t('champions.periodo')"
           [opcoes]="opcoesDePeriodo(t)"
           [ativo]="escolhido()"
           (escolher)="filtrar('periodo', $event)"
         />
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ t('turmas.turma') }}</mat-label>
-          <select matNativeControl #u (change)="filtrar('turma', u.value)">
-            <option value="">{{ t('alunos.todas') }}</option>
-            @for (x of dados()?.turmas; track x.id) {
-              <option [value]="x.id" [selected]="x.id === +(turma() ?? 0)">
-                {{ x.emoji }} {{ x.nome }}
-              </option>
-            }
-          </select>
-        </mat-form-field>
       </div>
       @if (dados()) {
         <section class="cartao resumo" aria-labelledby="titulo-resumo">
@@ -139,14 +147,17 @@ interface GrupoDoDia {
   `,
   styles: `
     .filtros-topo {
+      display: grid;
+      gap: 12px;
+    }
+    .turmas {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px 24px;
+      gap: 12px;
     }
-    .filtros-topo mat-form-field {
-      flex: 0 1 300px;
+    .turmas mat-form-field {
+      flex: 0 1 280px;
     }
     .resumo {
       display: grid;
@@ -242,6 +253,10 @@ export class PaginaHistoricoChampions {
   protected readonly escolhido = computed<Periodo>(
     () => PERIODOS.find((p) => p === this.periodo()) ?? 'geral',
   );
+  /** O histórico geral: todas as turmas, todas as formas, o ano todo. */
+  protected readonly semFiltro = computed(
+    () => !this.turma() && !this.forma() && this.escolhido() === 'geral',
+  );
   protected readonly historico = resource({
     params: () => this.escolhido(),
     loader: ({ params }) => this.servico.historico(params),
@@ -295,6 +310,9 @@ export class PaginaHistoricoChampions {
       ...{ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
     });
     return texto[0].toUpperCase() + texto.slice(1);
+  }
+  protected verTudo(): void {
+    void this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
   protected filtrar(campo: 'periodo' | 'turma' | 'forma', valor: string): void {
     void this.router.navigate([], {

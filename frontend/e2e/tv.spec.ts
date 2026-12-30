@@ -148,7 +148,19 @@ test('professor vê o histórico de pontos de todas as turmas', async ({ page })
   await expect(atalhos.first()).toBeVisible();
   const turmas = await atalhos.count();
   await semProblemas(page);
-  await page.getByRole('link', { name: 'Histórico de pontos' }).click();
+  // Do histórico de uma turma e de um trimestre, um toque leva ao de todas juntas.
+  await atalhos.first().click();
+  const juntas = page.getByRole('button', { name: 'Todas as turmas juntas' });
+  await expect(juntas).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('cca-cartao-ponto .turma')).toHaveCount(0);
+  await juntas.click();
+  await expect(juntas).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/champions\/historico$/);
+  const nomes = page.locator('cca-cartao-ponto .turma');
+  await expect(nomes.first()).toBeVisible();
+  expect(new Set(await nomes.allInnerTexts()).size).toBeGreaterThan(1);
+  await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
+  await page.getByRole('link', { name: 'Ver histórico geral' }).click();
   await expect(page.getByRole('heading', { name: 'Todas as turmas' })).toBeVisible();
   const escolha = page.getByRole('combobox', { name: 'Turma' });
   await expect(escolha.locator('option')).toHaveCount(turmas + 1);
