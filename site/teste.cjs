@@ -142,7 +142,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         const voz = {
           getVoices: () => [{ lang: 'en-US' }, { lang: 'es-ES' }],
           cancel() {},
-          speak: (f) => (window.falou = `${f.lang} ${f.text}`),
+          speak: (f) => (window.falou = `${f.lang} ${f.text} ${f.rate}`),
         };
         Object.defineProperty(window, 'speechSynthesis', { value: voz });
         window.SpeechSynthesisUtterance = function (text) {
@@ -255,8 +255,25 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         .locator('[data-whats]')
         .evaluateAll((l) => l.every((a) => a.href.startsWith('https://wa.me/5511955550123?text=')));
       conferir(whats, t + 'botão sem WhatsApp');
-      await q.locator('.ouvir').nth(3).click();
-      conferir((await q.evaluate(() => window.falou)) === 'es-ES ¡Mucho gusto!', t + 'voz errada');
+      // Sem gravação, a voz do aparelho lê nos dois ritmos; tocar de novo para.
+      for (const [n, ritmo] of [
+        [6, 1],
+        [7, 0.65],
+      ]) {
+        const botao = q.locator('.ouvir').nth(n);
+        await q.evaluate(() => delete document.querySelectorAll('.frases li')[3].dataset.audio);
+        await botao.click();
+        conferir(
+          (await q.evaluate(() => window.falou)) === `es-ES ¡Mucho gusto! ${ritmo}`,
+          t + 'voz errada',
+        );
+        conferir(
+          (await botao.getAttribute('aria-pressed')) === 'true',
+          t + 'não mostra que está tocando',
+        );
+        await botao.click();
+        conferir((await botao.getAttribute('aria-pressed')) === 'false', t + 'não parou');
+      }
       await q.evaluate(() =>
         document.querySelector('#aulas').scrollIntoView({ behavior: 'instant' }),
       );

@@ -583,6 +583,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Endereço e horários enviados pela escola em 30/12/2026; a cidade vem do contrato. "Aberto agora" usa o horário de Brasília e não conhece feriados.
 - Cabeçalho escolhido depois de duas versões recusadas (cápsula transparente e barra branca): azul-marinho da página, logo grande no centro sobre o brilho da tela de login, faixas vermelha e branca em curva por baixo e o menu dividido dos dois lados. Ao rolar, logo e curva diminuem. Até 1300 px vira o botão Menu.
 - Nível de cada livro no site (`niveis.js`): Pippa and Pop Pre-A1; Guess What I Pre-A1 a A1, II e III A1; Global Changer Starter Pre-A1 a A1, I A1, II A2; Interchange Intro A1, 1 A2, 2 e 3 B1; Passages 1 B2, 2 C1; Espacio Joven pelo nome. Vem do catálogo da editora, que às vezes diverge entre páginas; Interchange 2 e 3 são sugestão. A escola precisa confirmar, e só depois os níveis entram no cadastro do sistema.
+- Frases para ouvir em dois ritmos, Natural e Lento. O tocador aceita gravação de falante nativo (`data-audio`), com licença conferida e crédito; enquanto não houver, usa a voz do aparelho, que é artificial.
 - WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).

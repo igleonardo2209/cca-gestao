@@ -890,7 +890,6 @@ legend {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 6px;
   padding: 8px 18px;
   border: 0;
   border-radius: 999px;
@@ -903,6 +902,24 @@ legend {
 }
 .ouvir:hover {
   background: #dbe5ff;
+}
+.sons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.ouvir[aria-pressed='true'] {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.ouvir[aria-pressed='true'] .icone {
+  animation: som 0.7s ease-in-out infinite alternate;
+}
+@keyframes som {
+  to {
+    scale: 1.25;
+  }
 }
 .nota {
   margin-top: 18px;

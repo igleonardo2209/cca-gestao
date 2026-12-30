@@ -50,7 +50,7 @@ Entrada sempre no dashboard (D79).
 
 Thematic Class com dias, tema, quatro critérios e nota direto no boletim (D80).
 
-Site de divulgação pronto para a revisão da escola (D82). Leva ao sistema pelo Painel do colaborador. O sistema fica no subdomínio `painelcolaborador`, e o caminho do site até o dashboard está testado. Falta: fotos, registro do domínio e publicação.
+Site de divulgação pronto para a revisão da escola (D82). Leva ao sistema pelo Painel do colaborador. O sistema fica no subdomínio `painelcolaborador`, e o caminho do site até o dashboard está testado. Falta: gravações de nativos para as frases, fotos, registro do domínio e publicação.
 
 Dois perfis de coordenação: com e sem aulas (D75).
 

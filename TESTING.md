@@ -34,7 +34,7 @@ Na raiz do projeto: `node site/teste.cjs` e `node site/teste-safari.cjs`.
 
 | Verificação | Resultado |
 | --- | --- |
-| Chromium em 1366, 1301, 1300, 768 e 360 px: largura, links, menu, formulário, painéis do aluno e do colaborador com e sem endereço, sugestão de curso, cabeçalho ao rolar, mapa e horários, nível dos 20 livros, botões do WhatsApp, frases com voz simulada, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
+| Chromium em 1366, 1301, 1300, 768 e 360 px: largura, links, menu, formulário, painéis do aluno e do colaborador com e sem endereço, sugestão de curso, cabeçalho ao rolar, mapa e horários, nível dos 20 livros, botões do WhatsApp, frases com voz simulada nos ritmos natural e lento, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
 | Motor do Safari em 390 px: largura, letra, menu, formulário e acessibilidade | Aprovado |
 
 Site e sistema juntos (`site/teste-juntos.cjs`), em 1366 e 390 px, cada um no seu endereço (domínio e subdomínio `painelcolaborador`), com e sem www: menu, login, dashboard, quatro telas internas, imagens e volta com a sessão aberta. Aprovado.
