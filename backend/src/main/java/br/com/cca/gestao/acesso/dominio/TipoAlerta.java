@@ -3,5 +3,6 @@ package br.com.cca.gestao.acesso.dominio;
 public enum TipoAlerta {
   CONTA_BLOQUEADA,
   RAJADA_LOGIN,
-  ACESSOS_NEGADOS
+  ACESSOS_NEGADOS,
+  MUITAS_CONSULTAS
 }

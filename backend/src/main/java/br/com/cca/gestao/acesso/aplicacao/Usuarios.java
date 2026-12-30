@@ -2,7 +2,7 @@ package br.com.cca.gestao.acesso.aplicacao;
 
 import br.com.cca.gestao.acesso.dominio.Evento;
 import br.com.cca.gestao.acesso.dominio.Usuario;
-import br.com.cca.gestao.acesso.infra.Movimentos;
+import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.acesso.infra.PerfilRepository;
 import br.com.cca.gestao.acesso.infra.RegistroDeAcessos;
 import br.com.cca.gestao.acesso.infra.Sessoes;
@@ -210,6 +210,18 @@ public class Usuarios {
     return completo(u, quem);
   }
 
+  /** Quem deixa a equipe não entra mais, mas sempre resta alguém da direção. */
+  void pessoaVaiSair(long colaboradorId, UsuarioAtual quem) {
+    usuarios
+        .travarPorColaborador(colaboradorId)
+        .ifPresent(
+            u -> {
+              impedirProprio(u, quem);
+              exigirOutraDirecao(u);
+              sessoes.encerrarTodas(u.id(), 0);
+            });
+  }
+
   private Usuario travar(long colaboradorId) {
     return usuarios.travarPorColaborador(colaboradorId).orElseThrow(Falha::naoEncontrado);
   }
@@ -263,7 +275,7 @@ public class Usuarios {
   }
 
   private void anotar(Usuario u, UsuarioAtual quem, String tipo, Map<String, String> dados) {
-    movimentos.anotar(u.id(), tipo, dados, quem.nome());
+    movimentos.anotar(Movimentos.Ficha.USUARIO, u.id(), tipo, dados, quem.nome());
   }
 
   private static Resumo resumo(Usuario u, Pessoa p) {
@@ -290,6 +302,6 @@ public class Usuarios {
         p.tipo(),
         u.id() == quem.id(),
         u.doisFatores(),
-        movimentos.de(u.id()));
+        movimentos.de(Movimentos.Ficha.USUARIO, u.id()));
   }
 }

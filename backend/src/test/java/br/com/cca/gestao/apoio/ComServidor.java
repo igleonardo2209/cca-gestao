@@ -39,7 +39,7 @@ public abstract class ComServidor {
             """
             SET session_replication_role = replica;
             TRUNCATE auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
-              usuario_movimento, usuario, colaborador, configuracao RESTART IDENTITY CASCADE;
+              movimento, ausencia, usuario, colaborador, configuracao RESTART IDENTITY CASCADE;
             RESET session_replication_role;
             """)
         .update();
@@ -80,8 +80,8 @@ public abstract class ComServidor {
   protected long semAcesso(String nome, String tipo, String cargo) {
     return dono.sql(
             """
-            INSERT INTO colaborador (codigo, tipo, nome, cargo)
-            VALUES ('T' || (SELECT count(*) + 1 FROM colaborador), ?, ?, ?) RETURNING id
+            INSERT INTO colaborador (codigo, tipo, nome, admissao, cargo)
+            VALUES ('T' || (SELECT count(*) + 1 FROM colaborador), ?, ?, '2020-02-03', ?) RETURNING id
             """)
         .params(tipo, nome, cargo)
         .query(Long.class)

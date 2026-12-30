@@ -96,6 +96,12 @@ public class Livros {
         .toList();
   }
 
+  /** Inclui os que a escola deixou de ensinar: há quem já os dê. */
+  @Transactional(readOnly = true)
+  public List<String> nomesDosIdiomas() {
+    return idiomas.findAll().stream().map(Idioma::nome).toList();
+  }
+
   @Transactional(readOnly = true)
   public List<Completo> listar() {
     Map<Long, EsquemaAvaliacao> ativos = new HashMap<>();

@@ -1,7 +1,7 @@
 package br.com.cca.gestao.acesso.aplicacao;
 
 import br.com.cca.gestao.acesso.dominio.Usuario;
-import br.com.cca.gestao.acesso.infra.Movimentos;
+import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.acesso.infra.Sessoes;
 import br.com.cca.gestao.acesso.infra.UsuarioRepository;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
@@ -49,7 +49,7 @@ public class AcessoDoServidor {
     String senha = Senhas.provisoria();
     Usuario u =
         usuarios.saveAndFlush(new Usuario(p.id(), Cargo.DIRECAO, limpo, senhas.resumir(senha)));
-    movimentos.anotar(u.id(), "ACESSO_CRIADO", Map.of("cargo", Cargo.DIRECAO.name()), POR);
+    movimentos.anotar(Movimentos.Ficha.USUARIO, u.id(), "ACESSO_CRIADO", Map.of("cargo", Cargo.DIRECAO.name()), POR);
     return senha;
   }
 
@@ -67,7 +67,7 @@ public class AcessoDoServidor {
     u.ativar(true);
     segundaEtapa.desligar(u);
     sessoes.encerrarTodas(u.id(), 0);
-    movimentos.anotar(u.id(), "ACESSO_SENHA", Map.of(), POR);
+    movimentos.anotar(Movimentos.Ficha.USUARIO, u.id(), "ACESSO_SENHA", Map.of(), POR);
     return senha;
   }
 }

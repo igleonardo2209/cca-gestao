@@ -6,14 +6,35 @@ CREATE TABLE configuracao (            -- parâmetros que a escola altera sem me
   atualizado_em timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE colaborador (             -- o cadastro completo vem com o módulo da equipe
+CREATE TABLE colaborador (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   codigo varchar(20) NOT NULL UNIQUE,
   tipo text NOT NULL CHECK (tipo IN ('PROFESSOR','FUNCIONARIO','PAINEL')), -- PAINEL: a TV da recepção
-  nome text NOT NULL, email text NOT NULL DEFAULT '', cargo text NOT NULL DEFAULT '',
+  nome text NOT NULL CHECK (nome <> ''), email text NOT NULL DEFAULT '',
+  cpf text NOT NULL DEFAULT '' CHECK (cpf ~ '^([0-9]{11})?$'),
+  nascimento date, telefone text NOT NULL DEFAULT '',
+  endereco jsonb NOT NULL DEFAULT '{}',
+  admissao date, desligamento date,
+  cargo text NOT NULL DEFAULT '', setor text NOT NULL DEFAULT '', formacao text NOT NULL DEFAULT '',
+  idiomas text[] NOT NULL DEFAULT '{}', disponibilidade jsonb NOT NULL DEFAULT '[]', -- só de professor
   ativo boolean NOT NULL DEFAULT true,
-  versao integer NOT NULL DEFAULT 0
+  versao integer NOT NULL DEFAULT 0,
+  CHECK (desligamento >= admissao),
+  CHECK (tipo = 'PAINEL' OR admissao IS NOT NULL)
 );
+-- Quem é da direção e também dá aula tem os dois cadastros; dentro do mesmo tipo, não se repete.
+CREATE UNIQUE INDEX colaborador_cpf_uk ON colaborador (tipo, cpf) WHERE cpf <> '';
+
+CREATE TABLE ausencia (                -- do professor
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  colaborador_id bigint NOT NULL REFERENCES colaborador,
+  tipo text NOT NULL CHECK (tipo IN ('FALTA','ATRASO','FERIAS','AFASTAMENTO')),
+  inicio date NOT NULL, fim date NOT NULL CHECK (fim >= inicio),
+  minutos int CHECK (minutos BETWEEN 1 AND 600),
+  motivo text NOT NULL DEFAULT '', justificada boolean NOT NULL,
+  CHECK ((tipo = 'ATRASO') = (minutos IS NOT NULL))
+);
+CREATE INDEX ausencia_ix ON ausencia (colaborador_id, inicio);
 
 CREATE TABLE perfil (
   cargo text PRIMARY KEY CHECK (cargo IN ('DIRECAO','COORDENACAO','COORDENACAO_PROFESSOR','SECRETARIA','PROFESSOR','PAINEL')),
@@ -49,13 +70,13 @@ CREATE TABLE usuario (
 );
 CREATE UNIQUE INDEX usuario_email_uk ON usuario (email);
 
-CREATE TABLE usuario_movimento (       -- histórico que aparece na ficha do acesso
+CREATE TABLE movimento (               -- linha do tempo que aparece nas fichas
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  usuario_id bigint NOT NULL REFERENCES usuario,
+  ficha text NOT NULL CHECK (ficha IN ('USUARIO','EQUIPE','ALUNO','TURMA')), ficha_id bigint NOT NULL,
   tipo text NOT NULL, dados jsonb NOT NULL DEFAULT '{}',
   por text NOT NULL, em timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX usuario_movimento_ix ON usuario_movimento (usuario_id, id);
+CREATE INDEX movimento_ix ON movimento (ficha, ficha_id, id);
 CREATE TABLE senha_historico (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   usuario_id bigint NOT NULL REFERENCES usuario,

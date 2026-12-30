@@ -1,5 +1,6 @@
 package br.com.cca.gestao.equipe.aplicacao;
 
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.equipe.dominio.Colaborador;
 import br.com.cca.gestao.equipe.infra.ColaboradorRepository;
 import java.util.List;
@@ -46,7 +47,7 @@ public class Equipe {
   private Pessoa cadastrar(
       String prefixo, Colaborador.Tipo tipo, String nome, String email, String cargo) {
     String codigo = "%s%03d".formatted(prefixo, colaboradores.contar(tipo) + 1);
-    return pessoa(colaboradores.saveAndFlush(new Colaborador(codigo, tipo, nome, email, cargo)));
+    return pessoa(colaboradores.saveAndFlush(new Colaborador(codigo, tipo, nome, email, cargo, tipo == Colaborador.Tipo.PAINEL ? null : Datas.hoje())));
   }
 
   private static Pessoa pessoa(Colaborador c) {

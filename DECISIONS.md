@@ -706,3 +706,11 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Uma avaliação em uso nunca é reescrita: mudar cria outra versão, e a turma segue com a que tinha.
 - O banco também recusa prova que não soma 100, mesmo que o programa erre. Com critério livre, precisa sobrar o que o professor dividir.
 - A troca do idioma de um livro em uso e os PDFs entram com os módulos de turmas e de arquivos.
+
+### D96 — Professores e funcionários no servidor
+- Desativar a pessoa na ficha encerra as sessões dela na hora. Ninguém desativa a si mesmo por ali, e sempre resta alguém da direção.
+- Outros módulos podem recusar uma mudança na ficha sem que a equipe os conheça (`GuardaDaEquipe`). As turmas usarão isso para impedir a saída de professor com turma ativa.
+- Abrir uma ficha fica na auditoria. Voltar a ela em 10 minutos conta uma vez só, e 40 fichas em 10 minutos geram alerta.
+- O motivo da ausência pode ser de saúde: a auditoria diz só que as ausências mudaram.
+- O histórico das fichas passou a ter uma tabela só (`movimento`).
+- **Falta ligar:** foto, turmas do professor e aviso de ausência, que dependem dos módulos de arquivos, turmas e notificações.
