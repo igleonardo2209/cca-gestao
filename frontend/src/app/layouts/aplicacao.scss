@@ -99,7 +99,7 @@ main > :not(.londres) {
   inset: 0 0 auto auto;
   width: min(688px, 58%);
   height: 153px;
-  background: url('/marca/londres.webp') right top / cover no-repeat;
+  background: url('../../../public/marca/londres.webp') right top / cover no-repeat;
   mask-image: linear-gradient(to right, #0000, #000 32%);
   pointer-events: none;
 }

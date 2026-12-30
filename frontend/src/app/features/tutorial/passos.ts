@@ -81,8 +81,8 @@ const ASSUNTOS: Regra[] = [
     id: 'pessoas',
     icone: mdiAccountGroup,
     paradas: [
-      { rota: '/alunos', alvo: ['main a[href="/alunos/novo"]'], permissao: 'alunos:editar' },
-      { rota: '/alunos', alvo: ['main a[href="/alunos/importacao"]'], permissao: 'alunos:editar' },
+      { rota: '/alunos', alvo: ['main a[href$="/alunos/novo"]'], permissao: 'alunos:editar' },
+      { rota: '/alunos', alvo: ['main a[href$="/alunos/importacao"]'], permissao: 'alunos:editar' },
       {
         rota: '/alunos',
         alvo: ['main li:first-child cca-cartao-aluno', VAZIO],
@@ -96,7 +96,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       {
         rota: '/matriculas',
-        alvo: ['main a[href="/matriculas/novo"]'],
+        alvo: ['main a[href$="/matriculas/novo"]'],
         permissao: 'matriculas:editar',
       },
       {
@@ -114,7 +114,7 @@ const ASSUNTOS: Regra[] = [
     id: 'turmas',
     icone: mdiGoogleClassroom,
     paradas: [
-      { rota: '/turmas', alvo: ['main a[href="/turmas/nova"]'], permissao: 'turmas:editar' },
+      { rota: '/turmas', alvo: ['main a[href$="/turmas/nova"]'], permissao: 'turmas:editar' },
       { rota: '/turmas', alvo: ['main li:first-child > cca-cartao-turma', VAZIO] },
       { rota: '/horarios', alvo: ['main .grade-semana'] },
     ],
@@ -124,7 +124,7 @@ const ASSUNTOS: Regra[] = [
     icone: mdiCheckboxMarkedCirclePlusOutline,
     paradas: [
       { rota: '/frequencia', alvo: ['main section.pilha:last-of-type'] },
-      { rota: '/frequencia', alvo: ['main a[href="/frequencia/reposicoes"]'] },
+      { rota: '/frequencia', alvo: ['main a[href$="/frequencia/reposicoes"]'] },
       {
         rota: '/frequencia',
         alvo: ['main section.cartao:first-of-type'],
@@ -179,7 +179,7 @@ const ASSUNTOS: Regra[] = [
     id: 'documentos',
     icone: mdiCertificate,
     paradas: [
-      { rota: '/documentos', alvo: ['main a[href="/documentos/novo"]'] },
+      { rota: '/documentos', alvo: ['main a[href$="/documentos/novo"]'] },
       { rota: '/relatorios', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/gerador', alvo: ['main .tipos'] },
     ],
@@ -188,8 +188,8 @@ const ASSUNTOS: Regra[] = [
     id: 'administracao',
     icone: mdiCog,
     paradas: [
-      { rota: '/usuarios', alvo: ['main a[href="/usuarios/novo"]'] },
-      { rota: '/usuarios', alvo: ['main a[href="/usuarios/permissoes"]'] },
+      { rota: '/usuarios', alvo: ['main a[href$="/usuarios/novo"]'] },
+      { rota: '/usuarios', alvo: ['main a[href$="/usuarios/permissoes"]'] },
       { rota: '/configuracoes', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/seguranca', alvo: ['main section.cartao:first-of-type'] },
     ],

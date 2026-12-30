@@ -43,7 +43,7 @@ import { TurmaNoPlacar } from './modelos';
                   />
                   <image
                     class="aguia"
-                    href="/marca/champions-taca.png"
+                    href="marca/champions-taca.png"
                     x="40.5"
                     y="23"
                     width="39"

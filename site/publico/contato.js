@@ -34,8 +34,8 @@ window.CCA_CONTATO = {
   ],
   // Só o nome do perfil, sem @.
   instagram: '',
-  // Tela de entrada do sistema, para o Painel do colaborador. Exemplo: 'https://sistema.exemplo.com.br/entrar'
-  sistema: '',
+  // Painel do colaborador: o sistema fica no mesmo domínio. Sem sessão aberta, ele mostra a tela de login.
+  sistema: '/painelcolaborador',
   // Entrada do painel do aluno, quando existir. Vazio, a página diz que está em preparação.
   aluno: '',
 };

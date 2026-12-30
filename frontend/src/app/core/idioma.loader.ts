@@ -7,6 +7,6 @@ export class IdiomaLoader implements TranslocoLoader {
   private readonly http = inject(HttpClient);
 
   getTranslation(idioma: string) {
-    return this.http.get<Translation>(`/i18n/${idioma}.json`);
+    return this.http.get<Translation>(`i18n/${idioma}.json`);
   }
 }

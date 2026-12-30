@@ -19,7 +19,7 @@
 /* O Windows não desenha emoji de bandeira. Só baixa quando há uma bandeira na tela. */
 @font-face {
   font-family: 'Bandeiras';
-  src: url('/fontes/bandeiras.woff2') format('woff2');
+  src: url('../public/fontes/bandeiras.woff2') format('woff2');
   /* Países, e as sequências da Inglaterra, da Escócia e do País de Gales. */
   unicode-range:
     U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074,

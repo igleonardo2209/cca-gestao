@@ -12,7 +12,7 @@ export class EmojisService {
   async lista(idioma: string): Promise<Emoji[]> {
     const pronta = this.prontos.get(idioma);
     if (pronta) return pronta;
-    const gravados = await firstValueFrom(this.http.get<EmojiGravado[]>(`/emojis/${idioma}.json`));
+    const gravados = await firstValueFrom(this.http.get<EmojiGravado[]>(`emojis/${idioma}.json`));
     // A medida do que o aparelho desenha precisa da mesma fonte que a tela usa. Sem ela, segue.
     await document.fonts?.load('16px Bandeiras', '🇧🇷').catch(() => undefined);
     const lista = prepararEmojis(gravados, idioma, desenhaEmoji);

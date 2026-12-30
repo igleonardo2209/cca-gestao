@@ -253,7 +253,7 @@ export function blocos(pd: Pedido, l: Textos, ds: Date[]): Bloco[] {
 export const STAR = (tamanho: number, cor: string): string =>
   `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:middle;flex:none"><path fill="${cor}" d="M12 1l3.1 7 7.6.7-5.8 5 1.7 7.5L12 17.3l-6.6 3.9 1.7-7.5-5.8-5 7.6-.7z"/></svg>`;
 export const logo = (largura: number, altura: number): string =>
-  `<img src="/marca/logo-gerador.png" alt="CCA English School" style="width:${largura}px;height:${altura}px;object-fit:contain">`;
+  `<img src="marca/logo-gerador.png" alt="CCA English School" style="width:${largura}px;height:${altura}px;object-fit:contain">`;
 export const folha = (margem: string, vao: number, miolo: string, centro = false): string =>
   `<section class="pg" style="padding:${margem};gap:${vao}px${centro ? ';justify-content:center' : ''}">${miolo}</section>`;
 export const esPag = (html: string): string => html.replace(/class="pg"/g, 'class="pg es"');

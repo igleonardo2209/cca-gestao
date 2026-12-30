@@ -6,7 +6,7 @@
       } @else {
         <div class="tela">
           <header>
-            <img src="/marca/logo-papel.webp" alt="CCA English School" />
+            <img src="marca/logo-papel.webp" alt="CCA English School" />
             <div class="titulo">
               <h1>{{ t('tv.' + q.painel) }}</h1>
               @if (q.paginas > 1) {
@@ -44,14 +44,14 @@
       }
     } @else {
       <div class="tela sozinha">
-        <img src="/marca/logo-papel.webp" alt="CCA English School" />
+        <img src="marca/logo-papel.webp" alt="CCA English School" />
         <strong>{{ hora() }}</strong>
         <span>{{ data() }}</span>
       </div>
     }
   } @else {
     <div class="tela sozinha">
-      <img src="/marca/logo-papel.webp" alt="CCA English School" />
+      <img src="marca/logo-papel.webp" alt="CCA English School" />
       <span role="status">{{ t(semRede() ? 'tv.sem_rede' : 'estados.carregando') }}</span>
     </div>
   }

@@ -569,12 +569,13 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
 - No mesmo dia a escolha mudou para outro nome, que substitui o primeiro. Confirmar o nome atual com quem responde pelo projeto antes de configurar.
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
-- O endereço do sistema (domínio principal ou um subdomínio) e o e-mail da escola são definidos na mesma etapa.
+- O sistema fica no mesmo domínio do site, no caminho `/painelcolaborador`, escolha informada em 30/12/2026. Um subdomínio também serve, sem pagar outro domínio, e isola melhor o sistema do site: a comparação foi apresentada a quem responde pelo projeto.
+- O sistema não depende mais da raiz do endereço: basta gerar com `--base-href /painelcolaborador/`. Na integração, falta pôr a API e o cookie de sessão no mesmo caminho.
 
 ### D82 — Site de divulgação separado do sistema
-- Pedido da escola em 30/12/2026: um site para o público no domínio principal. O sistema fica em outro endereço, um subdomínio (D81).
+- Pedido da escola em 30/12/2026: um site para o público no domínio principal. O sistema fica no caminho `/painelcolaborador` (D81).
 - Páginas estáticas em `site/publico/`, sem bibliotecas nem serviços externos. Nada é guardado: o formulário só monta a mensagem, e a própria pessoa envia pelo WhatsApp dela.
-- Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos. Os níveis dos livros de inglês não aparecem, porque ainda são sugestão.
+- Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos.
 - As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola. Valem também para as sugestões de "Qual é o seu curso?" (`curso.js`), que sempre lembram o nivelamento de quem já estudou.
 - Visual refeito a pedido da escola: desenhos de alunos feitos para o site (`arte/`), sem fotos nem pessoas reais, descoberta do curso, frases com a voz do próprio aparelho e atalhos para o WhatsApp.
 - Paleta e elementos da tela de login, a pedido da escola: azul-marinho com brilho, águia ao fundo, faixas vermelha e branca, vermelho da logo com contorno branco e títulos em letra pesada, parecida com a da logo (Alfa Slab One, licença livre).
@@ -586,4 +587,4 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).
 - O site leva à entrada do sistema pelo **Painel do colaborador**, no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
 - O **Painel do aluno** também tem aba, a pedido da escola. O portal em si continua no futuro distante (D78): até existir, a página diz que está em preparação e leva à secretaria pelo WhatsApp.
-- O endereço do sistema fica em `contato.js`. Enquanto estiver vazio, o botão não aparece e a página diz o que falta.
+- O endereço do sistema (`/painelcolaborador`) fica em `contato.js`. Se ficar vazio, o botão não aparece e a página diz o que falta.
