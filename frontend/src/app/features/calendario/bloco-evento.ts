@@ -37,7 +37,11 @@ import { Evento, semAula } from './modelos';
           <cca-icone [desenho]="icone()" />
         }
         <span class="texto">
-          <strong>{{ e.id ? e.titulo : t('calendario.' + e.tipo) + ' ' + e.titulo }}</strong>
+          <strong>{{
+            e.id
+              ? e.titulo
+              : t('calendario.' + e.tipo) + (e.geral || !e.titulo ? ' ' : ': ') + e.titulo
+          }}</strong>
           <span class="suave">
             @if (folhinha() && e.fim === e.inicio) {
               <span class="so-leitor">{{ e.inicio | dataLocal }}, </span>

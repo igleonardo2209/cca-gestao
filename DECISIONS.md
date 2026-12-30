@@ -553,3 +553,13 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Pedido da escola em 30/12/2026. Vale para todos os cargos, também depois de a sessão terminar sozinha ou de abrir um link direto sem ter entrado.
 - Com a sessão aberta, atualizar a página ou abrir um link direto continua levando à página pedida: ali ninguém está entrando de novo.
 - A conta da TV continua indo direto para os painéis (D70).
+
+### D80 — Thematic Class com dia, tema e quatro critérios
+- Pedido da escola em 30/12/2026. Critérios: fala, desenvoltura, criatividade e capricho. Cada um vale um quarto dos pontos que o livro dá à Thematic Class. Os quatro são preenchidos juntos, ou nenhum.
+- Respostas da escola: uma Thematic Class pode dar a mesma nota em mais de uma unidade, e o professor também marca e muda o dia nas próprias turmas.
+- Direção, coordenação e secretaria marcam em qualquer turma. A secretaria não lança notas, como já era.
+- A soma vira uma avaliação comum em cada unidade escolhida. Ela só muda na Thematic Class; na tela de notas aparece pronta, com o caminho para lá. Recuperação continua na tela de notas.
+- As unidades escolhidas juntas precisam dar os mesmos pontos. Se a unidade já tem outra nota de Thematic Class, vale a média, que é a regra de sempre para duas avaliações do mesmo critério, e a tela avisa.
+- Turma sem livro definido, ou com livro sem este critério (Pippa and Pop), aceita o dia, mas não a nota.
+- Com notas lançadas, não dá para apagar, passar para data futura ou trocar por unidade de outro valor. O sistema não descarta nota nem recuperação sem alguém pedir.
+- Os pontos do CCA Champions pela apresentação continuam lançados à mão: a escola não pediu para ligar os dois.

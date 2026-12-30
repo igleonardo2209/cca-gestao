@@ -53,6 +53,8 @@ export interface AvaliacaoTurma extends DadosAvaliacao {
   id: number | null;
   professor: string;
   comNotas: boolean;
+  /** A nota vem da Thematic Class da turma e só muda lá. */
+  thematicId?: number;
 }
 export interface Celula {
   valor: number | null;

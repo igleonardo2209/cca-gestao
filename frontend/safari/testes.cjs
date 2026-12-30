@@ -10,6 +10,7 @@ const PAG = [
   '/champions',
   '/conversation-club',
   '/conversation-club/1',
+  '/thematic-class',
   '/calendario',
   '/calendario?visao=semana',
   '/calendario?visao=lista',
@@ -1205,6 +1206,35 @@ T['turmas de teste, uma por livro'] = async (f) => {
   await f.ir('/turmas');
   await f.achar('texto', 'Resultados: 66');
   await f.foto('turmas-de-teste');
+};
+
+T['Thematic Class: dia, unidade e notas'] = async (f) => {
+  await f.ir('/entrar');
+  await f.d.executeScript("localStorage.SO_ESCOLA='1';localStorage.CCA_EXEMPLOS='teste'");
+  await f.tocar('botao', 'Apagar tudo e recomeçar');
+  await f.tocar('botao', 'Apagar tudo e recomeçar', '[role=alertdialog]');
+  await f.achar('texto', 'O sistema voltou ao início.');
+  await f.tocar('botao', 'Direção');
+  await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
+  await f.ir('/thematic-class');
+  await f.ok('lista');
+  await f.foto('thematic-lista');
+  await f.tocar('botao', 'Definir dias');
+  await f.ok('janela de dias');
+  await f.foto('thematic-dias');
+  await f.tocar('botao', 'Cancelar', D);
+  await f.ir('/turmas/47');
+  await f.tocar('botao', 'Marcar Thematic Class');
+  await f.escrever('Tema (opcional)', 'Heroes');
+  await f.tocar('texto', /^15-16/);
+  await f.ok('janela da turma');
+  await f.tocar('botao', 'Salvar Thematic Class');
+  await f.achar('texto', 'Thematic Class salva.');
+  await f.ok('perfil da turma');
+  await f.tocar('link', /^Lançar notas: Heroes/);
+  await f.achar('titulo', 'Heroes');
+  await f.ok('notas');
+  await f.foto('thematic-notas');
 };
 
 T['só com o cadastro da escola'] = async (f) => {

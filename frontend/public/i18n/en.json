@@ -43,7 +43,8 @@
     "tv": "Panels",
     "champions": "CCA Champions",
     "gerador": "Document generator",
-    "clube": "Conversation Club"
+    "clube": "Conversation Club",
+    "thematic": "Thematic Class"
   },
   "menu": {
     "principal": "Main menu",
@@ -81,7 +82,7 @@
     "restaurar": "Delete everything and start over",
     "restaurado": "The system is back to the start.",
     "restaurar_titulo": "Delete everything?",
-    "restaurar_texto": "Everything entered in this browser will be lost. Only the school's classes and teachers remain."
+    "restaurar_texto": "Everything entered in this browser will be lost. The school's classes and teachers and the test classes come back."
   },
   "preferencias": {
     "titulo": "Preferences",
@@ -262,7 +263,13 @@
     "pontos_do_clube": "These points come from Conversation Club attendance.",
     "encontro_repetido": "This teacher already has a session at this time.",
     "encontro_com_presenca": "Attendance is already saved: the language can't change and the day can't be in the future.",
-    "encontro_futuro": "Attendance can only be taken on the day of the session or later."
+    "encontro_futuro": "Attendance can only be taken on the day of the session or later.",
+    "thematic_sem_aula": "There is no class for {{turma}} on this day: it is a holiday or break.",
+    "thematic_repetida": "Class {{turma}} already has a Thematic Class on this day.",
+    "thematic_pontos_diferentes": "These units give different points to the Thematic Class. Schedule one for each value.",
+    "thematic_com_notas": "This Thematic Class already has grades. Clear them first, or keep a past date and units worth the same.",
+    "thematic_sem_unidade": "First choose the units where the grade counts.",
+    "nota_da_thematic": "This grade comes from the Thematic Class and can only be changed there."
   },
   "tabela": {
     "buscar": "Search",
@@ -1718,7 +1725,9 @@
     "gerador:editar": "Request materials and books in the generator",
     "clube:ver": "View Conversation Club",
     "clube:marcar": "Create Conversation Club sessions and take attendance",
-    "so_proprias": "Only in classes the person teaches"
+    "so_proprias": "Only in classes the person teaches",
+    "thematic:ver": "View Thematic Class",
+    "thematic:marcar": "Set Thematic Class days, theme and units"
   },
   "historico": {
     "titulo": "Change history",
@@ -2274,7 +2283,13 @@
     "c_tema": "Theme",
     "c_presentes": "Present",
     "c_vencedores": "Winners",
-    "c_doClube": "From Conversation Club"
+    "c_doClube": "From Conversation Club",
+    "c_provas": "Units",
+    "c_thematicId": "Thematic Class",
+    "c_fala": "Speaking",
+    "c_desenvoltura": "Confidence",
+    "c_criatividade": "Creativity",
+    "c_capricho": "Care"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2392,7 +2407,8 @@
     "S_contratos": "Contracts",
     "S_champions": "CCA Champions",
     "S_pedidos_livros": "Requested books",
-    "S_clube": "Conversation Club"
+    "S_clube": "Conversation Club",
+    "S_thematic": "Thematic Class"
   },
   "tutorial": {
     "ver": "Help center",
@@ -2465,7 +2481,8 @@
     "conta_3": "See which devices you are signed in on and sign out of those you do not use.",
     "fim_1": "To see the tutorial again, tap here. On a phone, tap your name and then Help center.",
     "documentos_3": "Print attendance lists, diaries, grade sheets and the calendar here. Choose the class and the rest fills in.",
-    "escola_6": "In Conversation Club, create the session, search for the name and mark who came. The points go to CCA Champions on their own."
+    "escola_6": "In Conversation Club, create the session, search for the name and mark who came. The points go to CCA Champions on their own.",
+    "escola_7": "Set the Thematic Class days here. They appear in each class profile, where the teacher picks the unit and enters the grades."
   },
   "busca_geral": {
     "rotulo": "General search",
@@ -2912,5 +2929,61 @@
     "tirar": "Remove",
     "presentes": "Present",
     "seu": "Your Conversation Club"
+  },
+  "thematic": {
+    "descricao": "Set the days, add the theme and enter the grades. The total goes straight to the report card.",
+    "ajuda": "Each one has four criteria worth the same. The total goes straight to the report card.",
+    "definir": "Set days",
+    "marcar": "Schedule Thematic Class",
+    "editar": "Edit",
+    "editar_titulo": "Edit Thematic Class",
+    "salvar": "Save Thematic Class",
+    "salva": "Thematic Class saved.",
+    "apagar": "Delete",
+    "apagada": "Thematic Class deleted.",
+    "apagar_titulo": "Delete this Thematic Class?",
+    "apagar_texto": "It is removed from class {{turma}} and from the calendar.",
+    "data": "Date",
+    "tema": "Theme (optional)",
+    "sem_tema": "Theme to be set",
+    "unidades": "Units",
+    "unidades_ajuda": "Choose where the grade counts. With more than one, the same grade goes to all of them.",
+    "unidade_depois": "The day appears in each class profile. The unit is chosen there, since each book has its own.",
+    "media": "There is already another Thematic Class grade in units {{unidades}}. The report card uses the average.",
+    "sem_nota": "This class's book has no Thematic Class grade. You can still set the day.",
+    "escolhidas": "Classes selected: {{n}}",
+    "buscar_turma": "Search class or language",
+    "buscar": "Search class, theme or book",
+    "marcar_todas": "Select all listed",
+    "desmarcar_todas": "Clear all listed",
+    "proximas": "Upcoming",
+    "passadas": "Past",
+    "nenhuma": "No Thematic Class set for this class.",
+    "nenhuma_marcada": "No upcoming Thematic Class.",
+    "marcada": "Scheduled",
+    "falta_nota": "Grades missing",
+    "falta_unidade": "Unit not chosen",
+    "com_nota": "Grades: {{n}} of {{total}}",
+    "lancar": "Enter grades",
+    "abrir": "Open",
+    "abrir_uma": "Open Thematic Class",
+    "ver_turma": "View class",
+    "ver_todas": "View all Thematic Classes",
+    "dados": "Thematic Class details",
+    "nenhuma_unidade": "None chosen",
+    "vale": "Worth",
+    "vale_n": "{{n}} points, up to {{cada}} per criterion",
+    "escolha_unidade": "To enter grades, edit and choose the units where they count.",
+    "ainda_nao": "Grades can be entered from the day of the Thematic Class.",
+    "faltam_criterios": "Fill in all four criteria, or leave them all blank if the student did not take part.",
+    "notas_salvas": "Grades saved. The total is on the report card.",
+    "nao_existe": "This Thematic Class no longer exists or belongs to a class you do not follow.",
+    "nota_vem": "Change it in Thematic Class",
+    "no_calendario": "To enter grades and show it in the class, use Thematic Class in the menu.",
+    "fala": "Speaking",
+    "desenvoltura": "Confidence",
+    "criatividade": "Creativity",
+    "capricho": "Care",
+    "tema_nome": "Theme"
   }
 }

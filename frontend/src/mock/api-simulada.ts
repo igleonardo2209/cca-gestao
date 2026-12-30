@@ -51,7 +51,8 @@ import { rotasChampions } from './champions';
 import { rotasClube } from './clube';
 import { rotasGerador } from './gerador';
 import { contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
-import { comTurmasDeTeste } from './turmas-de-teste';
+import { rotasThematic } from './thematic';
+import { comTurmasDeTeste, thematicsDeTeste } from './turmas-de-teste';
 import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
@@ -79,13 +80,15 @@ export function lerBanco(): Banco {
     if (b?.versao === VERSAO_BANCO) return b;
     // A troca pelos dados da escola foi na versão 30 e só acontece uma vez.
     const comFicticios = b && b.versao < 30;
+    const semTeste = b && b.versao < 33;
     const migrado = b && migrar(b);
     if (!migrado) return novoBanco();
     if (inicio() === '1') return migrado;
     const daEscola = comFicticios ? soDaEscola(migrado, bancoDeExemplos()) : migrado;
     contaCoordenadorProfessor(daEscola);
     // As turmas de teste chegaram na versão 33. Quem apagar as suas não as recebe de novo.
-    return inicio() === 'escola' ? daEscola : comTurmasDeTeste(daEscola);
+    if (inicio() === 'escola') return daEscola;
+    return thematicsDeTeste(semTeste ? comTurmasDeTeste(daEscola) : daEscola);
   } catch {
     // Conteúdo ilegível: recomeça do início.
   }
@@ -214,6 +217,7 @@ function atenderPessoa(
     rotasTv(b, metodo, url, corpo, exigir, u) ??
     rotasChampions(b, metodo, url, corpo, exigir, u) ??
     rotasClube(b, metodo, url, corpo, exigir, u) ??
+    rotasThematic(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??

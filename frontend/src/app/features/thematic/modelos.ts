@@ -1,0 +1,84 @@
+export const MAX_TEMA = 80;
+/** Cada um vale um quarto dos pontos que o livro dá à Thematic Class. */
+export const CRITERIOS_THEMATIC = ['fala', 'desenvoltura', 'criatividade', 'capricho'] as const;
+
+/** O critério do livro que recebe esta nota. O nome é o que a escola usa em todos os livros. */
+export const ehThematic = (criterio: string): boolean => /thematic/i.test(criterio);
+
+const centavos = (v: number) => Math.round(v * 100) / 100;
+export const maximoPorCriterio = (pontos: number): number =>
+  centavos(pontos / CRITERIOS_THEMATIC.length);
+/** A nota que vai para o boletim. */
+export const somar = (valores: number[], pontos: number): number =>
+  Math.min(pontos, centavos(valores.reduce((s, v) => s + v, 0)));
+
+export interface DadosThematic {
+  data: string;
+  /** Pode ficar vazio até a turma escolher. */
+  tema: string;
+  /** Unidades do boletim que recebem a nota, como "1-2". A mesma nota vale em todas. */
+  provas: string[];
+}
+export interface NovasThematics extends DadosThematic {
+  turmaIds: number[];
+}
+export interface ThematicClass extends DadosThematic {
+  id: number;
+  turmaId: number;
+  turma: string;
+  emoji: string;
+  /** Vazio enquanto a turma não tem livro definido. */
+  livro: string;
+  /** O livro desta turma dá pontos à Thematic Class. */
+  temNota: boolean;
+  alunos: number;
+  comNota: number;
+  podeMudar: boolean;
+  /** Só no dia ou depois, com a unidade escolhida e as notas do livro abertas. */
+  podeLancar: boolean;
+}
+/** Unidade do boletim em que a nota pode entrar. */
+export interface UnidadeThematic {
+  prova: string;
+  pontos: number;
+  /** Já recebe nota por outro caminho: no boletim vale a média. */
+  jaTemNota: boolean;
+}
+export interface TurmaThematic {
+  id: number;
+  nome: string;
+  emoji: string;
+  idioma: string;
+}
+export interface PainelThematic {
+  podeMarcar: boolean;
+  /** Onde a pessoa pode marcar. */
+  turmas: TurmaThematic[];
+  proximas: ThematicClass[];
+  passadas: ThematicClass[];
+}
+export interface ThematicsDaTurma {
+  podeMarcar: boolean;
+  unidades: UnidadeThematic[];
+  lista: ThematicClass[];
+}
+export interface AlunoThematic {
+  id: number;
+  codigo: string;
+  nome: string;
+  /** Na ordem de `CRITERIOS_THEMATIC`; `null` para quem ainda não tem nota. */
+  valores: number[] | null;
+}
+export interface FolhaThematic {
+  thematic: ThematicClass;
+  unidades: UnidadeThematic[];
+  /** O total que o livro dá; `null` sem unidade escolhida. */
+  pontos: number | null;
+  alunos: AlunoThematic[];
+}
+export interface NotaThematic {
+  alunoId: number;
+  /** O que a tela mostrava: se outra pessoa mudou antes, a gravação é recusada. */
+  anterior: number[] | null;
+  valores: number[] | null;
+}

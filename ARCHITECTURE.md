@@ -62,7 +62,7 @@ docs/                     análise, design system, modelo de dados, manuais
 
 Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,
 `planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
-Entraram na validação, e o servidor também precisa deles: `matriculas`, `reposicoes`, `clube`, `paineis`, `champions` e `gerador`.
+Entraram na validação, e o servidor também precisa deles: `matriculas`, `reposicoes`, `clube`, `thematic`, `paineis`, `champions` e `gerador`.
 
 Regras verificadas por teste: `dominio` não conhece web; controller não acessa repository; entidade JPA não sai na API;
 um módulo só usa a camada `aplicacao` de outro. Regras puras, como o cálculo de notas, não dependem do Spring.
@@ -111,6 +111,7 @@ Ainda falta no projeto do banco, por ter sido pedido na validação:
 | Painéis | Avisos e ajustes da TV; acesso por nome de usuário, sem pessoa da equipe |
 | CCA Champions | Critérios e pontos por turma e semana |
 | Conversation Club | Encontros e presença em cada um |
+| Thematic Class | Dia, tema, unidades e os quatro valores de cada aluno; a avaliação guarda de qual Thematic Class veio |
 | Cargo "Coordenador/Professor" | Cargo novo, com três permissões limitadas às próprias turmas |
 | Gerador | Listas de materiais e pedidos de livros |
 | Turmas | Turma sem livro definido |

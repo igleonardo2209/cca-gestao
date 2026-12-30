@@ -48,6 +48,7 @@ import type { ResultadoGravado } from './ano-letivo';
 import type { AnotacaoGravada } from './anotacoes';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
 import type { EncontroGravado } from './clube';
+import { comThematic, type ThematicGravada } from './thematic';
 import type { ReposicaoGravada } from './reposicoes';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
 import { notasIniciais } from './notas-iniciais';
@@ -55,7 +56,7 @@ import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { PAISES, turmasIniciais } from './turmas-iniciais';
 import { soDaEscola } from './sem-exemplos';
-import { comTurmasDeTeste } from './turmas-de-teste';
+import { comTurmasDeTeste, thematicsDeTeste } from './turmas-de-teste';
 import {
   Avaliacao,
   Criterio,
@@ -144,6 +145,7 @@ export interface Banco {
   championsPontos: PontosGravados[];
   /** Conversation Club. */
   encontros: EncontroGravado[];
+  thematics: ThematicGravada[];
   /** Listas do gerador de documentos. */
   materiaisPedidos: MaterialGravado[];
   pedidosLivros: PedidoLivroGravado[];
@@ -171,7 +173,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 33;
+export const VERSAO_BANCO = 34;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -326,6 +328,7 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 31) comClube(b);
   // Parte do que a escola já tinha mudado na coordenação.
   if (b.versao < 32) b.cargos.COORDENACAO_PROFESSOR = comAulas(b.cargos.COORDENACAO);
+  if (b.versao < 34) comThematic(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -626,6 +629,7 @@ export const bancoDeExemplos = (): Banco => {
     materiaisPedidos: [],
     pedidosLivros: [],
     rematriculas: [],
+    thematics: [],
     fotos: [],
     parametros: { ...REGRAS_PADRAO },
     cargos: structuredClone(CARGOS_PADRAO),
@@ -641,7 +645,7 @@ export const bancoDeExemplos = (): Banco => {
 /** Só as turmas e os professores da escola, sem nada inventado. */
 export const bancoDaEscola = (): Banco => soDaEscola(bancoDeExemplos(), bancoDeExemplos());
 /** O que o link de teste abre: o da escola e uma turma de teste por livro. */
-export const bancoInicial = (): Banco => comTurmasDeTeste(bancoDaEscola());
+export const bancoInicial = (): Banco => thematicsDeTeste(comTurmasDeTeste(bancoDaEscola()));
 
 const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];
@@ -659,6 +663,8 @@ const COORDENACAO: RegraCargo = {
     'champions:lancar',
     'clube:ver',
     'clube:marcar',
+    'thematic:ver',
+    'thematic:marcar',
     'calendario:editar',
     'fechamento:revisar',
     'notas:reabrir',
@@ -702,6 +708,8 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'champions:lancar',
       'clube:ver',
       'clube:marcar',
+      'thematic:ver',
+      'thematic:marcar',
       'materiais:editar',
       ...GERADOR,
     ],
@@ -722,6 +730,8 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'champions:lancar',
       'clube:ver',
       'clube:marcar',
+      'thematic:ver',
+      'thematic:marcar',
       ...GERADOR,
     ],
   },

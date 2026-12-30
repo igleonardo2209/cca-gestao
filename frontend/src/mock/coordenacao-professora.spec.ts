@@ -95,7 +95,12 @@ describe('coordenação que dá aula', () => {
     b.cargos.COORDENACAO.permissoes = ['turmas:ver', 'comunicados:editar'];
     const novo = migrar(b)!;
     expect(novo.versao).toBe(VERSAO_BANCO);
-    expect(novo.cargos.COORDENACAO.permissoes).toEqual(['turmas:ver', 'comunicados:editar']);
+    expect(novo.cargos.COORDENACAO.permissoes).toEqual([
+      'turmas:ver',
+      'comunicados:editar',
+      'thematic:ver',
+      'thematic:marcar',
+    ]);
     expect(novo.cargos.COORDENACAO_PROFESSOR.permissoes).toEqual(
       expect.arrayContaining(['turmas:ver', 'comunicados:editar', 'chamada:registrar']),
     );

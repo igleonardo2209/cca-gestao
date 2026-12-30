@@ -142,7 +142,10 @@
                               >{{ e.horaInicio }} {{ e.titulo }}</a
                             >
                           } @else {
-                            <span class="fita">{{ t('calendario.' + e.tipo) }}</span>
+                            <span class="fita" [class.turma]="!e.geral"
+                              >{{ t('calendario.' + e.tipo)
+                              }}{{ !e.geral && e.titulo ? ': ' + e.titulo : '' }}</span
+                            >
                           }
                         }
                         @if (d.eventos.length > cabem) {

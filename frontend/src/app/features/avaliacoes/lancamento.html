@@ -66,7 +66,7 @@
                   <label [class.invalida]="controle(i, j).touched && controle(i, j).invalid">
                     <span class="nome">{{ x.nome }}</span>
                     <span class="suave">{{ t('notas.ate', { n: x.maximo | nota }) }}</span>
-                    @if (d.podeLancar) {
+                    @if (d.podeLancar && !x.thematicId) {
                       <input
                         type="text"
                         inputmode="decimal"
@@ -81,6 +81,9 @@
                     <span class="avisos">
                       @if (controle(i, j).touched && controle(i, j).invalid) {
                         <span class="erro">{{ t('notas.invalida', { n: x.maximo | nota }) }}</span>
+                      }
+                      @if (x.thematicId && d.podeLancar) {
+                        <span class="suave">{{ t('thematic.nota_vem') }}</span>
                       }
                       @if (c.calculada !== null) {
                         @if (c.valor === null) {
@@ -186,7 +189,14 @@
                   <span class="suave">{{ x.descricao }}</span>
                 }
               </span>
-              @if (d.podeLancar) {
+              @if (x.thematicId) {
+                <a
+                  mat-stroked-button
+                  [routerLink]="['/thematic-class', x.thematicId]"
+                  [attr.aria-label]="t('thematic.abrir_uma') + ': ' + x.nome"
+                  >{{ t('thematic.abrir_uma') }}</a
+                >
+              } @else if (d.podeLancar) {
                 <span class="acoes">
                   <button
                     mat-stroked-button

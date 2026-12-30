@@ -91,6 +91,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Planejamento de aulas | `planejamento` | `planejamento.ts` |
 | Livros e critérios | `materiais` | `livros.ts` |
 | Conversation Club | `clube` | `clube.ts` |
+| Thematic Class | `thematic` | `thematic.ts` |
 | CCA Champions | `champions` (lançar), `tv/champions.*` (painel) | `champions.ts` |
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
@@ -125,6 +126,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Saudação do dashboard | `features/painel/saudacao.ts` | – |
 | O que a coordenação que dá aula só faz nas próprias turmas | `features/usuarios/modelos.ts`, `DE_QUEM_DA_AULA` | D75 |
 | Encontros no dashboard de quem os dá | `clube.ts`, `encontrosDoProfessor` | D74 |
+| Critérios da Thematic Class e a soma no boletim | `features/thematic/modelos.ts`; `thematic.ts`, `levarAoBoletim` | D80 |
 | Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
 | As 46 turmas e seus professores | `turmas-escola.ts` | D71 |
 

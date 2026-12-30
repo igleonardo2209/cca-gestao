@@ -48,6 +48,8 @@ export interface AvaliacaoGravada extends DadosAvaliacao {
   /** Unidades cobertas, como "1-2". */
   prova: string;
   professorId: number;
+  /** Veio da Thematic Class da turma: nota, nome e data mudam lá. */
+  thematicId?: number;
 }
 export interface NotaGravada {
   avaliacaoId: number;
@@ -78,7 +80,7 @@ type Avaliacao = Omit<AvaliacaoGravada, 'id' | 'professorId'> & { id: number | n
 
 const doTurma = (b: Banco, t: TurmaGravada, prova: string) =>
   b.avaliacoes.filter((a) => a.turmaId === t.id && a.ciclo === t.ciclo && a.prova === prova);
-const notaDe = (b: Banco, avaliacaoId: number | null, alunoId: number) =>
+export const notaDe = (b: Banco, avaliacaoId: number | null, alunoId: number) =>
   b.notas.find((n) => n.avaliacaoId === avaliacaoId && n.alunoId === alunoId);
 const melhorDe = (n?: NotaGravada) => (n ? Math.max(...n.tentativas.map((x) => x.valor)) : null);
 const maiorId = (lista: { id: number }[]) => Math.max(0, ...lista.map((x) => x.id));
@@ -98,10 +100,10 @@ export const alunosDe = (b: Banco, t: TurmaGravada) =>
     .map((id) => b.alunos.find((a) => a.id === id)!)
     .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
 
-const semDividir = (t: TurmaGravada, prova: string) =>
+export const semDividir = (t: TurmaGravada, prova: string) =>
   semDivisao(t.avaliacao!, provasDe(t).indexOf(prova));
 /** O que cada critério vale nesta prova. O que o professor deixou com zero não entra. */
-const criteriosNa = (t: TurmaGravada, prova: string): Criterio[] =>
+export const criteriosNa = (t: TurmaGravada, prova: string): Criterio[] =>
   criteriosNaProva(t.avaliacao!, provasDe(t).indexOf(prova)).filter(
     (c) => c.pontos > 0 || semDividir(t, prova),
   );
@@ -294,7 +296,7 @@ export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
 
 // ───────────── Telas ─────────────
 
-const podeLancar = (b: Banco, t: TurmaGravada, u: UsuarioSimulado) =>
+export const podeLancar = (b: Banco, t: TurmaGravada, u: UsuarioSimulado) =>
   !!t.avaliacao && 'notas:lancar' in permissoesDe(b, u) && !travaDasNotas(b, t, u);
 
 export function painelDeNotas(b: Banco, turmas: TurmaGravada[]): PainelNotas {
@@ -590,10 +592,10 @@ export function boletinsDoAluno(b: Banco, alunoId: number, u: UsuarioSimulado): 
 // ───────────── Gravação ─────────────
 
 const doisDecimais = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;
-const notaValida = (v: unknown, maximo: number): v is number =>
+export const notaValida = (v: unknown, maximo: number): v is number =>
   typeof v === 'number' && v >= 0 && v <= maximo && doisDecimais(v);
 
-function criar(
+export function criar(
   b: Banco,
   t: TurmaGravada,
   prova: string,
@@ -611,7 +613,7 @@ function criar(
   b.avaliacoes.push(nova);
   return nova;
 }
-const registrar = (b: Banco, u: UsuarioSimulado, a: Omit<AlteracaoGravada, 'por' | 'em'>) =>
+export const registrar = (b: Banco, u: UsuarioSimulado, a: Omit<AlteracaoGravada, 'por' | 'em'>) =>
   b.alteracoes.push({ ...a, por: u.nome, em: new Date().toISOString() });
 
 function lancar(
@@ -627,6 +629,7 @@ function lancar(
   const conferidas = notas.map((n) => {
     const a = avaliacoes.find((x) => x.id === n.avaliacaoId && x.criterio === n.criterio);
     if (!a || !alunos.has(n.alunoId)) throw new Falha(409, 'conflito');
+    if (a.thematicId) throw new Falha(409, 'nota_da_thematic');
     const atual = notaDe(b, a.id, n.alunoId);
     if ((atual?.tentativas[0].valor ?? null) !== n.anterior) throw new Falha(409, 'conflito');
     exigirValido(n.valor === null || notaValida(n.valor, a.maximo));
@@ -854,6 +857,7 @@ export function rotasNotas(
   else if (avaliacao) {
     const a = doTurma(b, t, prova).find((x) => x.id === Number(avaliacao[1]));
     if (!a) throw new Falha(404, 'nao_encontrado');
+    if (a.thematicId) throw new Falha(409, 'nota_da_thematic');
     if (metodo === 'PUT') editarAvaliacao(b, t, a, corpo as DadosAvaliacao);
     else if (metodo === 'DELETE') {
       if (b.notas.some((x) => x.avaliacaoId === a.id)) throw new Falha(409, 'avaliacao_com_notas');

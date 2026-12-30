@@ -388,6 +388,8 @@ describe('observações do professor sobre o aluno', () => {
       'gerador:editar',
       'clube:ver',
       'clube:marcar',
+      'thematic:ver',
+      'thematic:marcar',
     ]);
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();
     expect(chamar<Aluno>('GET', 'alunos/1').notas[0].tarefas).toBeNull();

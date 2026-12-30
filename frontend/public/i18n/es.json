@@ -43,7 +43,8 @@
     "tv": "Paneles",
     "champions": "CCA Champions",
     "gerador": "Generador de documentos",
-    "clube": "Conversation Club"
+    "clube": "Conversation Club",
+    "thematic": "Thematic Class"
   },
   "menu": {
     "principal": "Menú principal",
@@ -81,7 +82,7 @@
     "restaurar": "Borrar todo y empezar de nuevo",
     "restaurado": "El sistema volvió al inicio.",
     "restaurar_titulo": "¿Borrar todo?",
-    "restaurar_texto": "Se perderá lo registrado en este navegador. Quedan solo los grupos y profesores de la escuela."
+    "restaurar_texto": "Se perderá lo registrado en este navegador. Vuelven los grupos y profesores de la escuela y los grupos de prueba."
   },
   "preferencias": {
     "titulo": "Preferencias",
@@ -262,7 +263,13 @@
     "pontos_do_clube": "Estos puntos vienen de la asistencia al Conversation Club.",
     "encontro_repetido": "Este profesor ya tiene un encuentro en este horario.",
     "encontro_com_presenca": "La asistencia ya está guardada: el idioma no cambia y el día no puede ser futuro.",
-    "encontro_futuro": "La asistencia solo se puede marcar el día del encuentro o después."
+    "encontro_futuro": "La asistencia solo se puede marcar el día del encuentro o después.",
+    "thematic_sem_aula": "Este día no hay clase para el grupo {{turma}}: es feriado o receso.",
+    "thematic_repetida": "El grupo {{turma}} ya tiene Thematic Class este día.",
+    "thematic_pontos_diferentes": "Estas unidades dan puntos diferentes a la Thematic Class. Marque una para cada valor.",
+    "thematic_com_notas": "Esta Thematic Class ya tiene notas. Bórrelas antes, o mantenga una fecha pasada y unidades del mismo valor.",
+    "thematic_sem_unidade": "Elija antes en qué unidades vale la nota.",
+    "nota_da_thematic": "Esta nota viene de la Thematic Class y solo se cambia allí."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1718,7 +1725,9 @@
     "gerador:editar": "Pedir materiales y libros en el generador",
     "clube:ver": "Ver el Conversation Club",
     "clube:marcar": "Crear encuentros del Conversation Club y marcar la asistencia",
-    "so_proprias": "Solo en los grupos donde la persona da clases"
+    "so_proprias": "Solo en los grupos donde la persona da clases",
+    "thematic:ver": "Ver la Thematic Class",
+    "thematic:marcar": "Definir los días, el tema y las unidades de la Thematic Class"
   },
   "historico": {
     "titulo": "Historial de cambios",
@@ -2274,7 +2283,13 @@
     "c_tema": "Tema",
     "c_presentes": "Presentes",
     "c_vencedores": "Ganadores",
-    "c_doClube": "Origen en Conversation Club"
+    "c_doClube": "Origen en Conversation Club",
+    "c_provas": "Unidades",
+    "c_thematicId": "Thematic Class",
+    "c_fala": "Expresión oral",
+    "c_desenvoltura": "Desenvoltura",
+    "c_criatividade": "Creatividad",
+    "c_capricho": "Esmero"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2392,7 +2407,8 @@
     "S_contratos": "Contratos",
     "S_champions": "CCA Champions",
     "S_pedidos_livros": "Libros solicitados",
-    "S_clube": "Conversation Club"
+    "S_clube": "Conversation Club",
+    "S_thematic": "Thematic Class"
   },
   "tutorial": {
     "ver": "Centro de ayuda",
@@ -2465,7 +2481,8 @@
     "conta_3": "Mira en qué dispositivos estás conectado y sal de los que no usas.",
     "fim_1": "Para volver a ver el tutorial, toca aquí. En el celular, toca tu nombre y luego el centro de ayuda.",
     "documentos_3": "Aquí imprime lista de asistencia, diario, tabla de notas y calendario. Elija el grupo y el resto se completa.",
-    "escola_6": "En Conversation Club, crea el encuentro, busca el nombre y marca quién vino. Los puntos van solos a CCA Champions."
+    "escola_6": "En Conversation Club, crea el encuentro, busca el nombre y marca quién vino. Los puntos van solos a CCA Champions.",
+    "escola_7": "Defina aquí los días de Thematic Class. Aparecen en el perfil de cada grupo, donde el profesor elige la unidad y registra las notas."
   },
   "busca_geral": {
     "rotulo": "Búsqueda general",
@@ -2912,5 +2929,61 @@
     "tirar": "Quitar",
     "presentes": "Presentes",
     "seu": "Tu Conversation Club"
+  },
+  "thematic": {
+    "descricao": "Marque los días, ponga el tema y registre las notas. La suma va sola al boletín.",
+    "ajuda": "Cada una tiene cuatro criterios del mismo valor. La suma va sola al boletín.",
+    "definir": "Definir días",
+    "marcar": "Marcar Thematic Class",
+    "editar": "Editar",
+    "editar_titulo": "Editar Thematic Class",
+    "salvar": "Guardar Thematic Class",
+    "salva": "Thematic Class guardada.",
+    "apagar": "Borrar",
+    "apagada": "Thematic Class borrada.",
+    "apagar_titulo": "¿Borrar esta Thematic Class?",
+    "apagar_texto": "Sale del grupo {{turma}} y del calendario.",
+    "data": "Fecha",
+    "tema": "Tema (opcional)",
+    "sem_tema": "Tema por definir",
+    "unidades": "Unidades",
+    "unidades_ajuda": "Marque en cuáles vale la nota. Con más de una, la misma nota entra en todas.",
+    "unidade_depois": "El día aparece en el perfil de cada grupo. La unidad se elige allí, porque cada libro tiene las suyas.",
+    "media": "Ya hay otra nota de Thematic Class en las unidades {{unidades}}. En el boletín vale el promedio.",
+    "sem_nota": "El libro de este grupo no tiene nota de Thematic Class. Aun así se puede marcar el día.",
+    "escolhidas": "Grupos elegidos: {{n}}",
+    "buscar_turma": "Buscar grupo o idioma",
+    "buscar": "Buscar grupo, tema o libro",
+    "marcar_todas": "Marcar todos los de la lista",
+    "desmarcar_todas": "Desmarcar todos los de la lista",
+    "proximas": "Próximas",
+    "passadas": "Realizadas",
+    "nenhuma": "Ninguna Thematic Class marcada en este grupo.",
+    "nenhuma_marcada": "Ninguna Thematic Class marcada.",
+    "marcada": "Marcada",
+    "falta_nota": "Faltan las notas",
+    "falta_unidade": "Falta elegir la unidad",
+    "com_nota": "Notas: {{n}} de {{total}}",
+    "lancar": "Registrar notas",
+    "abrir": "Abrir",
+    "abrir_uma": "Abrir Thematic Class",
+    "ver_turma": "Ver grupo",
+    "ver_todas": "Ver todas las Thematic Classes",
+    "dados": "Datos de la Thematic Class",
+    "nenhuma_unidade": "Ninguna elegida",
+    "vale": "Vale",
+    "vale_n": "{{n}} puntos, hasta {{cada}} en cada criterio",
+    "escolha_unidade": "Para registrar las notas, edite y elija en qué unidades valen.",
+    "ainda_nao": "Las notas se pueden registrar a partir del día de la Thematic Class.",
+    "faltam_criterios": "Complete los cuatro criterios, o déjelos todos en blanco si el alumno no participó.",
+    "notas_salvas": "Notas guardadas. La suma ya está en el boletín.",
+    "nao_existe": "Esta Thematic Class ya no existe o es de un grupo que usted no acompaña.",
+    "nota_vem": "Se cambia en la Thematic Class",
+    "no_calendario": "Para recibir notas y aparecer en el grupo, márquela en Thematic Class, en el menú.",
+    "fala": "Expresión oral",
+    "desenvoltura": "Desenvoltura",
+    "criatividade": "Creatividad",
+    "capricho": "Esmero",
+    "tema_nome": "Tema"
   }
 }

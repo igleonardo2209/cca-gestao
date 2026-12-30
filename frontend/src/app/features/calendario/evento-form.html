@@ -18,6 +18,9 @@
             @if (suspende()) {
               <mat-hint>{{ t('calendario.suspende_ajuda') }}</mat-hint>
             }
+            @if (thematic()) {
+              <mat-hint>{{ t('thematic.no_calendario') }}</mat-hint>
+            }
             <mat-error>{{ t('campos.required') }}</mat-error>
           </mat-form-field>
           <cca-campo rotulo="calendario.titulo" [controle]="form.controls.titulo" />

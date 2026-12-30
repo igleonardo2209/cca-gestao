@@ -82,6 +82,10 @@
       <cca-andamento-turma [turmaId]="x.id" (metaMudou)="pagina.reload()" />
     }
 
+    @if (podeThematic) {
+      <cca-thematic-turma [turmaId]="x.id" />
+    }
+
     @if (podeFrequencia) {
       <cca-tarefas-turma [turmaId]="x.id" [alunos]="atuais().length" />
     }

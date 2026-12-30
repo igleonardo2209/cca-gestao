@@ -1,6 +1,7 @@
 import type { Livro } from '../app/features/materiais/modelos';
 import { criteriosNaProva } from '../app/features/materiais/modelos';
 import type { EntregaEnviada } from '../app/features/frequencia/tarefas';
+import { ehThematic } from '../app/features/thematic/modelos';
 import type { Horario } from '../app/shared/modelos-pessoa';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
@@ -8,6 +9,7 @@ import type { AlunoGravado, Banco } from './dados';
 import { aulasNoDia } from './frequencia';
 import { planosIniciais } from './planos-iniciais';
 import { provasDe } from './regras-turma';
+import type { ThematicGravada } from './thematic';
 import { FECHAMENTO_VAZIO, type TurmaGravada } from './turmas';
 
 /** Marca as turmas e os alunos inventados, para a equipe não confundir com os da escola. */
@@ -326,4 +328,61 @@ function notas(b: Banco, t: TurmaGravada, completas: number, comeco: string): vo
       id++;
     });
   }
+}
+
+const TEMAS = ['Food around the world', 'My favorite place', 'Heroes', 'Music and movies'];
+const TEMAS_ESPANHOL = ['Fiestas de España', 'Mi ciudad', 'Comidas típicas', 'Mi familia'];
+
+/** As notas de Thematic Class das turmas de teste, abertas nos quatro critérios, e os próximos dias. */
+export function thematicsDeTeste(b: Banco): Banco {
+  const comDia = new Set<number>();
+  for (const t of b.turmas) {
+    const deTeste =
+      t.nome.startsWith('Teste ') &&
+      t.situacao === 'ATIVA' &&
+      !t.anteriores.length &&
+      t.vinculos.length > 0 &&
+      t.vinculos.every((v) => b.alunos.find((a) => a.id === v.alunoId)?.observacao === AVISO_TESTE);
+    if (!deTeste || b.thematics.some((x) => x.turmaId === t.id)) continue;
+    const temas = t.idioma === 'Espanhol' ? TEMAS_ESPANHOL : TEMAS;
+    const incluir = (data: string, tema: string, provas: string[]) => {
+      const nova = {
+        ...{ id: proximo(b.thematics), turmaId: t.id, ciclo: null, data, tema, provas },
+        ...{ notas: [], por: POR, em: `${data}T12:00:00.000Z` },
+      };
+      b.thematics.push(nova);
+      return nova as ThematicGravada;
+    };
+    const feitas = b.avaliacoes.filter(
+      (a) =>
+        a.turmaId === t.id &&
+        ehThematic(a.criterio) &&
+        a.nome === a.criterio &&
+        a.data &&
+        // O que alguém já mudou à mão fica como está.
+        !b.alteracoes.some((x) => x.avaliacaoId === a.id),
+    );
+    feitas.forEach((a, i) => {
+      const x = incluir(a.data!, temas[i % temas.length], [a.prova]);
+      x.ciclo = t.ciclo;
+      x.notas = b.notas
+        .filter((n) => n.avaliacaoId === a.id)
+        .map((n) => ({ alunoId: n.alunoId, valores: emQuatro(n.tentativas[0].valor) }));
+      Object.assign(a, { nome: x.tema, thematicId: x.id });
+    });
+    // Uma por professor, para o calendário e o início não ficarem só com elas.
+    if (comDia.has(t.professorId)) continue;
+    comDia.add(t.professorId);
+    const dia = Array.from({ length: 21 }, (_, i) => somarDias(hojeIso(), i + 3)).find(
+      (d) => aulasNoDia(t, d).length && !diaSemAula(b, t, d) && b.anos.some((x) => x.fim >= d),
+    );
+    if (dia) incluir(dia, temas[feitas.length % temas.length], []);
+  }
+  return b;
+}
+/** Divide a nota em quatro partes quase iguais, sem mudar a soma. */
+function emQuatro(total: number): number[] {
+  const centavos = Math.round(total * 100);
+  const base = Math.floor(centavos / 4);
+  return [0, 1, 2, 3].map((i) => (base + (i < centavos % 4 ? 1 : 0)) / 100);
 }

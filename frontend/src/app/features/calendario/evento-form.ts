@@ -117,6 +117,7 @@ export class EventoForm {
   private readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.value });
   protected readonly geral = computed(() => this.valores().geral ?? true);
   protected readonly suspende = computed(() => semAula(this.valores().tipo ?? ''));
+  protected readonly thematic = computed(() => this.valores().tipo === 'THEMATIC');
   protected readonly inteiro = computed(() => this.valores().inteiro ?? true);
   protected readonly anexos = linkedSignal<Anexo[]>(() => this.dados()?.evento?.anexos ?? []);
   protected readonly turmaIds = linkedSignal<number[]>(

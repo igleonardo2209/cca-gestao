@@ -1,0 +1,125 @@
+<ng-container *transloco="let t">
+  @if (dados(); as d) {
+    @let x = d.thematic;
+    <cca-cabecalho-pagina
+      [titulo]="x.tema || t('modulos.thematic')"
+      [descricao]="x.turma + (x.livro ? ' · ' + x.livro : '')"
+    >
+      <a mat-stroked-button [routerLink]="['/turmas', x.turmaId]">{{ t('thematic.ver_turma') }}</a>
+      <a mat-stroked-button routerLink="/thematic-class">{{ t('thematic.ver_todas') }}</a>
+    </cca-cabecalho-pagina>
+
+    <section class="cartao pilha">
+      <div class="topo">
+        <h2>{{ t('thematic.dados') }}</h2>
+        @if (x.podeMudar) {
+          <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="editar()">
+            {{ t('thematic.editar') }}
+          </button>
+        }
+      </div>
+      <dl class="dados">
+        <div>
+          <dt>{{ t('thematic.data') }}</dt>
+          <dd>{{ x.data | dataLocal }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('thematic.tema_nome') }}</dt>
+          <dd>{{ x.tema || t('thematic.sem_tema') }}</dd>
+        </div>
+        @if (x.temNota) {
+          <div>
+            <dt>{{ t('thematic.unidades') }}</dt>
+            <dd>{{ x.provas.join(', ') || t('thematic.nenhuma_unidade') }}</dd>
+          </div>
+        }
+        @if (d.pontos !== null) {
+          <div>
+            <dt>{{ t('thematic.vale') }}</dt>
+            <dd>{{ t('thematic.vale_n', { n: d.pontos | nota, cada: maximo() | nota }) }}</dd>
+          </div>
+        }
+      </dl>
+      @if (comMedia().length) {
+        <p class="suave">{{ t('thematic.media', { unidades: comMedia().join(', ') }) }}</p>
+      }
+    </section>
+
+    <form class="cartao pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <h2>{{ t('notas.titulo') }}</h2>
+      @if (motivo(); as m) {
+        <p class="suave">{{ t('thematic.' + m) }}</p>
+      }
+      @if (d.pontos !== null && (x.podeLancar || x.comNota)) {
+        <div formArrayName="alunos">
+          @for (a of d.alunos; track a.id; let i = $index) {
+            <div
+              class="aluno"
+              role="group"
+              [attr.aria-labelledby]="'aluno-' + a.id"
+              [formArrayName]="i"
+            >
+              <div class="topo">
+                <strong [id]="'aluno-' + a.id">{{ a.nome }}</strong>
+                <span class="numero"
+                  >{{ t('notas.total') }}: <strong>{{ total(i) | nota }}</strong> /
+                  {{ d.pontos | nota }}</span
+                >
+              </div>
+              <div class="notas">
+                @for (c of criterios; track c; let j = $index) {
+                  @let campo = controle(i, j);
+                  <label [class.invalida]="campo.touched && campo.invalid">
+                    <span class="nome">{{ t('thematic.' + c) }}</span>
+                    <span class="suave">{{ t('notas.ate', { n: maximo() | nota }) }}</span>
+                    @if (x.podeLancar) {
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        maxlength="7"
+                        [formControlName]="j"
+                        [attr.aria-invalid]="campo.touched && campo.invalid"
+                      />
+                    } @else {
+                      <span class="valor">{{ a.valores?.[j] | nota }}</span>
+                    }
+                    <span class="avisos">
+                      @if (campo.touched && campo.invalid) {
+                        <span class="erro">{{ t('notas.invalida', { n: maximo() | nota }) }}</span>
+                      }
+                    </span>
+                  </label>
+                }
+              </div>
+              @if (faltam().includes(i)) {
+                <p class="erro" role="alert">{{ t('thematic.faltam_criterios') }}</p>
+              }
+            </div>
+          } @empty {
+            <p class="suave">{{ t('turmas.sem_alunos') }}</p>
+          }
+        </div>
+        @if (x.podeLancar && d.alunos.length) {
+          <div class="acoes barra">
+            <button mat-flat-button [disabled]="ocupado()">{{ t('notas.salvar') }}</button>
+          </div>
+        }
+      }
+    </form>
+  } @else if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (naoExiste()) {
+    <cca-estado tipo="vazio" [mensagem]="t('thematic.nao_existe')"
+      ><a mat-stroked-button routerLink="/thematic-class">{{
+        t('thematic.ver_todas')
+      }}</a></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

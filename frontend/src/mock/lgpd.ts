@@ -11,6 +11,7 @@ import {
   Titular,
   TipoTitular,
 } from '../app/features/seguranca/privacidade';
+import { CRITERIOS_THEMATIC } from '../app/features/thematic/modelos';
 import { dataValida, hojeIso, idade } from '../app/shared/formatos';
 import { ENDERECO_VAZIO, enderecoTexto } from '../app/shared/modelos-pessoa';
 import { proximoId } from './acessos';
@@ -360,6 +361,13 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
     b.encontros
       .filter((e) => e.presentes.some((p) => p.alunoId === id))
       .map((e) => [e.data, e.tema, e.vencedores.includes(id) ? 'VENCEU' : 'PRESENTE']),
+  );
+  incluir(
+    'thematic',
+    ['data', 'conteudo', ...CRITERIOS_THEMATIC],
+    b.thematics.flatMap((x) =>
+      x.notas.filter((n) => n.alunoId === id).map((n) => [x.data, x.tema, ...n.valores]),
+    ),
   );
   incluir(
     'imagem',

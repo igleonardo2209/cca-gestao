@@ -48,6 +48,8 @@ Turmas de teste no link da equipe, uma por livro, com notas e faltas (D76).
 
 Entrada sempre no dashboard (D79).
 
+Thematic Class com dias, tema, quatro critérios e nota direto no boletim (D80).
+
 Dois perfis de coordenação: com e sem aulas (D75).
 
 Conversation Club, com a presença valendo pontos no CCA Champions (D74).

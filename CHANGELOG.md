@@ -30,6 +30,7 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Thematic Class: a secretaria define os dias, até para várias turmas de uma vez, e eles aparecem no perfil da turma e no calendário. A nota tem quatro critérios de mesmo valor (fala, desenvoltura, criatividade e capricho), e a soma vai sozinha para o boletim, em uma ou mais unidades.
 - Quem entra começa sempre no dashboard. A página aberta antes, ou a do link usado, não é mais lembrada.
 - Link de teste: uma turma fictícia para cada um dos 20 livros, com 100 alunos, notas, chamadas, faltas e tarefas. As turmas da escola não mudam.
 - Em Professores, cada turma é um botão com o emoji dela, que abre o perfil da turma. Vale no cartão e na ficha.

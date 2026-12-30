@@ -303,6 +303,22 @@ export const routes: Routes = [
           import('./features/champions/champions').then((m) => m.PaginaChampions),
       },
       {
+        path: 'thematic-class',
+        canActivate: [exigePermissao('thematic:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/thematic/thematic').then((m) => m.PaginaThematic),
+          },
+          {
+            path: ':id',
+            canDeactivate: confirmaSaida,
+            loadComponent: () => import('./features/thematic/folha').then((m) => m.PaginaFolha),
+          },
+        ],
+      },
+      {
         path: 'conversation-club',
         canActivate: [exigePermissao('clube:ver')],
         children: [

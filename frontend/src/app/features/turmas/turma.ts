@@ -18,6 +18,7 @@ import { HorariosPipe } from '../../shared/horarios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
 import { AndamentoTurma } from '../andamento/andamento-turma';
 import { TarefasTurma } from '../frequencia/tarefas-turma';
+import { ThematicTurma } from '../thematic/thematic-turma';
 import { ConflitosService } from './conflitos';
 import { JanelaInicio, JanelaSubstituicao, JanelaTransferir } from './janelas';
 import { AlunoDaTurma, Substituicao, Turma } from './modelos';
@@ -40,6 +41,7 @@ import { ListaRisco } from '../painel/lista-risco';
     MatInputModule,
     RouterLink,
     TarefasTurma,
+    ThematicTurma,
     TranslocoDirective,
   ],
   templateUrl: './turma.html',
@@ -79,6 +81,7 @@ export class FichaTurma {
   );
   private readonly turma = computed(() => this.dados()?.turma);
   protected readonly podeFrequencia = inject(SessaoService).pode('frequencia:ver');
+  protected readonly podeThematic = inject(SessaoService).pode('thematic:ver');
   protected readonly podeMural = inject(SessaoService).pode('mural:ver');
   protected readonly podeEditar = computed(
     () => this.permissao && this.turma()?.situacao === 'ATIVA',

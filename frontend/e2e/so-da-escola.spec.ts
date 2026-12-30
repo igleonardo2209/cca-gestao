@@ -34,6 +34,7 @@ const TELAS = {
     '/matriculas',
     '/champions',
     '/conversation-club',
+    '/thematic-class',
     '/calendario',
     '/comunicados',
     '/relatorios',

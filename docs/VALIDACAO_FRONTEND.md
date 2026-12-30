@@ -39,6 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| Thematic Class dentro da turma, com dias, tema, notas por critério e soma no boletim | Seção no perfil da turma, página própria com "Definir dias" para várias turmas, folha de notas e dias no calendário | D80 |
 | Abrir sempre no dashboard ao entrar | A página de antes não é lembrada; atualizar a página com a sessão aberta mantém onde está | D79 |
 | Dados fictícios para testar, com uma turma por livro, notas e faltas | 20 turmas "Teste", com cinco alunos cada, em situações variadas | D76 |
 | No Espacio Joven, a prova escrita de cada unidade vale um valor diferente | O livro pode ter pontos e mínimo próprios em cada prova, sempre somando 100. Os valores dos cinco livros já estão preenchidos | D50, D54 |

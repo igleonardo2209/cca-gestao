@@ -172,6 +172,7 @@ const ASSUNTOS: Regra[] = [
       { rota: '/paineis', alvo: ['main form.cartao'] },
       { rota: '/champions', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/conversation-club', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/thematic-class', alvo: ['main section.cartao:first-of-type'] },
     ],
   },
   {

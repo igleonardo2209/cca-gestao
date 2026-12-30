@@ -5,6 +5,7 @@ import { anexosDe, podeAnexar } from './arquivos';
 import { retirarAvisos } from './avisar';
 import type { Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
+import { thematicsNoCalendario } from './thematic';
 import { TurmaGravada, turmasVisiveis } from './turmas';
 
 export interface EventoGravado extends DadosEvento {
@@ -72,7 +73,11 @@ const alcancados = (b: Banco, visiveis: TurmaGravada[]) =>
 
 export function eventosEntre(b: Banco, u: UsuarioSimulado, de: string, ate: string): Evento[] {
   const visiveis = turmasVisiveis(b, u);
-  return [...doAno(b), ...alcancados(b, visiveis).map((e) => ler(b, e, visiveis))]
+  return [
+    ...doAno(b),
+    ...alcancados(b, visiveis).map((e) => ler(b, e, visiveis)),
+    ...thematicsNoCalendario(b, visiveis),
+  ]
     .filter((e) => e.inicio <= ate && e.fim >= de)
     .sort(
       (x, y) =>
