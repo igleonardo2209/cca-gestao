@@ -118,6 +118,7 @@ test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as uni
   await expect(page.getByText('Mostrando só esta forma')).toBeVisible();
   await expect(linha).toBeVisible();
   await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
+  await page.getByRole('link', { name: 'Lançar pontos' }).click();
   await page.getByRole('button', { name: /Teste Interchange 1/ }).click();
   const apresentacao = page.getByRole('group', { name: /Apresentação/ });
   await expect(
@@ -126,6 +127,7 @@ test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as uni
   await expect(apresentacao.getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Salvar pontos' })).toHaveCount(0);
   await semProblemas(page);
+  await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
   await page.getByRole('link', { name: 'Ver histórico: Teste Interchange 1' }).click();
   await linha.getByRole('link', { name: /^Abrir/ }).click();
   await page.reload();
