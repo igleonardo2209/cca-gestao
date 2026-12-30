@@ -35,7 +35,10 @@ window.CCA_CONTATO = {
   // Só o nome do perfil, sem @.
   instagram: '',
   // Painel do colaborador: o sistema fica em um subdomínio do site. Sem sessão aberta, ele mostra a tela de login.
-  sistema: `https://painelcolaborador.${location.hostname.replace(/^www\./, '')}`,
+  // No endereço provisório da Cloudflare esse subdomínio não existe, então o botão não aparece.
+  sistema: location.hostname.endsWith('.workers.dev')
+    ? ''
+    : `https://painelcolaborador.${location.hostname.replace(/^www\./, '')}`,
   // Entrada do painel do aluno, quando existir. Vazio, a página diz que está em preparação.
   aluno: '',
 };

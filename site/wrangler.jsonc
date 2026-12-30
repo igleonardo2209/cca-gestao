@@ -1,0 +1,7 @@
+{
+  // Site de divulgação no Cloudflare Workers (D82), separado do sistema. Só arquivos: não há código no servidor.
+  "name": "cca-site",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./publico" },
+  "preview_urls": false,
+}

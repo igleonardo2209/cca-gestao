@@ -24,3 +24,20 @@ cd frontend && npm run build:demonstracao && node scripts/servir-demonstracao.mj
 ```
 
 **Tirar do ar:** Workers & Pages → projeto → Settings → Delete project.
+
+## Site de divulgação
+
+Outro projeto na mesma conta, para não mexer no link da equipe. O destino está em `site/wrangler.jsonc`.
+
+| Campo | Valor |
+| --- | --- |
+| Project name | `cca-site` |
+| Build command | vazio |
+| Deploy command | `npx wrangler deploy` |
+| Path / Root directory | `site` |
+| Production branch | `site` |
+| Builds for non-production branches | Desligado |
+
+Sem o domínio, o site fica no endereço provisório `workers.dev`, com o aviso de prévia no topo e sem o botão do sistema.
+
+**Atualizar:** levar a versão aprovada para a branch `site`.

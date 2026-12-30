@@ -586,6 +586,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Seis frases do dia a dia: "How are you?", "Nice to meet you!", "See you tomorrow!", "¿Cómo estás?", "¡Mucho gusto!" e "¡Hasta mañana!". A própria escola vai gravar os áudios, em ritmo natural e lento; até lá ficam só escritas. A voz artificial do aparelho saiu porque soava robótica, e as gravações livres encontradas tinham som ruim ou frases pouco úteis.
 - Cada frase com gravação tem `som/nome.mp3` e `som/nome-lento.mp3`, e `data-som="nome"` faz aparecer os botões Natural e Lento. O lento é gravado devagar: esticar o som deixa a voz metálica. Quem gravar precisa autorizar o uso da voz no site.
 - WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
+- Publicação aprovada em 30/12/2026, em um projeto próprio (`cca-site`) que publica a branch `site`. Até o registro do domínio, usa o endereço provisório da Cloudflare, sem o botão do sistema.
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).
 - O site leva à entrada do sistema pelo **Painel do colaborador**, no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
