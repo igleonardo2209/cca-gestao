@@ -21,7 +21,7 @@ Dentro de `frontend/`:
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 513 aprovados |
+| Regras (`npm test`) | 514 aprovados |
 | Navegador, computador, tablet e celular | 629 aprovados e 1 pulado |
 | Motor do Safari | 74 aprovados |
 
