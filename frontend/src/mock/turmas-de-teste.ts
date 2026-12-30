@@ -1,7 +1,7 @@
 import type { Livro } from '../app/features/materiais/modelos';
 import { criteriosNaProva } from '../app/features/materiais/modelos';
 import type { EntregaEnviada } from '../app/features/frequencia/tarefas';
-import { ehThematic } from '../app/features/thematic/modelos';
+import { ehThematic, nomeNaNota } from '../app/features/thematic/modelos';
 import type { Horario } from '../app/shared/modelos-pessoa';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { diaSemAula } from './calendario';
@@ -368,7 +368,7 @@ export function thematicsDeTeste(b: Banco): Banco {
       x.notas = b.notas
         .filter((n) => n.avaliacaoId === a.id)
         .map((n) => ({ alunoId: n.alunoId, valores: emQuatro(n.tentativas[0].valor) }));
-      Object.assign(a, { nome: x.tema, thematicId: x.id });
+      Object.assign(a, { nome: nomeNaNota(x.tema), thematicId: x.id });
     });
     // Uma por professor, para o calendário e o início não ficarem só com elas.
     if (comDia.has(t.professorId)) continue;

@@ -5,6 +5,10 @@ export const CRITERIOS_THEMATIC = ['fala', 'desenvoltura', 'criatividade', 'capr
 /** O critério do livro que recebe esta nota. O nome é o que a escola usa em todos os livros. */
 export const ehThematic = (criterio: string): boolean => /thematic/i.test(criterio);
 
+/** Como a nota aparece nas telas de notas: só o tema não diria de onde ela vem. */
+export const nomeNaNota = (tema: string): string =>
+  tema ? `Thematic Class: ${tema}` : 'Thematic Class';
+
 const centavos = (v: number) => Math.round(v * 100) / 100;
 export const maximoPorCriterio = (pontos: number): number =>
   centavos(pontos / CRITERIOS_THEMATIC.length);

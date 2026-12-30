@@ -7,6 +7,7 @@ import {
   FolhaThematic,
   MAX_TEMA,
   maximoPorCriterio,
+  nomeNaNota,
   NotaThematic,
   NovasThematics,
   PainelThematic,
@@ -44,7 +45,6 @@ export interface ThematicGravada extends DadosThematic {
   em: string;
 }
 
-const NOME = 'Thematic Class';
 const turmaDe = (b: Banco, id: number) => b.turmas.find((t) => t.id === id)!;
 const livroNoDia = (b: Banco, x: ThematicGravada): TurmaGravada => {
   const t = turmaDe(b, x.turmaId);
@@ -253,7 +253,7 @@ function levarAoBoletim(
   x.ciclo = provas.length ? t.ciclo : null;
   for (const prova of provas) {
     const c = criterioNa(t, prova)!;
-    const nome = x.tema || NOME;
+    const nome = nomeNaNota(x.tema);
     const a =
       ligadas(b, x).find((y) => y.prova === prova) ??
       criar(
@@ -300,7 +300,7 @@ function lancar(b: Banco, x: ThematicGravada, notas: NotaThematic[], u: UsuarioS
   if (trava) throw trava;
   const provas = conferirUnidades(b, t, ler(b, x, u).provas);
   if (!provas.length) throw new Falha(409, 'thematic_sem_unidade');
-  if (x.data > hojeIso()) throw new Falha(409, 'avaliacao_futura', { nome: x.tema || NOME });
+  if (x.data > hojeIso()) throw new Falha(409, 'avaliacao_futura', { nome: nomeNaNota(x.tema) });
   const maximo = maximoPorCriterio(criterioNa(t, provas[0])!.pontos);
   const daTurmaAgora = new Set(alunosDe(b, t).map((a) => a.id));
   const novas = new Map(x.notas.map((n) => [n.alunoId, n.valores]));

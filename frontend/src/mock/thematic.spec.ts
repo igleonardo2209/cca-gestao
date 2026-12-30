@@ -126,7 +126,7 @@ describe('Thematic Class', () => {
     const a = pedir<Lancamento>('GET', `/turmas/${t.id}/notas/4`).avaliacoes.find(
       (y) => y.thematicId === x.id,
     )!;
-    expect(a).toMatchObject({ nome: 'Heroes', maximo: 20, data: x.data });
+    expect(a).toMatchObject({ nome: 'Thematic Class: Heroes', maximo: 20, data: x.data });
     const nota = { avaliacaoId: a.id, criterio: a.criterio, alunoId: aluno, anterior: 8, valor: 9 };
     expect(codigo(() => pedir('PUT', `/turmas/${t.id}/notas/4`, [nota]))).toBe('nota_da_thematic');
     for (const m of ['PUT', 'DELETE'])
@@ -144,7 +144,7 @@ describe('Thematic Class', () => {
     const dados = { data: x.data, tema: 'Music', provas: ['9-10'] };
     pedir('PUT', `/thematic/${x.id}`, dados);
     expect([3, 4].map((p) => total(t.id, aluno, p))).toEqual([null, 12]);
-    expect(b.avaliacoes.find((a) => a.thematicId === x.id)!.nome).toBe('Music');
+    expect(b.avaliacoes.find((a) => a.thematicId === x.id)!.nome).toBe('Thematic Class: Music');
     for (const ruim of [
       { ...dados, provas: [] },
       { ...dados, data: somarDias(hoje, 2) },
