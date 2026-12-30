@@ -87,6 +87,16 @@ function gravar(
       throw new Falha(409, 'professor_com_turmas', {
         turmas: presas.map((t) => t.nome).join(', '),
       });
+    // Sair com substituição marcada deixaria a aula sem ninguém.
+    const substitui = b.turmas.filter(
+      (t) =>
+        t.situacao === 'ATIVA' &&
+        t.substituicoes.some((s) => s.substitutoId === atual.id && s.fim >= hojeIso()),
+    );
+    if (atual.ativo && !d.ativo && substitui.length)
+      throw new Falha(409, 'professor_com_substituicoes', {
+        turmas: substitui.map((t) => t.nome).join(', '),
+      });
   }
   const conta = b.usuarios.find((x) => x.colaboradorId === atual.id);
   if (conta && !d.ativo && atual.ativo) {

@@ -180,6 +180,7 @@
     "aluno_em_turma": "O aluno está na turma {{turma}}. Retire-o dela antes de trocar de livro.",
     "substituicao_repetida": "Já há uma substituição nesta turma nesse período.",
     "sem_aula_no_periodo": "A turma não tem aula nesse período.",
+    "professor_com_substituicoes": "O professor tem substituição marcada em: {{turmas}}. Remova a substituição ou marque outra pessoa antes.",
     "professor_com_turmas": "O professor é titular de: {{turmas}}. Troque o titular antes.",
     "livro_em_uso": "O livro já tem turmas ou alunos, então o idioma não pode mudar.",
     "aula_futura": "A chamada só pode ser feita no dia da aula ou depois.",

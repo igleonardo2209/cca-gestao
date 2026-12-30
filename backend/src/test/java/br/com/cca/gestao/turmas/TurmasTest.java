@@ -437,6 +437,19 @@ class TurmasTest extends ComServidor {
     enviar.put("ativo", true);
     enviar.put("idiomas", List.of("Espanhol"));
     assertThat(d.pedir("PUT", rota, enviar).codigo()).isEqualTo("professor_com_turmas");
+
+    // Sem ser titular, mas com substituição marcada: a aula ficaria sem ninguém.
+    s.pedir("PUT", ROTA + "/1", turma("Um", "professorId", outra));
+    substituir(1, daniel, HOJE, HOJE.plusDays(6));
+    enviar.put("idiomas", List.of("Inglês"));
+    enviar.put("ativo", false);
+    r = d.pedir("PUT", rota, enviar);
+    assertThat(r.codigo()).as(r.corpo().toString()).isEqualTo("professor_com_substituicoes");
+    assertThat(r.corpo().path("dados").path("turmas").asString()).isEqualTo("Um");
+    dono.sql("UPDATE substituicao SET inicio = ?, fim = ?")
+        .params(HOJE.minusDays(9), HOJE.minusDays(1))
+        .update();
+    assertThat(d.pedir("PUT", rota, enviar).status()).isEqualTo(200);
   }
 
   @Test

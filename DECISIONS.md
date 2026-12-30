@@ -730,4 +730,4 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O substituto vê a turma e os alunos dela só durante o período. Quem tem alcance "próprias turmas" para alunos vê só os das turmas em que dá aula, mesmo que possa ver todas as turmas. Aqui o servidor é mais restrito que a demonstração.
 - O banco oficial começa sem ano letivo: a direção cadastra o primeiro antes da primeira turma.
 - **Falta ligar:** fechamento, resumo do ano, unidade inicial automática de quem entra com o livro em andamento e meta de páginas, com os módulos de notas e planejamento; avisos ao titular e ao substituto, com o de notificações; fotos, com o de arquivos.
-- **A confirmar:** hoje, como nas telas, um professor pode ser desativado mesmo com substituição marcada para os próximos dias; só turma em que é titular impede.
+- Professor com substituição marcada para hoje ou depois não pode ser desativado: a aula ficaria sem ninguém. O sistema diz em quais turmas. Decidido pela escola em 30/12/2026; vale no servidor e nas telas.

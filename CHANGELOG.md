@@ -113,6 +113,7 @@
 - Dashboard: comparação de alunos e turmas com o mês anterior e período de 6 meses nos gráficos.
 - Boletim com a aparência do modelo enviado pela escola, em folha A4 deitada.
 - Livros: pontos e mínimo próprios em cada prova, como no Espacio Joven, sempre somando 100. O boletim mostra quanto cada nota valia.
+- Professor com substituição marcada não pode mais ser desativado; o sistema diz em quais turmas.
 - Servidor: ano letivo e turmas, com entrada e transferência de alunos, substituições, conflitos de horário e exceção da direção.
 - Servidor: alunos, responsáveis, idiomas de cada aluno, anotações e importação de planilha.
 - Servidor: cadastro de professores e funcionários, ausências e registro de quem abre cada ficha.

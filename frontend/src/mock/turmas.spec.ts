@@ -299,6 +299,19 @@ describe('turmas na API simulada', () => {
     ).toBe('professor_com_turmas');
   });
 
+  it('professor com substituição marcada não pode ser desativado; passada, pode', () => {
+    b.turmas.forEach((t) => (t.professorId = 1));
+    const s = { titularId: 1, substitutoId: 2, motivo: 'x', por: 'y', id: 1 };
+    b.turmas[5].substituicoes = [{ ...s, inicio: dia(1), fim: dia(3) }];
+    const professor = () => b.equipe.find((c) => c.id === 2)!;
+    const salvar = (ativo: boolean) =>
+      falha(() => chamar('PUT', 'professores/2', { ...professor(), ativo }));
+    expect(salvar(true)).toBe('aceitou');
+    expect(salvar(false)).toBe('professor_com_substituicoes');
+    Object.assign(b.turmas[5].substituicoes[0], { inicio: dia(-3), fim: dia(-1) });
+    expect(salvar(false)).toBe('aceitou');
+  });
+
   it('coordenação e professor consultam sem alterar', () => {
     for (const conta of ['coordenacao', 'professor']) {
       entrar(conta);

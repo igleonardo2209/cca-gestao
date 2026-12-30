@@ -36,7 +36,10 @@ class LigacaoComEquipeELivros implements GuardaDaEquipe, TurmasDoProfessor, UsoD
     return turmas.findBySituacaoOrderById(br.com.cca.gestao.turmas.dominio.Turma.Situacao.ATIVA);
   }
 
-  /** Professor com turma ativa não sai nem deixa de dar o idioma dela. */
+  /**
+   * Professor com turma ativa não sai nem deixa de dar o idioma dela. Com substituição marcada,
+   * também não sai: a aula ficaria sem ninguém.
+   */
   @Override
   public void conferir(Mudanca m, UsuarioAtual quem) {
     if (!m.professor()) return;
@@ -50,6 +53,20 @@ class LigacaoComEquipeELivros implements GuardaDaEquipe, TurmasDoProfessor, UsoD
             .toList();
     if (!presas.isEmpty())
       throw new Falha(409, "professor_com_turmas", Map.of("turmas", String.join(", ", presas)));
+    if (!m.saiu()) return;
+    var marcadas =
+        substituicoes.findByFimGreaterThanEqualOrderById(Datas.hoje()).stream()
+            .filter(s -> s.substitutoId() == m.colaboradorId())
+            .map(s -> s.turmaId())
+            .toList();
+    List<String> substitui =
+        ativas().stream()
+            .filter(t -> marcadas.contains(t.id()))
+            .map(br.com.cca.gestao.turmas.dominio.Turma::nome)
+            .toList();
+    if (!substitui.isEmpty())
+      throw new Falha(
+          409, "professor_com_substituicoes", Map.of("turmas", String.join(", ", substitui)));
   }
 
   @Override

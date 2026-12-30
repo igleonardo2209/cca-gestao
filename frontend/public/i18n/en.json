@@ -180,6 +180,7 @@
     "aluno_em_turma": "The student is in class {{turma}}. Remove them before changing the book.",
     "substituicao_repetida": "There is already a substitution for this class in that period.",
     "sem_aula_no_periodo": "The class has no lessons in that period.",
+    "professor_com_substituicoes": "This teacher is booked as a substitute in: {{turmas}}. Remove the substitution or choose someone else first.",
     "professor_com_turmas": "The teacher is in charge of: {{turmas}}. Change the main teacher first.",
     "livro_em_uso": "The book already has classes or students, so the language cannot change.",
     "aula_futura": "Attendance can only be taken on the day of the class or later.",

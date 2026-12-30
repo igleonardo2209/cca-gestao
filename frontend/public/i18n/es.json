@@ -180,6 +180,7 @@
     "aluno_em_turma": "El alumno está en el grupo {{turma}}. Retírelo antes de cambiar de libro.",
     "substituicao_repetida": "Ya hay una sustitución en este grupo en ese período.",
     "sem_aula_no_periodo": "El grupo no tiene clase en ese período.",
+    "professor_com_substituicoes": "El profesor tiene una sustitución programada en: {{turmas}}. Quítela o elija a otra persona antes.",
     "professor_com_turmas": "El profesor es titular de: {{turmas}}. Cambie el titular antes.",
     "livro_em_uso": "El libro ya tiene grupos o alumnos, así que el idioma no puede cambiar.",
     "aula_futura": "La asistencia solo puede registrarse el día de la clase o después.",
