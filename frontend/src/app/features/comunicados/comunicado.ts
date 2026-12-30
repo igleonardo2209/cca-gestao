@@ -12,7 +12,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { ComunicadosService } from './comunicados.service';
-import { TOM_PRIORIDADE } from './modelos';
+import { ComunicadoResumo, naFila, TOM_PRIORIDADE } from './modelos';
 
 @Component({
   imports: [
@@ -72,11 +72,16 @@ import { TOM_PRIORIDADE } from './modelos';
                 {{ t('comunicados.voce_confirmou') }} {{ c.lidoEm | dataLocal }}
               </p>
             }
-            @if (!c.lidoEm || mudou()) {
+            @if (!c.lidoEm || c.mudou) {
               <p>{{ t(c.lidoEm ? 'comunicados.mudou' : 'comunicados.confirmar_ajuda') }}</p>
               <button mat-flat-button type="button" [disabled]="ocupado()" (click)="confirmar()">
                 {{ t('comunicados.confirmar') }}
               </button>
+            }
+            @if (proximo(); as p) {
+              <a mat-flat-button [routerLink]="['/comunicados', p.id]">{{
+                t('comunicados.proximo', { titulo: p.titulo })
+              }}</a>
             }
           </section>
         }
@@ -134,6 +139,11 @@ import { TOM_PRIORIDADE } from './modelos';
       align-items: center;
       justify-content: space-between;
     }
+    .confirmar a {
+      height: auto;
+      min-height: 40px;
+      padding-block: 8px;
+    }
     .confirmar p {
       margin: 0;
     }
@@ -156,9 +166,10 @@ export class PaginaComunicado {
   protected readonly comunicado = linkedSignal(() =>
     this.pagina.hasValue() ? this.pagina.value() : undefined,
   );
-  protected readonly mudou = computed(() => {
-    const c = this.comunicado();
-    return !!c?.lidoEm && !!c.edicao && c.lidoEm < c.edicao.em;
+  /** Depois de confirmar, o que ainda falta ler. */
+  protected readonly proximo = linkedSignal<string, ComunicadoResumo | undefined>({
+    source: this.id,
+    computation: () => undefined,
   });
   protected readonly lidas = computed(
     () => this.comunicado()?.leituras?.filter((l) => l.em).length ?? 0,
@@ -169,6 +180,9 @@ export class PaginaComunicado {
       this.comunicado.set(await this.servico.confirmar(Number(this.id())));
       this.avisos.sucesso('comunicados.confirmado');
       void this.notificacoes.atualizar();
+      const aberto = this.id();
+      const outros = await this.servico.listar().catch(() => []);
+      if (aberto === this.id()) this.proximo.set(naFila(outros)[0]);
     });
   }
   protected async excluir(): Promise<void> {

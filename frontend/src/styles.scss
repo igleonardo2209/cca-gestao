@@ -654,23 +654,26 @@ fieldset.limpo {
     padding-block: 10px;
     border-bottom: 1px solid var(--linha);
   }
+  .titulo-avisos {
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--linha);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
   .aviso {
     display: flex;
     gap: 12px;
+    align-items: center;
     line-height: 1.4;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-  .aviso cca-icone {
-    flex: none;
-    color: var(--primaria);
   }
   small {
     display: block;
     color: var(--suave);
     font-size: 0.8125rem;
   }
-  .todas {
+  .fim {
     border-bottom: 0;
     color: var(--primaria);
     font-weight: 600;

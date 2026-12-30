@@ -23,6 +23,8 @@ export interface Notificacao {
   em: string;
   lida: boolean;
 }
+/** Comunicado urgente vai para o começo do sino, para não se perder entre os outros. */
+export const urgente = (n: Notificacao): boolean => n.texto === 'COMUNICADO_URGENTE';
 /** Da mais nova para a mais antiga. */
 export interface Central {
   naoLidas: number;

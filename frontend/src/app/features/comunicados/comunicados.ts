@@ -1,22 +1,25 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
+import { FiltroRapido, OpcaoFiltro } from '../../shared/filtro-rapido';
 import { simplificar } from '../../shared/formatos';
 import { ComunicadosService } from './comunicados.service';
 import { ListaComunicados } from './lista-comunicados';
-import { PRIORIDADES } from './modelos';
+import { naFila, paraLer, PRIORIDADES } from './modelos';
 
 /** Todos os comunicados, dos mais novos aos anteriores. Os filtros ficam no endereço. */
 @Component({
   imports: [
     CabecalhoPagina,
     Estado,
+    FiltroRapido,
     ListaComunicados,
     MatButtonModule,
     MatFormFieldModule,
@@ -36,6 +39,12 @@ import { PRIORIDADES } from './modelos';
       </cca-cabecalho-pagina>
       @if (pagina.hasValue()) {
         <section class="cartao pilha">
+          <cca-filtro-rapido
+            [rotulo]="t('comunicados.mostrar')"
+            [opcoes]="opcoes()"
+            [ativo]="mostrar() ?? ''"
+            (escolher)="filtrar({ mostrar: $event || null })"
+          />
           <div class="filtros">
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>{{ t('comunicados.buscar') }}</mat-label>
@@ -58,18 +67,13 @@ import { PRIORIDADES } from './modelos';
                 }
               </select>
             </mat-form-field>
-            <label class="opcao"
-              ><input
-                type="checkbox"
-                #n
-                [checked]="!!naoLidos()"
-                (change)="filtrar({ naoLidos: n.checked ? 1 : null })"
-              />{{ t('comunicados.so_nao_lidos') }}</label
-            >
           </div>
-          @if (lista().length) {
-            <cca-lista-comunicados [comunicados]="lista()" />
-          } @else {
+          @for (g of grupos(); track g.nome) {
+            <div class="grupo">
+              <h2>{{ t('comunicados.' + g.nome) }}</h2>
+              <cca-lista-comunicados [comunicados]="g.itens" />
+            </div>
+          } @empty {
             <cca-estado
               tipo="vazio"
               [mensagem]="t(filtrado() ? 'comunicados.vazio_filtro' : 'comunicados.vazio')"
@@ -87,27 +91,67 @@ import { PRIORIDADES } from './modelos';
       }
     </ng-container>
   `,
+  styles: `
+    .grupo {
+      display: grid;
+      gap: 10px;
+    }
+    h2 {
+      margin: 0;
+      color: var(--suave);
+      font-size: 0.9375rem;
+    }
+  `,
 })
 export class PaginaComunicados {
   private readonly servico = inject(ComunicadosService);
   private readonly router = inject(Router);
+  private readonly t = inject(TranslocoService);
+  private readonly idioma = toSignal(this.t.selectTranslation());
   protected readonly podeEditar = inject(SessaoService).pode('comunicados:editar');
   readonly busca = input<string>();
   readonly prioridade = input<string>();
-  readonly naoLidos = input<string>();
+  /** `PARA_LER`, `AGENDADOS` ou nada, para todos. */
+  readonly mostrar = input<string>();
   protected readonly prioridades = PRIORIDADES;
   protected readonly pagina = resource({ loader: () => this.servico.listar() });
   protected readonly filtrado = computed(
-    () => !!(this.busca() || this.prioridade() || this.naoLidos()),
+    () => !!(this.busca() || this.prioridade() || this.mostrar()),
   );
-  protected readonly lista = computed(() => {
+  /** O que falta ler vem primeiro; cada comunicado aparece em um grupo só. */
+  private readonly separados = computed(() => {
+    const todos = this.pagina.hasValue() ? this.pagina.value() : [];
+    return [
+      { nome: 'PARA_LER', itens: naFila(todos) },
+      { nome: 'AGENDADOS', itens: todos.filter((c) => c.agendado) },
+      { nome: 'PUBLICADOS', itens: todos.filter((c) => !c.agendado && !paraLer(c)) },
+    ];
+  });
+  protected readonly opcoes = computed((): OpcaoFiltro[] => {
+    this.idioma();
+    const [ler, agendados] = this.separados();
+    return [
+      { id: '', rotulo: this.t.translate('alunos.todos') },
+      ...[ler, ...(this.podeEditar ? [agendados] : [])].map((g) => ({
+        id: g.nome,
+        rotulo: this.t.translate<string>(`comunicados.${g.nome}`),
+        n: g.itens.length,
+      })),
+    ];
+  });
+  protected readonly grupos = computed(() => {
     const busca = simplificar(this.busca()).trim();
-    return (this.pagina.hasValue() ? this.pagina.value() : []).filter(
-      (c) =>
-        simplificar(`${c.titulo} ${c.por}`).includes(busca) &&
-        (!this.prioridade() || c.prioridade === this.prioridade()) &&
-        (!this.naoLidos() || (!c.agendado && !c.meu && !c.lidoEm)),
-    );
+    return this.separados()
+      .filter((g) => !this.mostrar() || g.nome === this.mostrar())
+      .map((g) => ({
+        nome: g.nome,
+        itens: g.itens.filter(
+          (c) =>
+            simplificar(`${c.titulo} ${c.por}`).includes(busca) &&
+            (!this.prioridade() || c.prioridade === this.prioridade()),
+        ),
+      }))
+      .filter((g) => g.itens.length);
   });
 
   protected filtrar(mudanca: Record<string, string | number | null>): void {

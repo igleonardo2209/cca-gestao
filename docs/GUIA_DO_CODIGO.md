@@ -96,7 +96,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | CCA Champions | `champions` (lançar), `tv/champions.*` (painel) | `champions.ts` |
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
-| Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts` |
+| Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts` |
 | Relatórios | `relatorios` | `relatorios.ts` |
 | Declarações, certificado e histórico | `documentos` | `documentos.ts` |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |
@@ -215,6 +215,7 @@ A publicação no link da equipe está em [DEMONSTRACAO_ONLINE.md](DEMONSTRACAO_
 - **Não compile nem edite `src`, `e2e` ou `safari` com uma bateria de testes rodando:** a página recarrega e testes bons falham.
 - O link da equipe bloqueia endereços de fora (`demonstracao/_headers`). Fonte, imagem ou script externo não carrega; ponha o arquivo no projeto.
 - O navegador guarda poucos megabytes. As fotos são reduzidas; cada anexo pode ter até 10 MB, mas o navegador pode encher antes disso.
+- Botões de filtro com quantidade: `shared/filtro-rapido.ts`. Tempo escrito ("há 5 minutos", "ontem"): `shared/quando.ts`.
 - Dinheiro anda em centavos inteiros (`shared/dinheiro.ts`), e datas em texto `AAAA-MM-DD`.
 - A turma muda de livro. Para notas, aulas e boletins, escolha o ciclo com `cicloNaData` ou `porChave`; não use direto o livro atual.
 - Não ponha dado pessoal em endereço, log ou mensagem de erro (`docs/SEGURANCA.md`).

@@ -5,21 +5,23 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiBellOutline } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
-import { DataLocalPipe } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
+import { QuandoPipe } from '../../shared/quando';
 import { Notificacao } from './modelos';
 import { NotificacoesService } from './notificacoes.service';
-import { ICONE_AVISO, TextoAvisoPipe } from './texto-aviso';
+import { SeloAviso } from './selo-aviso';
+import { TextoAvisoPipe } from './texto-aviso';
 
 /** Sino do topo: quantas faltam ler e as mais recentes. */
 @Component({
   selector: 'cca-sino',
   imports: [
-    DataLocalPipe,
     Icone,
     MatButtonModule,
     MatMenuModule,
+    QuandoPipe,
     RouterLink,
+    SeloAviso,
     TextoAvisoPipe,
     TranslocoDirective,
   ],
@@ -41,19 +43,26 @@ import { ICONE_AVISO, TextoAvisoPipe } from './texto-aviso';
         }
       </button>
       <mat-menu #painel="matMenu" class="menu-avisos">
+        <div class="titulo-avisos">{{ t('notificacoes.titulo') }}</div>
         @for (n of servico.recentes(); track n.id) {
           <button mat-menu-item (click)="abrir(n)">
             <span class="aviso">
-              <cca-icone [desenho]="desenhos[n.tipo]" />
+              <cca-selo-aviso [aviso]="n" />
               <span
-                >{{ n | textoAviso }}<small>{{ n.em | dataLocal }}</small></span
+                ><small>{{ t('notificacoes.' + n.tipo) }} · {{ n.em | quando }}</small>
+                {{ n | textoAviso }}</span
               >
             </span>
           </button>
         } @empty {
           <button mat-menu-item disabled>{{ t('notificacoes.em_dia') }}</button>
         }
-        <a mat-menu-item class="todas" routerLink="/notificacoes">{{
+        @if (servico.naoLidas()) {
+          <button mat-menu-item class="fim" (click)="todasLidas()">
+            {{ t('notificacoes.marcar_todas') }}
+          </button>
+        }
+        <a mat-menu-item class="fim" routerLink="/notificacoes">{{
           t('notificacoes.ver_todas')
         }}</a>
       </mat-menu>
@@ -85,13 +94,15 @@ export class Sino {
   private readonly avisos = inject(AvisosService);
   private readonly router = inject(Router);
   protected readonly icones = { sino: mdiBellOutline };
-  protected readonly desenhos = ICONE_AVISO;
   private readonly menu = viewChild(MatMenuTrigger);
 
   fechar(): void {
     this.menu()?.closeMenu();
   }
 
+  protected async todasLidas(): Promise<void> {
+    await this.servico.marcarTodas().catch((e) => this.avisos.erro(e));
+  }
   protected async abrir(n: Notificacao): Promise<void> {
     void this.router.navigateByUrl(n.rota ?? '/notificacoes');
     await this.servico.marcar(n.id, true).catch((e) => this.avisos.erro(e));

@@ -167,7 +167,7 @@ function painel(b: Banco, u: UsuarioSimulado): Painel {
     eventos: proximosEventos(b, u),
     diasEventos: b.parametros.diasEventos,
     comunicados: comunicadosVisiveis(b, u)
-      .map((c) => lerResumo(c, u))
+      .map((c) => lerResumo(b, c, u))
       .filter((c) => !c.agendado)
       .slice(0, 4),
     turmas: turmas.map(({ id, nome, idioma, professorId }) => ({

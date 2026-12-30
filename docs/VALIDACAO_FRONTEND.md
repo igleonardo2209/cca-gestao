@@ -39,6 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| Melhorar a forma de ver os recados e as notificações | Recados por ler em destaque com o começo do texto; notificações por dia e assunto; à espera da aprovação | D83 |
 | Site de divulgação para o domínio principal, com entrada para o painel do colaborador | Site de uma página em `site/`, à espera da aprovação | D82 |
 | Site com a cara da logo e as cores da tela de login; endereço e horários da escola | Paleta, águia e faixas do login; parte "Venha nos visitar" com mapa e horários | D82 |
 | Cabeçalho do site com destaque e integrado ao restante | Azul da página, logo grande no centro e curva da marca; menu dos dois lados | D82 |

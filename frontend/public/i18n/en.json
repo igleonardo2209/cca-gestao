@@ -1511,7 +1511,6 @@
     "NORMAL": "Normal",
     "IMPORTANTE": "Important",
     "URGENTE": "Urgent",
-    "so_nao_lidos": "Unread only",
     "agendado": "Scheduled",
     "lido": "Read",
     "nao_lido": "Unread",
@@ -1537,7 +1536,12 @@
     "leituras": "Reading confirmations",
     "leituras_n": "{{n}} of {{total}} confirmed",
     "versao_anterior": "Read before the edit",
-    "publicado_em": "Published on {{data}}"
+    "mostrar": "Show",
+    "PARA_LER": "To read",
+    "AGENDADOS": "Scheduled",
+    "PUBLICADOS": "Already published",
+    "ler_de_novo": "Changed: read again",
+    "proximo": "Read the next one: {{titulo}}"
   },
   "notificacoes": {
     "titulo": "Notifications",
@@ -1550,8 +1554,6 @@
     "marcar_lida": "Mark as read",
     "marcar_nao_lida": "Mark as unread",
     "nao_lida": "Unread",
-    "so_nao_lidas": "Unread only",
-    "tipo": "Type",
     "vazio": "No notifications yet.",
     "vazio_filtro": "No notifications match these filters.",
     "preferencias": "Notify me about",
@@ -1564,7 +1566,14 @@
     "ACADEMICO": "Academic alerts",
     "PLANEJAMENTO": "Lesson planning",
     "APROVACAO": "Approval requests",
-    "REGISTRO": "Record changes"
+    "REGISTRO": "Record changes",
+    "mostrar": "Show",
+    "nao_lidas": "Unread",
+    "mostrar_mais": "Show more",
+    "HOJE": "Today",
+    "ONTEM": "Yesterday",
+    "SEMANA": "Last 7 days",
+    "ANTES": "Earlier"
   },
   "avisos": {
     "COMUNICADO": "New announcement: {{titulo}}",

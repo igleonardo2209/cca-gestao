@@ -38,17 +38,42 @@ export const comunicadosVisiveis = (b: Banco, u: UsuarioSimulado): ComunicadoGra
 export const comunicadosPara = (b: Banco, u: UsuarioSimulado): ComunicadoGravado[] =>
   comunicadosVisiveis(b, u).filter((c) => publicado(c) && c.autorId !== u.colaboradorId);
 
-export const lerResumo = (c: ComunicadoGravado, u: UsuarioSimulado): ComunicadoResumo => ({
-  id: c.id,
-  titulo: c.titulo,
-  publicacao: c.publicacao,
-  prioridade: c.prioridade,
-  por: c.por,
-  anexos: c.anexoIds.length,
-  agendado: !publicado(c),
-  meu: c.autorId === u.colaboradorId,
-  lidoEm: c.leituras.find((l) => l.colaboradorId === u.colaboradorId)?.em ?? null,
-});
+const TRECHO = 160;
+/** Uma linha só, cortada no fim de uma palavra. */
+function trechoDe(texto: string): string {
+  const linha = texto.replace(/\s+/g, ' ').trim();
+  return linha.length <= TRECHO ? linha : `${linha.slice(0, TRECHO).replace(/\s+\S*$/, '')}…`;
+}
+const basico = (c: ComunicadoGravado, u: UsuarioSimulado) => {
+  const lidoEm = c.leituras.find((l) => l.colaboradorId === u.colaboradorId)?.em ?? null;
+  return {
+    id: c.id,
+    titulo: c.titulo,
+    publicacao: c.publicacao,
+    prioridade: c.prioridade,
+    por: c.por,
+    agendado: !publicado(c),
+    meu: c.autorId === u.colaboradorId,
+    lidoEm,
+    mudou: !!lidoEm && !!c.edicao && lidoEm < c.edicao.em,
+  };
+};
+const leiturasPara = (b: Banco, c: ComunicadoGravado, u: UsuarioSimulado): Leitura[] | null =>
+  publicado(c) && pode(b, u, 'comunicados:leituras') ? leiturasDe(b, c) : null;
+
+export function lerResumo(b: Banco, c: ComunicadoGravado, u: UsuarioSimulado): ComunicadoResumo {
+  const leituras = leiturasPara(b, c, u);
+  return {
+    ...basico(c, u),
+    anexos: c.anexoIds.length,
+    trecho: trechoDe(c.conteudo),
+    // Quem leu antes da edição ainda precisa confirmar o texto novo.
+    confirmacoes: leituras && {
+      lidas: leituras.filter((l) => l.em && !l.versaoAnterior).length,
+      total: leituras.length,
+    },
+  };
+}
 
 function leiturasDe(b: Banco, c: ComunicadoGravado): Leitura[] {
   const leu = (u: UsuarioSimulado) => c.leituras.some((l) => l.colaboradorId === u.colaboradorId);
@@ -64,11 +89,11 @@ function leiturasDe(b: Banco, c: ComunicadoGravado): Leitura[] {
     .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
 }
 const ler = (b: Banco, c: ComunicadoGravado, u: UsuarioSimulado): Comunicado => ({
-  ...lerResumo(c, u),
+  ...basico(c, u),
   conteudo: c.conteudo,
   anexos: anexosDe(b, c.anexoIds),
   edicao: c.edicao,
-  leituras: publicado(c) && pode(b, u, 'comunicados:leituras') ? leiturasDe(b, c) : null,
+  leituras: leiturasPara(b, c, u),
 });
 
 function conferir(
@@ -108,7 +133,7 @@ export function rotasComunicados(
   exigir('comunicados:ver');
   const agora = () => new Date().toISOString();
   if (!rota[1]) {
-    if (metodo === 'GET') return comunicadosVisiveis(b, u).map((c) => lerResumo(c, u));
+    if (metodo === 'GET') return comunicadosVisiveis(b, u).map((c) => lerResumo(b, c, u));
     exigir('comunicados:editar');
     if (metodo !== 'POST') return undefined;
     const novo: ComunicadoGravado = {

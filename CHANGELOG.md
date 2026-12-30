@@ -17,6 +17,13 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### Recados e notificações
+- Comunicados separados em "Para ler", "Agendados" e "Já publicados", com o começo do texto à vista e a quantidade em cada filtro.
+- Quem confirma a leitura já pode ir para o próximo recado. A direção vê na lista quantos confirmaram.
+- Comunicado que mudou depois da confirmação volta para "Para ler".
+- Notificações separadas por dia, com ícone e cor por assunto, filtros em botões e o tempo escrito como "há 5 minutos" ou "ontem, 09:00".
+- Sino: urgentes primeiro e "Marcar todas como lidas" sem sair da página.
+
 ### Tutorial guiado
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 

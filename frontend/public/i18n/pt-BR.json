@@ -1511,7 +1511,6 @@
     "NORMAL": "Normal",
     "IMPORTANTE": "Importante",
     "URGENTE": "Urgente",
-    "so_nao_lidos": "Só não lidos",
     "agendado": "Agendado",
     "lido": "Lido",
     "nao_lido": "Não lido",
@@ -1537,7 +1536,12 @@
     "leituras": "Confirmações de leitura",
     "leituras_n": "{{n}} de {{total}} confirmaram",
     "versao_anterior": "Leu antes da edição",
-    "publicado_em": "Publicado em {{data}}"
+    "mostrar": "Mostrar",
+    "PARA_LER": "Para ler",
+    "AGENDADOS": "Agendados",
+    "PUBLICADOS": "Já publicados",
+    "ler_de_novo": "Mudou: ler de novo",
+    "proximo": "Ler o próximo: {{titulo}}"
   },
   "notificacoes": {
     "titulo": "Notificações",
@@ -1550,8 +1554,6 @@
     "marcar_lida": "Marcar como lida",
     "marcar_nao_lida": "Marcar como não lida",
     "nao_lida": "Não lida",
-    "so_nao_lidas": "Só não lidas",
-    "tipo": "Tipo",
     "vazio": "Nenhuma notificação ainda.",
     "vazio_filtro": "Nenhuma notificação com estes filtros.",
     "preferencias": "Quero ser avisado sobre",
@@ -1564,7 +1566,14 @@
     "ACADEMICO": "Alertas acadêmicos",
     "PLANEJAMENTO": "Planejamento de aulas",
     "APROVACAO": "Pedidos de aprovação",
-    "REGISTRO": "Mudanças em registros"
+    "REGISTRO": "Mudanças em registros",
+    "mostrar": "Mostrar",
+    "nao_lidas": "Não lidas",
+    "mostrar_mais": "Mostrar mais",
+    "HOJE": "Hoje",
+    "ONTEM": "Ontem",
+    "SEMANA": "Últimos 7 dias",
+    "ANTES": "Antes"
   },
   "avisos": {
     "COMUNICADO": "Novo comunicado: {{titulo}}",

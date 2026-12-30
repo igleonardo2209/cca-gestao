@@ -593,3 +593,13 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - O site leva à entrada do sistema pelo **Portal do colaborador** (antes Painel do colaborador), no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
 - O **Painel do aluno** também tem aba, a pedido da escola. O portal em si continua no futuro distante (D78): até existir, a página diz que está em preparação e leva à secretaria pelo WhatsApp.
 - O endereço do sistema fica em `contato.js`, montado a partir do domínio em que o site está, sem escrever o nome dele no código. Se ficar vazio, o botão não aparece e a página diz o que falta.
+
+### D83 — Leitura de recados e notificações
+Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirmações não mudaram.
+- Comunicados em três grupos: **Para ler**, **Agendados** (só quem publica) e **Já publicados**. "Para ler" inclui o que a pessoa confirmou e mudou depois.
+- A lista mostra o começo do texto, com até 160 letras. Abrir o comunicado continua não valendo como confirmação.
+- Quem acompanha as leituras vê na lista quantos confirmaram. Quem leu antes da edição não entra nessa conta; dentro do comunicado, continua aparecendo como "Leu antes da edição".
+- Depois de confirmar, aparece um botão para o próximo comunicado a ler.
+- Urgente vem primeiro no sino e em "Para ler". Na página de notificações, a ordem continua pela hora.
+- Notificações separadas em Hoje, Ontem, Últimos 7 dias e Antes, com um ícone e uma cor por assunto. Os filtros são botões com a quantidade, e só aparecem os assuntos que a pessoa recebeu.
+- Para o servidor: a lista de comunicados passa a trazer `trecho`, `mudou` e `confirmacoes` (`null` para quem não tem `comunicados:leituras`).

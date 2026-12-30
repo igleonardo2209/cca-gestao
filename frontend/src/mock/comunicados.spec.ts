@@ -1,4 +1,10 @@
-import { Comunicado, ComunicadoResumo, DadosComunicado } from '../app/features/comunicados/modelos';
+import {
+  Comunicado,
+  ComunicadoResumo,
+  DadosComunicado,
+  naFila,
+  paraLer,
+} from '../app/features/comunicados/modelos';
 import { Central } from '../app/features/notificacoes/modelos';
 import { Painel } from '../app/features/painel/modelos';
 import { Anexo } from '../app/shared/anexos.service';
@@ -93,6 +99,33 @@ describe('comunicados', () => {
     chamar('POST', `comunicados/${c.id}/leitura`);
     entrar('direcao');
     expect(daniel().versaoAnterior).toBe(false);
+  });
+
+  it('a lista traz o começo do texto, avisa se mudou e conta quem confirmou', () => {
+    const c = criar({ conteudo: `Primeira linha.\n${'palavra '.repeat(40)}` });
+    const resumo = () => listar().find((x) => x.id === c.id)!;
+    expect(resumo().confirmacoes).toBeNull();
+    entrar('professor');
+    expect(resumo().trecho).toMatch(/^Primeira linha\. palavra .*palavra…$/);
+    expect(resumo().trecho.length).toBeLessThanOrEqual(161);
+    expect([paraLer(resumo()), resumo().confirmacoes]).toEqual([true, null]);
+    chamar('POST', `comunicados/${c.id}/leitura`);
+    expect(paraLer(resumo())).toBe(false);
+    entrar('direcao');
+    expect(resumo().confirmacoes).toEqual({ lidas: 1, total: 3 });
+    vi.setSystemTime(new Date('2027-03-10T15:00:00'));
+    chamar('PUT', `comunicados/${c.id}`, dados({ conteudo: 'Outro' }));
+    expect(resumo().confirmacoes).toEqual({ lidas: 0, total: 3 });
+    entrar('professor');
+    expect([resumo().mudou, paraLer(resumo())]).toEqual([true, true]);
+  });
+
+  it('na fila de leitura, o urgente vem antes do mais novo', () => {
+    const urgente = criar({ prioridade: 'URGENTE' });
+    const novo = criar();
+    entrar('professor');
+    const ids = naFila(listar()).map((c) => c.id);
+    expect(ids.indexOf(urgente.id)).toBeLessThan(ids.indexOf(novo.id));
   });
 
   it('recusa dados inválidos e não muda a data do que já saiu', () => {

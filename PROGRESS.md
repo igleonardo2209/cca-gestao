@@ -1,6 +1,6 @@
 # Progresso
 
-**Fase atual:** 5, validação do frontend. Atualizado em 29/12/2026.
+**Fase atual:** 5, validação do frontend. Atualizado em 30/12/2026.
 
 | Fase | Situação |
 | --- | --- |
@@ -21,7 +21,7 @@ Calendário acadêmico, com dados simulados:
 
 Andamento das turmas por páginas, com dados simulados: páginas por aula, total por livro, meta por turma, previsão e cartão no dashboard.
 
-Comunicados e notificações, com dados simulados. O envio na hora pelo servidor fica para a Fase 7.
+Comunicados e notificações, com dados simulados e telas de leitura refeitas (D83). O envio na hora pelo servidor fica para a Fase 7.
 
 Usuários, permissões e configurações, com dados simulados. O segundo fator fica com Segurança.
 

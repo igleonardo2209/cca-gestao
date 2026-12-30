@@ -24,7 +24,22 @@ export interface ComunicadoResumo {
   /** Quem publicou não precisa confirmar. */
   meu: boolean;
   lidoEm: string | null;
+  /** O texto mudou depois que a pessoa confirmou. */
+  mudou: boolean;
+  /** O começo do texto, para saber do que se trata sem abrir. */
+  trecho: string;
+  /** Quantos confirmaram; só para quem pode acompanhar as leituras. */
+  confirmacoes: { lidas: number; total: number } | null;
 }
+/** Publicado por outra pessoa e ainda sem confirmação do texto atual. */
+export const paraLer = (c: ComunicadoResumo): boolean =>
+  !c.agendado && !c.meu && (!c.lidoEm || c.mudou);
+/** O que falta ler, com os urgentes antes. */
+export const naFila = (todos: ComunicadoResumo[]): ComunicadoResumo[] =>
+  todos
+    .filter(paraLer)
+    .sort((x, y) => Number(y.prioridade === 'URGENTE') - Number(x.prioridade === 'URGENTE'));
+
 export interface Leitura {
   nome: string;
   cargo: Cargo;
@@ -33,7 +48,7 @@ export interface Leitura {
   /** Confirmou antes da última mudança no texto. */
   versaoAnterior: boolean;
 }
-export interface Comunicado extends Omit<ComunicadoResumo, 'anexos'> {
+export interface Comunicado extends Omit<ComunicadoResumo, 'anexos' | 'trecho' | 'confirmacoes'> {
   conteudo: string;
   anexos: Anexo[];
   edicao: { por: string; em: string } | null;

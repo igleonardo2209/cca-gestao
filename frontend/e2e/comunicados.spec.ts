@@ -70,9 +70,14 @@ test('lista filtra por prioridade, leitura e busca', async ({ page }) => {
   await itens.first().getByRole('link').click();
   await page.getByRole('button', { name: 'Confirmar leitura' }).click();
   await expect(page.getByText('Leitura confirmada.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Ler o próximo/ })).toBeVisible();
+  await semProblemas(page);
   await page.getByRole('link', { name: 'Voltar aos comunicados' }).click();
-  await page.getByLabel('Só não lidos').check();
+  await expect(page.getByRole('heading', { name: 'Já publicados' })).toBeVisible();
+  await page.getByRole('button', { name: /^Para ler/ }).click();
+  await expect(page).toHaveURL(/mostrar=PARA_LER/);
   await expect(itens).toHaveCount(2);
+  await expect(itens.first()).toContainText('registrem a presença');
   await page.getByLabel('Buscar por título ou autor').fill('energia');
   await expect(page.getByText('Nenhum comunicado com estes filtros.')).toBeVisible();
 });
@@ -94,16 +99,40 @@ test('central: marcar, filtrar, marcar todas e preferências', async ({ page }) 
     .first()
     .click();
   await expect(page.locator('li.nova')).toHaveCount(antes);
-  await page.getByLabel('Tipo', { exact: true }).selectOption('Alertas acadêmicos');
+  await expect(page.getByRole('heading', { name: 'Hoje' })).toBeVisible();
+  await page.getByRole('button', { name: /^Alertas acadêmicos \d/ }).click();
   await expect(itens.filter({ hasText: 'precisa de atenção' }).first()).toBeVisible();
   await expect(itens.filter({ hasText: 'omunicado' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Marcar todas como lidas' }).click();
   await expect(page.locator('li.nova')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Notificações', exact: true })).toBeVisible();
+  await page.getByText('Quero ser avisado sobre').click();
+  await semProblemas(page);
   await page.getByLabel('Alertas acadêmicos').uncheck();
   await expect(page.getByText('Preferências salvas.')).toBeVisible();
   await page.reload();
+  await page.getByText('Quero ser avisado sobre').click();
   await expect(page.getByLabel('Alertas acadêmicos')).not.toBeChecked();
+});
+
+test('sino: urgente primeiro e marcar todas sem sair da página', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.getByRole('button', { name: /^Notificações, não lidas/ }).click();
+  await expect(page.getByRole('menuitem').first()).toContainText('Comunicado urgente');
+  await page.getByRole('menuitem', { name: 'Marcar todas como lidas' }).click();
+  await expect(page.getByRole('button', { name: 'Notificações', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/dashboard/);
+});
+
+test('direção vê na lista quantos confirmaram e separa os agendados', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/comunicados');
+  const itens = page.locator('cca-lista-comunicados li');
+  await expect(itens.filter({ hasText: '0 de 3 confirmaram' }).first()).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('button', { name: /^Agendados/ }).click();
+  await expect(itens).toHaveCount(1);
+  await expect(itens).toContainText('Semana cultural');
 });
 
 test('dashboard mostra notificações novas e comunicados', async ({ page }) => {
