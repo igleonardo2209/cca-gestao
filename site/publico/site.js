@@ -36,13 +36,13 @@
   acompanhar();
 
   // Dados da escola: o que falta não aparece, e a prévia diz o que é.
+  // O sistema não entra na conta: sem ele, a página já diz que o portal está em preparação.
   const campos = [
     ['whatsapp', 'WhatsApp', c.whatsapp && `https://wa.me/${c.whatsapp}`],
     ['telefone', 'Telefone', c.telefone && `tel:${c.telefone.replace(/[^\d+]/g, '')}`],
     ['email', 'E-mail', c.email && `mailto:${c.email}`],
     ['endereco', 'Endereço', ''],
     ['horario', 'Horário de atendimento', ''],
-    ['sistema', 'Endereço do sistema', ''],
     ['instagram', 'Instagram', c.instagram && `https://www.instagram.com/${c.instagram}/`],
   ];
   const falta = campos.filter(([k]) => !c[k]).map(([, nome]) => nome);
@@ -51,7 +51,7 @@
     id('previa').hidden = false;
   }
   for (const [k, nome, link] of campos) {
-    if (!c[k] || ['sistema', 'endereco', 'horario'].includes(k)) continue;
+    if (!c[k] || ['endereco', 'horario'].includes(k)) continue;
     const linha = document.createElement('div');
     const dt = document.createElement('dt');
     const dd = document.createElement('dd');
