@@ -161,7 +161,12 @@ function folha(b: Banco, x: ThematicGravada, u: UsuarioSimulado): FolhaThematic 
     thematic,
     unidades,
     pontos: unidades.find((y) => y.prova === thematic.provas[0])?.pontos ?? null,
-    champions: x.pontos ?? valorDaApresentacao(b),
+    champions: {
+      cada: x.pontos ?? valorDaApresentacao(b),
+      total: pontosDaThematic(b)
+        .filter((p) => p.fonte!.id === x.id)
+        .reduce((s, p) => s + p.quantidade * p.pontos, 0),
+    },
     alunos: alunosDe(b, t).map(({ id, codigo, nome }): AlunoThematic => ({
       id,
       codigo,
@@ -212,6 +217,7 @@ export function pontosDaThematic(b: Banco): PontosGravados[] {
         {
           ...{ id: 0, semana, turmaId: x.turmaId, criterioId, alunoIds, pontos: x.pontos },
           ...{ quantidade: alunoIds.length, por: x.por, em: x.em },
+          fonte: { origem: 'THEMATIC', id: x.id, data: x.data, tema: x.tema },
         },
       ];
     });

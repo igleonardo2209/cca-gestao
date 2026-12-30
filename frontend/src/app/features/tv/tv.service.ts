@@ -6,7 +6,9 @@ import {
   ControleTv,
   CriterioChampions,
   DadosAvisoTv,
+  HistoricoChampions,
   ItemSemana,
+  Periodo,
   SemanaChampions,
   TelaTv,
 } from './modelos';
@@ -35,6 +37,8 @@ export class TvService {
     );
   apagarCriterio = (id: number) =>
     this.uma(this.http.delete<CriterioChampions[]>(`/api/champions/criterios/${id}`));
+  historico = (periodo: Periodo) =>
+    this.uma(this.http.get<HistoricoChampions>(`/api/champions/historico/${periodo}`));
   semana = (data: string) =>
     this.uma(this.http.get<SemanaChampions>(`/api/champions/semanas/${data}`));
   lancar = (semana: string, turmaId: number, itens: ItemSemana[]) =>

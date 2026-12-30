@@ -1,5 +1,6 @@
 import {
   CriterioChampions,
+  HistoricoChampions,
   ItemSemana,
   Periodo,
   PERIODOS,
@@ -10,8 +11,8 @@ import {
 } from '../app/features/tv/modelos';
 import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import { proximoId } from './acessos';
-import { pontosDoClube } from './clube';
-import type { Banco, UsuarioSimulado } from './dados';
+import { podeVerEncontro, pontosDoClube } from './clube';
+import { type Banco, permissoesDe, type UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { pontosDaThematic, temNotaNaSemana } from './thematic';
 import { TurmaGravada, turmasVisiveis } from './turmas';
@@ -26,6 +27,8 @@ export interface PontosGravados extends ItemSemana {
   pontos: number;
   por: string;
   em: string;
+  /** Só nos que vêm sozinhos: o encontro ou a Thematic Class. */
+  fonte?: { origem: 'CLUBE' | 'THEMATIC'; id: number; data: string; tema: string };
 }
 const MAX_QUANTIDADE = 999;
 
@@ -46,13 +49,18 @@ const ativas = (l: TurmaGravada[]) => l.filter((t) => t.situacao === 'ATIVA');
 
 const automaticos = (b: Banco) => [...pontosDoClube(b), ...pontosDaThematic(b)];
 
-export function placarDe(b: Banco, periodo: Periodo, ano = hojeIso().slice(0, 4)): Placar {
-  const turmas = ativas(b.turmas);
-  const pontos = [...b.championsPontos, ...automaticos(b)].filter(
+function doPeriodo(b: Banco, turmas: TurmaGravada[], periodo: Periodo, ano: string) {
+  const ids = new Set(turmas.map((t) => t.id));
+  return [...b.championsPontos, ...automaticos(b)].filter(
     (p) =>
-      turmas.some((t) => t.id === p.turmaId) &&
+      ids.has(p.turmaId) &&
       (periodo === 'geral' || (p.semana.startsWith(ano) && trimestreDe(p.semana) === periodo)),
   );
+}
+
+export function placarDe(b: Banco, periodo: Periodo, ano = hojeIso().slice(0, 4)): Placar {
+  const turmas = ativas(b.turmas);
+  const pontos = doPeriodo(b, turmas, periodo, ano);
   const semanas = pontos.filter((p) => p.quantidade).map((p) => p.semana);
   const ate = semanas.sort().at(-1) ?? null;
   const soma = (l: PontosGravados[]) => l.reduce((s, p) => s + p.quantidade * p.pontos, 0);
@@ -92,6 +100,47 @@ export function placarDe(b: Banco, periodo: Periodo, ano = hojeIso().slice(0, 4)
 }
 export const placares = (b: Banco): Record<Periodo, Placar> =>
   Object.fromEntries(PERIODOS.map((p) => [p, placarDe(b, p)])) as Record<Periodo, Placar>;
+
+/** De onde veio cada ponto, das turmas que a pessoa acompanha. Do mais novo para o mais antigo. */
+function historicoDe(b: Banco, periodo: Periodo, u: UsuarioSimulado): HistoricoChampions {
+  const turmas = ativas(turmasVisiveis(b, u));
+  const pontos = doPeriodo(b, turmas, periodo, hojeIso().slice(0, 4)).filter((p) => p.quantidade);
+  const veThematic = !!permissoesDe(b, u)['thematic:ver'];
+  const rota = ({ fonte }: PontosGravados) => {
+    if (!fonte) return null;
+    if (fonte.origem === 'THEMATIC') return veThematic ? `/thematic-class/${fonte.id}` : null;
+    return podeVerEncontro(b, u, fonte.id) ? `/conversation-club/${fonte.id}` : null;
+  };
+  const nomes = new Map(b.alunos.map((a) => [a.id, a.nome]));
+  return {
+    turmas: turmas
+      .map(({ id, nome, emoji }) => ({
+        ...{ id, nome, emoji },
+        pontos: pontos
+          .filter((p) => p.turmaId === id)
+          .reduce((s, p) => s + p.quantidade * p.pontos, 0),
+      }))
+      .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')),
+    itens: pontos
+      .map((p) => {
+        const t = turmas.find((x) => x.id === p.turmaId)!;
+        return {
+          data: p.fonte?.data ?? p.semana,
+          ...{ turmaId: t.id, turma: t.nome, emoji: t.emoji, criterioId: p.criterioId },
+          criterio: b.championsCriterios.find((c) => c.id === p.criterioId)?.nome ?? '',
+          origem: p.fonte?.origem ?? ('A_MAO' as const),
+          tema: p.fonte?.tema ?? '',
+          por: p.fonte ? '' : p.por,
+          rota: rota(p),
+          alunos: p.alunoIds
+            .map((id) => nomes.get(id)!)
+            .sort((x, y) => x.localeCompare(y, 'pt-BR')),
+          ...{ quantidade: p.quantidade, cada: p.pontos, total: p.quantidade * p.pontos },
+        };
+      })
+      .sort((x, y) => y.data.localeCompare(x.data) || x.turma.localeCompare(y.turma, 'pt-BR')),
+  };
+}
 
 function conferirSemana(data: string): string {
   exigirValido(dataValida(data) && data <= hojeIso());
@@ -213,6 +262,11 @@ export function rotasChampions(
       lancar(b, segunda, Number(semana[2]), (corpo as { itens: ItemSemana[] }).itens, u);
     else if (metodo !== 'GET' || semana[2]) return undefined;
     return semanaDe(b, segunda, u);
+  }
+  const historico = /^\/api\/champions\/historico\/([1-4]|geral)$/.exec(url);
+  if (historico && metodo === 'GET') {
+    exigir('champions:ver');
+    return historicoDe(b, historico[1] as Periodo, u);
   }
   const criterio = /^\/api\/champions\/criterios(?:\/(\d+))?$/.exec(url);
   if (!criterio) return undefined;

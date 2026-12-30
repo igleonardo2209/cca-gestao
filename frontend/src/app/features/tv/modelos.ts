@@ -117,6 +117,32 @@ export interface TurmaDaSemana {
    */
   automaticos: { criterioId: number; quantidade: number; pontos: number }[];
 }
+/** Uma linha do histórico: o que deu pontos, a quem e quanto. */
+export interface PontoNoHistorico {
+  /** Dia do encontro ou da Thematic Class. No lançamento à mão, a segunda-feira da semana. */
+  data: string;
+  turmaId: number;
+  turma: string;
+  emoji: string;
+  criterioId: number;
+  /** Vazio se a forma de pontuar foi removida. */
+  criterio: string;
+  origem: 'CLUBE' | 'THEMATIC' | 'A_MAO';
+  tema: string;
+  /** Quem lançou à mão. */
+  por: string;
+  /** Endereço da origem, quando a pessoa pode abrir. */
+  rota: string | null;
+  alunos: string[];
+  quantidade: number;
+  cada: number;
+  total: number;
+}
+export interface HistoricoChampions {
+  /** Do período, com o mesmo total da classificação. */
+  turmas: { id: number; nome: string; emoji: string; pontos: number }[];
+  itens: PontoNoHistorico[];
+}
 export interface SemanaChampions {
   /** Segunda-feira. */
   semana: string;

@@ -296,6 +296,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tv/tv').then((m) => m.PaginaPaineis),
       },
       {
+        path: 'champions/historico',
+        canActivate: [exigePermissao('champions:ver')],
+        loadComponent: () =>
+          import('./features/champions/historico').then((m) => m.PaginaHistoricoChampions),
+      },
+      {
         path: 'champions',
         canActivate: [exigePermissao('champions:ver')],
         canDeactivate: confirmaSaida,

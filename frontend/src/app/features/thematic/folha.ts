@@ -40,6 +40,23 @@ import { ThematicService } from './thematic.service';
   ],
   templateUrl: './folha.html',
   styleUrl: '../avaliacoes/lancamento.scss',
+  styles: `
+    .pontuou {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding: 12px 16px;
+      border-left: 4px solid var(--sucesso);
+      border-radius: 8px;
+      background: var(--realce);
+    }
+    .pontuou p {
+      flex: 1 1 260px;
+      margin: 0;
+    }
+  `,
 })
 export class PaginaFolha {
   private readonly servico = inject(ThematicService);
@@ -143,9 +160,12 @@ export class PaginaFolha {
     if (!notas.length) return this.avisos.sucesso('notas.nada_mudou');
     this.ocupado.set(true);
     try {
-      this.pagina.set(await this.servico.lancar(d.thematic.id, notas));
+      const nova = await this.servico.lancar(d.thematic.id, notas);
+      this.pagina.set(nova);
       this.form.markAsPristine();
-      this.avisos.sucesso('thematic.notas_salvas');
+      const n = nova.champions.total;
+      if (n) this.avisos.sucesso('thematic.salvas_e_pontos', { turma: d.thematic.turma, n });
+      else this.avisos.sucesso('thematic.notas_salvas');
     } catch (e) {
       this.avisos.erro(e);
     } finally {

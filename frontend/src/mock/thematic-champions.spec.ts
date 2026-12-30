@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { FolhaThematic } from '../app/features/thematic/modelos';
-import type { ItemSemana, SemanaChampions } from '../app/features/tv/modelos';
+import type { HistoricoChampions, ItemSemana, SemanaChampions } from '../app/features/tv/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { responder } from './api-simulada';
 import { diaSemAula } from './calendario';
@@ -131,6 +131,44 @@ describe('nota da Thematic Class no CCA Champions', () => {
     expect(pontos(t, dia)).toMatchObject({ quantidade: 1, pontos: 5 });
     lancado({ quantidade: 1 });
     expect(pontos(t, dia)).toMatchObject({ quantidade: 1, pontos: 5 });
+  });
+
+  it('o histórico diz de onde veio cada ponto e soma o mesmo que a classificação', () => {
+    const id = marcar(t, dia, ['7-8']);
+    const f = lancar(id, { [x]: [3, 3, 3, 3], [y]: [0, 0, 0, 0] });
+    expect(f.champions).toEqual({ cada: 5, total: 5 });
+    b.championsPontos = [
+      {
+        ...{ id: 1, semana: segundaDe(outraSemana), turmaId: t, criterioId: 99, pontos: 7 },
+        ...{ quantidade: 2, alunoIds: [], por: 'Lia', em: '' },
+      },
+    ];
+    const h = pedir<HistoricoChampions>('GET', '/champions/historico/geral');
+    expect(h.itens).toHaveLength(2);
+    expect(h.itens[0]).toMatchObject({
+      ...{ data: dia, turmaId: t, origem: 'THEMATIC', tema: 'Water', total: 5 },
+      ...{ rota: `/thematic-class/${id}`, alunos: [b.alunos.find((a) => a.id === x)!.nome] },
+    });
+    // A forma de pontuar 99 não existe mais.
+    expect(h.itens[1]).toMatchObject({ criterio: '', origem: 'A_MAO', por: 'Lia', total: 14 });
+    expect(h.turmas.find((z) => z.id === t)!.pontos).toBe(19);
+  });
+
+  it('professor vê só o histórico das próprias turmas', () => {
+    const outra = b.turmas.find((z) => z.professorId !== turma('Teste Interchange 1').professorId)!;
+    b.championsPontos = [t, outra.id].map((turmaId, i) => ({
+      ...{ id: i + 1, semana: segundaDe(dia), turmaId, criterioId: 1, pontos: 10 },
+      ...{ quantidade: 1, alunoIds: [], por: '', em: '' },
+    }));
+    const { colaboradorId } = b.usuarios.find((u) => u.email === 'professor@demo.example')!;
+    for (const z of b.turmas)
+      if (z.professorId === colaboradorId) z.professorId = outra.professorId;
+    b.turmas.find((z) => z.id === t)!.professorId = colaboradorId;
+    pedir('DELETE', '/sessao');
+    entrar('professor');
+    const h = pedir<HistoricoChampions>('GET', '/champions/historico/geral');
+    expect(h.itens.map((i) => i.turmaId)).toEqual([t]);
+    expect(h.turmas.map((z) => z.id)).toEqual([t]);
   });
 
   it('quem já usava ganha os pontos das notas que já existem', () => {

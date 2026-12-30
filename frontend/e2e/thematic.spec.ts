@@ -100,9 +100,22 @@ test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as uni
   await expect(aluno.getByText('Total: 17 / 20')).toBeVisible();
   await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar notas' }).click();
-  await expect(page.getByText('Notas salvas. A soma já está no boletim.')).toBeVisible();
+  await expect(
+    page.getByText(/Notas salvas. Pontuação cadastrada no CCA Champions: Teste/),
+  ).toBeVisible();
   // Uma nota, 5 pontos para a turma no Champions, sem lançar nada lá.
-  await page.getByRole('link', { name: 'Abrir o CCA Champions' }).click();
+  await expect(page.getByText('A turma Teste Interchange 1 ganhou 5 pontos')).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('link', { name: 'Ver histórico' }).click();
+  await expect(page.getByRole('heading', { name: 'Teste Interchange 1' })).toBeVisible();
+  const linha = page.getByRole('listitem').filter({ hasText: 'Nota da Thematic Class: Water' });
+  await expect(linha.getByText('1 aluno × 5 pontos')).toBeVisible();
+  await semProblemas(page);
+  await page
+    .getByLabel('Forma de pontuar')
+    .selectOption({ label: 'Apresentação | Thematic Class' });
+  await expect(linha).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
   await page.getByRole('button', { name: /Teste Interchange 1/ }).click();
   const apresentacao = page.getByRole('group', { name: /Apresentação/ });
   await expect(
@@ -111,7 +124,8 @@ test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as uni
   await expect(apresentacao.getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Salvar pontos' })).toHaveCount(0);
   await semProblemas(page);
-  await page.goBack();
+  await page.getByRole('link', { name: 'Ver histórico: Teste Interchange 1' }).click();
+  await linha.getByRole('link', { name: /^Abrir/ }).click();
   await page.reload();
   await expect(aluno.getByLabel('Capricho')).toHaveValue('3,5');
 

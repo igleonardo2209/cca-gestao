@@ -3,6 +3,7 @@
     [titulo]="t('modulos.champions')"
     [descricao]="t('champions.pontos_descricao')"
   >
+    <a mat-stroked-button routerLink="/champions/historico">{{ t('champions.historico') }}</a>
     @if (podeVerPainel) {
       <a mat-stroked-button routerLink="/paineis/tela" [queryParams]="{ painel: 'champions' }">{{
         t('champions.ver_painel')
@@ -147,6 +148,15 @@
               >
             </div>
             <strong>{{ t('champions.n_pontos', { n: c.pontos }) }}</strong>
+            @if (c.pontos && acompanha(c.id)) {
+              <a
+                mat-stroked-button
+                routerLink="/champions/historico"
+                [queryParams]="{ turma: c.id, periodo: trimestreDeHoje }"
+                [attr.aria-label]="t('champions.historico_ver') + ': ' + c.nome"
+                >{{ t('champions.historico_ver') }}</a
+              >
+            }
           </li>
         }
       </ul>

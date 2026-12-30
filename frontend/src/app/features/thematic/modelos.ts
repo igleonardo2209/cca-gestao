@@ -89,8 +89,8 @@ export interface FolhaThematic {
   unidades: UnidadeThematic[];
   /** O total que o livro dá; `null` sem unidade escolhida. */
   pontos: number | null;
-  /** Quanto cada aluno que apresentou dá à turma no CCA Champions. */
-  champions: number;
+  /** No CCA Champions: quanto cada aluno que apresentou dá à turma, e quanto ela já ganhou aqui. */
+  champions: { cada: number; total: number };
   alunos: AlunoThematic[];
 }
 export interface NotaThematic {

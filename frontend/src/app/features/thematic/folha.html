@@ -51,12 +51,24 @@
         <p class="suave">{{ t('thematic.' + m) }}</p>
       }
       @if (d.pontos !== null && (x.podeLancar || x.comNota)) {
-        <p class="suave">
-          {{ t('thematic.champions', { n: d.champions }) }}
-          @if (podeVerChampions) {
-            <a routerLink="/champions">{{ t('clube.ir_champions') }}</a>
-          }
-        </p>
+        @if (d.champions.total) {
+          <div class="pontuou">
+            <p>
+              <strong>{{ t('thematic.pontuou') }}</strong>
+              {{ t('thematic.pontuou_turma', { turma: x.turma, n: d.champions.total }) }}
+            </p>
+            @if (podeVerChampions) {
+              <a
+                mat-stroked-button
+                routerLink="/champions/historico"
+                [queryParams]="{ turma: x.turmaId }"
+                >{{ t('champions.historico_ver') }}</a
+              >
+            }
+          </div>
+        } @else {
+          <p class="suave">{{ t('thematic.champions', { n: d.champions.cada }) }}</p>
+        }
         <div formArrayName="alunos">
           @for (a of d.alunos; track a.id; let i = $index) {
             <div

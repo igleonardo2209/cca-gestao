@@ -620,4 +620,6 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Os pontos são calculados da nota, como os do Conversation Club (D74): corrigir ou apagar a nota corrige a classificação. O valor fica fixado na primeira nota.
 - Por isso esta forma de pontuar não pode mais ser removida nem lançada à mão. Exceções: turma sem aluno cadastrado, por quantidade, e turma sem livro ou com livro sem esta nota (Pippa and Pop), que de outro modo nunca pontuaria.
 - O que já estava lançado à mão na mesma semana continua valendo e não soma de novo com a nota.
+- Ao salvar as notas, um aviso diz quantos pontos a turma ganhou, e ele continua na página da Thematic Class.
+- **Histórico de pontos** (`/champions/historico`): cada linha mostra o dia, a turma, a forma de pontuar, os alunos, a conta e de onde veio, com o caminho para o encontro ou a Thematic Class. No lançamento à mão, mostra quem lançou. A soma é a mesma da classificação do período. Cada pessoa vê as turmas que acompanha.
 - No servidor (Fase 7): `origem` na forma de pontuar e o valor fixado na Thematic Class.

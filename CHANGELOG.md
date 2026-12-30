@@ -18,7 +18,8 @@
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
 ### CCA Champions
-- A nota da Thematic Class já dá à turma os pontos da apresentação, sem lançar de novo.
+- A nota da Thematic Class já dá à turma os pontos da apresentação, sem lançar de novo, e um aviso mostra quantos pontos entraram.
+- Histórico de pontos: de onde veio cada um, com o dia, a atividade, os alunos e a conta.
 
 ### Horários
 - Quem vê a escola toda escolhe entre semana, por dia e por professor. Todas as aulas aparecem por inteiro, mesmo com muitas turmas no mesmo horário.

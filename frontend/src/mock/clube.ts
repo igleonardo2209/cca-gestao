@@ -52,6 +52,7 @@ export function pontosDoClube(b: Banco): PontosGravados[] {
         pontos,
         por: e.por,
         em: e.em,
+        fonte: { origem: 'CLUBE' as const, id: e.id, data: e.data, tema: e.tema },
       });
       const venceram = daTurma.filter((id) => e.vencedores.includes(id));
       return [
@@ -72,6 +73,14 @@ const alcanca = (
   const alcance = permissoesDe(b, u)[`clube:${acao}`];
   return alcance === 'TODOS' || (!!alcance && e.professorId === u.colaboradorId);
 };
+
+export const podeVerEncontro = (b: Banco, u: UsuarioSimulado, id: number): boolean =>
+  alcanca(
+    b,
+    u,
+    'ver',
+    b.encontros.find((e) => e.id === id)!,
+  );
 
 function ler(b: Banco, e: EncontroGravado, u: UsuarioSimulado): Encontro {
   const podeMudar = alcanca(b, u, 'marcar', e);
