@@ -1,5 +1,10 @@
 import {
   mdiAccountCircle,
+  mdiTelevision,
+  mdiTrophyOutline,
+  mdiForumOutline,
+  mdiPalette,
+  mdiBookOpenVariant,
   mdiAccountGroup,
   mdiCalendarMonth,
   mdiCertificate,
@@ -78,6 +83,7 @@ const ASSUNTOS: Regra[] = [
     alcance: ['alunos:ver', 'TODOS'],
     paradas: [
       { rota: '/dashboard', alvo: ['.painel-grade > .P:nth-child(-n + 5)', '.painel-grade > .P'] },
+      { rota: '/dashboard', alvo: ['main button[aria-controls="filtros"]'] },
       { rota: '/dashboard', alvo: ['main .personalizar'] },
     ],
   },
@@ -97,11 +103,15 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       { rota: '/alunos', alvo: ['main a[href$="/alunos/novo"]'], permissao: 'alunos:editar' },
       { rota: '/alunos', alvo: ['main a[href$="/alunos/importacao"]'], permissao: 'alunos:editar' },
+      { rota: '/alunos', alvo: ['main li:first-child cca-cartao-aluno', VAZIO] },
       {
         rota: '/alunos',
-        alvo: ['main li:first-child cca-cartao-aluno', VAZIO],
+        alvo: ['main a[href$="/alunos/responsaveis"]'],
+        permissao: 'alunos:editar',
       },
+      { rota: '/alunos', alvo: ['main a[href$="/alunos/em-risco"]'], permissao: 'avaliacoes:ver' },
       { rota: '/professores', alvo: ['main li:first-child cca-cartao-colaborador', VAZIO] },
+      { rota: '/funcionarios', alvo: ['main li:first-child cca-cartao-colaborador', VAZIO] },
     ],
   },
   {
@@ -134,6 +144,24 @@ const ASSUNTOS: Regra[] = [
     ],
   },
   {
+    id: 'materiais',
+    icone: mdiBookOpenVariant,
+    paradas: [
+      { rota: '/materiais', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/materiais', alvo: ['main cca-tabela tbody tr:first-child', 'main cca-tabela'] },
+      {
+        rota: '/materiais',
+        alvo: ['main cca-tabela tbody tr:first-child', 'main cca-tabela'],
+        permissao: 'materiais:editar',
+      },
+      {
+        rota: '/materiais',
+        alvo: ['main a[href$="/materiais/novo"]'],
+        permissao: 'materiais:editar',
+      },
+    ],
+  },
+  {
     id: 'frequencia',
     icone: mdiCheckboxMarkedCirclePlusOutline,
     paradas: [
@@ -157,6 +185,70 @@ const ASSUNTOS: Regra[] = [
       },
       { rota: '/avaliacoes', alvo: ['main li:first-child > cca-cartao-turma', VAZIO] },
       { rota: '/avaliacoes', alvo: ['main section.pilha:last-of-type'] },
+      { rota: '/avaliacoes', alvo: ['main a[href$="/avaliacoes/ano-letivo"]'] },
+    ],
+  },
+  {
+    id: 'thematic',
+    icone: mdiPalette,
+    paradas: [
+      {
+        rota: '/thematic-class',
+        alvo: ['main cca-cabecalho-pagina button'],
+        permissao: 'thematic:marcar',
+      },
+      { rota: '/thematic-class', alvo: ['main section[aria-labelledby="titulo-proximas"]'] },
+      {
+        rota: '/thematic-class',
+        alvo: ['main section[aria-labelledby="titulo-proximas"]'],
+        permissao: 'thematic:marcar',
+      },
+    ],
+  },
+  {
+    id: 'clube',
+    icone: mdiForumOutline,
+    paradas: [
+      {
+        rota: '/conversation-club',
+        alvo: ['main cca-cabecalho-pagina button'],
+        permissao: 'clube:marcar',
+      },
+      { rota: '/conversation-club', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/conversation-club', alvo: ['main section.cartao:first-of-type'] },
+    ],
+  },
+  {
+    id: 'champions',
+    icone: mdiTrophyOutline,
+    paradas: [
+      { rota: '/champions', alvo: ['main section.como'] },
+      {
+        rota: '/champions',
+        alvo: ['main section.como > .linha button'],
+        permissao: 'champions:editar',
+      },
+      {
+        rota: '/champions',
+        alvo: ['main a[href$="/champions/lancar"]'],
+        permissao: 'champions:lancar',
+      },
+      { rota: '/champions/lancar', alvo: ['main .semana'], permissao: 'champions:lancar' },
+      {
+        rota: '/champions/lancar',
+        alvo: ['main section.cartao .fichas', 'main section.cartao'],
+        permissao: 'champions:lancar',
+      },
+      { rota: '/champions', alvo: ['main cca-lista-pontos section.dia:first-of-type', VAZIO] },
+      { rota: '/champions', alvo: ['main a[href$="/champions/historico"]'] },
+      {
+        rota: '/champions',
+        alvo: [
+          'main section.cartao:last-of-type li:first-child',
+          'main section.cartao:last-of-type',
+        ],
+      },
+      { rota: '/champions', alvo: ['main a[href*="/paineis/tela"]'], permissao: 'tv:ver' },
     ],
   },
   {
@@ -181,12 +273,28 @@ const ASSUNTOS: Regra[] = [
     icone: mdiCalendarMonth,
     paradas: [
       { rota: '/calendario', alvo: ['main .visoes'] },
+      {
+        rota: '/calendario',
+        alvo: ['main a[href*="/calendario/novo"]'],
+        permissao: 'calendario:editar',
+      },
       { rota: '/comunicados', alvo: ['main cca-lista-comunicados', VAZIO] },
+      {
+        rota: '/comunicados',
+        alvo: ['main a[href$="/comunicados/novo"]'],
+        permissao: 'comunicados:editar',
+      },
+      { rota: '/notificacoes', alvo: ['main cca-filtro-rapido'] },
       { rota: '/mural', alvo: ['main section.cartao:first-of-type', VAZIO] },
+    ],
+  },
+  {
+    id: 'paineis',
+    icone: mdiTelevision,
+    paradas: [
       { rota: '/paineis', alvo: ['main form.cartao'] },
-      { rota: '/champions', alvo: ['main section'] },
-      { rota: '/conversation-club', alvo: ['main section.cartao:first-of-type'] },
-      { rota: '/thematic-class', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/paineis', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/paineis', alvo: ['main cca-cabecalho-pagina a[href$="/paineis/tela"]'] },
     ],
   },
   {
@@ -196,6 +304,8 @@ const ASSUNTOS: Regra[] = [
       { rota: '/documentos', alvo: ['main a[href$="/documentos/novo"]'] },
       { rota: '/relatorios', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/gerador', alvo: ['main .tipos'] },
+      { rota: '/gerador', alvo: ['main .tipos .tipo:nth-last-child(-n + 2)'] },
+      { rota: '/gerador', alvo: ['main .imprimir'] },
     ],
   },
   {
@@ -204,6 +314,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       { rota: '/usuarios', alvo: ['main a[href$="/usuarios/novo"]'] },
       { rota: '/usuarios', alvo: ['main a[href$="/usuarios/permissoes"]'] },
+      { rota: '/usuarios', alvo: ['main cca-cabecalho-pagina button'] },
       { rota: '/configuracoes', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/seguranca', alvo: ['main section.cartao:first-of-type'] },
     ],
@@ -224,13 +335,16 @@ const ASSUNTOS: Regra[] = [
   },
 ];
 
-const moduloDe = (rota: string) =>
-  MENU.flatMap((g) => g.itens).find((i) => i.rota === rota)?.id ?? rota.slice(1);
+/** `/champions/lancar` também é do módulo `champions`. */
+const moduloDe = (rota: string) => {
+  const [, inicio] = rota.split('/');
+  return MENU.flatMap((g) => g.itens).find((i) => i.rota === `/${inicio}`)?.id ?? inicio;
+};
 
 /** Cada pessoa vê só o que o cargo dela usa, e só telas que ela pode abrir. */
 export function assuntosPara(permissoes: Record<string, Escopo>, cargo: Cargo): Assunto[] {
   const abre = (rota?: string) =>
-    !rota || rota === '/conta' || `${moduloDe(rota)}:ver` in permissoes;
+    !rota || rota === '/conta' || rota === '/notificacoes' || `${moduloDe(rota)}:ver` in permissoes;
   return ASSUNTOS.filter((a) => !a.alcance || permissoes[a.alcance[0]] === a.alcance[1])
     .map(({ id, icone, paradas }) => ({
       id,

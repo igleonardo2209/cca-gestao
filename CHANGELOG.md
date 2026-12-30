@@ -60,6 +60,7 @@
 - Sino: urgentes primeiro e "Marcar todas como lidas" sem sair da página.
 
 ### Tutorial guiado
+- Explica todas as telas: assuntos novos para CCA Champions, Conversation Club, Thematic Class, livros e provas e painéis da TV, e mais passos nos que já existiam.
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 
 ### Corrigido

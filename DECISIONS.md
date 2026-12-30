@@ -676,3 +676,8 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Quem entra e tem pedido pendente para o próprio setor vê quantos são e ouve o som uma vez, mesmo que já tenha ouvido aquele pedido. Pedido em andamento não conta. A direção ouve pelos que são para a direção, não pelos dos outros setores.
 - Recarregar a página com a sessão aberta não é entrar: não liga o som nem toca de novo.
 - O tutorial ganhou o assunto Solicitações: pedir e acompanhar, para todos; atender e o som, só para quem recebe pedidos.
+
+### D93 · Tutorial guiado de todas as telas
+- Pedido da escola em 30/12/2026: o tutorial explica o CCA Champions e todas as funcionalidades. Assuntos novos: Livros e provas, Thematic Class, Conversation Club, CCA Champions e Painéis da TV. Dashboard, pessoas, notas, dia a dia, documentos e administração ganharam passos.
+- O passeio completo ficou longo (67 passos na secretaria), por isso a abertura continua oferecendo cada assunto separado, e dá para sair a qualquer momento.
+- Cada cargo vê só os passos do que pode usar. Um teste confere que toda tela do menu tem ao menos um passo em cada cargo: tela nova sem explicação faz o teste falhar.

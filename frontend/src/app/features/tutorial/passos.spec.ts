@@ -1,5 +1,6 @@
 import pt from '../../../../public/i18n/pt-BR.json';
 import { bancoDeExemplos, permissoesDe } from '../../../mock/dados';
+import { MENU } from '../../config/menu';
 import { Cargo } from '../../core/modelos';
 import { assuntosPara } from './passos';
 
@@ -24,10 +25,15 @@ describe('tutorial', () => {
       'solicitacoes',
       'pessoas',
       'turmas',
+      'materiais',
       'frequencia',
       'notas',
+      'thematic',
+      'clube',
+      'champions',
       'planejamento',
       'escola',
+      'paineis',
       'documentos',
       'conta',
       'fim',
@@ -46,6 +52,18 @@ describe('tutorial', () => {
     const paradas = (cargo: Cargo) =>
       de(cargo).find((a) => a.id === 'solicitacoes')!.paradas.length;
     expect(cargos.map(paradas)).toEqual([4, 4, 4, 2]);
+  });
+  it('passa por todas as telas do menu que cada cargo tem', () => {
+    for (const cargo of cargos) {
+      const acesso = permissoesDe(
+        b,
+        b.usuarios.find((u) => u.cargo === cargo)!,
+      );
+      const rotas = de(cargo).flatMap((a) => a.paradas.map((p) => p.rota));
+      for (const i of MENU.flatMap((g) => g.itens))
+        // O dashboard do professor é explicado em "Dar uma aula".
+        if (`${i.id}:ver` in acesso) expect(rotas, `${cargo} ${i.id}`).toContain(i.rota);
+    }
   });
   it('todo assunto e toda parada têm texto, e nenhum texto sobra', () => {
     const usados = new Set<string>();

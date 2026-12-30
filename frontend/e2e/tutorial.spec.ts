@@ -60,7 +60,7 @@ test.describe('primeira entrada', () => {
   // Sem exemplos: o passeio precisa funcionar também antes do primeiro aluno.
   for (const cargo of ['Professor', 'Direção', 'Secretaria', 'Coordenação'])
     test(`passeio completo: ${cargo}`, async ({ page }) => {
-      test.setTimeout(90_000);
+      test.setTimeout(180_000);
       await page.goto('/entrar');
       await page.getByRole('button', { name: cargo, exact: true }).click();
       const janela = page.getByRole('dialog', { name: 'Tutorial' });
