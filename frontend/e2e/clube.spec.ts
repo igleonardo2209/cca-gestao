@@ -73,6 +73,37 @@ test('marca pelo teclado, uma pessoa atrás da outra, e tira quem entrou por eng
   await expect(busca).toBeFocused();
 });
 
+test('Enter antes de a sugestão ficar marcada também marca a presença', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/conversation-club/5');
+  const busca = page.getByRole('combobox', { name: 'Pesquisar aluno' });
+  const rapido = (texto: string) =>
+    busca.evaluate((campo: HTMLInputElement, v) => {
+      campo.focus();
+      campo.value = v;
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      campo.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          keyCode: 13,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }, texto);
+  await rapido('erica lima');
+  await expect(page.getByRole('heading', { name: 'Presentes (1)' })).toBeVisible();
+  await expect(busca).toHaveValue('');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await rapido('bruno sales');
+  await expect(page.getByRole('heading', { name: 'Presentes (2)' })).toBeVisible();
+  // Quem já veio, ou nome que não existe, não marca ninguém.
+  await rapido('bruno sales');
+  await rapido('zzz');
+  await expect(page.getByText('Nenhum aluno com este nome.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Presentes (2)' })).toBeVisible();
+});
+
 test('professor vê só os encontros dele, e a ficha do aluno mostra quando ele foi', async ({
   page,
 }) => {

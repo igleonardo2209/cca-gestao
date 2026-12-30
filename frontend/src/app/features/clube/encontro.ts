@@ -11,6 +11,7 @@ import {
 import {
   MatAutocompleteModule,
   MatAutocompleteSelectedEvent,
+  MatAutocompleteTrigger,
 } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -61,6 +62,7 @@ export class PaginaEncontro {
   private readonly servico = inject(ClubeService);
   private readonly avisos = inject(AvisosService);
   protected readonly podeVerChampions = inject(SessaoService).pode('champions:ver');
+  private readonly sugestoes = viewChild(MatAutocompleteTrigger);
   private readonly campo = viewChild<ElementRef<HTMLInputElement>>('campo');
 
   /** Do endereço. */
@@ -105,7 +107,22 @@ export class PaginaEncontro {
   });
 
   protected escolher(e: MatAutocompleteSelectedEvent): void {
-    const a = e.option.value as AlunoDoClube;
+    this.marcar(e.option.value as AlunoDoClube);
+  }
+  /**
+   * Quem digita rápido aperta Enter antes de a sugestão ficar marcada, e o Material ignora a tecla.
+   * Se depois dela o campo continua igual, vale a primeira sugestão.
+   */
+  protected confirmar(): void {
+    const termo = this.termo();
+    const primeira = this.achados().find((a) => !a.marcado);
+    setTimeout(() => {
+      if (!termo || !primeira || this.termo() !== termo) return;
+      this.sugestoes()?.closePanel();
+      this.marcar(primeira);
+    });
+  }
+  private marcar(a: AlunoDoClube): void {
     this.termo.set('');
     this.campo()!.nativeElement.value = '';
     void this.gravar(() => this.servico.marcar(Number(this.id()), a.id, false), 'clube.marcado', a);

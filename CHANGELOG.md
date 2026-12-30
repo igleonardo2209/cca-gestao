@@ -21,6 +21,7 @@
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 
 ### Corrigido
+- Conversation Club: quem digitava o nome e apertava Enter muito rápido não marcava a presença, e o nome seguinte se juntava ao anterior.
 - Telas com notas ficavam lentas com muitas turmas.
 - Folha dos relatórios: linhas podiam passar do fim da página quando uma coluna tinha a largura exata do texto.
 - Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.

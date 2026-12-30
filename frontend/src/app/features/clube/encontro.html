@@ -37,6 +37,7 @@
               enterkeyhint="done"
               [matAutocomplete]="lista"
               (input)="termo.set(campo.value)"
+              (keydown.enter)="confirmar()"
             />
             <mat-hint>{{ t('clube.buscar_dica') }}</mat-hint>
             <mat-autocomplete
