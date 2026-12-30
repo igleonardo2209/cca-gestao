@@ -654,7 +654,41 @@ fieldset.limpo {
     padding-block: 10px;
     border-bottom: 1px solid var(--linha);
   }
+  .nova {
+    background: var(--azul-fundo);
+    box-shadow: inset 4px 0 0 var(--azul);
+  }
+  .nova:hover,
+  .nova.cdk-program-focused,
+  .nova.cdk-keyboard-focused {
+    background: var(--azul-selo);
+  }
+  .nova .mat-mdc-menu-item-text {
+    font-weight: 700;
+  }
+  .nova small {
+    font-weight: 500;
+  }
+  .texto {
+    flex: 1;
+    min-width: 0;
+  }
+  .ponto {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--azul);
+  }
+  .quantas {
+    color: var(--azul);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
   .titulo-avisos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 8px 16px 12px;
     border-bottom: 1px solid var(--linha);
     font-size: 1.0625rem;

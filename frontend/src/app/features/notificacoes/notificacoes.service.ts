@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { SessaoService } from '../../core/sessao.service';
-import { Central, TipoAviso, urgente } from './modelos';
+import { Central, paraSino, TipoAviso, urgente } from './modelos';
 
 const INTERVALO = 30_000;
 
@@ -19,7 +19,8 @@ export class NotificacoesService {
   readonly central = this.estado.asReadonly();
   readonly falhou = signal(false);
   readonly naoLidas = computed(() => this.estado()?.naoLidas ?? 0);
-  /** O começo da lista de não lidas, com as urgentes antes, para o sino e o dashboard. */
+  readonly noSino = computed(() => paraSino(this.estado()?.itens ?? []));
+  /** O começo da lista de não lidas, com as urgentes antes, para o dashboard. */
   readonly recentes = computed(
     () =>
       this.estado()

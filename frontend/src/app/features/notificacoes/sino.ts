@@ -12,7 +12,7 @@ import { NotificacoesService } from './notificacoes.service';
 import { SeloAviso } from './selo-aviso';
 import { TextoAvisoPipe } from './texto-aviso';
 
-/** Sino do topo: quantas faltam ler e as mais recentes. */
+/** Sino do topo: as não lidas em destaque e, sem destaque, as últimas já lidas. */
 @Component({
   selector: 'cca-sino',
   imports: [
@@ -43,15 +43,26 @@ import { TextoAvisoPipe } from './texto-aviso';
         }
       </button>
       <mat-menu #painel="matMenu" class="menu-avisos">
-        <div class="titulo-avisos">{{ t('notificacoes.titulo') }}</div>
-        @for (n of servico.recentes(); track n.id) {
-          <button mat-menu-item (click)="abrir(n)">
+        <div class="titulo-avisos">
+          {{ t('notificacoes.titulo') }}
+          @if (servico.naoLidas(); as n) {
+            <span class="quantas">{{ t('notificacoes.nao_lidas') }}: {{ n }}</span>
+          }
+        </div>
+        @for (n of servico.noSino(); track n.id) {
+          <button mat-menu-item [class.nova]="!n.lida" (click)="abrir(n)">
             <span class="aviso">
               <cca-selo-aviso [aviso]="n" />
-              <span
-                ><small>{{ t('notificacoes.' + n.tipo) }} · {{ n.em | quando }}</small>
+              <span class="texto">
+                @if (!n.lida) {
+                  <span class="so-leitor">{{ t('notificacoes.nao_lida') }}: </span>
+                }
+                <small>{{ t('notificacoes.' + n.tipo) }} · {{ n.em | quando }}</small>
                 {{ n | textoAviso }}</span
               >
+              @if (!n.lida) {
+                <span class="ponto" aria-hidden="true"></span>
+              }
             </span>
           </button>
         } @empty {

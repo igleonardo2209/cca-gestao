@@ -795,6 +795,9 @@ T['notificações: sino, marcar todas e preferências'] = async (f) => {
   await f.tocar('botao', 'Confirmar leitura');
   await f.achar('texto', 'Leitura confirmada.');
   await f.ok('comunicado lido');
+  await f.tocar('botao', /^Notificações, não lidas/);
+  await f.achar('botao', /Manutenção da energia/, '.menu-avisos');
+  await f.foto('sino-lida');
   await f.ir('/comunicados');
   await f.tocar('botao', /^Para ler/);
   await f.ok('para ler');

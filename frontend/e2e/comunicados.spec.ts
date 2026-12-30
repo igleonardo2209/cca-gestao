@@ -115,13 +115,27 @@ test('central: marcar, filtrar, marcar todas e preferências', async ({ page }) 
   await expect(page.getByLabel('Alertas acadêmicos')).not.toBeChecked();
 });
 
-test('sino: urgente primeiro e marcar todas sem sair da página', async ({ page }) => {
+test('sino: não lidas em destaque, urgente primeiro, e lidas sem destaque', async ({ page }) => {
   await entrarComo(page, 'Professor');
   await page.getByRole('button', { name: /^Notificações, não lidas/ }).click();
   await expect(page.getByRole('menuitem').first()).toContainText('Comunicado urgente');
+  const novas = page.locator('.menu-avisos .nova');
+  await expect(novas).toHaveCount(5);
+  await semProblemas(page);
+  // Clicar abre o assunto; no sino, a mensagem continua, sem o destaque.
+  await page.getByRole('menuitem', { name: /Comunicado urgente/ }).click();
+  await expect(page).toHaveURL(/comunicados\/\d+/);
+  await page.getByRole('button', { name: /^Notificações, não lidas: 4/ }).click();
+  await expect(novas).toHaveCount(4);
+  const lida = page.getByRole('menuitem', { name: /Comunicado urgente/ });
+  await expect(lida).toBeVisible();
+  await expect(lida).not.toHaveClass(/nova/);
   await page.getByRole('menuitem', { name: 'Marcar todas como lidas' }).click();
   await expect(page.getByRole('button', { name: 'Notificações', exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/dashboard/);
+  await page.getByRole('button', { name: 'Notificações', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: /Comunicado urgente/ })).toBeVisible();
+  await expect(novas).toHaveCount(0);
+  await semProblemas(page);
 });
 
 test('direção vê na lista quantos confirmaram e separa os agendados', async ({ page }) => {

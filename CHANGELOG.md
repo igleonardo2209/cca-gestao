@@ -22,6 +22,7 @@
 - Quem confirma a leitura já pode ir para o próximo recado. A direção vê na lista quantos confirmaram.
 - Comunicado que mudou depois da confirmação volta para "Para ler".
 - Notificações separadas por dia, com ícone e cor por assunto, filtros em botões e o tempo escrito como "há 5 minutos" ou "ontem, 09:00".
+- Sino: mensagens não lidas em destaque; ao clicar, a mensagem fica branca, como lida, e continua na lista.
 - Sino: urgentes primeiro e "Marcar todas como lidas" sem sair da página.
 
 ### Tutorial guiado

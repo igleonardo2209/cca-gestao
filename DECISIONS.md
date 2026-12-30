@@ -600,6 +600,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A lista mostra o começo do texto, com até 160 letras. Abrir o comunicado continua não valendo como confirmação.
 - Quem acompanha as leituras vê na lista quantos confirmaram. Quem leu antes da edição não entra nessa conta; dentro do comunicado, continua aparecendo como "Leu antes da edição".
 - Depois de confirmar, aparece um botão para o próximo comunicado a ler.
+- No sino, a não lida fica com fundo azul, marca lateral e ponto. Clicar abre o assunto, e ela passa a branca, mas continua na lista: até 6 mensagens, as não lidas antes.
 - Urgente vem primeiro no sino e em "Para ler". Na página de notificações, a ordem continua pela hora.
 - Notificações separadas em Hoje, Ontem, Últimos 7 dias e Antes, com um ícone e uma cor por assunto. Os filtros são botões com a quantidade, e só aparecem os assuntos que a pessoa recebeu.
 - Para o servidor: a lista de comunicados passa a trazer `trecho`, `mudou` e `confirmacoes` (`null` para quem não tem `comunicados:leituras`).
