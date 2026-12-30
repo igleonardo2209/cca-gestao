@@ -12,6 +12,7 @@ const TIPO = {
   webp: 'image/webp',
   png: 'image/png',
   woff2: 'font/woff2',
+  mp3: 'audio/mpeg',
 };
 const servidor = http.createServer((q, r) => {
   const nome = path.normalize(new URL(q.url, 'http://x').pathname);
@@ -96,6 +97,18 @@ const servidor = http.createServer((q, r) => {
       );
     await css('#nivel-fechar').click();
     conferir(!(await css('#nivel').isDisplayed()), 'janela do nível não fechou');
+    // Este motor pode não ter o decodificador de mp3 do iPhone: confere o pedido, não o som.
+    await nav.executeScript(
+      'window.sons=[];HTMLMediaElement.prototype.play=function(){window.sons.push([this.getAttribute("src"),this.playbackRate]);return Promise.resolve()}',
+    );
+    for (const [modo, ritmo] of [
+      ['natural', 1],
+      ['lento', 0.65],
+    ]) {
+      await tocar(`.frases li[data-audio] [data-modo="${modo}"]`);
+      const [src, taxa] = await nav.executeScript('return window.sons.at(-1)');
+      conferir(src.startsWith('som/') && taxa === ritmo, `som ${modo}: ${src} ${taxa}`);
+    }
     await tocar('#mensagem button');
     conferir(await css('#erro-nome').isDisplayed(), 'aceitou sem nome');
     await css('#nome').sendKeys('Pessoa Exemplo');

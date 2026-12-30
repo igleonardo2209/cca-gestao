@@ -18,6 +18,7 @@ const TIPO = {
   webp: 'image/webp',
   png: 'image/png',
   woff2: 'font/woff2',
+  mp3: 'audio/mpeg',
 };
 const seguranca = (pasta) =>
   Object.fromEntries(

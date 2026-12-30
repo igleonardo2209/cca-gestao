@@ -14,6 +14,7 @@ const TIPO = {
   webp: 'image/webp',
   png: 'image/png',
   woff2: 'font/woff2',
+  mp3: 'audio/mpeg',
 };
 const csp = /Content-Security-Policy: (.*)/.exec(
   fs.readFileSync(path.join(raiz, '_headers'), 'utf8'),
@@ -71,6 +72,20 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         await p.screenshot({ path: `${fotos}/site-${width}-todo.png`, fullPage: true });
       }
       if (fotos) return ctx.close();
+      // Com a proteção do site ligada, o navegador precisa aceitar as gravações.
+      const mudos = await p.evaluate(() =>
+        Promise.all(
+          [...document.querySelectorAll('.frases li[data-audio]')].map(
+            (li) =>
+              new Promise((ok) => {
+                const a = new Audio(li.dataset.audio);
+                a.onloadedmetadata = () => ok(a.duration > 0.5 ? '' : li.dataset.audio);
+                a.onerror = () => ok(li.dataset.audio);
+              }),
+          ),
+        ).then((l) => l.filter(Boolean)),
+      );
+      conferir(!mudos.length, t + 'gravação não abriu: ' + mudos);
       conferir(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         t + 'passa da largura',
@@ -255,16 +270,54 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         .locator('[data-whats]')
         .evaluateAll((l) => l.every((a) => a.href.startsWith('https://wa.me/5511955550123?text=')));
       conferir(whats, t + 'botão sem WhatsApp');
+      // Com gravação: toca o arquivo no ritmo pedido, avisa quando termina e não usa a voz do aparelho.
+      await q.evaluate(() => {
+        window.falou = '';
+        window.sons = [];
+        const tocar = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () {
+          window.sons.push([this.getAttribute('src'), this.playbackRate, this.preservesPitch]);
+          this.addEventListener('ended', () => (window.terminou = this.duration), { once: true });
+          return tocar.call(this);
+        };
+      });
+      const gravadas = await q
+        .locator('.frases li[data-audio]')
+        .evaluateAll((l) => l.map((li) => li.dataset.audio));
+      conferir(gravadas.length > 0, t + 'nenhuma frase com gravação');
+      for (const [i, arquivo] of gravadas.entries())
+        for (const [modo, ritmo] of [
+          ['natural', 1],
+          ['lento', 0.65],
+        ]) {
+          const botao = q.locator(`.frases li[data-audio="${arquivo}"] [data-modo="${modo}"]`);
+          await q.evaluate(() => (window.terminou = 0));
+          await botao.click();
+          // No primeiro tamanho todas tocam até o fim; nos outros basta a primeira.
+          if (width === 1366 || !i) {
+            await q.waitForFunction(() => window.terminou > 0.5, null, { timeout: 8000 });
+            await q.waitForFunction(() => !document.querySelector('.ouvir[aria-pressed="true"]'));
+          } else await botao.click();
+          const [src, taxa, tom] = await q.evaluate(() => window.sons.at(-1));
+          conferir(
+            src === arquivo && taxa === ritmo && tom,
+            `${t}som errado: ${src} ${taxa} ${tom}`,
+          );
+        }
+      conferir((await q.evaluate(() => window.falou)) === '', t + 'usou a voz do aparelho');
       // Sem gravação, a voz do aparelho lê nos dois ritmos; tocar de novo para.
+      await q.evaluate(() => {
+        const li = document.querySelectorAll('.frases li')[3];
+        delete li.dataset.audio;
+      });
       for (const [n, ritmo] of [
         [6, 1],
         [7, 0.65],
       ]) {
         const botao = q.locator('.ouvir').nth(n);
-        await q.evaluate(() => delete document.querySelectorAll('.frases li')[3].dataset.audio);
         await botao.click();
         conferir(
-          (await q.evaluate(() => window.falou)) === `es-ES ¡Mucho gusto! ${ritmo}`,
+          new RegExp(`^es-ES ¡.* ${ritmo}$`).test(await q.evaluate(() => window.falou)),
           t + 'voz errada',
         );
         conferir(

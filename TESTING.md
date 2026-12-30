@@ -25,6 +25,8 @@ Dentro de `frontend/`:
 | Navegador, computador, tablet e celular | 602 aprovados e 1 pulado |
 | Motor do Safari | 72 aprovados |
 
+Na branch do site, com o sistema pronto para rodar em qualquer endereço (ainda não publicado), a bateria completa deu o mesmo resultado: 484 regras, 602 de navegador e 1 pulado, 72 no motor do Safari.
+
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
 
@@ -34,12 +36,12 @@ Na raiz do projeto: `node site/teste.cjs` e `node site/teste-safari.cjs`.
 
 | Verificação | Resultado |
 | --- | --- |
-| Chromium em 1366, 1301, 1300, 768 e 360 px: largura, links, menu, formulário, painéis do aluno e do colaborador com e sem endereço, sugestão de curso, cabeçalho ao rolar, mapa e horários, nível dos 20 livros, botões do WhatsApp, frases com voz simulada nos ritmos natural e lento, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
+| Chromium em 1366, 1301, 1300, 768 e 360 px: largura, links, menu, formulário, painéis do aluno e do colaborador com e sem endereço, sugestão de curso, cabeçalho ao rolar, mapa e horários, nível dos 20 livros, botões do WhatsApp, gravações das frases tocadas até o fim nos ritmos natural e lento, com a proteção do site ligada, voz simulada onde não há gravação, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
 | Motor do Safari em 390 px: largura, letra, menu, formulário e acessibilidade | Aprovado |
 
 Site e sistema juntos (`site/teste-juntos.cjs`), em 1366 e 390 px, cada um no seu endereço (domínio e subdomínio `painelcolaborador`), com e sem www: menu, login, dashboard, quatro telas internas, imagens e volta com a sessão aberta. Aprovado.
 
-Não testado: iPhone físico, envio a um WhatsApp real e a voz das frases em um aparelho de verdade.
+Não testado: iPhone físico, envio a um WhatsApp real e o som das frases em um aparelho de verdade (no motor do Safari o teste confere arquivo e velocidade, não o som).
 
 ## Segurança, 28/12/2026
 

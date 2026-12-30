@@ -925,6 +925,10 @@ legend {
   margin-top: 18px;
   color: var(--suave);
 }
+.creditos {
+  max-width: 75ch;
+  font-size: 0.875rem;
+}
 
 .noite {
   --foco: #fff;
