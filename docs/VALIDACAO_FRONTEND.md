@@ -64,7 +64,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
-| Busca da presença pelo começo do nome | Só aparecem os nomes que começam com as letras digitadas, em ordem alfabética; à espera da aprovação | D74 |
+| Busca da presença pelo começo do nome | Só aparecem os nomes que começam com as letras digitadas, em ordem alfabética; aprovado pela escola | D74 |
 | Turmas do professor como botões | No cartão e na ficha, cada turma abre o perfil dela; o resto do cartão abre a ficha do professor | – |
 | Saudação conforme a hora | Bom dia das 5h às 11h59, boa tarde até 17h59 e boa noite depois, pelo relógio do aparelho | – |
 | Coordenador/Professor e coordenação que não dá | Dois cargos de acesso; o que dá aula faz chamada e planejamento só nas próprias turmas | D75 |
