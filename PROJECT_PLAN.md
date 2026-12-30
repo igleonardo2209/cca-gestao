@@ -56,6 +56,14 @@ catálogo → pessoas → turmas e horários → frequência → avaliações �
 
 Transversais: segurança (`docs/SEGURANCA.md`), tema, idiomas e acessibilidade (5), arquivos (33), erros (38), testes (37), documentação (40).
 
+## Futuro distante
+
+Fora das dez fases e sem data. Só depois da versão oficial em uso, e cada item precisa de nova aprovação da escola (D78).
+
+1. Sistema instalável no celular pelo navegador.
+2. Portal do aluno e do responsável.
+3. App na App Store e no Google Play, se ainda fizer sentido.
+
 ## Riscos
 
 | Risco | Resposta |

@@ -542,3 +542,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Meta: as telas principais abrem em até 2 segundos em um celular comum.
 - Para chegar lá, no servidor (Fase 6): listas por página, índices por aluno, turma e data, e os totais do dashboard calculados no banco. Cada tela recebe só o que mostra.
 - O link de teste não serve de medida: sem servidor, o navegador guarda tudo e refaz as contas a cada tela.
+
+### D78 — App e portal do aluno ficam para um futuro distante
+- Em 30/12/2026 a escola pediu para registrar as duas ideias no plano, sem data. Nada é construído agora.
+- Ordem sugerida: sistema instalável pelo navegador, portal do aluno e do responsável, e só então as lojas de aplicativos.
+- O servidor (Fase 6) não ganha telas nem acessos para isso, mas não deve supor que todo usuário é funcionário.
+- Antes do portal, a escola define o que o aluno e o responsável veem, conforme a LGPD. Observações internas não aparecem por padrão. O teste de carga (D77) é refeito com o novo número de pessoas.
