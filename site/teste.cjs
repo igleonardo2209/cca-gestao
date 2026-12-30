@@ -37,8 +37,8 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   await Promise.all(
     [
       [1366, 800],
-      [1345, 800],
-      [1180, 800],
+      [1101, 800],
+      [1100, 800],
       [768, 1024],
       [360, 740],
     ].map(async ([width, height]) => {
@@ -83,10 +83,27 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         ),
         t + 'link sem destino',
       );
-      const altura = await p.evaluate(() => document.querySelector('.topo').offsetHeight);
-      conferir(altura < 90, `${t}cabeçalho quebrou em linhas (${altura}px)`);
-      if (width < 1340) {
+      const cabe = await p.evaluate(() => {
+        const caixa = (x) => document.querySelector(x).getBoundingClientRect();
+        const aoLado = caixa(innerWidth > 1100 ? '#menu a' : '#abrir-menu');
+        return (
+          aoLado.left >= caixa('.curva').right - 30 &&
+          caixa('.topo').height <= (innerWidth > 1100 ? 114 : 74)
+        );
+      });
+      conferir(cabe, t + 'cabeçalho apertado ou alto demais');
+      if (width <= 1100) {
         await p.click('#abrir-menu');
+        conferir(
+          await p.evaluate(() => {
+            const r = document.querySelector('#menu').getBoundingClientRect();
+            return [
+              [r.left + 4, r.top + 4],
+              [r.right - 4, r.bottom - 4],
+            ].every(([x, y]) => document.elementFromPoint(x, y)?.closest('#menu'));
+          }),
+          t + 'menu aberto não ocupa a caixa toda',
+        );
         await p.click('#menu a[href="#cursos"]');
         conferir(!(await p.locator('#menu').isVisible()), t + 'menu não fechou');
       }
