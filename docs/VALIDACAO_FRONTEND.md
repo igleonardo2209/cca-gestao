@@ -46,7 +46,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Ver o histórico de todas as turmas juntas, sem filtro | O CCA Champions já abre com o histórico geral, logo abaixo de "Como pontuar"; na página com filtros, "Todas as turmas juntas" tira todos; aprovado pela escola | D85 |
 | Avisar que a turma pontuou e mostrar de onde vem cada ponto | Aviso ao salvar a nota e página "Histórico de pontos", com um card por linha | D85 |
 | Melhorar a forma de ver os recados e as notificações | Recados por ler em destaque com o começo do texto; notificações por dia e assunto; no sino, não lidas em destaque | D83 |
-| Site de divulgação para o domínio principal, com entrada para o painel do colaborador | Site de uma página em `site/`, à espera da aprovação | D82 |
+| Site de divulgação para o domínio principal, com entrada para o painel do colaborador | Site de uma página em `site/`, publicado no projeto `cca-site` em 30/12/2026; falta ligar o domínio | D82 |
 | Site com a cara da logo e as cores da tela de login; endereço e horários da escola | Paleta, águia e faixas do login; parte "Venha nos visitar" com mapa e horários | D82 |
 | Cabeçalho do site com destaque e integrado ao restante | Azul da página, logo grande no centro e curva da marca; menu dos dois lados | D82 |
 | Endereço do sistema: subdomínio `portalcolaborador` | Caminho testado; a ligação é feita na implantação | D81 |
@@ -64,7 +64,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
-| Tutorial guiado do CCA Champions e de todas as telas | Cinco assuntos novos e mais passos nos outros, conforme o cargo; à espera da aprovação da publicação | D93 |
+| Tutorial guiado do CCA Champions e de todas as telas | Cinco assuntos novos e mais passos nos outros, conforme o cargo; publicado em 30/12/2026 com a bateria completa aprovada | D93 |
 | Som ligado a cada entrada, tocando se houver pedido pendente; solicitações no tutorial | O som volta ligado ao entrar e toca uma vez com o número de pendentes; assunto novo no tutorial, conforme o cargo; publicado em 30/12/2026 com a bateria completa aprovada | D92 |
 | Som das solicitações como o do vídeo enviado | Notas, tempos e volumes medidos no vídeo e recriados pelo navegador; publicado em 30/12/2026 com a bateria completa aprovada | D91 |
 | Solicitações no dashboard, como um help desk, com som | Pedido de impressão, material ou outro assunto para um setor, com situação, mensagens e os números de pendentes, em andamento e realizadas; aprovado pela escola | D89 |
