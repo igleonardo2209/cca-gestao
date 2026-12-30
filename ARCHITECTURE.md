@@ -58,7 +58,7 @@ backend/
   src/main/resources/db/migration/
 infra/                    containers, pipelines, backup e restauração
 docs/                     análise, design system, modelo de dados, manuais
-site/                     site de divulgação, independente do sistema (D82); na versão oficial, o sistema fica em /painelcolaborador (D81)
+site/                     site de divulgação, independente do sistema (D82); na versão oficial, o sistema fica no subdomínio painelcolaborador (D81)
 ```
 
 Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,
