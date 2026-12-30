@@ -37,7 +37,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   await Promise.all(
     [
       [1366, 800],
-      [1310, 800],
+      [1345, 800],
       [1180, 800],
       [768, 1024],
       [360, 740],
@@ -85,7 +85,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       );
       const altura = await p.evaluate(() => document.querySelector('.topo').offsetHeight);
       conferir(altura < 90, `${t}cabeçalho quebrou em linhas (${altura}px)`);
-      if (width < 1300) {
+      if (width < 1340) {
         await p.click('#abrir-menu');
         await p.click('#menu a[href="#cursos"]');
         conferir(!(await p.locator('#menu').isVisible()), t + 'menu não fechou');
@@ -93,6 +93,11 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       conferir(
         !(await p.locator('#entrar').isVisible()) && (await p.locator('#sem-sistema').isVisible()),
         t + 'botão do sistema sem endereço',
+      );
+      conferir(
+        (await p.locator('#secretaria').isVisible()) &&
+          !(await p.locator('#entrar-aluno').isVisible()),
+        t + 'painel do aluno sem endereço',
       );
       await p.click('#mensagem button');
       conferir(await p.locator('#erro-nome').isVisible(), t + 'aceitou sem nome');
@@ -121,7 +126,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       await c2.route('**/contato.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
-          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:'Segunda a sexta',instagram:'exemplo',sistema:'https://sistema.exemplo.com/entrar'}`,
+          body: `window.CCA_CONTATO={whatsapp:'5511955550123',telefone:'(11) 5555-0123',email:'a@exemplo.com',endereco:'Rua Exemplo, 1',horario:'Segunda a sexta',instagram:'exemplo',sistema:'https://sistema.exemplo.com/entrar',aluno:'https://aluno.exemplo.com'}`,
         }),
       );
       await c2.route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
@@ -129,6 +134,13 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       conferir(!(await q.locator('#previa').isVisible()), t + 'aviso com tudo preenchido');
       conferir((await q.locator('#dados-contato a').count()) === 5, t + 'faltou contato');
       await q.fill('#nome', 'Ana & Bia');
+      conferir(
+        (await q.locator('#menu [data-aluno]').getAttribute('href')) ===
+          'https://aluno.exemplo.com' &&
+          (await q.locator('#entrar-aluno').isVisible()) &&
+          !(await q.locator('#sem-aluno').isVisible()),
+        t + 'painel do aluno com endereço',
+      );
       const links = await q.locator('[data-sistema]').evaluateAll((l) => l.map((a) => a.href));
       conferir(
         links.length === 2 && links.every((x) => x === 'https://sistema.exemplo.com/entrar'),

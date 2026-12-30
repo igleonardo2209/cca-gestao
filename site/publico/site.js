@@ -78,6 +78,11 @@
     id('entrar').hidden = false;
     id('sem-sistema').hidden = true;
   }
+  if (c.aluno) {
+    for (const a of document.querySelectorAll('[data-aluno]')) a.href = c.aluno;
+    for (const x of ['entrar-aluno', 'aluno-pronto']) id(x).hidden = false;
+    for (const x of ['secretaria', 'sem-aluno']) id(x).hidden = true;
+  }
 
   // Botões do WhatsApp: com o número, abrem a conversa; sem ele, levam ao contato.
   const conversa = (texto) => `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(texto)}`;

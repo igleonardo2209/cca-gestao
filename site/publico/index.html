@@ -45,9 +45,15 @@
       <nav id="menu" aria-label="Principal">
         <a href="#cursos">Cursos</a>
         <a href="#aulas">Aulas</a>
-        <a href="#notas">Acompanhamento</a>
+        <a href="#notas">Notas</a>
         <a href="#comecar">Como começar</a>
-        <a class="equipe" href="#colaborador" data-sistema
+        <a class="equipe" href="#aluno" data-aluno
+          ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3L1 9l11 6 9-4.900V17h2V9L12 3zM5 13.200V17c0 1.700 3.100 4 7 4s7-2.300 7-4v-3.800l-7 3.800-7-3.800z"
+            /></svg
+          >Painel do aluno</a
+        ><a class="equipe" href="#colaborador" data-sistema
           ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.600-9 6v2h18v-2c0-3.400-4-6-9-6z"
@@ -729,19 +735,48 @@
         </form>
       </section>
 
-      <section id="colaborador" class="faixa colaborador" aria-labelledby="titulo-colaborador">
-        <div>
-          <h2 id="titulo-colaborador">Painel do colaborador</h2>
-          <p>
-            Para professores, secretaria, coordenação e direção. Entre com o seu login da escola.
-          </p>
-          <p id="sem-sistema">
-            O endereço do sistema ainda não foi informado. O botão de entrar aparece aqui.
-          </p>
-        </div>
-        <a id="entrar" class="botao claro" href="#colaborador" data-sistema hidden
-          >Entrar no sistema</a
-        >
+      <section class="faixa paineis" aria-label="Painéis">
+        <article id="aluno">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3L1 9l11 6 9-4.900V17h2V9L12 3zM5 13.200V17c0 1.700 3.100 4 7 4s7-2.300 7-4v-3.800l-7 3.800-7-3.800z"
+            />
+          </svg>
+          <div>
+            <h2>Painel do aluno</h2>
+            <p id="aluno-pronto" hidden>Entre com o seu acesso de aluno.</p>
+            <p id="sem-aluno">
+              Em preparação. Por enquanto, fale com a secretaria sobre notas, faltas e horários.
+            </p>
+          </div>
+          <a id="entrar-aluno" class="botao claro" href="#aluno" data-aluno hidden
+            >Entrar como aluno</a
+          >
+          <a
+            id="secretaria"
+            class="botao claro"
+            href="#contato"
+            data-whats="Sou aluno da CCA e preciso falar com a secretaria."
+            >Falar com a secretaria</a
+          >
+        </article>
+        <article id="colaborador">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.600-9 6v2h18v-2c0-3.400-4-6-9-6z"
+            />
+          </svg>
+          <div>
+            <h2>Painel do colaborador</h2>
+            <p>Para professores, secretaria, coordenação e direção.</p>
+            <p id="sem-sistema">
+              O endereço do sistema ainda não foi informado. O botão de entrar aparece aqui.
+            </p>
+          </div>
+          <a id="entrar" class="botao claro" href="#colaborador" data-sistema hidden
+            >Entrar no sistema</a
+          >
+        </article>
       </section>
     </main>
 

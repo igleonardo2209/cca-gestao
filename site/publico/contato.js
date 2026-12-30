@@ -16,4 +16,6 @@ window.CCA_CONTATO = {
   instagram: '',
   // Tela de entrada do sistema, para o Painel do colaborador. Exemplo: 'https://sistema.exemplo.com.br/entrar'
   sistema: '',
+  // Entrada do painel do aluno, quando existir. Vazio, a página diz que está em preparação.
+  aluno: '',
 };
