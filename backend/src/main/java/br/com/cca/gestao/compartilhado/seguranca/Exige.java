@@ -13,4 +13,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Exige {
   String value();
+
+  /** Só para quem tem a permissão em todas as turmas. */
+  boolean todasTurmas() default false;
 }

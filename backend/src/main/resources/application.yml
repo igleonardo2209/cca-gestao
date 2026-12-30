@@ -21,8 +21,11 @@ spring:
       fail-on-unknown-properties: true
       fail-on-null-for-primitives: true
     factory.constraints.read:
-      max-document-length: 1000000
+      max-document-length: 2000000 # mil alunos importados de uma vez
       max-nesting-depth: 20
+  servlet.multipart:
+    max-file-size: 3MB
+    max-request-size: 3MB
   web.resources.add-mappings: false
   web.error.include-message: never
 server:
@@ -30,7 +33,7 @@ server:
   shutdown: graceful
   # "native" só quando houver um proxy próprio na frente; senão qualquer um inventaria o endereço de rede.
   forward-headers-strategy: ${CCA_PROXY:none}
-  tomcat.max-swallow-size: 2MB
+  tomcat.max-swallow-size: 4MB
 management:
   endpoints.web.exposure.include: health
   endpoint.health:

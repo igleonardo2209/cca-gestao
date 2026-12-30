@@ -4,7 +4,9 @@ import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityManagerFactory;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import org.hibernate.collection.spi.PersistentCollection;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.event.service.spi.EventListenerRegistry;
 import org.hibernate.event.spi.EventType;
@@ -60,7 +62,10 @@ class OuvinteDoBanco
     String[] nomes = e.getPersister().getPropertyNames();
     for (int i = 0; i < nomes.length; i++) {
       CampoAuditado c =
-          Comparador.comparar(campo(e.getEntity(), nomes[i]), e.getOldState()[i], e.getState()[i]);
+          Comparador.comparar(
+              campo(e.getEntity(), nomes[i]),
+              comoEstavaNoBanco(e.getOldState()[i]),
+              comoEstaAgora(e.getState()[i]));
       if (c != null) campos.add(c);
     }
     if (!campos.isEmpty()) auditoria.registrar(Auditoria.Acao.ALTEROU, a.registro(), campos);
@@ -74,6 +79,22 @@ class OuvinteDoBanco
   /** Na criação e na exclusão basta o registro; os campos estão nele ou deixaram de existir. */
   private void simples(Auditoria.Acao acao, Object entidade) {
     if (entidade instanceof Auditavel a) auditoria.registrar(acao, a.registro(), List.of());
+  }
+
+  /** A lista é o mesmo objeto antes e depois; o que veio do banco fica na cópia do Hibernate. */
+  private static Object comoEstavaNoBanco(Object v) {
+    if (!(v instanceof PersistentCollection<?> c)) return v;
+    // Lista que ninguém leu não mudou: não vale uma consulta só para dizer isso.
+    if (!c.wasInitialized()) return c;
+    return c.getStoredSnapshot() instanceof Collection<?> l ? new ArrayList<>(l) : List.of();
+  }
+
+  private static Object comoEstaAgora(Object v) {
+    return v instanceof PersistentCollection<?> c
+            && c.wasInitialized()
+            && v instanceof Collection<?> l
+        ? new ArrayList<>(l)
+        : v;
   }
 
   private static Field campo(Object entidade, String nome) {

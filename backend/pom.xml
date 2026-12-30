@@ -31,6 +31,9 @@
     <!-- Argon2id, usado pelo Spring Security. -->
     <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>1.87</version></dependency>
 
+    <!-- Planilhas de importação: só lê e escreve células, sem macro nem fórmula externa. -->
+    <dependency><groupId>org.dhatim</groupId><artifactId>fastexcel</artifactId><version>0.20.4</version></dependency>
+    <dependency><groupId>org.dhatim</groupId><artifactId>fastexcel-reader</artifactId><version>0.20.4</version></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><version>1.5.1</version><scope>test</scope></dependency>
     <!-- PostgreSQL de verdade nos testes, sem instalar nada nem depender de Docker. -->

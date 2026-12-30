@@ -2,6 +2,7 @@ package br.com.cca.gestao.compartilhado.valor;
 
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 
@@ -27,6 +28,18 @@ public final class Datas {
     } catch (DateTimeParseException e) {
       throw Falha.invalido();
     }
+  }
+
+  public static boolean valida(String texto) {
+    try {
+      return ler(texto) != null;
+    } catch (Falha e) {
+      return false;
+    }
+  }
+
+  public static int idade(LocalDate nascimento) {
+    return Period.between(nascimento, hoje()).getYears();
   }
 
   public static LocalDate obrigatoria(String texto) {

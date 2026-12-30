@@ -9,7 +9,7 @@
 | 3. Frontend acadêmico | Pronta com dados simulados; o que depende de outros módulos está listado abaixo |
 | 4. Frontend administrativo | Pronta com dados simulados, aprovada |
 | 5. Validação do frontend | Aprovada para começar o servidor; comentários da escola continuam entrando (`docs/VALIDACAO_FRONTEND.md`) |
-| 6. Backend | Em andamento (`backend/`, branch `claude/fase-6`). Pronto: acesso, todos os cargos e permissões, conta da TV e auditoria (D49, D94); livros e avaliações (D95); professores, funcionários e ausências (D96). Próximo: alunos e responsáveis. As telas seguem na API simulada até a Fase 7 |
+| 6. Backend | Em andamento (`backend/`, branch `claude/fase-6`). Pronto: acesso, todos os cargos e permissões, conta da TV e auditoria (D49, D94); livros e avaliações (D95); professores, funcionários e ausências (D96); alunos, responsáveis, anotações e importação de planilha (D97). Próximo: turmas, horários e ano letivo. As telas seguem na API simulada até a Fase 7 |
 | 7 a 10 | Não iniciadas |
 
 ## Fase 4

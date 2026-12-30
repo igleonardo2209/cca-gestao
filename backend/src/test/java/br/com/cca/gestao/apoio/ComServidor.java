@@ -39,10 +39,12 @@ public abstract class ComServidor {
             """
             SET session_replication_role = replica;
             TRUNCATE auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
-              movimento, ausencia, usuario, colaborador, configuracao RESTART IDENTITY CASCADE;
+              movimento, ausencia, anotacao, nivelamento, percurso, aluno_responsavel, aluno,
+              responsavel, usuario, colaborador, configuracao RESTART IDENTITY CASCADE;
             RESET session_replication_role;
             """)
         .update();
+    dono.sql("ALTER SEQUENCE aluno_codigo_seq RESTART").update();
     // Os livros da escola vêm da migration; os testes só mexem nos que criam.
     dono.sql(
             """
@@ -59,7 +61,11 @@ public abstract class ComServidor {
 
   /** Cria a pessoa e o acesso, já com senha definitiva. Devolve o número do cadastro. */
   protected long pessoa(Cargo cargo, String nome) {
-    long id = semAcesso(nome, cargo.daAula() ? "PROFESSOR" : cargo == Cargo.PAINEL ? "PAINEL" : "FUNCIONARIO", cargo.name());
+    long id =
+        semAcesso(
+            nome,
+            cargo.daAula() ? "PROFESSOR" : cargo == Cargo.PAINEL ? "PAINEL" : "FUNCIONARIO",
+            cargo.name());
     dono.sql(
             """
             INSERT INTO usuario (colaborador_id, cargo, email, senha_hash, senha_desde, provisoria,

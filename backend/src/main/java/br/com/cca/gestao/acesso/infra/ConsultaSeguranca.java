@@ -117,10 +117,13 @@ public class ConsultaSeguranca {
         .sql(
             """
             SELECT a.*, a.campos::text AS mudancas, coalesce(q.nome, 'Servidor') AS por,
-              p.nome || ' (' || p.codigo || ')' AS pessoa
+              coalesce(p.nome || ' (' || p.codigo || ')', al.nome || ' (' || al.codigo || ')', re.nome)
+                AS pessoa
             FROM auditoria a
             LEFT JOIN usuario u ON u.id = a.usuario_id LEFT JOIN colaborador q ON q.id = u.colaborador_id
             LEFT JOIN colaborador p ON a.pessoa_tipo = 'equipe' AND p.id = a.pessoa_id
+            LEFT JOIN aluno al ON a.pessoa_tipo = 'alunos' AND al.id = a.pessoa_id
+            LEFT JOIN responsavel re ON a.pessoa_tipo = 'responsaveis' AND re.id = a.pessoa_id
             ORDER BY a.id DESC LIMIT
             """
                 + LIMITE)

@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
@@ -37,11 +38,33 @@ public class Cliente {
   public Resposta pedir(String metodo, String rota, Object corpo) {
     String texto =
         corpo == null ? "" : corpo instanceof String s ? s : JSON.writeValueAsString(corpo);
+    return mandar(
+        metodo,
+        rota,
+        "application/json",
+        texto.isEmpty() ? BodyPublishers.noBody() : BodyPublishers.ofString(texto));
+  }
+
+  /** Um arquivo de formulário, como o navegador envia. */
+  public Resposta enviar(String rota, String campo, byte[] arquivo) {
+    String inicio =
+        "--limite\r\nContent-Disposition: form-data; name=\""
+            + campo
+            + "\"; filename=\"a.xlsx\"\r\nContent-Type: application/octet-stream\r\n\r\n";
+    return mandar(
+        "POST",
+        rota,
+        "multipart/form-data; boundary=limite",
+        BodyPublishers.ofByteArrays(
+            List.of(inicio.getBytes(), arquivo, "\r\n--limite--\r\n".getBytes())));
+  }
+
+  private Resposta mandar(
+      String metodo, String rota, String tipo, HttpRequest.BodyPublisher conteudo) {
     var p =
         HttpRequest.newBuilder(URI.create(base + rota))
-            .method(
-                metodo, texto.isEmpty() ? BodyPublishers.noBody() : BodyPublishers.ofString(texto))
-            .header("Content-Type", "application/json")
+            .method(metodo, conteudo)
+            .header("Content-Type", tipo)
             .header("User-Agent", agente);
     if (!cookies.isEmpty())
       p.header(
@@ -60,7 +83,9 @@ public class Cliente {
       }
       String b = r.body();
       return new Resposta(
-          r.statusCode(), b.isEmpty() ? JSON.createObjectNode() : JSON.readTree(b), r);
+          r.statusCode(),
+          b.startsWith("{") || b.startsWith("[") ? JSON.readTree(b) : JSON.createObjectNode(),
+          r);
     } catch (IOException | InterruptedException e) {
       throw new IllegalStateException(e);
     }

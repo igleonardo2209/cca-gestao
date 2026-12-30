@@ -30,11 +30,18 @@ class ConferePermissao implements HandlerInterceptor {
       throw new Falha(403, "trocar_senha");
     if (basta != null && (basta.naTv() || u.cargo() != Cargo.PAINEL)) return true;
     Exige exige = rota.getMethodAnnotation(Exige.class);
-    if (exige == null && basta == null) LOG.error("Rota sem permissão declarada: {}", rota.getShortLogMessage());
-    if (exige == null || !u.pode(exige.value())) {
+    if (exige == null && basta == null)
+      LOG.error("Rota sem permissão declarada: {}", rota.getShortLogMessage());
+    if (exige == null || !cabe(exige, u)) {
       eventos.publishEvent(new AcessoNegado(u));
       throw new Falha(403, "sem_permissao");
     }
     return true;
+  }
+
+  private static boolean cabe(Exige exige, UsuarioAtual u) {
+    return exige.todasTurmas()
+        ? u.permissoes().get(exige.value()) == Alcance.TODOS
+        : u.pode(exige.value());
   }
 }

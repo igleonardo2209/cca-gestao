@@ -309,6 +309,6 @@ transferência no meio do ano; reabertura após o fechamento; último nível; re
 `cd backend && mvn test`. Liga um PostgreSQL de verdade, com os dois usuários da produção, e fala com o servidor por HTTP, com cookies.
 Cobre entrada, bloqueio com tentativas simultâneas, sessões, duas etapas (exemplos da RFC 6238), usuários, permissões de todas as rotas com cada cargo, auditoria, limites do usuário do banco, dados pessoais no registro e regras de arquitetura.
 
-Em 30/12/2026: 77 testes do servidor e 533 das regras das telas passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV e alerta de muitas fichas abertas.
+Em 30/12/2026: 88 testes do servidor e 533 das regras das telas passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. A ficha reduzida do professor só pode ser testada com o módulo das turmas.
 
 Em 28/12/2026, o servidor empacotado também foi usado pelas telas de produção no Chromium: primeira entrada, troca de senha, usuários, permissões, segurança e conta. As demais telas ainda não têm rota no servidor.

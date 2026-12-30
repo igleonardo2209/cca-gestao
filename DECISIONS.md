@@ -714,3 +714,10 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O motivo da ausência pode ser de saúde: a auditoria diz só que as ausências mudaram.
 - O histórico das fichas passou a ter uma tabela só (`movimento`).
 - **Falta ligar:** foto, turmas do professor e aviso de ausência, que dependem dos módulos de arquivos, turmas e notificações.
+
+### D97 — Alunos e responsáveis no servidor
+- Quem vê só as próprias turmas recebe a ficha sem CPF, endereço nem observação administrativa, e não abre a lista de responsáveis. Aluno fora do alcance responde como se não existisse. Enquanto o módulo das turmas não chega, o professor não vê nenhum aluno no servidor: na dúvida, nega.
+- Um cadastro por vez: duas pessoas salvando o mesmo aluno ao mesmo tempo não criam dois.
+- A planilha é lida no servidor (`fastexcel`), sem macro nem fórmula externa. Arquivo pequeno que cresce demais ao abrir é recusado. Na confirmação, tudo é conferido de novo, sem confiar no que a tela devolve.
+- A auditoria passou a registrar também mudança em listas ligadas à ficha, como os responsáveis, sem mostrar o conteúdo.
+- **Falta ligar:** foto, autorização de imagem, turmas, frequência e notas na ficha, que dependem dos módulos deles; e a anonimização, que vem com a LGPD.
