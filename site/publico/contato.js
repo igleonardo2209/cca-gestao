@@ -7,7 +7,7 @@ window.CCA_CONTATO = {
   whatsapp: '5561981937918',
   // Como deve ser lido. Exemplo: '(11) 5555-0123'
   telefone: '(61) 98193-7918',
-  // E-mail e Instagram já informados: entram junto com o domínio (D81).
+  // Entra quando a caixa existir no domínio ccaidiomas.com.br (D81).
   email: '',
   // Rua, número, bairro, cidade e estado.
   endereco: 'Qd 01 MR 06 Lote 29, Sobreloja, Setor Leste, Planaltina de Goiás, GO',
@@ -33,8 +33,8 @@ window.CCA_CONTATO = {
     { nome: 'Domingo', dias: [0], turnos: [] },
   ],
   // Só o nome do perfil, sem @.
-  instagram: '',
-  // Portal do colaborador: endereço do sistema. Fica vazio até a implantação, e sem ele o botão não aparece (D81).
+  instagram: 'ccaidiomasgo',
+  // Portal do colaborador: endereço do sistema, https://portalcolaborador.ccaidiomas.com.br. Fica vazio até a implantação, e sem ele o botão não aparece (D81).
   sistema: '',
   // Entrada do painel do aluno, quando existir. Vazio, a página diz que está em preparação.
   aluno: '',
