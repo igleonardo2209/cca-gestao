@@ -15,9 +15,9 @@ Dentro de `frontend/`:
 - `turmas-de-teste.spec.ts` testa o que o link da equipe abre: o cadastro da escola e uma turma de teste por livro.
 - `permissoes-api.spec.ts` confere cada operação com cada cargo.
 
-## Validação da escola, 29/12/2026
+## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com as turmas do professor em botões e a saudação conforme a hora:
+Última versão publicada no link da equipe, com uma turma de teste por livro (D76):
 
 | Verificação | Resultado |
 | --- | --- |
