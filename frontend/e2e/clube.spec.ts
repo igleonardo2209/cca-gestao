@@ -9,6 +9,8 @@ test('secretaria cria um encontro, marca a presença e os pontos vão para o Cha
   await semProblemas(page);
   await page.getByRole('button', { name: 'Novo encontro' }).click();
   const janela = page.getByRole('dialog');
+  // Ao terminar de abrir, a janela leva o cursor ao primeiro campo; texto digitado antes se perde.
+  await expect(janela.locator('input').first()).toBeFocused();
   await janela.getByLabel('Início').fill('20:00');
   await janela.getByLabel('Fim').fill('21:00');
   await janela.getByLabel('Tema (opcional)').fill('Festas juninas');

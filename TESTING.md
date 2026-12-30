@@ -17,7 +17,7 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com as solicitações entre a equipe e o som de aviso (D89):
+Última versão publicada no link da equipe, com o som das solicitações também no botão que o liga e desliga (D89):
 
 | Verificação | Resultado |
 | --- | --- |
@@ -25,7 +25,7 @@ Dentro de `frontend/`:
 | Navegador, computador, tablet e celular | 653 aprovados e 1 pulado |
 | Motor do Safari | 76 aprovados |
 
-Na bateria completa, "cada pessoa monta o seu dashboard" falhou nos três aparelhos porque ainda esperava "Alunos ativos" como primeiro cartão; agora o primeiro é "Solicitações". Só o teste mudou, e ele passou em 9 repetições e com o arquivo inteiro do dashboard.
+Na bateria completa, um teste da Conversation Club falhou uma vez, no computador: o encontro foi salvo sem o tema. Ao terminar de abrir, cerca de 0,13 s depois de aparecer, a janela leva o cursor ao primeiro campo, e o robô digitou o tema antes disso. Uma pessoa não digita tão rápido. O teste passou a esperar o cursor e foi repetido, sem falha.
 
 O som é conferido pelas notas que o navegador manda tocar. Ninguém ouviu ainda em um computador da escola.
 
