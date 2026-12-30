@@ -52,6 +52,7 @@ import { rotasChampions } from './champions';
 import { rotasClube } from './clube';
 import { rotasGerador } from './gerador';
 import { contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
+import { rotasSolicitacoes } from './solicitacoes';
 import { rotasThematic } from './thematic';
 import { comTurmasDeTeste, thematicsDeTeste } from './turmas-de-teste';
 import { rotasTv } from './tv';
@@ -219,6 +220,7 @@ function atenderPessoa(
     rotasChampions(b, metodo, url, corpo, exigir, u) ??
     rotasClube(b, metodo, url, corpo, exigir, u) ??
     rotasThematic(b, metodo, url, corpo, exigir, u) ??
+    rotasSolicitacoes(b, metodo, url, corpo, exigir, u) ??
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??

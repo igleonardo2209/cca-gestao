@@ -134,7 +134,7 @@ describe('quem já usava o link', () => {
     const n = lerBanco();
     expect(n.versao).toBe(VERSAO_BANCO);
     expect(n.turmas[0].nome).toBe('Mudada pela escola');
-    expect(n.cargos.COORDENACAO_PROFESSOR.permissoes).toEqual(['alunos:ver']);
+    expect(n.cargos.COORDENACAO_PROFESSOR.permissoes).toEqual(['alunos:ver', 'solicitacoes:ver']);
     expect(deTeste(n)).toHaveLength(20);
     n.turmas = n.turmas.filter((t) => !t.nome.startsWith('Teste '));
     guardar(n);

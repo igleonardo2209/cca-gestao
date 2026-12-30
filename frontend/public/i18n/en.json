@@ -44,7 +44,8 @@
     "champions": "CCA Champions",
     "gerador": "Document generator",
     "clube": "Conversation Club",
-    "thematic": "Thematic Class"
+    "thematic": "Thematic Class",
+    "solicitacoes": "Requests"
   },
   "menu": {
     "principal": "Main menu",
@@ -272,7 +273,8 @@
     "thematic_sem_unidade": "First choose the units where the grade counts.",
     "nota_da_thematic": "This grade comes from the Thematic Class and can only be changed there.",
     "pdf_tipo": "This file is not a PDF.",
-    "pdf_grande": "The PDF is over the 100 MB limit."
+    "pdf_grande": "The PDF is over the 100 MB limit.",
+    "solicitacao_mudou": "Someone else already changed this request. Refresh the page."
   },
   "tabela": {
     "buscar": "Search",
@@ -1428,7 +1430,8 @@
     "eventos": "Upcoming events",
     "andamento": "Class progress in the book",
     "notificacoes": "Notifications and alerts",
-    "comunicados": "Recent announcements"
+    "comunicados": "Recent announcements",
+    "solicitacoes": "Requests"
   },
   "anexos": {
     "titulo": "Attachments",
@@ -1608,7 +1611,8 @@
     "HOJE": "Today",
     "ONTEM": "Yesterday",
     "SEMANA": "Last 7 days",
-    "ANTES": "Earlier"
+    "ANTES": "Earlier",
+    "SOLICITACAO": "Requests"
   },
   "avisos": {
     "COMUNICADO": "New announcement: {{titulo}}",
@@ -1637,7 +1641,14 @@
     "CONTA_BLOQUEADA": "The account of {{nome}} was locked after 5 wrong passwords",
     "PERMISSOES": "{{por}} changed the permissions of the {{cargo}} role",
     "ALERTA_SEGURANCA": "There is a new security alert to handle",
-    "REPOSICAO": "Make-up lesson with you: {{aluno}}, on {{data}}, at {{hora}}"
+    "REPOSICAO": "Make-up lesson with you: {{aluno}}, on {{data}}, at {{hora}}",
+    "SOLICITACAO_NOVA": "{{nome}} asked: {{pedido}}",
+    "SOLICITACAO_URGENTE": "Urgent. {{nome}} asked: {{pedido}}",
+    "SOLICITACAO_ANDAMENTO": "{{nome}} started working on: {{pedido}}",
+    "SOLICITACAO_CONCLUIDA": "Request completed: {{pedido}}",
+    "SOLICITACAO_RECUSADA": "Request declined: {{pedido}}",
+    "SOLICITACAO_CANCELADA": "{{nome}} cancelled: {{pedido}}",
+    "SOLICITACAO_MENSAGEM": "Message from {{nome}}: {{pedido}}"
   },
   "usuarios": {
     "descricao": "Who can sign in and with which role.",
@@ -1771,7 +1782,8 @@
     "clube:marcar": "Create Conversation Club sessions and take attendance",
     "so_proprias": "Only in classes the person teaches",
     "thematic:ver": "View Thematic Class",
-    "thematic:marcar": "Set Thematic Class days, theme and units"
+    "thematic:marcar": "Set Thematic Class days, theme and units",
+    "solicitacoes:ver": "Make and follow requests"
   },
   "historico": {
     "titulo": "Change history",
@@ -2335,7 +2347,10 @@
     "c_criatividade": "Creativity",
     "c_capricho": "Care",
     "c_pdf": "Book PDF",
-    "c_provasPdf": "Test PDFs"
+    "c_provasPdf": "Test PDFs",
+    "c_copias": "Copies",
+    "c_urgente": "Urgent",
+    "c_assunto": "Subject"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2454,7 +2469,8 @@
     "S_champions": "CCA Champions",
     "S_pedidos_livros": "Requested books",
     "S_clube": "Conversation Club",
-    "S_thematic": "Thematic Class"
+    "S_thematic": "Thematic Class",
+    "S_solicitacoes": "Requests made"
   },
   "tutorial": {
     "ver": "Help center",
@@ -3110,5 +3126,89 @@
     "qual_data": "Thematic date",
     "sem_horario": "Classes with no schedule: {{n}}",
     "sem_horario_ajuda": "The system does not know their lesson days. Check before selecting, or add the schedule to the class."
+  },
+  "solicitacoes": {
+    "descricao": "Ask for printing, materials or help, and follow it until it is done.",
+    "nova": "New request",
+    "nova_descricao": "The recipient is notified right away, with a sound.",
+    "ver_todas": "See requests",
+    "para_atender": "To handle",
+    "minhas": "My requests",
+    "outros_setores": "Other departments",
+    "fila_vazia": "No requests waiting.",
+    "convite": "Need a printed test or some material? Ask here.",
+    "abertas": "Open",
+    "encerradas": "Closed",
+    "sem_abertas": "No open requests.",
+    "ABERTA": "New",
+    "ANDAMENTO": "In progress",
+    "CONCLUIDA": "Completed",
+    "RECUSADA": "Declined",
+    "CANCELADA": "Cancelled",
+    "para_SECRETARIA": "To the office",
+    "para_COORDENACAO": "To the coordination",
+    "para_DIRECAO": "To the management",
+    "n_copias": "Copies: {{n}}",
+    "ate": "By {{data}}",
+    "atrasada": "Overdue: was due {{data}}",
+    "urgente": "Urgent",
+    "e_urgente": "This is urgent",
+    "o_que": "What do you need?",
+    "tipo_PROVA": "Print a test",
+    "tipo_PAGINAS": "Print book pages",
+    "tipo_MATERIAL": "Ask for materials",
+    "tipo_OUTRO": "Something else",
+    "titulo_PROVA": "Print test {{prova}} · {{livro}}",
+    "titulo_PAGINAS": "Print pages {{paginas}} · {{livro}}",
+    "titulo_MATERIAL": "Materials: {{assunto}}",
+    "titulo_OUTRO": "{{assunto}}",
+    "copias": "Number of copies",
+    "assunto": "Subject",
+    "para": "To",
+    "turma": "Class (optional)",
+    "sem_turma": "None",
+    "prazo": "Needed by",
+    "detalhe": "Details",
+    "enviar": "Send request",
+    "enviada": "Request sent.",
+    "falta_livro": "Choose the book.",
+    "falta_copias": "Enter 1 to {{n}} copies.",
+    "falta_paginas": "Enter the pages, like 1, 3, 5-8.",
+    "falta_assunto": "Enter the subject.",
+    "prazo_passado": "Choose today or a future date.",
+    "sem_pdf": "The PDF is not in the system yet. The request can still be sent.",
+    "pedir_impressao": "Ask for printing",
+    "numero": "Request no. {{n}}",
+    "pedido": "Request",
+    "quem": "Requested by",
+    "abrir_imprimir": "Open and print",
+    "abrir_gerador": "Open in generator",
+    "comecar": "Start working on it",
+    "concluir": "Complete",
+    "recusar": "Decline",
+    "motivo": "Why can it not be done?",
+    "confirmar_recusa": "Decline request",
+    "cancelar": "Cancel request",
+    "cancelar_titulo": "Cancel this request?",
+    "cancelar_texto": "Whoever was handling it will be notified.",
+    "conversa": "Progress and messages",
+    "mensagem": "Write a message",
+    "enviar_mensagem": "Send message",
+    "mensagem_enviada": "Message sent.",
+    "passo_ABERTA": "made the request",
+    "passo_ANDAMENTO": "started working on it",
+    "passo_CONCLUIDA": "completed it",
+    "passo_RECUSADA": "declined it",
+    "passo_CANCELADA": "cancelled it",
+    "passo_MENSAGEM": "wrote",
+    "feito_ANDAMENTO": "Request in progress.",
+    "feito_CONCLUIDA": "Request completed.",
+    "feito_RECUSADA": "Request declined.",
+    "feito_CANCELADA": "Request cancelled.",
+    "chegou": "New request from {{nome}}.",
+    "chegou_urgente": "Urgent request from {{nome}}.",
+    "som_ligado": "Sound on",
+    "som_desligado": "Sound off",
+    "sem_pdf_atender": "The PDF is not in the system yet. Upload it in the generator or print from the school file."
   }
 }

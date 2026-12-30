@@ -12,6 +12,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { mdiCheckCircle } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
@@ -52,6 +53,7 @@ const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
     MatFormFieldModule,
     MatInputModule,
     Miniatura,
+    RouterLink,
     TranslocoDirective,
   ],
   templateUrl: './paginas-do-livro.html',
@@ -61,11 +63,14 @@ export class PaginasDoLivro {
   private readonly servico = inject(PdfDoLivroService);
   private readonly avisos = inject(AvisosService);
   protected readonly podeEnviar = inject(SessaoService).pode('materiais:editar');
+  /** Quem envia os PDFs é quem imprime; os outros podem pedir. */
+  protected readonly podePedir = !this.podeEnviar && inject(SessaoService).pode('solicitacoes:ver');
   protected readonly iconeMarcada = mdiCheckCircle;
   protected readonly quais: Quais[] = ['todas', 'pares', 'impares'];
 
   readonly tipo = input<TipoEnviado>('livro');
   readonly provaInicial = input<string | null>(null);
+  readonly paginasIniciais = input('');
   readonly livros = input.required<LivroDoGerador[]>();
   readonly inicial = input<number | null>(null);
   readonly enviou = output<PdfRecebido>();
@@ -123,7 +128,11 @@ export class PaginasDoLivro {
     );
   });
   /** Prova costuma sair inteira; do livro, só o que se escolher. */
-  private deInicio = (): number[] => (this.tipo() === 'provas' ? intervalo(1, this.ultima()) : []);
+  private deInicio = (): number[] => {
+    if (this.tipo() === 'provas') return intervalo(1, this.ultima());
+    const pedidas = this.livroId() === this.inicial() ? this.paginasIniciais() : '';
+    return lerPaginas(pedidas, this.ultima()) ?? [];
+  };
   protected readonly marcadas = linkedSignal<unknown, ReadonlySet<number>>({
     source: this.pronto,
     computation: () => new Set(this.deInicio()),
@@ -152,6 +161,10 @@ export class PaginasDoLivro {
     });
   }
 
+  protected readonly pedido = computed(() => ({
+    livro: this.livroId(),
+    ...(this.prova() ? { prova: this.prova() } : { paginas: this.texto() }),
+  }));
   protected async enviar(campo: HTMLInputElement): Promise<void> {
     const [arquivo, livro, prova] = [campo.files?.[0], this.livro(), this.prova()];
     campo.value = '';

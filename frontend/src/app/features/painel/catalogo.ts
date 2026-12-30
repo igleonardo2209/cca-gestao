@@ -28,6 +28,7 @@ export const CATALOGO: ItemCatalogo[] = [
     tamanhos: ['G', 'M'],
     pode: (s) => s.pode('chamada:registrar') && !s.alcancaTodos('chamada:registrar'),
   },
+  { id: 'solicitacoes', tamanhos: ['G', 'M'], pode: (s) => s.pode('solicitacoes:ver') },
   numero('ativos'),
   numero('inativos', (s) => s.alcancaTodos('alunos:ver')),
   numero('turmas_ativas'),

@@ -212,6 +212,16 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
     const conta = b.usuarios.find((x) => x.colaboradorId === id);
     if (conta)
       incluir('acesso', ['email', 'cargo', 'ativo'], [[conta.email, conta.cargo, conta.ativo]]);
+    incluir(
+      'solicitacoes',
+      ['data', 'conteudo'],
+      b.solicitacoes
+        .filter((s) => s.autorId === id)
+        .map((s) => [
+          s.em.slice(0, 10),
+          [s.assunto, s.prova, s.paginas, s.detalhe].filter(Boolean).join(' · '),
+        ]),
+    );
     return secoes;
   }
   const a = b.alunos.find((x) => x.id === id)!;

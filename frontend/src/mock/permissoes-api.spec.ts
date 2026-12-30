@@ -241,6 +241,12 @@ PUT /clube/1                                     DCSP
 DELETE /clube/1                                  DCSP
 PUT /clube/1/presencas/1                         DCSP
 DELETE /clube/1/presencas/1                      DCSP
+GET /solicitacoes                                DCSP
+POST /solicitacoes                               DCSP
+GET /solicitacoes/opcoes                         DCSP
+GET /solicitacoes/1                              DSP
+PUT /solicitacoes/1/situacao                     DS
+POST /solicitacoes/1/mensagens                   DSP
 GET /thematic                                    DCSP
 POST /thematic                                   DCSP
 GET /thematic/1                                  DCSP
@@ -281,6 +287,16 @@ function tentar(op: string, conta?: string): string {
     ...{ id: i + 1, turmaId, ciclo: null, data: '2026-01-01', tema: '', provas: [], notas: [] },
     ...{ por: 'Teste', em: '' },
   }));
+  // Do professor para a secretaria.
+  const professor = b.usuarios.find((x) => x.email === 'professor@demo.example')!;
+  b.solicitacoes = [
+    {
+      ...{ id: 1, autorId: professor.colaboradorId, por: professor.nome, em: '', historico: [] },
+      ...{ tipo: 'OUTRO', setor: 'SECRETARIA', livroId: null, prova: null, paginas: '' },
+      ...{ copias: null, turmaId: null, assunto: 'Teste', detalhe: '', prazo: null },
+      ...{ urgente: false, situacao: 'ABERTA' },
+    },
+  ];
   const [metodo, modelo, acao] = op.split(/[ #]/);
   const turma = b.turmas.find((t) => t.id === Number(/turmas\/(\d+)/.exec(modelo)?.[1]));
   const url = modelo
@@ -298,6 +314,7 @@ function tentar(op: string, conta?: string): string {
     // Fora do alcance responde "não encontrado", para não revelar que existe.
     const { status } = e as { status?: number };
     if (status === 401 || status === 403) return String(status);
+    if (status === 404 && /solicitacoes/.test(url)) return '404';
     if (status === 404 && conta === 'professor' && /turmas\/[456]|alunos\/5|thematic\/2/.test(url))
       return '404';
   }

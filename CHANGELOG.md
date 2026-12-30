@@ -17,6 +17,12 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### Solicitações
+- Novo cartão no dashboard e página própria para pedir impressão de prova, páginas do livro, material ou outra coisa à secretaria, à coordenação ou à direção.
+- Quem recebe é avisado com som, no sino e no cartão; o som pode ser desligado. Quem pediu acompanha a situação e troca mensagens no próprio pedido.
+- "Pedir impressão" no gerador, para quem não envia os PDFs, e "Abrir e imprimir" no pedido, já com o livro e a prova escolhidos.
+- As notificações passam a ser conferidas também com a aba em segundo plano.
+
 ### Provas em PDF
 - Um lugar para o PDF de cada prova no perfil do livro, na mesma divisão do boletim: 8 no Interchange, 12 no Passages, e assim por diante.
 - Novo documento "Provas" no gerador: escolhe o livro e as unidades, confere as páginas e imprime. Mostra quantas provas de cada livro já foram enviadas.

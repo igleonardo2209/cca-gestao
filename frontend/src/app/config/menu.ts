@@ -15,6 +15,7 @@ import {
   mdiFileSign,
   mdiForumOutline,
   mdiHumanMaleBoard,
+  mdiHeadset,
   mdiImageMultipleOutline,
   mdiPalette,
   mdiPencilOutline,
@@ -49,7 +50,13 @@ const item = (id: string, icone: string, fase: 3 | 4, disponivel = false): ItemM
 });
 
 export const MENU: GrupoMenu[] = [
-  { id: 'inicio', itens: [item('dashboard', mdiViewDashboard, 3, true)] },
+  {
+    id: 'inicio',
+    itens: [
+      item('dashboard', mdiViewDashboard, 3, true),
+      item('solicitacoes', mdiHeadset, 4, true),
+    ],
+  },
   {
     id: 'pessoas',
     itens: [

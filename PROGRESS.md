@@ -41,6 +41,8 @@ Gerador de documentos da escola e cadastro das 46 turmas (D71).
 Horários da escola toda em três visões: semana, dia e professor (D84).
 A nota da Thematic Class dá os pontos da apresentação no Champions, e um histórico mostra de onde veio cada ponto, com todas as turmas para todos os cargos (D85). O CCA Champions abre com "Como pontuar" e o histórico de todas as turmas, e "Lançar pontos" tem página própria.
 
+Solicitações entre a equipe, com cartão no dashboard e som (D89). Entre computadores diferentes, só com o servidor (Fase 7).
+
 Matrícula e rematrícula com contrato (D68), reposição de aula (D66) e tarefa de casa com nota no boletim (D58, D60).
 
 O CCA Champions tinha sido adiado (D43) e voltou com os painéis (D70).

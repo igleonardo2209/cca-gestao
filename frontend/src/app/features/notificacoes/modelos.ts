@@ -7,10 +7,13 @@ export const TIPOS_AVISO = [
   'PLANEJAMENTO',
   'APROVACAO',
   'REGISTRO',
+  'SOLICITACAO',
 ] as const;
 export type TipoAviso = (typeof TIPOS_AVISO)[number];
-/** Comunicado é para toda a equipe: não dá para desligar. */
-export const TIPOS_OPCIONAIS: TipoAviso[] = TIPOS_AVISO.filter((t) => t !== 'COMUNICADO');
+/** Comunicado é para toda a equipe, e solicitação espera uma resposta: não dá para desligar. */
+export const TIPOS_OPCIONAIS: TipoAviso[] = TIPOS_AVISO.filter(
+  (t) => t !== 'COMUNICADO' && t !== 'SOLICITACAO',
+);
 
 export interface Notificacao {
   id: number;
@@ -23,8 +26,8 @@ export interface Notificacao {
   em: string;
   lida: boolean;
 }
-/** Comunicado urgente vai para o começo do sino, para não se perder entre os outros. */
-export const urgente = (n: Notificacao): boolean => n.texto === 'COMUNICADO_URGENTE';
+/** O que é urgente vai para o começo do sino, para não se perder entre os outros. */
+export const urgente = (n: Notificacao): boolean => /_URGENTE$/.test(n.texto);
 /** No sino: as não lidas, com as urgentes antes, e as últimas já lidas no espaço que sobrar. */
 export function paraSino(itens: Notificacao[], max = 6): Notificacao[] {
   const peso = (n: Notificacao) => (n.lida ? 0 : urgente(n) ? 2 : 1);

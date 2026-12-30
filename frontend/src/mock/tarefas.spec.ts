@@ -378,6 +378,7 @@ describe('observações do professor sobre o aluno', () => {
       'gerador:editar',
       'clube:ver',
       'clube:marcar',
+      'solicitacoes:ver',
     ]);
     expect(b.cargos.COORDENACAO.permissoes).toEqual([
       'turmas:ver',
@@ -390,6 +391,7 @@ describe('observações do professor sobre o aluno', () => {
       'clube:marcar',
       'thematic:ver',
       'thematic:marcar',
+      'solicitacoes:ver',
     ]);
     expect(chamar('GET', `turmas/1/aulas/${HOJE}`).tarefaAnterior).toBeNull();
     expect(chamar<Aluno>('GET', 'alunos/1').notas[0].tarefas).toBeNull();
@@ -465,6 +467,7 @@ describe('observações do professor sobre o aluno', () => {
       'gerador:editar',
       'clube:ver',
       'clube:marcar',
+      'solicitacoes:ver',
     ]);
     for (const id of [7, 8]) {
       expect(infantil(b, id).ativo).toEqual(infantil(bancoDeExemplos(), id).ativo);

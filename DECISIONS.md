@@ -648,3 +648,13 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A quantidade não é digitada: vem da mesma divisão do boletim (`provasDoLivro`). Interchange tem 8 (de 2 em 2), Passages 12, Espacio Joven 6. Pippa and Pop não tem prova e a tela diz isso. Se a divisão mudar, as lacunas mudam junto, e a prova enviada antes continua no perfil, marcada como fora do boletim atual, para ser removida.
 - Vale para a prova o que já valia para o livro (D87): quem edita os materiais envia, troca e remove; quem usa o gerador, professores inclusive, vê e imprime; só PDF, até 100 MB e só com autorização para copiar. A prova abre com todas as páginas marcadas, porque costuma sair inteira.
 - No servidor (Fase 7): `GET/PUT/DELETE /api/livros/{id}/provas/{lacuna}`, no mesmo bucket privado, com registro de quem enviou, removeu e abriu.
+
+### D89 · Solicitações entre a equipe, com som
+- Pedido da escola em 30/12/2026: um cartão no dashboard, como um help desk, em que o professor pede, por exemplo, a impressão de uma prova, e a secretaria recebe na hora, com som.
+- Quatro tipos: prova, páginas do livro, material e outro assunto. Vai para um setor (secretaria, coordenação ou direção), e não para uma pessoa: qualquer pessoa do setor atende. Os dois perfis de coordenação recebem o que é da coordenação.
+- Todos os cargos podem pedir. Vê o pedido quem fez e o setor que recebe; a direção vê e atende todos. Para os outros, o pedido não existe (404).
+- Situações: nova, em andamento, concluída, recusada (com motivo) e cancelada (só por quem pediu). Pedido encerrado não reabre; faz-se outro.
+- O som toca uma vez por aviso novo, em qualquer página, só para quem recebe. Cada pessoa pode desligar o seu. O navegador só permite som depois do primeiro clique na página; se o pedido chegar antes, toca nesse clique.
+- O aviso de solicitação não pode ser desligado nas notificações, como o de comunicado, porque alguém espera resposta.
+- **Limite da demonstração:** os dados ficam em um navegador só. O pedido feito em um computador não chega a outro; isso começa na Fase 7, com o servidor (D16).
+- No servidor: `GET/POST /api/solicitacoes`, `GET /api/solicitacoes/opcoes`, `GET /api/solicitacoes/{id}`, `PUT /{id}/situacao` e `POST /{id}/mensagens`.

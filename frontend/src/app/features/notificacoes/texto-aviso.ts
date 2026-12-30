@@ -8,6 +8,7 @@ import {
   mdiClipboardTextClock,
   mdiClockOutline,
   mdiFileDocumentEdit,
+  mdiHeadset,
   mdiStamper,
 } from '@mdi/js';
 import { DataLocalPipe } from '../../shared/formatos';
@@ -22,6 +23,7 @@ export const ICONE_AVISO: Record<TipoAviso, string> = {
   PLANEJAMENTO: mdiClipboardTextClock,
   APROVACAO: mdiStamper,
   REGISTRO: mdiFileDocumentEdit,
+  SOLICITACAO: mdiHeadset,
 };
 
 /** O aviso por extenso, com datas e termos no idioma da pessoa. */
@@ -36,6 +38,8 @@ export class TextoAvisoPipe implements PipeTransform {
     if (d['ate']) d['ate'] = this.data.transform(d['ate']);
     if (d['cargo']) d['cargo'] = this.t.translate(`cargos.${d['cargo']}`);
     if (d['ausencia']) d['ausencia'] = this.t.translate(`ausencias.${d['ausencia']}`);
+    if (d['solicitacao'])
+      d['pedido'] = this.t.translate(`solicitacoes.titulo_${d['solicitacao']}`, d);
     if (d['motivos'])
       d['motivos'] = d['motivos']
         .split(',')

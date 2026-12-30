@@ -100,6 +100,7 @@ describe('coordenação que dá aula', () => {
       'comunicados:editar',
       'thematic:ver',
       'thematic:marcar',
+      'solicitacoes:ver',
     ]);
     expect(novo.cargos.COORDENACAO_PROFESSOR.permissoes).toEqual(
       expect.arrayContaining(['turmas:ver', 'comunicados:editar', 'chamada:registrar']),

@@ -44,6 +44,7 @@
         [livros]="p.livros"
         [inicial]="livroDoEndereco()"
         [provaInicial]="prova() ?? null"
+        [paginasIniciais]="paginas() ?? ''"
         (enviou)="receberPdf($event)"
       />
     } @else {

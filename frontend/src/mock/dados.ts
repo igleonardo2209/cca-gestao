@@ -48,6 +48,7 @@ import type { ResultadoGravado } from './ano-letivo';
 import type { AnotacaoGravada } from './anotacoes';
 import type { AulaGravada, CorrecaoGravada } from './frequencia';
 import type { EncontroGravado } from './clube';
+import { comSolicitacoes, type SolicitacaoGravada } from './solicitacoes';
 import { comThematic, type ThematicGravada } from './thematic';
 import type { ReposicaoGravada } from './reposicoes';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
@@ -146,6 +147,8 @@ export interface Banco {
   /** Conversation Club. */
   encontros: EncontroGravado[];
   thematics: ThematicGravada[];
+  /** Pedidos entre a equipe, como os de impressão. */
+  solicitacoes: SolicitacaoGravada[];
   /** Listas do gerador de documentos. */
   materiaisPedidos: MaterialGravado[];
   pedidosLivros: PedidoLivroGravado[];
@@ -173,7 +176,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 35;
+export const VERSAO_BANCO = 36;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -330,6 +333,7 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 32) b.cargos.COORDENACAO_PROFESSOR = comAulas(b.cargos.COORDENACAO);
   if (b.versao < 34) comThematic(b);
   if (b.versao < 35) comPontosDaThematic(b);
+  if (b.versao < 36) comSolicitacoes(b);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -348,6 +352,7 @@ function comGerador(b: Banco): void {
   for (const { permissoes } of Object.values(b.cargos)) permissoes.push(...GERADOR);
 }
 const GERADOR = ['gerador:ver', 'gerador:editar'];
+const PEDIR = 'solicitacoes:ver';
 const usuarioTv = (): UsuarioSimulado => ({
   ...usuario(PRIMEIRA_TV, 'Painel da recepção', '', 'PAINEL'),
   email: 'ccapainelrecep',
@@ -631,6 +636,7 @@ export const bancoDeExemplos = (): Banco => {
     pedidosLivros: [],
     rematriculas: [],
     thematics: [],
+    solicitacoes: [],
     fotos: [],
     parametros: { ...REGRAS_PADRAO },
     cargos: structuredClone(CARGOS_PADRAO),
@@ -676,6 +682,7 @@ const COORDENACAO: RegraCargo = {
     'ausencias:registrar',
     'materiais:editar',
     ...GERADOR,
+    PEDIR,
   ],
 };
 /** A mesma coordenação, com o que é de quem dá aula (só nas próprias turmas). */
@@ -713,6 +720,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'thematic:marcar',
       'materiais:editar',
       ...GERADOR,
+      PEDIR,
     ],
   },
   PROFESSOR: {
@@ -734,6 +742,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'thematic:ver',
       'thematic:marcar',
       ...GERADOR,
+      PEDIR,
     ],
   },
 };

@@ -38,6 +38,7 @@ import { NotificacoesService } from '../notificacoes/notificacoes.service';
 import { ProximaAula } from '../frequencia/proxima-aula';
 import { PendenciasDePlano } from '../planejamento/pendencias';
 import { SeloTurma } from '../planejamento/selo-turma';
+import { CartaoSolicitacoes } from '../solicitacoes/cartao-solicitacoes';
 import { CartaoGrafico } from './cartao-grafico';
 import { escolhidos } from './catalogo';
 import { ListaAniversariantes } from './lista-aniversariantes';
@@ -66,6 +67,7 @@ import { saudacao } from './saudacao';
     BlocoEvento,
     CabecalhoPagina,
     CartaoGrafico,
+    CartaoSolicitacoes,
     DataLocalPipe,
     Estado,
     Etiqueta,

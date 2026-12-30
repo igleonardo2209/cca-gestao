@@ -133,6 +133,11 @@
           }}</a>
         }
       }
+      @if (podePedir && (prova() || (tipo() === 'livro' && marcadas().size))) {
+        <a mat-stroked-button routerLink="/solicitacoes/nova" [queryParams]="pedido()">{{
+          t('solicitacoes.pedir_impressao')
+        }}</a>
+      }
     </section>
     <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas')">
       @if (tipo() === 'provas' && !prova()) {

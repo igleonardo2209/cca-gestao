@@ -1,0 +1,196 @@
+<ng-container *transloco="let t">
+  @if (pedido(); as s) {
+    <cca-cabecalho-pagina
+      [titulo]="s | tituloSolicitacao"
+      [descricao]="t('solicitacoes.numero', { n: s.id })"
+    >
+      <a mat-stroked-button routerLink="/solicitacoes">{{ t('solicitacoes.ver_todas') }}</a>
+    </cca-cabecalho-pagina>
+    <div class="colunas">
+      <section class="cartao pilha" aria-labelledby="titulo-pedido">
+        <div class="topo">
+          <h2 id="titulo-pedido">{{ t('solicitacoes.pedido') }}</h2>
+          <p class="situacao">
+            @if (s.urgente) {
+              <cca-etiqueta tom="erro">{{ t('solicitacoes.urgente') }}</cca-etiqueta>
+            }
+            <cca-etiqueta [tom]="tons[s.situacao]">{{
+              t('solicitacoes.' + s.situacao)
+            }}</cca-etiqueta>
+          </p>
+        </div>
+        <dl>
+          <div>
+            <dt>{{ t('solicitacoes.quem') }}</dt>
+            <dd>{{ s.por }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('solicitacoes.para') }}</dt>
+            <dd>{{ t('cargos.' + s.setor) }}</dd>
+          </div>
+          @if (s.livro) {
+            <div>
+              <dt>{{ t('gerador.livro') }}</dt>
+              <dd>{{ s.livro }}</dd>
+            </div>
+          }
+          @if (s.prova) {
+            <div>
+              <dt>{{ t('gerador.prova_das_unidades') }}</dt>
+              <dd>{{ s.prova }}</dd>
+            </div>
+          }
+          @if (s.paginas) {
+            <div>
+              <dt>{{ t('gerador.paginas') }}</dt>
+              <dd>{{ s.paginas }}</dd>
+            </div>
+          }
+          @if (s.copias) {
+            <div>
+              <dt>{{ t('solicitacoes.copias') }}</dt>
+              <dd class="destaque">{{ s.copias }}</dd>
+            </div>
+          }
+          @if (s.turma) {
+            <div>
+              <dt>{{ t('turmas.turma') }}</dt>
+              <dd>{{ s.turma }}</dd>
+            </div>
+          }
+          @if (s.prazo) {
+            <div>
+              <dt>{{ t('solicitacoes.prazo') }}</dt>
+              <dd>{{ s.prazo | dataLocal }}</dd>
+            </div>
+          }
+          @if (s.detalhe) {
+            <div class="inteira">
+              <dt>{{ t('solicitacoes.detalhe') }}</dt>
+              <dd class="texto-livre">{{ s.detalhe }}</dd>
+            </div>
+          }
+        </dl>
+        @if (s.podeAtender && s.livroId) {
+          @if (!s.temPdf) {
+            <p class="suave">{{ t('solicitacoes.sem_pdf_atender') }}</p>
+          }
+          @if (podeImprimir) {
+            <div>
+              <a mat-flat-button routerLink="/gerador" [queryParams]="imprimir(s)">{{
+                t('solicitacoes.' + (s.temPdf ? 'abrir_imprimir' : 'abrir_gerador'))
+              }}</a>
+            </div>
+          }
+        }
+        @if (aberto()) {
+          <div class="acoes">
+            @if (s.podeAtender) {
+              @if (s.situacao === 'ABERTA') {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="mudar('ANDAMENTO')"
+                >
+                  {{ t('solicitacoes.comecar') }}
+                </button>
+              }
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="ocupado()"
+                (click)="mudar('CONCLUIDA')"
+              >
+                {{ t('solicitacoes.concluir') }}
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="ocupado()"
+                [attr.aria-expanded]="recusando()"
+                (click)="recusando.set(!recusando())"
+              >
+                {{ t('solicitacoes.recusar') }}
+              </button>
+            }
+            @if (s.minha) {
+              <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="cancelar()">
+                {{ t('solicitacoes.cancelar') }}
+              </button>
+            }
+          </div>
+          @if (recusando()) {
+            <form class="pilha" (ngSubmit)="mudar('RECUSADA', motivo.value)">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ t('solicitacoes.motivo') }}</mat-label>
+                <textarea
+                  #motivo
+                  matInput
+                  (input)="(0)"
+                  required
+                  rows="2"
+                  [attr.maxlength]="maxTexto"
+                ></textarea>
+              </mat-form-field>
+              <div>
+                <button
+                  mat-flat-button
+                  type="submit"
+                  [disabled]="ocupado() || !motivo.value.trim()"
+                >
+                  {{ t('solicitacoes.confirmar_recusa') }}
+                </button>
+              </div>
+            </form>
+          }
+        }
+      </section>
+      <section class="cartao pilha" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico">{{ t('solicitacoes.conversa') }}</h2>
+        <ol>
+          @for (p of s.historico; track $index) {
+            <li [class.mensagem]="p.acao === 'MENSAGEM'">
+              <strong>{{ p.por }}</strong>
+              <span class="suave">
+                {{ t('solicitacoes.passo_' + p.acao) }} · {{ p.em | quando }}</span
+              >
+              @if (p.texto) {
+                <p class="texto-livre">{{ p.texto }}</p>
+              }
+            </li>
+          }
+        </ol>
+        <form class="pilha" (ngSubmit)="escrever(mensagem)">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('solicitacoes.mensagem') }}</mat-label>
+            <textarea
+              #mensagem
+              matInput
+              (input)="(0)"
+              rows="2"
+              [attr.maxlength]="maxTexto"
+            ></textarea>
+          </mat-form-field>
+          <div>
+            <button
+              mat-stroked-button
+              type="submit"
+              [disabled]="ocupado() || !mensagem.value.trim()"
+            >
+              {{ t('solicitacoes.enviar_mensagem') }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  } @else if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><a mat-stroked-button routerLink="/solicitacoes">{{
+        t('solicitacoes.ver_todas')
+      }}</a></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>

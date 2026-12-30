@@ -1353,3 +1353,28 @@ T['só com o cadastro da escola'] = async (f) => {
   await f.achar('texto', 'Resultados: 46');
   await f.foto('escola-turmas');
 };
+
+T['solicitações: pedir, atender e concluir'] = async (f) => {
+  await f.entrar('Professor');
+  await f.ir('/solicitacoes/nova?livro=2&prova=3-4');
+  await f.escrever('Quantidade de cópias', '12');
+  await f.escrever('Detalhes', 'Frente e verso.');
+  await f.ok('pedido');
+  await f.foto('solicitacao-nova');
+  await f.tocar('botao', 'Enviar solicitação');
+  await f.achar('titulo', 'Imprimir prova 3-4 · Interchange 1');
+  await f.trocar('Secretaria');
+  await f.achar('texto', 'Nova solicitação de Daniel Nunes.');
+  await f.ok('cartão');
+  await f.foto('solicitacao-cartao');
+  await f.tocar('link', /^Imprimir prova 3-4/);
+  await f.tocar('botao', 'Começar a atender');
+  await f.achar('texto', 'Solicitação em andamento.');
+  await f.ok('atender');
+  await f.foto('solicitacao-atender');
+  await f.tocar('botao', 'Concluir');
+  await f.achar('texto', 'Solicitação concluída.');
+  await f.ir('/solicitacoes');
+  await f.achar('titulo', 'Encerradas');
+  await f.ok('lista');
+};

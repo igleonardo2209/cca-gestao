@@ -44,7 +44,8 @@
     "champions": "CCA Champions",
     "gerador": "Gerador de documentos",
     "clube": "Conversation Club",
-    "thematic": "Thematic Class"
+    "thematic": "Thematic Class",
+    "solicitacoes": "Solicitações"
   },
   "menu": {
     "principal": "Menu principal",
@@ -272,7 +273,8 @@
     "thematic_sem_unidade": "Escolha antes em quais unidades a nota vale.",
     "nota_da_thematic": "Esta nota vem da Thematic Class e só muda lá.",
     "pdf_tipo": "Este arquivo não é um PDF.",
-    "pdf_grande": "O PDF passa do limite de 100 MB."
+    "pdf_grande": "O PDF passa do limite de 100 MB.",
+    "solicitacao_mudou": "Outra pessoa já mudou esta solicitação. Atualize a página."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1428,7 +1430,8 @@
     "eventos": "Próximos eventos",
     "andamento": "Andamento das turmas no livro",
     "notificacoes": "Notificações e alertas",
-    "comunicados": "Comunicados recentes"
+    "comunicados": "Comunicados recentes",
+    "solicitacoes": "Solicitações"
   },
   "anexos": {
     "titulo": "Anexos",
@@ -1608,7 +1611,8 @@
     "HOJE": "Hoje",
     "ONTEM": "Ontem",
     "SEMANA": "Últimos 7 dias",
-    "ANTES": "Antes"
+    "ANTES": "Antes",
+    "SOLICITACAO": "Solicitações"
   },
   "avisos": {
     "COMUNICADO": "Novo comunicado: {{titulo}}",
@@ -1637,7 +1641,14 @@
     "CONTA_BLOQUEADA": "A conta de {{nome}} foi bloqueada após 5 senhas erradas",
     "PERMISSOES": "{{por}} mudou as permissões do cargo {{cargo}}",
     "ALERTA_SEGURANCA": "Há um novo alerta de segurança para tratar",
-    "REPOSICAO": "Reposição com você: {{aluno}}, em {{data}}, às {{hora}}"
+    "REPOSICAO": "Reposição com você: {{aluno}}, em {{data}}, às {{hora}}",
+    "SOLICITACAO_NOVA": "{{nome}} pediu: {{pedido}}",
+    "SOLICITACAO_URGENTE": "Urgente. {{nome}} pediu: {{pedido}}",
+    "SOLICITACAO_ANDAMENTO": "{{nome}} começou a atender: {{pedido}}",
+    "SOLICITACAO_CONCLUIDA": "Solicitação concluída: {{pedido}}",
+    "SOLICITACAO_RECUSADA": "Solicitação recusada: {{pedido}}",
+    "SOLICITACAO_CANCELADA": "{{nome}} cancelou: {{pedido}}",
+    "SOLICITACAO_MENSAGEM": "Mensagem de {{nome}}: {{pedido}}"
   },
   "usuarios": {
     "descricao": "Quem pode entrar no sistema e com qual cargo.",
@@ -1771,7 +1782,8 @@
     "clube:marcar": "Criar encontros da Conversation Club e marcar a presença",
     "so_proprias": "Só nas turmas em que a pessoa dá aula",
     "thematic:ver": "Ver a Thematic Class",
-    "thematic:marcar": "Definir os dias, o tema e as unidades da Thematic Class"
+    "thematic:marcar": "Definir os dias, o tema e as unidades da Thematic Class",
+    "solicitacoes:ver": "Fazer e acompanhar solicitações"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -2335,7 +2347,10 @@
     "c_criatividade": "Criatividade",
     "c_capricho": "Capricho",
     "c_pdf": "PDF do livro",
-    "c_provasPdf": "Provas em PDF"
+    "c_provasPdf": "Provas em PDF",
+    "c_copias": "Cópias",
+    "c_urgente": "Urgente",
+    "c_assunto": "Assunto"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2454,7 +2469,8 @@
     "S_champions": "CCA Champions",
     "S_pedidos_livros": "Livros solicitados",
     "S_clube": "Conversation Club",
-    "S_thematic": "Thematic Class"
+    "S_thematic": "Thematic Class",
+    "S_solicitacoes": "Solicitações feitas"
   },
   "tutorial": {
     "ver": "Central de ajuda",
@@ -3110,5 +3126,89 @@
     "qual_data": "Data da Thematic",
     "sem_horario": "Turmas sem horário cadastrado: {{n}}",
     "sem_horario_ajuda": "O sistema não sabe em que dias elas têm aula. Confira antes de marcar, ou cadastre o horário na turma."
+  },
+  "solicitacoes": {
+    "descricao": "Peça uma impressão, um material ou ajuda, e acompanhe até ficar pronto.",
+    "nova": "Nova solicitação",
+    "nova_descricao": "Quem recebe é avisado na hora, com som.",
+    "ver_todas": "Ver solicitações",
+    "para_atender": "Para atender",
+    "minhas": "Minhas solicitações",
+    "outros_setores": "Outros setores",
+    "fila_vazia": "Nenhuma solicitação esperando.",
+    "convite": "Precisa de uma prova impressa ou de algum material? Peça por aqui.",
+    "abertas": "Em aberto",
+    "encerradas": "Encerradas",
+    "sem_abertas": "Nenhuma solicitação em aberto.",
+    "ABERTA": "Nova",
+    "ANDAMENTO": "Em andamento",
+    "CONCLUIDA": "Concluída",
+    "RECUSADA": "Recusada",
+    "CANCELADA": "Cancelada",
+    "para_SECRETARIA": "Para a secretaria",
+    "para_COORDENACAO": "Para a coordenação",
+    "para_DIRECAO": "Para a direção",
+    "n_copias": "Cópias: {{n}}",
+    "ate": "Até {{data}}",
+    "atrasada": "Atrasada: era até {{data}}",
+    "urgente": "Urgente",
+    "e_urgente": "É urgente",
+    "o_que": "O que você precisa?",
+    "tipo_PROVA": "Imprimir prova",
+    "tipo_PAGINAS": "Imprimir páginas do livro",
+    "tipo_MATERIAL": "Pedir material",
+    "tipo_OUTRO": "Outro assunto",
+    "titulo_PROVA": "Imprimir prova {{prova}} · {{livro}}",
+    "titulo_PAGINAS": "Imprimir páginas {{paginas}} · {{livro}}",
+    "titulo_MATERIAL": "Material: {{assunto}}",
+    "titulo_OUTRO": "{{assunto}}",
+    "copias": "Quantidade de cópias",
+    "assunto": "Assunto",
+    "para": "Para quem",
+    "turma": "Turma (opcional)",
+    "sem_turma": "Nenhuma",
+    "prazo": "Preciso até",
+    "detalhe": "Detalhes",
+    "enviar": "Enviar solicitação",
+    "enviada": "Solicitação enviada.",
+    "falta_livro": "Escolha o livro.",
+    "falta_copias": "Informe de 1 a {{n}} cópias.",
+    "falta_paginas": "Digite as páginas, como 1, 3, 5-8.",
+    "falta_assunto": "Escreva o assunto.",
+    "prazo_passado": "Escolha hoje ou uma data futura.",
+    "sem_pdf": "O PDF ainda não está no sistema. A solicitação pode ser enviada mesmo assim.",
+    "pedir_impressao": "Pedir impressão",
+    "numero": "Solicitação nº {{n}}",
+    "pedido": "Pedido",
+    "quem": "Quem pediu",
+    "abrir_imprimir": "Abrir e imprimir",
+    "abrir_gerador": "Abrir no gerador",
+    "comecar": "Começar a atender",
+    "concluir": "Concluir",
+    "recusar": "Recusar",
+    "motivo": "Por que não dá para atender?",
+    "confirmar_recusa": "Recusar solicitação",
+    "cancelar": "Cancelar solicitação",
+    "cancelar_titulo": "Cancelar esta solicitação?",
+    "cancelar_texto": "Quem ia atender será avisado.",
+    "conversa": "Andamento e mensagens",
+    "mensagem": "Escrever mensagem",
+    "enviar_mensagem": "Enviar mensagem",
+    "mensagem_enviada": "Mensagem enviada.",
+    "passo_ABERTA": "fez o pedido",
+    "passo_ANDAMENTO": "começou a atender",
+    "passo_CONCLUIDA": "concluiu",
+    "passo_RECUSADA": "recusou",
+    "passo_CANCELADA": "cancelou",
+    "passo_MENSAGEM": "escreveu",
+    "feito_ANDAMENTO": "Solicitação em andamento.",
+    "feito_CONCLUIDA": "Solicitação concluída.",
+    "feito_RECUSADA": "Solicitação recusada.",
+    "feito_CANCELADA": "Solicitação cancelada.",
+    "chegou": "Nova solicitação de {{nome}}.",
+    "chegou_urgente": "Solicitação urgente de {{nome}}.",
+    "som_ligado": "Som ligado",
+    "som_desligado": "Som desligado",
+    "sem_pdf_atender": "O PDF ainda não está no sistema. Envie pelo gerador ou imprima do arquivo da escola."
   }
 }

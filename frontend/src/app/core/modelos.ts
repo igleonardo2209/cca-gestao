@@ -23,6 +23,8 @@ export interface Preferencias {
   tamanhoTexto: number;
   menuRecolhido: boolean;
   tutorialVisto: boolean;
+  /** Som quando chega uma solicitação. Quem nunca escolheu fica com ele ligado. */
+  somSolicitacoes?: boolean;
 }
 export const PREFERENCIAS_PADRAO: Preferencias = {
   idioma: 'pt-BR',

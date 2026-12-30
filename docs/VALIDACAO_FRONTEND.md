@@ -64,6 +64,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Espacio Joven sem prova oral, e com Libro de ejercicios no lugar de Workbook | Critérios trocados nos cinco livros | D54 |
 | Assinatura da coordenação e dos pais ou responsáveis no boletim | Duas linhas para assinar em todo boletim, sem passar de uma página | D51 |
 | Conversation Club com presença valendo ponto no CCA Champions | Encontros com alunos de várias turmas; a presença, marcada pela busca do nome, e os vencedores pontuam a turma sozinhos | D74 |
+| Solicitações no dashboard, como um help desk, com som | Pedido de impressão, material ou outro assunto para um setor, com situação e mensagens; à espera da aprovação da escola | D89 |
 | Provas em PDF | Uma por lacuna do boletim, no perfil do livro e no gerador, com seletor de unidades; aprovado pela escola | D88 |
 | Páginas do livro em PDF no gerador | Um lugar para cada livro, envio ali ou no perfil do livro e impressão só das páginas escolhidas; aprovado pela escola | D87 |
 | Impressão das páginas do livro | Saíam cortadas; agora em PDF A4, inteiras; aprovado e conferido pela escola em impressão real | D87 |

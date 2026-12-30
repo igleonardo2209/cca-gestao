@@ -100,6 +100,8 @@ export class PaginaGerador {
   readonly livro = input<string>();
   /** A lacuna da prova, como "1-2", ou "todas" para escolher na tela. */
   readonly prova = input<string>();
+  /** Páginas já escolhidas, como "1, 3, 5-8". */
+  readonly paginas = input<string>();
   protected readonly livroDoEndereco = computed(() => Number(this.livro()) || null);
   /** O livro e as provas saem de um PDF enviado, e não dos nossos modelos de folha. */
   protected readonly enviado = linkedSignal<TipoEnviado | null>(() =>

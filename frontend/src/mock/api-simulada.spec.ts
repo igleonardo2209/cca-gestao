@@ -221,7 +221,7 @@ describe('API simulada', () => {
   it('monta o menu conforme o cargo', () => {
     const ids = (cargo: Cargo) =>
       menuPermitido(permissoesDe(b, { cargo })).flatMap((g) => g.itens.map((i) => i.id));
-    expect(ids('DIRECAO')).toHaveLength(24);
+    expect(ids('DIRECAO')).toHaveLength(25);
     expect(ids('PROFESSOR')).not.toEqual(expect.arrayContaining(['usuarios']));
     for (const c of ['COORDENACAO', 'SECRETARIA', 'PROFESSOR'] as const)
       for (const restrito of ['usuarios', 'seguranca', 'configuracoes'])

@@ -91,6 +91,7 @@ const grupo = (modulo: string, consulta: Permissao, ...acoes: Permissao[]) => ({
 
 /** Tudo o que se pode permitir. O texto vem de `permissoes.<código>`. */
 export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
+  grupo('solicitacoes', ver('solicitacoes')),
   grupo(
     'alunos',
     ver('alunos', T),

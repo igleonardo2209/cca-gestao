@@ -153,6 +153,16 @@ export const COLECOES: Record<string, Colecao> = {
     texto: (_, x) => [x['data'], x['tema']].filter(Boolean).join(' · '),
     rota: (x) => `/conversation-club/${x['id']}`,
   },
+  solicitacoes: {
+    modulo: 'solicitacoes',
+    texto: (b, x) =>
+      [b.livros.find((l) => l.id === x['livroId'])?.nome, x['prova'], x['paginas'], x['assunto']]
+        .filter(Boolean)
+        .join(' · '),
+    // As mensagens e as situações já dizem quem e quando no próprio pedido.
+    ignora: ['historico'],
+    rota: (x) => `/solicitacoes/${x['id']}`,
+  },
   thematics: {
     modulo: 'thematic',
     texto: (b, x) => [turma(b, x['turmaId']), x['data'], x['tema']].filter(Boolean).join(' · '),

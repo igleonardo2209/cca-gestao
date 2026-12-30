@@ -32,6 +32,7 @@ import { PreferenciasService } from '../core/preferencias.service';
 import { SessaoService } from '../core/sessao.service';
 import { Avatar } from '../shared/avatar';
 import { Icone } from '../shared/icone';
+import { Campainha } from '../features/solicitacoes/campainha';
 import { Sino } from '../features/notificacoes/sino';
 import { Guia } from '../features/tutorial/guia';
 import { TutorialService } from '../features/tutorial/tutorial';
@@ -102,6 +103,8 @@ export class Aplicacao {
   private readonly sino = viewChild(Sino);
 
   constructor() {
+    // Só de existir, já toca quando chega uma solicitação, em qualquer página.
+    inject(Campainha);
     afterNextRender(() => this.tutorial.seForNovo());
     // A cada troca de página, leitor de tela e teclado recomeçam no conteúdo.
     inject(Router)

@@ -285,6 +285,30 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'solicitacoes',
+        canActivate: [exigePermissao('solicitacoes:ver')],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/solicitacoes/solicitacoes').then((m) => m.PaginaSolicitacoes),
+          },
+          {
+            path: 'nova',
+            canDeactivate: confirmaSaida,
+            loadComponent: () =>
+              import('./features/solicitacoes/nova-solicitacao').then(
+                (m) => m.PaginaNovaSolicitacao,
+              ),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/solicitacoes/solicitacao').then((m) => m.PaginaSolicitacao),
+          },
+        ],
+      },
+      {
         path: 'gerador',
         canActivate: [exigePermissao('gerador:ver')],
         loadComponent: () => import('./features/gerador/gerador').then((m) => m.PaginaGerador),

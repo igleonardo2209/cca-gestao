@@ -37,7 +37,8 @@ export class NotificacoesService {
       const conferir = () => {
         if (!document.hidden) void this.atualizar();
       };
-      const relogio = setInterval(conferir, INTERVALO);
+      // Também com a aba escondida: é o que faz a campainha tocar enquanto a pessoa usa outro programa.
+      const relogio = setInterval(() => void this.atualizar(), INTERVALO);
       document.addEventListener('visibilitychange', conferir);
       // Outra aba mudou os dados.
       window.addEventListener('storage', conferir);
