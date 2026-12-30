@@ -720,7 +720,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Um cadastro por vez: duas pessoas salvando o mesmo aluno ao mesmo tempo não criam dois (ver a fila em D98).
 - A planilha é lida no servidor (`fastexcel`), sem macro nem fórmula externa. Arquivo pequeno que cresce demais ao abrir é recusado. Na confirmação, tudo é conferido de novo, sem confiar no que a tela devolve.
 - A auditoria passou a registrar também mudança em listas ligadas à ficha, como os responsáveis, sem mostrar o conteúdo.
-- **Falta ligar:** foto, autorização de imagem, frequência e notas na ficha, que dependem dos módulos deles; e a anonimização, que vem com a LGPD.
+- **Falta ligar:** foto, autorização de imagem e notas na ficha, que dependem dos módulos deles; e a anonimização, que vem com a LGPD.
 
 ### D98 — Ano letivo e turmas no servidor
 - Cada livro que a turma faz é uma linha (`turma_ciclo`), com o professor e a versão da avaliação daquela época. O livro anterior não muda quando a turma segue.
@@ -731,3 +731,11 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O banco oficial começa sem ano letivo: a direção cadastra o primeiro antes da primeira turma.
 - **Falta ligar:** fechamento, resumo do ano, unidade inicial automática de quem entra com o livro em andamento e meta de páginas, com os módulos de notas e planejamento; avisos ao titular e ao substituto, com o de notificações; fotos, com o de arquivos.
 - Professor com substituição marcada para hoje ou depois não pode ser desativado: a aula ficaria sem ninguém. O sistema diz em quais turmas. Decidido pela escola em 30/12/2026; vale no servidor e nas telas.
+
+### D99 — Frequência no servidor
+- Aula só existe com a chamada salva. Uma por turma e por dia, garantida pelo banco: duas pessoas salvando juntas gravam uma só.
+- As somas de presença são feitas no banco. A falta reposta vale presença na soma, e a chamada guardada não muda (D66).
+- Cada mudança de presença fica na auditoria por aluno, com o antes e o depois. O texto da justificativa, que pode ser de saúde, não vai para a auditoria.
+- O substituto vê todas as aulas da turma durante o período, mas só registra os dias dele.
+- Reposição marcada ou feita só existe uma por falta, também garantido pelo banco.
+- **Falta ligar:** feriados e recessos (até lá, uma aula em feriado aparece como sem chamada), planejamento e meta de páginas, com o próximo módulo; histórico de tarefas da turma e trava das notas finalizadas, com o de notas; avisos de correção e de reposição, com o de notificações; encontros do Conversation Club; fotos.

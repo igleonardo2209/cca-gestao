@@ -5,7 +5,9 @@ import br.com.cca.gestao.equipe.dominio.Colaborador;
 import br.com.cca.gestao.equipe.infra.AusenciaRepository;
 import br.com.cca.gestao.equipe.infra.ColaboradorRepository;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,26 @@ public class Equipe {
   public Optional<Professor> professor(long id) {
     return colaboradores
         .findByIdAndTipo(id, Colaborador.Tipo.PROFESSOR)
+        .map(c -> professores(List.of(c)).getFirst());
+  }
+
+  public List<Professor> professoresAtivos() {
+    return professores(
+        colaboradores.findByAtivoTrueAndTipoNotOrderByNome(Colaborador.Tipo.PAINEL).stream()
+            .filter(c -> c.tipo() == Colaborador.Tipo.PROFESSOR)
+            .toList());
+  }
+
+  private List<Professor> professores(List<Colaborador> l) {
+    Map<Long, List<Professor.Ausencia>> faltas =
+        ausencias.findByColaboradorIdInOrderById(l.stream().map(Colaborador::id).toList()).stream()
+            .collect(
+                Collectors.groupingBy(
+                    a -> a.colaboradorId(),
+                    Collectors.mapping(
+                        a -> new Professor.Ausencia(a.tipo().name(), a.inicio(), a.fim()),
+                        Collectors.toList())));
+    return l.stream()
         .map(c -> {
           Colaborador.Dados d = c.dados();
           return new Professor(
@@ -36,10 +58,9 @@ public class Equipe {
               d.ativo(),
               d.idiomas(),
               d.disponibilidade(),
-              ausencias.findByColaboradorIdInOrderById(List.of(id)).stream()
-                  .map(a -> new Professor.Ausencia(a.tipo().name(), a.inicio(), a.fim()))
-                  .toList());
-        });
+              faltas.getOrDefault(c.id(), List.of()));
+        })
+        .toList();
   }
 
   /** Inclui as contas da TV, que têm nome e número, mas não são de ninguém. */

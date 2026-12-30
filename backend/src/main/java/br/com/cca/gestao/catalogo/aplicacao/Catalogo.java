@@ -5,6 +5,7 @@ import br.com.cca.gestao.catalogo.dominio.Livro;
 import br.com.cca.gestao.catalogo.infra.EsquemaRepository;
 import br.com.cca.gestao.catalogo.infra.IdiomaRepository;
 import br.com.cca.gestao.catalogo.infra.LivroRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +19,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class Catalogo {
   public record LivroResumo(
-      long id, String nome, long idiomaId, String idioma, String nivel, boolean disponivel) {}
+      long id,
+      String nome,
+      long idiomaId,
+      String idioma,
+      String nivel,
+      boolean disponivel,
+      Integer paginas) {}
 
   public record IdiomaResumo(long id, String nome, List<String> niveis) {}
 
@@ -57,9 +64,31 @@ public class Catalogo {
     return esquemas.findById(esquemaId).orElseThrow().avaliacao().nomesDasProvas();
   }
 
+  /**
+   * @param contaTarefas há critério cuja nota sai das tarefas de casa
+   */
+  public record AvaliacaoResumo(int unidades, boolean contaTarefas) {}
+
+  public Map<Long, AvaliacaoResumo> avaliacoes(Collection<Long> esquemas) {
+    return this.esquemas.findAllById(esquemas).stream()
+        .collect(
+            Collectors.toMap(
+                EsquemaAvaliacao::id,
+                e ->
+                    new AvaliacaoResumo(
+                        e.avaliacao().unidades(),
+                        e.avaliacao().criterios().stream().anyMatch(c -> c.tarefas()))));
+  }
+
   private static LivroResumo resumo(Livro l) {
     Livro.Dados d = l.dados();
     return new LivroResumo(
-        l.id(), d.nome(), d.idioma().id(), d.idioma().nome(), d.nivel(), d.disponivel());
+        l.id(),
+        d.nome(),
+        d.idioma().id(),
+        d.idioma().nome(),
+        d.nivel(),
+        d.disponivel(),
+        d.paginas());
   }
 }

@@ -30,6 +30,12 @@ public class AnosLetivos {
     return anos.existsById(ano);
   }
 
+  /** Fora do ano letivo não há aula. */
+  @Transactional(readOnly = true)
+  public boolean letivo(LocalDate dia) {
+    return listar().stream().anyMatch(a -> !dia.isBefore(a.inicio) && !dia.isAfter(a.fim));
+  }
+
   public Visto criar(int ano, LocalDate inicio, LocalDate fim) {
     conferir(ano, inicio, fim);
     if (anos.existsById(ano)) throw new Falha(409, "ano_repetido");

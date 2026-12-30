@@ -137,7 +137,12 @@ public class LeituraDeTurmas {
   }
 
   public List<Resumo> listar(UsuarioAtual quem) {
-    Predicate<Turma> alcance = alcance(quem);
+    return listar("turmas:ver", quem);
+  }
+
+  /** As turmas que a pessoa alcança com a permissão. */
+  public List<Resumo> listar(String permissao, UsuarioAtual quem) {
+    Predicate<Turma> alcance = alcance(permissao, quem);
     return resumir(turmas.findAllByOrderById().stream().filter(alcance).toList());
   }
 
@@ -147,11 +152,14 @@ public class LeituraDeTurmas {
 
   /** Fora do alcance da pessoa é o mesmo que não existir. */
   Turma visivel(long id, UsuarioAtual quem) {
-    return turmas.findById(id).filter(alcance(quem)).orElseThrow(Falha::naoEncontrado);
+    return turmas
+        .findById(id)
+        .filter(alcance("turmas:ver", quem))
+        .orElseThrow(Falha::naoEncontrado);
   }
 
-  private Predicate<Turma> alcance(UsuarioAtual quem) {
-    return quem.permissoes().get("turmas:ver") == Alcance.TODOS
+  Predicate<Turma> alcance(String permissao, UsuarioAtual quem) {
+    return quem.permissoes().get(permissao) == Alcance.TODOS
         ? t -> true
         : deQuemDaAula(quem.colaboradorId());
   }

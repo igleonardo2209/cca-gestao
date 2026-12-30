@@ -1,0 +1,120 @@
+package br.com.cca.gestao.frequencia.infra;
+
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** Somas feitas no banco: um ano da escola tem dezenas de milhares de presenças. */
+@Repository
+public class Contagens {
+  public record Conta(long presencas, long faltas, long justificadas) {
+    public static final Conta ZERO = new Conta(0, 0, 0);
+  }
+
+  public record NoIdioma(long alunoId, long idiomaId) {}
+
+  public record DaTurma(long aulas, Conta conta) {}
+
+  public record FaltaJustificada(
+      long alunoId, long turmaId, int ciclo, LocalDate data, String conteudo) {}
+
+  // A falta reposta vale presença; a chamada guardada não muda (D66).
+  private static final String CONTA =
+      """
+      count(*) FILTER (WHERE p.situacao = 'PRESENTE' OR r.id IS NOT NULL) AS presencas,
+      count(*) FILTER (WHERE p.situacao = 'AUSENTE' AND r.id IS NULL) AS faltas,
+      count(*) FILTER (WHERE p.situacao = 'JUSTIFICADO' AND r.id IS NULL) AS justificadas
+      FROM aula a
+      JOIN turma t ON t.id = a.turma_id
+      JOIN presenca p ON p.aula_id = a.id
+      LEFT JOIN reposicao r ON r.turma_id = a.turma_id AND r.data_falta = a.data
+        AND r.aluno_id = p.aluno_id AND r.situacao = 'FEITA'
+      """;
+
+  private final JdbcClient banco;
+
+  Contagens(JdbcClient banco) {
+    this.banco = banco;
+  }
+
+  /** A frequência é do aluno no idioma: quem troca de turma leva a sua. */
+  public Map<NoIdioma, Conta> porAluno(LocalDate de, LocalDate ate) {
+    Map<NoIdioma, Conta> m = new HashMap<>();
+    banco
+        .sql(
+            "SELECT p.aluno_id, t.idioma_id, "
+                + CONTA
+                + "WHERE a.data BETWEEN ? AND ? GROUP BY p.aluno_id, t.idioma_id")
+        .params(de, ate)
+        .query(r -> {
+          m.put(new NoIdioma(r.getLong("aluno_id"), r.getLong("idioma_id")), conta(r));
+        });
+    return m;
+  }
+
+  public Map<Long, DaTurma> porTurma(LocalDate de, LocalDate ate) {
+    Map<Long, DaTurma> m = new HashMap<>();
+    banco
+        .sql(
+            "SELECT a.turma_id, count(DISTINCT a.id) AS aulas, "
+                + CONTA
+                + "WHERE a.data BETWEEN ? AND ? GROUP BY a.turma_id")
+        .params(de, ate)
+        .query(r -> {
+          m.put(r.getLong("turma_id"), new DaTurma(r.getLong("aulas"), conta(r)));
+        });
+    return m;
+  }
+
+  public Map<Long, Conta> porAula(long turmaId) {
+    Map<Long, Conta> m = new HashMap<>();
+    banco
+        .sql("SELECT a.id, " + CONTA + "WHERE a.turma_id = ? GROUP BY a.id")
+        .param(turmaId)
+        .query(r -> {
+          m.put(r.getLong("id"), conta(r));
+        });
+    return m;
+  }
+
+  /** Justificadas sem reposição marcada nem feita, da mais nova para a mais antiga. */
+  public List<FaltaJustificada> aRepor(Collection<Long> turmas) {
+    if (turmas.isEmpty()) return List.of();
+    return banco
+        .sql(
+            """
+            SELECT p.aluno_id, a.turma_id, a.ciclo, a.data, a.conteudo
+            FROM presenca p JOIN aula a ON a.id = p.aula_id
+            WHERE p.situacao = 'JUSTIFICADO' AND a.turma_id IN (:turmas) AND NOT EXISTS (
+              SELECT 1 FROM reposicao r WHERE r.turma_id = a.turma_id AND r.data_falta = a.data
+                AND r.aluno_id = p.aluno_id AND r.situacao <> 'FALTOU')
+            ORDER BY a.data DESC
+            """)
+        .param("turmas", turmas)
+        .query(FaltaJustificada.class)
+        .list();
+  }
+
+  /** O que foi ensinado nas aulas perdidas, por reposição. */
+  public Map<Long, String> conteudoPerdido() {
+    Map<Long, String> m = new HashMap<>();
+    banco
+        .sql(
+            """
+            SELECT r.id, a.conteudo FROM reposicao r
+            JOIN aula a ON a.turma_id = r.turma_id AND a.data = r.data_falta
+            """)
+        .query(r -> {
+          m.put(r.getLong("id"), r.getString("conteudo"));
+        });
+    return m;
+  }
+
+  private static Conta conta(java.sql.ResultSet r) throws java.sql.SQLException {
+    return new Conta(r.getLong("presencas"), r.getLong("faltas"), r.getLong("justificadas"));
+  }
+}

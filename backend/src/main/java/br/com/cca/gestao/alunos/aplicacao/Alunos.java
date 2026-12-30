@@ -79,6 +79,7 @@ public class Alunos {
       List<PercursoVisto> percursos,
       List<NivelamentoVisto> nivelamentos,
       List<TurmasDosAlunos.Passagem> turmas,
+      List<FrequenciaDosAlunos.FrequenciaIdioma> frequencia,
       List<Movimento> movimentos) {
     @Override
     public String toString() {
@@ -95,6 +96,7 @@ public class Alunos {
   private final Catalogo catalogo;
   private final Consultas consultas;
   private final TurmasDosAlunos turmas;
+  private final FrequenciaDosAlunos frequencia;
   private final Fila fila;
 
   Alunos(
@@ -104,7 +106,9 @@ public class Alunos {
       Catalogo catalogo,
       Consultas consultas,
       TurmasDosAlunos turmas,
+      FrequenciaDosAlunos frequencia,
       Fila fila) {
+    this.frequencia = frequencia;
     this.alunos = alunos;
     this.responsaveis = responsaveis;
     this.movimentos = movimentos;
@@ -320,6 +324,8 @@ public class Alunos {
         catalogo.idiomas().stream().collect(Collectors.toMap(IdiomaResumo::id, IdiomaResumo::nome));
     Map<Long, List<TurmasDosAlunos.Passagem>> passagens =
         turmas.de(l.stream().map(Aluno::id).toList());
+    Map<Long, List<FrequenciaDosAlunos.FrequenciaIdioma>> presencas =
+        frequencia.de(l.stream().map(Aluno::id).toList());
     return l.stream()
         .map(a ->
             montar(
@@ -327,6 +333,7 @@ public class Alunos {
                 restrito,
                 historico.getOrDefault(a.id(), List.of()),
                 passagens.getOrDefault(a.id(), List.of()),
+                presencas.getOrDefault(a.id(), List.of()),
                 contatos,
                 idiomas))
         .toList();
@@ -337,6 +344,7 @@ public class Alunos {
       boolean restrito,
       List<Movimento> historico,
       List<TurmasDosAlunos.Passagem> passagens,
+      List<FrequenciaDosAlunos.FrequenciaIdioma> presencas,
       Map<Long, Responsavel> contatos,
       Map<Long, String> idiomas) {
     Aluno.Dados d = a.dados();
@@ -383,6 +391,7 @@ public class Alunos {
                     n.observacao()))
             .toList(),
         passagens,
+        presencas,
         historico);
   }
 }
