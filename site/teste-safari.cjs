@@ -44,6 +44,21 @@ const servidor = http.createServer((q, r) => {
         'base64',
       );
     await nav.switchTo().frame(moldura);
+    // A rolagem suave ainda estaria andando quando o motor confere se o botão está na tela.
+    const tocar = async (x) => {
+      const e = await css(x);
+      await nav.executeScript(
+        'arguments[0].scrollIntoView({ block: "center", behavior: "instant" })',
+        e,
+      );
+      await espera(100);
+      const livre = await nav.executeScript(
+        'const r=arguments[0].getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return arguments[0].contains(q)',
+        e,
+      );
+      conferir(livre, `algo cobre ${x}`);
+      await e.click();
+    };
     const css = (x) => nav.findElement(By.css(x));
     conferir(
       await nav.executeScript('return document.documentElement.scrollWidth <= innerWidth'),
@@ -63,10 +78,14 @@ const servidor = http.createServer((q, r) => {
     await css('#menu a[href="#contato"]').click();
     await espera(1500);
     conferir(!(await css('#menu').isDisplayed()), 'menu não fechou');
-    await css('#mensagem button').click();
+    const topo = await nav.executeScript(
+      'return document.querySelector("#contato").getBoundingClientRect().top',
+    );
+    conferir(topo > 0 && topo < 160, `o menu não levou ao contato: ${topo}`);
+    await tocar('#mensagem button');
     conferir(await css('#erro-nome').isDisplayed(), 'aceitou sem nome');
     await css('#nome').sendKeys('Pessoa Exemplo');
-    await css('#mensagem button').click();
+    await tocar('#mensagem button');
     conferir(
       (await css('#resposta').getText()).includes('Pessoa Exemplo'),
       'mensagem não apareceu',
@@ -77,7 +96,7 @@ const servidor = http.createServer((q, r) => {
     );
     conferir(!v.length, v.join('\n'));
   } catch (e) {
-    falha = e.message;
+    falha = e.stack || String(e);
   }
   await fechar();
   servidor.close();
