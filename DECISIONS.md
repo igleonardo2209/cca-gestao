@@ -567,6 +567,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 
 ### D81 — Domínio próprio na versão oficial
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
+- No mesmo dia a escolha mudou para outro nome, que substitui o primeiro. Confirmar o nome atual com quem responde pelo projeto antes de configurar.
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
 - O endereço do sistema (domínio principal ou um subdomínio) e o e-mail da escola são definidos na mesma etapa.
 
