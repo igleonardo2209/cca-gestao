@@ -568,7 +568,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 
 ### D81 — Domínio próprio na versão oficial
 - **O domínio é `ccaidiomas.com.br`**, comprado pela escola e informado em 30/12/2026. Substitui os dois nomes pensados antes. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
-- Site em `ccaidiomas.com.br` e sistema em `portalcolaborador.ccaidiomas.com.br`. O site vai ao ar primeiro, com o portal "em preparação"; o sistema entra na Fase 9.
+- Site em `ccaidiomas.com.br` e sistema em `portalcolaborador.ccaidiomas.com.br`. O site está no ar desde 30/12/2026, com o portal "em preparação"; o sistema entra na Fase 9. O DNS do domínio fica na Cloudflare.
 - O e-mail público da escola é `ccaidiomas@gmail.com`, e não uma caixa no domínio.
 - O site fica no domínio principal e o sistema no subdomínio `portalcolaborador`, escolha de 30/12/2026 (no mesmo dia, antes, `painelcolaborador`). Substitui o caminho `/painelcolaborador`, pedido antes: o subdomínio não custa outro domínio, separa a sessão do sistema da página pública e deixa hospedar e atualizar cada um por conta própria.
 - A ligação entre site e sistema é feita na implantação oficial (Fase 9), a pedido da escola: preencher `sistema` em `site/publico/contato.js`. Até lá o botão não aparece.
