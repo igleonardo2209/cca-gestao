@@ -38,6 +38,7 @@ CREATE TABLE esquema_avaliacao (
   unidades int CHECK (unidades BETWEEN 1 AND 60),
   unidades_por_prova int CHECK (unidades_por_prova BETWEEN 1 AND 60),
   media_minima numeric(5,2) NOT NULL CHECK (media_minima > 0 AND media_minima <= 100),
+  UNIQUE (id, livro_id),
   CHECK (unidades_por_prova <= unidades),
   CHECK (situacao = 'RASCUNHO' OR (unidades IS NOT NULL AND unidades_por_prova IS NOT NULL))
 );

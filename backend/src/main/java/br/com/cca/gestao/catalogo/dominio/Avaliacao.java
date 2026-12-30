@@ -13,8 +13,8 @@ import java.util.stream.IntStream;
  * Forma de avaliação de um livro: as provas são as colunas do boletim e os critérios, as linhas.
  * Cada prova vale 100 pontos.
  *
- * @param porProva valores próprios de cada prova, por [prova][critério]; {@code null} quando valem os
- *     do critério em todas
+ * @param porProva valores próprios de cada prova, por [prova][critério]; {@code null} quando valem
+ *     os do critério em todas
  */
 public record Avaliacao(
     Integer unidades,
@@ -73,6 +73,17 @@ public record Avaliacao(
     return provas(unidades, unidadesPorProva);
   }
 
+  /** As unidades de cada prova: 1-2, 3-4 … 15-16. */
+  public List<String> nomesDasProvas() {
+    return IntStream.range(0, provas())
+        .mapToObj(i -> {
+          int de = i * unidadesPorProva + 1;
+          int ate = Math.min(unidades, (i + 1) * unidadesPorProva);
+          return de == ate ? String.valueOf(de) : de + "-" + ate;
+        })
+        .toList();
+  }
+
   /** O que vale também para o rascunho. */
   public void conferir() {
     Falha.exigir(mediaMinima != null && entre(mediaMinima, CEM));
@@ -95,7 +106,8 @@ public record Avaliacao(
       Falha.exigir(prova.size() == criterios.size());
       for (int i = 0; i < prova.size(); i++) {
         Valor v = prova.get(i);
-        Falha.exigir(v.valido() && (!criterios.get(i).livre || (v.pontos == null && v.minimo == null)));
+        Falha.exigir(
+            v.valido() && (!criterios.get(i).livre || (v.pontos == null && v.minimo == null)));
       }
     }
   }
@@ -112,9 +124,7 @@ public record Avaliacao(
       BigDecimal total = total(p);
       // Com critério livre, precisa sobrar o que dividir.
       boolean fecha =
-          livre
-              ? total.signum() > 0 && total.compareTo(CEM) < 0
-              : total.compareTo(CEM) == 0;
+          livre ? total.signum() > 0 && total.compareTo(CEM) < 0 : total.compareTo(CEM) == 0;
       if (!fecha) throw new Falha(409, "total_diferente_100", Map.of("total", total));
     }
   }

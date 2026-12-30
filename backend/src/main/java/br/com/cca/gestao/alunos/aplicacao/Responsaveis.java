@@ -7,6 +7,7 @@ import br.com.cca.gestao.alunos.infra.AlunoRepository;
 import br.com.cca.gestao.alunos.infra.ResponsavelRepository;
 import br.com.cca.gestao.compartilhado.auditoria.Consultas;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.valor.Contatos;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Endereco;
@@ -36,8 +37,11 @@ public class Responsaveis {
   private final ResponsavelRepository responsaveis;
   private final AlunoRepository alunos;
   private final Consultas consultas;
+  private final Fila fila;
 
-  Responsaveis(ResponsavelRepository responsaveis, AlunoRepository alunos, Consultas consultas) {
+  Responsaveis(
+      ResponsavelRepository responsaveis, AlunoRepository alunos, Consultas consultas, Fila fila) {
+    this.fila = fila;
     this.responsaveis = responsaveis;
     this.alunos = alunos;
     this.consultas = consultas;
@@ -56,6 +60,7 @@ public class Responsaveis {
   }
 
   public Completo alterar(long id, String nome, String telefone, String email, Endereco endereco) {
+    fila.entrar();
     Responsavel r = achar(id);
     if (r.anonimizado()) throw new Falha(409, "anonimizado");
     String n = Contatos.nome(nome);

@@ -705,7 +705,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Os 22 livros, a sequência e os critérios que a escola já aprovou entram junto com o banco (`V2__catalogo.sql`). Um teste de cada lado confere que são iguais aos das telas (`livros-das-telas.json`).
 - Uma avaliação em uso nunca é reescrita: mudar cria outra versão, e a turma segue com a que tinha.
 - O banco também recusa prova que não soma 100, mesmo que o programa erre. Com critério livre, precisa sobrar o que o professor dividir.
-- A troca do idioma de um livro em uso e os PDFs entram com os módulos de turmas e de arquivos.
+- Livro que já teve aluno ou turma não troca de idioma. Os PDFs entram com o módulo de arquivos.
 
 ### D96 — Professores e funcionários no servidor
 - Desativar a pessoa na ficha encerra as sessões dela na hora. Ninguém desativa a si mesmo por ali, e sempre resta alguém da direção.
@@ -713,11 +713,21 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Abrir uma ficha fica na auditoria. Voltar a ela em 10 minutos conta uma vez só, e 40 fichas em 10 minutos geram alerta.
 - O motivo da ausência pode ser de saúde: a auditoria diz só que as ausências mudaram.
 - O histórico das fichas passou a ter uma tabela só (`movimento`).
-- **Falta ligar:** foto, turmas do professor e aviso de ausência, que dependem dos módulos de arquivos, turmas e notificações.
+- **Falta ligar:** foto e aviso de ausência, que dependem dos módulos de arquivos e notificações.
 
 ### D97 — Alunos e responsáveis no servidor
-- Quem vê só as próprias turmas recebe a ficha sem CPF, endereço nem observação administrativa, e não abre a lista de responsáveis. Aluno fora do alcance responde como se não existisse. Enquanto o módulo das turmas não chega, o professor não vê nenhum aluno no servidor: na dúvida, nega.
-- Um cadastro por vez: duas pessoas salvando o mesmo aluno ao mesmo tempo não criam dois.
+- Quem vê só as próprias turmas recebe a ficha sem CPF, endereço nem observação administrativa, e não abre a lista de responsáveis. Aluno fora do alcance responde como se não existisse.
+- Um cadastro por vez: duas pessoas salvando o mesmo aluno ao mesmo tempo não criam dois (ver a fila em D98).
 - A planilha é lida no servidor (`fastexcel`), sem macro nem fórmula externa. Arquivo pequeno que cresce demais ao abrir é recusado. Na confirmação, tudo é conferido de novo, sem confiar no que a tela devolve.
 - A auditoria passou a registrar também mudança em listas ligadas à ficha, como os responsáveis, sem mostrar o conteúdo.
-- **Falta ligar:** foto, autorização de imagem, turmas, frequência e notas na ficha, que dependem dos módulos deles; e a anonimização, que vem com a LGPD.
+- **Falta ligar:** foto, autorização de imagem, frequência e notas na ficha, que dependem dos módulos deles; e a anonimização, que vem com a LGPD.
+
+### D98 — Ano letivo e turmas no servidor
+- Cada livro que a turma faz é uma linha (`turma_ciclo`), com o professor e a versão da avaliação daquela época. O livro anterior não muda quando a turma segue.
+- Cada passagem do aluno pela turma também é uma linha (`vinculo`) e nunca é apagada. O banco só aceita uma turma por idioma de cada vez.
+- **Fila única:** mudanças em alunos, turmas, livros e professores entram uma de cada vez (`Fila`), porque as regras envolvem todos eles. Assim, duas pessoas não ocupam a mesma última vaga, nem um professor é desativado enquanto recebe uma turma. Importar mil alunos segura a fila por alguns segundos.
+- Conflito impede por padrão. Só quem tem `excecoes:autorizar` dispensa, e cada tipo dispensado fica no histórico da turma. Editar outra coisa depois não pede a autorização de novo.
+- O substituto vê a turma e os alunos dela só durante o período. Quem tem alcance "próprias turmas" para alunos vê só os das turmas em que dá aula, mesmo que possa ver todas as turmas. Aqui o servidor é mais restrito que a demonstração.
+- O banco oficial começa sem ano letivo: a direção cadastra o primeiro antes da primeira turma.
+- **Falta ligar:** fechamento, resumo do ano, unidade inicial automática de quem entra com o livro em andamento e meta de páginas, com os módulos de notas e planejamento; avisos ao titular e ao substituto, com o de notificações; fotos, com o de arquivos.
+- **A confirmar:** hoje, como nas telas, um professor pode ser desativado mesmo com substituição marcada para os próximos dias; só turma em que é titular impede.

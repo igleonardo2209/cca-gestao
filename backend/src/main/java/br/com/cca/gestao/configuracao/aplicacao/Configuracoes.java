@@ -15,7 +15,10 @@ public class Configuracoes {
   public record Seguranca(
       int senhaMinimo, int senhaValidade, int senhasLembradas, int sessaoMinutos) {}
 
-  public record Regras(int mediaPadrao, int vagasPadrao) {}
+  /**
+   * @param alertaOcupacao em %; a partir daqui a turma aparece como quase cheia
+   */
+  public record Regras(int mediaPadrao, int vagasPadrao, int alertaOcupacao) {}
 
   private final JdbcClient banco;
   private final JsonMapper json;
@@ -37,7 +40,10 @@ public class Configuracoes {
 
   public Regras regras() {
     JsonNode v = ler("regras");
-    return new Regras(numero(v, "mediaPadrao", 60, 0, 100), numero(v, "vagasPadrao", 0, 0, 1000));
+    return new Regras(
+        numero(v, "mediaPadrao", 60, 0, 100),
+        numero(v, "vagasPadrao", 0, 0, 1000),
+        numero(v, "alertaOcupacao", 80, 1, 100));
   }
 
   private JsonNode ler(String chave) {

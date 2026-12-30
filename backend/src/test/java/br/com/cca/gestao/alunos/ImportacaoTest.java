@@ -123,4 +123,40 @@ class ImportacaoTest extends ComServidor {
 
   @org.springframework.beans.factory.annotation.Autowired
   private br.com.cca.gestao.alunos.aplicacao.Importacao importacao;
+
+  @Test
+  void milAlunosDeUmaVez() throws Exception {
+    var linhas = new java.util.ArrayList<List<Object>>();
+    linhas.add(CABECALHO);
+    for (int i = 0; i < 1000; i++)
+      linhas.add(
+          List.of(
+              "",
+              "Aluno " + i,
+              "15/03/2015",
+              "Mãe " + i / 2,
+              "mãe",
+              "6190000" + (1000 + i / 2),
+              ""));
+    @SuppressWarnings("unchecked")
+    byte[] arquivo = planilha(linhas.toArray(new List[0]));
+    Cliente c = como(Cargo.SECRETARIA);
+    long antes = System.nanoTime();
+    var l = c.enviar(ROTA, "arquivo", arquivo).corpo();
+    long conferiu = System.nanoTime();
+    var r = c.pedir("POST", ROTA + "/confirmar", l);
+    long gravou = System.nanoTime();
+    assertThat(r.corpo().path("importados"))
+        .as(r.corpo().toString().substring(0, 80))
+        .hasSize(1000);
+    assertThat(contar("responsavel")).isEqualTo(500);
+    assertThat(c.get("/api/alunos").corpo()).hasSize(1000);
+    long listou = System.nanoTime();
+    System.out.printf(
+        "TEMPOS conferir %d ms, gravar %d ms, listar %d ms%n",
+        (conferiu - antes) / 1_000_000,
+        (gravou - conferiu) / 1_000_000,
+        (listou - gravou) / 1_000_000);
+    assertThat(gravou - conferiu).as("gravar mil alunos").isLessThan(20_000_000_000L);
+  }
 }

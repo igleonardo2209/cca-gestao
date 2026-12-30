@@ -2,6 +2,7 @@ package br.com.cca.gestao.equipe.aplicacao;
 
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.equipe.dominio.Colaborador;
+import br.com.cca.gestao.equipe.infra.AusenciaRepository;
 import br.com.cca.gestao.equipe.infra.ColaboradorRepository;
 import java.util.List;
 import java.util.Optional;
@@ -13,13 +14,32 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class Equipe {
   private final ColaboradorRepository colaboradores;
+  private final AusenciaRepository ausencias;
 
-  Equipe(ColaboradorRepository colaboradores) {
+  Equipe(ColaboradorRepository colaboradores, AusenciaRepository ausencias) {
+    this.ausencias = ausencias;
     this.colaboradores = colaboradores;
   }
 
   public Optional<Pessoa> achar(long id) {
     return colaboradores.findById(id).map(Equipe::pessoa);
+  }
+
+  public Optional<Professor> professor(long id) {
+    return colaboradores
+        .findByIdAndTipo(id, Colaborador.Tipo.PROFESSOR)
+        .map(c -> {
+          Colaborador.Dados d = c.dados();
+          return new Professor(
+              c.id(),
+              d.nome(),
+              d.ativo(),
+              d.idiomas(),
+              d.disponibilidade(),
+              ausencias.findByColaboradorIdInOrderById(List.of(id)).stream()
+                  .map(a -> new Professor.Ausencia(a.tipo().name(), a.inicio(), a.fim()))
+                  .toList());
+        });
   }
 
   /** Inclui as contas da TV, que têm nome e número, mas não são de ninguém. */
@@ -47,7 +67,15 @@ public class Equipe {
   private Pessoa cadastrar(
       String prefixo, Colaborador.Tipo tipo, String nome, String email, String cargo) {
     String codigo = "%s%03d".formatted(prefixo, colaboradores.contar(tipo) + 1);
-    return pessoa(colaboradores.saveAndFlush(new Colaborador(codigo, tipo, nome, email, cargo, tipo == Colaborador.Tipo.PAINEL ? null : Datas.hoje())));
+    return pessoa(
+        colaboradores.saveAndFlush(
+            new Colaborador(
+                codigo,
+                tipo,
+                nome,
+                email,
+                cargo,
+                tipo == Colaborador.Tipo.PAINEL ? null : Datas.hoje())));
   }
 
   private static Pessoa pessoa(Colaborador c) {

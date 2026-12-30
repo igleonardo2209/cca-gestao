@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.ComServidor;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
-import java.time.LocalDate;
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -66,7 +66,7 @@ class AlunosTest extends ComServidor {
   }
 
   private static String crianca() {
-    return LocalDate.now().minusYears(9).toString();
+    return Datas.hoje().minusYears(9).toString();
   }
 
   private static JsonNode criar(Cliente c, Map<String, Object> a) {

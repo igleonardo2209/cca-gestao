@@ -90,11 +90,8 @@ class OuvinteDoBanco
   }
 
   private static Object comoEstaAgora(Object v) {
-    return v instanceof PersistentCollection<?> c
-            && c.wasInitialized()
-            && v instanceof Collection<?> l
-        ? new ArrayList<>(l)
-        : v;
+    if (!(v instanceof PersistentCollection<?> c) || !c.wasInitialized()) return v;
+    return v instanceof Collection<?> l ? new ArrayList<>(l) : v;
   }
 
   private static Field campo(Object entidade, String nome) {

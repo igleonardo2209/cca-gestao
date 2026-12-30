@@ -2254,6 +2254,8 @@
     "c_fim": "End",
     "c_horaInicio": "Start time",
     "c_horaFim": "End time",
+    "c_saida": "Reason for leaving",
+    "c_desde": "Required grades from",
     "c_turmaIds": "Classes",
     "c_anexoIds": "Attachments",
     "c_titulo": "Title",

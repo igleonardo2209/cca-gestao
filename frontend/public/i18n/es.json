@@ -2254,6 +2254,8 @@
     "c_fim": "Fin",
     "c_horaInicio": "Hora de inicio",
     "c_horaFim": "Hora de fin",
+    "c_saida": "Motivo de la salida",
+    "c_desde": "Notas obligatorias desde",
     "c_turmaIds": "Grupos",
     "c_anexoIds": "Adjuntos",
     "c_titulo": "Título",

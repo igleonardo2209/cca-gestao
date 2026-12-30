@@ -12,6 +12,7 @@ import br.com.cca.gestao.catalogo.aplicacao.Catalogo.IdiomaResumo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
 import br.com.cca.gestao.compartilhado.auditoria.Consultas;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.compartilhado.historico.Movimentos.Movimento;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
@@ -23,7 +24,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -78,6 +78,7 @@ public class Alunos {
       List<VinculoVisto> responsaveis,
       List<PercursoVisto> percursos,
       List<NivelamentoVisto> nivelamentos,
+      List<TurmasDosAlunos.Passagem> turmas,
       List<Movimento> movimentos) {
     @Override
     public String toString() {
@@ -93,7 +94,8 @@ public class Alunos {
   private final Movimentos movimentos;
   private final Catalogo catalogo;
   private final Consultas consultas;
-  private final Optional<TurmasDosAlunos> turmas;
+  private final TurmasDosAlunos turmas;
+  private final Fila fila;
 
   Alunos(
       AlunoRepository alunos,
@@ -101,13 +103,15 @@ public class Alunos {
       Movimentos movimentos,
       Catalogo catalogo,
       Consultas consultas,
-      Optional<TurmasDosAlunos> turmas) {
+      TurmasDosAlunos turmas,
+      Fila fila) {
     this.alunos = alunos;
     this.responsaveis = responsaveis;
     this.movimentos = movimentos;
     this.catalogo = catalogo;
     this.consultas = consultas;
     this.turmas = turmas;
+    this.fila = fila;
   }
 
   @Transactional(readOnly = true)
@@ -134,11 +138,11 @@ public class Alunos {
   }
 
   private Set<Long> doProfessor(UsuarioAtual quem) {
-    return turmas.map(t -> t.doProfessor(quem.colaboradorId())).orElse(Set.of());
+    return turmas.doProfessor(quem.colaboradorId());
   }
 
   public Completo criar(AlunoEnviado enviado, UsuarioAtual quem) {
-    alunos.enfileirar();
+    fila.entrar();
     AlunoEnviado e = conferir(enviado, null);
     return montar(gravarNovo(e, "CADASTRO", quem));
   }
@@ -152,7 +156,7 @@ public class Alunos {
   }
 
   public Completo alterar(long id, AlunoEnviado enviado, UsuarioAtual quem) {
-    alunos.enfileirar();
+    fila.entrar();
     Aluno a = travar(id);
     a.mudar(dados(conferir(enviado, a)));
     anotar(a, "ALTERACAO", Map.of(), quem);
@@ -160,10 +164,11 @@ public class Alunos {
   }
 
   public Completo mudarSituacao(long id, Situacao nova, UsuarioAtual quem) {
+    fila.entrar();
     Aluno a = travar(id);
     if (nova == a.situacao()) return montar(a);
     a.mudarSituacao(nova);
-    if (nova != Situacao.ATIVO) turmas.ifPresent(t -> t.interromper(id, null, quem));
+    if (nova != Situacao.ATIVO) turmas.interromper(id, null, quem);
     String tipo =
         switch (nova) {
           case ATIVO -> "RETORNO";
@@ -176,6 +181,7 @@ public class Alunos {
 
   public Completo definirIdioma(
       long id, String nomeIdioma, long livroId, Teste teste, UsuarioAtual quem) {
+    fila.entrar();
     Aluno a = travar(id);
     LivroResumo livro = catalogo.livros().get(livroId);
     Falha.exigir(livro != null && livro.disponivel() && livro.idioma().equals(nomeIdioma));
@@ -184,7 +190,7 @@ public class Alunos {
     boolean outroLivro = a.percurso(idioma.id()).filter(p -> p.livroId() == livroId).isEmpty();
     if (outroLivro)
       turmas
-          .flatMap(t -> t.turmaAtual(id, idioma.id()))
+          .turmaAtual(id, idioma.id())
           .ifPresent(t -> {
             throw new Falha(409, "aluno_em_turma", Map.of("turma", t));
           });
@@ -209,10 +215,11 @@ public class Alunos {
   }
 
   public Completo interromperIdioma(long id, String nomeIdioma, UsuarioAtual quem) {
+    fila.entrar();
     Aluno a = travar(id);
     long idiomaId = idioma(nomeIdioma).id();
     a.interromperIdioma(idiomaId);
-    turmas.ifPresent(t -> t.interromper(id, idiomaId, quem));
+    turmas.interromper(id, idiomaId, quem);
     anotar(a, "IDIOMA_INTERROMPIDO", Map.of("idioma", nomeIdioma), quem);
     return montar(a);
   }
@@ -311,8 +318,17 @@ public class Alunos {
             .collect(Collectors.toMap(Responsavel::id, Function.identity()));
     Map<Long, String> idiomas =
         catalogo.idiomas().stream().collect(Collectors.toMap(IdiomaResumo::id, IdiomaResumo::nome));
+    Map<Long, List<TurmasDosAlunos.Passagem>> passagens =
+        turmas.de(l.stream().map(Aluno::id).toList());
     return l.stream()
-        .map(a -> montar(a, restrito, historico.getOrDefault(a.id(), List.of()), contatos, idiomas))
+        .map(a ->
+            montar(
+                a,
+                restrito,
+                historico.getOrDefault(a.id(), List.of()),
+                passagens.getOrDefault(a.id(), List.of()),
+                contatos,
+                idiomas))
         .toList();
   }
 
@@ -320,6 +336,7 @@ public class Alunos {
       Aluno a,
       boolean restrito,
       List<Movimento> historico,
+      List<TurmasDosAlunos.Passagem> passagens,
       Map<Long, Responsavel> contatos,
       Map<Long, String> idiomas) {
     Aluno.Dados d = a.dados();
@@ -365,6 +382,7 @@ public class Alunos {
                     n.aplicadoPor(),
                     n.observacao()))
             .toList(),
+        passagens,
         historico);
   }
 }

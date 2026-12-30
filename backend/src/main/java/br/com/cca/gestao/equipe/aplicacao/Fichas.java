@@ -5,6 +5,7 @@ import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
 import br.com.cca.gestao.compartilhado.auditoria.Consultas;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.compartilhado.historico.Movimentos.Movimento;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
@@ -60,6 +61,7 @@ public class Fichas {
       List<String> idiomas,
       List<Horario> disponibilidade,
       List<AusenciaVista> ausencias,
+      List<TurmasDoProfessor.Turma> turmas,
       List<Movimento> movimentos) {
     @Override
     public String toString() {
@@ -82,6 +84,8 @@ public class Fichas {
   private final List<GuardaDaEquipe> guardas;
   private final Auditoria auditoria;
   private final Consultas consultas;
+  private final TurmasDoProfessor turmas;
+  private final Fila fila;
 
   Fichas(
       ColaboradorRepository colaboradores,
@@ -90,7 +94,9 @@ public class Fichas {
       Livros livros,
       List<GuardaDaEquipe> guardas,
       Auditoria auditoria,
-      Consultas consultas) {
+      Consultas consultas,
+      TurmasDoProfessor turmas,
+      Fila fila) {
     this.colaboradores = colaboradores;
     this.ausencias = ausencias;
     this.movimentos = movimentos;
@@ -98,6 +104,8 @@ public class Fichas {
     this.guardas = guardas;
     this.auditoria = auditoria;
     this.consultas = consultas;
+    this.turmas = turmas;
+    this.fila = fila;
   }
 
   @Transactional(readOnly = true)
@@ -113,16 +121,17 @@ public class Fichas {
   }
 
   public Completa criar(Tipo tipo, Dados enviado, UsuarioAtual quem) {
+    fila.entrar();
     Dados d = conferir(tipo, enviado, null);
     String codigo =
-        "%s%03d"
-            .formatted(tipo == Tipo.PROFESSOR ? "PROF" : "FUN", colaboradores.contar(tipo) + 1);
+        "%s%03d".formatted(tipo == Tipo.PROFESSOR ? "PROF" : "FUN", colaboradores.contar(tipo) + 1);
     Colaborador c = colaboradores.saveAndFlush(new Colaborador(codigo, tipo, d));
     anotar(c, "CADASTRO", Map.of(), quem);
     return montar(c);
   }
 
   public Completa alterar(Tipo tipo, long id, Dados enviado, UsuarioAtual quem) {
+    fila.entrar();
     Colaborador c = colaboradores.travar(id, tipo).orElseThrow(Falha::naoEncontrado);
     Dados d = conferir(tipo, enviado, c);
     Dados antes = c.dados();
@@ -144,6 +153,7 @@ public class Fichas {
   }
 
   public Completa registrarAusencia(long id, NovaAusencia a, UsuarioAtual quem) {
+    fila.entrar();
     Colaborador c = professor(id);
     ausencias.saveAndFlush(
         new Ausencia(
@@ -210,11 +220,9 @@ public class Fichas {
       colaboradores
           .findByTipoAndCpf(tipo, d.cpf())
           .filter(x -> x != atual)
-          .ifPresent(
-              x -> {
-                throw new Falha(
-                    409, "cpf_repetido", Map.of("codigo", x.codigo(), "nome", x.nome()));
-              });
+          .ifPresent(x -> {
+            throw new Falha(409, "cpf_repetido", Map.of("codigo", x.codigo(), "nome", x.nome()));
+          });
     return d;
   }
 
@@ -236,17 +244,22 @@ public class Fichas {
         ausencias.findByColaboradorIdInOrderById(ids).stream()
             .collect(Collectors.groupingBy(Ausencia::colaboradorId));
     Map<Long, List<Movimento>> historico = movimentos.todos(Movimentos.Ficha.EQUIPE, ids);
+    Map<Long, List<TurmasDoProfessor.Turma>> aulas = turmas.de(ids);
     return l.stream()
-        .map(
-            c ->
-                montar(
-                    c,
-                    faltas.getOrDefault(c.id(), List.of()),
-                    historico.getOrDefault(c.id(), List.of())))
+        .map(c ->
+            montar(
+                c,
+                faltas.getOrDefault(c.id(), List.of()),
+                aulas.getOrDefault(c.id(), List.of()),
+                historico.getOrDefault(c.id(), List.of())))
         .toList();
   }
 
-  private static Completa montar(Colaborador c, List<Ausencia> faltas, List<Movimento> historico) {
+  private static Completa montar(
+      Colaborador c,
+      List<Ausencia> faltas,
+      List<TurmasDoProfessor.Turma> aulas,
+      List<Movimento> historico) {
     Dados d = c.dados();
     return new Completa(
         c.id(),
@@ -267,17 +280,17 @@ public class Fichas {
         d.idiomas(),
         d.disponibilidade(),
         faltas.stream()
-            .map(
-                a ->
-                    new AusenciaVista(
-                        a.id(),
-                        a.tipo(),
-                        a.inicio().toString(),
-                        a.fim().toString(),
-                        a.minutos(),
-                        a.motivo(),
-                        a.justificada()))
+            .map(a ->
+                new AusenciaVista(
+                    a.id(),
+                    a.tipo(),
+                    a.inicio().toString(),
+                    a.fim().toString(),
+                    a.minutos(),
+                    a.motivo(),
+                    a.justificada()))
             .toList(),
+        aulas,
         historico);
   }
 }

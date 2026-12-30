@@ -6,6 +6,7 @@ import br.com.cca.gestao.alunos.infra.AlunoRepository;
 import br.com.cca.gestao.alunos.infra.Planilha;
 import br.com.cca.gestao.alunos.infra.ResponsavelRepository;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Contatos;
 import br.com.cca.gestao.compartilhado.valor.Datas;
@@ -84,8 +85,11 @@ public class Importacao {
   private final AlunoRepository alunos;
   private final ResponsavelRepository responsaveis;
   private final Alunos cadastro;
+  private final Fila fila;
 
-  Importacao(AlunoRepository alunos, ResponsavelRepository responsaveis, Alunos cadastro) {
+  Importacao(
+      AlunoRepository alunos, ResponsavelRepository responsaveis, Alunos cadastro, Fila fila) {
+    this.fila = fila;
     this.alunos = alunos;
     this.responsaveis = responsaveis;
     this.cadastro = cadastro;
@@ -109,7 +113,7 @@ public class Importacao {
   /** Confere tudo de novo: entre a conferência e a confirmação, alguém pode ter cadastrado. */
   @Transactional
   public Resultado confirmar(List<Linha> enviadas, UsuarioAtual quem) {
-    alunos.enfileirar();
+    fila.entrar();
     List<Linha> boas = conferir(enviadas).stream().filter(Linha::pronta).toList();
     // Irmãos na mesma planilha, ou responsável já cadastrado: usa um cadastro só.
     Map<String, Long> conhecidos = new HashMap<>();

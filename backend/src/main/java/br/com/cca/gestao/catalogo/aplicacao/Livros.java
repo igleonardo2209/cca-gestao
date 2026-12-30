@@ -11,6 +11,7 @@ import br.com.cca.gestao.catalogo.infra.LivroRepository;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.historico.Fila;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -77,16 +78,22 @@ public class Livros {
   private final LivroRepository livros;
   private final EsquemaRepository esquemas;
   private final Auditoria auditoria;
+  private final List<UsoDosLivros> usos;
+  private final Fila fila;
 
   Livros(
       IdiomaRepository idiomas,
       LivroRepository livros,
       EsquemaRepository esquemas,
-      Auditoria auditoria) {
+      Auditoria auditoria,
+      List<UsoDosLivros> usos,
+      Fila fila) {
     this.idiomas = idiomas;
     this.livros = livros;
     this.esquemas = esquemas;
     this.auditoria = auditoria;
+    this.usos = usos;
+    this.fila = fila;
   }
 
   @Transactional(readOnly = true)
@@ -119,14 +126,14 @@ public class Livros {
   }
 
   public Completo criar(Enviado e) {
-    idiomas.travarTodos();
+    fila.entrar();
     Livro l = livros.saveAndFlush(new Livro(conferir(e, null)));
     gravarAvaliacao(l, e.avaliacao(), e.ativar(), true);
     return montar(l);
   }
 
   public Completo alterar(long id, Enviado e) {
-    idiomas.travarTodos();
+    fila.entrar();
     Livro l = achar(id);
     l.mudar(conferir(e, l));
     livros.flush();
@@ -135,7 +142,7 @@ public class Livros {
   }
 
   public Completo descartarRascunho(long id) {
-    idiomas.travarTodos();
+    fila.entrar();
     Livro l = achar(id);
     if (tirarRascunho(id)) registrar(l, "rascunho");
     return montar(l);
@@ -165,7 +172,11 @@ public class Livros {
       if (l == atual || !l.dados().idioma().equals(idioma)) continue;
       if (l.dados().nome().equalsIgnoreCase(nome)) throw new Falha(409, "nome_repetido");
     }
-    if (atual != null) conferirSequencia(atual, idioma, proximo, todos);
+    if (atual != null) {
+      conferirSequencia(atual, idioma, proximo, todos);
+      if (!atual.dados().idioma().equals(idioma)
+          && usos.stream().anyMatch(u -> u.emUso(atual.id()))) throw new Falha(409, "livro_em_uso");
+    }
     if (e.ativar()) e.avaliacao().conferirParaAtivar();
     return new Livro.Dados(
         nome,
@@ -191,8 +202,7 @@ public class Livros {
   }
 
   private void gravarAvaliacao(Livro l, Avaliacao nova, boolean ativar, boolean criando) {
-    EsquemaAvaliacao ativo =
-        esquemas.findByLivroIdAndSituacao(l.id(), Situacao.ATIVO).orElse(null);
+    EsquemaAvaliacao ativo = esquemas.findByLivroIdAndSituacao(l.id(), Situacao.ATIVO).orElse(null);
     Avaliacao rascunho =
         esquemas
             .findByLivroIdAndSituacao(l.id(), Situacao.RASCUNHO)
@@ -207,9 +217,13 @@ public class Livros {
         ativo.substituir();
         esquemas.flush();
       }
-      esquemas.saveAndFlush(
-          new EsquemaAvaliacao(
-              l.id(), versao, ativar ? Situacao.ATIVO : Situacao.RASCUNHO, nova));
+      long id =
+          esquemas
+              .saveAndFlush(
+                  new EsquemaAvaliacao(
+                      l.id(), versao, ativar ? Situacao.ATIVO : Situacao.RASCUNHO, nova))
+              .id();
+      if (ativar) usos.forEach(u -> u.avaliacaoAtivada(l.id(), id));
     }
     if (!criando && (mudou || tirou)) registrar(l, ativar && mudou ? "avaliacao" : "rascunho");
   }
@@ -223,9 +237,7 @@ public class Livros {
 
   private void registrar(Livro l, String campo) {
     auditoria.registrar(
-        Auditoria.Acao.ALTEROU,
-        l.registro(),
-        List.of(new CampoAuditado(campo, null, null, true)));
+        Auditoria.Acao.ALTEROU, l.registro(), List.of(new CampoAuditado(campo, null, null, true)));
   }
 
   private Completo montar(Livro l) {
@@ -262,14 +274,13 @@ public class Livros {
         a.unidadesPorProva(),
         a.mediaMinima(),
         a.criterios().stream()
-            .map(
-                c ->
-                    new CriterioVisto(
-                        c.nome(),
-                        c.pontos() == null ? BigDecimal.ZERO : c.pontos(),
-                        c.minimo(),
-                        c.livre() ? true : null,
-                        c.tarefas() ? true : null))
+            .map(c ->
+                new CriterioVisto(
+                    c.nome(),
+                    c.pontos() == null ? BigDecimal.ZERO : c.pontos(),
+                    c.minimo(),
+                    c.livre() ? true : null,
+                    c.tarefas() ? true : null))
             .toList(),
         a.porProva());
   }

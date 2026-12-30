@@ -1,5 +1,6 @@
 package br.com.cca.gestao.alunos.infra;
 
+import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
 import br.com.cca.gestao.alunos.dominio.Aluno;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
@@ -31,9 +32,20 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
           + " a.nomeBusca, a.nascimento, a.cpf) from Aluno a where not a.anonimizado order by a.id")
   List<Chave> chaves();
 
-  /** Um cadastro por vez: duas pessoas não criam o mesmo aluno ao mesmo tempo. */
-  @Query(value = "select 1 from (select pg_advisory_xact_lock(7001)) x", nativeQuery = true)
-  int enfileirar();
+  @Query(
+      "select new br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos$AlunoResumo(a.id, a.codigo,"
+          + " a.nome) from Aluno a where a.id in :ids")
+  List<AlunoResumo> resumos(Collection<Long> ids);
+
+  @Query(
+      "select new br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos$AlunoResumo(a.id, a.codigo,"
+          + " a.nome) from Aluno a join a.percursos p where a.situacao = :situacao and p.livroId ="
+          + " :livroId and p.situacao = :percurso order by a.id")
+  List<AlunoResumo> cursando(
+      long livroId, Aluno.Situacao situacao, Aluno.SituacaoPercurso percurso);
+
+  @Query("select count(a) > 0 from Aluno a join a.percursos p where p.livroId = :livroId")
+  boolean usamLivro(long livroId);
 
   @Query(value = "select nextval('aluno_codigo_seq')", nativeQuery = true)
   long proximoNumero();
