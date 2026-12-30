@@ -108,12 +108,14 @@ test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as uni
   await semProblemas(page);
   await page.getByRole('link', { name: 'Ver histórico' }).click();
   await expect(page.getByRole('heading', { name: 'Teste Interchange 1' })).toBeVisible();
-  const linha = page.getByRole('listitem').filter({ hasText: 'Nota da Thematic Class: Water' });
+  const linha = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Nota da Thematic Class' })
+    .filter({ hasText: 'Water' });
   await expect(linha.getByText('1 aluno × 5 pontos')).toBeVisible();
   await semProblemas(page);
-  await page
-    .getByLabel('Forma de pontuar')
-    .selectOption({ label: 'Apresentação | Thematic Class' });
+  await page.getByRole('button', { name: /Apresentação/ }).click();
+  await expect(page.getByText('Mostrando só esta forma')).toBeVisible();
   await expect(linha).toBeVisible();
   await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
   await page.getByRole('button', { name: /Teste Interchange 1/ }).click();

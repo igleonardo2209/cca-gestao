@@ -4,23 +4,36 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { PreferenciasService } from '../../core/preferencias.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
-import { DataLocalPipe } from '../../shared/formatos';
+import { FiltroRapido, OpcaoFiltro } from '../../shared/filtro-rapido';
 import { Periodo, PERIODOS, PontoNoHistorico } from '../tv/modelos';
 import { TvService } from '../tv/tv.service';
+import { CartaoPonto } from './cartao-ponto';
+import { SeloPonto } from './selo-ponto';
 
 const PAGINA = 20;
+
+interface GrupoDoDia {
+  chave: string;
+  data: string;
+  semana: boolean;
+  itens: PontoNoHistorico[];
+}
 
 /** De onde veio cada ponto do CCA Champions. */
 @Component({
   imports: [
     CabecalhoPagina,
+    CartaoPonto,
     Estado,
+    FiltroRapido,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     RouterLink,
+    SeloPonto,
     TranslocoDirective,
   ],
   template: `
@@ -31,17 +44,13 @@ const PAGINA = 20;
       >
         <a mat-stroked-button routerLink="/champions">{{ t('champions.voltar') }}</a>
       </cca-cabecalho-pagina>
-      <div class="filtros">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ t('champions.periodo') }}</mat-label>
-          <select matNativeControl #p (change)="filtrar('periodo', p.value)">
-            @for (x of periodos; track x) {
-              <option [value]="x" [selected]="x === escolhido()">
-                {{ t('champions.p' + x) }}
-              </option>
-            }
-          </select>
-        </mat-form-field>
+      <div class="filtros-topo">
+        <cca-filtro-rapido
+          [rotulo]="t('champions.periodo')"
+          [opcoes]="opcoesDePeriodo(t)"
+          [ativo]="escolhido()"
+          (escolher)="filtrar('periodo', $event)"
+        />
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ t('turmas.turma') }}</mat-label>
           <select matNativeControl #u (change)="filtrar('turma', u.value)">
@@ -53,67 +62,65 @@ const PAGINA = 20;
             }
           </select>
         </mat-form-field>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ t('champions.forma') }}</mat-label>
-          <select matNativeControl #f (change)="filtrar('forma', f.value)">
-            <option value="">{{ t('alunos.todas') }}</option>
-            @for (x of formas(); track x[0]) {
-              <option [value]="x[0]" [selected]="x[0] === +(forma() ?? 0)">
-                {{ x[1] || t('champions.forma_removida') }}
-              </option>
-            }
-          </select>
-        </mat-form-field>
       </div>
       @if (dados()) {
-        <section class="cartao pilha" aria-labelledby="titulo-historico">
-          <div class="topo">
-            <h2 id="titulo-historico">{{ nomeDaTurma() || t('champions.todas_as_turmas') }}</h2>
-            <strong role="status">{{ t('champions.n_pontos', { n: total() }) }}</strong>
+        <section class="cartao resumo" aria-labelledby="titulo-resumo">
+          <div class="geral">
+            <h2 id="titulo-resumo">{{ nomeDaTurma() || t('champions.todas_as_turmas') }}</h2>
+            <p>
+              <strong>{{ soma(daTurma()) }}</strong> {{ t('champions.pontos') }}
+            </p>
           </div>
-          @if (itens().length) {
-            <ul class="itens">
-              @for (x of itens().slice(0, limite()); track $index) {
-                <li>
-                  <div class="texto">
-                    <strong>{{ x.criterio || t('champions.forma_removida') }}</strong>
-                    <span class="suave">{{ x.emoji }} {{ x.turma }} · {{ quando(x, t) }}</span>
-                    <span class="suave">{{ origem(x, t) }}</span>
-                    @if (x.alunos.length) {
-                      <span class="nomes">{{ x.alunos.join(', ') }}</span>
-                    }
-                  </div>
-                  <div class="valor">
-                    <strong>+{{ x.total }}</strong>
-                    <span class="suave">{{
-                      t(x.quantidade === 1 ? 'champions.conta_um' : 'champions.conta', {
-                        n: x.quantidade,
-                        cada: x.cada,
-                      })
-                    }}</span>
-                    @if (x.rota) {
-                      <a
-                        mat-stroked-button
-                        [routerLink]="x.rota"
-                        [attr.aria-label]="t('thematic.abrir') + ': ' + origem(x, t)"
-                        >{{ t('thematic.abrir') }}</a
-                      >
-                    }
-                  </div>
-                </li>
-              }
-            </ul>
-            @if (itens().length > limite()) {
-              <div>
-                <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
-                  {{ t('reposicoes.mais') }}
+          @if (formas().length) {
+            <div class="formas" role="group" [attr.aria-label]="t('champions.forma')">
+              @for (f of formas(); track f.id) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="f.id === +(forma() ?? 0)"
+                  (click)="filtrar('forma', f.id === +(forma() ?? 0) ? '' : '' + f.id)"
+                >
+                  <cca-selo-ponto [tipo]="f.tipo" />
+                  <span>
+                    <strong>{{ t('champions.n_pontos', { n: f.pontos }) }}</strong>
+                    <span class="suave">{{ f.nome || t('champions.forma_removida') }}</span>
+                  </span>
                 </button>
-              </div>
-            }
-          } @else {
-            <cca-estado tipo="vazio" [mensagem]="t('champions.historico_vazio')" />
+              }
+            </div>
+            <p class="suave ajuda" role="status">
+              {{
+                forma()
+                  ? t('champions.so_uma_forma', { n: soma(itens()) })
+                  : t('champions.toque_na_forma')
+              }}
+            </p>
           }
         </section>
+        @for (g of grupos(); track g.chave) {
+          <section class="dia" [attr.aria-labelledby]="'dia-' + $index">
+            <h3 [id]="'dia-' + $index">
+              {{
+                g.semana
+                  ? t('champions.semana_de', { data: porExtenso(g.data, false) })
+                  : porExtenso(g.data)
+              }}
+            </h3>
+            <ul>
+              @for (x of g.itens; track $index) {
+                <li><cca-cartao-ponto [ponto]="x" [comTurma]="!nomeDaTurma()" /></li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <cca-estado tipo="vazio" [mensagem]="t('champions.historico_vazio')" />
+        }
+        @if (itens().length > limite()) {
+          <div class="mais">
+            <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
+              {{ t('reposicoes.mais') }}
+            </button>
+          </div>
+        }
       } @else if (historico.isLoading()) {
         <cca-estado tipo="carregando" />
       } @else {
@@ -126,44 +133,108 @@ const PAGINA = 20;
     </ng-container>
   `,
   styles: `
-    .topo {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px 16px;
-    }
-    .texto {
-      flex: 1 1 320px;
-    }
-    .nomes {
-      display: block;
-      margin-top: 4px;
-    }
-    .valor {
+    .filtros-topo {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 12px;
+      justify-content: space-between;
+      gap: 12px 24px;
     }
-    .valor > strong {
-      color: var(--sucesso);
-      font-size: 1.125rem;
+    .filtros-topo mat-form-field {
+      flex: 0 1 300px;
+    }
+    .resumo {
+      display: grid;
+      gap: 16px;
+    }
+    .geral {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 24px;
+    }
+    .geral p,
+    .ajuda {
+      margin: 0;
+    }
+    .geral p strong {
+      color: var(--primaria);
+      font-size: 2.25rem;
+      line-height: 1;
       font-variant-numeric: tabular-nums;
+    }
+    .formas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+      gap: 12px;
+    }
+    .formas button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 2px solid var(--linha);
+      border-radius: 14px;
+      background: var(--superficie);
+      color: var(--texto);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .formas button:hover {
+      background: var(--realce);
+    }
+    .formas button[aria-pressed='true'] {
+      border-color: var(--primaria);
+      background: var(--realce);
+    }
+    .formas button > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .formas button > span > * {
+      display: block;
+    }
+    .formas .suave {
+      font-size: 0.875rem;
+    }
+    .dia h3 {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 8px 0 12px;
+    }
+    .dia h3::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--linha);
+    }
+    .dia ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mais {
+      display: grid;
+      justify-content: center;
     }
   `,
 })
 export class PaginaHistoricoChampions {
   private readonly servico = inject(TvService);
   private readonly router = inject(Router);
-  private readonly data = new DataLocalPipe();
+  private readonly preferencias = inject(PreferenciasService).atual;
 
   /** Do endereço. */
   readonly periodo = input<string>();
   readonly turma = input<string>();
   readonly forma = input<string>();
   protected readonly pagina = PAGINA;
-  protected readonly periodos = PERIODOS;
   protected readonly escolhido = computed<Periodo>(
     () => PERIODOS.find((p) => p === this.periodo()) ?? 'geral',
   );
@@ -174,19 +245,20 @@ export class PaginaHistoricoChampions {
   protected readonly dados = computed(() =>
     this.historico.hasValue() ? this.historico.value() : undefined,
   );
-  protected readonly formas = computed(() =>
-    [...new Map(this.dados()?.itens.map((x) => [x.criterioId, x.criterio]))].sort(
-      (x, y) => x[0] - y[0],
-    ),
+  protected readonly daTurma = computed(() =>
+    (this.dados()?.itens ?? []).filter((x) => !this.turma() || x.turmaId === Number(this.turma())),
   );
+  /** Quanto veio de cada forma de pontuar. */
+  protected readonly formas = computed(() => {
+    const ids = [...new Set(this.daTurma().map((x) => x.criterioId))].sort((x, y) => x - y);
+    return ids.map((id) => {
+      const itens = this.daTurma().filter((x) => x.criterioId === id);
+      return { id, nome: itens[0].criterio, tipo: itens[0].tipo, pontos: this.soma(itens) };
+    });
+  });
   protected readonly itens = computed(() =>
-    (this.dados()?.itens ?? []).filter(
-      (x) =>
-        (!this.turma() || x.turmaId === Number(this.turma())) &&
-        (!this.forma() || x.criterioId === Number(this.forma())),
-    ),
+    this.daTurma().filter((x) => !this.forma() || x.criterioId === Number(this.forma())),
   );
-  protected readonly total = computed(() => this.itens().reduce((s, x) => s + x.total, 0));
   protected readonly nomeDaTurma = computed(() => {
     const t = this.dados()?.turmas.find((x) => x.id === Number(this.turma()));
     return t && `${t.emoji} ${t.nome}`;
@@ -194,15 +266,31 @@ export class PaginaHistoricoChampions {
   /** Trocar o filtro volta ao começo da lista. */
   protected readonly limite = linkedSignal({ source: this.itens, computation: () => PAGINA });
 
-  protected quando(x: PontoNoHistorico, t: (c: string, d?: object) => string): string {
-    const data = this.data.transform(x.data);
-    return x.origem === 'A_MAO' ? t('champions.semana_de', { data }) : data;
+  /** O lançado à mão só tem a semana: não se mistura com o que tem dia certo. */
+  protected readonly grupos = computed(() => {
+    const grupos = new Map<string, GrupoDoDia>();
+    for (const x of this.itens().slice(0, this.limite())) {
+      const semana = x.origem === 'A_MAO';
+      const chave = `${x.data} ${semana}`;
+      const g = grupos.get(chave) ?? { chave, data: x.data, semana, itens: [] };
+      g.itens.push(x);
+      grupos.set(chave, g);
+    }
+    return [...grupos.values()];
+  });
+
+  protected soma(l: PontoNoHistorico[]): number {
+    return l.reduce((s, x) => s + x.total, 0);
   }
-  protected origem(x: PontoNoHistorico, t: (c: string, d?: object) => string): string {
-    if (x.origem === 'A_MAO')
-      return x.por ? t('champions.a_mao_por', { nome: x.por }) : t('champions.a_mao');
-    const nome = t(x.origem === 'CLUBE' ? 'champions.pela_presenca' : 'champions.pela_nota');
-    return x.tema ? `${nome}: ${x.tema}` : nome;
+  protected opcoesDePeriodo(t: (c: string) => string): OpcaoFiltro[] {
+    return PERIODOS.map((id) => ({ id, rotulo: t('champions.p' + id) }));
+  }
+  protected porExtenso(data: string, comDia = true): string {
+    const texto = new Date(`${data}T12:00:00Z`).toLocaleDateString(this.preferencias().idioma, {
+      ...(comDia && { weekday: 'long' }),
+      ...{ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
+    });
+    return texto[0].toUpperCase() + texto.slice(1);
   }
   protected filtrar(campo: 'periodo' | 'turma' | 'forma', valor: string): void {
     void this.router.navigate([], {

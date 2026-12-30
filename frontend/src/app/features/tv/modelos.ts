@@ -127,6 +127,8 @@ export interface PontoNoHistorico {
   criterioId: number;
   /** Vazio se a forma de pontuar foi removida. */
   criterio: string;
+  /** O tipo da forma de pontuar; `null` nas que a escola criou. */
+  tipo: OrigemDosPontos | null;
   origem: 'CLUBE' | 'THEMATIC' | 'A_MAO';
   tema: string;
   /** Quem lançou à mão. */

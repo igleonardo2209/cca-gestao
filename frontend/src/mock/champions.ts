@@ -124,10 +124,12 @@ function historicoDe(b: Banco, periodo: Periodo, u: UsuarioSimulado): HistoricoC
     itens: pontos
       .map((p) => {
         const t = turmas.find((x) => x.id === p.turmaId)!;
+        const criterio = b.championsCriterios.find((c) => c.id === p.criterioId);
         return {
           data: p.fonte?.data ?? p.semana,
           ...{ turmaId: t.id, turma: t.nome, emoji: t.emoji, criterioId: p.criterioId },
-          criterio: b.championsCriterios.find((c) => c.id === p.criterioId)?.nome ?? '',
+          criterio: criterio?.nome ?? '',
+          tipo: criterio?.origem ?? null,
           origem: p.fonte?.origem ?? ('A_MAO' as const),
           tema: p.fonte?.tema ?? '',
           por: p.fonte ? '' : p.por,
