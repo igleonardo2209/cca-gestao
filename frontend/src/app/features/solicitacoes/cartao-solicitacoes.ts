@@ -30,17 +30,15 @@ const MINHAS = 3;
   ],
   template: `
     <section class="cartao pilha" *transloco="let t">
-      <div class="faixa">
+      <div class="topo">
         <span class="selo"><cca-icone [desenho]="icone" /></span>
         <div class="titulo">
           <h2>{{ t('cartoes.solicitacoes') }}</h2>
-          <p>{{ t('solicitacoes.resumo_' + (setor ?? 'PROFESSOR')) }}</p>
+          <p class="suave">{{ t('solicitacoes.resumo_' + (setor ?? 'PROFESSOR')) }}</p>
         </div>
         <div class="acoes">
           <a mat-stroked-button routerLink="/solicitacoes">{{ t('solicitacoes.ver_todas') }}</a>
-          <a mat-flat-button class="cheio" routerLink="/solicitacoes/nova">{{
-            t('solicitacoes.nova')
-          }}</a>
+          <a mat-flat-button routerLink="/solicitacoes/nova">{{ t('solicitacoes.nova') }}</a>
         </div>
       </div>
       @if (lista.hasValue()) {
@@ -81,33 +79,12 @@ const MINHAS = 3;
     p {
       margin: 0;
     }
+    /* O mesmo traço do cartão da próxima aula. */
     section {
-      --respiro: 20px;
-      overflow: hidden;
-      padding: var(--respiro);
-      border: 2px solid light-dark(#0b2687, #3557c9);
-      box-shadow: 0 6px 20px light-dark(#0b26872e, #0006);
+      border-left: 5px solid var(--primaria);
     }
-    /* Vai de borda a borda do cartão. */
-    .faixa {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 16px;
+    .topo {
       align-items: center;
-      margin: calc(-1 * var(--respiro)) calc(-1 * var(--respiro)) 0;
-      padding: 18px var(--respiro);
-      border-bottom: 4px solid #cb0a20;
-      background: linear-gradient(100deg, #051740, #0b2f9e);
-      color: #fff;
-
-      h2,
-      p {
-        margin: 0;
-        color: inherit;
-      }
-      h2 {
-        font-size: 1.5rem;
-      }
     }
     .titulo {
       flex: 1 1 200px;
@@ -115,27 +92,13 @@ const MINHAS = 3;
     .selo {
       display: grid;
       place-items: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #cb0a20;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--azul-selo);
     }
-    .faixa .selo cca-icone {
-      color: #fff;
-    }
-    .faixa .cheio {
-      background-color: #fff;
-    }
-    .faixa a:not(.cheio) {
-      background-color: transparent;
-    }
-    .faixa a {
-      --mat-button-outlined-label-text-color: #fff;
-      --mat-button-outlined-outline-color: #ffffffa6;
-      --mat-button-outlined-state-layer-color: #fff;
-      --mat-button-filled-container-color: #fff;
-      --mat-button-filled-label-text-color: #0b2687;
-      --mat-button-filled-state-layer-color: #0b2687;
+    .selo cca-icone {
+      color: var(--azul);
     }
   `,
 })

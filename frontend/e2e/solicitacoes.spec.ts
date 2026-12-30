@@ -48,14 +48,6 @@ test('professor pede a prova, a secretaria ouve, atende e ele é avisado', async
   await expect(page.getByText('Nova solicitação de Daniel Nunes.')).toBeVisible();
   await expect.poll(toques).toBe(3);
   const numeros = (onde: Locator | Page) => onde.locator('cca-numeros-solicitacoes a');
-  // A faixa é um degradê, que o axe não mede: o texto não pode ter a cor do próprio botão.
-  for (const nome of ['Ver solicitações', 'Nova solicitação']) {
-    const cores = await cartao.getByRole('link', { name: nome }).evaluate((e) => {
-      const c = getComputedStyle(e);
-      return [c.color, c.backgroundColor];
-    });
-    expect(cores[0]).not.toBe(cores[1]);
-  }
   await expect(numeros(cartao)).toHaveText(['1Pendentes', '0Em andamento', '0Realizadas']);
   await semProblemas(page);
   // Recarregar não toca de novo.
