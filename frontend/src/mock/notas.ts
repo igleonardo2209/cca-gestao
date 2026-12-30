@@ -131,17 +131,18 @@ function avaliacoesDe(b: Banco, t: TurmaGravada, prova: string): Avaliacao[] {
 
 /** Turmas do mesmo livro de onde o aluno veio, da mais recente para a mais antiga. */
 function origens(b: Banco, t: TurmaGravada, alunoId: number): TurmaGravada[] {
-  return b.turmas
-    .filter((x) => x.id !== t.id)
-    .flatMap(ciclosDe)
-    .filter((x) => x.livroId === t.livroId)
-    .flatMap((x) =>
-      x.vinculos
-        .filter((v) => v.alunoId === alunoId && ['TRANSFERENCIA', 'RETIRADA'].includes(v.saida!))
-        .map((v) => ({ x, inicio: v.inicio })),
-    )
-    .sort((x, y) => y.inicio.localeCompare(x.inicio) || y.x.id - x.x.id)
-    .map(({ x }) => x);
+  const saiu = (v: { alunoId: number; saida: string | null }) =>
+    v.alunoId === alunoId && ['TRANSFERENCIA', 'RETIRADA'].includes(v.saida!);
+  return (
+    b.turmas
+      // É chamada para cada nota: montar os livros de todas as turmas deixaria as telas lentas.
+      .filter((x) => x.id !== t.id && [x, ...x.anteriores].some((c) => c.vinculos.some(saiu)))
+      .flatMap(ciclosDe)
+      .filter((x) => x.livroId === t.livroId)
+      .flatMap((x) => x.vinculos.filter(saiu).map((v) => ({ x, inicio: v.inicio })))
+      .sort((x, y) => y.inicio.localeCompare(x.inicio) || y.x.id - x.x.id)
+      .map(({ x }) => x)
+  );
 }
 /** A nota é do aluno no livro: quem troca de turma traz as suas, até receber nota na turma nova. */
 function trazidas(

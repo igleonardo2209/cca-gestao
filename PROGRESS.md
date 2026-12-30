@@ -44,6 +44,8 @@ O CCA Champions tinha sido adiado (D43) e voltou com os painéis (D70).
 
 Turmas do professor como botões; saudação do dashboard conforme a hora.
 
+Turmas de teste no link da equipe, uma por livro, com notas e faltas (D76).
+
 Dois perfis de coordenação: com e sem aulas (D75).
 
 Conversation Club, com a presença valendo pontos no CCA Champions (D74).

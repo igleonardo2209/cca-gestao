@@ -21,6 +21,7 @@
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 
 ### Corrigido
+- Telas com notas ficavam lentas com muitas turmas.
 - Folha dos relatórios: linhas podiam passar do fim da página quando uma coluna tinha a largura exata do texto.
 - Tela travada com o menu do perfil, do idioma ou das notificações aberto: agora ela rola e o menu fecha.
 
@@ -29,6 +30,7 @@
 - CCA Champions, adiado na época (a pontuação voltou com a TV da recepção): menu, permissão e tipo de evento. Seus dados de demonstração voltam ao estado inicial nesta versão.
 
 ### Adicionado
+- Link de teste: uma turma fictícia para cada um dos 20 livros, com 100 alunos, notas, chamadas, faltas e tarefas. As turmas da escola não mudam.
 - Em Professores, cada turma é um botão com o emoji dela, que abre o perfil da turma. Vale no cartão e na ficha.
 - O dashboard cumprimenta com bom dia, boa tarde ou boa noite, conforme a hora, nos três idiomas.
 - Perfil "Coordenador/Professor": vê a escola toda e, nas próprias turmas, faz a chamada, justifica faltas e planeja. O perfil "Coordenação" continua igual. O link de teste tem um botão para cada um.

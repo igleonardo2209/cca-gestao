@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { lerBanco, responder } from './api-simulada';
-import { Banco, bancoDeExemplos, bancoInicial, MARCADOR } from './dados';
+import { Banco, bancoDeExemplos, bancoDaEscola, MARCADOR } from './dados';
 
 const chamar = <T>(b: Banco, metodo: string, url: string, corpo: unknown = null) =>
   responder(b, metodo, `/api/${url}`, corpo) as T;
@@ -20,12 +20,15 @@ const inventados = () => {
   ];
 };
 const guardar = (b: Banco) => localStorage.setItem(MARCADOR, JSON.stringify(b));
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  localStorage['CCA_EXEMPLOS'] = 'escola';
+});
 afterEach(() => localStorage.clear());
 
 describe('primeira vez', () => {
   it('traz só o que é da escola', () => {
-    const b = bancoInicial();
+    const b = bancoDaEscola();
     const tudo = JSON.stringify(b);
     for (const nome of inventados()) expect(tudo, nome).not.toContain(`"${nome}"`);
     expect(b.turmas).toHaveLength(46);
@@ -66,7 +69,7 @@ describe('primeira vez', () => {
   });
 
   it('os seis acessos prontos continuam, e o de professor mostra as turmas de Amanda', () => {
-    const b = bancoInicial();
+    const b = bancoDaEscola();
     expect(chamar<unknown[]>(b, 'GET', 'demo/contas')).toHaveLength(6);
     for (const conta of ['direcao', 'coordenacao', 'secretaria'])
       expect(entrar(b, conta).nome).toMatch(/ CCA$/);
@@ -78,7 +81,7 @@ describe('primeira vez', () => {
   });
 
   it('quem já usava o sistema da escola ganha o acesso de Coordenador/Professor uma vez só', () => {
-    const b = bancoInicial();
+    const b = bancoDaEscola();
     b.versao = 31;
     b.equipe = b.equipe.filter((c) => c.nome !== 'Coordenador/Professor CCA');
     b.usuarios = b.usuarios.filter((u) => u.cargo !== 'COORDENACAO_PROFESSOR');
@@ -92,7 +95,7 @@ describe('primeira vez', () => {
   });
 
   it('o primeiro aluno recebe o primeiro código', () => {
-    expect(bancoInicial().proximoAluno).toBe(1);
+    expect(bancoDaEscola().proximoAluno).toBe(1);
   });
 });
 

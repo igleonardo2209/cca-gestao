@@ -11,7 +11,8 @@ Dentro de `frontend/`:
 | Motor do Safari | `npm run safari` | `npm run safari` uma vez e depois `node safari/rodar.cjs login` |
 
 - Os testes de tela ligam `CCA_EXEMPLOS`, que carrega pessoas e turmas fictícias. A escola não vê esses dados.
-- `so-da-escola.spec.ts` e `sem-exemplos.spec.ts` testam o sistema como a escola o recebe, só com o cadastro dela.
+- `so-da-escola.spec.ts` e `sem-exemplos.spec.ts` testam só o cadastro da escola, sem alunos (`CCA_EXEMPLOS` com o valor `escola`).
+- `turmas-de-teste.spec.ts` testa o que o link da equipe abre: o cadastro da escola e uma turma de teste por livro.
 - `permissoes-api.spec.ts` confere cada operação com cada cargo.
 
 ## Validação da escola, 29/12/2026

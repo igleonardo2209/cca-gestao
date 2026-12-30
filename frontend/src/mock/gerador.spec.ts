@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { PainelGerador } from '../app/features/gerador/modelos';
 import { emojiValido } from '../app/features/turmas/emoji';
 import { responder } from './api-simulada';
-import { Banco, bancoDeExemplos, bancoInicial } from './dados';
+import { Banco, bancoDeExemplos, bancoDaEscola } from './dados';
 import { feriadosDe } from './eventos-iniciais';
 import { LIVRO_A_DEFINIR, turmasDaEscola } from './turmas-escola';
 
@@ -20,7 +20,7 @@ const falha = (f: () => unknown): string => {
   return 'aceitou';
 };
 beforeEach(() => {
-  b = bancoInicial();
+  b = bancoDaEscola();
 });
 
 describe('turmas da escola', () => {

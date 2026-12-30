@@ -170,7 +170,7 @@ Contrato, declarações e certificado são só em português, de propósito (D40
 2. Aumente `VERSAO_BANCO` e trate em `migrar` quem já tem dados guardados. **Sem isso, a equipe perde o que cadastrou.**
 3. Coleção nova entra em `COLECOES`, em `auditoria.ts`, para as mudanças ficarem registradas.
 4. Se tiver dado de pessoa, inclua na exportação e na anonimização de `lgpd.ts`.
-5. Veja se `sem-exemplos.ts` precisa tirar os exemplos novos.
+5. Veja se `sem-exemplos.ts` precisa tirar os exemplos novos e se `turmas-de-teste.ts`, que enche o link da equipe, precisa deles.
 
 ### Criar uma permissão
 

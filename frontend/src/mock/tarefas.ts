@@ -105,11 +105,11 @@ export function resumoTarefas(
   unidades?: Paginas,
 ): ResumoTarefas | null {
   const s = b.aulas
+    .filter((a) => livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo))
     .filter((a) => temTarefa(a))
     .filter(
       ({ tarefaUnidade: n }) => !unidades || (n !== null && n >= unidades.de && n <= unidades.ate),
     )
-    .filter((a) => livros.some((t) => t.id === a.turmaId && t.ciclo === a.ciclo))
     .flatMap((a) => a.entregas.filter((x) => x.alunoId === alunoId).map((x) => x.situacao));
   return s.length ? contar(s) : null;
 }

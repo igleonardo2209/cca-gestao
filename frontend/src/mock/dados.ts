@@ -55,6 +55,7 @@ import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { PAISES, turmasIniciais } from './turmas-iniciais';
 import { soDaEscola } from './sem-exemplos';
+import { comTurmasDeTeste } from './turmas-de-teste';
 import {
   Avaliacao,
   Criterio,
@@ -170,7 +171,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 32;
+export const VERSAO_BANCO = 33;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -324,7 +325,7 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 30) comGerador(b);
   if (b.versao < 31) comClube(b);
   // Parte do que a escola já tinha mudado na coordenação.
-  b.cargos.COORDENACAO_PROFESSOR = comAulas(b.cargos.COORDENACAO);
+  if (b.versao < 32) b.cargos.COORDENACAO_PROFESSOR = comAulas(b.cargos.COORDENACAO);
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -637,8 +638,10 @@ export const bancoDeExemplos = (): Banco => {
   exemplosDaTv(b);
   return b;
 };
-/** O que a escola encontra: as turmas e os professores dela, sem nada inventado. */
-export const bancoInicial = (): Banco => soDaEscola(bancoDeExemplos(), bancoDeExemplos());
+/** Só as turmas e os professores da escola, sem nada inventado. */
+export const bancoDaEscola = (): Banco => soDaEscola(bancoDeExemplos(), bancoDeExemplos());
+/** O que o link de teste abre: o da escola e uma turma de teste por livro. */
+export const bancoInicial = (): Banco => comTurmasDeTeste(bancoDaEscola());
 
 const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];

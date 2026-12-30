@@ -527,3 +527,12 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - O dashboard mostra a próxima aula e a Conversation Club de quem as dá. Os avisos de aula sem planejamento chegam só pelas próprias turmas.
 - Quem já usava o sistema recebe o cargo novo com as permissões que a escola tinha escolhido para a coordenação, mais as três.
 - No servidor (Fase 7): o cargo novo e o alcance por permissão.
+
+### D76 — Turmas de teste no link da equipe
+- Pedido da escola em 30/12/2026: ao menos uma turma por livro, com alunos, notas e faltas, para testar.
+- São 20 turmas, chamadas "Teste" e o nome do livro, com o emoji 🧪. As 46 da escola não mudam, e os professores são os que já existem.
+- Cada turma tem cinco alunos, sempre nas mesmas situações: vai bem; tem falta e falta justificada; está em recuperação; já se recuperou; falta demais (abaixo de 70%). O sobrenome começa por "Teste" e a ficha diz que é fictício.
+- Interchange Intro, Guess What I e Espacio Joven A1 já têm todas as notas, para testar o fechamento e o certificado.
+- Quem já usava o link recebe as turmas uma vez, sem perder o que cadastrou. Quem apagar as suas não as recebe de novo.
+- O total de páginas dos livros continua em branco: a escola ainda não informou.
+- A versão oficial não tem nada disso. Muda, no link de teste, o que a D72 dizia.

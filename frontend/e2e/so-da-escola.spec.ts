@@ -6,7 +6,15 @@ test.use({
   storageState: async ({ baseURL }, use) =>
     use({
       cookies: [],
-      origins: [{ origin: baseURL!, localStorage: [{ name: 'CCA_TUTORIAL_VISTO', value: '1' }] }],
+      origins: [
+        {
+          origin: baseURL!,
+          localStorage: [
+            { name: 'CCA_TUTORIAL_VISTO', value: '1' },
+            { name: 'CCA_EXEMPLOS', value: 'escola' },
+          ],
+        },
+      ],
     }),
 });
 

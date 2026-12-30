@@ -5,6 +5,7 @@ import { Sessao } from '../app/core/modelos';
 import {
   Banco,
   bancoDeExemplos,
+  bancoDaEscola,
   bancoInicial,
   MARCADOR,
   permissoesDe,
@@ -50,6 +51,7 @@ import { rotasChampions } from './champions';
 import { rotasClube } from './clube';
 import { rotasGerador } from './gerador';
 import { contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
+import { comTurmasDeTeste } from './turmas-de-teste';
 import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
@@ -66,9 +68,10 @@ const CONTAS_DEMO = [
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
 const DA_TV = /^(GET \/api\/(sessao|tv(\/fotos\/\w+\/\d+)?)|DELETE \/api\/sessao)$/;
 
-/** Os testes de tela usam pessoas e turmas fictícias, com situações variadas. */
-const comExemplos = () => !!localStorage.getItem('CCA_EXEMPLOS');
-const novoBanco = () => (comExemplos() ? bancoDeExemplos() : bancoInicial());
+/** Os testes de tela usam pessoas e turmas fictícias (`1`) ou só o cadastro da escola (`escola`). */
+const inicio = () => localStorage.getItem('CCA_EXEMPLOS');
+const novoBanco = () =>
+  inicio() === '1' ? bancoDeExemplos() : inicio() === 'escola' ? bancoDaEscola() : bancoInicial();
 
 export function lerBanco(): Banco {
   try {
@@ -77,11 +80,12 @@ export function lerBanco(): Banco {
     // A troca pelos dados da escola foi na versão 30 e só acontece uma vez.
     const comFicticios = b && b.versao < 30;
     const migrado = b && migrar(b);
-    if (migrado && !comExemplos()) {
-      if (comFicticios) return soDaEscola(migrado, bancoDeExemplos());
-      contaCoordenadorProfessor(migrado);
-    }
-    if (migrado) return migrado;
+    if (!migrado) return novoBanco();
+    if (inicio() === '1') return migrado;
+    const daEscola = comFicticios ? soDaEscola(migrado, bancoDeExemplos()) : migrado;
+    contaCoordenadorProfessor(daEscola);
+    // As turmas de teste chegaram na versão 33. Quem apagar as suas não as recebe de novo.
+    return inicio() === 'escola' ? daEscola : comTurmasDeTeste(daEscola);
   } catch {
     // Conteúdo ilegível: recomeça do início.
   }

@@ -10,7 +10,7 @@ import { SemanaChampions } from '../app/features/tv/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { lerBanco, responder } from './api-simulada';
 import { placarDe, segundaDe } from './champions';
-import { Banco, bancoDeExemplos, bancoInicial, migrar, VERSAO_BANCO } from './dados';
+import { Banco, bancoDeExemplos, bancoDaEscola, migrar, VERSAO_BANCO } from './dados';
 
 let b: Banco;
 const HOJE = hojeIso();
@@ -250,7 +250,7 @@ describe('quem alcança', () => {
 
 describe('quem já usava o sistema', () => {
   const antigo = () => {
-    const v = bancoInicial() as Banco;
+    const v = bancoDaEscola() as Banco;
     v.versao = 30;
     delete (v as Partial<Banco>).encontros;
     for (const c of v.championsCriterios) delete c.doClube;
@@ -295,5 +295,5 @@ describe('quem já usava o sistema', () => {
   });
 
   it('o sistema da escola começa sem encontros', () =>
-    expect(bancoInicial().encontros).toEqual([]));
+    expect(bancoDaEscola().encontros).toEqual([]));
 });
