@@ -15,9 +15,15 @@ export async function entrarComo(
 
 export async function semProblemas(page: Page) {
   // Espera as animações para o axe não medir contraste no meio de uma transição.
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))),
-  );
+  // Confere de novo no quadro seguinte: um aviso pode começar a surgir depois da primeira espera.
+  await page.evaluate(async () => {
+    const quadro = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const emCurso = () => document.getAnimations().filter((a) => a.playState === 'running');
+    do {
+      await Promise.all(emCurso().map((a) => a.finished.catch(() => null)));
+      await quadro();
+    } while (emCurso().length);
+  });
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
