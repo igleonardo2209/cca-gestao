@@ -20,6 +20,7 @@
 ### Páginas do livro
 - Botão "Imprimir páginas do livro" no perfil de cada livro e novo documento no gerador, com escolha por intervalo, pares, ímpares, números digitados ou toque na página.
 - Envio do PDF no perfil do livro, para quem edita os materiais.
+- Simulação: a leitura e a gravação do banco voltam a acontecer juntas; um teste garante que chamadas simultâneas não se apagam.
 
 ### CCA Champions
 - A nota da Thematic Class já dá à turma os pontos da apresentação, sem lançar de novo, e um aviso mostra quantos pontos entraram.

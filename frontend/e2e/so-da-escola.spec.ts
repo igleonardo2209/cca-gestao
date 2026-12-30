@@ -141,7 +141,7 @@ test('turma da escola sai com o professor dela, e feriado some da folha', async 
   await page.locator('.marca', { hasText: 'Ter' }).click();
   await page.getByLabel('Ano', { exact: true }).fill('2027');
   await page.getByLabel('Período', { exact: true }).selectOption('q1');
-  await page.getByText(/^Datas sem aula/).click();
+  await page.locator('summary', { hasText: 'Datas sem aula' }).click();
   const carnaval = page.getByRole('checkbox', { name: '09/02 Carnaval' });
   await expect(carnaval).toBeChecked();
   const marcas = page.locator('.pg').first().locator('th');

@@ -265,6 +265,9 @@ async function moverPdf(metodo: string, url: string, corpo: unknown): Promise<Bl
   if (metodo === 'PUT') {
     const bytes = await ((corpo as FormData).get('arquivo') as File).arrayBuffer();
     await guardarPdf(id, bytes).catch(() => {
+      const atual = lerBanco();
+      atual.livros.find((l) => l.id === id)!.pdf = null;
+      gravarBanco(atual);
       throw new Falha(507, 'armazenamento_cheio');
     });
   }
@@ -285,19 +288,21 @@ async function atender(
     return new HttpResponse({ status: 200, body: await modeloPlanilha() });
   const banco = lerBanco();
   conferirSessoes(banco, url !== '/api/notificacoes');
+  let body: unknown;
   try {
-    const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
-    const pdf = await moverPdf(metodo, url, corpo);
-    if (pdf) return new HttpResponse({ status: 200, body: pdf });
+    body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
+    // Nada assíncrono entre ler e gravar: outra chamada entraria no meio e uma apagaria a outra.
     gravarBanco(banco);
-    if (metodo === 'GET' && /^\/api\/(arquivos|(tv\/)?fotos\/\w+)\/\d+$/.test(url))
-      return new HttpResponse({ status: 200, body: paraBlob(body as string) });
-    return new HttpResponse({ status: 200, body });
   } catch (e) {
     // Também na falha: tentativas de login erradas precisam ficar registradas.
     if (e instanceof Falha && e.codigo !== 'armazenamento_cheio') gravarBanco(banco);
     throw e;
   }
+  const pdf = await moverPdf(metodo, url, corpo);
+  if (pdf) return new HttpResponse({ status: 200, body: pdf });
+  if (metodo === 'GET' && /^\/api\/(arquivos|(tv\/)?fotos\/\w+)\/\d+$/.test(url))
+    return new HttpResponse({ status: 200, body: paraBlob(body as string) });
+  return new HttpResponse({ status: 200, body });
 }
 
 export const apiSimulada: HttpInterceptorFn = (req, next) => {
