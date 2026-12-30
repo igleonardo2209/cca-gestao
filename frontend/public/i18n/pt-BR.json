@@ -422,7 +422,17 @@
     "pdf_direitos": "Só PDF, até 100 MB. Envie apenas arquivos que a escola tem autorização para copiar.",
     "pdf_salvo": "PDF enviado.",
     "pdf_numerado": "Numeração salva.",
-    "pdf_removido": "PDF removido."
+    "pdf_removido": "PDF removido.",
+    "imprimir_provas": "Imprimir provas",
+    "provas_pdf": "Provas do livro",
+    "provas_pdf_ajuda": "Uma prova para cada coluna do boletim: {{n}} no total.",
+    "sem_provas": "Este livro não tem prova no boletim.",
+    "unidades_n": "Unidades {{n}}",
+    "unidade_n": "Unidade {{n}}",
+    "prova_antiga": "Fora do boletim atual",
+    "prova_ver": "Ver e imprimir",
+    "prova_remover_titulo": "Remover a prova {{n}}?",
+    "prova_remover_texto": "A equipe não poderá mais imprimir esta prova."
   },
   "campos": {
     "required": "Preencha este campo.",
@@ -2324,7 +2334,8 @@
     "c_desenvoltura": "Desenvoltura",
     "c_criatividade": "Criatividade",
     "c_capricho": "Capricho",
-    "c_pdf": "PDF do livro"
+    "c_pdf": "PDF do livro",
+    "c_provasPdf": "Provas em PDF"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2950,7 +2961,6 @@
     "apagar_texto": "{{nome}} sai da lista de toda a equipe.",
     "doc_livro": "Páginas do livro",
     "sem_pdf": "{{livro}} ainda não tem PDF.",
-    "enviar_no_perfil": "Enviar no perfil do livro",
     "intervalo": "Marcar por intervalo",
     "da_pagina": "Da página",
     "ate_pagina": "Até a página",
@@ -2965,7 +2975,6 @@
     "imprimir_marcadas": "Imprimir páginas marcadas",
     "preparando": "Preparando {{n}} de {{total}}…",
     "limpar": "Desmarcar tudo",
-    "paginas_do_livro": "Páginas do livro",
     "toque_paginas": "Toque nas páginas que quer imprimir.",
     "pagina_n": "Página {{n}}",
     "pagina_do_inicio": "Início, folha {{n}}",
@@ -2976,7 +2985,15 @@
     "abre_pdf": "Abre um PDF em A4 só com estas páginas, inteiras. Nele, use o botão de imprimir.",
     "baixar_pdf": "Baixar o PDF das páginas",
     "montando_pdf": "Preparando o PDF…",
-    "use_o_botao": "Para imprimir as páginas do livro, marque as páginas e use o botão \"Imprimir páginas marcadas\"."
+    "use_o_botao": "Para imprimir as páginas do livro, marque as páginas e use o botão \"Imprimir páginas marcadas\".",
+    "doc_provas": "Provas",
+    "prova_das_unidades": "Prova das unidades",
+    "escolha_prova": "Escolha de quais unidades é a prova.",
+    "prova_sem_pdf": "A prova das unidades {{n}} de {{livro}} ainda não tem PDF.",
+    "provas_enviadas": "{{n}} de {{total}} provas",
+    "livro_sem_prova": "Livro sem prova",
+    "ver_provas": "Ver provas",
+    "paginas": "Páginas"
   },
   "clube": {
     "descricao": "Aulas de conversação com alunos de várias turmas. A presença vira pontos no CCA Champions.",

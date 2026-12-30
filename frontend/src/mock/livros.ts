@@ -7,6 +7,8 @@ import {
   LivroEnviado,
   MAX_PDF,
   MAX_PRIMEIRA,
+  PdfDoLivro,
+  provasDoLivro,
   ValorNaProva,
 } from '../app/features/materiais/modelos';
 import { MAX_PAGINAS } from '../app/features/andamento/modelos';
@@ -101,6 +103,7 @@ function gravarLivro(b: Banco, enviado: LivroEnviado, atual: Livro | null): Livr
     colecao: dados.colecao.trim(),
     id: atual?.id ?? Math.max(0, ...b.livros.map((l) => l.id)) + 1,
     pdf: atual?.pdf ?? null,
+    provasPdf: atual?.provasPdf ?? {},
     ativo: ativar && mudou ? nova : ativo,
     rascunho: ativar || !mudou ? null : nova,
   };
@@ -130,34 +133,47 @@ export interface PdfEnviado {
   tamanho: number;
   inicio: string;
 }
-function guardarFicha(livro: Livro, { nome, tamanho, inicio }: PdfEnviado) {
+function conferirPdf({ nome, tamanho, inicio }: PdfEnviado): PdfDoLivro {
   if (!nome.toLowerCase().endsWith('.pdf') || !inicio.includes('%PDF-'))
     throw new Falha(400, 'pdf_tipo');
   if (tamanho > MAX_PDF) throw new Falha(400, 'pdf_grande');
-  livro.pdf = { nome: nome.slice(-120), tamanho, primeira: 1 };
-  return livro.pdf;
+  return { nome: nome.slice(-120), tamanho, primeira: 1 };
 }
-function rotaDoPdf(livro: Livro, metodo: string, corpo: unknown, exigir: (p: string) => void) {
-  if (metodo === 'GET') {
-    exigir('gerador:ver');
-    if (!livro.pdf) throw new Falha(404, 'nao_encontrado');
-    return livro.id;
+/** O PDF do livro ou, com `prova`, o de uma prova dele. */
+function rotaDoPdf(
+  livro: Livro,
+  prova: string | undefined,
+  metodo: string,
+  corpo: unknown,
+  exigir: (p: string) => void,
+) {
+  const atual = prova ? livro.provasPdf?.[prova] : livro.pdf;
+  const trocar = (pdf: PdfDoLivro | null) => {
+    if (!prova) livro.pdf = pdf;
+    else {
+      const { [prova]: _, ...outras } = livro.provasPdf ?? {};
+      livro.provasPdf = pdf ? { ...outras, [prova]: pdf } : outras;
+    }
+    return pdf;
+  };
+  exigir(metodo === 'GET' ? 'gerador:ver' : 'materiais:editar');
+  if (metodo === 'PUT') {
+    if (prova && !provasDoLivro(livro.ativo).includes(prova))
+      throw new Falha(404, 'nao_encontrado');
+    return trocar(conferirPdf(corpo as PdfEnviado));
   }
-  exigir('materiais:editar');
-  if (metodo === 'PUT') return guardarFicha(livro, corpo as PdfEnviado);
-  if (!livro.pdf) throw new Falha(404, 'nao_encontrado');
-  if (metodo === 'PATCH') {
+  if (!atual) throw new Falha(404, 'nao_encontrado');
+  if (metodo === 'GET') return livro.id;
+  if (metodo === 'PATCH' && !prova) {
     const { primeira } = corpo as { primeira: number };
     if (!Number.isInteger(primeira) || primeira < 1 || primeira > MAX_PRIMEIRA)
       throw new Falha(400, 'dados_invalidos');
-    livro.pdf = { ...livro.pdf, primeira };
-    return livro.pdf;
+    return trocar({ ...atual, primeira });
   }
-  if (metodo === 'DELETE') {
-    livro.pdf = null;
-    return null;
-  }
-  return undefined;
+  if (metodo !== 'DELETE') return undefined;
+  trocar(null);
+  // Nulo seria lido como "esta chamada não é deste módulo" e viraria 404.
+  return true;
 }
 
 /** Devolve `undefined` quando a chamada não é deste módulo. */
@@ -175,11 +191,11 @@ export function rotasLivros(
     exigir('materiais:editar');
     if (metodo === 'POST') return gravarLivro(b, corpo as LivroEnviado, null);
   }
-  const pdf = /^\/api\/livros\/(\d+)\/pdf$/.exec(url);
+  const pdf = /^\/api\/livros\/(\d+)\/(?:pdf|provas\/([\d-]+))$/.exec(url);
   if (pdf) {
     const livro = b.livros.find((x) => x.id === Number(pdf[1]));
     if (!livro) throw new Falha(404, 'nao_encontrado');
-    return rotaDoPdf(livro, metodo, corpo, exigir);
+    return rotaDoPdf(livro, pdf[2], metodo, corpo, exigir);
   }
   const rota = /^\/api\/livros\/(\d+)(\/rascunho)?$/.exec(url);
   if (rota) {

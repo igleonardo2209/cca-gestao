@@ -2,13 +2,14 @@
   @if (!livro()) {
     <cca-estante
       class="nao-imprime"
+      [tipo]="tipo()"
       [livros]="livros()"
       (escolheu)="livroId.set($event)"
       (enviou)="enviou.emit($event)"
     />
   } @else {
     <section class="cartao pilha nao-imprime" aria-labelledby="titulo-paginas">
-      <h2 id="titulo-paginas">{{ t('gerador.doc_livro') }}</h2>
+      <h2 id="titulo-paginas">{{ t('gerador.doc_' + tipo()) }}</h2>
       <mat-form-field appearance="outline">
         <mat-label>{{ t('gerador.livro') }}</mat-label>
         <select matNativeControl (change)="livroId.set(+$any($event.target).value || null)">
@@ -18,6 +19,33 @@
           }
         </select>
       </mat-form-field>
+      @if (tipo() === 'provas') {
+        @if (provas().length) {
+          <fieldset class="limpo">
+            <legend>{{ t('gerador.prova_das_unidades') }}</legend>
+            <div class="provas">
+              @for (p of provas(); track p) {
+                <label class="prova">
+                  <input
+                    type="radio"
+                    name="prova"
+                    class="so-leitor"
+                    [checked]="prova() === p"
+                    (change)="prova.set(p)"
+                  />
+                  <span>{{ p }}</span>
+                  @if (livro()!.provas[p]) {
+                    <cca-icone [desenho]="iconeMarcada" />
+                    <span class="so-leitor">{{ t('gerador.com_pdf') }}</span>
+                  }
+                </label>
+              }
+            </div>
+          </fieldset>
+        } @else {
+          <p>{{ t('livros.sem_provas') }}</p>
+        }
+      }
       @if (pronto()) {
         <fieldset class="limpo">
           <legend>{{ t('gerador.intervalo') }}</legend>
@@ -106,16 +134,40 @@
         }
       }
     </section>
-    <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas_do_livro')">
-      @if (!livro()!.pdf) {
+    <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas')">
+      @if (tipo() === 'provas' && !prova()) {
+        @if (provas().length) {
+          <p class="cartao suave">{{ t('gerador.escolha_prova') }}</p>
+        }
+      } @else if (!ficha()) {
         <div class="cartao pilha">
-          <p>{{ t('gerador.sem_pdf', { livro: livro()!.nome }) }}</p>
+          <p>
+            {{
+              prova()
+                ? t('gerador.prova_sem_pdf', { livro: livro()!.nome, n: prova() })
+                : t('gerador.sem_pdf', { livro: livro()!.nome })
+            }}
+          </p>
           @if (podeEnviar) {
             <div>
-              <a mat-stroked-button [routerLink]="['/materiais', livro()!.id]">{{
-                t('gerador.enviar_no_perfil')
-              }}</a>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="enviando()"
+                (click)="campo.click()"
+              >
+                {{ t(enviando() ? 'anexos.enviando' : 'livros.pdf_enviar') }}
+              </button>
+              <input
+                #campo
+                hidden
+                type="file"
+                accept=".pdf,application/pdf"
+                [attr.aria-label]="t('livros.pdf_enviar')"
+                (change)="enviar(campo)"
+              />
             </div>
+            <p class="suave">{{ t('livros.pdf_direitos') }}</p>
           }
         </div>
       } @else if (documento.isLoading()) {

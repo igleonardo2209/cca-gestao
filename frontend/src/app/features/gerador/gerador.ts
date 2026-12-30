@@ -6,6 +6,7 @@ import {
   mdiAccountStar,
   mdiBookOpenPageVariant,
   mdiBookshelf,
+  mdiFileDocumentMultipleOutline,
   mdiCalendarMonth,
   mdiClipboardCheckOutline,
   mdiClipboardTextOutline,
@@ -21,7 +22,6 @@ import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { dataValida, hojeIso } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
-import { PdfDoLivro } from '../materiais/modelos';
 import { DatasMarcadas } from './datas-marcadas';
 import { FolhaImpressa } from './folha-impressa';
 import { emPe } from './folhas';
@@ -43,7 +43,7 @@ import { semProva } from './folhas/notas';
 import { GeradorService } from './gerador.service';
 import { ListasDoGerador } from './listas-do-gerador';
 import { PainelGerador } from './modelos';
-import { PaginasDoLivro } from './paginas-do-livro';
+import { PaginasDoLivro, PdfRecebido, TipoEnviado } from './paginas-do-livro';
 import {
   diasDaTurma,
   diasDosEventos,
@@ -94,12 +94,17 @@ export class PaginaGerador {
   protected readonly tipos = [
     ...TIPOS_FOLHA.map((id) => ({ id, icone: ICONES[id] })),
     { id: 'livro' as const, icone: mdiBookshelf },
+    { id: 'provas' as const, icone: mdiFileDocumentMultipleOutline },
   ];
   /** Vem no endereço quando se chega pelo perfil de um livro. */
   readonly livro = input<string>();
+  /** A lacuna da prova, como "1-2", ou "todas" para escolher na tela. */
+  readonly prova = input<string>();
   protected readonly livroDoEndereco = computed(() => Number(this.livro()) || null);
-  /** As páginas do livro saem do PDF dele, e não dos nossos modelos de folha. */
-  protected readonly paginasDoLivro = linkedSignal(() => this.livroDoEndereco() !== null);
+  /** O livro e as provas saem de um PDF enviado, e não dos nossos modelos de folha. */
+  protected readonly enviado = linkedSignal<TipoEnviado | null>(() =>
+    this.livroDoEndereco() === null ? null : this.prova() ? 'provas' : 'livro',
+  );
   protected readonly idiomas = ['en', 'es'] as const;
   protected readonly periodos = PERIODOS;
   protected readonly folhasDeAula = FOLHAS_DE_AULA;
@@ -210,9 +215,10 @@ export class PaginaGerador {
     return null;
   });
 
-  protected escolher(id: TipoFolha | 'livro'): void {
-    this.paginasDoLivro.set(id === 'livro');
-    if (id !== 'livro') this.doc.set(id);
+  protected escolher(id: TipoFolha | TipoEnviado): void {
+    const enviado = id === 'livro' || id === 'provas' ? id : null;
+    this.enviado.set(enviado);
+    if (!enviado) this.doc.set(id as TipoFolha);
   }
   protected usa = (p: Parte): boolean => PARTES[this.doc()].includes(p);
   protected chave = (e: EventoFolha): string => `${e.inicio} ${e.nome}`;
@@ -246,9 +252,19 @@ export class PaginaGerador {
     this.temas.update((l) => l.filter((x) => x !== d));
     this.semTema.update((l) => [...l, d]);
   }
-  protected receberPdf(id: number, pdf: PdfDoLivro): void {
+  protected receberPdf({ id, prova, pdf }: PdfRecebido): void {
     this.painel.update(
-      (p) => p && { ...p, livros: p.livros.map((l) => (l.id === id ? { ...l, pdf } : l)) },
+      (p) =>
+        p && {
+          ...p,
+          livros: p.livros.map((l) =>
+            l.id !== id
+              ? l
+              : prova
+                ? { ...l, provas: { ...l.provas, [prova]: pdf } }
+                : { ...l, pdf },
+          ),
+        },
     );
   }
   protected guardar(p: PainelGerador): void {

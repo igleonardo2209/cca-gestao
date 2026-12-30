@@ -61,11 +61,14 @@ export interface PdfDoLivro {
   /** Em que folha do PDF está a página 1 do livro. */
   primeira: number;
 }
+/** PDF de cada prova, pela lacuna do boletim: "1-2", "3-4"… */
+export type Provas = Record<string, PdfDoLivro>;
 export const MAX_PDF = 100 * 1024 * 1024;
 export const MAX_PRIMEIRA = 200;
 export interface Livro extends DadosLivro {
   id: number;
   pdf?: PdfDoLivro | null;
+  provasPdf?: Provas;
   ativo: Avaliacao | null;
   rascunho: Avaliacao | null;
 }
@@ -94,6 +97,15 @@ export function lacunas(
     return de === ate ? `${de}` : `${de}-${ate}`;
   });
 }
+
+/**
+ * As provas de um livro, uma por lacuna do boletim. Livro sem critério de prova, como o
+ * Pippa and Pop, não tem nenhuma.
+ */
+export const provasDoLivro = (a: Avaliacao | null): string[] =>
+  a?.criterios.some((c) => /prova|escrita|oral/i.test(c.nome))
+    ? lacunas(a.unidades, a.unidadesPorProva)
+    : [];
 
 /** Encadeia os livros pela indicação de "próximo", a partir dos que não vêm depois de nenhum outro. */
 export function sequencias(livros: Livro[]): Livro[][] {

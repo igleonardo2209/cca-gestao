@@ -422,7 +422,17 @@
     "pdf_direitos": "PDF only, up to 100 MB. Upload only files the school is authorized to copy.",
     "pdf_salvo": "PDF uploaded.",
     "pdf_numerado": "Numbering saved.",
-    "pdf_removido": "PDF removed."
+    "pdf_removido": "PDF removed.",
+    "imprimir_provas": "Print tests",
+    "provas_pdf": "Book tests",
+    "provas_pdf_ajuda": "One test for each report card column: {{n}} in total.",
+    "sem_provas": "This book has no tests on the report card.",
+    "unidades_n": "Units {{n}}",
+    "unidade_n": "Unit {{n}}",
+    "prova_antiga": "Not on the current report card",
+    "prova_ver": "View and print",
+    "prova_remover_titulo": "Remove test {{n}}?",
+    "prova_remover_texto": "Staff will no longer be able to print this test."
   },
   "campos": {
     "required": "Fill in this field.",
@@ -2324,7 +2334,8 @@
     "c_desenvoltura": "Confidence",
     "c_criatividade": "Creativity",
     "c_capricho": "Care",
-    "c_pdf": "Book PDF"
+    "c_pdf": "Book PDF",
+    "c_provasPdf": "Test PDFs"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2950,7 +2961,6 @@
     "apagar_texto": "{{nome}} will be removed from the whole team's list.",
     "doc_livro": "Book pages",
     "sem_pdf": "{{livro}} has no PDF yet.",
-    "enviar_no_perfil": "Upload in the book profile",
     "intervalo": "Select a range",
     "da_pagina": "From page",
     "ate_pagina": "To page",
@@ -2965,7 +2975,6 @@
     "imprimir_marcadas": "Print selected pages",
     "preparando": "Preparing {{n}} of {{total}}…",
     "limpar": "Clear selection",
-    "paginas_do_livro": "Book pages",
     "toque_paginas": "Tap the pages you want to print.",
     "pagina_n": "Page {{n}}",
     "pagina_do_inicio": "Front matter, sheet {{n}}",
@@ -2976,7 +2985,15 @@
     "abre_pdf": "Opens an A4 PDF with only these full pages. Use its print button.",
     "baixar_pdf": "Download the pages as PDF",
     "montando_pdf": "Preparing the PDF…",
-    "use_o_botao": "To print book pages, select them and use the \"Print selected pages\" button."
+    "use_o_botao": "To print book pages, select them and use the \"Print selected pages\" button.",
+    "doc_provas": "Tests",
+    "prova_das_unidades": "Test for units",
+    "escolha_prova": "Choose which units the test covers.",
+    "prova_sem_pdf": "The test for units {{n}} of {{livro}} has no PDF yet.",
+    "provas_enviadas": "{{n}} of {{total}} tests",
+    "livro_sem_prova": "Book without tests",
+    "ver_provas": "See tests",
+    "paginas": "Pages"
   },
   "clube": {
     "descricao": "Conversation classes with students from several classes. Attendance earns CCA Champions points.",

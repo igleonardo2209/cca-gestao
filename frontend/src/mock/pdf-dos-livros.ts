@@ -24,13 +24,16 @@ async function usar<T>(
   }
 }
 
+/** O número do livro ou, para uma prova dele, "1/3-4". */
+export type Chave = number | string;
+
 // Bytes, e não Blob: o Safari em janela privada recusa guardar Blob.
-export const guardarPdf = (id: number, bytes: ArrayBuffer) =>
+export const guardarPdf = (id: Chave, bytes: ArrayBuffer) =>
   usar('readwrite', (s) => s.put(bytes, id));
-export const lerPdf = (id: number) =>
+export const lerPdf = (id: Chave) =>
   usar<ArrayBuffer | undefined>(
     'readonly',
     (s) => s.get(id) as IDBRequest<ArrayBuffer | undefined>,
   );
-export const apagarPdf = (id: number) => usar('readwrite', (s) => s.delete(id));
+export const apagarPdf = (id: Chave) => usar('readwrite', (s) => s.delete(id));
 export const apagarPdfs = () => usar('readwrite', (s) => s.clear());

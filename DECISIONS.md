@@ -642,3 +642,9 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Na demonstração, o arquivo fica só no navegador de quem enviou (IndexedDB). No servidor (Fase 7): bucket privado, antivírus, `GET/PUT/PATCH/DELETE /api/livros/{id}/pdf` e a mesma permissão.
 - O leitor é o `pdfjs-dist`, da Mozilla (Apache 2.0), carregado só nesta tela. As páginas viram imagem para imprimir: 200 pontos por polegada até 40 páginas e 150 acima disso.
 - **Impressão por PDF.** Na primeira versão o sistema imprimia a própria tela, e a escola recebeu páginas cortadas: margem e tamanho dependiam do navegador e da impressora. Agora ele monta um PDF A4 só com as páginas marcadas, cada uma inteira, centralizada e com 7 mm de beirada, e o abre em outra aba. Página deitada ganha folha deitada. Se o navegador bloquear a aba, o PDF fica no botão de baixar.
+
+### D88 · Provas em PDF, uma por lacuna do boletim
+- Pedido da escola em 30/12/2026: um espaço no perfil de cada livro para anexar as provas e um seletor de unidades para imprimir, também no gerador.
+- A quantidade não é digitada: vem da mesma divisão do boletim (`provasDoLivro`). Interchange tem 8 (de 2 em 2), Passages 12, Espacio Joven 6. Pippa and Pop não tem prova e a tela diz isso. Se a divisão mudar, as lacunas mudam junto, e a prova enviada antes continua no perfil, marcada como fora do boletim atual, para ser removida.
+- Vale para a prova o que já valia para o livro (D87): quem edita os materiais envia, troca e remove; quem usa o gerador, professores inclusive, vê e imprime; só PDF, até 100 MB e só com autorização para copiar. A prova abre com todas as páginas marcadas, porque costuma sair inteira.
+- No servidor (Fase 7): `GET/PUT/DELETE /api/livros/{id}/provas/{lacuna}`, no mesmo bucket privado, com registro de quem enviou, removeu e abriu.

@@ -4,7 +4,7 @@
     [titulo]="t('modulos.gerador')"
     [descricao]="t('gerador.descricao')"
   >
-    @if (!paginasDoLivro()) {
+    @if (!enviado()) {
       <button mat-flat-button type="button" class="imprimir" (click)="imprimir()">
         {{ t('gerador.imprimir') }}
       </button>
@@ -29,7 +29,7 @@
               type="radio"
               name="documento"
               class="so-leitor"
-              [checked]="paginasDoLivro() ? x.id === 'livro' : doc() === x.id"
+              [checked]="(enviado() ?? doc()) === x.id"
               (change)="escolher(x.id)"
             />
             <cca-icone [desenho]="x.icone" />
@@ -38,11 +38,13 @@
         }
       </div>
     </fieldset>
-    @if (paginasDoLivro()) {
+    @if (enviado(); as tipo) {
       <cca-paginas-do-livro
+        [tipo]="tipo"
         [livros]="p.livros"
         [inicial]="livroDoEndereco()"
-        (enviou)="receberPdf($event.id, $event.pdf)"
+        [provaInicial]="prova() ?? null"
+        (enviou)="receberPdf($event)"
       />
     } @else {
       <div class="corpo">

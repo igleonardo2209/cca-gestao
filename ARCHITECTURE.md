@@ -114,7 +114,7 @@ Ainda falta no projeto do banco, por ter sido pedido na validação:
 | Conversation Club | Encontros e presença em cada um |
 | Thematic Class | Dia, tema, unidades e os quatro valores de cada aluno; a avaliação guarda de qual Thematic Class veio |
 | Cargo "Coordenador/Professor" | Cargo novo, com três permissões limitadas às próprias turmas |
-| Gerador | Listas de materiais e pedidos de livros; PDF de cada livro, em bucket privado (D87) |
+| Gerador | Listas de materiais e pedidos de livros; PDF de cada livro e de cada prova, em bucket privado (D87, D88) |
 | Turmas | Turma sem livro definido |
 | Histórico | Boletins guardados junto com o documento emitido |
 

@@ -1,6 +1,6 @@
 import { HttpRequest, HttpResponse } from '@angular/common/http';
 import { filter, firstValueFrom, of } from 'rxjs';
-import { Livro, LivroEnviado } from '../app/features/materiais/modelos';
+import { lacunas, Livro, LivroEnviado, provasDoLivro } from '../app/features/materiais/modelos';
 import { apiSimulada, lerBanco, responder } from './api-simulada';
 import { Banco, bancoDeExemplos } from './dados';
 
@@ -33,6 +33,40 @@ describe('PDF dos livros', () => {
       tamanho: 2000,
       primeira: 7,
     });
+  });
+  it('cada livro tem uma prova por lacuna do boletim', () => {
+    const provas = (nome: string) =>
+      provasDoLivro(b.livros.find((l) => l.nome === nome)!.ativo).join(' ');
+    expect(provas('Interchange 1')).toBe('1-2 3-4 5-6 7-8 9-10 11-12 13-14 15-16');
+    expect(provas('Passages 2').split(' ')).toHaveLength(12);
+    for (const l of b.livros.filter((x) => x.ativo)) {
+      const esperado =
+        l.colecao === 'Pippa and Pop'
+          ? 0
+          : lacunas(l.ativo!.unidades, l.ativo!.unidadesPorProva).length;
+      expect([l.nome, provasDoLivro(l.ativo).length]).toEqual([l.nome, esperado]);
+    }
+  });
+  it('a prova entra só na lacuna que existe, sem mexer no livro nem nas outras', () => {
+    const prova = (metodo: string, n: string, corpo: unknown = null) =>
+      responder(b, metodo, `/api/livros/1/provas/${n}`, corpo);
+    pdf('PUT', PDF);
+    prova('PUT', '1-2', { ...PDF, nome: 'a.pdf' });
+    prova('PUT', '15-16', { ...PDF, nome: 'b.pdf' });
+    expect(() => prova('PUT', '2-3', PDF)).toThrow();
+    expect(() => prova('PUT', '17-18', PDF)).toThrow();
+    expect(() => prova('GET', '3-4')).toThrow();
+    prova('DELETE', '1-2');
+    const livro = b.livros.find((l) => l.id === 1)!;
+    expect(Object.keys(livro.provasPdf!)).toEqual(['15-16']);
+    expect(livro.pdf?.nome).toBe('livro.pdf');
+    pdf('DELETE');
+    expect(livro.pdf).toBeNull();
+    pdf('PUT', PDF);
+    entrar('professor');
+    expect(prova('GET', '15-16')).toBe(1);
+    expect(() => prova('PUT', '1-2', PDF)).toThrow();
+    expect(() => prova('DELETE', '15-16')).toThrow();
   });
   it('professor abre, mas não envia nem remove', () => {
     pdf('PUT', PDF);

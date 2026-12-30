@@ -17,6 +17,11 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### Provas em PDF
+- Um lugar para o PDF de cada prova no perfil do livro, na mesma divisão do boletim: 8 no Interchange, 12 no Passages, e assim por diante.
+- Novo documento "Provas" no gerador: escolhe o livro e as unidades, confere as páginas e imprime. Mostra quantas provas de cada livro já foram enviadas.
+- Correção: "Remover PDF" do livro removia, mas mostrava erro e deixava o arquivo guardado no navegador.
+
 ### Páginas do livro
 - Correção: as páginas saíam cortadas na impressão. Agora abrem em um PDF A4, inteiras e com margem.
 - Botão "Imprimir páginas do livro" no perfil de cada livro e novo documento no gerador, com escolha por intervalo, pares, ímpares, números digitados ou toque na página.

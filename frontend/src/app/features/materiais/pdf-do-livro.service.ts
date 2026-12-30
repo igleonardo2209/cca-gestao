@@ -7,17 +7,21 @@ import { MAX_PDF, PdfDoLivro } from './modelos';
 @Injectable({ providedIn: 'root' })
 export class PdfDoLivroService {
   private readonly http = inject(HttpClient);
-  private readonly rota = (id: number) => `/api/livros/${id}/pdf`;
+  /** Sem `prova`, o PDF é o do próprio livro. */
+  private readonly rota = (id: number, prova?: string | null) =>
+    prova ? `/api/livros/${id}/provas/${prova}` : `/api/livros/${id}/pdf`;
 
-  abrir = (id: number) => firstValueFrom(this.http.get(this.rota(id), { responseType: 'blob' }));
-  async enviar(id: number, arquivo: File): Promise<PdfDoLivro> {
+  abrir = (id: number, prova?: string | null) =>
+    firstValueFrom(this.http.get(this.rota(id, prova), { responseType: 'blob' }));
+  async enviar(id: number, arquivo: File, prova?: string | null): Promise<PdfDoLivro> {
     if (arquivo.size > MAX_PDF) throw new ErroApi({ status: 400, codigo: 'pdf_grande' });
     const corpo = new FormData();
     corpo.append('arquivo', arquivo);
-    return firstValueFrom(this.http.put<PdfDoLivro>(this.rota(id), corpo));
+    return firstValueFrom(this.http.put<PdfDoLivro>(this.rota(id, prova), corpo));
   }
   /** Em que folha do PDF está a página 1 do livro. */
   numerar = (id: number, primeira: number) =>
     firstValueFrom(this.http.patch<PdfDoLivro>(this.rota(id), { primeira }));
-  remover = (id: number) => firstValueFrom(this.http.delete<null>(this.rota(id)));
+  remover = (id: number, prova?: string | null) =>
+    firstValueFrom(this.http.delete<null>(this.rota(id, prova)));
 }

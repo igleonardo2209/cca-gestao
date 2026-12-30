@@ -71,6 +71,7 @@ function painel(b: Banco, u: UsuarioSimulado): PainelGerador {
         idioma: l.idioma,
         avaliacao: l.ativo,
         pdf: l.pdf ?? null,
+        provas: l.provasPdf ?? {},
       })),
     professores: b.equipe
       .filter((c) => c.tipo === 'professores' && c.ativo)

@@ -1265,6 +1265,24 @@ T['páginas do livro em PDF'] = async (f) => {
   await f.ok('PDF das páginas');
 };
 
+T['provas do livro em PDF'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/materiais/1');
+  await f.achar('titulo', 'Unidades 15-16');
+  const pdf = require('fs')
+    .readFileSync(require('path').join(__dirname, 'livro-ficticio.pdf'))
+    .toString('base64');
+  await f.d.executeScript(
+    `const b=Uint8Array.from(atob(arguments[0]),c=>c.charCodeAt(0)),c=document.querySelector('cca-provas-do-livro'),i=c.querySelector('input[type=file]'),t=new DataTransfer();i.click=()=>{};c.querySelectorAll('li')[1].querySelector('button').click();t.items.add(new File([b],'prova-ficticia.pdf',{type:'application/pdf'}));i.files=t.files;i.dispatchEvent(new Event('change',{bubbles:true}))`,
+    pdf,
+  );
+  await f.achar('texto', 'prova-ficticia.pdf');
+  await f.ok('provas no perfil do livro');
+  await f.ir('/gerador?livro=1&prova=3-4');
+  await f.achar('texto', /^Páginas marcadas: [1-9]/);
+  await f.ok('prova no gerador');
+  await f.foto('gerador-prova');
+};
 T['turmas de teste, uma por livro'] = async (f) => {
   await f.ir('/entrar');
   await f.d.executeScript("localStorage.SO_ESCOLA='1';localStorage.CCA_EXEMPLOS='teste'");

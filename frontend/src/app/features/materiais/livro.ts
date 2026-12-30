@@ -40,10 +40,12 @@ import {
   Livro,
   LivroEnviado,
   MAX_UNIDADES,
+  provasDoLivro,
   Publico,
   ValorNaProva,
 } from './modelos';
 import { PdfDoLivroCartao } from './pdf-do-livro';
+import { ProvasDoLivro } from './provas-do-livro';
 import { LinhaPrevia, PreviaBoletim } from './previa-boletim';
 
 const PONTOS = [Validators.required, Validators.min(0.01), Validators.max(100)];
@@ -90,6 +92,7 @@ function provaCabeNoLivro(g: AbstractControl): ValidationErrors | null {
     NgTemplateOutlet,
     PdfDoLivroCartao,
     PreviaBoletim,
+    ProvasDoLivro,
     ReactiveFormsModule,
     RouterLink,
     TranslocoDirective,
@@ -109,6 +112,7 @@ export class PaginaLivro {
 
   protected readonly podeEditar = inject(SessaoService).pode('materiais:editar');
   protected readonly podeGerar = inject(SessaoService).pode('gerador:ver');
+  protected provasDe = (l: Livro): string[] => provasDoLivro(l.ativo);
   protected readonly iconeRemover = mdiDeleteOutline;
   protected readonly maxPaginas = MAX_PAGINAS;
   protected readonly maxUnidades = MAX_UNIDADES;

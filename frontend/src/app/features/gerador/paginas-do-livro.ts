@@ -12,7 +12,6 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { mdiCheckCircle } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
@@ -20,7 +19,7 @@ import { SessaoService } from '../../core/sessao.service';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
 import { PdfDoLivroService } from '../materiais/pdf-do-livro.service';
-import { PdfDoLivro } from '../materiais/modelos';
+import { PdfDoLivro, provasDoLivro } from '../materiais/modelos';
 import { Estante } from './estante';
 import { abrirPdf, folhaDaPagina } from './leitor-pdf';
 import { Miniatura } from './miniatura';
@@ -28,11 +27,19 @@ import { FolhaPronta, montarPdf } from './montar-pdf';
 import { LivroDoGerador } from './modelos';
 import { escreverPaginas, intervalo, lerPaginas, Quais } from './paginas';
 
+/** O próprio livro ou as provas dele. */
+export type TipoEnviado = 'livro' | 'provas';
+export interface PdfRecebido {
+  id: number;
+  prova: string | null;
+  pdf: PdfDoLivro;
+}
+
 /** Lado menor da página em pixels: 200 pontos por polegada, ou 150 quando são muitas folhas. */
 const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
 
 /**
- * Escolhe e imprime páginas do PDF de um livro.
+ * Escolhe e imprime páginas do PDF de um livro ou de uma prova dele.
  * Os números são os impressos no livro; as folhas antes da página 1 ficam em 0, -1, -2…
  */
 @Component({
@@ -45,7 +52,6 @@ const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
     MatFormFieldModule,
     MatInputModule,
     Miniatura,
-    RouterLink,
     TranslocoDirective,
   ],
   templateUrl: './paginas-do-livro.html',
@@ -58,26 +64,52 @@ export class PaginasDoLivro {
   protected readonly iconeMarcada = mdiCheckCircle;
   protected readonly quais: Quais[] = ['todas', 'pares', 'impares'];
 
+  readonly tipo = input<TipoEnviado>('livro');
+  readonly provaInicial = input<string | null>(null);
   readonly livros = input.required<LivroDoGerador[]>();
   readonly inicial = input<number | null>(null);
-  readonly enviou = output<{ id: number; pdf: PdfDoLivro }>();
+  readonly enviou = output<PdfRecebido>();
   protected readonly livroId = linkedSignal(() => this.inicial());
   protected readonly livro = computed(
     () => this.livros().find((l) => l.id === this.livroId()) ?? null,
   );
+  /** Uma por lacuna do boletim deste livro. */
+  protected readonly provas = computed(() =>
+    this.tipo() === 'provas' ? provasDoLivro(this.livro()?.avaliacao ?? null) : [],
+  );
+  /** Continua na unidade escolhida quando a lista de livros se atualiza, como depois de um envio. */
+  protected readonly prova = linkedSignal<
+    { livro: number | null; provas: string[] },
+    string | null
+  >({
+    source: () => ({ livro: this.livroId(), provas: this.provas() }),
+    computation: ({ livro, provas }, antes) => {
+      const inicial = livro === this.inicial() ? this.provaInicial() : null;
+      const quer = antes?.source.livro === livro && antes.value ? antes.value : inicial;
+      return provas.find((p) => p === quer) ?? null;
+    },
+  });
+  protected readonly ficha = computed(() => {
+    const [livro, prova] = [this.livro(), this.prova()];
+    if (this.tipo() === 'livro') return livro?.pdf ?? null;
+    return (prova && livro?.provas[prova]) || null;
+  });
+  protected readonly enviando = signal(false);
 
   protected readonly documento = resource({
-    params: () => (this.livro()?.pdf ? this.livro()!.id : undefined),
+    // Texto, e não objeto: um objeto novo a cada leitura recarregaria o arquivo.
+    params: () => (this.ficha() ? `${this.livro()!.id}/${this.prova() ?? ''}` : undefined),
     loader: async ({ params, abortSignal }) => {
-      const pdf = await abrirPdf(await this.servico.abrir(params));
+      const [id, prova] = params.split('/');
+      const pdf = await abrirPdf(await this.servico.abrir(Number(id), prova));
       abortSignal.addEventListener('abort', () => void pdf.loadingTask.destroy());
       return pdf;
     },
   });
   protected readonly pronto = computed(() =>
-    this.livro()?.pdf && this.documento.hasValue() ? this.documento.value() : null,
+    this.ficha() && this.documento.hasValue() ? this.documento.value() : null,
   );
-  private readonly primeira = computed(() => this.livro()?.pdf?.primeira ?? 1);
+  private readonly primeira = computed(() => this.ficha()?.primeira ?? 1);
   protected readonly ultima = computed(() => (this.pronto()?.numPages ?? 0) - this.primeira() + 1);
   protected readonly todas = computed(() => intervalo(2 - this.primeira(), this.ultima()));
   protected noPdf = (n: number): number => n + this.primeira() - 1;
@@ -90,18 +122,25 @@ export class PaginasDoLivro {
       Number.isInteger(de) && Number.isInteger(ate) && de >= 1 && de <= ate && ate <= this.ultima()
     );
   });
+  /** Prova costuma sair inteira; do livro, só o que se escolher. */
+  private deInicio = (): number[] => (this.tipo() === 'provas' ? intervalo(1, this.ultima()) : []);
   protected readonly marcadas = linkedSignal<unknown, ReadonlySet<number>>({
     source: this.pronto,
-    computation: () => new Set(),
+    computation: () => new Set(this.deInicio()),
   });
-  protected readonly texto = linkedSignal({ source: this.pronto, computation: () => '' });
+  protected readonly texto = linkedSignal({
+    source: this.pronto,
+    computation: () => escreverPaginas(this.deInicio()),
+  });
   protected readonly invalido = computed(() => lerPaginas(this.texto(), this.ultima()) === null);
 
   /** Quantas folhas já ficaram prontas; nulo quando não está preparando. */
   protected readonly preparando = signal<number | null>(null);
   /** Endereço do último PDF montado. Some quando a escolha muda, para não imprimir o antigo. */
   protected readonly arquivo = signal('');
-  protected readonly nomeDoArquivo = computed(() => `${this.livro()?.nome ?? ''}.pdf`);
+  protected readonly nomeDoArquivo = computed(
+    () => `${[this.livro()?.nome, this.prova()].filter(Boolean).join(' - ')}.pdf`,
+  );
   private readonly t = inject(TranslocoService);
   private fechada = false;
 
@@ -111,6 +150,25 @@ export class PaginasDoLivro {
       this.soltarArquivo();
       if (this.documento.hasValue()) void this.documento.value()?.loadingTask.destroy();
     });
+  }
+
+  protected async enviar(campo: HTMLInputElement): Promise<void> {
+    const [arquivo, livro, prova] = [campo.files?.[0], this.livro(), this.prova()];
+    campo.value = '';
+    if (!arquivo || !livro) return;
+    this.enviando.set(true);
+    try {
+      this.enviou.emit({
+        id: livro.id,
+        prova,
+        pdf: await this.servico.enviar(livro.id, arquivo, prova),
+      });
+      this.avisos.sucesso('livros.pdf_salvo');
+    } catch (e) {
+      this.avisos.erro(e);
+    } finally {
+      this.enviando.set(false);
+    }
   }
 
   protected marcar(quais: Quais): void {

@@ -244,7 +244,7 @@ function paraBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: /^data:([^;]*)/.exec(cabecalho)![1] });
 }
 
-const PDF_DO_LIVRO = /^\/api\/livros\/(\d+)\/pdf$/;
+const PDF_DO_LIVRO = /^\/api\/livros\/(\d+)\/(?:pdf|provas\/([\d-]+))$/;
 async function lerEnvio(url: string, arquivo: File): Promise<unknown> {
   if (url === '/api/arquivos') return lerArquivo(arquivo);
   if (!PDF_DO_LIVRO.test(url)) return lerPlanilha(arquivo);
@@ -254,8 +254,10 @@ async function lerEnvio(url: string, arquivo: File): Promise<unknown> {
 /** Os PDFs ficam fora do banco simulado: depois da resposta, o arquivo acompanha a ficha. */
 async function moverPdf(metodo: string, url: string, corpo: unknown): Promise<Blob | undefined> {
   if (url === '/api/demo/restaurar') await apagarPdfs();
-  const id = Number(PDF_DO_LIVRO.exec(url)?.[1]);
-  if (!id) return undefined;
+  const rota = PDF_DO_LIVRO.exec(url);
+  if (!rota) return undefined;
+  const [livroId, prova] = [Number(rota[1]), rota[2]];
+  const id = prova ? `${livroId}/${prova}` : livroId;
   if (metodo === 'GET') {
     const bytes = await lerPdf(id);
     if (!bytes) throw new Falha(404, 'nao_encontrado');
@@ -266,7 +268,9 @@ async function moverPdf(metodo: string, url: string, corpo: unknown): Promise<Bl
     const bytes = await ((corpo as FormData).get('arquivo') as File).arrayBuffer();
     await guardarPdf(id, bytes).catch(() => {
       const atual = lerBanco();
-      atual.livros.find((l) => l.id === id)!.pdf = null;
+      const livro = atual.livros.find((l) => l.id === livroId)!;
+      if (prova) delete livro.provasPdf?.[prova];
+      else livro.pdf = null;
       gravarBanco(atual);
       throw new Falha(507, 'armazenamento_cheio');
     });

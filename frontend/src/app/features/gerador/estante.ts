@@ -6,7 +6,7 @@ import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
 import { Etiqueta } from '../../shared/etiqueta';
 import { Icone } from '../../shared/icone';
-import { PdfDoLivro } from '../materiais/modelos';
+import { PdfDoLivro, provasDoLivro } from '../materiais/modelos';
 import { PdfDoLivroService } from '../materiais/pdf-do-livro.service';
 import { LivroDoGerador } from './modelos';
 
@@ -22,21 +22,31 @@ import { LivroDoGerador } from './modelos';
           <ul>
             @for (l of g.livros; track l.id) {
               <li class="cartao">
-                <cca-icone [desenho]="l.pdf ? icones.com : icones.sem" [class.sem]="!l.pdf" />
+                <cca-icone [desenho]="tem(l) ? icones.com : icones.sem" [class.sem]="!tem(l)" />
                 <h3>{{ l.nome }}</h3>
-                <cca-etiqueta [tom]="l.pdf ? 'sucesso' : 'aviso'">{{
-                  t(l.pdf ? 'gerador.com_pdf' : 'gerador.falta_pdf')
-                }}</cca-etiqueta>
-                @if (l.pdf) {
+                @if (tipo() === 'provas') {
+                  @let total = quantas(l);
+                  <cca-etiqueta [tom]="total && enviadas(l) === total ? 'sucesso' : 'aviso'">{{
+                    total
+                      ? t('gerador.provas_enviadas', { n: enviadas(l), total })
+                      : t('gerador.livro_sem_prova')
+                  }}</cca-etiqueta>
+                } @else {
+                  <cca-etiqueta [tom]="l.pdf ? 'sucesso' : 'aviso'">{{
+                    t(l.pdf ? 'gerador.com_pdf' : 'gerador.falta_pdf')
+                  }}</cca-etiqueta>
+                }
+                @if (tipo() === 'provas' ? quantas(l) : l.pdf) {
+                  @let ver = tipo() === 'provas' ? 'gerador.ver_provas' : 'gerador.ver_paginas';
                   <button
                     mat-flat-button
                     type="button"
-                    [attr.aria-label]="t('gerador.ver_paginas') + ': ' + l.nome"
+                    [attr.aria-label]="t(ver) + ': ' + l.nome"
                     (click)="escolheu.emit(l.id)"
                   >
-                    {{ t('gerador.ver_paginas') }}
+                    {{ t(ver) }}
                   </button>
-                } @else if (podeEnviar) {
+                } @else if (podeEnviar && tipo() === 'livro') {
                   <button
                     mat-stroked-button
                     type="button"
@@ -60,7 +70,7 @@ import { LivroDoGerador } from './modelos';
         [attr.aria-label]="t('livros.pdf_enviar')"
         (change)="enviar(arquivo)"
       />
-      @if (podeEnviar) {
+      @if (podeEnviar && tipo() === 'livro') {
         <p class="suave">{{ t('livros.pdf_direitos') }}</p>
       }
     </ng-container>
@@ -110,11 +120,18 @@ export class Estante {
   private readonly avisos = inject(AvisosService);
   protected readonly podeEnviar = inject(SessaoService).pode('materiais:editar');
   protected readonly icones = { com: mdiBookOpenPageVariant, sem: mdiBookOutline };
+  readonly tipo = input<'livro' | 'provas'>('livro');
   readonly livros = input.required<LivroDoGerador[]>();
   readonly escolheu = output<number>();
-  readonly enviou = output<{ id: number; pdf: PdfDoLivro }>();
+  readonly enviou = output<{ id: number; prova: null; pdf: PdfDoLivro }>();
   protected readonly enviando = signal<number | null>(null);
   private pedido = 0;
+
+  protected quantas = (l: LivroDoGerador): number => provasDoLivro(l.avaliacao).length;
+  protected enviadas = (l: LivroDoGerador): number =>
+    provasDoLivro(l.avaliacao).filter((p) => l.provas[p]).length;
+  protected tem = (l: LivroDoGerador): boolean =>
+    this.tipo() === 'provas' ? this.enviadas(l) > 0 : !!l.pdf;
 
   protected readonly grupos = computed(() =>
     [...new Set(this.livros().map((l) => l.idioma))].map((idioma) => ({
@@ -133,7 +150,7 @@ export class Estante {
     if (!arquivo || !id) return;
     this.enviando.set(id);
     try {
-      this.enviou.emit({ id, pdf: await this.servico.enviar(id, arquivo) });
+      this.enviou.emit({ id, prova: null, pdf: await this.servico.enviar(id, arquivo) });
       this.avisos.sucesso('livros.pdf_salvo');
     } catch (e) {
       this.avisos.erro(e);

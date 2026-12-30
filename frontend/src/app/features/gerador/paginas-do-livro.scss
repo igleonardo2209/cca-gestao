@@ -22,6 +22,40 @@ mat-form-field {
   flex-wrap: wrap;
   gap: 8px;
 }
+.provas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.prova {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--superficie);
+  font-weight: 600;
+  cursor: pointer;
+
+  cca-icone {
+    flex: none;
+    color: var(--sucesso);
+  }
+  &:has(:checked) {
+    border-color: var(--primaria);
+    box-shadow: inset 0 0 0 1px var(--primaria);
+    background: var(--realce);
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--primaria);
+    outline-offset: 2px;
+  }
+}
 .erro {
   margin: 8px 0 0;
   color: var(--erro);

@@ -10,6 +10,14 @@
         <a mat-flat-button routerLink="/gerador" [queryParams]="{ livro: livro()!.id }">{{
           t('livros.imprimir_paginas')
         }}</a>
+        @if (provasDe(livro()!).length) {
+          <a
+            mat-stroked-button
+            routerLink="/gerador"
+            [queryParams]="{ livro: livro()!.id, prova: 'todas' }"
+            >{{ t('livros.imprimir_provas') }}</a
+          >
+        }
       }
       <a mat-stroked-button routerLink="/materiais">{{ t('livros.voltar') }}</a>
     </cca-cabecalho-pagina>
@@ -29,10 +37,15 @@
       </p>
     }
 
-    @if (podeEditar) {
-      @if (livro(); as l) {
+    @if (livro(); as l) {
+      @if (podeEditar) {
         <cca-pdf-do-livro [livro]="l" />
       }
+      @if (podeGerar || podeEditar) {
+        <cca-provas-do-livro [livro]="l" />
+      }
+    }
+    @if (podeEditar) {
       <form class="pilha" [formGroup]="form" (ngSubmit)="salvar(false)" novalidate>
         <section class="cartao pilha">
           <h2>{{ t('livros.dados') }}</h2>

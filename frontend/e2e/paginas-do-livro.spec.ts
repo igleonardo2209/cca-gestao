@@ -101,7 +101,7 @@ test('professor imprime, mas não envia nem troca o PDF', async ({ page }) => {
   await expect(page.locator('cca-pdf-do-livro')).toHaveCount(0);
   await page.getByRole('link', { name: 'Imprimir páginas do livro' }).click();
   await expect(page.getByText('ainda não tem PDF.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Enviar no perfil do livro' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Enviar PDF' })).toHaveCount(0);
   await page.locator('.tipo', { hasText: 'Lista de presença' }).click();
   await expect(page.getByRole('region', { name: 'Prévia do documento' })).toBeVisible();
 });

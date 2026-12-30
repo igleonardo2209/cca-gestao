@@ -422,7 +422,17 @@
     "pdf_direitos": "Solo PDF, hasta 100 MB. Suba solo archivos que la escuela tiene autorización para copiar.",
     "pdf_salvo": "PDF enviado.",
     "pdf_numerado": "Numeración guardada.",
-    "pdf_removido": "PDF quitado."
+    "pdf_removido": "PDF quitado.",
+    "imprimir_provas": "Imprimir exámenes",
+    "provas_pdf": "Exámenes del libro",
+    "provas_pdf_ajuda": "Un examen por cada columna del boletín: {{n}} en total.",
+    "sem_provas": "Este libro no tiene examen en el boletín.",
+    "unidades_n": "Unidades {{n}}",
+    "unidade_n": "Unidad {{n}}",
+    "prova_antiga": "Fuera del boletín actual",
+    "prova_ver": "Ver e imprimir",
+    "prova_remover_titulo": "¿Quitar el examen {{n}}?",
+    "prova_remover_texto": "El equipo ya no podrá imprimir este examen."
   },
   "campos": {
     "required": "Complete este campo.",
@@ -2324,7 +2334,8 @@
     "c_desenvoltura": "Desenvoltura",
     "c_criatividade": "Creatividad",
     "c_capricho": "Esmero",
-    "c_pdf": "PDF del libro"
+    "c_pdf": "PDF del libro",
+    "c_provasPdf": "Exámenes en PDF"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2950,7 +2961,6 @@
     "apagar_texto": "{{nome}} sale de la lista de todo el equipo.",
     "doc_livro": "Páginas del libro",
     "sem_pdf": "{{livro}} todavía no tiene PDF.",
-    "enviar_no_perfil": "Subir en el perfil del libro",
     "intervalo": "Marcar por intervalo",
     "da_pagina": "De la página",
     "ate_pagina": "Hasta la página",
@@ -2965,7 +2975,6 @@
     "imprimir_marcadas": "Imprimir páginas marcadas",
     "preparando": "Preparando {{n}} de {{total}}…",
     "limpar": "Desmarcar todo",
-    "paginas_do_livro": "Páginas del libro",
     "toque_paginas": "Toque las páginas que quiere imprimir.",
     "pagina_n": "Página {{n}}",
     "pagina_do_inicio": "Inicio, hoja {{n}}",
@@ -2976,7 +2985,15 @@
     "abre_pdf": "Abre un PDF en A4 solo con estas páginas, enteras. En él, use el botón de imprimir.",
     "baixar_pdf": "Descargar el PDF de las páginas",
     "montando_pdf": "Preparando el PDF…",
-    "use_o_botao": "Para imprimir páginas del libro, márquelas y use el botón \"Imprimir páginas marcadas\"."
+    "use_o_botao": "Para imprimir páginas del libro, márquelas y use el botón \"Imprimir páginas marcadas\".",
+    "doc_provas": "Exámenes",
+    "prova_das_unidades": "Examen de las unidades",
+    "escolha_prova": "Elija de qué unidades es el examen.",
+    "prova_sem_pdf": "El examen de las unidades {{n}} de {{livro}} todavía no tiene PDF.",
+    "provas_enviadas": "{{n}} de {{total}} exámenes",
+    "livro_sem_prova": "Libro sin examen",
+    "ver_provas": "Ver exámenes",
+    "paginas": "Páginas"
   },
   "clube": {
     "descricao": "Clases de conversación con alumnos de varios grupos. La asistencia da puntos en CCA Champions.",

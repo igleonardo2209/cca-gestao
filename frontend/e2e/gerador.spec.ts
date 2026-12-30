@@ -23,7 +23,9 @@ test('os dez documentos abrem nos dois idiomas, sem problema de acesso', async (
   const folha = page.getByRole('region', { name: 'Prévia do documento' });
   for (const idioma of ['Inglês', 'Espanhol']) {
     await page.locator('.marca', { hasText: idioma }).click();
-    for (const tipo of await page.locator('.tipo', { hasNotText: 'Páginas do livro' }).all()) {
+    for (const tipo of await page
+      .locator('.tipo', { hasNotText: /Páginas do livro|^\s*Provas\s*$/ })
+      .all()) {
       await tipo.click();
       await expect(folha.locator('.pg').first()).toBeVisible();
       // Em espanhol a folha mantém o dourado que a escola escolheu para o papel.
