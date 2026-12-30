@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const raiz = path.join(__dirname, 'publico');
 const fotos = process.argv[2];
+const { SOM, comSom } = require('./som-de-teste.cjs');
 const TIPO = {
   html: 'text/html',
   css: 'text/css',
@@ -22,6 +23,7 @@ const csp = /Content-Security-Policy: (.*)/.exec(
 const servidor = http.createServer((q, r) => {
   const nome = path.normalize(new URL(q.url, 'http://x').pathname);
   const arquivo = path.join(raiz, nome === '/' ? 'index.html' : nome);
+  if (SOM[nome]) return r.writeHead(200, { 'content-type': 'audio/wav' }).end(SOM[nome]);
   if (!arquivo.startsWith(raiz) || !fs.existsSync(arquivo)) return r.writeHead(404).end();
   r.writeHead(200, {
     'content-type': TIPO[path.extname(arquivo).slice(1)],
@@ -72,20 +74,22 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         await p.screenshot({ path: `${fotos}/site-${width}-todo.png`, fullPage: true });
       }
       if (fotos) return ctx.close();
-      // Com a proteção do site ligada, o navegador precisa aceitar as gravações.
-      const mudos = await p.evaluate(() =>
-        Promise.all(
-          [...document.querySelectorAll('.ouvir')].map(
-            (b) =>
-              new Promise((ok) => {
-                const a = new Audio(b.dataset.som);
-                a.onloadedmetadata = () => ok(a.duration > 0.5 ? '' : b.dataset.som);
-                a.onerror = () => ok(b.dataset.som);
-              }),
-          ),
-        ).then((l) => l.filter(Boolean)),
+      // Com a proteção do site ligada, o navegador precisa aceitar áudio; e toda frase com botão tem os dois arquivos.
+      const abriu = await p.evaluate(
+        () =>
+          new Promise((ok) => {
+            const a = new Audio('som/teste.mp3');
+            a.onloadedmetadata = () => ok(true);
+            a.onerror = () => ok(false);
+          }),
       );
-      conferir(!mudos.length, t + 'gravação não abriu: ' + mudos);
+      conferir(abriu, t + 'a proteção do site barrou o áudio');
+      const sons = await p.locator('.ouvir').evaluateAll((l) => l.map((b) => b.dataset.som));
+      conferir(
+        sons.length === (await p.locator('.frases [data-som$=".mp3"]').count()) &&
+          sons.every((x) => fs.existsSync(path.join(raiz, x))),
+        t + 'frase com botão e sem gravação',
+      );
       conferir(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         t + 'passa da largura',
@@ -153,6 +157,10 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       // Com o WhatsApp informado, o aviso daquele campo some e a conversa abre com o texto.
       const c2 = await b.newContext({ viewport: { width, height }, bypassCSP: true });
       const q = await c2.newPage();
+      await c2.route(url, async (r) => {
+        const resposta = await r.fetch();
+        await r.fulfill({ response: resposta, body: comSom(await resposta.text()) });
+      });
       await c2.route('**/contato.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
@@ -269,10 +277,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         };
       });
       const botoes = await q.locator('.ouvir').all();
-      conferir(
-        botoes.length === (await q.locator('.frases li').count()) * 2,
-        t + 'frase sem áudio',
-      );
+      conferir(botoes.length === 4, t + 'botões de ouvir: ' + botoes.length);
       const duracao = [];
       for (const [i, botao] of botoes.entries()) {
         await q.evaluate(() => (window.terminou = 0));

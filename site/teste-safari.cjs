@@ -4,6 +4,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const raiz = path.join(__dirname, 'publico');
+const { comSom } = require('./som-de-teste.cjs');
 const TIPO = {
   html: 'text/html',
   css: 'text/css',
@@ -27,7 +28,7 @@ const servidor = http.createServer((q, r) => {
   const arquivo = path.join(raiz, nome === '/' ? 'index.html' : nome);
   if (!arquivo.startsWith(raiz) || !fs.existsSync(arquivo)) return r.writeHead(404).end();
   r.writeHead(200, { 'content-type': TIPO[path.extname(arquivo).slice(1)] }).end(
-    fs.readFileSync(arquivo),
+    arquivo.endsWith('.html') ? comSom(fs.readFileSync(arquivo, 'utf8')) : fs.readFileSync(arquivo),
   );
 });
 (async () => {

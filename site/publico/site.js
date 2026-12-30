@@ -164,7 +164,14 @@
   escolha.addEventListener('change', sugerir);
   sugerir();
 
-  // Frases gravadas por falantes nativos. O lento é outro arquivo, preparado antes, e não um efeito daqui.
+  // Os botões só aparecem nas frases que já têm gravação (data-som). O lento é outro arquivo, não um efeito daqui.
+  for (const li of document.querySelectorAll('.frases [data-som]')) {
+    li.append(id('ouvir-frase').content.cloneNode(true));
+    for (const b of li.querySelectorAll('.ouvir')) {
+      b.dataset.som = `som/${li.dataset.som}${b.dataset.modo === 'lento' ? '-lento' : ''}.mp3`;
+      b.querySelector('.so-leitor').textContent = `: ${li.querySelector('.fala').textContent}`;
+    }
+  }
   const som = new Audio();
   let tocando;
   const marcar = (b) => {
