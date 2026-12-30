@@ -17,13 +17,13 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com uma turma de teste por livro (D76):
+Última versão publicada no link da equipe, com a Thematic Class (D80) e a entrada sempre no dashboard (D79):
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 469 aprovados |
-| Navegador, computador, tablet e celular | 590 aprovados e 1 pulado |
-| Motor do Safari | 70 aprovados |
+| Regras (`npm test`) | 484 aprovados |
+| Navegador, computador, tablet e celular | 602 aprovados e 1 pulado |
+| Motor do Safari | 72 aprovados |
 
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
