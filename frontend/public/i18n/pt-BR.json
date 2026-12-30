@@ -2824,6 +2824,7 @@
     "historico": "Histórico de pontos",
     "historico_descricao": "Veja de onde veio cada ponto: o dia, a atividade e os alunos.",
     "historico_ver": "Ver histórico",
+    "menos_alunos": "Ver menos",
     "mais_alunos": "Ver mais {{n}}",
     "toque_na_forma": "Toque em uma forma de pontuar para ver só ela.",
     "so_uma_forma": "Mostrando só esta forma: {{n}} pontos. Toque de novo para ver todas.",

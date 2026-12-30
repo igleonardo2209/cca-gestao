@@ -2824,6 +2824,7 @@
     "historico": "Points history",
     "historico_descricao": "See where each point came from: the day, the activity and the students.",
     "historico_ver": "View history",
+    "menos_alunos": "See less",
     "mais_alunos": "See {{n}} more",
     "toque_na_forma": "Tap a way to score to see only that one.",
     "so_uma_forma": "Showing only this one: {{n}} points. Tap again to see all.",

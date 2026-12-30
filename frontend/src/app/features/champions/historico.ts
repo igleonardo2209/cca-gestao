@@ -203,7 +203,7 @@ interface GrupoDoDia {
       display: flex;
       align-items: center;
       gap: 16px;
-      margin: 8px 0 12px;
+      margin: 0 0 8px;
     }
     .dia h3::after {
       content: '';
@@ -213,8 +213,7 @@ interface GrupoDoDia {
     }
     .dia ul {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-      gap: 16px;
+      gap: 8px;
       margin: 0;
       padding: 0;
       list-style: none;
