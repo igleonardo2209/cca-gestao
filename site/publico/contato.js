@@ -7,8 +7,7 @@ window.CCA_CONTATO = {
   whatsapp: '5561981937918',
   // Como deve ser lido. Exemplo: '(11) 5555-0123'
   telefone: '(61) 98193-7918',
-  // Entra quando a caixa existir no domínio ccaidiomas.com.br (D81).
-  email: '',
+  email: 'ccaidiomas@gmail.com',
   // Rua, número, bairro, cidade e estado.
   endereco: 'Qd 01 MR 06 Lote 29, Sobreloja, Setor Leste, Planaltina de Goiás, GO',
   // Dias: 0 é domingo e 6 é sábado.
