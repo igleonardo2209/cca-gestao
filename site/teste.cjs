@@ -37,8 +37,8 @@ const conferir = (ok, texto) => ok || erros.push(texto);
   await Promise.all(
     [
       [1366, 800],
-      [1101, 800],
-      [1100, 800],
+      [1301, 800],
+      [1300, 800],
       [768, 1024],
       [360, 740],
     ].map(async ([width, height]) => {
@@ -85,14 +85,23 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       );
       const cabe = await p.evaluate(() => {
         const caixa = (x) => document.querySelector(x).getBoundingClientRect();
-        const aoLado = caixa(innerWidth > 1100 ? '#menu a' : '#abrir-menu');
+        const logo = caixa('.topo .logo');
+        const camada = (x) => Number(getComputedStyle(document.querySelector(x)).zIndex);
+        const vizinhos = [...document.querySelectorAll('#menu a, #abrir-menu')]
+          .map((x) => x.getBoundingClientRect())
+          .filter((r) => r.width);
         return (
-          aoLado.left >= caixa('.curva').right - 30 &&
-          caixa('.topo').height <= (innerWidth > 1100 ? 114 : 74)
+          Math.abs((logo.left + logo.right) / 2 - document.documentElement.clientWidth / 2) < 1 &&
+          vizinhos.every(
+            (r) => (r.right <= logo.left - 8 || r.left >= logo.right + 8) && r.right <= innerWidth,
+          ) &&
+          caixa('.curva').bottom <= 126 &&
+          // O fundo da curva não pode cobrir as palavras do menu.
+          (innerWidth <= 1300 || camada('#menu') > camada('.curva'))
         );
       });
       conferir(cabe, t + 'cabeçalho apertado ou alto demais');
-      if (width <= 1100) {
+      if (width <= 1300) {
         await p.click('#abrir-menu');
         conferir(
           await p.evaluate(() => {

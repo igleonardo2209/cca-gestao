@@ -31,14 +31,32 @@
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
     <p id="previa" class="previa" role="status" hidden></p>
     <header class="topo">
-      <a id="topo-aberto" class="estado" href="#onde" hidden></a>
       <a href="#inicio" class="logo"
         ><img src="marca/logo.webp" width="936" height="340" alt="CCA English School, início"
       /></a>
-      <svg class="curva" viewBox="0 38 140 76" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0H40V38C44 80 78 111 140 111V114H0Z" fill="#051740" />
+      <svg class="curva" viewBox="0 0 460 52" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient
+            id="brilho"
+            gradientUnits="userSpaceOnUse"
+            cx="0"
+            cy="0"
+            r="1"
+            gradientTransform="translate(230 -28) scale(340 130)"
+          >
+            <stop stop-color="#1244bd" />
+            <stop offset="1" stop-color="#051740" />
+          </radialGradient>
+        </defs>
         <path
-          d="M40 30V38C44 80 78 111.500 141 111.500"
+          d="M0 0C115 0 120 52 230 52S345 0 460 0"
+          fill="none"
+          stroke="#fff"
+          stroke-width="11"
+        />
+        <path d="M0 -60V0C115 0 120 52 230 52S345 0 460 0V-60Z" fill="url(#brilho)" />
+        <path
+          d="M0 0C115 0 120 52 230 52S345 0 460 0"
           fill="none"
           stroke="#e3101e"
           stroke-width="5"
@@ -58,6 +76,10 @@
         <a href="#aulas">Aulas</a>
         <a href="#notas">Notas</a>
         <a href="#comecar">Como começar</a>
+        <div class="equipes">
+          <a class="equipe" href="#aluno" data-aluno>Painel do aluno</a>
+          <a class="equipe" href="#colaborador" data-sistema>Painel do colaborador</a>
+        </div>
         <a class="botao vermelho" href="#contato" data-whats
           ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -65,22 +87,6 @@
             /></svg
           >Matricule-se</a
         >
-        <div class="equipes">
-          <a class="equipe" href="#aluno" data-aluno
-            ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 3L1 9l11 6 9-4.900V17h2V9L12 3zM5 13.200V17c0 1.700 3.100 4 7 4s7-2.300 7-4v-3.800l-7 3.800-7-3.800z"
-              /></svg
-            >Painel do aluno</a
-          >
-          <a class="equipe" href="#colaborador" data-sistema
-            ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.600-9 6v2h18v-2c0-3.400-4-6-9-6z"
-              /></svg
-            >Painel do colaborador</a
-          >
-        </div>
       </nav>
     </header>
 

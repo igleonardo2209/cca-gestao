@@ -579,7 +579,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Visual refeito a pedido da escola: desenhos de alunos feitos para o site (`arte/`), sem fotos nem pessoas reais, descoberta do curso, frases com a voz do próprio aparelho e atalhos para o WhatsApp.
 - Paleta e elementos da tela de login, a pedido da escola: azul-marinho com brilho, águia ao fundo, faixas vermelha e branca, vermelho da logo com contorno branco e títulos em letra pesada, parecida com a da logo (Alfa Slab One, licença livre).
 - Endereço e horários enviados pela escola em 30/12/2026; a cidade vem do contrato. "Aberto agora" usa o horário de Brasília e não conhece feriados.
-- Cabeçalho refeito a pedido da escola: faixa fina com aberto/fechado e os dois painéis, barra branca com o menu e a logo num recorte azul-marinho fechado pela curva vermelha da marca. Ao rolar, a faixa fina sai. Até 1100 px vira o botão Menu, com os painéis dentro dele.
+- Cabeçalho escolhido depois de duas versões recusadas (cápsula transparente e barra branca): azul-marinho da página, logo grande no centro sobre o brilho da tela de login, faixas vermelha e branca em curva por baixo e o menu dividido dos dois lados. Ao rolar, logo e curva diminuem. Até 1300 px vira o botão Menu.
 - WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).

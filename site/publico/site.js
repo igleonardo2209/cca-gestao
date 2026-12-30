@@ -17,7 +17,7 @@
     abrir.focus();
   });
 
-  // Ao rolar, a faixa fina do cabeçalho sai; o menu marca a parte que está na tela.
+  // Ao rolar, a logo e a curva do cabeçalho diminuem; o menu marca a parte que está na tela.
   const topo = document.querySelector('.topo');
   const partes = [...menu.querySelectorAll('a[href^="#"]:not(.botao, .equipe)')].map((a) => [
     a,
@@ -98,9 +98,6 @@
       const texto = window.CCA_ABERTO(c.horario);
       if (id('aberto').textContent !== texto) id('aberto').textContent = texto;
       id('aberto').classList.toggle('sim', texto.startsWith('Aberto'));
-      id('topo-aberto').textContent = texto;
-      id('topo-aberto').classList.toggle('sim', texto.startsWith('Aberto'));
-      id('topo-aberto').hidden = false;
     };
     ver();
     setInterval(ver, 30_000);
