@@ -4,9 +4,10 @@
  */
 window.CCA_CONTATO = {
   // Só números, com 55 e o DDD. Exemplo: '5511955550123'
-  whatsapp: '',
+  whatsapp: '5561981937918',
   // Como deve ser lido. Exemplo: '(11) 5555-0123'
-  telefone: '',
+  telefone: '(61) 98193-7918',
+  // E-mail e Instagram já informados: entram junto com o domínio (D81).
   email: '',
   // Rua, número, bairro, cidade e estado.
   endereco: '',

@@ -1,4 +1,5 @@
-// Confere o site em três tamanhos. Uso: node site/teste.cjs [pasta das fotos]
+// Confere o site em três tamanhos. Uso: node site/teste.cjs [pasta das fotos] [contato.js de prévia]
+// Com a pasta, só fotografa
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -9,6 +10,7 @@ const TIPO = {
   html: 'text/html',
   css: 'text/css',
   js: 'text/javascript',
+  svg: 'image/svg+xml',
   webp: 'image/webp',
   png: 'image/png',
   woff2: 'font/woff2',
@@ -49,14 +51,25 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       p.on('pageerror', (e) => erros.push(t + e.message));
       p.on('console', (m) => m.type() === 'error' && erros.push(t + m.text()));
       p.on('response', (r) => r.status() >= 400 && erros.push(t + r.url()));
+      const previa = process.argv[3];
+      if (fotos && previa)
+        await ctx.route('**/contato.js', (r) =>
+          r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(previa, 'utf8') }),
+        );
+      if (!fotos)
+        await ctx.route('**/contato.js', (r) =>
+          r.fulfill({ contentType: 'text/javascript', body: 'window.CCA_CONTATO={}' }),
+        );
       await p.goto(url);
       await p.evaluate(() => document.fonts.ready);
+      if (fotos) await p.waitForTimeout(3800);
       if (fotos) {
         await p.screenshot({ path: `${fotos}/site-${width}.png` });
-        for (const i of await p.locator('img').all()) await i.scrollIntoViewIfNeeded();
+        for (const i of await p.locator('img:visible').all()) await i.scrollIntoViewIfNeeded();
         await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
         await p.screenshot({ path: `${fotos}/site-${width}-todo.png`, fullPage: true });
       }
+      if (fotos) return ctx.close();
       conferir(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         t + 'passa da largura',
@@ -91,6 +104,17 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       // Com o WhatsApp informado, o aviso daquele campo some e a conversa abre com o texto.
       const c2 = await b.newContext({ viewport: { width, height }, bypassCSP: true });
       const q = await c2.newPage();
+      await q.addInitScript(() => {
+        const voz = {
+          getVoices: () => [{ lang: 'en-US' }, { lang: 'es-ES' }],
+          cancel() {},
+          speak: (f) => (window.falou = `${f.lang} ${f.text}`),
+        };
+        Object.defineProperty(window, 'speechSynthesis', { value: voz });
+        window.SpeechSynthesisUtterance = function (text) {
+          this.text = text;
+        };
+      });
       await c2.route('**/contato.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
@@ -108,6 +132,37 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         t + 'link do sistema',
       );
       conferir(!(await q.locator('#sem-sistema').isVisible()), t + 'diz que falta o sistema');
+      const curso = (x) => window.CCA_CURSO(x).nome;
+      const sugere = (quem, idioma, antes) => q.evaluate(curso, { quem, idioma, antes });
+      const casos = [
+        ['adulto', 'ingles', 'nunca', 'Interchange Intro'],
+        ['adulto', 'ingles', 'converso', 'Interchange ou Passages'],
+        ['pequena', 'ingles', 'nunca', 'Pippa and Pop'],
+        ['crianca', 'ingles', 'pouco', 'Guess What'],
+        ['maior', 'ingles', 'nunca', 'Global Changer'],
+        ['adulto', 'espanhol', 'nunca', 'Espacio Joven A1'],
+        ['pequena', 'espanhol', 'nunca', 'Espanhol'],
+      ];
+      for (const [a, b2, c3, nome] of casos)
+        conferir((await sugere(a, b2, c3)) === nome, `${t}sugestão ${a} ${b2} ${c3}`);
+      await q.getByRole('radio', { name: 'Espanhol' }).check();
+      conferir(
+        (await q.locator('#res-nome').innerText()) === 'Espacio Joven A1',
+        t + 'escolha não mudou o curso',
+      );
+      conferir(
+        decodeURIComponent(await q.locator('#res-link').getAttribute('href')).includes(
+          'Espacio Joven A1',
+        ),
+        t + 'mensagem do curso',
+      );
+      conferir(await q.locator('#flutuante').isVisible(), t + 'botão flutuante');
+      const whats = await q
+        .locator('[data-whats]')
+        .evaluateAll((l) => l.every((a) => a.href.startsWith('https://wa.me/5511955550123?text=')));
+      conferir(whats, t + 'botão sem WhatsApp');
+      await q.locator('.ouvir').nth(3).click();
+      conferir((await q.evaluate(() => window.falou)) === 'es-ES ¡Mucho gusto!', t + 'voz errada');
       const [nova] = await Promise.all([c2.waitForEvent('page'), q.click('#mensagem button')]);
       await nova.waitForURL(/wa\.me/);
       conferir(

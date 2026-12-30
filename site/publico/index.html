@@ -8,7 +8,7 @@
       name="description"
       content="Cursos de inglês e espanhol para crianças, jovens e adultos. Conversation Club, Thematic Class, boletim por unidade e certificado a cada livro."
     />
-    <meta name="theme-color" content="#0b2687" />
+    <meta name="theme-color" content="#051740" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="CCA English School" />
@@ -23,6 +23,7 @@
     />
     <link rel="stylesheet" href="estilo.css" />
     <script src="contato.js" defer></script>
+    <script src="curso.js" defer></script>
     <script src="site.js" defer></script>
   </head>
   <body>
@@ -43,41 +44,22 @@
       </button>
       <nav id="menu" aria-label="Principal">
         <a href="#cursos">Cursos</a>
-        <a href="#aulas">Como são as aulas</a>
+        <a href="#aulas">Aulas</a>
         <a href="#notas">Acompanhamento</a>
         <a href="#comecar">Como começar</a>
         <a class="botao contorno" href="#colaborador" data-sistema>Painel do colaborador</a>
-        <a class="botao claro" href="#contato">Falar com a escola</a>
+        <a class="botao vermelho" href="#contato" data-whats
+          ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2a10 10 0 00-8.6 15L2 22l5.200-1.400A10 10 0 1012 2zm5.300 14.100c-.2.700-1.300 1.300-1.900 1.300-.5 0-1.100.2-3.600-.8-3-1.300-4.900-4.400-5.100-4.600-.1-.2-1.200-1.600-1.200-3s.7-2.100 1-2.400c.3-.3.6-.4.800-.4h.6c.2 0 .4 0 .7.600l.9 2.200c.1.200.1.400 0 .5l-.9 1.200c-.2.200-.2.400 0 .6.300.500 1 1.500 2 2.200 1.200.900 1.600.900 1.900.800.300-.2.900-1 1.200-1.400.2-.2.4-.2.700-.1l2.100 1c.3.200.5.300.6.400.1.200.1.900-.2 1.700z"
+            /></svg
+          >Matricule-se</a
+        >
       </nav>
     </header>
 
     <main id="conteudo">
       <section id="inicio" class="capa">
-        <div class="abertura">
-          <div class="frase">
-            <h1>Inglês e espanhol para crianças, jovens e adultos</h1>
-            <p>
-              Na CCA, cada aluno segue uma trilha de livros do seu nível, pratica conversação com
-              gente de outras turmas e recebe um certificado a cada livro concluído.
-            </p>
-            <div class="acoes">
-              <a class="botao vermelho" href="#contato">Quero estudar na CCA</a>
-              <a class="botao contorno" href="#cursos">Ver os cursos</a>
-            </div>
-          </div>
-          <div class="sol">
-            <svg class="aguia" viewBox="0 0 960 639" aria-hidden="true">
-              <path
-                class="asa"
-                d="M8 8L17 81L155 169L155 188L21 114L26 153L156 222L156 241L29 181L33 217L158 275L158 293L36 243L41 280L294 431L379 380L293 510L340 543L393 475L356 554L412 589L446 496L432 599L480 631L528 599L514 496L548 589L604 554L567 475L620 543L667 510L581 380L666 431L919 280L924 243L802 293L802 275L927 217L931 181L804 241L804 222L934 153L939 114L805 188L805 169L943 81L952 8L510 290L480 418L450 290Z"
-              />
-              <path
-                class="estrela"
-                d="M219 18L226.5 41.1L250.9 41.1L231.2 55.5L238.7 78.6L219 64.3L199.3 78.6L206.8 55.5L187.1 41.1L211.5 41.1ZM335 62L345.3 93.6L378.6 93.6L351.6 113.2L361.9 144.9L335 125.3L308.1 144.9L318.4 113.2L291.4 93.6L324.7 93.6ZM480 102L496.5 152.9L550 152.9L506.7 184.3L523.3 235.1L480 203.7L436.7 235.1L453.3 184.3L410 152.9L463.5 152.9ZM625 62L635.3 93.6L668.6 93.6L641.6 113.2L651.9 144.9L625 125.3L598.1 144.9L608.4 113.2L581.4 93.6L614.7 93.6ZM741 18L748.5 41.1L772.9 41.1L753.2 55.5L760.7 78.6L741 64.3L721.3 78.6L728.8 55.5L709.1 41.1L733.5 41.1Z"
-              />
-            </svg>
-          </div>
-        </div>
         <svg
           class="cidade"
           viewBox="0 0 1440 300"
@@ -178,190 +160,464 @@
               />
             </g>
           </g>
-          <path class="faixa-b" d="M0 262C300 226 560 296 860 276S1280 236 1440 252V300H0z" />
-          <path class="faixa-v" d="M0 272C300 238 560 304 860 284S1280 246 1440 262V300H0z" />
-          <path class="chao" d="M0 284C300 254 560 312 860 292S1280 258 1440 274V301H0z" />
         </svg>
+        <img class="aviao" src="arte/aviao.svg" width="200" height="90" alt="" />
+        <div class="abertura">
+          <div class="frase">
+            <h1>Comece a falar inglês e espanhol na CCA</h1>
+            <p>
+              Turmas para crianças, jovens e adultos, com muita conversação, apresentações,
+              competição entre turmas e um certificado a cada livro.
+            </p>
+            <div class="acoes">
+              <a class="botao vermelho grande" href="#contato" data-whats
+                ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2a10 10 0 00-8.6 15L2 22l5.200-1.400A10 10 0 1012 2zm5.300 14.100c-.2.700-1.300 1.300-1.900 1.300-.5 0-1.100.2-3.600-.8-3-1.300-4.900-4.400-5.100-4.600-.1-.2-1.200-1.600-1.200-3s.7-2.100 1-2.400c.3-.3.6-.4.800-.4h.6c.2 0 .4 0 .7.600l.9 2.200c.1.200.1.400 0 .5l-.9 1.200c-.2.200-.2.400 0 .6.300.500 1 1.500 2 2.200 1.200.900 1.600.900 1.900.800.300-.2.900-1 1.200-1.400.2-.2.4-.2.700-.1l2.100 1c.3.200.5.300.6.400.1.200.1.900-.2 1.700z"
+                  /></svg
+                >Quero estudar na CCA</a
+              >
+              <a class="botao claro grande" href="#descubra">Descobrir meu curso</a>
+            </div>
+          </div>
+          <div class="cena">
+            <span class="disco"></span>
+            <img
+              class="turma"
+              src="arte/turma.svg"
+              width="836"
+              height="600"
+              alt="Desenho de quatro alunos de idades diferentes sorrindo e acenando"
+            />
+            <span class="balao b1" lang="en">Hello!</span>
+            <span class="balao b2" lang="es">¡Hola!</span>
+            <span class="balao b3" lang="en">Let's talk!</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="fita" aria-hidden="true">
+        <p>
+          Good morning <i></i> Buenos días <i></i> How are you? <i></i> ¿Cómo estás? <i></i> Let's
+          go! <i></i> ¡Vamos! <i></i> See you soon <i></i> Hasta pronto <i></i> Well done
+          <i></i> ¡Muy bien!
+        </p>
+      </div>
+
+      <section id="descubra" class="faixa descubra">
+        <div class="titulo">
+          <h2>Qual é o seu curso?</h2>
+          <p>Responda três perguntas e veja por qual livro você pode começar.</p>
+        </div>
+        <form id="escolha">
+          <fieldset>
+            <legend>Quem vai estudar?</legend>
+            <div class="opcoes">
+              <label
+                ><input type="radio" name="quem" value="adulto" checked /><span
+                  >Jovem ou adulto</span
+                ></label
+              ><label
+                ><input type="radio" name="quem" value="pequena" /><span
+                  >Criança pequena</span
+                ></label
+              ><label><input type="radio" name="quem" value="crianca" /><span>Criança</span></label
+              ><label
+                ><input type="radio" name="quem" value="maior" /><span>Criança maior</span></label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Qual idioma?</legend>
+            <div class="opcoes">
+              <label
+                ><input type="radio" name="idioma" value="ingles" checked /><span
+                  >Inglês</span
+                ></label
+              ><label
+                ><input type="radio" name="idioma" value="espanhol" /><span>Espanhol</span></label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Já estudou antes?</legend>
+            <div class="opcoes">
+              <label
+                ><input type="radio" name="antes" value="nunca" checked /><span>Nunca</span></label
+              ><label><input type="radio" name="antes" value="pouco" /><span>Um pouco</span></label
+              ><label
+                ><input type="radio" name="antes" value="converso" /><span>Já converso</span></label
+              >
+            </div>
+          </fieldset>
+        </form>
+        <div class="resultado" id="resultado" role="status">
+          <p>Um bom começo é</p>
+          <h3 id="res-nome">Interchange Intro</h3>
+          <p id="res-texto">Começa do zero e segue por seis livros, até o Passages 2.</p>
+          <a id="res-link" class="botao claro" href="#contato"
+            ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 00-8.6 15L2 22l5.200-1.400A10 10 0 1012 2zm5.300 14.100c-.2.700-1.300 1.300-1.900 1.300-.5 0-1.100.2-3.600-.8-3-1.300-4.900-4.400-5.100-4.600-.1-.2-1.200-1.600-1.200-3s.7-2.100 1-2.400c.3-.3.6-.4.800-.4h.6c.2 0 .4 0 .7.600l.9 2.200c.1.200.1.400 0 .5l-.9 1.200c-.2.200-.2.400 0 .6.300.500 1 1.500 2 2.200 1.200.900 1.600.900 1.900.800.300-.2.900-1 1.200-1.400.2-.2.4-.2.700-.1l2.100 1c.3.200.5.300.6.400.1.200.1.900-.2 1.700z"
+              /></svg
+            >Perguntar sobre este curso</a
+          >
+        </div>
       </section>
 
       <section id="cursos" class="faixa">
-        <h2>Encontre a sua trilha</h2>
-        <p class="guia">
-          Cada degrau é um livro. Quem conclui um passa para o próximo, com a mesma turma, e leva o
-          certificado.
-        </p>
-        <article class="trilha infantil">
-          <div>
-            <h3>Primeiros passos no inglês</h3>
-            <p>
-              Para as crianças menores. A nota vem da participação, do comportamento e das
-              atividades, sem prova.
-            </p>
-          </div>
-          <div class="escada">
-            <ol class="c3">
-              <li><span class="so-leitor">Pippa and Pop </span>I</li>
-              <li><span class="so-leitor">Pippa and Pop </span>II</li>
-              <li><span class="so-leitor">Pippa and Pop </span>III</li>
-            </ol>
-            <div class="livros c3" aria-hidden="true"><span class="g3">Pippa and Pop</span></div>
-          </div>
-        </article>
-        <article class="trilha infantil">
-          <div>
-            <h3>Inglês para crianças</h3>
-            <p>
-              Uma avaliação por unidade, atividades no livro e Thematic Class, em que a turma cria e
-              apresenta.
-            </p>
-          </div>
-          <div class="escada">
-            <ol class="c3">
-              <li><span class="so-leitor">Guess What </span>I</li>
-              <li><span class="so-leitor">Guess What </span>II</li>
-              <li><span class="so-leitor">Guess What </span>III</li>
-            </ol>
-            <div class="livros c3" aria-hidden="true"><span class="g3">Guess What</span></div>
-          </div>
-        </article>
-        <article class="trilha infantil">
-          <div>
-            <h3>Inglês para quem está crescendo</h3>
-            <p>Para crianças que já querem ir além, com uma avaliação a cada unidade.</p>
-          </div>
-          <div class="escada">
-            <ol class="c3">
-              <li><span class="so-leitor">Global Changer </span>Starter</li>
-              <li><span class="so-leitor">Global Changer </span>I</li>
-              <li><span class="so-leitor">Global Changer </span>II</li>
-            </ol>
-            <div class="livros c3" aria-hidden="true"><span class="g3">Global Changer</span></div>
-          </div>
-        </article>
-        <article class="trilha ingles">
-          <div>
-            <h3>Inglês para jovens e adultos</h3>
-            <p>
-              Do começo ao avançado, em seis livros. A prova oral conta tanto quanto a escrita no
-              Interchange.
-            </p>
-          </div>
-          <div class="escada">
-            <ol class="c6">
-              <li><span class="so-leitor">Interchange </span>Intro</li>
-              <li><span class="so-leitor">Interchange </span>1</li>
-              <li><span class="so-leitor">Interchange </span>2</li>
-              <li><span class="so-leitor">Interchange </span>3</li>
-              <li><span class="so-leitor">Passages </span>1</li>
-              <li><span class="so-leitor">Passages </span>2</li>
-            </ol>
-            <div class="livros c6" aria-hidden="true">
-              <span class="g4">Interchange</span><span class="g2">Passages</span>
+        <div class="titulo">
+          <h2>Um caminho para cada idade</h2>
+          <p>Cada degrau é um livro. Quem conclui um passa para o próximo e leva o certificado.</p>
+        </div>
+        <div class="cursos">
+          <article class="curso criancas">
+            <div class="texto">
+              <h3>Inglês para crianças</h3>
+              <p>
+                Dos primeiros sons às primeiras conversas, com livro próprio para cada fase. Os
+                menores aprendem sem prova: contam a participação, o comportamento e as atividades.
+              </p>
+              <a
+                class="botao escuro"
+                href="#contato"
+                data-whats="Quero saber sobre o inglês para crianças."
+                >Quero para uma criança</a
+              >
             </div>
-          </div>
-        </article>
-        <article class="trilha espanhol">
-          <div>
-            <h3>Espanhol</h3>
-            <p>Do nível A1 ao B1, em cinco livros.</p>
-          </div>
-          <div class="escada">
-            <ol class="c5">
-              <li><span class="so-leitor">Espacio Joven </span>A1</li>
-              <li><span class="so-leitor">Espacio Joven </span>A2.1</li>
-              <li><span class="so-leitor">Espacio Joven </span>A2.2</li>
-              <li><span class="so-leitor">Espacio Joven </span>B1.1</li>
-              <li><span class="so-leitor">Espacio Joven </span>B1.2</li>
-            </ol>
-            <div class="livros c5" aria-hidden="true"><span class="g5">Espacio Joven</span></div>
-          </div>
-        </article>
-        <p class="guia">Já estudou antes? Um nivelamento mostra em qual degrau você começa.</p>
+            <img src="arte/menina.svg" width="270" height="410" alt="" loading="lazy" />
+            <div class="escadas">
+              <div class="escada">
+                <h4>Pippa and Pop</h4>
+                <ol class="c3">
+                  <li>I</li>
+                  <li>II</li>
+                  <li>III</li>
+                </ol>
+              </div>
+              <div class="escada">
+                <h4>Guess What</h4>
+                <ol class="c3">
+                  <li>I</li>
+                  <li>II</li>
+                  <li>III</li>
+                </ol>
+              </div>
+              <div class="escada">
+                <h4>Global Changer</h4>
+                <ol class="c3">
+                  <li>Starter</li>
+                  <li>I</li>
+                  <li>II</li>
+                </ol>
+              </div>
+            </div>
+          </article>
+          <article class="curso adultos">
+            <div class="texto">
+              <h3>Inglês para jovens e adultos</h3>
+              <p>
+                Do começo ao avançado, em seis livros. No Interchange, a prova oral vale tanto
+                quanto a escrita.
+              </p>
+              <a
+                class="botao claro"
+                href="#contato"
+                data-whats="Quero saber sobre o inglês para jovens e adultos."
+                >Quero aprender inglês</a
+              >
+            </div>
+            <img src="arte/jovem.svg" width="320" height="440" alt="" loading="lazy" />
+            <div class="escadas">
+              <div class="escada">
+                <h4>Interchange</h4>
+                <ol class="c4">
+                  <li>Intro</li>
+                  <li>1</li>
+                  <li>2</li>
+                  <li>3</li>
+                </ol>
+              </div>
+              <div class="escada">
+                <h4>Passages</h4>
+                <ol class="c2">
+                  <li>1</li>
+                  <li>2</li>
+                </ol>
+              </div>
+            </div>
+          </article>
+          <article class="curso espanhol">
+            <div class="texto">
+              <h3>Espanhol</h3>
+              <p>Do nível A1 ao B1, em cinco livros.</p>
+              <a
+                class="botao claro"
+                href="#contato"
+                data-whats="Quero saber sobre o curso de espanhol."
+                >Quero aprender espanhol</a
+              >
+            </div>
+            <img src="arte/espanhol.svg" width="320" height="420" alt="" loading="lazy" />
+            <div class="escadas">
+              <div class="escada">
+                <h4>Espacio Joven</h4>
+                <ol class="c5">
+                  <li>A1</li>
+                  <li>A2.1</li>
+                  <li>A2.2</li>
+                  <li>B1.1</li>
+                  <li>B1.2</li>
+                </ol>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="faixa frases">
+        <div class="titulo">
+          <h2>Já vai treinando</h2>
+          <p>Seis frases para usar na primeira aula. Toque em ouvir e repita em voz alta.</p>
+        </div>
+        <ul>
+          <li>
+            <p class="fala" lang="en-US">Nice to meet you!</p>
+            <p>Prazer em conhecer você!</p>
+            <button
+              type="button"
+              class="ouvir"
+              data-fala="Nice to meet you!"
+              data-lang="en-US"
+              hidden
+            >
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9v6h4l5 4V5L8 9H4zm12-1.500a5.500 5.500 0 010 9M18.500 5a9 9 0 010 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.200"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Ouvir<span class="so-leitor">: Nice to meet you!</span>
+            </button>
+          </li>
+          <li>
+            <p class="fala" lang="en-US">Can you say that again?</p>
+            <p>Você pode repetir?</p>
+            <button
+              type="button"
+              class="ouvir"
+              data-fala="Can you say that again?"
+              data-lang="en-US"
+              hidden
+            >
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9v6h4l5 4V5L8 9H4zm12-1.500a5.500 5.500 0 010 9M18.500 5a9 9 0 010 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.200"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Ouvir<span class="so-leitor">: Can you say that again?</span>
+            </button>
+          </li>
+          <li>
+            <p class="fala" lang="en-US">I am learning English.</p>
+            <p>Estou aprendendo inglês.</p>
+            <button
+              type="button"
+              class="ouvir"
+              data-fala="I am learning English."
+              data-lang="en-US"
+              hidden
+            >
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9v6h4l5 4V5L8 9H4zm12-1.500a5.500 5.500 0 010 9M18.500 5a9 9 0 010 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.200"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Ouvir<span class="so-leitor">: I am learning English.</span>
+            </button>
+          </li>
+          <li>
+            <p class="fala" lang="es-ES">¡Mucho gusto!</p>
+            <p>Muito prazer!</p>
+            <button type="button" class="ouvir" data-fala="¡Mucho gusto!" data-lang="es-ES" hidden>
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9v6h4l5 4V5L8 9H4zm12-1.500a5.500 5.500 0 010 9M18.500 5a9 9 0 010 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.200"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Ouvir<span class="so-leitor">: ¡Mucho gusto!</span>
+            </button>
+          </li>
+          <li>
+            <p class="fala" lang="es-ES">¿Puedes repetir, por favor?</p>
+            <p>Você pode repetir, por favor?</p>
+            <button
+              type="button"
+              class="ouvir"
+              data-fala="¿Puedes repetir, por favor?"
+              data-lang="es-ES"
+              hidden
+            >
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9v6h4l5 4V5L8 9H4zm12-1.500a5.500 5.500 0 010 9M18.500 5a9 9 0 010 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.200"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Ouvir<span class="so-leitor">: ¿Puedes repetir, por favor?</span>
+            </button>
+          </li>
+          <li>
+            <p class="fala" lang="es-ES">Estoy aprendiendo español.</p>
+            <p>Estou aprendendo espanhol.</p>
+            <button
+              type="button"
+              class="ouvir"
+              data-fala="Estoy aprendiendo español."
+              data-lang="es-ES"
+              hidden
+            >
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9v6h4l5 4V5L8 9H4zm12-1.500a5.500 5.500 0 010 9M18.500 5a9 9 0 010 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.200"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Ouvir<span class="so-leitor">: Estoy aprendiendo español.</span>
+            </button>
+          </li>
+        </ul>
+        <p id="sem-som" class="nota" hidden>Este navegador não tem voz para ler as frases.</p>
       </section>
 
       <section id="aulas" class="faixa noite">
-        <h2>Aula aqui não é só livro</h2>
+        <div class="titulo">
+          <h2>Aula aqui não é só livro</h2>
+          <p>Você fala, apresenta, joga e disputa com as outras turmas.</p>
+        </div>
         <div class="jeitos">
-          <article>
-            <svg viewBox="0 0 320 170" aria-hidden="true">
-              <path
-                class="v"
-                d="M22 18h150a14 14 0 0114 14v62a14 14 0 01-14 14H84l-34 30v-30H22A14 14 0 018 94V32a14 14 0 0114-14z"
-              />
-              <path
-                class="b"
-                d="M170 62h128a14 14 0 0114 14v56a14 14 0 01-14 14h-6v22l-26-22h-96a14 14 0 01-14-14V76a14 14 0 0114-14z"
-              />
-              <text x="97" y="72" class="tb">Hello!</text>
-              <text x="234" y="114" class="ta">¡Hola!</text>
-            </svg>
+          <article class="champions">
+            <img src="marca/champions.webp" width="1000" height="699" alt="" loading="lazy" />
+            <div>
+              <h3>CCA Champions</h3>
+              <p>
+                A competição entre as turmas da escola. Cada turma soma pontos ao longo do ano indo
+                ao Conversation Club, vencendo dinâmicas e apresentando na Thematic Class.
+              </p>
+            </div>
+          </article>
+          <article class="clube">
+            <div class="conversa" aria-hidden="true">
+              <span lang="en">What's your favorite food?</span
+              ><span lang="en">Pizza! And yours?</span><span lang="en">Same here!</span>
+            </div>
             <h3>Conversation Club</h3>
             <p>
               Encontros só de conversação, com um tema e alunos de várias turmas. É a hora de usar o
               idioma com quem você ainda não conhece.
             </p>
           </article>
-          <article>
-            <svg viewBox="0 0 320 170" aria-hidden="true">
-              <path class="b" d="M34 14h252v104H34z" />
-              <path class="s" d="M34 14h252v16H34z" />
-              <path class="v" d="M58 48h68v46H58z" />
-              <circle class="a" cx="178" cy="71" r="23" />
-              <path class="a2" d="M220 94l22-46 22 46z" />
-              <path class="p" d="M96 118l-20 48M224 118l20 48M160 118v44" />
-            </svg>
+          <article class="tematica">
+            <ul aria-label="O que o professor avalia">
+              <li>Fala</li>
+              <li>Desenvoltura</li>
+              <li>Criatividade</li>
+              <li>Capricho</li>
+            </ul>
             <h3>Thematic Class</h3>
             <p>
-              A turma prepara um tema e apresenta. O professor avalia fala, desenvoltura,
-              criatividade e capricho, com o mesmo peso para cada um.
-            </p>
-          </article>
-          <article>
-            <img src="marca/champions.webp" width="1000" height="699" alt="" loading="lazy" />
-            <h3>CCA Champions</h3>
-            <p>
-              As turmas somam pontos ao longo do ano indo ao Conversation Club, vencendo dinâmicas e
-              apresentando na Thematic Class.
+              A turma prepara um tema e apresenta. Os quatro critérios têm o mesmo peso: caprichar
+              conta tanto quanto falar bem.
             </p>
           </article>
         </div>
       </section>
 
-      <section id="notas" class="faixa duas">
+      <section class="faixa diploma">
+        <img
+          src="arte/certificado.svg"
+          width="520"
+          height="400"
+          alt="Desenho de um certificado com selo vermelho"
+          loading="lazy"
+        />
         <div>
-          <h2>Falar vale nota</h2>
+          <h2>Um certificado a cada livro</h2>
           <p>
-            As notas saem ao longo do livro, por unidade, e não em uma prova única no fim. Assim, a
-            família e o aluno veem cedo onde melhorar.
+            Você não espera anos para comemorar. Terminou o livro com aprovação, recebe o
+            certificado e segue para o próximo.
           </p>
-          <ul class="lista">
-            <li><strong>Boletim por unidade</strong>, com a nota de cada critério.</li>
-            <li><strong>Tarefa de casa que conta:</strong> os exercícios feitos entram na nota.</li>
-            <li><strong>Recuperação</strong> para quem não alcançou a média.</li>
-            <li>
-              <strong>Reposição de aula</strong> com um professor quando a falta é justificada.
-            </li>
-          </ul>
         </div>
-        <figure>
-          <figcaption>Como se dividem os 100 pontos de cada avaliação no Interchange</figcaption>
-          <ul class="barras">
-            <li><span>Prova escrita</span><span class="barra b25"></span><strong>25</strong></li>
-            <li><span>Prova oral</span><span class="barra b25"></span><strong>25</strong></li>
-            <li><span>Thematic Class</span><span class="barra b20"></span><strong>20</strong></li>
-            <li>
-              <span>Exercícios do workbook</span><span class="barra b15"></span><strong>15</strong>
-            </li>
-            <li>
-              <span>Participação em aula</span><span class="barra b15"></span><strong>15</strong>
-            </li>
-          </ul>
-          <p>Cada livro tem a sua divisão.</p>
-        </figure>
+      </section>
+      <section id="notas" class="faixa">
+        <div class="duas">
+          <div>
+            <h3>Falar vale nota</h3>
+            <p>
+              As notas saem ao longo do livro, não em uma prova única no fim. Assim, o aluno e a
+              família veem cedo onde melhorar.
+            </p>
+            <ul class="lista">
+              <li><strong>Boletim por unidade</strong>, com a nota de cada critério.</li>
+              <li>
+                <strong>Tarefa de casa que conta:</strong> os exercícios feitos entram na nota.
+              </li>
+              <li><strong>Recuperação</strong> para quem não alcançou a média.</li>
+              <li>
+                <strong>Reposição de aula</strong> com um professor quando a falta é justificada.
+              </li>
+            </ul>
+          </div>
+          <figure>
+            <figcaption>Como se dividem os 100 pontos de cada avaliação no Interchange</figcaption>
+            <ul class="barras">
+              <li><span>Prova escrita</span><span class="barra b25"></span><strong>25</strong></li>
+              <li><span>Prova oral</span><span class="barra b25"></span><strong>25</strong></li>
+              <li><span>Thematic Class</span><span class="barra b20"></span><strong>20</strong></li>
+              <li>
+                <span>Exercícios do workbook</span><span class="barra b15"></span
+                ><strong>15</strong>
+              </li>
+              <li>
+                <span>Participação em aula</span><span class="barra b15"></span><strong>15</strong>
+              </li>
+            </ul>
+            <p>Cada livro tem a sua divisão.</p>
+          </figure>
+        </div>
       </section>
 
-      <section id="comecar" class="faixa azul">
-        <h2>Do primeiro contato à primeira aula</h2>
+      <section id="comecar" class="faixa rota">
+        <div class="titulo"><h2>Embarque em quatro passos</h2></div>
+        <img
+          class="aviao-rota"
+          src="arte/aviao.svg"
+          width="200"
+          height="90"
+          alt=""
+          loading="lazy"
+        />
         <ol class="passos">
           <li>
             <h3>Conversa</h3>
@@ -383,7 +639,10 @@
       </section>
 
       <section class="faixa perguntas">
-        <h2>Perguntas frequentes</h2>
+        <div>
+          <h2>Perguntas frequentes</h2>
+          <img src="arte/adulto.svg" width="240" height="420" alt="" loading="lazy" />
+        </div>
         <div>
           <details>
             <summary>Nunca estudei o idioma. Posso começar?</summary>
@@ -418,13 +677,14 @@
       </section>
 
       <section id="contato" class="faixa contato">
-        <div>
-          <h2>Venha conhecer a CCA</h2>
+        <div class="convite">
+          <h2>Sua turma está esperando você</h2>
           <p>
-            Preencha e a mensagem abre pronta no seu WhatsApp. Você confere e envia. O site não
-            guarda nada do que você escreve aqui.
+            Chame a escola agora ou preencha: a mensagem abre pronta no seu WhatsApp. Você confere e
+            envia. O site não guarda nada do que você escreve aqui.
           </p>
           <dl id="dados-contato"></dl>
+          <img src="arte/adulta.svg" width="250" height="420" alt="" loading="lazy" />
         </div>
         <form id="mensagem" novalidate>
           <label for="nome">Seu nome</label>
@@ -452,7 +712,13 @@
           </select>
           <label for="extra">Quer contar mais alguma coisa? (opcional)</label>
           <textarea id="extra" name="extra" rows="3" maxlength="400"></textarea>
-          <button class="botao escuro">Abrir no WhatsApp</button>
+          <button class="botao vermelho grande">
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 00-8.6 15L2 22l5.200-1.400A10 10 0 1012 2zm5.300 14.100c-.2.700-1.300 1.300-1.900 1.300-.5 0-1.100.2-3.600-.8-3-1.300-4.900-4.400-5.100-4.600-.1-.2-1.200-1.600-1.200-3s.7-2.100 1-2.400c.3-.3.6-.4.800-.4h.6c.2 0 .4 0 .7.600l.9 2.200c.1.200.1.400 0 .5l-.9 1.200c-.2.200-.2.400 0 .6.300.500 1 1.500 2 2.200 1.200.900 1.600.900 1.900.800.300-.2.900-1 1.200-1.400.2-.2.4-.2.700-.1l2.100 1c.3.200.5.300.6.400.1.200.1.900-.2 1.700z"
+              /></svg
+            >Abrir no WhatsApp
+          </button>
           <p id="resposta" role="status"></p>
         </form>
       </section>
@@ -474,12 +740,34 @@
     </main>
 
     <footer>
-      <img src="marca/logo.webp" width="936" height="340" alt="CCA English School" loading="lazy" />
-      <p>Cursos de inglês e espanhol.</p>
+      <div>
+        <img
+          src="marca/logo.webp"
+          width="936"
+          height="340"
+          alt="CCA English School"
+          loading="lazy"
+        />
+        <p>Cursos de inglês e espanhol para crianças, jovens e adultos.</p>
+      </div>
+      <nav aria-label="Rodapé">
+        <a href="#descubra">Descobrir meu curso</a><a href="#cursos">Cursos</a
+        ><a href="#aulas">Aulas</a><a href="#notas">Acompanhamento</a
+        ><a href="#comecar">Como começar</a><a href="#contato">Contato</a>
+      </nav>
       <p class="miudo">
         Interchange, Passages, Guess What, Global Changer, Pippa and Pop e Espacio Joven são livros
         de suas editoras, usados nas aulas.
       </p>
     </footer>
+    <aside aria-label="Atalho">
+      <a id="flutuante" class="flutuante" href="#contato" data-whats hidden
+        ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 2a10 10 0 00-8.6 15L2 22l5.200-1.400A10 10 0 1012 2zm5.300 14.100c-.2.700-1.300 1.300-1.900 1.300-.5 0-1.100.2-3.600-.8-3-1.300-4.900-4.400-5.100-4.600-.1-.2-1.200-1.600-1.200-3s.7-2.100 1-2.400c.3-.3.6-.4.800-.4h.6c.2 0 .4 0 .7.600l.9 2.200c.1.200.1.400 0 .5l-.9 1.200c-.2.200-.2.400 0 .6.300.500 1 1.500 2 2.200 1.200.900 1.600.900 1.900.800.300-.2.900-1 1.200-1.400.2-.2.4-.2.700-.1l2.100 1c.3.200.5.300.6.400.1.200.1.900-.2 1.700z"
+          /></svg
+        ><span class="so-leitor">Falar com a escola no WhatsApp</span></a
+      >
+    </aside>
   </body>
 </html>

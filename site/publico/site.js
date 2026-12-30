@@ -61,6 +61,48 @@
     id('sem-sistema').hidden = true;
   }
 
+  // Botões do WhatsApp: com o número, abrem a conversa; sem ele, levam ao contato.
+  const conversa = (texto) => `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(texto)}`;
+  if (c.whatsapp) {
+    for (const a of document.querySelectorAll('[data-whats]'))
+      a.href = conversa(`Olá! ${a.dataset.whats || 'Quero saber sobre os cursos da CCA.'}`);
+    id('flutuante').hidden = false;
+  }
+
+  // Qual é o seu curso?
+  const escolha = id('escolha');
+  const sugerir = () => {
+    const curso = window.CCA_CURSO(Object.fromEntries(new FormData(escolha)));
+    id('res-nome').textContent = curso.nome;
+    id('res-texto').textContent = curso.texto;
+    if (c.whatsapp) id('res-link').href = conversa(`Olá! Quero saber sobre o curso ${curso.nome}.`);
+  };
+  escolha.addEventListener('change', sugerir);
+  sugerir();
+
+  // Frases lidas pela voz do próprio aparelho. Sem voz naquele idioma, o botão não aparece.
+  const voz = window.speechSynthesis;
+  const botoes = [...document.querySelectorAll('.ouvir')];
+  const vozes = () => {
+    const lista = voz?.getVoices() ?? [];
+    const achar = (b) =>
+      lista.find((v) => v.lang.replace('_', '-').slice(0, 2) === b.dataset.lang.slice(0, 2));
+    for (const b of botoes) b.hidden = !achar(b);
+    id('sem-som').hidden = botoes.some((b) => !b.hidden);
+    return achar;
+  };
+  vozes();
+  voz?.addEventListener?.('voiceschanged', vozes);
+  for (const b of botoes)
+    b.addEventListener('click', () => {
+      const fala = new SpeechSynthesisUtterance(b.dataset.fala);
+      fala.voice = vozes()(b) ?? null;
+      fala.lang = b.dataset.lang;
+      fala.rate = 0.85;
+      voz.cancel();
+      voz.speak(fala);
+    });
+
   // A mensagem só é montada aqui: quem envia é a própria pessoa, no WhatsApp dela.
   id('mensagem').addEventListener('submit', (e) => {
     e.preventDefault();

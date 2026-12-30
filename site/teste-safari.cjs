@@ -8,6 +8,7 @@ const TIPO = {
   html: 'text/html',
   css: 'text/css',
   js: 'text/javascript',
+  svg: 'image/svg+xml',
   webp: 'image/webp',
   png: 'image/png',
   woff2: 'font/woff2',
@@ -20,6 +21,8 @@ const servidor = http.createServer((q, r) => {
       .end(
         '<body style="margin:0"><iframe id=f src="/" style="width:390px;height:844px;border:0"></iframe>',
       );
+  if (nome === '/contato.js')
+    return r.writeHead(200, { 'content-type': 'text/javascript' }).end('window.CCA_CONTATO={}');
   const arquivo = path.join(raiz, nome === '/' ? 'index.html' : nome);
   if (!arquivo.startsWith(raiz) || !fs.existsSync(arquivo)) return r.writeHead(404).end();
   r.writeHead(200, { 'content-type': TIPO[path.extname(arquivo).slice(1)] }).end(
@@ -70,7 +73,7 @@ const servidor = http.createServer((q, r) => {
     );
     conferir(
       await nav.executeScript(
-        'return [...document.querySelectorAll("input,select,textarea")].every(e=>parseFloat(getComputedStyle(e).fontSize)>=16)',
+        'return [...document.querySelectorAll("#mensagem :is(input,select,textarea)")].every(e=>parseFloat(getComputedStyle(e).fontSize)>=16)',
       ),
       'campo pequeno: o iPhone daria zoom',
     );

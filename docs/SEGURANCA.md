@@ -44,6 +44,7 @@ Risco vencido volta a impedir a publicação.
 ## Site de divulgação
 
 Sem login, cookies, banco ou serviços externos. O que a pessoa escreve no formulário não sai do navegador até ela mesma enviar pelo WhatsApp.
+As respostas de "Qual é o seu curso?" ficam só na página, e as frases usam a voz do navegador.
 O Painel do colaborador é só um link para a tela de entrada do sistema: o site nunca pede nem recebe senha.
 Os cabeçalhos em `site/publico/_headers` só permitem arquivos do próprio site.
 

@@ -575,7 +575,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Pedido da escola em 30/12/2026: um site para o público no domínio principal. O sistema fica em outro endereço, um subdomínio (D81).
 - Páginas estáticas em `site/publico/`, sem bibliotecas nem serviços externos. Nada é guardado: o formulário só monta a mensagem, e a própria pessoa envia pelo WhatsApp dela.
 - Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos. Os níveis dos livros de inglês não aparecem, porque ainda são sugestão.
-- As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola.
+- As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola. Valem também para as sugestões de "Qual é o seu curso?" (`curso.js`), que sempre lembram o nivelamento de quem já estudou.
+- Visual refeito a pedido da escola: desenhos de alunos feitos para o site (`arte/`), sem fotos nem pessoas reais, descoberta do curso, frases com a voz do próprio aparelho e atalhos para o WhatsApp.
+- WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).
 - O site leva à entrada do sistema pelo **Painel do colaborador**, no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
