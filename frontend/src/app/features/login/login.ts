@@ -87,7 +87,6 @@ export class Login {
     PAINEL: mdiTelevision,
   } satisfies Record<Cargo, string> & Record<string, string>;
 
-  readonly voltar = input<string>();
   readonly expirada = input<string>();
 
   protected readonly erro = signal('');
@@ -132,7 +131,7 @@ export class Login {
     this.erro.set('');
     try {
       const { email, senha } = this.form.getRawValue();
-      if (await this.sessao.entrar(email, senha)) await this.router.navigateByUrl(this.destino());
+      if (await this.sessao.entrar(email, senha)) await this.router.navigateByUrl('/');
       else this.pedirCodigo();
     } catch (e) {
       this.erro.set(paraErroApi(e).problema.codigo);
@@ -158,7 +157,7 @@ export class Login {
     this.erro.set('');
     try {
       await this.sessao.entrarComCodigo(this.codigo.value);
-      await this.router.navigateByUrl(this.destino());
+      await this.router.navigateByUrl('/');
     } catch (e) {
       const { codigo } = paraErroApi(e).problema;
       // Só o código errado deixa tentar de novo aqui.
@@ -187,11 +186,6 @@ export class Login {
     this.avisos.sucesso('demo.restaurado');
   }
 
-  /** Só aceita caminho interno, para o link de login não servir de desvio para outro site. */
-  private destino(): string {
-    const v = this.voltar() ?? '';
-    return /^\/(?![/\\])/.test(v) ? v : '/';
-  }
   private async listarContas(): Promise<void> {
     this.contas.set(await firstValueFrom(this.http.get<ContaDemo[]>('/api/demo/contas')));
   }

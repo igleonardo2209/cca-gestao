@@ -2,21 +2,20 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { SessaoService } from './sessao.service';
 
-export const exigeSessao: CanActivateFn = async (_rota, estado) => {
+/** Quem entra começa sempre no dashboard: a página pedida antes não é lembrada. */
+export const exigeSessao: CanActivateFn = async () => {
   const router = inject(Router);
   const sessao = await inject(SessaoService).carregar();
   if (sessao?.cargo === 'PAINEL') return router.createUrlTree(['/paineis/tela']);
   if (sessao) return !sessao.trocarSenha || router.createUrlTree(['/trocar-senha']);
-  return router.createUrlTree(['/entrar'], {
-    queryParams: estado.url === '/' ? {} : { voltar: estado.url },
-  });
+  return router.createUrlTree(['/entrar']);
 };
 
 /** A tela da recepção: para a conta da TV e para quem cuida dela. */
-export const exigeTelaTv: CanActivateFn = async (_rota, estado) => {
+export const exigeTelaTv: CanActivateFn = async () => {
   const router = inject(Router);
   const sessao = await inject(SessaoService).carregar();
-  if (!sessao) return router.createUrlTree(['/entrar'], { queryParams: { voltar: estado.url } });
+  if (!sessao) return router.createUrlTree(['/entrar']);
   if (sessao.trocarSenha) return router.createUrlTree(['/trocar-senha']);
   const pode = 'tv:exibir' in sessao.permissoes || 'tv:ver' in sessao.permissoes;
   return pode || router.createUrlTree(['/sem-permissao']);

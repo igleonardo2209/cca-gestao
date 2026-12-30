@@ -46,6 +46,8 @@ Turmas do professor como botões; saudação do dashboard conforme a hora.
 
 Turmas de teste no link da equipe, uma por livro, com notas e faltas (D76).
 
+Entrada sempre no dashboard (D79).
+
 Dois perfis de coordenação: com e sem aulas (D75).
 
 Conversation Club, com a presença valendo pontos no CCA Champions (D74).

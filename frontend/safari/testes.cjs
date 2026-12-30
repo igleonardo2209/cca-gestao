@@ -65,6 +65,14 @@ for (const tema of ['claro', 'escuro'])
         if (tema === 'claro') await f.foto('p' + p.replace(/\//g, '-'));
       }
     };
+T['depois de entrar, abre sempre no dashboard'] = async (f) => {
+  await f.ir('/turmas');
+  await f.tocar('botao', 'Direção');
+  await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
+  if (!(await f.d.executeScript('return location.pathname')).endsWith('/dashboard'))
+    throw new Error('não abriu no dashboard');
+};
+
 T['login, senha errada, bloqueio e menu'] = async (f) => {
   await f.ir('/entrar');
   await f.ok('login');

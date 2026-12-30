@@ -1,13 +1,28 @@
 import { expect, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
 
-test('exige sessão e volta para a página pedida', async ({ page }) => {
+test('quem entra começa sempre no dashboard, nunca na página de antes', async ({ page }) => {
+  const titulo = page.getByRole('heading', { name: 'Materiais didáticos' });
+  // Link direto sem sessão.
   await page.goto('/materiais');
-  await expect(page).toHaveURL(/\/entrar\?voltar=%2Fmateriais/);
+  await expect(page).toHaveURL(/\/entrar$/);
   await page.getByRole('button', { name: 'Professor', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Materiais didáticos' })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  // Com a sessão aberta, atualizar a página não tira ninguém de onde está.
+  await page.goto('/materiais');
+  await expect(titulo).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Materiais didáticos' })).toBeVisible();
+  await expect(titulo).toBeVisible();
+  // A sessão termina com outra página aberta.
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    b.sessoes = [];
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
+  await page.reload();
+  await expect(page).toHaveURL(/\/entrar/);
+  await page.getByRole('button', { name: 'Direção', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
 });
 
 test('link de login não desvia para outro site', async ({ page }) => {

@@ -548,3 +548,8 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Ordem sugerida: sistema instalável pelo navegador, portal do aluno e do responsável, e só então as lojas de aplicativos.
 - O servidor (Fase 6) não ganha telas nem acessos para isso, mas não deve supor que todo usuário é funcionário.
 - Antes do portal, a escola define o que o aluno e o responsável veem, conforme a LGPD. Observações internas não aparecem por padrão. O teste de carga (D77) é refeito com o novo número de pessoas.
+
+### D79 — Entrar abre sempre o dashboard
+- Pedido da escola em 30/12/2026. Vale para todos os cargos, também depois de a sessão terminar sozinha ou de abrir um link direto sem ter entrado.
+- Com a sessão aberta, atualizar a página ou abrir um link direto continua levando à página pedida: ali ninguém está entrando de novo.
+- A conta da TV continua indo direto para os painéis (D70).
