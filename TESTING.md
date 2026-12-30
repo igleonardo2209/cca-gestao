@@ -21,9 +21,9 @@ Dentro de `frontend/`:
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 514 aprovados |
-| Navegador, computador, tablet e celular | 629 aprovados e 1 pulado |
-| Motor do Safari | 74 aprovados |
+| Regras (`npm test`) | 516 aprovados |
+| Navegador, computador, tablet e celular | 641 aprovados e 1 pulado |
+| Motor do Safari | 75 aprovados |
 
 Na bateria anterior, "observações do professor" falhou no celular porque o contraste foi medido com o aviso ainda surgindo. `semProblemas` agora espera até não haver animação em curso.
 
