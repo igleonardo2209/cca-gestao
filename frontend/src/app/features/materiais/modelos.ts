@@ -54,8 +54,18 @@ export interface DadosLivro {
   /** Pode ser escolhido em turmas novas. */
   disponivel: boolean;
 }
+/** O arquivo do livro. O conteúdo vem à parte, só quando alguém abre. */
+export interface PdfDoLivro {
+  nome: string;
+  tamanho: number;
+  /** Em que folha do PDF está a página 1 do livro. */
+  primeira: number;
+}
+export const MAX_PDF = 100 * 1024 * 1024;
+export const MAX_PRIMEIRA = 200;
 export interface Livro extends DadosLivro {
   id: number;
+  pdf?: PdfDoLivro | null;
   ativo: Avaliacao | null;
   rascunho: Avaliacao | null;
 }

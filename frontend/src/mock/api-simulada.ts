@@ -29,7 +29,8 @@ import { rotasFrequencia } from './frequencia';
 import { rotasReposicoes } from './reposicoes';
 import { lerPlanilha, modeloPlanilha } from './planilha';
 import { contratosVisiveis, rotasMatriculas } from './matriculas';
-import { rotasLivros } from './livros';
+import { PdfEnviado, rotasLivros } from './livros';
+import { apagarPdf, apagarPdfs, guardarPdf, lerPdf } from './pdf-dos-livros';
 import { rotasPainel } from './painel';
 import { rotasPlanejamento } from './planejamento';
 import {
@@ -243,6 +244,33 @@ function paraBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: /^data:([^;]*)/.exec(cabecalho)![1] });
 }
 
+const PDF_DO_LIVRO = /^\/api\/livros\/(\d+)\/pdf$/;
+async function lerEnvio(url: string, arquivo: File): Promise<unknown> {
+  if (url === '/api/arquivos') return lerArquivo(arquivo);
+  if (!PDF_DO_LIVRO.test(url)) return lerPlanilha(arquivo);
+  const inicio = await arquivo.slice(0, 1024).text();
+  return { nome: arquivo.name, tamanho: arquivo.size, inicio } satisfies PdfEnviado;
+}
+/** Os PDFs ficam fora do banco simulado: depois da resposta, o arquivo acompanha a ficha. */
+async function moverPdf(metodo: string, url: string, corpo: unknown): Promise<Blob | undefined> {
+  if (url === '/api/demo/restaurar') await apagarPdfs();
+  const id = Number(PDF_DO_LIVRO.exec(url)?.[1]);
+  if (!id) return undefined;
+  if (metodo === 'GET') {
+    const bytes = await lerPdf(id);
+    if (!bytes) throw new Falha(404, 'nao_encontrado');
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+  if (metodo === 'DELETE') await apagarPdf(id);
+  if (metodo === 'PUT') {
+    const bytes = await ((corpo as FormData).get('arquivo') as File).arrayBuffer();
+    await guardarPdf(id, bytes).catch(() => {
+      throw new Falha(507, 'armazenamento_cheio');
+    });
+  }
+  return undefined;
+}
+
 async function atender(
   metodo: string,
   url: string,
@@ -251,7 +279,7 @@ async function atender(
   // Ler o arquivo é assíncrono: resolve antes de abrir o banco, para não gravar uma cópia velha por cima.
   const entrada =
     corpo instanceof FormData
-      ? await (url === '/api/arquivos' ? lerArquivo : lerPlanilha)(corpo.get('arquivo') as File)
+      ? await lerEnvio(url, corpo.get('arquivo') as File)
       : structuredClone(corpo);
   if (metodo === 'GET' && url === '/api/alunos/importacao/modelo')
     return new HttpResponse({ status: 200, body: await modeloPlanilha() });
@@ -259,6 +287,8 @@ async function atender(
   conferirSessoes(banco, url !== '/api/notificacoes');
   try {
     const body = structuredClone(responder(banco, metodo, url, entrada) ?? null);
+    const pdf = await moverPdf(metodo, url, corpo);
+    if (pdf) return new HttpResponse({ status: 200, body: pdf });
     gravarBanco(banco);
     if (metodo === 'GET' && /^\/api\/(arquivos|(tv\/)?fotos\/\w+)\/\d+$/.test(url))
       return new HttpResponse({ status: 200, body: paraBlob(body as string) });

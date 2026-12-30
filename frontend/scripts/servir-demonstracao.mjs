@@ -8,6 +8,7 @@ const raiz = join(import.meta.dirname, '../dist/demonstracao/browser');
 const porta = Number(process.argv[2] ?? 4300);
 const tipos = {
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
   '.css': 'text/css',
   '.json': 'application/json',
   '.png': 'image/png',

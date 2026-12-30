@@ -32,6 +32,7 @@
     "@jsverse/transloco": "^8.4.1",
     "@mdi/js": "^7.4.47",
     "echarts": "6.1.0",
+    "pdfjs-dist": "6.5.438",
     "read-excel-file": "^9.3.32",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

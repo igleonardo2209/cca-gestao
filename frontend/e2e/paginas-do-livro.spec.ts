@@ -1,0 +1,81 @@
+import { expect, test } from '@playwright/test';
+import { entrarComo, semProblemas } from './apoio';
+import { pdfFicticio } from './pdf-ficticio';
+
+test('o PDF do livro abre no gerador, e só as páginas marcadas são impressas', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/materiais/1');
+  const campo = page.locator('cca-pdf-do-livro input[type=file]');
+  await campo.setInputFiles({
+    name: 'falso.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('não é um PDF'),
+  });
+  await expect(page.getByText('Este arquivo não é um PDF.')).toBeVisible();
+  await campo.setInputFiles({
+    name: 'livro-ficticio.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdfFicticio(12),
+  });
+  await expect(page.getByText('livro-ficticio.pdf')).toBeVisible();
+  // As duas primeiras folhas são capa: a página 1 é a terceira.
+  await page.getByLabel('Folha do PDF com a página 1').fill('3');
+  await page.getByLabel('Folha do PDF com a página 1').press('Tab');
+  await expect(page.getByText('Numeração salva.')).toBeVisible();
+  await semProblemas(page);
+
+  await page.getByRole('link', { name: 'Imprimir páginas do livro' }).click();
+  await expect(page).toHaveURL(/\/gerador\?livro=1$/);
+  const pagina = (n: number) => page.getByRole('button', { name: `Página ${n}`, exact: true });
+  // As páginas só são desenhadas quando chegam perto da tela.
+  await pagina(1).scrollIntoViewIfNeeded();
+  await expect(pagina(1).locator('img')).toBeVisible();
+  await expect(pagina(10)).toBeVisible();
+  await expect(pagina(11)).toHaveCount(0);
+
+  const texto = page.getByLabel('Ou digite as páginas');
+  await page.getByRole('button', { name: 'Só pares' }).click();
+  await expect(texto).toHaveValue('2, 4, 6, 8, 10');
+  await page.getByLabel('Da página').fill('3');
+  await page.getByLabel('Até a página').fill('7');
+  await page.getByRole('button', { name: 'Só ímpares' }).click();
+  await expect(texto).toHaveValue('3, 5, 7');
+  await page.getByRole('button', { name: 'Todas', exact: true }).click();
+  await expect(texto).toHaveValue('3-7');
+  await page.getByLabel('Até a página').fill('99');
+  await expect(page.getByText('Use páginas de 1 a 10, da menor para a maior.')).toBeVisible();
+
+  await texto.fill('1, 15');
+  await expect(page.getByText('Use números de 1 a 10, como 1, 3, 5-8.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Imprimir páginas marcadas' })).toBeDisabled();
+  await texto.fill('2, 5-6');
+  await expect(pagina(5)).toHaveAttribute('aria-pressed', 'true');
+  await pagina(6).click();
+  await pagina(9).click();
+  await expect(texto).toHaveValue('2, 5, 9');
+  await page.getByRole('button', { name: 'Início, folha 1' }).click();
+  await expect(page.getByText('Páginas marcadas: 4')).toBeVisible();
+  await semProblemas(page);
+
+  await page.evaluate(() => {
+    window.print = () => (document.title = 'imprimiu');
+  });
+  await page.getByRole('button', { name: 'Imprimir páginas marcadas' }).click();
+  await expect(page).toHaveTitle('imprimiu');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.papel img')).toHaveCount(4);
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(4);
+});
+
+test('professor imprime, mas não envia nem troca o PDF', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/materiais/1');
+  await expect(page.getByRole('link', { name: 'Imprimir páginas do livro' })).toBeVisible();
+  await expect(page.locator('cca-pdf-do-livro')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Imprimir páginas do livro' }).click();
+  await expect(page.getByText('ainda não tem PDF.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Enviar no perfil do livro' })).toHaveCount(0);
+  await page.locator('.tipo', { hasText: 'Lista de presença' }).click();
+  await expect(page.getByRole('region', { name: 'Prévia do documento' })).toBeVisible();
+});

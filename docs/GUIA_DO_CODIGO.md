@@ -100,6 +100,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Relatórios | `relatorios` | `relatorios.ts` |
 | Declarações, certificado e histórico | `documentos` | `documentos.ts` |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |
+| Páginas do livro em PDF | `gerador/paginas-do-livro.ts`, `gerador/paginas.ts` (regras) e `materiais/pdf-do-livro.ts` (envio) | `livros.ts` e `pdf-dos-livros.ts` |
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts` |
 | Usuários e permissões | `usuarios` | `usuarios.ts` |
 | Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts` |

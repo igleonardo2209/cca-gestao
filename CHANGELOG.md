@@ -17,6 +17,10 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### Páginas do livro
+- Botão "Imprimir páginas do livro" no perfil de cada livro e novo documento no gerador, com escolha por intervalo, pares, ímpares, números digitados ou toque na página.
+- Envio do PDF no perfil do livro, para quem edita os materiais.
+
 ### CCA Champions
 - A nota da Thematic Class já dá à turma os pontos da apresentação, sem lançar de novo, e um aviso mostra quantos pontos entraram.
 - Histórico de pontos: de onde veio cada um, com o dia, a atividade, os alunos e a conta. A página já abre com os pontos de todas as turmas juntas, e todos os cargos podem ver uma turma por vez.

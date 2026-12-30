@@ -632,3 +632,11 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Os outros campos, como código, turma, professor, CPF, telefone e e-mail, só entram quando nenhum nome começa com o que foi digitado, e também pelo começo. Assim, "ca" não traz quem só tem o responsável ou a turma com essas letras, e ainda dá para achar por telefone.
 - Os nomes achados vêm em ordem alfabética. Sobrenome não acha ninguém. Acento, maiúscula e espaço a mais não atrapalham.
 - Em títulos de comunicado e temas de Thematic Class, sem título que comece assim, vale o começo de qualquer palavra. Nos emojis, os nomes que começam com o texto vêm primeiro, e os do mesmo assunto depois.
+
+### D87 · Páginas do livro em PDF no gerador
+- Pedido da escola: um botão no perfil de cada livro leva ao gerador, que mostra o PDF e imprime só as páginas escolhidas: por intervalo (todas, pares ou ímpares), digitando ("1, 3, 5-8") ou tocando nelas.
+- Quem edita os materiais envia, troca ou remove o PDF no perfil do livro. Quem usa o gerador só vê e imprime. Só PDF, conferido pelo conteúdo, até 100 MB (limite nosso).
+- Os números são os impressos no livro: o perfil guarda em que folha do PDF está a página 1. As folhas antes dela aparecem como "Início" e entram só pelo toque.
+- **Direitos autorais:** só entram arquivos que a escola tem autorização para copiar, e a tela de envio diz isso. Cópia sem autorização da editora não entra no sistema nem no repositório, que é público. Os testes usam um PDF fictício, só com números.
+- Na demonstração, o arquivo fica só no navegador de quem enviou (IndexedDB). No servidor (Fase 7): bucket privado, antivírus, `GET/PUT/PATCH/DELETE /api/livros/{id}/pdf` e a mesma permissão.
+- O leitor é o `pdfjs-dist`, da Mozilla (Apache 2.0), carregado só nesta tela. As páginas viram imagem para imprimir: 200 pontos por polegada até 40 páginas e 150 acima disso.

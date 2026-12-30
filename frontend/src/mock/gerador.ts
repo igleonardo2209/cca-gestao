@@ -65,7 +65,13 @@ function painel(b: Banco, u: UsuarioSimulado): PainelGerador {
       .sort((x, y) => alfabetica(x.nome, y.nome)),
     livros: b.livros
       .filter((l) => l.nome !== LIVRO_A_DEFINIR)
-      .map((l) => ({ id: l.id, nome: l.nome, idioma: l.idioma, avaliacao: l.ativo })),
+      .map((l) => ({
+        id: l.id,
+        nome: l.nome,
+        idioma: l.idioma,
+        avaliacao: l.ativo,
+        pdf: l.pdf ?? null,
+      })),
     professores: b.equipe
       .filter((c) => c.tipo === 'professores' && c.ativo)
       .map((c) => c.nome)

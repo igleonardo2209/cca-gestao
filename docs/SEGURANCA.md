@@ -57,6 +57,7 @@ Os cabeçalhos em `site/publico/_headers` só permitem arquivos do próprio site
 | Bibliotecas da versão antiga em Django | 0 vulnerabilidades conhecidas |
 | Segredos em todo o histórico do repositório | Nenhum. Só a senha das contas de demonstração |
 | HTML montado sem proteção (`innerHTML`, `eval`) | Nenhum |
+| PDF de livro sem autorização da editora | **Regra:** não entra no sistema nem no repositório; o envio avisa (D87) |
 | Anexo conferido só pela extensão | **Corrigido:** o conteúdo precisa corresponder |
 | Nome do aluno no endereço da consulta de relatórios | **Corrigido:** vai no corpo |
 | Erro técnico podia levar dados pessoais ao registro do navegador | **Corrigido:** em produção, só tipo e código |

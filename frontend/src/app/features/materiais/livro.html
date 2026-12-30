@@ -6,6 +6,11 @@
       [titulo]="livro()?.nome ?? t('livros.novo')"
       [descricao]="t('livros.descricao_livro')"
     >
+      @if (livro() && podeGerar) {
+        <a mat-flat-button routerLink="/gerador" [queryParams]="{ livro: livro()!.id }">{{
+          t('livros.imprimir_paginas')
+        }}</a>
+      }
       <a mat-stroked-button routerLink="/materiais">{{ t('livros.voltar') }}</a>
     </cca-cabecalho-pagina>
     @if (livro(); as l) {
@@ -25,6 +30,9 @@
     }
 
     @if (podeEditar) {
+      @if (livro(); as l) {
+        <cca-pdf-do-livro [livro]="l" />
+      }
       <form class="pilha" [formGroup]="form" (ngSubmit)="salvar(false)" novalidate>
         <section class="cartao pilha">
           <h2>{{ t('livros.dados') }}</h2>

@@ -270,7 +270,9 @@
     "thematic_pontos_diferentes": "Estas unidades dão pontos diferentes à Thematic Class. Marque uma para cada valor.",
     "thematic_com_notas": "Esta Thematic Class já tem notas. Apague as notas antes, ou mantenha uma data que já passou e unidades de mesmo valor.",
     "thematic_sem_unidade": "Escolha antes em quais unidades a nota vale.",
-    "nota_da_thematic": "Esta nota vem da Thematic Class e só muda lá."
+    "nota_da_thematic": "Esta nota vem da Thematic Class e só muda lá.",
+    "pdf_tipo": "Este arquivo não é um PDF.",
+    "pdf_grande": "O PDF passa do limite de 100 MB."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -405,7 +407,22 @@
     "tarefas": "Nota pelas tarefas de casa",
     "tarefas_nenhum": "Nenhum, o professor digita",
     "tarefas_ajuda": "Fez vale 1, em parte vale metade e não fez vale 0.",
-    "regra_tarefas": "{{nome}}: a nota sai das tarefas de casa das unidades da prova, e o professor pode mudar."
+    "regra_tarefas": "{{nome}}: a nota sai das tarefas de casa das unidades da prova, e o professor pode mudar.",
+    "imprimir_paginas": "Imprimir páginas do livro",
+    "pdf": "PDF do livro",
+    "pdf_ajuda": "A equipe usa este arquivo para escolher e imprimir páginas no gerador de documentos.",
+    "pdf_nenhum": "Nenhum PDF enviado.",
+    "pdf_enviar": "Enviar PDF",
+    "pdf_trocar": "Trocar PDF",
+    "pdf_remover": "Remover PDF",
+    "pdf_remover_titulo": "Remover o PDF?",
+    "pdf_remover_texto": "A equipe não poderá mais imprimir páginas deste livro.",
+    "pdf_primeira": "Folha do PDF com a página 1",
+    "pdf_primeira_ajuda": "Conte a capa. Assim os números ficam iguais aos do livro.",
+    "pdf_direitos": "Só PDF, até 100 MB. Envie apenas arquivos que a escola tem autorização para copiar.",
+    "pdf_salvo": "PDF enviado.",
+    "pdf_numerado": "Numeração salva.",
+    "pdf_removido": "PDF removido."
   },
   "campos": {
     "required": "Preencha este campo.",
@@ -2306,7 +2323,8 @@
     "c_fala": "Fala",
     "c_desenvoltura": "Desenvoltura",
     "c_criatividade": "Criatividade",
-    "c_capricho": "Capricho"
+    "c_capricho": "Capricho",
+    "c_pdf": "PDF do livro"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2929,7 +2947,30 @@
     "editar": "Editar",
     "apagar": "Apagar",
     "apagar_titulo": "Apagar da lista?",
-    "apagar_texto": "{{nome}} sai da lista de toda a equipe."
+    "apagar_texto": "{{nome}} sai da lista de toda a equipe.",
+    "doc_livro": "Páginas do livro",
+    "escolha_livro": "Escolha o livro",
+    "escolha_livro_ajuda": "Escolha um livro para ver as páginas dele.",
+    "sem_pdf": "{{livro}} ainda não tem PDF.",
+    "enviar_no_perfil": "Enviar no perfil do livro",
+    "intervalo": "Marcar por intervalo",
+    "da_pagina": "Da página",
+    "ate_pagina": "Até a página",
+    "paginas_todas": "Todas",
+    "paginas_pares": "Só pares",
+    "paginas_impares": "Só ímpares",
+    "intervalo_invalido": "Use páginas de 1 a {{n}}, da menor para a maior.",
+    "digite_paginas": "Ou digite as páginas",
+    "digite_ajuda": "Exemplo: 1, 3, 5-8",
+    "paginas_invalidas": "Use números de 1 a {{n}}, como 1, 3, 5-8.",
+    "marcadas": "Páginas marcadas: {{n}}",
+    "imprimir_marcadas": "Imprimir páginas marcadas",
+    "preparando": "Preparando {{n}} de {{total}}…",
+    "limpar": "Desmarcar tudo",
+    "paginas_do_livro": "Páginas do livro",
+    "toque_paginas": "Toque nas páginas que quer imprimir.",
+    "pagina_n": "Página {{n}}",
+    "pagina_do_inicio": "Início, folha {{n}}"
   },
   "clube": {
     "descricao": "Aulas de conversação com alunos de várias turmas. A presença vira pontos no CCA Champions.",

@@ -270,7 +270,9 @@
     "thematic_pontos_diferentes": "These units give different points to the Thematic Class. Schedule one for each value.",
     "thematic_com_notas": "This Thematic Class already has grades. Clear them first, or keep a past date and units worth the same.",
     "thematic_sem_unidade": "First choose the units where the grade counts.",
-    "nota_da_thematic": "This grade comes from the Thematic Class and can only be changed there."
+    "nota_da_thematic": "This grade comes from the Thematic Class and can only be changed there.",
+    "pdf_tipo": "This file is not a PDF.",
+    "pdf_grande": "The PDF is over the 100 MB limit."
   },
   "tabela": {
     "buscar": "Search",
@@ -405,7 +407,22 @@
     "tarefas": "Graded from homework",
     "tarefas_nenhum": "None, the teacher types it",
     "tarefas_ajuda": "Done is worth 1, partly done half, and not done 0.",
-    "regra_tarefas": "{{nome}}: the grade comes from the homework in the units of the test, and the teacher can change it."
+    "regra_tarefas": "{{nome}}: the grade comes from the homework in the units of the test, and the teacher can change it.",
+    "imprimir_paginas": "Print book pages",
+    "pdf": "Book PDF",
+    "pdf_ajuda": "Staff use this file to choose and print pages in the document generator.",
+    "pdf_nenhum": "No PDF uploaded.",
+    "pdf_enviar": "Upload PDF",
+    "pdf_trocar": "Replace PDF",
+    "pdf_remover": "Remove PDF",
+    "pdf_remover_titulo": "Remove the PDF?",
+    "pdf_remover_texto": "Staff will no longer be able to print pages from this book.",
+    "pdf_primeira": "PDF sheet with page 1",
+    "pdf_primeira_ajuda": "Count the cover, so the numbers match the book.",
+    "pdf_direitos": "PDF only, up to 100 MB. Upload only files the school is authorized to copy.",
+    "pdf_salvo": "PDF uploaded.",
+    "pdf_numerado": "Numbering saved.",
+    "pdf_removido": "PDF removed."
   },
   "campos": {
     "required": "Fill in this field.",
@@ -2306,7 +2323,8 @@
     "c_fala": "Speaking",
     "c_desenvoltura": "Confidence",
     "c_criatividade": "Creativity",
-    "c_capricho": "Care"
+    "c_capricho": "Care",
+    "c_pdf": "Book PDF"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2929,7 +2947,30 @@
     "editar": "Edit",
     "apagar": "Delete",
     "apagar_titulo": "Delete from the list?",
-    "apagar_texto": "{{nome}} will be removed from the whole team's list."
+    "apagar_texto": "{{nome}} will be removed from the whole team's list.",
+    "doc_livro": "Book pages",
+    "escolha_livro": "Choose the book",
+    "escolha_livro_ajuda": "Choose a book to see its pages.",
+    "sem_pdf": "{{livro}} has no PDF yet.",
+    "enviar_no_perfil": "Upload in the book profile",
+    "intervalo": "Select a range",
+    "da_pagina": "From page",
+    "ate_pagina": "To page",
+    "paginas_todas": "All",
+    "paginas_pares": "Even only",
+    "paginas_impares": "Odd only",
+    "intervalo_invalido": "Use pages 1 to {{n}}, lowest first.",
+    "digite_paginas": "Or type the pages",
+    "digite_ajuda": "Example: 1, 3, 5-8",
+    "paginas_invalidas": "Use numbers from 1 to {{n}}, such as 1, 3, 5-8.",
+    "marcadas": "Selected pages: {{n}}",
+    "imprimir_marcadas": "Print selected pages",
+    "preparando": "Preparing {{n}} of {{total}}…",
+    "limpar": "Clear selection",
+    "paginas_do_livro": "Book pages",
+    "toque_paginas": "Tap the pages you want to print.",
+    "pagina_n": "Page {{n}}",
+    "pagina_do_inicio": "Front matter, sheet {{n}}"
   },
   "clube": {
     "descricao": "Conversation classes with students from several classes. Attendance earns CCA Champions points.",

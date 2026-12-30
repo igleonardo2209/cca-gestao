@@ -1,10 +1,11 @@
-import { Component, computed, inject, linkedSignal, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {
   mdiAccountStar,
   mdiBookOpenPageVariant,
+  mdiBookshelf,
   mdiCalendarMonth,
   mdiClipboardCheckOutline,
   mdiClipboardTextOutline,
@@ -41,6 +42,7 @@ import { semProva } from './folhas/notas';
 import { GeradorService } from './gerador.service';
 import { ListasDoGerador } from './listas-do-gerador';
 import { PainelGerador } from './modelos';
+import { PaginasDoLivro } from './paginas-do-livro';
 import {
   diasDaTurma,
   diasDosEventos,
@@ -79,6 +81,7 @@ const [ANO_MINIMO, ANO_MAXIMO] = [2025, 2040];
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    PaginasDoLivro,
     TranslocoDirective,
   ],
   templateUrl: './gerador.html',
@@ -87,7 +90,15 @@ const [ANO_MINIMO, ANO_MAXIMO] = [2025, 2040];
 export class PaginaGerador {
   private readonly servico = inject(GeradorService);
   protected readonly edita = inject(SessaoService).pode('gerador:editar');
-  protected readonly tipos = TIPOS_FOLHA.map((id) => ({ id, icone: ICONES[id] }));
+  protected readonly tipos = [
+    ...TIPOS_FOLHA.map((id) => ({ id, icone: ICONES[id] })),
+    { id: 'livro' as const, icone: mdiBookshelf },
+  ];
+  /** Vem no endereço quando se chega pelo perfil de um livro. */
+  readonly livro = input<string>();
+  protected readonly livroDoEndereco = computed(() => Number(this.livro()) || null);
+  /** As páginas do livro saem do PDF dele, e não dos nossos modelos de folha. */
+  protected readonly paginasDoLivro = linkedSignal(() => this.livroDoEndereco() !== null);
   protected readonly idiomas = ['en', 'es'] as const;
   protected readonly periodos = PERIODOS;
   protected readonly folhasDeAula = FOLHAS_DE_AULA;
@@ -198,6 +209,10 @@ export class PaginaGerador {
     return null;
   });
 
+  protected escolher(id: TipoFolha | 'livro'): void {
+    this.paginasDoLivro.set(id === 'livro');
+    if (id !== 'livro') this.doc.set(id);
+  }
   protected usa = (p: Parte): boolean => PARTES[this.doc()].includes(p);
   protected chave = (e: EventoFolha): string => `${e.inicio} ${e.nome}`;
   protected temAula = (e: EventoFolha): boolean => this.comAula().includes(this.chave(e));

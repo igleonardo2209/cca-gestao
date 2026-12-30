@@ -5,6 +5,7 @@ const http = require('http'),
 const raiz = path.join(__dirname, 'site/browser');
 const tipos = {
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
   '.css': 'text/css',
   '.html': 'text/html',
   '.json': 'application/json',

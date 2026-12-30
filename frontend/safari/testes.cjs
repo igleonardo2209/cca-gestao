@@ -1226,6 +1226,36 @@ T['gerador de documentos'] = async (f) => {
   await f.foto('gerador-materiais');
 };
 
+T['páginas do livro em PDF'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/materiais/1');
+  await f.achar('titulo', 'PDF do livro');
+  const pdf = require('fs')
+    .readFileSync(require('path').join(__dirname, 'livro-ficticio.pdf'))
+    .toString('base64');
+  await f.d.executeScript(
+    `const b=Uint8Array.from(atob(arguments[0]),c=>c.charCodeAt(0)),i=document.querySelector('cca-pdf-do-livro input[type=file]'),t=new DataTransfer();t.items.add(new File([b],'livro-ficticio.pdf',{type:'application/pdf'}));i.files=t.files;i.dispatchEvent(new Event('change',{bubbles:true}))`,
+    pdf,
+  );
+  await f.achar('texto', 'livro-ficticio.pdf');
+  await f.ok('PDF no perfil do livro');
+  await f.ir('/gerador?livro=1');
+  await f.tocar('botao', 'Só pares');
+  await f.achar('texto', 'Páginas marcadas: 6');
+  await f.d.executeScript("document.querySelector('cca-miniatura').scrollIntoView()");
+  await f.d.wait(
+    () => f.d.executeScript("return !!document.querySelector('cca-miniatura img')?.naturalWidth"),
+    15000,
+  );
+  await f.ok('páginas do livro');
+  await f.foto('gerador-paginas-do-livro');
+  await f.d.executeScript("window.print=()=>document.body.dataset.imprimiu='sim'");
+  await f.tocar('botao', 'Imprimir páginas marcadas');
+  await f.d.wait(() => f.d.executeScript("return document.body.dataset.imprimiu==='sim'"), 20000);
+  const folhas = await f.d.executeScript("return document.querySelectorAll('.papel img').length");
+  if (folhas !== 6) throw new Error(`folhas para imprimir: ${folhas}`);
+};
+
 T['turmas de teste, uma por livro'] = async (f) => {
   await f.ir('/entrar');
   await f.d.executeScript("localStorage.SO_ESCOLA='1';localStorage.CCA_EXEMPLOS='teste'");

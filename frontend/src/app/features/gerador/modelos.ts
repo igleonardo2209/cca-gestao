@@ -1,4 +1,4 @@
-import type { Avaliacao } from '../materiais/modelos';
+import type { Avaliacao, PdfDoLivro } from '../materiais/modelos';
 import type { EventoFolha } from './folhas/base';
 
 /** O que a tela já sabe de uma turma, para preencher as folhas sozinha. */
@@ -18,6 +18,7 @@ export interface LivroDoGerador {
   nome: string;
   idioma: string;
   avaliacao: Avaliacao | null;
+  pdf: PdfDoLivro | null;
 }
 export interface DadosMaterial {
   nome: string;

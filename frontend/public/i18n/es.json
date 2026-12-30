@@ -270,7 +270,9 @@
     "thematic_pontos_diferentes": "Estas unidades dan puntos diferentes a la Thematic Class. Marque una para cada valor.",
     "thematic_com_notas": "Esta Thematic Class ya tiene notas. Bórrelas antes, o mantenga una fecha pasada y unidades del mismo valor.",
     "thematic_sem_unidade": "Elija antes en qué unidades vale la nota.",
-    "nota_da_thematic": "Esta nota viene de la Thematic Class y solo se cambia allí."
+    "nota_da_thematic": "Esta nota viene de la Thematic Class y solo se cambia allí.",
+    "pdf_tipo": "Este archivo no es un PDF.",
+    "pdf_grande": "El PDF supera el límite de 100 MB."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -405,7 +407,22 @@
     "tarefas": "Nota por las tareas",
     "tarefas_nenhum": "Ninguno, lo escribe el profesor",
     "tarefas_ajuda": "Hecha vale 1, en parte vale la mitad y no hecha vale 0.",
-    "regra_tarefas": "{{nome}}: la nota sale de las tareas de las unidades del examen, y el profesor puede cambiarla."
+    "regra_tarefas": "{{nome}}: la nota sale de las tareas de las unidades del examen, y el profesor puede cambiarla.",
+    "imprimir_paginas": "Imprimir páginas del libro",
+    "pdf": "PDF del libro",
+    "pdf_ajuda": "El equipo usa este archivo para elegir e imprimir páginas en el generador de documentos.",
+    "pdf_nenhum": "Ningún PDF enviado.",
+    "pdf_enviar": "Subir PDF",
+    "pdf_trocar": "Cambiar PDF",
+    "pdf_remover": "Quitar PDF",
+    "pdf_remover_titulo": "¿Quitar el PDF?",
+    "pdf_remover_texto": "El equipo ya no podrá imprimir páginas de este libro.",
+    "pdf_primeira": "Hoja del PDF con la página 1",
+    "pdf_primeira_ajuda": "Cuente la portada. Así los números coinciden con los del libro.",
+    "pdf_direitos": "Solo PDF, hasta 100 MB. Suba solo archivos que la escuela tiene autorización para copiar.",
+    "pdf_salvo": "PDF enviado.",
+    "pdf_numerado": "Numeración guardada.",
+    "pdf_removido": "PDF quitado."
   },
   "campos": {
     "required": "Complete este campo.",
@@ -2306,7 +2323,8 @@
     "c_fala": "Expresión oral",
     "c_desenvoltura": "Desenvoltura",
     "c_criatividade": "Creatividad",
-    "c_capricho": "Esmero"
+    "c_capricho": "Esmero",
+    "c_pdf": "PDF del libro"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2929,7 +2947,30 @@
     "editar": "Editar",
     "apagar": "Borrar",
     "apagar_titulo": "¿Borrar de la lista?",
-    "apagar_texto": "{{nome}} sale de la lista de todo el equipo."
+    "apagar_texto": "{{nome}} sale de la lista de todo el equipo.",
+    "doc_livro": "Páginas del libro",
+    "escolha_livro": "Elija el libro",
+    "escolha_livro_ajuda": "Elija un libro para ver sus páginas.",
+    "sem_pdf": "{{livro}} todavía no tiene PDF.",
+    "enviar_no_perfil": "Subir en el perfil del libro",
+    "intervalo": "Marcar por intervalo",
+    "da_pagina": "De la página",
+    "ate_pagina": "Hasta la página",
+    "paginas_todas": "Todas",
+    "paginas_pares": "Solo pares",
+    "paginas_impares": "Solo impares",
+    "intervalo_invalido": "Use páginas de 1 a {{n}}, de menor a mayor.",
+    "digite_paginas": "O escriba las páginas",
+    "digite_ajuda": "Ejemplo: 1, 3, 5-8",
+    "paginas_invalidas": "Use números de 1 a {{n}}, como 1, 3, 5-8.",
+    "marcadas": "Páginas marcadas: {{n}}",
+    "imprimir_marcadas": "Imprimir páginas marcadas",
+    "preparando": "Preparando {{n}} de {{total}}…",
+    "limpar": "Desmarcar todo",
+    "paginas_do_livro": "Páginas del libro",
+    "toque_paginas": "Toque las páginas que quiere imprimir.",
+    "pagina_n": "Página {{n}}",
+    "pagina_do_inicio": "Inicio, hoja {{n}}"
   },
   "clube": {
     "descricao": "Clases de conversación con alumnos de varios grupos. La asistencia da puntos en CCA Champions.",
