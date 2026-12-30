@@ -569,3 +569,8 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
 - O endereço do sistema (domínio principal ou um subdomínio) e o e-mail da escola são definidos na mesma etapa.
+
+### D82 — Site de divulgação adiado
+- Em 30/12/2026 a escola pediu um site para o público no domínio principal, viu a primeira versão e preferiu deixar para o futuro.
+- A versão feita está guardada na branch `claude/site-divulgacao`, na pasta `site/`. Não foi publicada e não faz parte do sistema.
+- Para retomar: contatos, endereço, horário, fotos com autorização e conferência dos textos.

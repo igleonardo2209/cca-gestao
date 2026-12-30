@@ -63,6 +63,7 @@ Fora das dez fases e sem data. Só depois da versão oficial em uso, e cada item
 1. Sistema instalável no celular pelo navegador.
 2. Portal do aluno e do responsável.
 3. App na App Store e no Google Play, se ainda fizer sentido.
+4. Site de divulgação da escola, com a primeira versão já guardada (D82).
 
 ## Riscos
 
