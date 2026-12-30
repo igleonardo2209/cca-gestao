@@ -17,15 +17,15 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com os novos recados e notificações (D83):
+Última versão publicada no link da equipe, com os horários da escola toda (D84) e os novos recados e notificações (D83):
 
 | Verificação | Resultado |
 | --- | --- |
-| Regras (`npm test`) | 490 aprovados |
-| Navegador, computador, tablet e celular | 607 aprovados, 1 pulado e 1 falha, que era do teste e não da tela |
+| Regras (`npm test`) | 493 aprovados |
+| Navegador, computador, tablet e celular | 611 aprovados e 1 pulado |
 | Motor do Safari | 72 aprovados |
 
-A falha: em "observações do professor", no celular, o contraste foi medido com o aviso ainda surgindo. O teste passou 15 vezes seguidas, e `semProblemas` agora espera até não haver animação em curso. Depois do ajuste, foram repetidos os arquivos `pessoas`, `comunicados`, `fundacao` e `usuarios`.
+Na bateria anterior, "observações do professor" falhou no celular porque o contraste foi medido com o aviso ainda surgindo. `semProblemas` agora espera até não haver animação em curso.
 
 Não testado: Windows, impressão em papel, Firefox, leitor de tela real, TV de verdade. No iPhone físico, a escola abriu a tela de entrada; o resto não foi conferido.
 O servidor completo, a hospedagem oficial e a restauração de cópias ainda não existem para testar.
