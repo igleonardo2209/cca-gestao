@@ -4,11 +4,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { simplificar } from '../../shared/formatos';
-import { abrirThematic, ListaThematic } from './lista-thematic';
-import { ThematicClass } from './modelos';
+import { JanelaDias } from './janela-dias';
+import { ListaThematic } from './lista-thematic';
+import { ThematicClass, TurmaThematic } from './modelos';
 import { ThematicService } from './thematic.service';
 
 const PAGINA = 20;
@@ -118,6 +120,15 @@ export class PaginaThematic {
     this.limite.set(PAGINA);
   }
   protected async definir(): Promise<void> {
-    if (await abrirThematic(this.janela, { turmas: this.dados()!.turmas })) this.painel.reload();
+    const salvou = await firstValueFrom(
+      this.janela
+        .open<JanelaDias, TurmaThematic[], boolean>(JanelaDias, {
+          data: this.dados()!.turmas,
+          width: '640px',
+          maxWidth: '95vw',
+        })
+        .afterClosed(),
+    );
+    if (salvou) this.painel.reload();
   }
 }

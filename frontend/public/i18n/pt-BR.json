@@ -2984,6 +2984,18 @@
     "desenvoltura": "Desenvoltura",
     "criatividade": "Criatividade",
     "capricho": "Capricho",
-    "tema_nome": "Tema"
+    "tema_nome": "Tema",
+    "datas": "Datas",
+    "adicionar_data": "Adicionar data",
+    "tirar": "Tirar",
+    "sem_data": "Adicione pelo menos uma data.",
+    "com_aula": "Turmas com aula neste dia: {{n}}",
+    "ja_marcadas": "Já têm Thematic Class neste dia: {{nomes}}",
+    "turmas_com_aula": "Turmas com aula nessas datas",
+    "nenhuma_com_aula": "Nenhuma turma tem aula nessas datas.",
+    "escolha_a_data": "Turmas com aula em mais de uma dessas datas: {{n}}. Confira a data de cada uma.",
+    "qual_data": "Data da Thematic",
+    "sem_horario": "Turmas sem horário cadastrado: {{n}}",
+    "sem_horario_ajuda": "O sistema não sabe em que dias elas têm aula. Confira antes de marcar, ou cadastre o horário na turma."
   }
 }

@@ -247,6 +247,7 @@ PUT /thematic/1                                  DCSP
 DELETE /thematic/1                               DCSP
 PUT /thematic/1/notas                            DCP
 GET /thematic/2                                  DCS
+GET /thematic/dias/2027-01-04                    DCSP
 GET /thematic/turmas/1                           DCSP
 GET /thematic/turmas/4                           DCS
 GET /clube/alunos/1                              DCSP

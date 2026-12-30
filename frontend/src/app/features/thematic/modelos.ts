@@ -23,8 +23,17 @@ export interface DadosThematic {
   /** Unidades do boletim que recebem a nota, como "1-2". A mesma nota vale em todas. */
   provas: string[];
 }
-export interface NovasThematics extends DadosThematic {
+export interface NovasThematics extends Omit<DadosThematic, 'data'> {
+  /** Uma Thematic Class para cada um. */
+  itens: { turmaId: number; data: string }[];
+}
+/** O que dá para marcar em um dia. */
+export interface DiaThematic {
+  data: string;
+  /** Turmas com aula no dia. As que não têm horário cadastrado entram também. */
   turmaIds: number[];
+  /** Têm aula, mas já têm Thematic Class neste dia. */
+  jaMarcadas: number[];
 }
 export interface ThematicClass extends DadosThematic {
   id: number;
@@ -53,6 +62,8 @@ export interface TurmaThematic {
   nome: string;
   emoji: string;
   idioma: string;
+  /** Sem horário, o sistema não sabe em que dias ela tem aula. */
+  semHorario: boolean;
 }
 export interface PainelThematic {
   podeMarcar: boolean;

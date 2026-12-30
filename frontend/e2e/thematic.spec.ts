@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { entrarComo, semProblemas } from './apoio';
 
 // As turmas de teste, porque cada livro tem a sua.
@@ -10,6 +10,20 @@ test.use({
     }),
 });
 
+/** Dois dias próximos em que a turma tem aula, conforme o horário dela, e um terceiro sem aula. */
+const diasDaTurma = (page: Page, id: number) =>
+  page.evaluate((turmaId) => {
+    const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!);
+    const t = b.turmas.find((x: { id: number }) => x.id === turmaId);
+    const dias = t.horarios.map((h: { dia: number }) => h.dia);
+    const datas = Array.from({ length: 21 }, (_, i) => {
+      const d = new Date(Date.UTC(2027, 1, 15 + i));
+      return { data: d.toISOString().slice(0, 10), tem: dias.includes(d.getUTCDay()) };
+    });
+    const com = datas.filter((d) => d.tem).map((d) => d.data);
+    return [com[0], com[1], datas.find((d) => !d.tem)!.data];
+  }, id);
+
 test('secretaria define o dia para várias turmas e ele aparece no perfil e no calendário', async ({
   page,
 }) => {
@@ -19,24 +33,43 @@ test('secretaria define o dia para várias turmas e ele aparece no perfil e no c
   await semProblemas(page);
   await page.getByRole('button', { name: 'Definir dias' }).click();
   const janela = page.getByRole('dialog');
-  const data = await janela.getByLabel('Data').inputValue();
-  await janela.getByLabel('Tema (opcional)').fill('Water');
   await janela.getByRole('button', { name: 'Salvar Thematic Class' }).click();
-  await expect(janela.getByText('Escolha', { exact: false }).first()).toBeVisible();
-  await janela.getByLabel('Buscar turma ou idioma').fill('Teste Interchange');
-  await janela.getByRole('button', { name: 'Marcar todas da lista' }).click();
-  await expect(janela.getByText('Turmas escolhidas: 4')).toBeVisible();
+  await expect(janela.getByText('Adicione pelo menos uma data.')).toBeVisible();
+  const [um, dois, semAula] = await diasDaTurma(page, 48);
+  const adicionar = async (data: string) => {
+    await janela.getByLabel('Data', { exact: true }).fill(data);
+    await janela.getByRole('button', { name: 'Adicionar data' }).click();
+    await expect(janela.getByLabel('Data', { exact: true })).toHaveValue('');
+  };
+  const turma = janela.getByRole('checkbox', { name: 'Teste Interchange 1', exact: false });
+  const busca = janela.getByLabel('Buscar turma ou idioma');
+  // Só aparece a turma que tem aula em alguma das datas.
+  await adicionar(semAula);
+  await busca.fill('Teste Interchange 1');
+  await expect(turma).toHaveCount(0);
+  await adicionar(um);
+  await turma.check();
+  await expect(janela.getByLabel(/^Data da Thematic/)).toHaveCount(0);
+  await adicionar(dois);
+  // Com aula nas duas, a pessoa escolhe em qual vai ser.
+  await expect(janela.getByText('mais de uma dessas datas: 1', { exact: false })).toBeVisible();
+  await janela.getByLabel('Data da Thematic: Teste Interchange 1').selectOption(dois);
+  await busca.fill('');
+  await janela.getByText(/^Turmas sem horário cadastrado: 46/).click();
+  await janela.locator('details').getByRole('checkbox').first().check();
+  await expect(janela.getByText('Turmas escolhidas: 2')).toBeVisible();
+  await janela.getByLabel('Tema (opcional)').fill('Water');
   await semProblemas(page);
   await janela.getByRole('button', { name: 'Salvar Thematic Class' }).click();
   await expect(page.getByText('Thematic Class salva.')).toBeVisible();
   await page.getByLabel('Buscar turma, tema ou livro').fill('Water');
-  await expect(page.getByRole('listitem').filter({ hasText: 'Water' })).toHaveCount(4);
+  await expect(page.getByRole('listitem').filter({ hasText: 'Water' })).toHaveCount(2);
 
   await page.goto('/turmas/48');
   const secao = page.getByRole('region', { name: 'Thematic Class' });
   await expect(secao.getByRole('listitem').filter({ hasText: 'Water' })).toBeVisible();
   await semProblemas(page);
-  await page.goto(`/calendario?visao=dia&data=${data}`);
+  await page.goto(`/calendario?visao=dia&data=${dois}`);
   await expect(page.getByText('Thematic Class: Water')).toBeVisible();
 });
 
@@ -85,8 +118,17 @@ test('livro sem nota de Thematic Class aceita o dia e explica', async ({ page })
   await page.goto('/thematic-class');
   await page.getByRole('button', { name: 'Definir dias' }).click();
   const janela = page.getByRole('dialog');
+  // Uma data digitada e não adicionada entra na lista ao salvar.
+  const pippa = await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!).turmas.find(
+        (t: { nome: string }) => t.nome === 'Teste Pippa and Pop I',
+      ).id as number,
+  );
+  await janela.getByLabel('Data', { exact: true }).fill((await diasDaTurma(page, pippa))[0]);
+  await janela.getByRole('button', { name: 'Salvar Thematic Class' }).click();
   await janela.getByLabel('Buscar turma ou idioma').fill('Teste Pippa');
-  await janela.getByRole('checkbox').first().check();
+  await janela.getByRole('checkbox', { name: 'Teste Pippa and Pop I', exact: true }).check();
   await janela.getByRole('button', { name: 'Salvar Thematic Class' }).click();
   await expect(page.getByText('Thematic Class salva.')).toBeVisible();
   await page.getByLabel('Buscar turma, tema ou livro').fill('Teste Pippa');

@@ -2984,6 +2984,18 @@
     "desenvoltura": "Desenvoltura",
     "criatividade": "Creatividad",
     "capricho": "Esmero",
-    "tema_nome": "Tema"
+    "tema_nome": "Tema",
+    "datas": "Fechas",
+    "adicionar_data": "Agregar fecha",
+    "tirar": "Quitar",
+    "sem_data": "Agregue al menos una fecha.",
+    "com_aula": "Grupos con clase este día: {{n}}",
+    "ja_marcadas": "Ya tienen Thematic Class este día: {{nomes}}",
+    "turmas_com_aula": "Grupos con clase en esas fechas",
+    "nenhuma_com_aula": "Ningún grupo tiene clase en esas fechas.",
+    "escolha_a_data": "Grupos con clase en más de una de esas fechas: {{n}}. Revise la fecha de cada uno.",
+    "qual_data": "Fecha de la Thematic",
+    "sem_horario": "Grupos sin horario registrado: {{n}}",
+    "sem_horario_ajuda": "El sistema no sabe qué días tienen clase. Verifique antes de marcar, o registre el horario en el grupo."
   }
 }

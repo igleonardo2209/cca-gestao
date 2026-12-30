@@ -2984,6 +2984,18 @@
     "desenvoltura": "Confidence",
     "criatividade": "Creativity",
     "capricho": "Care",
-    "tema_nome": "Theme"
+    "tema_nome": "Theme",
+    "datas": "Dates",
+    "adicionar_data": "Add date",
+    "tirar": "Remove",
+    "sem_data": "Add at least one date.",
+    "com_aula": "Classes with a lesson on this day: {{n}}",
+    "ja_marcadas": "Already have a Thematic Class on this day: {{nomes}}",
+    "turmas_com_aula": "Classes with a lesson on these dates",
+    "nenhuma_com_aula": "No class has a lesson on these dates.",
+    "escolha_a_data": "Classes with lessons on more than one of these dates: {{n}}. Check the date for each.",
+    "qual_data": "Thematic date",
+    "sem_horario": "Classes with no schedule: {{n}}",
+    "sem_horario_ajuda": "The system does not know their lesson days. Check before selecting, or add the schedule to the class."
   }
 }

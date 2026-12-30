@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Boletim, Lancamento } from '../app/features/avaliacoes/modelos';
 import type { Evento } from '../app/features/calendario/modelos';
 import type {
+  DiaThematic,
   FolhaThematic,
   PainelThematic,
   ThematicsDaTurma,
 } from '../app/features/thematic/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { lerBanco, responder } from './api-simulada';
+import { diaSemAula } from './calendario';
 import { Banco, bancoDaEscola, bancoDeExemplos, bancoInicial, MARCADOR } from './dados';
 import { thematicsDeTeste } from './turmas-de-teste';
 
@@ -27,11 +29,23 @@ const codigo = (f: () => unknown) => {
 };
 const turma = (nome: string) => b.turmas.find((t) => t.nome === nome)!;
 const marcar = (turmaIds: number[], data: string, provas: string[] = [], tema = 'Heroes') => {
-  pedir('POST', '/thematic', { turmaIds, data, tema, provas });
+  pedir('POST', '/thematic', {
+    ...{ tema, provas },
+    itens: turmaIds.map((turmaId) => ({ turmaId, data })),
+  });
   return b.thematics.at(-1)!;
 };
-/** Um dia sem Thematic Class, sem feriado e já passado. */
-const diaLivre = (volta = 2) => somarDias(hoje, -volta);
+/** O enésimo dia com aula a partir de hoje, sem contar hoje: um feriado amanhã não quebra o teste. */
+const diaAberto = (n: number) => {
+  const passo = Math.sign(n);
+  let data = hoje;
+  for (let faltam = Math.abs(n); faltam;) {
+    data = somarDias(data, passo);
+    if (!b.turmas.some((t) => diaSemAula(b, t, data))) faltam--;
+  }
+  return data;
+};
+const diaLivre = (volta = 2) => diaAberto(-volta);
 const total = (t: number, aluno: number, prova: number) =>
   pedir<Boletim>('GET', `/turmas/${t}/boletins/${aluno}`).criterios.find(
     (c) => c.nome === 'Thematic Class',
@@ -98,7 +112,7 @@ describe('Thematic Class', () => {
     const x = marcar([t.id], diaLivre(3), ['7-8']);
     expect(lancar(x.id, [1, 1, 1])).toBe('dados_invalidos');
     expect(lancar(x.id, [1, 1, 1, null])).toBe('dados_invalidos');
-    x.data = somarDias(hoje, 1);
+    x.data = diaAberto(1);
     expect(lancar(x.id, [1, 1, 1, 1])).toBe('avaliacao_futura');
     expect(b.avaliacoes.some((a) => a.thematicId)).toBe(false);
   });
@@ -147,7 +161,7 @@ describe('Thematic Class', () => {
     expect(b.avaliacoes.find((a) => a.thematicId === x.id)!.nome).toBe('Thematic Class: Music');
     for (const ruim of [
       { ...dados, provas: [] },
-      { ...dados, data: somarDias(hoje, 2) },
+      { ...dados, data: diaAberto(2) },
     ])
       expect(codigo(() => pedir('PUT', `/thematic/${x.id}`, ruim))).toBe('thematic_com_notas');
     expect(codigo(() => pedir('DELETE', `/thematic/${x.id}`))).toBe('thematic_com_notas');
@@ -202,7 +216,7 @@ describe('dias marcados pela secretaria', () => {
     const ids = [1, 2, turma('Teste Interchange 1').id].map((id, i) =>
       i < 2 ? b.turmas[i].id : id,
     );
-    const data = somarDias(hoje, 1);
+    const data = diaAberto(1);
     marcar(ids, data);
     for (const id of ids) {
       const f = pedir<ThematicsDaTurma>('GET', `/thematic/turmas/${id}`);
@@ -221,7 +235,7 @@ describe('dias marcados pela secretaria', () => {
 
   it('recusa feriado, dia repetido, lista vazia e unidade para várias turmas, sem marcar nada', () => {
     const [x, y] = b.turmas;
-    const data = somarDias(hoje, 1);
+    const data = diaAberto(1);
     marcar([y.id], data);
     expect(codigo(() => marcar([x.id, y.id], data))).toBe('thematic_repetida');
     b.eventos.push({
@@ -229,15 +243,54 @@ describe('dias marcados pela secretaria', () => {
       ...{ horaInicio: '', horaFim: '', turmaIds: [], anexoIds: [], por: '', em: '' },
     });
     expect(codigo(() => marcar([x.id], data))).toBe('thematic_sem_aula');
-    expect(codigo(() => marcar([], somarDias(hoje, 2)))).toBe('dados_invalidos');
+    expect(codigo(() => marcar([], diaAberto(2)))).toBe('dados_invalidos');
     expect(codigo(() => marcar([x.id, y.id], diaLivre(), ['1-2']))).toBe('dados_invalidos');
     expect(b.thematics).toHaveLength(1);
+  });
+
+  it('vários dias: cada um traz só as turmas com aula, e cada turma vai para o seu', () => {
+    const dias = (ds: string[]) => ds.map((d) => pedir<DiaThematic>('GET', `/thematic/dias/${d}`));
+    const datas = [1, 2, 3].map(diaAberto);
+    const diaDaSemana = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
+    const t = turma('Teste Interchange 1');
+    t.horarios = [datas[0], datas[2]].map((d) => ({
+      ...t.horarios[0],
+      dia: diaDaSemana(d),
+    }));
+    const comEla = dias(datas).filter((d) => d.turmaIds.includes(t.id));
+    expect(comEla.map((d) => d.data)).toEqual([datas[0], datas[2]]);
+    // Turma sem horário aparece em todos, e a tela a mostra à parte.
+    const semHorario = pedir<PainelThematic>('GET', '/thematic').turmas.filter((x) => x.semHorario);
+    expect(semHorario).toHaveLength(46);
+    expect(dias(datas).every((d) => d.turmaIds.includes(semHorario[0].id))).toBe(true);
+
+    pedir('POST', '/thematic', {
+      ...{ tema: '', provas: [] },
+      itens: [
+        { turmaId: t.id, data: datas[2] },
+        { turmaId: semHorario[0].id, data: datas[0] },
+      ],
+    });
+    expect(b.thematics.map((x) => [x.turmaId, x.data])).toEqual([
+      [t.id, datas[2]],
+      [semHorario[0].id, datas[0]],
+    ]);
+    const [antes, depois] = dias([datas[0], datas[2]]);
+    expect(antes).toMatchObject({ jaMarcadas: [semHorario[0].id] });
+    expect(depois.jaMarcadas).toEqual([t.id]);
+    expect(depois.turmaIds).not.toContain(t.id);
+    const repetido = { turmaId: b.turmas[1].id, data: datas[1] };
+    expect(
+      codigo(() =>
+        pedir('POST', '/thematic', { tema: '', provas: [], itens: [repetido, repetido] }),
+      ),
+    ).toBe('dados_invalidos');
   });
 
   it('o professor marca e muda o dia só nas próprias turmas', () => {
     const minha = turma('Teste Interchange 1');
     const outra = turma('Teste Interchange 3');
-    const daEscola = marcar([minha.id], somarDias(hoje, 1));
+    const daEscola = marcar([minha.id], diaAberto(1));
     entrar('professor');
     const p = pedir<PainelThematic>('GET', '/thematic');
     expect(p.turmas).toHaveLength(18);

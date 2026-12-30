@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   DadosThematic,
+  DiaThematic,
   FolhaThematic,
   NotaThematic,
   NovasThematics,
@@ -17,6 +18,7 @@ export class ThematicService {
   listar = () => firstValueFrom(this.http.get<PainelThematic>('/api/thematic'));
   daTurma = (id: number) =>
     firstValueFrom(this.http.get<ThematicsDaTurma>(`/api/thematic/turmas/${id}`));
+  dia = (data: string) => firstValueFrom(this.http.get<DiaThematic>(`/api/thematic/dias/${data}`));
   marcar = (d: NovasThematics) => firstValueFrom(this.http.post<object>('/api/thematic', d));
   folha = (id: number) => firstValueFrom(this.http.get<FolhaThematic>(`/api/thematic/${id}`));
   editar = (id: number, d: DadosThematic) =>

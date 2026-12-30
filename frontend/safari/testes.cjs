@@ -1220,6 +1220,11 @@ T['Thematic Class: dia, unidade e notas'] = async (f) => {
   await f.ok('lista');
   await f.foto('thematic-lista');
   await f.tocar('botao', 'Definir dias');
+  await f.escrever('Data', '2027-02-17', D);
+  await f.tocar('botao', 'Adicionar data');
+  await f.escrever('Data', '2027-02-18', D);
+  await f.tocar('botao', 'Adicionar data');
+  await f.tocar('botao', 'Marcar todas da lista');
   await f.ok('janela de dias');
   await f.foto('thematic-dias');
   await f.tocar('botao', 'Cancelar', D);

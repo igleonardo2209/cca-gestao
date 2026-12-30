@@ -559,6 +559,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Respostas da escola: uma Thematic Class pode dar a mesma nota em mais de uma unidade, e o professor também marca e muda o dia nas próprias turmas.
 - Direção, coordenação e secretaria marcam em qualquer turma. A secretaria não lança notas, como já era.
 - A soma vira uma avaliação comum em cada unidade escolhida. Ela só muda na Thematic Class; na tela de notas aparece pronta, com o caminho para lá. Recuperação continua na tela de notas.
+- "Definir dias" aceita várias datas e lista só as turmas com aula nelas. Turma com aula em mais de uma recebe a Thematic Class em uma só, escolhida na lista; sem escolha, vale a primeira. Turma sem horário cadastrado aparece à parte, porque o sistema não sabe em que dia ela tem aula: hoje são as 46 turmas da escola.
 - As unidades escolhidas juntas precisam dar os mesmos pontos. Se a unidade já tem outra nota de Thematic Class, vale a média, que é a regra de sempre para duas avaliações do mesmo critério, e a tela avisa.
 - Turma sem livro definido, ou com livro sem este critério (Pippa and Pop), aceita o dia, mas não a nota.
 - Com notas lançadas, não dá para apagar, passar para data futura ou trocar por unidade de outro valor. O sistema não descarta nota nem recuperação sem alguém pedir.

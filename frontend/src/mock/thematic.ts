@@ -3,6 +3,7 @@ import {
   AlunoThematic,
   CRITERIOS_THEMATIC,
   DadosThematic,
+  DiaThematic,
   ehThematic,
   FolhaThematic,
   MAX_TEMA,
@@ -19,6 +20,7 @@ import {
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { proximoId } from './acessos';
 import { diaSemAula } from './calendario';
+import { aulasNoDia } from './frequencia';
 import { Banco, permissoesDe, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import {
@@ -124,7 +126,10 @@ function painel(b: Banco, u: UsuarioSimulado): PainelThematic {
     .sort(porData);
   const turmas = turmasVisiveis(b, u)
     .filter((t) => podeMarcarEm(b, t, u))
-    .map(({ id, nome, emoji, idioma }) => ({ id, nome, emoji, idioma }))
+    .map(({ id, nome, emoji, idioma, horarios }) => ({
+      ...{ id, nome, emoji, idioma },
+      semHorario: !horarios.length,
+    }))
     .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
   return {
     podeMarcar: turmas.length > 0,
@@ -184,24 +189,43 @@ const conferirTema = (tema: string): string => {
   return tema.trim();
 };
 
+function dia(b: Banco, data: string, u: UsuarioSimulado): DiaThematic {
+  exigirValido(dataValida(data));
+  const comAula = diaLetivo(b, data)
+    ? turmasVisiveis(b, u).filter(
+        (t) =>
+          podeMarcarEm(b, t, u) &&
+          (!t.horarios.length || aulasNoDia(t, data).length > 0) &&
+          !diaSemAula(b, t, data),
+      )
+    : [];
+  const ja = new Set(b.thematics.filter((x) => x.data === data).map((x) => x.turmaId));
+  return {
+    data,
+    turmaIds: comAula.filter((t) => !ja.has(t.id)).map((t) => t.id),
+    jaMarcadas: comAula.filter((t) => ja.has(t.id)).map((t) => t.id),
+  };
+}
+
 function marcar(b: Banco, d: NovasThematics, u: UsuarioSimulado): object {
   const tema = conferirTema(d.tema);
-  const turmas = [...new Set(d.turmaIds)].map((id) => {
-    const t = turmasVisiveis(b, u).find((x) => x.id === id);
+  exigirValido(new Set(d.itens.map((x) => `${x.turmaId} ${x.data}`)).size === d.itens.length);
+  const novas = d.itens.map(({ turmaId, data }) => {
+    const t = turmasVisiveis(b, u).find((x) => x.id === turmaId);
     if (!t) throw new Falha(404, 'nao_encontrado');
     if (!podeMarcarEm(b, t, u)) throw new Falha(403, 'sem_permissao');
-    conferirDia(b, t, d.data);
-    return t;
+    conferirDia(b, t, data);
+    return { t, data };
   });
   // Turmas diferentes podem estar em livros diferentes: a unidade é escolhida em cada uma.
-  exigirValido(turmas.length > 0 && (turmas.length === 1 || !d.provas.length));
-  const provas = conferirUnidades(b, cicloNaData(turmas[0], d.data), d.provas);
-  for (const t of turmas)
+  exigirValido(novas.length > 0 && (novas.length === 1 || !d.provas.length));
+  const provas = conferirUnidades(b, cicloNaData(novas[0].t, novas[0].data), d.provas);
+  for (const { t, data } of novas)
     b.thematics.push({
       id: proximoId(b.thematics),
       turmaId: t.id,
       ciclo: null,
-      data: d.data,
+      data,
       tema,
       provas,
       notas: [],
@@ -336,6 +360,11 @@ export function rotasThematic(
     const t = turmasVisiveis(b, u).find((x) => x.id === Number(daTurmaUrl[1]));
     if (!t) throw new Falha(404, 'nao_encontrado');
     return daFicha(b, t, u);
+  }
+  const doDia = /^\/api\/thematic\/dias\/([\d-]+)$/.exec(url);
+  if (doDia && metodo === 'GET') {
+    exigir('thematic:marcar');
+    return dia(b, doDia[1], u);
   }
   const rota = /^\/api\/thematic(?:\/(\d+)(\/notas)?)?$/.exec(url);
   if (!rota) return undefined;
