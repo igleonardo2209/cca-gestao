@@ -412,6 +412,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Continuam em aberto: um substituto para quando ele não puder atender e o encarregado de dados (LGPD).
 
 ### D63 — Espacio Joven com pontos fixos
+- **Mudou na D90:** Libro de ejercicios e Participação não valem mais o mesmo, e não há mais meio ponto.
 - Escola, 29/12/2026. Em todas as unidades dos cinco livros: Thematic Class vale 20, e Libro de ejercicios e Participação ficam com metade cada um do que sobra. Ex.: prova de 58, 20, 11 e 11. Sobra ímpar dá meio ponto (4,5 e 4,5 na unidade 2 do A2.2).
 - O professor não divide mais, e as notas podem ser lançadas direto. Prova escrita, mínimo de 40% e média 60 não mudam.
 - Na demonstração, unidade que já tem nota em Thematic Class, Libro ou Participação fica com a divisão que o professor fez, para não mudar o boletim. Livro que a escola mexeu e notas finalizadas também ficam.
@@ -659,3 +660,8 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O aviso de solicitação não pode ser desligado nas notificações, como o de comunicado, porque alguém espera resposta.
 - **Limite da demonstração:** os dados ficam em um navegador só. O pedido feito em um computador não chega a outro; isso começa na Fase 7, com o servidor (D16).
 - No servidor: `GET/POST /api/solicitacoes`, `GET /api/solicitacoes/opcoes`, `GET /api/solicitacoes/{id}`, `PUT /{id}/situacao` e `POST /{id}/mensagens`.
+
+### D90 · Novos critérios dos livros de espanhol
+- Tabela enviada pela escola em 30/12/2026, para os cinco livros do Espacio Joven. Prova escrita, mínimo de 40%, Thematic Class 20 e média 60 não mudam.
+- O que sobra é repartido em números inteiros, com o Libro de ejercicios sempre valendo mais que a Participação: 22 vira 12 e 10; 13 vira 7 e 6. Os 30 conjuntos da tabela seguem essa conta, e um teste guarda a tabela inteira.
+- Turmas em andamento passam para os novos valores nas unidades em que Libro e Participação ainda não têm nota lançada. Unidade com nota fica como estava, para o boletim não mudar, assim como livro que a escola alterou e notas finalizadas. Nas turmas de teste, as notas são ajustadas na mesma proporção.

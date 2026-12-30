@@ -128,8 +128,8 @@ test('Espacio Joven já vem com todos os pontos, e dá para deixar o professor d
   await expect(prova.getByLabel('Prova escrita', { exact: true })).toHaveValue('58');
   await expect(prova.getByLabel('Mínimo em Prova escrita')).toHaveValue('23.2');
   await expect(prova.getByLabel('Thematic Class')).toHaveValue('20');
-  await expect(prova.getByLabel('Libro de ejercicios')).toHaveValue('11');
-  await expect(prova.getByLabel('Participação')).toHaveValue('11');
+  await expect(prova.getByLabel('Libro de ejercicios')).toHaveValue('12');
+  await expect(prova.getByLabel('Participação')).toHaveValue('10');
   await expect(prova).toContainText('100 de 100 pontos');
   for (const n of [2, 3, 4]) await criterio(page, n).getByLabel('O professor divide').check();
   await expect(prova).toContainText('42 para o professor dividir');

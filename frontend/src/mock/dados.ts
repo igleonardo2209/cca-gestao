@@ -52,6 +52,7 @@ import { comSolicitacoes, type SolicitacaoGravada } from './solicitacoes';
 import { comThematic, type ThematicGravada } from './thematic';
 import type { ReposicaoGravada } from './reposicoes';
 import type { AlteracaoGravada, AvaliacaoGravada, NotaGravada, ObservacaoGravada } from './notas';
+import { comCriteriosEspanhol } from './criterios-espanhol';
 import { notasIniciais } from './notas-iniciais';
 import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
@@ -176,7 +177,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 36;
+export const VERSAO_BANCO = 37;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -251,7 +252,10 @@ const PROVAS_ESPACIO: Record<string, number[]> = {
   'B1.2': [45, 46, 51, 56, 55, 50],
 };
 const MINIMO_ESPACIO = 0.4;
-/** Thematic class vale sempre 20. Libro de ejercicios e participação dividem igualmente o que sobra. */
+/**
+ * Thematic Class vale sempre 20. O que sobra vai para Libro de ejercicios e Participação, em números
+ * inteiros e com o libro sempre valendo mais: 22 vira 12 e 10; 13 vira 7 e 6 (escola, 30/12/2026).
+ */
 const THEMATIC_ESPACIO = 20;
 const espacio = (volume: string): Avaliacao => ({
   // Estes livros não têm prova oral.
@@ -262,10 +266,11 @@ const espacio = (volume: string): Avaliacao => ({
     criterio('Participação', 0),
   ]),
   porProva: PROVAS_ESPACIO[volume].map((prova) => {
-    const metade = (100 - prova - THEMATIC_ESPACIO) / 2;
+    const sobra = 100 - prova - THEMATIC_ESPACIO;
+    const libro = Math.floor(sobra / 2) + 1;
     return [
       { pontos: prova, minimo: Math.round(prova * MINIMO_ESPACIO * 100) / 100 },
-      ...[THEMATIC_ESPACIO, metade, metade].map((pontos) => ({ pontos, minimo: null })),
+      ...[THEMATIC_ESPACIO, libro, sobra - libro].map((pontos) => ({ pontos, minimo: null })),
     ];
   }),
 });
@@ -334,6 +339,7 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 34) comThematic(b);
   if (b.versao < 35) comPontosDaThematic(b);
   if (b.versao < 36) comSolicitacoes(b);
+  if (b.versao < 37) comCriteriosEspanhol(b, Object.keys(PROVAS_ESPACIO), espacio);
   b.versao = VERSAO_BANCO;
   return b;
 }

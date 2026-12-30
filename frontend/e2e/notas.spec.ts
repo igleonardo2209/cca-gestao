@@ -172,8 +172,8 @@ test('Espacio Joven: pontos fixos por unidade, sem divisão a fazer', async ({ p
   for (const [nome, ate] of [
     ['Prova escrita', '54'],
     ['Thematic Class', '20'],
-    ['Libro de ejercicios', '13'],
-    ['Participação', '13'],
+    ['Libro de ejercicios', '14'],
+    ['Participação', '12'],
   ])
     await expect(primeiro.locator('label').filter({ hasText: nome })).toContainText(`até ${ate}`);
   await semProblemas(page);

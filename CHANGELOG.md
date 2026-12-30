@@ -17,6 +17,9 @@
 - Novo visual: formulário em quadro, ícones nos campos, botão de olho para ver a senha e cargos em botões do mesmo tamanho.
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
+### Critérios dos livros de espanhol
+- Nova tabela da escola para o Espacio Joven: Libro de ejercicios vale um pouco mais que Participação, sempre em números inteiros.
+
 ### Solicitações
 - Novo cartão no dashboard e página própria para pedir impressão de prova, páginas do livro, material ou outra coisa à secretaria, à coordenação ou à direção.
 - Quem recebe é avisado com som, no sino e no cartão; o som pode ser desligado, e o botão toca o som ao ligar e ao desligar. Quem pediu acompanha a situação e troca mensagens no próprio pedido.

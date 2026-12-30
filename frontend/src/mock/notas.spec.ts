@@ -352,24 +352,25 @@ describe('notas na API simulada', () => {
     expect(chamar<Aluno>('GET', 'alunos/5').notas[0].chave).toBe('4');
   });
 
-  it('Espacio Joven: thematic class 20, e o resto metade para o libro e metade para a participação', () => {
+  it('Espacio Joven: os pontos de cada unidade são os da tabela da escola', () => {
     const linhas = (id: number) =>
       b.livros.find((l) => l.id === id)!.ativo!.porProva!.map((p) => p.map((v) => v.pontos));
-    expect(linhas(9)).toEqual([
-      [58, 20, 11, 11],
-      [67, 20, 6.5, 6.5],
-      [55, 20, 12.5, 12.5],
-      [40, 20, 20, 20],
-      [54, 20, 13, 13],
-      [47, 20, 16.5, 16.5],
-    ]);
-    expect(linhas(15)[1]).toEqual([71, 20, 4.5, 4.5]);
-    for (const id of [9, 14, 15, 16, 17])
-      for (const linha of linhas(id)) {
-        expect(linha.reduce((s, v) => s! + v!, 0)).toBe(100);
-        expect(linha[1]).toBe(20);
-        expect(linha[2]).toBe(linha[3]);
-      }
+    // Copiada da imagem enviada em 30/12/2026: prova, thematic, libro e participação.
+    const TABELA: [id: number, linhas: string][] = [
+      [9, '58 20 12 10, 67 20 7 6, 55 20 13 12, 40 20 21 19, 54 20 14 12, 47 20 17 16'],
+      [14, '62 20 10 8, 55 20 13 12, 53 20 14 13, 55 20 13 12, 55 20 13 12, 51 20 15 14'],
+      [15, '49 20 16 15, 71 20 5 4, 52 20 15 13, 44 20 19 17, 41 20 20 19, 51 20 15 14'],
+      [16, '43 20 19 18, 43 20 19 18, 49 20 16 15, 43 20 19 18, 44 20 19 17, 65 20 8 7'],
+      [17, '45 20 18 17, 46 20 18 16, 51 20 15 14, 56 20 13 11, 55 20 13 12, 50 20 16 14'],
+    ];
+    for (const [id, tabela] of TABELA) {
+      expect(
+        linhas(id)
+          .map((l) => l.join(' '))
+          .join(', '),
+      ).toBe(tabela);
+      for (const l of linhas(id)) expect(l.reduce((s, v) => s! + v!, 0)).toBe(100);
+    }
     entrar('direcao');
     expect(chamar('GET', 'turmas/5/notas/2').divisao).toBeNull();
   });
@@ -397,7 +398,7 @@ describe('notas na API simulada', () => {
       expect(livro(novo).ativo!.criterios.some((c) => c.livre)).toBe(false);
       const linhas = turma(novo).avaliacao!.porProva!.map((p) => p.map((v) => v.pontos));
       expect(linhas[0]).toEqual([58, 30, 12, 0]);
-      expect(linhas[1]).toEqual([67, 20, 6.5, 6.5]);
+      expect(linhas[1]).toEqual([67, 20, 7, 6]);
       expect(turma(novo).avaliacao!.versao).toBe(livro(novo).ativo!.versao);
       const depois = chamar('GET', 'turmas/5/notas/1');
       expect(depois.divisao).toBeNull();
