@@ -43,6 +43,17 @@ public abstract class ComServidor {
             RESET session_replication_role;
             """)
         .update();
+    // Os livros da escola vêm da migration; os testes só mexem nos que criam.
+    dono.sql(
+            """
+            SET session_replication_role = replica;
+            DELETE FROM criterio_prova WHERE esquema_id > 20;
+            DELETE FROM criterio WHERE esquema_id > 20;
+            DELETE FROM esquema_avaliacao WHERE id > 20;
+            DELETE FROM livro WHERE id > 22;
+            RESET session_replication_role;
+            """)
+        .update();
     for (Cargo c : Cargo.values()) ids.put(c, pessoa(c, c.name().toLowerCase()));
   }
 

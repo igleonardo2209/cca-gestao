@@ -1,0 +1,1500 @@
+{
+ "idiomas": [
+  {
+   "nome": "Inglês",
+   "niveis": [
+    "A1",
+    "A2",
+    "B1",
+    "B2",
+    "C1",
+    "C2"
+   ],
+   "ativo": true
+  },
+  {
+   "nome": "Espanhol",
+   "niveis": [
+    "A1",
+    "A2",
+    "B1",
+    "B2",
+    "C1",
+    "C2"
+   ],
+   "ativo": true
+  }
+ ],
+ "livros": [
+  {
+   "id": 1,
+   "nome": "Interchange Intro",
+   "colecao": "Interchange",
+   "idioma": "Inglês",
+   "nivel": "A1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 2,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 16,
+    "unidadesPorProva": 2,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 25,
+      "minimo": 16
+     },
+     {
+      "nome": "Prova oral",
+      "pontos": 25,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 15,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 15,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 2,
+   "nome": "Interchange 1",
+   "colecao": "Interchange",
+   "idioma": "Inglês",
+   "nivel": "A2",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 3,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 16,
+    "unidadesPorProva": 2,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 25,
+      "minimo": 16
+     },
+     {
+      "nome": "Prova oral",
+      "pontos": 25,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 15,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 15,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 3,
+   "nome": "Interchange 2",
+   "colecao": "Interchange",
+   "idioma": "Inglês",
+   "nivel": "B1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 4,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 16,
+    "unidadesPorProva": 2,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 25,
+      "minimo": 16
+     },
+     {
+      "nome": "Prova oral",
+      "pontos": 25,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 15,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 15,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 4,
+   "nome": "Interchange 3",
+   "colecao": "Interchange",
+   "idioma": "Inglês",
+   "nivel": "B1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 5,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 16,
+    "unidadesPorProva": 2,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 25,
+      "minimo": 16
+     },
+     {
+      "nome": "Prova oral",
+      "pontos": 25,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 15,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 15,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 5,
+   "nome": "Passages 1",
+   "colecao": "Passages",
+   "idioma": "Inglês",
+   "nivel": "B2",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 6,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 12,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 50,
+      "minimo": 20
+     },
+     {
+      "nome": "Prova oral",
+      "pontos": 25,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 10,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 10,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 5,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 6,
+   "nome": "Passages 2",
+   "colecao": "Passages",
+   "idioma": "Inglês",
+   "nivel": "C1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 12,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 50,
+      "minimo": 20
+     },
+     {
+      "nome": "Prova oral",
+      "pontos": 25,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 10,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 10,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 5,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 7,
+   "nome": "Guess What I",
+   "colecao": "Guess What",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 10,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 8,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 20,
+      "minimo": 8
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 30,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 30,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 20,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 10,
+   "nome": "Guess What II",
+   "colecao": "Guess What",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 11,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 8,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 20,
+      "minimo": 8
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 30,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 30,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 20,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 11,
+   "nome": "Guess What III",
+   "colecao": "Guess What",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 8,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 20,
+      "minimo": 8
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 30,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 30,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 20,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 8,
+   "nome": "Global Changer Starter",
+   "colecao": "Global Changer",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 12,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 8,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 60,
+      "minimo": 24
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 10,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 20,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 10,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 12,
+   "nome": "Global Changer I",
+   "colecao": "Global Changer",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 13,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 8,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 60,
+      "minimo": 24
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 10,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 20,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 10,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 13,
+   "nome": "Global Changer II",
+   "colecao": "Global Changer",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 8,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 60,
+      "minimo": 24
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 10,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 20,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 10,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 9,
+   "nome": "Espacio Joven A1",
+   "colecao": "Espacio Joven",
+   "idioma": "Espanhol",
+   "nivel": "A1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 14,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 6,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Libro de ejercicios",
+      "pontos": 0,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 0,
+      "minimo": null
+     }
+    ],
+    "porProva": [
+     [
+      {
+       "pontos": 58,
+       "minimo": 23.2
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      },
+      {
+       "pontos": 10,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 67,
+       "minimo": 26.8
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 7,
+       "minimo": null
+      },
+      {
+       "pontos": 6,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 55,
+       "minimo": 22
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 40,
+       "minimo": 16
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 21,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 54,
+       "minimo": 21.6
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 14,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 47,
+       "minimo": 18.8
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 17,
+       "minimo": null
+      },
+      {
+       "pontos": 16,
+       "minimo": null
+      }
+     ]
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 14,
+   "nome": "Espacio Joven A2.1",
+   "colecao": "Espacio Joven",
+   "idioma": "Espanhol",
+   "nivel": "A2",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 15,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 6,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Libro de ejercicios",
+      "pontos": 0,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 0,
+      "minimo": null
+     }
+    ],
+    "porProva": [
+     [
+      {
+       "pontos": 62,
+       "minimo": 24.8
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 10,
+       "minimo": null
+      },
+      {
+       "pontos": 8,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 55,
+       "minimo": 22
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 53,
+       "minimo": 21.2
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 14,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 55,
+       "minimo": 22
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 55,
+       "minimo": 22
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 51,
+       "minimo": 20.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 15,
+       "minimo": null
+      },
+      {
+       "pontos": 14,
+       "minimo": null
+      }
+     ]
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 15,
+   "nome": "Espacio Joven A2.2",
+   "colecao": "Espacio Joven",
+   "idioma": "Espanhol",
+   "nivel": "A2",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 16,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 6,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Libro de ejercicios",
+      "pontos": 0,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 0,
+      "minimo": null
+     }
+    ],
+    "porProva": [
+     [
+      {
+       "pontos": 49,
+       "minimo": 19.6
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 16,
+       "minimo": null
+      },
+      {
+       "pontos": 15,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 71,
+       "minimo": 28.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 5,
+       "minimo": null
+      },
+      {
+       "pontos": 4,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 52,
+       "minimo": 20.8
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 15,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 44,
+       "minimo": 17.6
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      },
+      {
+       "pontos": 17,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 41,
+       "minimo": 16.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 51,
+       "minimo": 20.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 15,
+       "minimo": null
+      },
+      {
+       "pontos": 14,
+       "minimo": null
+      }
+     ]
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 16,
+   "nome": "Espacio Joven B1.1",
+   "colecao": "Espacio Joven",
+   "idioma": "Espanhol",
+   "nivel": "B1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 17,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 6,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Libro de ejercicios",
+      "pontos": 0,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 0,
+      "minimo": null
+     }
+    ],
+    "porProva": [
+     [
+      {
+       "pontos": 43,
+       "minimo": 17.2
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      },
+      {
+       "pontos": 18,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 43,
+       "minimo": 17.2
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      },
+      {
+       "pontos": 18,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 49,
+       "minimo": 19.6
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 16,
+       "minimo": null
+      },
+      {
+       "pontos": 15,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 43,
+       "minimo": 17.2
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      },
+      {
+       "pontos": 18,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 44,
+       "minimo": 17.6
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 19,
+       "minimo": null
+      },
+      {
+       "pontos": 17,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 65,
+       "minimo": 26
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 8,
+       "minimo": null
+      },
+      {
+       "pontos": 7,
+       "minimo": null
+      }
+     ]
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 17,
+   "nome": "Espacio Joven B1.2",
+   "colecao": "Espacio Joven",
+   "idioma": "Espanhol",
+   "nivel": "B1",
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 6,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Prova escrita",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Thematic Class",
+      "pontos": 0,
+      "minimo": null
+     },
+     {
+      "nome": "Libro de ejercicios",
+      "pontos": 0,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Participação",
+      "pontos": 0,
+      "minimo": null
+     }
+    ],
+    "porProva": [
+     [
+      {
+       "pontos": 45,
+       "minimo": 18
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 18,
+       "minimo": null
+      },
+      {
+       "pontos": 17,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 46,
+       "minimo": 18.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 18,
+       "minimo": null
+      },
+      {
+       "pontos": 16,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 51,
+       "minimo": 20.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 15,
+       "minimo": null
+      },
+      {
+       "pontos": 14,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 56,
+       "minimo": 22.4
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      },
+      {
+       "pontos": 11,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 55,
+       "minimo": 22
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 13,
+       "minimo": null
+      },
+      {
+       "pontos": 12,
+       "minimo": null
+      }
+     ],
+     [
+      {
+       "pontos": 50,
+       "minimo": 20
+      },
+      {
+       "pontos": 20,
+       "minimo": null
+      },
+      {
+       "pontos": 16,
+       "minimo": null
+      },
+      {
+       "pontos": 14,
+       "minimo": null
+      }
+     ]
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 18,
+   "nome": "Pippa and Pop I",
+   "colecao": "Pippa and Pop",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 19,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 9,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Participação",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Comportamento",
+      "pontos": 40,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 30,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Atividade extra",
+      "pontos": 10,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 19,
+   "nome": "Pippa and Pop II",
+   "colecao": "Pippa and Pop",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": 20,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 9,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Participação",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Comportamento",
+      "pontos": 40,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 30,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Atividade extra",
+      "pontos": 10,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 20,
+   "nome": "Pippa and Pop III",
+   "colecao": "Pippa and Pop",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "INFANTIL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": true,
+   "ativo": {
+    "versao": 1,
+    "unidades": 9,
+    "unidadesPorProva": 1,
+    "mediaMinima": 60,
+    "criterios": [
+     {
+      "nome": "Participação",
+      "pontos": 20,
+      "minimo": null
+     },
+     {
+      "nome": "Comportamento",
+      "pontos": 40,
+      "minimo": null
+     },
+     {
+      "nome": "Workbook",
+      "pontos": 30,
+      "minimo": null,
+      "tarefas": true
+     },
+     {
+      "nome": "Atividade extra",
+      "pontos": 10,
+      "minimo": null
+     }
+    ]
+   },
+   "rascunho": null
+  },
+  {
+   "id": 21,
+   "nome": "Livro a definir",
+   "colecao": "Livro a definir",
+   "idioma": "Inglês",
+   "nivel": null,
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": false,
+   "ativo": null,
+   "rascunho": null
+  },
+  {
+   "id": 22,
+   "nome": "Livro a definir",
+   "colecao": "Livro a definir",
+   "idioma": "Espanhol",
+   "nivel": null,
+   "publico": "GERAL",
+   "editora": "",
+   "descricao": "",
+   "paginas": null,
+   "proximoId": null,
+   "disponivel": false,
+   "ativo": null,
+   "rascunho": null
+  }
+ ]
+}

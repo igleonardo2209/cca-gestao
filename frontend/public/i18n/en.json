@@ -2207,6 +2207,7 @@
     "c_descricao": "Description",
     "c_paginas": "Pages",
     "c_proximoId": "Next book",
+    "c_proximo": "Next book",
     "c_disponivel": "Available",
     "c_rascunho": "Assessment draft",
     "c_livroId": "Book",

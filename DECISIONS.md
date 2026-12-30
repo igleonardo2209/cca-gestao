@@ -700,3 +700,9 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - **Conta da TV:** tem uma linha própria em `colaborador`, do tipo `PAINEL`, só para ter nome e número. Não aparece entre as pessoas da equipe, não vira conta de pessoa e nem o contrário. No servidor, até as rotas que só pedem entrada a recusam, menos ver a sessão e sair.
 - O cookie da TV dura até 180 dias, para ela voltar sozinha depois de desligada. O das pessoas some ao fechar o navegador.
 - A primeira migration foi ajustada em vez de ganhar outra, porque nenhum banco oficial existe ainda. Depois da primeira instalação, toda mudança é uma migration nova.
+
+### D95 — Livros e avaliação no servidor
+- Os 22 livros, a sequência e os critérios que a escola já aprovou entram junto com o banco (`V2__catalogo.sql`). Um teste de cada lado confere que são iguais aos das telas (`livros-das-telas.json`).
+- Uma avaliação em uso nunca é reescrita: mudar cria outra versão, e a turma segue com a que tinha.
+- O banco também recusa prova que não soma 100, mesmo que o programa erre. Com critério livre, precisa sobrar o que o professor dividir.
+- A troca do idioma de um livro em uso e os PDFs entram com os módulos de turmas e de arquivos.
