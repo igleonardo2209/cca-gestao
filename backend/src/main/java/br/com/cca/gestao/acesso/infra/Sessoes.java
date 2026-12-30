@@ -28,6 +28,11 @@ public class Sessoes {
   /** Mesmo em uso, a sessão termina e a pessoa entra de novo. */
   private static final Duration MAXIMO = Duration.ofHours(12);
 
+  /** Na TV ninguém entra de novo toda manhã: só cai se ficar um mês desligada (D71). */
+  public static final Duration MAXIMO_TV = Duration.ofDays(180);
+
+  private static final Duration PARADA_TV = Duration.ofDays(30);
+
   private static final Duration VALIDADE_CODIGO = Duration.ofMinutes(5);
 
   /** Evita uma gravação por pedido. */
@@ -38,8 +43,10 @@ public class Sessoes {
       SELECT s.id, u.colaborador_id, c.nome, u.cargo, s.aparelho, s.inicio, s.ultimo_uso
       FROM sessao s JOIN usuario u ON u.id = s.usuario_id JOIN colaborador c ON c.id = u.colaborador_id
       WHERE NOT s.pendente
-        AND s.ultimo_uso > now() - make_interval(mins => :minutos)
-        AND s.inicio > now() - interval '12 hours'
+        AND s.ultimo_uso > now() - CASE WHEN u.cargo = 'PAINEL' THEN interval '30 days'
+          ELSE make_interval(mins => :minutos) END
+        AND s.inicio > now() - CASE WHEN u.cargo = 'PAINEL' THEN interval '180 days'
+          ELSE interval '12 hours' END
         AND u.ativo AND c.ativo
       """;
 
@@ -103,9 +110,11 @@ public class Sessoes {
     if (achada.isEmpty()) return Optional.empty();
     Linha s = achada.get();
     Instant agora = Instant.now();
+    boolean tv = s.quem.cargo() == Cargo.PAINEL;
+    Duration parada = tv ? PARADA_TV : Duration.ofMinutes(regras.sessaoMinutos());
     boolean vencida =
-        s.ultimo.isBefore(agora.minus(Duration.ofMinutes(regras.sessaoMinutos())))
-            || s.inicio.isBefore(agora.minus(MAXIMO));
+        s.ultimo.isBefore(agora.minus(parada))
+            || s.inicio.isBefore(agora.minus(tv ? MAXIMO_TV : MAXIMO));
     if (vencida || !s.liberado) {
       if (fechar(s.quem.sessaoId()) && vencida) acessos.anotar(Evento.EXPIROU, s.quem.id(), de);
       return Optional.empty();
@@ -153,7 +162,7 @@ public class Sessoes {
   public void encerrarTodas(long usuarioId, long menos) {
     encerrar(
         """
-        DELETE FROM sessao WHERE usuario_id = :a AND id <> :b
+        DELETE FROM sessao s WHERE usuario_id = :a AND id <> :b
         """,
         usuarioId,
         menos,
@@ -164,7 +173,7 @@ public class Sessoes {
   public boolean encerrarUma(long sessaoId, long usuarioId) {
     return encerrar(
             """
-            DELETE FROM sessao WHERE id = :a AND :b IN (0, usuario_id) AND NOT pendente
+            DELETE FROM sessao s WHERE id = :a AND :b IN (0, usuario_id) AND NOT pendente
             """,
             sessaoId,
             usuarioId,
@@ -177,9 +186,12 @@ public class Sessoes {
   public void limparVencidas() {
     encerrar(
         """
-        DELETE FROM sessao WHERE inicio < now() - make_interval(hours => :a::int)
-          OR ultimo_uso < now() - make_interval(mins => :b::int)
-          OR (pendente AND inicio < now() - interval '5 minutes')
+        DELETE FROM sessao s USING usuario u WHERE u.id = s.usuario_id AND (
+          s.inicio < now() - CASE WHEN u.cargo = 'PAINEL' THEN interval '180 days'
+            ELSE make_interval(hours => :a::int) END
+          OR s.ultimo_uso < now() - CASE WHEN u.cargo = 'PAINEL' THEN interval '30 days'
+            ELSE make_interval(mins => :b::int) END
+          OR (s.pendente AND s.inicio < now() - interval '5 minutes'))
         """,
         MAXIMO.toHours(),
         configuracoes.seguranca().sessaoMinutos(),
@@ -215,7 +227,7 @@ public class Sessoes {
             "WITH fora AS ("
                 + apagar
                 + """
-                 RETURNING usuario_id, aparelho, ip, pendente)
+                 RETURNING s.usuario_id, s.aparelho, s.ip, s.pendente)
                 INSERT INTO acesso_log (usuario_id, evento, aparelho, ip)
                 SELECT usuario_id, :evento, aparelho, ip FROM fora WHERE NOT pendente
                 """)
@@ -238,6 +250,7 @@ public class Sessoes {
                 Alcance.valueOf(r.getString("alcance")),
                 List.of((String[]) r.getArray("permissoes").getArray())),
             Usuario.trocaPendente(
+                    cargo,
                     r.getBoolean("provisoria"),
                     r.getTimestamp("senha_desde").toInstant(),
                     senhaValidade)

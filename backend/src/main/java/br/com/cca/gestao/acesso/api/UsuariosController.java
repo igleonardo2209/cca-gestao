@@ -7,8 +7,8 @@ import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.Exige;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,15 +24,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class UsuariosController {
   private static final String VER = "usuarios:ver";
-  private static final String EMAIL = "\\s*[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\s*";
 
   record Novo(
       @NotNull Long colaboradorId,
-      @NotNull @Size(max = 254) @Pattern(regexp = EMAIL) String email,
+      @NotNull @Size(max = 254) String email,
       @NotNull Cargo cargo) {}
 
-  record Dados(
-      @NotNull @Size(max = 254) @Pattern(regexp = EMAIL) String email, @NotNull Cargo cargo) {}
+  /** Na conta da TV, {@code email} é o nome de usuário. */
+  record NovoPainel(
+      @NotBlank @Size(max = 60) String nome, @NotNull @Size(max = 254) String email) {}
+
+  record Dados(@NotNull @Size(max = 254) String email, @NotNull Cargo cargo) {}
 
   record Situacao(@NotNull Boolean ativo) {}
 
@@ -63,6 +65,13 @@ class UsuariosController {
   @PostMapping("/api/usuarios")
   Usuarios.ComSenha criar(@AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody Novo n) {
     return usuarios.criar(n.colaboradorId(), n.email(), n.cargo(), quem);
+  }
+
+  @Exige(VER)
+  @PostMapping("/api/usuarios/tv")
+  Usuarios.ComSenha criarPainel(
+      @AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody NovoPainel n) {
+    return usuarios.criarPainel(n.nome(), n.email(), quem);
   }
 
   @Exige(VER)

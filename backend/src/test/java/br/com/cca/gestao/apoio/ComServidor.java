@@ -48,7 +48,7 @@ public abstract class ComServidor {
 
   /** Cria a pessoa e o acesso, já com senha definitiva. Devolve o número do cadastro. */
   protected long pessoa(Cargo cargo, String nome) {
-    long id = semAcesso(nome, cargo == Cargo.PROFESSOR ? "PROFESSOR" : "FUNCIONARIO", cargo.name());
+    long id = semAcesso(nome, cargo.daAula() ? "PROFESSOR" : cargo == Cargo.PAINEL ? "PAINEL" : "FUNCIONARIO", cargo.name());
     dono.sql(
             """
             INSERT INTO usuario (colaborador_id, cargo, email, senha_hash, senha_desde, provisoria,
@@ -56,9 +56,14 @@ public abstract class ComServidor {
             VALUES (?, ?, ?, ?, now(), false,
               '{"idioma":"pt-BR","tema":"claro","tamanhoTexto":100,"menuRecolhido":false,"tutorialVisto":true}')
             """)
-        .params(id, cargo.name(), nome + "@teste.local", HASH)
+        .params(id, cargo.name(), conta(nome, cargo), HASH)
         .update();
     return id;
+  }
+
+  /** A TV entra com nome de usuário. */
+  private static String conta(String nome, Cargo cargo) {
+    return cargo == Cargo.PAINEL ? nome : nome + "@teste.local";
   }
 
   protected long semAcesso(String nome, String tipo, String cargo) {
@@ -81,12 +86,16 @@ public abstract class ComServidor {
   }
 
   protected Cliente como(Cargo cargo) {
-    return como(cargo.name().toLowerCase());
+    return entrarComo(conta(cargo.name().toLowerCase(), cargo));
   }
 
   protected Cliente como(String nome) {
+    return entrarComo(nome + "@teste.local");
+  }
+
+  private Cliente entrarComo(String email) {
     Cliente c = navegador();
-    assertThat(c.entrar(nome + "@teste.local", SENHA).status()).isEqualTo(200);
+    assertThat(c.entrar(email, SENHA).status()).isEqualTo(200);
     return c;
   }
 

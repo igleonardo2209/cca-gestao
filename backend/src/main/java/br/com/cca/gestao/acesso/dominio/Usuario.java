@@ -80,7 +80,8 @@ public class Usuario implements Auditavel {
     this.colaboradorId = colaboradorId;
     this.cargo = cargo;
     this.email = email;
-    definirSenha(senhaHash, true);
+    // A da TV já é definitiva: ninguém a trocaria na recepção (D71).
+    definirSenha(senhaHash, cargo != Cargo.PAINEL);
   }
 
   /** Na quinta vez seguida, bloqueia. Devolve se bloqueou agora. */
@@ -112,10 +113,12 @@ public class Usuario implements Auditavel {
   }
 
   public Troca trocaPendente(int validadeEmDias) {
-    return trocaPendente(provisoria, senhaDesde, validadeEmDias);
+    return trocaPendente(cargo, provisoria, senhaDesde, validadeEmDias);
   }
 
-  public static Troca trocaPendente(boolean provisoria, Instant desde, int validadeEmDias) {
+  public static Troca trocaPendente(
+      Cargo cargo, boolean provisoria, Instant desde, int validadeEmDias) {
+    if (cargo == Cargo.PAINEL) return null;
     if (provisoria) return Troca.PROVISORIA;
     boolean vencida =
         validadeEmDias > 0 && !Instant.now().isBefore(desde.plus(Duration.ofDays(validadeEmDias)));

@@ -4,44 +4,60 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Pattern;
+import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
-/** As telas e o servidor precisam falar das mesmas permissões. */
+/**
+ * As telas e o servidor precisam falar das mesmas permissões. O arquivo é conferido dos dois lados:
+ * aqui e em {@code frontend/src/mock/contrato.spec.ts}.
+ */
 class CatalogoTest {
-  @Test
-  void igualAoDasTelas() throws Exception {
-    String ts = Files.readString(Path.of("../frontend/src/app/features/usuarios/modelos.ts"));
-    ts = ts.substring(ts.indexOf("export const CATALOGO"), ts.indexOf("export const PERMISSOES"));
-    var m =
-        Pattern.compile("ver\\('(\\w+)'(.*?)\\)[,)]|\\{ codigo: '([\\w:]+)'([^}]*)}").matcher(ts);
-    List<String> telas = new ArrayList<>();
-    while (m.find()) {
-      String resto = m.group(1) == null ? m.group(4) : m.group(2);
-      telas.add(
-          descrever(
-              m.group(1) == null ? m.group(3) : m.group(1) + ":ver",
-              resto.matches(".*\\bT\\b.*"),
-              resto.contains("TODAS"),
-              !resto.contains("somente")
-                  ? "todos"
-                  : resto.contains("COORDENACAO") ? "coord" : "direcao"));
-    }
-    List<String> servidor =
-        Permissoes.CATALOGO.stream()
-            .map(p ->
-                descrever(
-                    p.codigo(),
-                    p.porTurma(),
-                    p.todasTurmas(),
-                    p.somente() == null ? "todos" : p.somente().isEmpty() ? "direcao" : "coord"))
-            .toList();
-    assertThat(servidor).hasSize(39).isEqualTo(telas);
+  private static JsonNode telas() throws Exception {
+    return new JsonMapper()
+        .readTree(Files.readString(Path.of("src/test/resources/permissoes-das-telas.json")));
   }
 
-  private static String descrever(String codigo, boolean porTurma, boolean todas, String somente) {
-    return codigo + " " + porTurma + " " + todas + " " + somente;
+  @Test
+  void igualAoDasTelas() throws Exception {
+    JsonNode catalogo = telas().path("catalogo");
+    assertThat(catalogo).hasSize(Permissoes.CATALOGO.size());
+    for (int i = 0; i < catalogo.size(); i++) {
+      JsonNode t = catalogo.get(i);
+      var somente = new TreeSet<Cargo>();
+      t.path("somente").forEach(c -> somente.add(Cargo.valueOf(c.asString())));
+      Permissao p = Permissoes.CATALOGO.get(i);
+      assertThat(p.codigo()).isEqualTo(t.path("codigo").asString());
+      assertThat(p.porTurma()).as(p.codigo()).isEqualTo(t.path("porTurma").asBoolean(false));
+      assertThat(p.todasTurmas()).as(p.codigo()).isEqualTo(t.path("todasTurmas").asBoolean(false));
+      assertThat(p.requer()).as(p.codigo()).isEqualTo(t.path("requer").asString(null));
+      if (t.has("somente")) assertThat(p.somente()).as(p.codigo()).isEqualTo(somente);
+      else assertThat(p.somente()).as(p.codigo()).isNull();
+    }
+  }
+
+  @Test
+  void oPontoDePartidaDeCadaCargoCabeNele() throws Exception {
+    for (var c : telas().path("padrao").properties()) {
+      var dadas = new TreeSet<String>();
+      c.getValue().path("permissoes").forEach(p -> dadas.add(p.asString()));
+      var alcance = Alcance.valueOf(c.getValue().path("alcance").asString());
+      for (String p : dadas)
+        assertThat(Permissoes.achar(p).orElseThrow().cabe(Cargo.valueOf(c.getKey()), alcance, dadas))
+            .as(c.getKey() + " " + p)
+            .isTrue();
+    }
+  }
+
+  @Test
+  void quemCoordenaEDaAulaSoFazChamadaNasPropriasTurmas() {
+    var p =
+        Permissoes.expandir(
+            Cargo.COORDENACAO_PROFESSOR,
+            Alcance.TODOS,
+            java.util.List.of("frequencia:ver", "chamada:registrar"));
+    assertThat(p).containsEntry("frequencia:ver", Alcance.TODOS);
+    assertThat(p).containsEntry("chamada:registrar", Alcance.PROPRIAS_TURMAS);
   }
 }

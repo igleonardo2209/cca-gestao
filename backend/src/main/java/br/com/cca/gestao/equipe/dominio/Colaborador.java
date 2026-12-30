@@ -16,11 +16,17 @@ import jakarta.persistence.Version;
 public class Colaborador implements Auditavel {
   public enum Tipo {
     PROFESSOR,
-    FUNCIONARIO;
+    FUNCIONARIO,
+    /** A TV da recepção (D71): usa a mesma tabela para ter nome e número, mas não é da equipe. */
+    PAINEL;
 
     /** Como as telas e os endereços chamam. */
     public String rota() {
-      return this == PROFESSOR ? "professores" : "funcionarios";
+      return switch (this) {
+        case PROFESSOR -> "professores";
+        case FUNCIONARIO -> "funcionarios";
+        case PAINEL -> null;
+      };
     }
   }
 
@@ -85,6 +91,9 @@ public class Colaborador implements Auditavel {
 
   @Override
   public Registro registro() {
+    if (tipo == Tipo.PAINEL)
+      return new Registro(
+          "usuarios", "colaborador", id.toString(), "equipe", id, "", "/usuarios/" + id);
     return new Registro(
         tipo.rota(), "colaborador", id.toString(), "equipe", id, "", "/" + tipo.rota() + "/" + id);
   }

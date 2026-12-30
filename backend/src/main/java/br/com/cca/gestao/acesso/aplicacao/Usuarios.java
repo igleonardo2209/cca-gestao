@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,6 +71,9 @@ public class Usuarios {
     }
   }
 
+  private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
+  private static final Pattern USUARIO = Pattern.compile("[a-z0-9][a-z0-9._-]{3,29}");
+
   private final UsuarioRepository usuarios;
   private final PerfilRepository perfis;
   private final Equipe equipe;
@@ -121,20 +125,33 @@ public class Usuarios {
   }
 
   public ComSenha criar(long colaboradorId, String email, Cargo cargo, UsuarioAtual quem) {
+    Falha.exigir(cargo != Cargo.PAINEL);
     Pessoa p = equipe.achar(colaboradorId).filter(Pessoa::ativo).orElseThrow(Falha::invalido);
     Falha.exigir(usuarios.findByColaboradorId(colaboradorId).isEmpty());
-    String limpo = conferirEmail(email, null);
+    String limpo = conferirEmail(email, cargo, null);
     conferirCargo(p, cargo);
+    return criarConta(p, limpo, cargo, quem);
+  }
+
+  /** Conta da TV da recepção: entra com um nome de usuário e não é de nenhuma pessoa (D71). */
+  public ComSenha criarPainel(String nome, String usuario, UsuarioAtual quem) {
+    String limpo = conferirEmail(usuario, Cargo.PAINEL, null);
+    return criarConta(equipe.cadastrarPainel(nome.trim()), limpo, Cargo.PAINEL, quem);
+  }
+
+  private ComSenha criarConta(Pessoa p, String email, Cargo cargo, UsuarioAtual quem) {
     String senha = Senhas.provisoria();
     Usuario u =
-        usuarios.saveAndFlush(new Usuario(colaboradorId, cargo, limpo, senhas.resumir(senha)));
+        usuarios.saveAndFlush(new Usuario(p.id(), cargo, email, senhas.resumir(senha)));
     anotar(u, quem, "ACESSO_CRIADO", Map.of("cargo", cargo.name()));
     return new ComSenha(completo(u, quem), senha);
   }
 
   public Completo alterar(long id, String email, Cargo cargo, UsuarioAtual quem) {
     Usuario u = travar(id);
-    String limpo = conferirEmail(email, u);
+    // A conta da TV não vira conta de pessoa, nem o contrário.
+    Falha.exigir((cargo == Cargo.PAINEL) == (u.cargo() == Cargo.PAINEL));
+    String limpo = conferirEmail(email, cargo, u);
     if (cargo != u.cargo()) {
       impedirProprio(u, quem);
       conferirCargo(pessoa(u), cargo);
@@ -174,7 +191,7 @@ public class Usuarios {
     Usuario u = travar(id);
     impedirProprio(u, quem);
     String senha = Senhas.provisoria();
-    u.definirSenha(senhas.resumir(senha), true);
+    u.definirSenha(senhas.resumir(senha), u.cargo() != Cargo.PAINEL);
     u.desbloquear();
     sessoes.encerrarTodas(u.id(), 0);
     anotar(u, quem, "ACESSO_SENHA", Map.of());
@@ -201,20 +218,22 @@ public class Usuarios {
     return equipe.achar(u.colaboradorId()).orElseThrow();
   }
 
-  private String conferirEmail(String email, Usuario atual) {
+  private String conferirEmail(String email, Cargo cargo, Usuario atual) {
+    boolean tv = cargo == Cargo.PAINEL;
     String limpo = email.trim().toLowerCase(Locale.ROOT);
+    Falha.exigir((tv ? USUARIO : EMAIL).matcher(limpo).matches());
     boolean usado =
         usuarios
             .findByEmail(limpo)
             .filter(x -> atual == null || !x.id().equals(atual.id()))
             .isPresent();
-    if (usado) throw new Falha(409, "email_em_uso");
+    if (usado) throw new Falha(409, tv ? "usuario_em_uso" : "email_em_uso");
     return limpo;
   }
 
-  /** O professor só enxerga as turmas que são dele: o cargo depende do cadastro de professor. */
+  /** Quem dá aula chega às turmas dele pela ficha: o cargo depende do cadastro de professor. */
   private static void conferirCargo(Pessoa p, Cargo cargo) {
-    if (cargo == Cargo.PROFESSOR && !p.professor()) throw new Falha(409, "cargo_exige_professor");
+    if (cargo.daAula() && !p.professor()) throw new Falha(409, "cargo_exige_professor");
   }
 
   private static void impedirProprio(Usuario u, UsuarioAtual quem) {
@@ -237,6 +256,7 @@ public class Usuarios {
     if (p.professor()) return Cargo.PROFESSOR;
     return switch (p.cargo()) {
       case "COORDENACAO" -> Cargo.COORDENACAO;
+      case "COORDENACAO_PROFESSOR" -> Cargo.COORDENACAO_PROFESSOR;
       case "SECRETARIA" -> Cargo.SECRETARIA;
       default -> null;
     };

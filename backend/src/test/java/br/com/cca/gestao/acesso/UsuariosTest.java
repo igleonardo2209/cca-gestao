@@ -172,4 +172,84 @@ class UsuariosTest extends ComServidor {
         .isEqualTo(400);
     assertThat(c.get("/api/permissoes/DIRECAO").status()).isEqualTo(404);
   }
+
+  @Test
+  void aConfiguracaoInicialEAMesmaDasTelas() throws Exception {
+    var telas =
+        Cliente.JSON.readTree(
+            java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/test/resources/permissoes-das-telas.json")));
+    Cliente c = como(Cargo.DIRECAO);
+    for (Cargo cargo : Cargo.values()) {
+      var r = c.get("/api/permissoes/" + cargo);
+      if (!cargo.editavel()) {
+        assertThat(r.status()).as(cargo.name()).isEqualTo(404);
+        continue;
+      }
+      var esperado = telas.path("padrao").path(cargo.name());
+      assertThat(r.corpo().path("padrao")).as(cargo.name()).isEqualTo(esperado);
+      assertThat(r.corpo().path("permissoes")).isEqualTo(esperado.path("permissoes"));
+      assertThat(r.corpo().path("alcance")).isEqualTo(esperado.path("alcance"));
+    }
+  }
+
+  @Test
+  void aTvSoAlcancaATelaDelaENaoVence() {
+    Cliente c = como(Cargo.DIRECAO);
+    var novo = Map.of("nome", " TV da recepção ", "email", " RecepcaoCCA ");
+    var r = c.pedir("POST", "/api/usuarios/tv", novo);
+    assertThat(r.status()).isEqualTo(200);
+    var u = r.corpo().path("usuario");
+    assertThat(u.path("nome").asString()).isEqualTo("TV da recepção");
+    assertThat(u.path("email").asString()).isEqualTo("recepcaocca");
+    assertThat(u.path("tipo").isNull()).isTrue();
+    assertThat(u.path("provisoria").asBoolean()).isFalse();
+    assertThat(c.pedir("POST", "/api/usuarios/tv", novo).codigo()).isEqualTo("usuario_em_uso");
+    assertThat(
+            c.pedir("POST", "/api/usuarios/tv", Map.of("nome", "TV", "email", "a@b.co")).status())
+        .isEqualTo(400);
+
+    Cliente tv = navegador();
+    var entrou = tv.entrar("recepcaocca", r.corpo().path("senha").asString());
+    assertThat(entrou.corpo().path("permissoes").propertyNames()).containsExactly("tv:exibir");
+    assertThat(entrou.corpo().path("trocarSenha").isNull()).isTrue();
+    assertThat(entrou.http().headers().allValues("Set-Cookie").toString()).contains("Max-Age=1555");
+    assertThat(tv.get("/api/conta/seguranca").codigo()).isEqualTo("sem_permissao");
+    dono.sql(
+            "UPDATE sessao SET inicio = now() - interval '100 days', ultimo_uso = now() - interval"
+                + " '20 days' WHERE usuario_id = (SELECT max(id) FROM usuario)")
+        .update();
+    dono.sql("UPDATE usuario SET senha_desde = now() - interval '2 years'").update();
+    assertThat(tv.get("/api/sessao").status()).isEqualTo(200);
+    dono.sql(
+            "UPDATE sessao SET ultimo_uso = now() - interval '31 days' WHERE usuario_id = (SELECT"
+                + " max(id) FROM usuario)")
+        .update();
+    assertThat(tv.get("/api/sessao").status()).isEqualTo(401);
+  }
+
+  @Test
+  void aTvNaoViraPessoaNemOContrario() {
+    Cliente c = como(Cargo.DIRECAO);
+    var pessoa = Map.of("email", "secretaria@teste.local", "cargo", "PAINEL");
+    assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), pessoa).status()).isEqualTo(400);
+    var tv = Map.of("email", "painel", "cargo", "SECRETARIA");
+    assertThat(c.pedir("PUT", de(Cargo.PAINEL, ""), tv).status()).isEqualTo(400);
+    var usuario = Map.of("email", "painel-novo", "cargo", "PAINEL");
+    assertThat(c.pedir("PUT", de(Cargo.PAINEL, ""), usuario).status()).isEqualTo(200);
+    long id = semAcesso("Sem Conta", "FUNCIONARIO", "SECRETARIA");
+    var criar = Map.of("colaboradorId", id, "email", "outra-tv", "cargo", "PAINEL");
+    assertThat(c.pedir("POST", "/api/usuarios", criar).status()).isEqualTo(400);
+    assertThat(c.get("/api/usuarios/disponiveis").corpo()).hasSize(1);
+  }
+
+  @Test
+  void quemCoordenaEDaAulaPrecisaDaFichaDeProfessor() {
+    Cliente c = como(Cargo.DIRECAO);
+    var d = Map.of("email", "secretaria@teste.local", "cargo", "COORDENACAO_PROFESSOR");
+    assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), d).codigo())
+        .isEqualTo("cargo_exige_professor");
+    var p = Map.of("email", "professor@teste.local", "cargo", "COORDENACAO_PROFESSOR");
+    assertThat(c.pedir("PUT", de(Cargo.PROFESSOR, ""), p).status()).isEqualTo(200);
+  }
 }

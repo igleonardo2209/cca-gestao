@@ -49,12 +49,12 @@ public class Cargos {
 
   @Transactional(readOnly = true)
   public DoCargo ver(Cargo cargo) {
-    impedirDirecao(cargo);
+    exigirEditavel(cargo);
     return montar(perfis.findById(cargo).orElseThrow());
   }
 
   public DoCargo gravar(Cargo cargo, Alcance alcance, Collection<String> pedidas) {
-    impedirDirecao(cargo);
+    exigirEditavel(cargo);
     Set<String> novas = new LinkedHashSet<>(pedidas);
     for (String codigo : novas) {
       Permissao p = Permissoes.achar(codigo).orElseThrow(Falha::invalido);
@@ -73,8 +73,8 @@ public class Cargos {
     return Permissoes.CATALOGO.stream().map(Permissao::codigo).filter(codigos::contains).toList();
   }
 
-  private static void impedirDirecao(Cargo cargo) {
-    if (cargo == Cargo.DIRECAO) throw Falha.naoEncontrado();
+  private static void exigirEditavel(Cargo cargo) {
+    if (!cargo.editavel()) throw Falha.naoEncontrado();
   }
 
   private DoCargo montar(Perfil p) {
@@ -86,7 +86,7 @@ public class Cargos {
         p.cargo(),
         p.alcance(),
         ordenar(p.permissoes()),
-        PADRAO.get(p.cargo()),
+        PermissoesPadrao.DE.get(p.cargo()),
         pessoas,
         consulta.historico("perfil", p.cargo().name()).stream()
             .map(h -> new Historico(h.em(), h.por(), mudancas(h.campos())))
@@ -116,83 +116,4 @@ public class Cargos {
   private static String[] separar(JsonNode v) {
     return v.isString() ? v.asString().split(", ") : new String[0];
   }
-
-  /** Ponto de partida de cada cargo, igual ao que a primeira migration grava. */
-  private static final Map<Cargo, Regra> PADRAO =
-      Map.of(
-          Cargo.COORDENACAO,
-          new Regra(
-              Alcance.TODOS,
-              ordenar(
-                  List.of(
-                      "alunos:ver",
-                      "ausencias:registrar",
-                      "avaliacoes:ver",
-                      "boletim:observar",
-                      "calendario:editar",
-                      "calendario:ver",
-                      "chamada:aprovar",
-                      "comunicados:ver",
-                      "fechamento:revisar",
-                      "frequencia:ver",
-                      "horarios:ver",
-                      "materiais:editar",
-                      "materiais:ver",
-                      "meta:editar",
-                      "mural:ver",
-                      "notas:lancar",
-                      "notas:reabrir",
-                      "planejamento:comentar",
-                      "planejamento:ver",
-                      "professores:ver",
-                      "relatorios:ver",
-                      "turmas:ver"))),
-          Cargo.SECRETARIA,
-          new Regra(
-              Alcance.TODOS,
-              ordenar(
-                  List.of(
-                      "alunos:editar",
-                      "alunos:ver",
-                      "ausencias:registrar",
-                      "avaliacoes:ver",
-                      "calendario:editar",
-                      "calendario:ver",
-                      "comunicados:editar",
-                      "comunicados:ver",
-                      "documentos:ver",
-                      "faltas:justificar",
-                      "frequencia:ver",
-                      "funcionarios:editar",
-                      "funcionarios:ver",
-                      "horarios:ver",
-                      "materiais:editar",
-                      "materiais:ver",
-                      "mural:ver",
-                      "professores:editar",
-                      "professores:ver",
-                      "relatorios:ver",
-                      "turmas:editar",
-                      "turmas:ver"))),
-          Cargo.PROFESSOR,
-          new Regra(
-              Alcance.PROPRIAS_TURMAS,
-              ordenar(
-                  List.of(
-                      "alunos:ver",
-                      "avaliacoes:ver",
-                      "boletim:observar",
-                      "calendario:ver",
-                      "chamada:registrar",
-                      "comunicados:ver",
-                      "faltas:justificar",
-                      "frequencia:ver",
-                      "horarios:ver",
-                      "materiais:ver",
-                      "meta:editar",
-                      "mural:ver",
-                      "notas:lancar",
-                      "planejamento:editar",
-                      "planejamento:ver",
-                      "turmas:ver"))));
 }

@@ -49,7 +49,7 @@ class SessaoController {
   Object entrar(
       @Valid @RequestBody Credenciais c, HttpServletRequest pedido, HttpServletResponse resposta) {
     var r = entrada.entrar(c.email(), c.senha(), cookies.ler(pedido), Aparelho.de(pedido));
-    cookies.gravar(resposta, r.token());
+    cookies.gravar(resposta, r.token(), r.naTv());
     return r.sessao() == null ? Map.of("etapa", "CODIGO") : r.sessao();
   }
 
@@ -58,17 +58,17 @@ class SessaoController {
   SessaoDaPessoa codigo(
       @Valid @RequestBody Codigo c, HttpServletRequest pedido, HttpServletResponse resposta) {
     var r = entrada.entrarComCodigo(cookies.ler(pedido), c.codigo(), Aparelho.de(pedido));
-    cookies.gravar(resposta, r.token());
+    cookies.gravar(resposta, r.token(), r.naTv());
     return r.sessao();
   }
 
-  @Autenticado(comSenhaPendente = true)
+  @Autenticado(comSenhaPendente = true, naTv = true)
   @GetMapping
   SessaoDaPessoa atual(@AuthenticationPrincipal UsuarioAtual quem) {
     return entrada.atual(quem);
   }
 
-  @Autenticado(comSenhaPendente = true)
+  @Autenticado(comSenhaPendente = true, naTv = true)
   @DeleteMapping
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void sair(@AuthenticationPrincipal UsuarioAtual quem, HttpServletResponse resposta) {

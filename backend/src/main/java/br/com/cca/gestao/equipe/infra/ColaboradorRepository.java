@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ColaboradorRepository extends JpaRepository<Colaborador, Long> {
-  List<Colaborador> findByAtivoTrueOrderByNome();
+  List<Colaborador> findByAtivoTrueAndTipoNotOrderByNome(Colaborador.Tipo fora);
 
   @Query("select count(c) from Colaborador c where c.tipo = :tipo")
   long contar(Colaborador.Tipo tipo);

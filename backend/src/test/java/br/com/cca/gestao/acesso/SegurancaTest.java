@@ -96,7 +96,7 @@ class SegurancaTest extends ComServidor {
         else assertThat(resposta.codigo()).as(cargo + " " + r).isEqualTo("sem_permissao");
       }
     }
-    assertThat(contar("alerta_seguranca WHERE tipo = 'ACESSOS_NEGADOS'")).isEqualTo(3);
+    assertThat(contar("alerta_seguranca WHERE tipo = 'ACESSOS_NEGADOS'")).isEqualTo(5);
   }
 
   private static String exemplo(Rota r) {
@@ -182,7 +182,7 @@ class SegurancaTest extends ComServidor {
     Cliente c = como(Cargo.DIRECAO);
     var painel = c.get("/api/seguranca").corpo();
     assertThat(painel.path("alertas")).hasSize(1);
-    assertThat(painel.path("usuarios").asInt()).isEqualTo(4);
+    assertThat(painel.path("usuarios").asInt()).isEqualTo(6);
     assertThat(painel.path("sessoes").asInt()).isEqualTo(2);
     String rota = "/api/seguranca/alertas/" + painel.path("alertas").get(0).path("id").asLong();
     assertThat(c.pedir("PUT", rota, Map.of("conclusao", "  ")).status()).isEqualTo(400);
@@ -299,6 +299,6 @@ class SegurancaTest extends ComServidor {
         })
       assertThatThrownBy(() -> comandos.run(new DefaultApplicationArguments(args)))
           .isInstanceOf(IllegalArgumentException.class);
-    assertThat(contar("usuario")).isEqualTo(4);
+    assertThat(contar("usuario")).isEqualTo(6);
   }
 }

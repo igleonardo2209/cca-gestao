@@ -8,6 +8,7 @@ import br.com.cca.gestao.acesso.infra.Sessoes;
 import br.com.cca.gestao.acesso.infra.UsuarioRepository;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.Aparelho;
+import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.Permissoes;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.configuracao.aplicacao.Configuracoes;
@@ -27,7 +28,11 @@ public class Entrada {
    * @param token valor do cookie
    * @param sessao {@code null} quando ainda falta o código da segunda etapa
    */
-  public record Resultado(String token, SessaoDaPessoa sessao) {}
+  public record Resultado(String token, SessaoDaPessoa sessao) {
+    public boolean naTv() {
+      return sessao != null && sessao.cargo() == Cargo.PAINEL;
+    }
+  }
 
   private final UsuarioRepository usuarios;
   private final PerfilRepository perfis;

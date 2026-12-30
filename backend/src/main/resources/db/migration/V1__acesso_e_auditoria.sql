@@ -9,14 +9,14 @@ CREATE TABLE configuracao (            -- parâmetros que a escola altera sem me
 CREATE TABLE colaborador (             -- o cadastro completo vem com o módulo da equipe
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   codigo varchar(20) NOT NULL UNIQUE,
-  tipo text NOT NULL CHECK (tipo IN ('PROFESSOR','FUNCIONARIO')),
+  tipo text NOT NULL CHECK (tipo IN ('PROFESSOR','FUNCIONARIO','PAINEL')), -- PAINEL: a TV da recepção
   nome text NOT NULL, email text NOT NULL DEFAULT '', cargo text NOT NULL DEFAULT '',
   ativo boolean NOT NULL DEFAULT true,
   versao integer NOT NULL DEFAULT 0
 );
 
 CREATE TABLE perfil (
-  cargo text PRIMARY KEY CHECK (cargo IN ('DIRECAO','COORDENACAO','SECRETARIA','PROFESSOR')),
+  cargo text PRIMARY KEY CHECK (cargo IN ('DIRECAO','COORDENACAO','COORDENACAO_PROFESSOR','SECRETARIA','PROFESSOR','PAINEL')),
   alcance text NOT NULL CHECK (alcance IN ('TODOS','PROPRIAS_TURMAS')),
   permissoes text[] NOT NULL,          -- o catálogo fica no código; a direção tem todas e não se edita
   versao integer NOT NULL DEFAULT 0,
@@ -24,15 +24,17 @@ CREATE TABLE perfil (
 );
 INSERT INTO perfil (cargo, alcance, permissoes) VALUES
   ('DIRECAO', 'TODOS', '{}'),
-  ('COORDENACAO', 'TODOS', '{alunos:ver,ausencias:registrar,avaliacoes:ver,boletim:observar,calendario:editar,calendario:ver,chamada:aprovar,comunicados:ver,fechamento:revisar,frequencia:ver,horarios:ver,materiais:editar,materiais:ver,meta:editar,mural:ver,notas:lancar,notas:reabrir,planejamento:comentar,planejamento:ver,professores:ver,relatorios:ver,turmas:ver}'),
-  ('SECRETARIA', 'TODOS', '{alunos:editar,alunos:ver,ausencias:registrar,avaliacoes:ver,calendario:editar,calendario:ver,comunicados:editar,comunicados:ver,documentos:ver,faltas:justificar,frequencia:ver,funcionarios:editar,funcionarios:ver,horarios:ver,materiais:editar,materiais:ver,mural:ver,professores:editar,professores:ver,relatorios:ver,turmas:editar,turmas:ver}'),
-  ('PROFESSOR', 'PROPRIAS_TURMAS', '{alunos:ver,avaliacoes:ver,boletim:observar,calendario:ver,chamada:registrar,comunicados:ver,faltas:justificar,frequencia:ver,horarios:ver,materiais:ver,meta:editar,mural:ver,notas:lancar,planejamento:editar,planejamento:ver,turmas:ver}');
+  ('PAINEL', 'TODOS', '{}'),
+  ('COORDENACAO', 'TODOS', '{solicitacoes:ver,alunos:ver,anotacoes:ver,anotacoes:escrever,professores:ver,ausencias:registrar,turmas:ver,meta:editar,horarios:ver,frequencia:ver,reposicoes:marcar,chamada:aprovar,avaliacoes:ver,notas:lancar,boletim:observar,notas:reabrir,fechamento:revisar,planejamento:ver,planejamento:comentar,materiais:ver,materiais:editar,calendario:ver,calendario:editar,comunicados:ver,champions:ver,champions:lancar,thematic:ver,thematic:marcar,clube:ver,clube:marcar,tv:ver,mural:ver,gerador:ver,gerador:editar,relatorios:ver}'),
+  ('COORDENACAO_PROFESSOR', 'TODOS', '{solicitacoes:ver,alunos:ver,anotacoes:ver,anotacoes:escrever,professores:ver,ausencias:registrar,turmas:ver,meta:editar,horarios:ver,frequencia:ver,chamada:registrar,faltas:justificar,reposicoes:marcar,chamada:aprovar,avaliacoes:ver,notas:lancar,boletim:observar,notas:reabrir,fechamento:revisar,planejamento:ver,planejamento:editar,planejamento:comentar,materiais:ver,materiais:editar,calendario:ver,calendario:editar,comunicados:ver,champions:ver,champions:lancar,thematic:ver,thematic:marcar,clube:ver,clube:marcar,tv:ver,mural:ver,gerador:ver,gerador:editar,relatorios:ver}'),
+  ('SECRETARIA', 'TODOS', '{solicitacoes:ver,alunos:ver,alunos:editar,anotacoes:ver,matriculas:ver,matriculas:editar,professores:ver,professores:editar,ausencias:registrar,funcionarios:ver,funcionarios:editar,turmas:ver,turmas:editar,horarios:ver,frequencia:ver,faltas:justificar,reposicoes:marcar,avaliacoes:ver,materiais:ver,materiais:editar,calendario:ver,calendario:editar,comunicados:ver,comunicados:editar,champions:ver,champions:lancar,champions:editar,thematic:ver,thematic:marcar,clube:ver,clube:marcar,tv:ver,tv:editar,mural:ver,documentos:ver,gerador:ver,gerador:editar,relatorios:ver}'),
+  ('PROFESSOR', 'PROPRIAS_TURMAS', '{solicitacoes:ver,alunos:ver,anotacoes:ver,anotacoes:escrever,turmas:ver,meta:editar,horarios:ver,frequencia:ver,chamada:registrar,faltas:justificar,reposicoes:marcar,avaliacoes:ver,notas:lancar,boletim:observar,planejamento:ver,planejamento:editar,materiais:ver,calendario:ver,comunicados:ver,champions:ver,champions:lancar,thematic:ver,thematic:marcar,clube:ver,clube:marcar,tv:ver,mural:ver,gerador:ver,gerador:editar}');
 
 CREATE TABLE usuario (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   colaborador_id bigint NOT NULL UNIQUE REFERENCES colaborador,
   cargo text NOT NULL REFERENCES perfil,
-  email text NOT NULL CHECK (email = lower(email)),
+  email text NOT NULL CHECK (email = lower(email)), -- na conta da TV, um nome de usuário
   senha_hash text NOT NULL,
   senha_desde timestamptz NOT NULL,
   provisoria boolean NOT NULL DEFAULT true,

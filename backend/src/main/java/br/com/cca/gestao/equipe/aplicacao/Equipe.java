@@ -21,18 +21,31 @@ public class Equipe {
     return colaboradores.findById(id).map(Equipe::pessoa);
   }
 
+  /** Inclui as contas da TV, que têm nome e número, mas não são de ninguém. */
   public List<Pessoa> todas() {
     return colaboradores.findAll().stream().map(Equipe::pessoa).toList();
   }
 
   public List<Pessoa> ativas() {
-    return colaboradores.findByAtivoTrueOrderByNome().stream().map(Equipe::pessoa).toList();
+    return colaboradores.findByAtivoTrueAndTipoNotOrderByNome(Colaborador.Tipo.PAINEL).stream()
+        .map(Equipe::pessoa)
+        .toList();
   }
 
   @Transactional
   public Pessoa cadastrarFuncionario(String nome, String email, String cargo) {
-    var tipo = Colaborador.Tipo.FUNCIONARIO;
-    String codigo = "FUN%03d".formatted(colaboradores.contar(tipo) + 1);
+    return cadastrar("FUN", Colaborador.Tipo.FUNCIONARIO, nome, email, cargo);
+  }
+
+  /** O cadastro da TV da recepção. */
+  @Transactional
+  public Pessoa cadastrarPainel(String nome) {
+    return cadastrar("TV", Colaborador.Tipo.PAINEL, nome, "", "PAINEL");
+  }
+
+  private Pessoa cadastrar(
+      String prefixo, Colaborador.Tipo tipo, String nome, String email, String cargo) {
+    String codigo = "%s%03d".formatted(prefixo, colaboradores.contar(tipo) + 1);
     return pessoa(colaboradores.saveAndFlush(new Colaborador(codigo, tipo, nome, email, cargo)));
   }
 

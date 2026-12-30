@@ -28,9 +28,9 @@ class ConferePermissao implements HandlerInterceptor {
     Autenticado basta = rota.getMethodAnnotation(Autenticado.class);
     if (u.senhaPendente() && (basta == null || !basta.comSenhaPendente()))
       throw new Falha(403, "trocar_senha");
-    if (basta != null) return true;
+    if (basta != null && (basta.naTv() || u.cargo() != Cargo.PAINEL)) return true;
     Exige exige = rota.getMethodAnnotation(Exige.class);
-    if (exige == null) LOG.error("Rota sem permissão declarada: {}", rota.getShortLogMessage());
+    if (exige == null && basta == null) LOG.error("Rota sem permissão declarada: {}", rota.getShortLogMessage());
     if (exige == null || !u.pode(exige.value())) {
       eventos.publishEvent(new AcessoNegado(u));
       throw new Falha(403, "sem_permissao");

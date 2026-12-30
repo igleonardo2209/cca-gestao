@@ -1,5 +1,6 @@
 package br.com.cca.gestao.acesso.api;
 
+import br.com.cca.gestao.acesso.infra.Sessoes;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,9 +28,18 @@ class Cookies {
     return null;
   }
 
-  /** Sem validade: some ao fechar o navegador. O prazo de verdade é do servidor. */
   void gravar(HttpServletResponse resposta, String token) {
-    resposta.addHeader(HttpHeaders.SET_COOKIE, montar(token).build().toString());
+    gravar(resposta, token, false);
+  }
+
+  /**
+   * Sem validade: some ao fechar o navegador. O prazo de verdade é do servidor. O da TV fica, para
+   * ela voltar sozinha depois de desligada.
+   */
+  void gravar(HttpServletResponse resposta, String token, boolean naTv) {
+    var c = montar(token);
+    if (naTv) c.maxAge(Sessoes.MAXIMO_TV);
+    resposta.addHeader(HttpHeaders.SET_COOKIE, c.build().toString());
   }
 
   void apagar(HttpServletResponse resposta) {

@@ -113,6 +113,7 @@
 - Dashboard: comparação de alunos e turmas com o mês anterior e período de 6 meses nos gráficos.
 - Boletim com a aparência do modelo enviado pela escola, em folha A4 deitada.
 - Livros: pontos e mínimo próprios em cada prova, como no Espacio Joven, sempre somando 100. O boletim mostra quanto cada nota valia.
+- Servidor: cargo Coordenador/Professor, conta da TV e as permissões novas, iguais às das telas.
 - Base do servidor (`backend/`): entrada com bloqueio e limite de tentativas, sessões, duas etapas, usuários, permissões, alertas e auditoria, em PostgreSQL. Ainda não ligada às telas.
 - Demonstração online, com dados fictícios, para a revisão da escola.
 - Tutorial na primeira entrada, conforme o cargo, com botão para rever quando quiser.

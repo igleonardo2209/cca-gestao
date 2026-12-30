@@ -692,3 +692,11 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Pedido da escola em 30/12/2026: o tutorial explica o CCA Champions e todas as funcionalidades. Assuntos novos: Livros e provas, Thematic Class, Conversation Club, CCA Champions e Painéis da TV. Dashboard, pessoas, notas, dia a dia, documentos e administração ganharam passos.
 - O passeio completo ficou longo (67 passos na secretaria), por isso a abertura continua oferecendo cada assunto separado, e dá para sair a qualquer momento.
 - Cada cargo vê só os passos do que pode usar. Um teste confere que toda tela do menu tem ao menos um passo em cada cargo: tela nova sem explicação faz o teste falhar.
+
+### D94 — Início do servidor completo
+- Autorizado por quem responde pelo projeto em 30/12/2026. As telas continuam podendo mudar; a demonstração segue no ar, com dados fictícios, até a ligação (Fase 7).
+- Ordem: acessos novos, livros e critérios, equipe e alunos, turmas e ano letivo, frequência, notas e fechamento, planejamento, calendário e comunicados, matrículas, e o resto (painéis, Champions, Conversation Club, Thematic Class, solicitações, gerador, documentos, relatórios e LGPD).
+- Permissões e ponto de partida de cada cargo ficam em `backend/src/test/resources/permissoes-das-telas.json`, conferido por um teste do servidor e um das telas: mudar um lado só faz o teste falhar.
+- **Conta da TV:** tem uma linha própria em `colaborador`, do tipo `PAINEL`, só para ter nome e número. Não aparece entre as pessoas da equipe, não vira conta de pessoa e nem o contrário. No servidor, até as rotas que só pedem entrada a recusam, menos ver a sessão e sair.
+- O cookie da TV dura até 180 dias, para ela voltar sozinha depois de desligada. O das pessoas some ao fechar o navegador.
+- A primeira migration foi ajustada em vez de ganhar outra, porque nenhum banco oficial existe ainda. Depois da primeira instalação, toda mudança é uma migration nova.
