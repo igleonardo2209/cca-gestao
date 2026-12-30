@@ -164,60 +164,30 @@
   escolha.addEventListener('change', sugerir);
   sugerir();
 
-  // Frases: toca a gravação da pessoa nativa (data-audio). Sem gravação, usa a voz do próprio aparelho;
-  // sem voz naquele idioma, os botões não aparecem. O lento muda só a velocidade, não o tom.
-  const RITMO = { natural: 1, lento: 0.65 };
-  const voz = window.speechSynthesis;
+  // Frases gravadas por falantes nativos. O lento é outro arquivo, preparado antes, e não um efeito daqui.
   const som = new Audio();
-  som.preload = 'none';
-  som.preservesPitch = som.webkitPreservesPitch = true;
-  const frases = [...document.querySelectorAll('.frases li')];
   let tocando;
   const marcar = (b) => {
     tocando?.setAttribute('aria-pressed', 'false');
     tocando = b;
     b?.setAttribute('aria-pressed', 'true');
   };
-  const achar = (li) =>
-    voz?.getVoices().find((v) => v.lang.slice(0, 2) === li.dataset.lang.slice(0, 2));
-  const vozes = () => {
-    for (const li of frases)
-      for (const b of li.querySelectorAll('.ouvir')) b.hidden = !li.dataset.audio && !achar(li);
-    id('sem-som').hidden = frases.some((li) => !li.querySelector('.ouvir').hidden);
-  };
-  vozes();
-  voz?.addEventListener?.('voiceschanged', vozes);
-  const parar = () => {
-    som.pause();
-    voz?.cancel();
-    marcar();
-  };
-  const falar = (li, b) => {
-    const fala = new SpeechSynthesisUtterance(li.dataset.fala);
-    fala.voice = achar(li) ?? null;
-    fala.lang = li.dataset.lang;
-    fala.rate = RITMO[b.dataset.modo];
-    fala.onend = fala.onerror = () => tocando === b && marcar();
-    voz.speak(fala);
-  };
   som.addEventListener('ended', () => marcar());
-  for (const li of frases)
-    for (const b of li.querySelectorAll('.ouvir'))
-      b.addEventListener('click', () => {
-        const mesmo = tocando === b;
-        parar();
-        if (mesmo) return;
-        marcar(b);
-        if (!li.dataset.audio) return falar(li, b);
-        som.src = li.dataset.audio;
-        // Trocar o arquivo volta a velocidade ao padrão.
-        som.defaultPlaybackRate = som.playbackRate = RITMO[b.dataset.modo];
-        som.play().catch((e) => {
-          if (e.name === 'AbortError' || tocando !== b) return;
-          if (achar(li)) falar(li, b);
-          else marcar();
-        });
+  for (const b of document.querySelectorAll('.ouvir'))
+    b.addEventListener('click', () => {
+      const mesmo = tocando === b;
+      som.pause();
+      marcar();
+      if (mesmo) return;
+      marcar(b);
+      id('sem-som').hidden = true;
+      som.src = b.dataset.som;
+      som.play().catch((e) => {
+        if (e.name === 'AbortError' || tocando !== b) return;
+        marcar();
+        id('sem-som').hidden = false;
       });
+    });
 
   // A mensagem só é montada aqui: quem envia é a própria pessoa, no WhatsApp dela.
   id('mensagem').addEventListener('submit', (e) => {

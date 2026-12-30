@@ -75,12 +75,12 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       // Com a proteção do site ligada, o navegador precisa aceitar as gravações.
       const mudos = await p.evaluate(() =>
         Promise.all(
-          [...document.querySelectorAll('.frases li[data-audio]')].map(
-            (li) =>
+          [...document.querySelectorAll('.ouvir')].map(
+            (b) =>
               new Promise((ok) => {
-                const a = new Audio(li.dataset.audio);
-                a.onloadedmetadata = () => ok(a.duration > 0.5 ? '' : li.dataset.audio);
-                a.onerror = () => ok(li.dataset.audio);
+                const a = new Audio(b.dataset.som);
+                a.onloadedmetadata = () => ok(a.duration > 0.5 ? '' : b.dataset.som);
+                a.onerror = () => ok(b.dataset.som);
               }),
           ),
         ).then((l) => l.filter(Boolean)),
@@ -153,17 +153,6 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       // Com o WhatsApp informado, o aviso daquele campo some e a conversa abre com o texto.
       const c2 = await b.newContext({ viewport: { width, height }, bypassCSP: true });
       const q = await c2.newPage();
-      await q.addInitScript(() => {
-        const voz = {
-          getVoices: () => [{ lang: 'en-US' }, { lang: 'es-ES' }],
-          cancel() {},
-          speak: (f) => (window.falou = `${f.lang} ${f.text} ${f.rate}`),
-        };
-        Object.defineProperty(window, 'speechSynthesis', { value: voz });
-        window.SpeechSynthesisUtterance = function (text) {
-          this.text = text;
-        };
-      });
       await c2.route('**/contato.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
@@ -270,63 +259,41 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         .locator('[data-whats]')
         .evaluateAll((l) => l.every((a) => a.href.startsWith('https://wa.me/5511955550123?text=')));
       conferir(whats, t + 'botão sem WhatsApp');
-      // Com gravação: toca o arquivo no ritmo pedido, avisa quando termina e não usa a voz do aparelho.
+      // Cada botão toca o próprio arquivo, avisa quando termina, e tocar de novo para.
       await q.evaluate(() => {
-        window.falou = '';
-        window.sons = [];
         const tocar = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function () {
-          window.sons.push([this.getAttribute('src'), this.playbackRate, this.preservesPitch]);
+          window.som = this.getAttribute('src');
           this.addEventListener('ended', () => (window.terminou = this.duration), { once: true });
           return tocar.call(this);
         };
       });
-      const gravadas = await q
-        .locator('.frases li[data-audio]')
-        .evaluateAll((l) => l.map((li) => li.dataset.audio));
-      conferir(gravadas.length > 0, t + 'nenhuma frase com gravação');
-      for (const [i, arquivo] of gravadas.entries())
-        for (const [modo, ritmo] of [
-          ['natural', 1],
-          ['lento', 0.65],
-        ]) {
-          const botao = q.locator(`.frases li[data-audio="${arquivo}"] [data-modo="${modo}"]`);
-          await q.evaluate(() => (window.terminou = 0));
-          await botao.click();
-          // No primeiro tamanho todas tocam até o fim; nos outros basta a primeira.
-          if (width === 1366 || !i) {
-            await q.waitForFunction(() => window.terminou > 0.5, null, { timeout: 8000 });
-            await q.waitForFunction(() => !document.querySelector('.ouvir[aria-pressed="true"]'));
-          } else await botao.click();
-          const [src, taxa, tom] = await q.evaluate(() => window.sons.at(-1));
-          conferir(
-            src === arquivo && taxa === ritmo && tom,
-            `${t}som errado: ${src} ${taxa} ${tom}`,
-          );
-        }
-      conferir((await q.evaluate(() => window.falou)) === '', t + 'usou a voz do aparelho');
-      // Sem gravação, a voz do aparelho lê nos dois ritmos; tocar de novo para.
-      await q.evaluate(() => {
-        const li = document.querySelectorAll('.frases li')[3];
-        delete li.dataset.audio;
-      });
-      for (const [n, ritmo] of [
-        [6, 1],
-        [7, 0.65],
-      ]) {
-        const botao = q.locator('.ouvir').nth(n);
+      const botoes = await q.locator('.ouvir').all();
+      conferir(
+        botoes.length === (await q.locator('.frases li').count()) * 2,
+        t + 'frase sem áudio',
+      );
+      const duracao = [];
+      for (const [i, botao] of botoes.entries()) {
+        await q.evaluate(() => (window.terminou = 0));
         await botao.click();
-        conferir(
-          new RegExp(`^es-ES ¡.* ${ritmo}$`).test(await q.evaluate(() => window.falou)),
-          t + 'voz errada',
-        );
-        conferir(
-          (await botao.getAttribute('aria-pressed')) === 'true',
-          t + 'não mostra que está tocando',
-        );
-        await botao.click();
+        conferir((await botao.getAttribute('aria-pressed')) === 'true', t + 'não mostra que toca');
+        // No primeiro tamanho todas tocam até o fim; nos outros bastam as duas primeiras.
+        if (width === 1366 || i < 2) {
+          await q.waitForFunction(() => window.terminou > 0.5, null, { timeout: 8000 });
+          duracao[i] = await q.evaluate(() => window.terminou);
+          if (i % 2) conferir(duracao[i] > duracao[i - 1] * 1.1, t + 'o lento não é mais lento');
+        } else await botao.click();
         conferir((await botao.getAttribute('aria-pressed')) === 'false', t + 'não parou');
+        conferir(
+          (await q.evaluate(() => window.som)) === (await botao.getAttribute('data-som')),
+          t + 'som trocado',
+        );
       }
+      await q.route('**/som/**', (r) => r.abort());
+      await botoes[2].click();
+      await q.locator('#sem-som').waitFor({ timeout: 3000 });
+      await q.unroute('**/som/**');
       await q.evaluate(() =>
         document.querySelector('#aulas').scrollIntoView({ behavior: 'instant' }),
       );

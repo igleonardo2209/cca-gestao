@@ -99,15 +99,12 @@ const servidor = http.createServer((q, r) => {
     conferir(!(await css('#nivel').isDisplayed()), 'janela do nível não fechou');
     // Este motor pode não ter o decodificador de mp3 do iPhone: confere o pedido, não o som.
     await nav.executeScript(
-      'window.sons=[];HTMLMediaElement.prototype.play=function(){window.sons.push([this.getAttribute("src"),this.playbackRate]);return Promise.resolve()}',
+      'window.sons=[];HTMLMediaElement.prototype.play=function(){window.sons.push(this.getAttribute("src"));return Promise.resolve()}',
     );
-    for (const [modo, ritmo] of [
-      ['natural', 1],
-      ['lento', 0.65],
-    ]) {
-      await tocar(`.frases li[data-audio] [data-modo="${modo}"]`);
-      const [src, taxa] = await nav.executeScript('return window.sons.at(-1)');
-      conferir(src.startsWith('som/') && taxa === ritmo, `som ${modo}: ${src} ${taxa}`);
+    for (const modo of ['natural', 'lento']) {
+      await tocar(`.ouvir[data-modo="${modo}"]`);
+      const src = await nav.executeScript('return window.sons.at(-1)');
+      conferir(src.endsWith('-lento.mp3') === (modo === 'lento'), `som ${modo}: ${src}`);
     }
     await tocar('#mensagem button');
     conferir(await css('#erro-nome').isDisplayed(), 'aceitou sem nome');
