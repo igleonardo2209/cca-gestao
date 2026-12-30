@@ -127,7 +127,11 @@ test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page 
     localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
   });
   await page.goto('/champions');
+  // O botão fica ao lado de "Ver o painel" e abre a página de lançar.
+  await expect(page.getByRole('link', { name: 'Ver o painel' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Nova forma de pontuar' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Lançar pontos' }).click();
+  await expect(page.getByRole('heading', { name: 'Lançar pontos', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: /Peru/ })).toHaveCount(0);
   await page.getByRole('button', { name: /Colômbia/ }).click();
   const gincana = page.getByRole('group', { name: /Gincana/ });
@@ -138,6 +142,10 @@ test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page 
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
   await page.getByRole('button', { name: 'Salvar pontos' }).click();
   await expect(page.getByText('Pontos salvos.')).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
+  await expect(
+    page.locator('cca-cartao-ponto').filter({ hasText: 'Gincana' }).getByText('Gabriela Souto'),
+  ).toBeVisible();
   await page.getByRole('link', { name: 'Ver o painel' }).click();
   await expect(page.getByRole('heading', { name: 'Top 3' })).toBeVisible();
 });

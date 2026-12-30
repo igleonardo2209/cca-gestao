@@ -2792,6 +2792,7 @@
     "classificacao": "Classificação {{periodo}}",
     "classificacao_geral": "Classificação geral",
     "lancar": "Lançar pontos",
+    "lancar_descricao": "Escolha a semana e a turma e marque quem ganhou pontos.",
     "pontos_descricao": "Veja os pontos de todas as turmas, lance os da semana e acompanhe a classificação.",
     "ver_painel": "Ver o painel",
     "data": "Um dia da semana",

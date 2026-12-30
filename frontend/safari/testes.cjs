@@ -8,6 +8,7 @@ const PAG = [
   '/mural',
   '/paineis',
   '/champions',
+  '/champions/lancar',
   '/conversation-club',
   '/conversation-club/1',
   '/thematic-class',
@@ -1131,7 +1132,7 @@ T['avisos dos painéis e pontos do Champions'] = async (f) => {
   await f.ok('janela do aviso');
   await f.tocar('botao', 'Salvar aviso', D);
   await f.achar('texto', 'Feira de livros no sábado.');
-  await f.ir('/champions');
+  await f.ir('/champions/lancar');
   await f.tocar('botao', /Egito/);
   await f.ok('pontos');
   await f.foto('tv-pontos');
@@ -1141,7 +1142,7 @@ T['avisos dos painéis e pontos do Champions'] = async (f) => {
 
 T['nota da Thematic Class dá pontos no Champions'] = async (f) => {
   await f.entrar('Secretaria');
-  await f.ir('/champions');
+  await f.ir('/champions/lancar');
   await f.tocar('botao', /Colômbia/);
   await f.achar('texto', /(da Thematic Class|na Thematic Class desta semana)/);
   await f.ok('pontos automáticos');

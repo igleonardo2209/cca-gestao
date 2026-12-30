@@ -45,7 +45,7 @@ test('secretaria cria um encontro, marca a presença e os pontos vão para o Cha
   await expect(
     page.getByRole('listitem').filter({ hasText: 'Festas juninas' }).getByText('2 presentes'),
   ).toBeVisible();
-  await page.goto('/champions');
+  await page.goto('/champions/lancar');
   await page.getByRole('button', { name: /Colômbia/ }).click();
   const presenca = page.getByRole('group', { name: /Presença/ });
   await expect(presenca.getByText(/na Conversation Club desta semana/)).toBeVisible();

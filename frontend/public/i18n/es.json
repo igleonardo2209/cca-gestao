@@ -2792,6 +2792,7 @@
     "classificacao": "Clasificación {{periodo}}",
     "classificacao_geral": "Clasificación general",
     "lancar": "Cargar puntos",
+    "lancar_descricao": "Elija la semana y el grupo y marque quién ganó puntos.",
     "pontos_descricao": "Vea los puntos de todos los grupos, registre los de la semana y siga la clasificación.",
     "ver_painel": "Ver el panel",
     "data": "Un día de la semana",

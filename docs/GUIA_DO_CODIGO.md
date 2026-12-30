@@ -93,7 +93,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Livros e critérios | `materiais` | `livros.ts` |
 | Conversation Club | `clube` | `clube.ts` |
 | Thematic Class | `thematic` | `thematic.ts` |
-| CCA Champions | `champions` (lançar; `historico.ts`, com filtros, e `lista-pontos.ts`, de onde veio cada ponto), `tv/champions.*` (painel) | `champions.ts` |
+| CCA Champions | `champions` (`champions.ts`, página inicial; `lancar.ts`, pontos da semana; `historico.ts`, com filtros, e `lista-pontos.ts`, de onde veio cada ponto), `tv/champions.*` (painel) | `champions.ts` |
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
 | Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts` |

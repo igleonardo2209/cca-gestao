@@ -302,9 +302,15 @@ export const routes: Routes = [
           import('./features/champions/historico').then((m) => m.PaginaHistoricoChampions),
       },
       {
+        path: 'champions/lancar',
+        canActivate: [exigePermissao('champions:lancar')],
+        canDeactivate: confirmaSaida,
+        loadComponent: () =>
+          import('./features/champions/lancar').then((m) => m.PaginaLancarPontos),
+      },
+      {
         path: 'champions',
         canActivate: [exigePermissao('champions:ver')],
-        canDeactivate: confirmaSaida,
         loadComponent: () =>
           import('./features/champions/champions').then((m) => m.PaginaChampions),
       },

@@ -2792,6 +2792,7 @@
     "classificacao": "Ranking {{periodo}}",
     "classificacao_geral": "Overall ranking",
     "lancar": "Enter points",
+    "lancar_descricao": "Choose the week and the class and mark who earned points.",
     "pontos_descricao": "See every class's points, record this week's and follow the ranking.",
     "ver_painel": "View panel",
     "data": "A day in the week",
