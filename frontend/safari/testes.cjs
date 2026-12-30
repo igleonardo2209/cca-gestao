@@ -1254,11 +1254,15 @@ T['páginas do livro em PDF'] = async (f) => {
   );
   await f.ok('páginas do livro');
   await f.foto('gerador-paginas-do-livro');
-  await f.d.executeScript("window.print=()=>document.body.dataset.imprimiu='sim'");
+  // Aba bloqueada: o PDF fica no botão de baixar.
+  await f.d.executeScript('window.open=()=>null');
   await f.tocar('botao', 'Imprimir páginas marcadas');
-  await f.d.wait(() => f.d.executeScript("return document.body.dataset.imprimiu==='sim'"), 20000);
-  const folhas = await f.d.executeScript("return document.querySelectorAll('.papel img').length");
-  if (folhas !== 6) throw new Error(`folhas para imprimir: ${folhas}`);
+  await f.d.wait(() => f.d.executeScript("return !!document.querySelector('a[download]')"), 20000);
+  const folhas = await f.d.executeAsyncScript(
+    "const fim=arguments[0];fetch(document.querySelector('a[download]').href).then(r=>r.text()).then(t=>fim(t.startsWith('%PDF-')&&t.match(/DCTDecode/g).length))",
+  );
+  if (folhas !== 6) throw new Error(`folhas no PDF: ${folhas}`);
+  await f.ok('PDF das páginas');
 };
 
 T['turmas de teste, uma por livro'] = async (f) => {

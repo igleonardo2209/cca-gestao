@@ -18,6 +18,7 @@
 - Idiomas escolhidos pela bandeira, em bolinhas abaixo do formulário, e botão para alternar entre tema claro e escuro. O tema e o idioma escolhidos ali continuam valendo depois de entrar.
 
 ### Páginas do livro
+- Correção: as páginas saíam cortadas na impressão. Agora abrem em um PDF A4, inteiras e com margem.
 - Botão "Imprimir páginas do livro" no perfil de cada livro e novo documento no gerador, com escolha por intervalo, pares, ímpares, números digitados ou toque na página.
 - Um lugar para cada livro cadastrado, com a situação do PDF. O envio é ali mesmo ou no perfil do livro, para quem edita os materiais.
 - Simulação: a leitura e a gravação do banco voltam a acontecer juntas; um teste garante que chamadas simultâneas não se apagam.

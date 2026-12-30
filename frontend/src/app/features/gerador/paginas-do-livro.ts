@@ -13,22 +13,22 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { mdiCheckCircle } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
-import { paginaSemMargem } from '../../shared/pagina-sem-margem';
 import { PdfDoLivroService } from '../materiais/pdf-do-livro.service';
 import { PdfDoLivro } from '../materiais/modelos';
 import { Estante } from './estante';
-import { abrirPdf, imagemDaPagina } from './leitor-pdf';
+import { abrirPdf, folhaDaPagina } from './leitor-pdf';
 import { Miniatura } from './miniatura';
+import { FolhaPronta, montarPdf } from './montar-pdf';
 import { LivroDoGerador } from './modelos';
 import { escreverPaginas, intervalo, lerPaginas, Quais } from './paginas';
 
-/** Largura do A4 em pixels: 200 pontos por polegada, ou 150 quando são muitas folhas. */
+/** Lado menor da página em pixels: 200 pontos por polegada, ou 150 quando são muitas folhas. */
 const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
 
 /**
@@ -99,12 +99,16 @@ export class PaginasDoLivro {
 
   /** Quantas folhas já ficaram prontas; nulo quando não está preparando. */
   protected readonly preparando = signal<number | null>(null);
-  protected readonly folhas = signal<string[]>([]);
+  /** Endereço do último PDF montado. Some quando a escolha muda, para não imprimir o antigo. */
+  protected readonly arquivo = signal('');
+  protected readonly nomeDoArquivo = computed(() => `${this.livro()?.nome ?? ''}.pdf`);
+  private readonly t = inject(TranslocoService);
+  private fechada = false;
 
   constructor() {
-    paginaSemMargem(() => false);
     inject(DestroyRef).onDestroy(() => {
-      this.soltarFolhas();
+      this.fechada = true;
+      this.soltarArquivo();
       if (this.documento.hasValue()) void this.documento.value()?.loadingTask.destroy();
     });
   }
@@ -120,47 +124,49 @@ export class PaginasDoLivro {
     this.escolher(antes.has(n) ? [...antes].filter((x) => x !== n) : [...antes, n]);
   }
   protected digitar(texto: string): void {
+    this.soltarArquivo();
     this.texto.set(texto);
     const lidas = lerPaginas(texto, this.ultima());
     // As folhas do começo não têm número: só entram e saem pelo toque.
     if (lidas) this.marcadas.set(new Set([...[...this.marcadas()].filter((n) => n < 1), ...lidas]));
   }
   private escolher(paginas: number[]): void {
+    this.soltarArquivo();
     this.marcadas.set(new Set(paginas));
     this.texto.set(escreverPaginas(paginas.filter((n) => n > 0)));
   }
 
+  /** Monta um PDF só com as páginas marcadas e o abre em outra aba, para conferir e imprimir. */
   protected async imprimir(): Promise<void> {
     const pdf = this.pronto();
     const paginas = [...this.marcadas()].sort((a, b) => a - b);
     if (!pdf || !paginas.length || this.preparando() !== null) return;
-    this.soltarFolhas();
-    const largura = paginas.length > MUITAS ? LEVE : NITIDA;
-    const prontas: string[] = [];
+    this.soltarArquivo();
+    // A aba precisa nascer no clique: aberta depois da espera, o navegador a bloqueia.
+    const aba = window.open('', '_blank');
+    if (aba) aba.document.title = this.t.translate('gerador.montando_pdf');
+    const lado = paginas.length > MUITAS ? LEVE : NITIDA;
+    const prontas: FolhaPronta[] = [];
     try {
       for (const n of paginas) {
         this.preparando.set(prontas.length + 1);
-        prontas.push(await imagemDaPagina(pdf, this.noPdf(n), largura, true));
+        prontas.push(await folhaDaPagina(pdf, this.noPdf(n), lado));
         // Saiu da tela ou trocou de livro no meio.
-        if (this.pronto() !== pdf) return prontas.forEach((e) => URL.revokeObjectURL(e));
+        if (this.fechada || this.pronto() !== pdf) return aba?.close();
       }
-      this.folhas.set(prontas);
-      // Sem esperar as imagens, a primeira impressão sairia em branco.
-      await new Promise((r) => setTimeout(r));
-      await Promise.all(
-        [...document.querySelectorAll<HTMLImageElement>('.papel img')].map((i) => i.decode()),
-      );
-      window.print();
+      this.arquivo.set(URL.createObjectURL(montarPdf(prontas)));
+      if (aba && !aba.closed) aba.location.replace(this.arquivo());
     } catch (e) {
-      prontas.forEach((x) => URL.revokeObjectURL(x));
-      this.folhas.set([]);
+      aba?.close();
       this.avisos.erro(e);
     } finally {
       this.preparando.set(null);
     }
   }
-  private soltarFolhas(): void {
-    this.folhas().forEach((e) => URL.revokeObjectURL(e));
-    this.folhas.set([]);
+  private soltarArquivo(): void {
+    const antigo = this.arquivo();
+    this.arquivo.set('');
+    // A aba do PDF ainda pode estar lendo o endereço.
+    if (antigo) setTimeout(() => URL.revokeObjectURL(antigo), 60_000);
   }
 }

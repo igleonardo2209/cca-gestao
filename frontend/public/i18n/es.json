@@ -2972,7 +2972,11 @@
     "todos_livros": "Ver todos los libros",
     "com_pdf": "PDF enviado",
     "falta_pdf": "Sin PDF",
-    "ver_paginas": "Ver páginas"
+    "ver_paginas": "Ver páginas",
+    "abre_pdf": "Abre un PDF en A4 solo con estas páginas, enteras. En él, use el botón de imprimir.",
+    "baixar_pdf": "Descargar el PDF de las páginas",
+    "montando_pdf": "Preparando el PDF…",
+    "use_o_botao": "Para imprimir páginas del libro, márquelas y use el botón \"Imprimir páginas marcadas\"."
   },
   "clube": {
     "descricao": "Clases de conversación con alumnos de varios grupos. La asistencia da puntos en CCA Champions.",

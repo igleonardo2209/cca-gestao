@@ -98,6 +98,12 @@
             {{ t('gerador.limpar') }}
           </button>
         </div>
+        <p class="suave">{{ t('gerador.abre_pdf') }}</p>
+        @if (arquivo(); as a) {
+          <a mat-stroked-button [href]="a" [download]="nomeDoArquivo()">{{
+            t('gerador.baixar_pdf')
+          }}</a>
+        }
       }
     </section>
     <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas_do_livro')">
@@ -150,8 +156,4 @@
     </section>
   }
 </ng-container>
-<div class="papel" aria-hidden="true">
-  @for (e of folhas(); track e) {
-    <div class="folha"><img [src]="e" alt="" /></div>
-  }
-</div>
+<p class="so-papel" *transloco="let t">{{ t('gerador.use_o_botao') }}</p>

@@ -57,15 +57,22 @@ test('o PDF do livro abre no gerador, e só as páginas marcadas são impressas'
   await expect(page.getByText('Páginas marcadas: 4')).toBeVisible();
   await semProblemas(page);
 
-  await page.evaluate(() => {
-    window.print = () => (document.title = 'imprimiu');
-  });
+  // O PDF abre em outra aba e também fica para baixar, com cada página inteira em uma folha A4.
+  const aba = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Imprimir páginas marcadas' }).click();
-  await expect(page).toHaveTitle('imprimiu');
+  await aba;
+  const baixar = page.getByRole('link', { name: 'Baixar o PDF das páginas' });
+  await expect(baixar).toHaveAttribute('download', 'Interchange Intro.pdf');
+  const pdf = await baixar.evaluate(async (a: HTMLAnchorElement) => (await fetch(a.href)).text());
+  expect(pdf.startsWith('%PDF-')).toBe(true);
+  expect(pdf.match(/\/MediaBox \[0 0 595\.28 841\.89\]/g)).toHaveLength(4);
+  expect(pdf.match(/\/Filter \/DCTDecode/g)).toHaveLength(4);
+  // Mudar a escolha tira o PDF antigo, para ninguém imprimir o errado.
+  await pagina(9).click();
+  await expect(baixar).toHaveCount(0);
+  // Imprimir pelo menu do navegador não sai em branco: diz qual botão usar.
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.papel img')).toHaveCount(4);
-  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
-  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(4);
+  await expect(page.getByText('Para imprimir as páginas do livro, marque')).toBeVisible();
 });
 
 test('cada livro cadastrado tem o seu lugar, com envio ali mesmo', async ({ page }) => {

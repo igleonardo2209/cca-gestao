@@ -2972,7 +2972,11 @@
     "todos_livros": "See all books",
     "com_pdf": "PDF uploaded",
     "falta_pdf": "No PDF",
-    "ver_paginas": "See pages"
+    "ver_paginas": "See pages",
+    "abre_pdf": "Opens an A4 PDF with only these full pages. Use its print button.",
+    "baixar_pdf": "Download the pages as PDF",
+    "montando_pdf": "Preparing the PDF…",
+    "use_o_botao": "To print book pages, select them and use the \"Print selected pages\" button."
   },
   "clube": {
     "descricao": "Conversation classes with students from several classes. Attendance earns CCA Champions points.",

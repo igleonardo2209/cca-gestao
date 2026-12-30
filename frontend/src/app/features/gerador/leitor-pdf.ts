@@ -1,4 +1,5 @@
-import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { FolhaPronta } from './montar-pdf';
 
 export type Pdf = PDFDocumentProxy;
 
@@ -15,27 +16,28 @@ export async function abrirPdf(arquivo: Blob): Promise<Pdf> {
   }).promise;
 }
 
-async function desenhar(pagina: PDFPageProxy, largura: number, papel: boolean) {
-  const viewport = pagina.getViewport({ scale: largura / pagina.getViewport({ scale: 1 }).width });
+/** Desenha uma página em JPEG. `lado` é o lado menor, em pixels. */
+async function desenhar(pdf: Pdf, numero: number, lado: number, papel: boolean) {
+  const pagina = await pdf.getPage(numero);
+  const original = pagina.getViewport({ scale: 1 });
+  const viewport = pagina.getViewport({ scale: lado / Math.min(original.width, original.height) });
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(viewport.width);
-  canvas.height = Math.round(viewport.height);
+  const [largura, altura] = [Math.round(viewport.width), Math.round(viewport.height)];
+  Object.assign(canvas, { width: largura, height: altura });
   await pagina.render({ canvas, viewport, intent: papel ? 'print' : 'display' }).promise;
   pagina.cleanup();
-  return canvas;
-}
-
-/** Imagem de uma página, com a largura pedida em pixels. Quem recebe o endereço o libera depois. */
-export async function imagemDaPagina(
-  pdf: Pdf,
-  numero: number,
-  largura: number,
-  papel = false,
-): Promise<string> {
-  const canvas = await desenhar(await pdf.getPage(numero), largura, papel);
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
+  const imagem = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
   // O Safari só devolve a memória do desenho quando ele encolhe.
   canvas.width = canvas.height = 0;
-  if (!blob) throw new Error('página sem imagem');
-  return URL.createObjectURL(blob);
+  if (!imagem) throw new Error('página sem imagem');
+  return { imagem, largura, altura };
+}
+
+/** Endereço da imagem para a tela. Quem recebe o libera depois. */
+export const miniaturaDaPagina = async (pdf: Pdf, numero: number): Promise<string> =>
+  URL.createObjectURL((await desenhar(pdf, numero, 420, false)).imagem);
+
+export async function folhaDaPagina(pdf: Pdf, numero: number, lado: number): Promise<FolhaPronta> {
+  const { imagem, ...medidas } = await desenhar(pdf, numero, lado, true);
+  return { jpeg: new Uint8Array(await imagem.arrayBuffer()), ...medidas };
 }

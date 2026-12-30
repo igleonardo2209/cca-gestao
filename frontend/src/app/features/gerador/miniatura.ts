@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { imagemDaPagina, Pdf } from './leitor-pdf';
+import { miniaturaDaPagina, Pdf } from './leitor-pdf';
 
 /** Uma página do livro. Só é desenhada quando chega perto da tela. */
 @Component({
@@ -50,7 +50,7 @@ export class Miniatura {
           if (!e.isIntersecting) return;
           olho.disconnect();
           try {
-            const url = await imagemDaPagina(this.pdf(), this.numero(), 420);
+            const url = await miniaturaDaPagina(this.pdf(), this.numero());
             if (vivo) this.endereco.set(url);
             else URL.revokeObjectURL(url);
           } catch {

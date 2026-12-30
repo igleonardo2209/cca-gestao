@@ -2972,7 +2972,11 @@
     "todos_livros": "Ver todos os livros",
     "com_pdf": "PDF enviado",
     "falta_pdf": "Sem PDF",
-    "ver_paginas": "Ver páginas"
+    "ver_paginas": "Ver páginas",
+    "abre_pdf": "Abre um PDF em A4 só com estas páginas, inteiras. Nele, use o botão de imprimir.",
+    "baixar_pdf": "Baixar o PDF das páginas",
+    "montando_pdf": "Preparando o PDF…",
+    "use_o_botao": "Para imprimir as páginas do livro, marque as páginas e use o botão \"Imprimir páginas marcadas\"."
   },
   "clube": {
     "descricao": "Aulas de conversação com alunos de várias turmas. A presença vira pontos no CCA Champions.",
