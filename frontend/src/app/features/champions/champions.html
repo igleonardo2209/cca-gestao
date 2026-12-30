@@ -3,15 +3,41 @@
     [titulo]="t('modulos.champions')"
     [descricao]="t('champions.pontos_descricao')"
   >
-    <a mat-stroked-button routerLink="/champions/historico">{{ t('champions.historico') }}</a>
     @if (podeVerPainel) {
       <a mat-stroked-button routerLink="/paineis/tela" [queryParams]="{ painel: 'champions' }">{{
         t('champions.ver_painel')
       }}</a>
     }
   </cca-cabecalho-pagina>
+  <section class="pilha" aria-labelledby="titulo-geral">
+    <div class="linha">
+      <h2 id="titulo-geral">{{ t('champions.geral') }}</h2>
+      <a mat-stroked-button routerLink="/champions/historico">{{ t('champions.filtrar') }}</a>
+    </div>
+    @if (historico.hasValue()) {
+      @let itens = historico.value().itens;
+      @if (itens.length) {
+        <cca-lista-pontos [itens]="itens.slice(0, aVista())" />
+        @if (itens.length > aVista()) {
+          <button class="mais" mat-stroked-button type="button" (click)="aVista.set(aVista() + 20)">
+            {{ t('champions.ver_mais_pontos') }}
+          </button>
+        }
+      } @else {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_pontos')" />
+      }
+    } @else if (historico.isLoading()) {
+      <cca-estado tipo="carregando" />
+    } @else {
+      <cca-estado tipo="erro"
+        ><button mat-stroked-button type="button" (click)="historico.reload()">
+          {{ t('acoes.tentar_de_novo') }}
+        </button></cca-estado
+      >
+    }
+  </section>
   @if (podeLancar) {
-    <section class="cartao pilha">
+    <section class="cartao pilha lancamento">
       <h2>{{ t('champions.lancar') }}</h2>
       <mat-form-field class="semana" appearance="outline">
         <mat-label>{{ t('champions.data') }}</mat-label>
@@ -136,10 +162,7 @@
   @if (pagina.hasValue()) {
     @let x = pagina.value();
     <section class="cartao pilha">
-      <div class="linha">
-        <h2>{{ t('champions.trimestre_atual') }}</h2>
-        <a mat-stroked-button routerLink="/champions/historico">{{ t('champions.ver_geral') }}</a>
-      </div>
+      <h2>{{ t('champions.trimestre_atual') }}</h2>
       <ul>
         @for (c of x.placar.turmas; track c.id) {
           <li>

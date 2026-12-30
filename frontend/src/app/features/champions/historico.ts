@@ -4,31 +4,23 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PreferenciasService } from '../../core/preferencias.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { FiltroRapido, OpcaoFiltro } from '../../shared/filtro-rapido';
 import { Periodo, PERIODOS, PontoNoHistorico } from '../tv/modelos';
 import { TvService } from '../tv/tv.service';
-import { CartaoPonto } from './cartao-ponto';
+import { ListaPontos } from './lista-pontos';
 import { SeloPonto } from './selo-ponto';
 
 const PAGINA = 20;
-
-interface GrupoDoDia {
-  chave: string;
-  data: string;
-  semana: boolean;
-  itens: PontoNoHistorico[];
-}
 
 /** De onde veio cada ponto do CCA Champions. */
 @Component({
   imports: [
     CabecalhoPagina,
-    CartaoPonto,
     Estado,
     FiltroRapido,
+    ListaPontos,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -104,22 +96,9 @@ interface GrupoDoDia {
             </p>
           }
         </section>
-        @for (g of grupos(); track g.chave) {
-          <section class="dia" [attr.aria-labelledby]="'dia-' + $index">
-            <h3 [id]="'dia-' + $index">
-              {{
-                g.semana
-                  ? t('champions.semana_de', { data: porExtenso(g.data, false) })
-                  : porExtenso(g.data)
-              }}
-            </h3>
-            <ul>
-              @for (x of g.itens; track $index) {
-                <li><cca-cartao-ponto [ponto]="x" [comTurma]="!nomeDaTurma()" /></li>
-              }
-            </ul>
-          </section>
-        } @empty {
+        @if (itens().length) {
+          <cca-lista-pontos [itens]="itens().slice(0, limite())" [comTurma]="!nomeDaTurma()" />
+        } @else {
           <cca-estado
             tipo="vazio"
             [mensagem]="
@@ -215,25 +194,6 @@ interface GrupoDoDia {
     .formas .suave {
       font-size: 0.875rem;
     }
-    .dia h3 {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin: 0 0 8px;
-    }
-    .dia h3::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--linha);
-    }
-    .dia ul {
-      display: grid;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
     .mais {
       display: grid;
       justify-content: center;
@@ -243,7 +203,6 @@ interface GrupoDoDia {
 export class PaginaHistoricoChampions {
   private readonly servico = inject(TvService);
   private readonly router = inject(Router);
-  private readonly preferencias = inject(PreferenciasService).atual;
 
   /** Do endereço. */
   readonly periodo = input<string>();
@@ -285,31 +244,11 @@ export class PaginaHistoricoChampions {
   /** Trocar o filtro volta ao começo da lista. */
   protected readonly limite = linkedSignal({ source: this.itens, computation: () => PAGINA });
 
-  /** O lançado à mão só tem a semana: não se mistura com o que tem dia certo. */
-  protected readonly grupos = computed(() => {
-    const grupos = new Map<string, GrupoDoDia>();
-    for (const x of this.itens().slice(0, this.limite())) {
-      const semana = x.origem === 'A_MAO';
-      const chave = `${x.data} ${semana}`;
-      const g = grupos.get(chave) ?? { chave, data: x.data, semana, itens: [] };
-      g.itens.push(x);
-      grupos.set(chave, g);
-    }
-    return [...grupos.values()];
-  });
-
   protected soma(l: PontoNoHistorico[]): number {
     return l.reduce((s, x) => s + x.total, 0);
   }
   protected opcoesDePeriodo(t: (c: string) => string): OpcaoFiltro[] {
     return PERIODOS.map((id) => ({ id, rotulo: t('champions.p' + id) }));
-  }
-  protected porExtenso(data: string, comDia = true): string {
-    const texto = new Date(`${data}T12:00:00Z`).toLocaleDateString(this.preferencias().idioma, {
-      ...(comDia && { weekday: 'long' }),
-      ...{ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
-    });
-    return texto[0].toUpperCase() + texto.slice(1);
   }
   protected verTudo(): void {
     void this.router.navigate([], { queryParams: {}, replaceUrl: true });

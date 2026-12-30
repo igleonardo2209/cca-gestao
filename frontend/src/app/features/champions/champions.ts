@@ -16,16 +16,18 @@ import { DataLocalPipe, dataValida, hojeIso, somarDias } from '../../shared/form
 import { CriterioChampions, ItemSemana, trimestreDe, TurmaDaSemana } from '../tv/modelos';
 import { TvService } from '../tv/tv.service';
 import { JanelaCriterio } from './janela-criterio';
+import { ListaPontos } from './lista-pontos';
 
 const MAX = 999;
 
-/** CCA Champions: pontos da semana, classificação e formas de pontuar. */
+/** CCA Champions: o histórico de todas as turmas, pontos da semana, classificação e formas de pontuar. */
 @Component({
   imports: [
     CabecalhoPagina,
     DataLocalPipe,
     Estado,
     Etiqueta,
+    ListaPontos,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -62,6 +64,10 @@ const MAX = 999;
     }
     .linha {
       justify-content: space-between;
+    }
+    .mais {
+      justify-self: center;
+      align-self: center;
     }
     .posicao {
       min-width: 2ch;
@@ -148,6 +154,9 @@ export class PaginaChampions {
     params: () => this.data(),
     loader: ({ params }) => this.servico.semana(params),
   });
+  /** Todas as turmas juntas, do mais novo para o mais antigo. */
+  protected readonly historico = resource({ loader: () => this.servico.historico('geral') });
+  protected readonly aVista = signal(5);
   protected readonly fim = computed(() => somarDias(this.pagina.value()!.semana, 6));
   protected readonly trimestre = computed(() => trimestreDe(this.pagina.value()!.semana));
   protected readonly turma = computed(() =>
@@ -243,6 +252,7 @@ export class PaginaChampions {
         await this.servico.lancar(this.pagina.value()!.semana, t.id, Object.values(this.itens())),
       );
       this.mudou.set(false);
+      this.historico.reload();
       this.avisos.sucesso('champions.salvo');
     } catch (e) {
       this.avisos.erro(e);
@@ -281,6 +291,7 @@ export class PaginaChampions {
   }
   private mostrar(criterios: CriterioChampions[], aviso: string): void {
     this.pagina.set({ ...this.pagina.value()!, criterios });
+    this.historico.reload();
     this.mudou.set(false);
     this.avisos.sucesso(aviso);
   }

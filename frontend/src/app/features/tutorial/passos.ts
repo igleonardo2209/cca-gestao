@@ -170,7 +170,7 @@ const ASSUNTOS: Regra[] = [
       { rota: '/comunicados', alvo: ['main cca-lista-comunicados', VAZIO] },
       { rota: '/mural', alvo: ['main section.cartao:first-of-type', VAZIO] },
       { rota: '/paineis', alvo: ['main form.cartao'] },
-      { rota: '/champions', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/champions', alvo: ['main section.lancamento', 'main section'] },
       { rota: '/conversation-club', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/thematic-class', alvo: ['main section.cartao:first-of-type'] },
     ],

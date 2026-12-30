@@ -147,6 +147,12 @@ test('professor vê o histórico de pontos de todas as turmas', async ({ page })
   const atalhos = page.getByRole('link', { name: /^Ver histórico: / });
   await expect(atalhos.first()).toBeVisible();
   const turmas = await atalhos.count();
+  // A página já abre com os pontos de todas as turmas, antes de qualquer outra parte.
+  await expect(page.locator('main h2').first()).toHaveText('Histórico geral: todas as turmas');
+  const pontos = page.locator('cca-cartao-ponto');
+  await expect(pontos).toHaveCount(5);
+  await page.getByRole('button', { name: 'Mostrar mais pontos' }).click();
+  await expect(pontos.nth(5)).toBeVisible();
   await semProblemas(page);
   // Do histórico de uma turma e de um trimestre, um toque leva ao de todas juntas.
   await atalhos.first().click();
@@ -160,7 +166,7 @@ test('professor vê o histórico de pontos de todas as turmas', async ({ page })
   await expect(nomes.first()).toBeVisible();
   expect(new Set(await nomes.allInnerTexts()).size).toBeGreaterThan(1);
   await page.getByRole('link', { name: 'Voltar ao CCA Champions' }).click();
-  await page.getByRole('link', { name: 'Ver histórico geral' }).click();
+  await page.getByRole('link', { name: 'Filtrar o histórico' }).click();
   await expect(page.getByRole('heading', { name: 'Todas as turmas' })).toBeVisible();
   const escolha = page.getByRole('combobox', { name: 'Turma' });
   await expect(escolha.locator('option')).toHaveCount(turmas + 1);

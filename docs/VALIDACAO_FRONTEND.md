@@ -42,7 +42,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Horários bagunçados para quem vê todas as turmas | Três visões sem aulas cobertas: semana, dia e professor | D84 |
 | Nota da Thematic Class dar os pontos do Champions | Automático ao salvar a nota | D85 |
 | Histórico de pontos de todas as turmas para todos os cargos | Liberado, com "Ver histórico" em todas as turmas do ranking | D85 |
-| Ver o histórico de todas as turmas juntas, sem filtro | Botões "Todas as turmas juntas", no histórico, e "Ver histórico geral", na classificação; à espera da aprovação | D85 |
+| Ver o histórico de todas as turmas juntas, sem filtro | O CCA Champions já abre com o histórico geral no topo; na página com filtros, "Todas as turmas juntas" tira todos; à espera da aprovação | D85 |
 | Avisar que a turma pontuou e mostrar de onde vem cada ponto | Aviso ao salvar a nota e página "Histórico de pontos", com um card por linha | D85 |
 | Melhorar a forma de ver os recados e as notificações | Recados por ler em destaque com o começo do texto; notificações por dia e assunto; no sino, não lidas em destaque | D83 |
 | Site de divulgação para o domínio principal, com entrada para o painel do colaborador | Site de uma página em `site/`, à espera da aprovação | D82 |

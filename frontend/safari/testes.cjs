@@ -1146,6 +1146,10 @@ T['nota da Thematic Class dá pontos no Champions'] = async (f) => {
   await f.achar('texto', /(da Thematic Class|na Thematic Class desta semana)/);
   await f.ok('pontos automáticos');
   await f.foto('thematic-champions');
+  await f.ir('/champions');
+  await f.achar('texto', 'Histórico geral: todas as turmas');
+  await f.tocar('botao', 'Mostrar mais pontos');
+  await f.ok('histórico geral ao abrir');
   await f.ir('/champions/historico');
   await f.achar('texto', /Encontro da Conversation Club/);
   await f.ok('histórico de pontos');
