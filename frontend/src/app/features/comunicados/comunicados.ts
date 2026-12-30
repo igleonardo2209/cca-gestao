@@ -1,3 +1,4 @@
+import { buscar, palavras } from '../../shared/buscar';
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,7 +10,6 @@ import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { FiltroRapido, OpcaoFiltro } from '../../shared/filtro-rapido';
-import { simplificar } from '../../shared/formatos';
 import { ComunicadosService } from './comunicados.service';
 import { ListaComunicados } from './lista-comunicados';
 import { naFila, paraLer, PRIORIDADES } from './modelos';
@@ -140,17 +140,19 @@ export class PaginaComunicados {
     ];
   });
   protected readonly grupos = computed(() => {
-    const busca = simplificar(this.busca()).trim();
-    return this.separados()
-      .filter((g) => !this.mostrar() || g.nome === this.mostrar())
-      .map((g) => ({
-        nome: g.nome,
-        itens: g.itens.filter(
-          (c) =>
-            simplificar(`${c.titulo} ${c.por}`).includes(busca) &&
-            (!this.prioridade() || c.prioridade === this.prioridade()),
-        ),
-      }))
+    const grupos = this.separados().filter((g) => !this.mostrar() || g.nome === this.mostrar());
+    const achados = new Set(
+      buscar(
+        grupos
+          .flatMap((g) => g.itens)
+          .filter((c) => !this.prioridade() || c.prioridade === this.prioridade()),
+        this.busca() ?? '',
+        (c) => c.titulo,
+        (c) => [c.por, ...palavras(c.titulo)],
+      ),
+    );
+    return grupos
+      .map((g) => ({ nome: g.nome, itens: g.itens.filter((c) => achados.has(c)) }))
       .filter((g) => g.itens.length);
   });
 

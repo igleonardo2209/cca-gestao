@@ -1,3 +1,4 @@
+import { comecaCom } from '../app/shared/buscar';
 import {
   ColunaRelatorio,
   LinhaRelatorio,
@@ -7,7 +8,7 @@ import {
   TipoColuna,
   Valor,
 } from '../app/features/relatorios/modelos';
-import { dataValida, hojeIso, simplificar, somarDias } from '../app/shared/formatos';
+import { dataValida, hojeIso, somarDias } from '../app/shared/formatos';
 import type { ResultadoGravado } from './ano-letivo';
 import { arredondar } from './calculo-notas';
 import { papelDe } from './configuracoes';
@@ -918,7 +919,7 @@ export function rotasRelatorios(
     (!q('livro') || t.livroId === Number(q('livro'))) &&
     (!q('professor') || t.professorId === Number(q('professor'))) &&
     (!q('nivel') || livroDe(b, t).nivel === q('nivel'));
-  const termo = simplificar(q('aluno')).trim();
+  const termo = q('aluno');
   const comPeriodo = definicao.filtros.includes('periodo');
   const datas = comPeriodo ? periodo(q) : { de: '', ate: '9' };
   const resposta = MONTAR[definicao.id]({
@@ -928,7 +929,7 @@ export function rotasRelatorios(
     passa,
     ...datas,
     ciclos: turmasVisiveis(b, u).flatMap(ciclosDe).filter(passa),
-    aluno: (a) => simplificar(`${a.codigo} ${a.nome}`).includes(termo),
+    aluno: (a) => comecaCom(a.nome, termo) || comecaCom(a.codigo, termo),
     // Com faixa informada, quem ainda não tem o número fica de fora.
     faixa: (v) =>
       (min === null && max === null) ||

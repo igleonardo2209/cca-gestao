@@ -1,3 +1,4 @@
+import { buscar, palavras } from '../shared/buscar';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import {
   MatAutocompleteModule,
@@ -19,6 +20,7 @@ import { Icone } from '../shared/icone';
 interface Achado {
   texto: string;
   detalhe: string;
+  palavras?: string[];
   rota: (string | number)[];
 }
 interface Grupo {
@@ -185,13 +187,16 @@ export class BuscaGeral {
   protected readonly achados = computed(() => {
     const termo = this.procura();
     if (!termo) return [];
-    return (this.dados() ?? [])
-      .map((g) => ({
-        ...g,
-        itens: g.itens
-          .filter((a) => simplificar(`${a.texto} ${a.detalhe}`).includes(termo))
-          .slice(0, POR_GRUPO),
-      }))
+    const grupos = this.dados() ?? [];
+    // Todos os grupos juntos: um nome achado em um deles dispensa os outros campos nos demais.
+    const achados = buscar(
+      grupos.flatMap((g) => g.itens),
+      termo,
+      (a) => a.texto,
+      (a) => [a.detalhe, ...(a.palavras ?? [])],
+    );
+    return grupos
+      .map((g) => ({ ...g, itens: achados.filter((a) => g.itens.includes(a)).slice(0, POR_GRUPO) }))
       .filter((g) => g.itens.length);
   });
   protected readonly vazio = () => '';
@@ -226,6 +231,7 @@ export class BuscaGeral {
           itens: comunicados.map((c) => ({
             texto: c.titulo,
             detalhe: c.por,
+            palavras: palavras(c.titulo),
             rota: ['/comunicados', c.id],
           })),
         },

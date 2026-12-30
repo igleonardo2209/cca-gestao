@@ -172,7 +172,7 @@ export class PaginaRelatorio {
   );
   protected readonly termos = computed(() => {
     const colunas = this.dados.hasValue() ? this.dados.value()!.colunas : [];
-    return (l: LinhaRelatorio) => this.celulas.linha(l, colunas);
+    return (l: LinhaRelatorio) => colunas.map((c) => this.celulas.texto(l[c.id], c.tipo));
   });
 
   /** Período e filtros em uso, por extenso: o papel e a planilha precisam se explicar sozinhos. */

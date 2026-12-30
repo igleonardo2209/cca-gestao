@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { PreferenciasService } from '../../core/preferencias.service';
-import { ColunaRelatorio, LinhaRelatorio, Relatorio, TipoColuna, Valor } from './modelos';
+import { ColunaRelatorio, Relatorio, TipoColuna, Valor } from './modelos';
 
 /** Uma casa, como na tela de Frequência: 69,96% não pode aparecer como 70%. */
 const paraBaixo = (v: number) => Math.floor(v * 10 + 1e-7) / 10;
@@ -26,9 +26,6 @@ export class CelulasRelatorio {
     return typeof valor === 'number'
       ? valor.toLocaleString(idioma, { maximumFractionDigits: 2 })
       : valor;
-  }
-  linha(l: LinhaRelatorio, colunas: ColunaRelatorio[]): string {
-    return colunas.map((c) => this.texto(l[c.id], c.tipo)).join(' ');
   }
 
   /** Números e datas vão como números e datas, para a pessoa somar e ordenar no Excel. */

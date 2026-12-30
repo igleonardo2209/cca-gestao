@@ -1,3 +1,4 @@
+import { buscar } from '../../shared/buscar';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +11,6 @@ import { SessaoService } from '../../core/sessao.service';
 import { Avatar } from '../../shared/avatar';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
-import { simplificar } from '../../shared/formatos';
 import { GrupoMural, GRUPOS_MURAL, Mural, PessoaMural } from './modelos';
 
 interface Secao {
@@ -211,12 +211,8 @@ export class PaginaMural {
     GRUPOS_MURAL.filter((g) => this.pessoas().some((p) => p.grupo === g)),
   );
   protected readonly secoes = computed<Secao[]>(() => {
-    const termo = simplificar(this.busca()).trim();
-    const pessoas = this.pessoas().filter(
-      (p) =>
-        (!this.grupo() || p.grupo === this.grupo()) &&
-        (!this.semFoto() || !p.foto) &&
-        simplificar(p.nome).includes(termo),
+    const pessoas = buscar(this.pessoas(), this.busca(), (p) => p.nome).filter(
+      (p) => (!this.grupo() || p.grupo === this.grupo()) && (!this.semFoto() || !p.foto),
     );
     const daTurma = (id: number) => pessoas.filter((p) => p.turmaIds.includes(id));
     const escolhida = this.turmas().find((x) => x.id === this.turma());

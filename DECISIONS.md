@@ -625,3 +625,10 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A pedido da escola, no mesmo dia, todos os cargos veem o histórico de todas as turmas, com o nome dos alunos que pontuaram. Nos pontos de outro professor, "Abrir" só aparece quando a pessoa pode ver aquele encontro ou Thematic Class. Lançar à mão continua restrito às próprias turmas.
 - No topo do CCA Champions fica "Como pontuar", com o valor de cada forma. Logo abaixo, a página já abre com o histórico geral, sem nenhum filtro: os 5 pontos mais recentes e "Mostrar mais pontos" para os seguintes. "Lançar pontos" é um botão ao lado de "Ver o painel" e abre uma página própria, porque quase todos os pontos entram sozinhos. "Filtrar o histórico" leva à página com turma, período e forma de pontuar, e lá "Todas as turmas juntas" tira os filtros. No geral, os pontos de todas as turmas no mesmo dia aparecem lado a lado, cada um com o nome da turma.
 - No servidor (Fase 7): `origem` na forma de pontuar e o valor fixado na Thematic Class.
+
+### D86 · Uma regra só para todas as buscas
+- Pedido da escola: digitar "ca" deve mostrar só nomes que começam com "ca", na mesma sequência. Antes, a busca achava as letras em qualquer parte do nome, do sobrenome e dos outros campos.
+- Vale em todas as buscas: listas, busca do topo, mural, comunicados, Thematic Class, reposições, Conversation Club, responsável já cadastrado, emojis e filtro de aluno dos relatórios. A regra está em um lugar só, `shared/buscar.ts`.
+- Os outros campos, como código, turma, professor, CPF, telefone e e-mail, só entram quando nenhum nome começa com o que foi digitado, e também pelo começo. Assim, "ca" não traz quem só tem o responsável ou a turma com essas letras, e ainda dá para achar por telefone.
+- Os nomes achados vêm em ordem alfabética. Sobrenome não acha ninguém. Acento, maiúscula e espaço a mais não atrapalham.
+- Em títulos de comunicado e temas de Thematic Class, sem título que comece assim, vale o começo de qualquer palavra. Nos emojis, os nomes que começam com o texto vêm primeiro, e os do mesmo assunto depois.

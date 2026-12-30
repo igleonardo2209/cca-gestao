@@ -1,3 +1,4 @@
+import { comecaCom, palavras } from '../../shared/buscar';
 import { simplificar } from '../../shared/formatos';
 
 /** Um emoji em `public/emojis/<idioma>.json`, com nomes curtos porque são quase dois mil. */
@@ -56,15 +57,19 @@ export function prepararEmojis(
   return [...paises, ...prontos.filter((x) => !pais(x))];
 }
 
-/** Todas as palavras precisam aparecer. Quem tem a busca no nome vem antes de quem só tem no assunto. */
+/** Pelo começo das palavras. Primeiro os nomes que começam assim, depois o resto do nome e o assunto. */
 export function buscarEmojis(lista: Emoji[], texto: string): Emoji[] {
   const colado = texto.trim();
   if (colado && emojiValido(colado))
     return [lista.find((x) => x.e === colado) ?? { g: -1, e: colado, nome: colado, busca: '' }];
-  const palavras = simplificar(texto).split(/\s+/).filter(Boolean);
-  const ordem = (x: Emoji) => (palavras.every((p) => simplificar(x.nome).includes(p)) ? 0 : 1);
+  const partes = simplificar(texto).split(/\s+/).filter(Boolean);
+  const tem = (v: string) => {
+    const dele = palavras(v);
+    return partes.every((p) => dele.some((d) => d.startsWith(p)));
+  };
+  const ordem = (x: Emoji) => (comecaCom(x.nome, texto) ? 0 : tem(simplificar(x.nome)) ? 1 : 2);
   return lista
-    .filter((x) => palavras.every((p) => x.busca.includes(p)))
+    .filter((x) => tem(x.busca))
     .map((x) => ({ x, o: ordem(x) }))
     .sort((a, b) => a.o - b.o)
     .map(({ x }) => x);

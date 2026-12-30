@@ -1,3 +1,4 @@
+import { buscar } from '../../shared/buscar';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, resource, signal, Type } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,7 +12,7 @@ import { Avatar } from '../../shared/avatar';
 import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
-import { DataLocalPipe, hojeIso, simplificar } from '../../shared/formatos';
+import { DataLocalPipe, hojeIso } from '../../shared/formatos';
 import { DataAulaPipe } from '../frequencia/data-aula';
 import { DadosJanelaReposicao, JanelaReposicao } from './janela-reposicao';
 import { DadosJanelaResultado, JanelaResultado } from './janela-resultado';
@@ -81,10 +82,10 @@ export class ListaReposicoes {
     [...new Set(this.dados()?.faltas.map((f) => f.turma))].sort((x, y) => x.localeCompare(y)),
   );
   protected readonly filtradas = computed(() => {
-    const busca = simplificar(this.busca().trim());
-    return (this.dados()?.faltas ?? []).filter(
-      (f) => (!this.turma() || f.turma === this.turma()) && simplificar(f.aluno).includes(busca),
+    const daTurma = (this.dados()?.faltas ?? []).filter(
+      (f) => !this.turma() || f.turma === this.turma(),
     );
+    return buscar(daTurma, this.busca(), (f) => f.aluno);
   });
 
   protected readonly chave = (f: Falta) => `${f.alunoId} ${f.turmaId} ${f.dataFalta}`;

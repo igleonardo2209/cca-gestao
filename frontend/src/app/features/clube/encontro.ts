@@ -1,3 +1,4 @@
+import { buscar } from '../../shared/buscar';
 import {
   Component,
   computed,
@@ -23,7 +24,7 @@ import { paraErroApi } from '../../core/erros';
 import { SessaoService } from '../../core/sessao.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
-import { DataLocalPipe, simplificar } from '../../shared/formatos';
+import { DataLocalPipe } from '../../shared/formatos';
 import { ClubeService } from './clube.service';
 import { AlunoDoClube, FolhaEncontro } from './modelos';
 
@@ -82,13 +83,10 @@ export class PaginaEncontro {
 
   /** Só nomes que começam com o que foi digitado, em ordem alfabética e sem ligar para acento. */
   protected readonly achados = computed(() => {
-    const inicio = simplificar(this.termo()).trimStart().replace(/\s+/g, ' ');
     const d = this.dados();
-    if (!inicio || !d) return [];
+    if (!this.termo().trim() || !d) return [];
     const vieram = new Set(d.presentes.map((a) => a.id));
-    return d.alunos
-      .filter((a) => simplificar(a.nome).startsWith(inicio))
-      .sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'))
+    return buscar(d.alunos, this.termo(), (a) => a.nome)
       .slice(0, MAX_ACHADOS)
       .map((a) => ({ ...a, marcado: vieram.has(a.id) }));
   });

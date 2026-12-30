@@ -183,5 +183,5 @@ export class PainelDeNotas {
     { id: 'motivo', rotulo: 'frequencia.motivo', valor: (x) => x.abaixo.join() },
     { id: 'acao', rotulo: 'livros.acoes' },
   ];
-  protected readonly termos = (x: AlunoEmRecuperacao) => x.codigo;
+  protected readonly termos = (x: AlunoEmRecuperacao) => [x.codigo];
 }

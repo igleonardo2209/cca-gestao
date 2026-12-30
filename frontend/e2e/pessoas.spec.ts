@@ -331,3 +331,29 @@ test('observações do professor: escrever, editar, excluir, e a secretaria só 
   await expect(secao.getByRole('button')).toHaveCount(0);
   await semProblemas(page);
 });
+
+test('as buscas mostram só nomes que começam com as letras digitadas', async ({
+  page,
+  isMobile,
+}) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/alunos');
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
+  const linhas = page.locator('tbody tr');
+  const busca = page.getByLabel('Buscar', { exact: true });
+  // Há responsável, turma e código que também começam com "c": eles não entram.
+  await busca.fill('ca');
+  await expect(linhas).toHaveCount(1);
+  await expect(linhas).toContainText('Camila Teixeira');
+  await busca.fill('souto');
+  await expect(linhas).toHaveCount(0);
+  // Sem nome que comece assim, a turma e o código ainda acham.
+  await busca.fill('colombia');
+  await expect(linhas.filter({ hasText: 'Gabriela Souto' })).toHaveCount(1);
+  await busca.fill('cca0003');
+  await expect(linhas).toHaveCount(1);
+  await semProblemas(page);
+  if (isMobile) await page.getByRole('button', { name: 'Abrir a busca geral' }).click();
+  await page.getByRole('combobox', { name: 'Busca geral' }).fill('ca');
+  await expect(page.getByRole('option').locator('strong')).toHaveText(['Camila Teixeira']);
+});

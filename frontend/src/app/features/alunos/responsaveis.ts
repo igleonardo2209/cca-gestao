@@ -1,3 +1,4 @@
+import { telefones } from '../../shared/buscar';
 import { Component, inject, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -62,7 +63,8 @@ import { ResponsavelComAlunos } from './modelos';
 export class Responsaveis {
   private readonly servico = inject(AlunosService);
   protected readonly lista = resource({ loader: () => this.servico.responsaveis() });
-  protected readonly termos = (r: ResponsavelComAlunos) => r.telefone;
+  protected readonly termos = (r: ResponsavelComAlunos) =>
+    telefones(r.telefone, mascarar('telefone', r.telefone));
   protected readonly colunas: Coluna<ResponsavelComAlunos>[] = [
     { id: 'nome', rotulo: 'pessoas.nome', valor: (r) => r.nome },
     {

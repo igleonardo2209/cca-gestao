@@ -1,3 +1,4 @@
+import { telefones } from '../../shared/buscar';
 import { Avatar } from '../../shared/avatar';
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -101,8 +102,13 @@ export class Equipe {
     loader: ({ params }) => this.servico.listar(params),
   });
   /** Buscados mesmo sem aparecer na tabela: o cartão mostra as turmas e o e-mail. */
-  protected readonly termos = (c: Colaborador) =>
-    [c.cpf, mascarar('cpf', c.cpf), c.telefone, c.email, ...c.turmas.map((x) => x.nome)].join(' ');
+  protected readonly termos = (c: Colaborador) => [
+    c.cpf,
+    mascarar('cpf', c.cpf),
+    ...telefones(c.telefone, mascarar('telefone', c.telefone)),
+    c.email,
+    ...c.turmas.map((x) => x.nome),
+  ];
   protected readonly colunas = computed<Coluna<Colaborador>[]>(() => [
     { id: 'codigo', rotulo: 'pessoas.codigo', valor: (c) => c.codigo },
     { id: 'nome', rotulo: 'pessoas.nome', valor: (c) => c.nome },

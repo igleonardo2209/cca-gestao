@@ -1,3 +1,4 @@
+import { buscar, palavras } from '../../shared/buscar';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,7 +8,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
-import { simplificar } from '../../shared/formatos';
 import { JanelaDias } from './janela-dias';
 import { ListaThematic } from './lista-thematic';
 import { ThematicClass, TurmaThematic } from './modelos';
@@ -108,10 +108,20 @@ export class PaginaThematic {
   protected readonly dados = computed(() =>
     this.painel.hasValue() ? this.painel.value() : undefined,
   );
-  private readonly achar = (lista: ThematicClass[] = []) => {
-    const termo = simplificar(this.busca().trim());
-    return lista.filter((x) => simplificar(`${x.turma} ${x.tema} ${x.livro}`).includes(termo));
-  };
+  /** As duas listas juntas: se o nome aparece em uma, a outra não mostra achados por tema ou livro. */
+  private readonly achadas = computed(() => {
+    const d = this.dados();
+    return new Set(
+      buscar(
+        d ? [...d.proximas, ...d.passadas] : [],
+        this.busca(),
+        (x) => x.turma,
+        (x) => [x.tema, x.livro, ...palavras(x.tema ?? '')],
+      ),
+    );
+  });
+  private readonly achar = (lista: ThematicClass[] = []) =>
+    lista.filter((x) => this.achadas().has(x));
   protected readonly proximas = computed(() => this.achar(this.dados()?.proximas));
   protected readonly passadas = computed(() => this.achar(this.dados()?.passadas));
 

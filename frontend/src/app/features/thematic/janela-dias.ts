@@ -1,3 +1,4 @@
+import { buscar } from '../../shared/buscar';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AvisosService } from '../../core/avisos.service';
 import { Campo } from '../../shared/campo';
-import { DataLocalPipe, simplificar, validaData } from '../../shared/formatos';
+import { DataLocalPipe, validaData } from '../../shared/formatos';
 import { conferir } from '../../shared/formularios';
 import { Dia } from '../planejamento/dia';
 import { DiaThematic, MAX_TEMA, TurmaThematic } from './modelos';
@@ -261,12 +262,14 @@ export class JanelaDias {
       }))
       .filter((x) => x.datas.length),
   );
-  private readonly vistas = computed(() => {
-    const termo = simplificar(this.busca().trim());
-    return this.opcoes().filter((x) =>
-      simplificar(`${x.turma.nome} ${x.turma.idioma}`).includes(termo),
-    );
-  });
+  private readonly vistas = computed(() =>
+    buscar(
+      this.opcoes(),
+      this.busca(),
+      (x) => x.turma.nome,
+      (x) => [x.turma.idioma],
+    ),
+  );
   protected readonly achadas = computed(() => this.vistas().filter((x) => !x.turma.semHorario));
   protected readonly semHorario = computed(() => this.vistas().filter((x) => x.turma.semHorario));
   protected readonly marcadas = computed(() =>

@@ -1,3 +1,4 @@
+import { telefones } from '../../shared/buscar';
 import { Avatar } from '../../shared/avatar';
 import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -164,16 +165,17 @@ export class Alunos {
     ),
   );
   /** Buscados mesmo sem aparecer na tabela. CPF e telefone valem com ou sem pontuação. */
-  protected readonly termos = (a: Aluno) =>
-    [
-      a.cpf,
-      mascarar('cpf', a.cpf),
-      a.email,
-      ...[a, ...a.responsaveis].flatMap((x) => [x.telefone, mascarar('telefone', x.telefone)]),
-      ...a.responsaveis.map((r) => r.nome),
-      ...a.percursos.map((p) => p.idioma),
-      ...a.turmas.filter((x) => !x.fim).map((x) => x.nome),
-    ].join(' ');
+  protected readonly termos = (a: Aluno) => [
+    a.cpf,
+    mascarar('cpf', a.cpf),
+    a.email,
+    ...[a, ...a.responsaveis].flatMap((x) =>
+      telefones(x.telefone, mascarar('telefone', x.telefone)),
+    ),
+    ...a.responsaveis.map((r) => r.nome),
+    ...a.percursos.map((p) => p.idioma),
+    ...a.turmas.filter((x) => !x.fim).map((x) => x.nome),
+  ];
   protected readonly colunas: Coluna<Aluno>[] = [
     { id: 'codigo', rotulo: 'pessoas.codigo', valor: (a) => a.codigo },
     { id: 'nome', rotulo: 'pessoas.nome', valor: (a) => a.nome },

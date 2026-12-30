@@ -99,7 +99,7 @@ export class PainelDeFrequencia {
       numerica: true,
     },
   ];
-  protected readonly termos = (x: FrequenciaAluno) => `${x.codigo} ${x.idioma}`;
+  protected readonly termos = (x: FrequenciaAluno) => [x.codigo, x.idioma];
 
   protected data(e: Event, alvo: 'de' | 'ate'): void {
     const v = (e.target as HTMLInputElement).value;

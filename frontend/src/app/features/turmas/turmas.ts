@@ -1,3 +1,4 @@
+import { buscar } from '../../shared/buscar';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,7 +10,6 @@ import { AlternarVisao, lerVisao } from '../../shared/alternar-visao';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
-import { simplificar } from '../../shared/formatos';
 import { textoHorarios } from '../../shared/horarios';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
 import { AndamentoService } from '../andamento/andamento.service';
@@ -224,28 +224,29 @@ export class Turmas {
   private readonly turmas = computed(() => (this.lista.hasValue() ? this.lista.value() : []));
   protected readonly idiomas = computed(() => [...new Set(this.turmas().map((x) => x.idioma))]);
   protected readonly filtradas = computed(() => {
-    const termo = simplificar(this.busca()).trim();
-    return this.turmas().filter(
+    const lista = this.turmas().filter(
       (x) =>
-        (!termo || this.termos(x).includes(termo)) &&
         (!this.situacao() || x.situacao === this.situacao()) &&
         (!this.idioma() || x.idioma === this.idioma()) &&
         (!this.lotacao() || x.lotacao === this.lotacao()),
     );
-  });
-  private termos(x: TurmaResumo): string {
-    return simplificar(
-      [
-        x.nome,
-        x.codigo,
-        x.idioma,
-        x.livro,
-        x.nivel ?? '',
-        x.professor,
-        x.substituto?.nome ?? '',
-        textoHorarios(x.horarios, this.t),
-      ].join(' '),
+    return buscar(
+      lista,
+      this.busca(),
+      (x) => x.nome,
+      (x) => this.termos(x),
     );
+  });
+  private termos(x: TurmaResumo): string[] {
+    return [
+      x.codigo,
+      x.idioma,
+      x.livro,
+      x.nivel ?? '',
+      x.professor,
+      x.substituto?.nome ?? '',
+      ...textoHorarios(x.horarios, this.t).split(', '),
+    ];
   }
   protected readonly colunas: Coluna<TurmaResumo>[] = [
     { id: 'nome', rotulo: 'turmas.turma', valor: (x) => x.nome },

@@ -121,6 +121,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Conflito de professor, de aluno e de vaga | `turmas.ts` | |
 | Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
+| Busca pelo começo do nome, em todas as telas | `shared/buscar.ts` | D86 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |
 | Pontos que vêm sozinhos: presença e nota da Thematic Class | `clube.ts` (`pontosDoClube`), `thematic.ts` (`pontosDaThematic`) | D74, D85 |
 | Pontos da Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |

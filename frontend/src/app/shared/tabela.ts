@@ -1,3 +1,4 @@
+import { buscar } from './buscar';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -17,7 +18,6 @@ import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginato
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiArrowDown, mdiArrowUp, mdiUnfoldMoreHorizontal } from '@mdi/js';
 import { Estado } from './estado';
-import { simplificar } from './formatos';
 import { Icone } from './icone';
 import { PaginadorTraduzido } from './paginador';
 
@@ -45,7 +45,9 @@ export class Cartao {
   readonly modelo = inject<TemplateRef<unknown>>(TemplateRef);
 }
 
-/** Tabela padrão: busca sem acento, ordenação, paginação e, no celular, uma ficha por linha. */
+const pedacos = <T>(c: Coluna<T>, l: T) => String(c.valor?.(l) ?? '').split(/, |: | \(/);
+
+/** Tabela padrão: busca pelo começo do nome, ordenação, paginação e, no celular, uma ficha por linha. */
 @Component({
   selector: 'cca-tabela',
   imports: [
@@ -67,8 +69,8 @@ export class Tabela<T> {
   readonly linhas = input.required<T[]>();
   readonly titulo = input.required<string>();
   readonly buscavel = input(true);
-  /** Texto extra em que a busca procura, além das colunas. */
-  readonly termos = input<(linha: T) => string>(() => '');
+  /** Campos extras em que a busca procura, além das colunas. */
+  readonly termos = input<(linha: T) => string[]>(() => []);
 
   /** Mostra as mesmas linhas em cartões, com a busca e as páginas da tabela. */
   readonly emCartoes = input(false);
@@ -88,12 +90,16 @@ export class Tabela<T> {
     () => new Map(this.celulas().map((c) => [c.ccaCelula(), c.modelo])),
   );
   protected readonly filtradas = computed(() => {
-    const termo = simplificar(this.busca()).trim();
-    const linhas = this.linhas().filter(
-      (l) =>
-        !termo ||
-        simplificar(this.termos()(l)).includes(termo) ||
-        this.colunas().some((c) => c.valor && simplificar(c.valor(l)).includes(termo)),
+    const colunas = this.colunas();
+    const nome = colunas.find((c) => c.id === 'nome') ?? colunas.find((c) => c.id === 'aluno');
+    // Uma célula pode ter vários valores, como "Inglês, Espanhol" ou "Nome (código)".
+    const partes = (l: T) =>
+      colunas.flatMap((c) => (c === nome ? pedacos(c, l).slice(1) : pedacos(c, l)));
+    const linhas = buscar(
+      this.linhas(),
+      this.busca(),
+      (l) => nome?.valor?.(l) ?? '',
+      (l) => [...partes(l), ...this.termos()(l)],
     );
     const ordem = this.ordem();
     const valor = this.colunas().find((c) => c.id === ordem?.id)?.valor;

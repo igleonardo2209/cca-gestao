@@ -39,6 +39,7 @@
 - O tutorial agora passa pelas telas reais, destaca cada item e explica para que serve. Dá para ir direto a um assunto ou pedir a explicação da tela aberta.
 
 ### Corrigido
+- Todas as buscas do sistema seguem a mesma regra: só nomes que começam com as letras digitadas. Código, turma, telefone e outros campos valem quando nenhum nome começa assim.
 - Conversation Club: a busca do aluno mostra só os nomes que começam com as letras digitadas, em ordem alfabética. Antes, também achava pelo sobrenome e pela turma.
 - Conversation Club: quem digitava o nome e apertava Enter muito rápido não marcava a presença, e o nome seguinte se juntava ao anterior.
 - Telas com notas ficavam lentas com muitas turmas.
