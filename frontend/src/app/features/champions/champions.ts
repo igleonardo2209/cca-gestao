@@ -179,10 +179,6 @@ export class PaginaChampions {
       );
   });
 
-  /** A classificação mostra todas as turmas; o histórico, só as que a pessoa acompanha. */
-  protected acompanha(id: number): boolean {
-    return this.pagina.value()!.turmas.some((t) => t.id === id);
-  }
   /** O que já foi lançado mantém o valor daquela semana. */
   protected valor(t: TurmaDaSemana, criterioId: number): number {
     return (

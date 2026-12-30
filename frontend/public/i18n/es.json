@@ -2828,6 +2828,7 @@
     "mais_alunos": "Ver {{n}} más",
     "toque_na_forma": "Toque una forma de puntuar para ver solo esa.",
     "so_uma_forma": "Mostrando solo esta forma: {{n}} puntos. Toque de nuevo para ver todas.",
+    "sem_pontos_no_periodo": "Todavía no hay puntos en este período.",
     "historico_vazio": "Ningún punto con estos filtros.",
     "voltar": "Volver al CCA Champions",
     "forma": "Forma de puntuar",

@@ -141,6 +141,31 @@ test('professor lança pontos só nas turmas dele e a TV mostra', async ({ page 
   await expect(page.getByRole('heading', { name: 'Top 3' })).toBeVisible();
 });
 
+test('professor vê o histórico de pontos de todas as turmas', async ({ page }) => {
+  await entrarComo(page, 'Professor');
+  await page.goto('/champions');
+  const atalhos = page.getByRole('link', { name: /^Ver histórico: / });
+  await expect(atalhos.first()).toBeVisible();
+  const turmas = await atalhos.count();
+  await semProblemas(page);
+  await page.getByRole('link', { name: 'Histórico de pontos' }).click();
+  await expect(page.getByRole('heading', { name: 'Todas as turmas' })).toBeVisible();
+  const escolha = page.getByRole('combobox', { name: 'Turma' });
+  await expect(escolha.locator('option')).toHaveCount(turmas + 1);
+  for (let i = 1; i <= turmas; i++) {
+    const nome = (await escolha.locator('option').nth(i).innerText()).trim();
+    await escolha.selectOption({ index: i });
+    await expect(page.getByRole('heading', { level: 2, name: nome })).toBeVisible();
+    await expect(
+      page
+        .getByText('Ainda não há pontos neste período.')
+        .or(page.getByText(/^\+\d+$/))
+        .first(),
+    ).toBeVisible();
+  }
+  await semProblemas(page);
+});
+
 test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/usuarios');

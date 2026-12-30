@@ -101,14 +101,18 @@ export function placarDe(b: Banco, periodo: Periodo, ano = hojeIso().slice(0, 4)
 export const placares = (b: Banco): Record<Periodo, Placar> =>
   Object.fromEntries(PERIODOS.map((p) => [p, placarDe(b, p)])) as Record<Periodo, Placar>;
 
-/** De onde veio cada ponto, das turmas que a pessoa acompanha. Do mais novo para o mais antigo. */
+/** De onde veio cada ponto, de todas as turmas, para qualquer cargo. Do mais novo para o mais antigo. */
 function historicoDe(b: Banco, periodo: Periodo, u: UsuarioSimulado): HistoricoChampions {
-  const turmas = ativas(turmasVisiveis(b, u));
+  const turmas = ativas(b.turmas);
   const pontos = doPeriodo(b, turmas, periodo, hojeIso().slice(0, 4)).filter((p) => p.quantidade);
-  const veThematic = !!permissoesDe(b, u)['thematic:ver'];
-  const rota = ({ fonte }: PontosGravados) => {
+  // Todos veem os pontos; abrir a Thematic Class é só de quem acompanha a turma.
+  const abreThematic = new Set(
+    permissoesDe(b, u)['thematic:ver'] ? turmasVisiveis(b, u).map((t) => t.id) : [],
+  );
+  const rota = ({ fonte, turmaId }: PontosGravados) => {
     if (!fonte) return null;
-    if (fonte.origem === 'THEMATIC') return veThematic ? `/thematic-class/${fonte.id}` : null;
+    if (fonte.origem === 'THEMATIC')
+      return abreThematic.has(turmaId) ? `/thematic-class/${fonte.id}` : null;
     return podeVerEncontro(b, u, fonte.id) ? `/conversation-club/${fonte.id}` : null;
   };
   const nomes = new Map(b.alunos.map((a) => [a.id, a.nome]));

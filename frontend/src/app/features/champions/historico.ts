@@ -112,7 +112,12 @@ interface GrupoDoDia {
             </ul>
           </section>
         } @empty {
-          <cca-estado tipo="vazio" [mensagem]="t('champions.historico_vazio')" />
+          <cca-estado
+            tipo="vazio"
+            [mensagem]="
+              t(formas().length ? 'champions.historico_vazio' : 'champions.sem_pontos_no_periodo')
+            "
+          />
         }
         @if (itens().length > limite()) {
           <div class="mais">

@@ -102,6 +102,7 @@ const A_VISTA = 6;
       font-size: 0.9375rem;
     }
     .turma {
+      display: inline-block;
       margin-left: 8px;
       font-weight: 500;
     }

@@ -63,6 +63,10 @@ Os cabeçalhos em `site/publico/_headers` só permitem arquivos do próprio site
 
 Não é uma avaliação completa: não há servidor para testar.
 
+## Pontos do Champions
+
+Por pedido da escola (D85), todo cargo com `champions:ver` consulta o histórico de pontos de todas as turmas, com o nome dos alunos que pontuaram. É só leitura: a resposta não traz nota, frequência nem contato, e o caminho para o encontro ou a Thematic Class só vai para quem pode abri-los. A conta do painel da TV não tem essa permissão.
+
 ## Telas da Fase 4
 
 Prontas com dados simulados: verificação em duas etapas, sessões abertas, acessos, alertas, auditoria, backups e LGPD.

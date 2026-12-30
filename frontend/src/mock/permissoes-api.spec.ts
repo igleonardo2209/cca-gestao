@@ -231,6 +231,7 @@ GET /usuarios/disponiveis                        D
 POST /champions/criterios                        DS
 DELETE /champions/criterios/1                    DS
 PUT /champions/criterios/1                       DS
+GET /champions/historico/geral                   DCSP
 GET /champions/semanas/2026-01-05                DCSP
 PUT /champions/semanas/2026-01-05/turmas/1       DCSP
 GET /clube                                       DCSP

@@ -154,7 +154,9 @@ describe('nota da Thematic Class no CCA Champions', () => {
     expect(h.turmas.find((z) => z.id === t)!.pontos).toBe(19);
   });
 
-  it('professor vê só o histórico das próprias turmas', () => {
+  it('professor vê o histórico de todas as turmas, e só abre a Thematic Class das suas', () => {
+    const id = marcar(t, dia, ['7-8']);
+    lancar(id, { [x]: [3, 3, 3, 3] });
     const outra = b.turmas.find((z) => z.professorId !== turma('Teste Interchange 1').professorId)!;
     b.championsPontos = [t, outra.id].map((turmaId, i) => ({
       ...{ id: i + 1, semana: segundaDe(dia), turmaId, criterioId: 1, pontos: 10 },
@@ -164,11 +166,18 @@ describe('nota da Thematic Class no CCA Champions', () => {
     for (const z of b.turmas)
       if (z.professorId === colaboradorId) z.professorId = outra.professorId;
     b.turmas.find((z) => z.id === t)!.professorId = colaboradorId;
-    pedir('DELETE', '/sessao');
-    entrar('professor');
-    const h = pedir<HistoricoChampions>('GET', '/champions/historico/geral');
-    expect(h.itens.map((i) => i.turmaId)).toEqual([t]);
-    expect(h.turmas.map((z) => z.id)).toEqual([t]);
+    const comoProfessor = () => {
+      pedir('DELETE', '/sessao');
+      entrar('professor');
+      return pedir<HistoricoChampions>('GET', '/champions/historico/geral');
+    };
+    const thematic = (h: HistoricoChampions) => h.itens.find((i) => i.origem === 'THEMATIC')!;
+    const h = comoProfessor();
+    expect(new Set(h.itens.map((i) => i.turmaId))).toEqual(new Set([t, outra.id]));
+    expect(h.turmas).toHaveLength(b.turmas.filter((z) => z.situacao === 'ATIVA').length);
+    expect(thematic(h).rota).toBe(`/thematic-class/${id}`);
+    b.turmas.find((z) => z.id === t)!.professorId = outra.professorId;
+    expect(thematic(comoProfessor())).toMatchObject({ rota: null, total: 5 });
   });
 
   it('quem já usava ganha os pontos das notas que já existem', () => {

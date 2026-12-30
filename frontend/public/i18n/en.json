@@ -2828,6 +2828,7 @@
     "mais_alunos": "See {{n}} more",
     "toque_na_forma": "Tap a way to score to see only that one.",
     "so_uma_forma": "Showing only this one: {{n}} points. Tap again to see all.",
+    "sem_pontos_no_periodo": "No points in this period yet.",
     "historico_vazio": "No points with these filters.",
     "voltar": "Back to CCA Champions",
     "forma": "Way to score",
