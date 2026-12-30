@@ -536,3 +536,9 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Quem já usava o link recebe as turmas uma vez, sem perder o que cadastrou. Quem apagar as suas não as recebe de novo.
 - O total de páginas dos livros continua em branco: a escola ainda não informou.
 - A versão oficial não tem nada disso. Muda, no link de teste, o que a D72 dizia.
+
+### D77 — Teste de carga antes de publicar
+- Aprovado em 30/12/2026: a versão oficial só vai ao ar se passar em um teste com 1.000 alunos fictícios, alguns anos de histórico e 50 funcionários ao mesmo tempo.
+- Meta: as telas principais abrem em até 2 segundos em um celular comum.
+- Para chegar lá, no servidor (Fase 6): listas por página, índices por aluno, turma e data, e os totais do dashboard calculados no banco. Cada tela recebe só o que mostra.
+- O link de teste não serve de medida: sem servidor, o navegador guarda tudo e refaz as contas a cada tela.

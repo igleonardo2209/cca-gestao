@@ -18,9 +18,9 @@ Nas Fases 2 a 5 o estado máximo é **"pronta com dados simulados"**. Só vira *
 | 3. Frontend acadêmico | 2 | Módulos A a M | Fluxos acadêmicos completos com dados simulados |
 | 4. Frontend administrativo | 3 | Módulos N a W | Todos os 18 itens do menu funcionando |
 | 5. Validação do frontend | 4 | Correções, relatório e contrato OpenAPI revisado | Nenhum botão sem ação; aprovação da escola |
-| 6. Backend e banco | 5 | API, migrations, regras, segurança, auditoria | Testes de regras e de autorização em todas as rotas aprovados |
+| 6. Backend e banco | 5 | API, migrations, regras, segurança, auditoria, listas por página e índices | Testes de regras e de autorização em todas as rotas aprovados |
 | 7. Integração | 6 | Fim da simulação, notificações, anexos, PDF e XLSX reais | Mock removido; fluxos completos com dados persistidos |
-| 8. Testes completos | 7 | Segurança, permissões, acadêmico, backup, dispositivos | Nenhuma falha crítica ou alta aberta (`docs/SEGURANCA.md`) |
+| 8. Testes completos | 7 | Segurança, permissões, acadêmico, backup, dispositivos, carga | Nenhuma falha crítica ou alta aberta (`docs/SEGURANCA.md`); **teste de carga aprovado** (D77) |
 | 9. Infraestrutura | 8 | Ambientes, domínio, HTTPS, backups, monitoramento, reversão | Restauração, reversão e plano de incidentes ensaiados |
 | 10. Homologação e entrega | 9 | Simulação da rotina da escola, manuais | **Aprovação da direção** antes de publicar |
 
@@ -64,4 +64,5 @@ Transversais: segurança (`docs/SEGURANCA.md`), tema, idiomas e acessibilidade (
 | Simulação virar código definitivo | Camada isolada, com trava no build de produção |
 | Volume da Fase 3 | Entregas por módulo, cada uma testada |
 | Dados de menores de idade | Dados fictícios até a produção; menor privilégio; leitura sensível registrada |
+| Lentidão com o crescimento da escola | Contas no banco, listas por página e teste de carga com 1.000 alunos antes de publicar (D77) |
 | Diferença entre cálculo simulado e real | Mesma tabela de casos de teste nos dois lados |
