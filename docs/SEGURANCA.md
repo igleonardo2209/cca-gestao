@@ -46,7 +46,7 @@ Risco vencido volta a impedir a publicação.
 Sem login, cookies, banco ou serviços externos. O que a pessoa escreve no formulário não sai do navegador até ela mesma enviar pelo WhatsApp.
 As respostas de "Qual é o seu curso?" ficam só na página, e os áudios das frases, quando existirem, ficam no próprio site (`media-src 'self'`).
 O Portal do colaborador é só um link para a tela de entrada do sistema: o site nunca pede nem recebe senha.
-O sistema fica no subdomínio `painelcolaborador` (D81), outra origem para o navegador: uma falha no site não lê a tela nem a sessão do sistema. O cookie de sessão não pode ter `Domain`. Como `SameSite` trata os dois como o mesmo site, a proteção CSRF continua obrigatória.
+O sistema fica no subdomínio `portalcolaborador` (D81), outra origem para o navegador: uma falha no site não lê a tela nem a sessão do sistema. O cookie de sessão não pode ter `Domain`. Como `SameSite` trata os dois como o mesmo site, a proteção CSRF continua obrigatória.
 Os cabeçalhos em `site/publico/_headers` só permitem arquivos do próprio site.
 
 ## Verificação de 28/12/2026

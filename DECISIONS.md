@@ -569,13 +569,13 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Em 30/12/2026, quem responde pelo projeto escolheu o domínio da versão oficial. **Lembrar na Fase 9, antes de colocar o sistema no ar.**
 - No mesmo dia a escolha mudou para outro nome, que substitui o primeiro. Confirmar o nome atual com quem responde pelo projeto antes de configurar.
 - O nome não está escrito aqui porque o repositório é público e o registro ainda não foi confirmado: outra pessoa poderia registrar antes. Entra aqui depois do registro.
-- O site fica no domínio principal e o sistema no subdomínio `painelcolaborador`, escolha de 30/12/2026. Substitui o caminho `/painelcolaborador`, pedido antes: o subdomínio não custa outro domínio, separa a sessão do sistema da página pública e deixa hospedar e atualizar cada um por conta própria.
+- O site fica no domínio principal e o sistema no subdomínio `portalcolaborador`, escolha de 30/12/2026 (no mesmo dia, antes, `painelcolaborador`). Substitui o caminho `/painelcolaborador`, pedido antes: o subdomínio não custa outro domínio, separa a sessão do sistema da página pública e deixa hospedar e atualizar cada um por conta própria.
 - A ligação entre site e sistema é feita na implantação oficial (Fase 9), a pedido da escola: preencher `sistema` em `site/publico/contato.js`. Até lá o botão não aparece.
 - O cookie de sessão vale só para o subdomínio, sem `Domain`, para o site nunca o receber.
 - As imagens, letras e traduções do sistema não dependem mais da raiz do endereço, o que também permite usar um caminho.
 
 ### D82 — Site de divulgação separado do sistema
-- Pedido da escola em 30/12/2026: um site para o público no domínio principal. O sistema fica no subdomínio `painelcolaborador` (D81).
+- Pedido da escola em 30/12/2026: um site para o público no domínio principal. O sistema fica no subdomínio `portalcolaborador` (D81).
 - Páginas estáticas em `site/publico/`, sem bibliotecas nem serviços externos. Nada é guardado: o formulário só monta a mensagem, e a própria pessoa envia pelo WhatsApp dela.
 - Só traz o que a escola já informou. Sem preços, número de alunos, depoimentos ou fotos.
 - As faixas "para quem" de cada livro infantil são redação nossa, a conferir pela escola. Valem também para as sugestões de "Qual é o seu curso?" (`curso.js`), que sempre lembram o nivelamento de quem já estudou.

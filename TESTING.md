@@ -39,7 +39,7 @@ Na raiz do projeto: `node site/teste.cjs` e `node site/teste-safari.cjs`.
 | Chromium em 1366, 1301, 1300, 768 e 360 px: largura, links, menu, formulário, painéis do aluno e do colaborador com e sem endereço, sugestão de curso, cabeçalho ao rolar, mapa e horários, nível dos 20 livros, botões do WhatsApp, botões Natural e Lento com som de teste, aviso quando o áudio falha, áudio aceito com a proteção do site ligada, mensagem do WhatsApp, acessibilidade (axe) e política de segurança | Aprovado |
 | Motor do Safari em 390 px: largura, letra, menu, formulário e acessibilidade | Aprovado |
 
-Site e sistema juntos (`site/teste-juntos.cjs`), em 1366 e 390 px, cada um no seu endereço (domínio e subdomínio `painelcolaborador`), com e sem www: menu, login, dashboard, quatro telas internas, imagens e volta com a sessão aberta. Aprovado.
+Site e sistema juntos (`site/teste-juntos.cjs`), em 1366 e 390 px, cada um no seu endereço (domínio e subdomínio `portalcolaborador`), com e sem www: menu, login, dashboard, quatro telas internas, imagens e volta com a sessão aberta. Aprovado.
 
 Não testado: iPhone físico, envio a um WhatsApp real e as gravações das frases, que ainda não existem (no motor do Safari o teste confere o arquivo pedido, não o som).
 

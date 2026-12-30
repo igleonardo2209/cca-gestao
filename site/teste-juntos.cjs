@@ -1,4 +1,4 @@
-// Site no domínio e sistema em painelcolaborador.<domínio>, como na versão oficial: do clique no site até o dashboard.
+// Site no domínio e sistema em portalcolaborador.<domínio>, como na versão oficial: do clique no site até o dashboard.
 // Os endereços são de mentira: o navegador recebe os arquivos daqui. Antes, na pasta frontend: npm run build:demonstracao
 // Uso: node site/teste-juntos.cjs [pasta das fotos]
 const { chromium } = require('playwright');
@@ -8,7 +8,7 @@ const site = path.join(__dirname, 'publico');
 const sistema = path.join(__dirname, '../frontend/dist/demonstracao/browser');
 const fotos = process.argv[2];
 const SITE = 'https://escola.test';
-const SISTEMA = 'https://painelcolaborador.escola.test';
+const SISTEMA = 'https://portalcolaborador.escola.test';
 const TIPO = {
   html: 'text/html; charset=utf-8',
   css: 'text/css',
