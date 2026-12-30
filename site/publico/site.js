@@ -111,6 +111,48 @@
     id('flutuante').hidden = false;
   }
 
+  // Nível do livro
+  const nivel = id('nivel');
+  const { ordem, livros, textos } = window.CCA_NIVEIS;
+  const cria = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
+  for (const b of document.querySelectorAll('[data-livro]'))
+    b.addEventListener('click', () => {
+      const livro = b.dataset.livro;
+      const seus = livros[livro];
+      id('nivel-livro').textContent = livro;
+      id('nivel-nome').textContent =
+        seus.length > 1
+          ? `Do nível ${seus.join(' ao ')}`
+          : `Nível ${seus[0]}: ${textos[seus[0]].nome}`;
+      id('nivel-escala').replaceChildren(
+        ...ordem.map((n) => {
+          const passo = cria('li', n);
+          passo.classList.toggle('este', seus.includes(n));
+          return passo;
+        }),
+      );
+      id('nivel-textos').replaceChildren(
+        ...seus.flatMap((n) => {
+          const lista = document.createElement('ul');
+          lista.append(...textos[n].faz.map((x) => cria('li', x)));
+          return [
+            cria('h3', seus.length > 1 ? `${n}: ${textos[n].nome}` : 'O que esse nível quer dizer'),
+            cria('p', textos[n].resumo),
+            lista,
+          ];
+        }),
+      );
+      id('nivel-whats').href = c.whatsapp
+        ? conversa(`Olá! Quero saber sobre o livro ${livro}.`)
+        : '#contato';
+      nivel.showModal();
+      nivel.scrollTop = 0;
+    });
+  id('nivel-fechar').addEventListener('click', () => nivel.close());
+  id('nivel-whats').addEventListener('click', () => nivel.close());
+  // Tocar fora da janela também fecha.
+  nivel.addEventListener('click', (e) => e.target === nivel && nivel.close());
+
   // Qual é o seu curso?
   const escolha = id('escolha');
   const sugerir = () => {

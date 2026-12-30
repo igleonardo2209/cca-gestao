@@ -172,6 +172,38 @@ const conferir = (ok, texto) => ok || erros.push(texto);
           (await q.locator('#horas tr').count()) === 2,
         t + 'onde estamos',
       );
+      await q.addScriptTag({
+        path: require.resolve('axe-core', { paths: [path.join(__dirname, '../frontend')] }),
+      });
+      // Cada livro abre a janela com o próprio nome e nível.
+      for (const b of await q.locator('[data-livro]').all()) {
+        const livro = await b.getAttribute('data-livro');
+        await b.click();
+        const certo = await q.evaluate((l) => {
+          const x = (s) => [...document.querySelectorAll('#nivel ' + s)];
+          const seus = window.CCA_NIVEIS.livros[l];
+          return (
+            x('h2')[0].textContent === l &&
+            x('.este')
+              .map((e) => e.textContent)
+              .join() === seus.join() &&
+            x('ul').length === seus.length &&
+            decodeURIComponent(x('a')[0].href).includes(l) &&
+            document.querySelector('#nivel').scrollWidth <=
+              document.querySelector('#nivel').clientWidth
+          );
+        }, livro);
+        conferir(certo, `${t}nível de ${livro}`);
+        if (livro === 'Guess What I') {
+          const erros = await q.evaluate(async () =>
+            (await window.axe?.run('#nivel'))?.violations.map((v) => v.id),
+          );
+          conferir(erros && !erros.length, `${t}janela do nível: ${erros}`);
+        }
+        await q.keyboard.press('Escape');
+        conferir(!(await q.locator('#nivel').isVisible()), t + 'janela do nível não fechou');
+      }
+      conferir((await q.locator('[data-livro]').count()) === 20, t + 'faltam livros');
       // Segunda-feira, 4/1/2027, em Brasília (UTC-3).
       const horas = {
         '11:29': 'Fechado agora',
@@ -258,9 +290,6 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         new URL(nova.url()).searchParams.get('text').startsWith('Olá! Meu nome é Ana & Bia.'),
         t + 'texto do WhatsApp',
       );
-      await q.addScriptTag({
-        path: require.resolve('axe-core', { paths: [path.join(__dirname, '../frontend')] }),
-      });
       const { violations } = await q.evaluate(() => window.axe.run());
       for (const v of violations) erros.push(`${t}${v.id}: ${v.nodes[0].html.slice(0, 120)}`);
       await c2.close();

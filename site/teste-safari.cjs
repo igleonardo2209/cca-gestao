@@ -85,6 +85,17 @@ const servidor = http.createServer((q, r) => {
       'return document.querySelector("#contato").getBoundingClientRect().top',
     );
     conferir(topo > 0 && topo < 160, `o menu não levou ao contato: ${topo}`);
+    await tocar('[data-livro="Interchange 1"]');
+    await espera(300);
+    conferir((await css('#nivel').getText()).includes('Nível A2'), 'janela do nível não abriu');
+    if (process.argv[2])
+      require('node:fs').writeFileSync(
+        process.argv[2] + '/nivel-iphone.png',
+        await nav.takeScreenshot(),
+        'base64',
+      );
+    await css('#nivel-fechar').click();
+    conferir(!(await css('#nivel').isDisplayed()), 'janela do nível não fechou');
     await tocar('#mensagem button');
     conferir(await css('#erro-nome').isDisplayed(), 'aceitou sem nome');
     await css('#nome').sendKeys('Pessoa Exemplo');

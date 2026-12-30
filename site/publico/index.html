@@ -25,6 +25,7 @@
     <script src="contato.js" defer></script>
     <script src="curso.js" defer></script>
     <script src="horario.js" defer></script>
+    <script src="niveis.js" defer></script>
     <script src="site.js" defer></script>
   </head>
   <body>
@@ -316,28 +317,110 @@
             </div>
             <img src="arte/menina.svg" width="270" height="410" alt="" loading="lazy" />
             <div class="escadas">
+              <p class="dica">Toque em um livro para ver o nível.</p>
               <div class="escada">
                 <h4>Pippa and Pop</h4>
                 <ol class="c3">
-                  <li>I</li>
-                  <li>II</li>
-                  <li>III</li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Pippa and Pop I"
+                      aria-label="Pippa and Pop I: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      I
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Pippa and Pop II"
+                      aria-label="Pippa and Pop II: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      II
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Pippa and Pop III"
+                      aria-label="Pippa and Pop III: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      III
+                    </button>
+                  </li>
                 </ol>
               </div>
               <div class="escada">
                 <h4>Guess What</h4>
                 <ol class="c3">
-                  <li>I</li>
-                  <li>II</li>
-                  <li>III</li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Guess What I"
+                      aria-label="Guess What I: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      I
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Guess What II"
+                      aria-label="Guess What II: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      II
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Guess What III"
+                      aria-label="Guess What III: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      III
+                    </button>
+                  </li>
                 </ol>
               </div>
               <div class="escada">
                 <h4>Global Changer</h4>
                 <ol class="c3">
-                  <li>Starter</li>
-                  <li>I</li>
-                  <li>II</li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Global Changer Starter"
+                      aria-label="Global Changer Starter: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      Starter
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Global Changer I"
+                      aria-label="Global Changer I: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      I
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Global Changer II"
+                      aria-label="Global Changer II: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      II
+                    </button>
+                  </li>
                 </ol>
               </div>
             </div>
@@ -358,20 +441,75 @@
             </div>
             <img src="arte/jovem.svg" width="320" height="440" alt="" loading="lazy" />
             <div class="escadas">
+              <p class="dica">Toque em um livro para ver o nível.</p>
               <div class="escada">
                 <h4>Interchange</h4>
                 <ol class="c4">
-                  <li>Intro</li>
-                  <li>1</li>
-                  <li>2</li>
-                  <li>3</li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Interchange Intro"
+                      aria-label="Interchange Intro: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      Intro
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Interchange 1"
+                      aria-label="Interchange 1: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      1
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Interchange 2"
+                      aria-label="Interchange 2: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      2
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Interchange 3"
+                      aria-label="Interchange 3: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      3
+                    </button>
+                  </li>
                 </ol>
               </div>
               <div class="escada">
                 <h4>Passages</h4>
                 <ol class="c2">
-                  <li>1</li>
-                  <li>2</li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Passages 1"
+                      aria-label="Passages 1: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      1
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Passages 2"
+                      aria-label="Passages 2: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      2
+                    </button>
+                  </li>
                 </ol>
               </div>
             </div>
@@ -389,14 +527,60 @@
             </div>
             <img src="arte/espanhol.svg" width="320" height="420" alt="" loading="lazy" />
             <div class="escadas">
+              <p class="dica">Toque em um livro para ver o nível.</p>
               <div class="escada">
                 <h4>Espacio Joven</h4>
                 <ol class="c5">
-                  <li>A1</li>
-                  <li>A2.1</li>
-                  <li>A2.2</li>
-                  <li>B1.1</li>
-                  <li>B1.2</li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Espacio Joven A1"
+                      aria-label="Espacio Joven A1: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      A1
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Espacio Joven A2.1"
+                      aria-label="Espacio Joven A2.1: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      A2.1
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Espacio Joven A2.2"
+                      aria-label="Espacio Joven A2.2: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      A2.2
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Espacio Joven B1.1"
+                      aria-label="Espacio Joven B1.1: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      B1.1
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      data-livro="Espacio Joven B1.2"
+                      aria-label="Espacio Joven B1.2: ver o nível"
+                      aria-haspopup="dialog"
+                    >
+                      B1.2
+                    </button>
+                  </li>
                 </ol>
               </div>
             </div>
@@ -848,5 +1032,21 @@
         ><span class="so-leitor">Falar com a escola no WhatsApp</span></a
       >
     </aside>
+    <dialog id="nivel" aria-labelledby="nivel-livro">
+      <button id="nivel-fechar" type="button" aria-label="Fechar">×</button>
+      <div class="nivel-topo">
+        <h2 id="nivel-livro"></h2>
+        <p id="nivel-nome"></p>
+        <ol id="nivel-escala" aria-hidden="true"></ol>
+      </div>
+      <div class="nivel-corpo">
+        <div id="nivel-textos"></div>
+        <p class="nivel-nota">
+          O CEFR é a escala internacional que mede o domínio de um idioma, do A1 ao C2. Antes dele
+          vem o Pre-A1.
+        </p>
+        <a id="nivel-whats" class="botao vermelho">Perguntar sobre este livro</a>
+      </div>
+    </dialog>
   </body>
 </html>
