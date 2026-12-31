@@ -440,7 +440,9 @@
     "prova_remover_titulo": "Remover a prova {{n}}?",
     "prova_remover_texto": "A equipe não poderá mais imprimir esta prova.",
     "gabarito_remover_titulo": "Remover o gabarito {{n}}?",
-    "gabarito_remover_texto": "A equipe não poderá mais ver nem imprimir este gabarito."
+    "gabarito_remover_texto": "A equipe não poderá mais ver nem imprimir este gabarito.",
+    "pdf_trocar_curto": "Trocar",
+    "pdf_remover_curto": "Remover"
   },
   "campos": {
     "required": "Preencha este campo.",

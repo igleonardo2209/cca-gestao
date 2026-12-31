@@ -61,7 +61,7 @@ const [MENOR, MAIOR, PASSO, LADO] = [100, 200, 50, 1400];
         >
           −
         </button>
-        <span role="status">{{ zoom() }}%</span>
+        <span class="porcento" role="status">{{ zoom() }}%</span>
         <button
           mat-stroked-button
           type="button"
@@ -91,6 +91,13 @@ const [MENOR, MAIOR, PASSO, LADO] = [100, 200, 50, 1400];
       flex-direction: column;
       height: 100%;
     }
+    /* O tema põe um espaço antes do título, que entorta quando ele ocupa duas linhas. */
+    h2 {
+      padding-block: 14px;
+    }
+    h2::before {
+      content: none;
+    }
     mat-dialog-content {
       flex: 1;
       max-height: none;
@@ -103,6 +110,23 @@ const [MENOR, MAIOR, PASSO, LADO] = [100, 200, 50, 1400];
     }
     mat-dialog-actions {
       gap: 8px;
+    }
+    mat-dialog-actions > button:not([mat-dialog-close]) {
+      min-width: 44px;
+      padding-inline: 12px;
+    }
+    @media (max-width: 767px) {
+      mat-dialog-actions > * {
+        padding-inline: 12px;
+      }
+      mat-dialog-actions {
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding-inline: 16px;
+      }
+      .porcento {
+        display: none;
+      }
     }
     .espaco {
       flex: 1;

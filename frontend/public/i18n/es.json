@@ -440,7 +440,9 @@
     "prova_remover_titulo": "¿Quitar el examen {{n}}?",
     "prova_remover_texto": "El equipo ya no podrá imprimir este examen.",
     "gabarito_remover_titulo": "¿Quitar la clave de respuestas {{n}}?",
-    "gabarito_remover_texto": "El equipo ya no podrá ver ni imprimir esta clave."
+    "gabarito_remover_texto": "El equipo ya no podrá ver ni imprimir esta clave.",
+    "pdf_trocar_curto": "Cambiar",
+    "pdf_remover_curto": "Quitar"
   },
   "campos": {
     "required": "Complete este campo.",

@@ -440,7 +440,9 @@
     "prova_remover_titulo": "Remove test {{n}}?",
     "prova_remover_texto": "Staff will no longer be able to print this test.",
     "gabarito_remover_titulo": "Remove answer key {{n}}?",
-    "gabarito_remover_texto": "Staff will no longer be able to view or print this answer key."
+    "gabarito_remover_texto": "Staff will no longer be able to view or print this answer key.",
+    "pdf_trocar_curto": "Replace",
+    "pdf_remover_curto": "Remove"
   },
   "campos": {
     "required": "Fill in this field.",

@@ -40,19 +40,29 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
                 @let qual =
                   ': ' + (parte === 'gabaritos' ? t('gerador.parte_gabaritos') + ', ' : '') + nome;
                 <div class="parte">
-                  <h4>{{ t('gerador.parte_' + parte) }}</h4>
+                  <div class="topo">
+                    <h4>{{ t('gerador.parte_' + parte) }}</h4>
+                    @if (!pdf) {
+                      <cca-etiqueta tom="aviso">{{ t('gerador.falta_pdf') }}</cca-etiqueta>
+                    }
+                  </div>
                   @if (pdf) {
-                    <p>{{ pdf.nome }}</p>
-                  } @else {
-                    <cca-etiqueta tom="aviso">{{ t('gerador.falta_pdf') }}</cca-etiqueta>
+                    <p class="suave">{{ pdf.nome }}</p>
                   }
                   <div class="acoes">
                     @if (pdf && previstas().includes(p)) {
                       @if (parte === 'gabaritos') {
-                        <cca-ver-pdf [livroId]="livro().id" [livro]="livro().nome" [lacuna]="p" />
+                        <cca-ver-pdf
+                          class="inteiro"
+                          [livroId]="livro().id"
+                          [livro]="livro().nome"
+                          [lacuna]="p"
+                          [destaque]="true"
+                        />
                       } @else if (podeGerar) {
                         <a
                           mat-flat-button
+                          class="inteiro"
                           routerLink="/gerador"
                           [queryParams]="{ livro: livro().id, prova: p }"
                           [attr.aria-label]="t('livros.prova_ver') + qual"
@@ -65,6 +75,7 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
                         mat-stroked-button
                         type="button"
                         [disabled]="ocupada() !== null"
+                        [class.inteiro]="!pdf"
                         [attr.aria-label]="
                           t(pdf ? 'livros.pdf_trocar' : 'livros.pdf_enviar') + qual
                         "
@@ -75,7 +86,7 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
                             ocupada() === parte + '/' + p
                               ? 'anexos.enviando'
                               : pdf
-                                ? 'livros.pdf_trocar'
+                                ? 'livros.pdf_trocar_curto'
                                 : 'livros.pdf_enviar'
                           )
                         }}
@@ -89,7 +100,7 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
                         [attr.aria-label]="t('livros.pdf_remover') + qual"
                         (click)="remover(parte, p)"
                       >
-                        {{ t('livros.pdf_remover') }}
+                        {{ t('livros.pdf_remover_curto') }}
                       </button>
                     }
                   </div>
@@ -152,15 +163,39 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
     .parte {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
       gap: 8px;
       min-width: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--fundo);
     }
-    .acoes {
+    .parte p {
+      font-size: 0.875rem;
+    }
+    .topo {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      min-height: 28px;
+    }
+    /* Ver ocupa a linha; trocar e remover dividem a de baixo em partes iguais. */
+    .acoes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: auto;
+    }
+    .acoes > * {
+      min-width: 0;
+      padding-inline: 8px;
+    }
+    .acoes > cca-ver-pdf {
+      padding: 0;
+    }
+    .inteiro {
+      grid-column: 1 / -1;
     }
   `,
 })

@@ -71,8 +71,8 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
       max-width: 420px;
     }
     .acoes {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 200px));
       gap: 8px;
     }
   `,

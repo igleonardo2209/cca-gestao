@@ -4,6 +4,7 @@
 
 ### Gabaritos e PDFs
 - Cada prova tem ao lado um lugar para o PDF do gabarito, no perfil do livro e no gerador de documentos. O gabarito pode ser impresso ou só visto na tela, com botões para aumentar.
+- Os botões de cada PDF têm o mesmo tamanho: ver em destaque, trocar e remover lado a lado.
 - Na tela de lançar notas, "Ver gabarito" abre as respostas daquela prova sem sair da página nem perder o que foi digitado.
 - O gerador ganhou "Remover PDF", com confirmação, para livro, prova e gabarito.
 - Só a secretaria e a direção enviam, trocam e removem PDFs. A coordenação, que antes podia, continua vendo e imprimindo.

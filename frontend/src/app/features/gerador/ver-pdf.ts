@@ -12,19 +12,29 @@ import { JanelaPdf, PdfNaTela } from './janela-pdf';
   imports: [MatButtonModule, TranslocoDirective],
   template: `
     @if (pode) {
-      <button
-        *transloco="let t"
-        mat-stroked-button
-        type="button"
-        [attr.aria-label]="
+      <ng-container *transloco="let t">
+        @let nome =
           t('gerador.abrir_' + parte()) +
           ': ' +
-          t(lacuna().includes('-') ? 'livros.unidades_n' : 'livros.unidade_n', { n: lacuna() })
-        "
-        (click)="abrir()"
-      >
-        {{ t('gerador.abrir_' + parte()) }}
-      </button>
+          t(lacuna().includes('-') ? 'livros.unidades_n' : 'livros.unidade_n', { n: lacuna() });
+        @if (destaque()) {
+          <button mat-flat-button type="button" [attr.aria-label]="nome" (click)="abrir()">
+            {{ t('gerador.abrir_' + parte()) }}
+          </button>
+        } @else {
+          <button mat-stroked-button type="button" [attr.aria-label]="nome" (click)="abrir()">
+            {{ t('gerador.abrir_' + parte()) }}
+          </button>
+        }
+      </ng-container>
+    }
+  `,
+  styles: `
+    :host {
+      display: inline-block;
+    }
+    button {
+      width: 100%;
     }
   `,
 })
@@ -36,6 +46,7 @@ export class VerPdf {
   readonly parte = input<PartePdf>('gabaritos');
   readonly lacuna = input.required<string>();
   readonly imprimir = input(true);
+  readonly destaque = input(false);
 
   protected abrir(): void {
     this.janela.open<JanelaPdf, PdfNaTela>(JanelaPdf, {
