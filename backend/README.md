@@ -17,6 +17,12 @@ Bibliotecas com vulnerabilidade conhecida:
 python3 scripts/verificar-bibliotecas.py
 ```
 
+Mudou uma rota ou um campo? Gere de novo o contrato em `docs/api/openapi.json`:
+
+```bash
+CONTRATO=gravar mvn test -Dtest=ContratoTest
+```
+
 ## Rodar
 
 1. Crie o banco com `scripts/criar-banco.sql`, trocando as duas senhas.

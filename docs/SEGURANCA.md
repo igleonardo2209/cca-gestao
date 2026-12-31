@@ -99,7 +99,7 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 | 5. Segredos | Só por variável de ambiente; sem elas o servidor não liga | Cofre de segredos (Fase 9) |
 | 6. Arquivos | Tipo, conteúdo, tamanho, macro, compactação abusiva e antivírus; cifrados em disco; foto regravada; logo da escola sem SVG | Imagens anexadas não são regravadas; ClamAV a instalar no servidor (Fase 9) |
 | 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar, como também os documentos emitidos e o histórico das configurações. Prévia e abertura de documento com CPF ficam registradas, como também cada relatório gerado | Baixar em Excel e imprimir acontecem no navegador: fica registrada a geração do relatório |
-| 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe | IDOR por turma e aluno |
+| 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe. Teste que percorre todas as rotas do contrato com turma e aluno de outro professor | Varredura com OWASP ZAP (Fase 8) |
 | 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |
 | 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas e muitas fichas abertas, com aviso no sino de quem cuida | Aviso fora do sistema |
 | 12. Backups | Cópia do banco e dos arquivos, cifrada e relida antes de valer; falha vira alerta. Rotina diária, ensaio mensal que restaura em banco separado e compara, limpeza aos 90 dias (D109) | Cópia em outra conta (Fase 9) |

@@ -729,7 +729,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Conflito impede por padrão. Só quem tem `excecoes:autorizar` dispensa, e cada tipo dispensado fica no histórico da turma. Editar outra coisa depois não pede a autorização de novo.
 - O substituto vê a turma e os alunos dela só durante o período. Quem tem alcance "próprias turmas" para alunos vê só os das turmas em que dá aula, mesmo que possa ver todas as turmas. Aqui o servidor é mais restrito que a demonstração.
 - O banco oficial começa sem ano letivo: a direção cadastra o primeiro antes da primeira turma.
-- **Falta ligar:** fechamento, resumo do ano, unidade inicial automática de quem entra com o livro em andamento e meta de páginas, com os módulos de notas e planejamento; fotos, com o de arquivos.
+- O fechamento, o resumo do ano, a unidade inicial de quem entra com o livro em andamento, a meta de páginas e as fotos entraram com os próprios módulos.
 - Professor com substituição marcada para hoje ou depois não pode ser desativado: a aula ficaria sem ninguém. O sistema diz em quais turmas. Decidido pela escola em 30/12/2026; vale no servidor e nas telas.
 
 ### D99 — Frequência no servidor
@@ -739,7 +739,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O substituto vê todas as aulas da turma durante o período, mas só registra os dias dele.
 - Reposição marcada ou feita só existe uma por falta, também garantido pelo banco.
 - Feriados, recessos, planejamento e meta de páginas foram ligados depois (D100).
-- **Falta ligar:** histórico de tarefas da turma e trava das notas finalizadas, com o de notas; fotos. Os encontros da Conversation Club entraram com o módulo dela (D111).
+- O histórico de tarefas, a trava das notas finalizadas e as fotos entraram com os próprios módulos. Os encontros da Conversation Club também (D111).
 
 ### D100 — Calendário, planejamento e andamento do livro no servidor
 - Um só lugar responde se há aula no dia (`Agenda.temAula`): turma ativa, com alunos, com horário naquele dia, em ano letivo cadastrado e fora de feriado e recesso. Usam essa resposta as aulas sem chamada, a próxima aula, o planejamento e a previsão do fim do livro. A reposição só consulta o feriado e o recesso.
@@ -749,7 +749,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Pedido de ajuste só é atendido por quem leu o último comentário: um pedido que chega enquanto o professor escreve continua em aberto.
 - Quem não tem permissão de planejamento recebe a aula sem o texto planejado. É o caso da Secretaria.
 - A meta de páginas é da turma, vai para o histórico dela e só entra quando muda.
-- Os anexos dos eventos entraram com o módulo de arquivos (D107). Os dias de Thematic Class também entraram (D112). **Falta ligar:** próximos eventos no dashboard.
+- Os anexos dos eventos entraram com o módulo de arquivos (D107). Os dias de Thematic Class (D112) e os próximos eventos no dashboard também.
 
 ### D101 — Notas, boletins e fechamento no servidor
 - A conta é feita com números exatos e arredondada uma vez só, no resultado, para duas casas; a metade sobe. Critério, prova e livro têm um lugar único: `avaliacoes/dominio/Calculo`.
@@ -769,7 +769,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Texto livre não viaja no aviso: motivo da ausência, justificativa, comentário e motivo da substituição ficam só na tela de origem. O aviso de risco leva o nome do aluno, a turma e o tipo do problema, e só chega a quem lança nota dele.
 - Aviso de risco usa as permissões de notas e de frequência da pessoa, e sai uma vez por motivo em cada livro.
 - Excluir um comunicado tira das telas e dos avisos; ele fica no banco com quem excluiu e quando.
-- Os anexos dos comunicados entraram com o módulo de arquivos (D107). **Falta ligar:** avisos de solicitação, com o módulo delas; envio na hora para a tela aberta (Fase 7). Os avisos do aluno anonimizado são apagados (D108).
+- Os anexos dos comunicados entraram com o módulo de arquivos (D107). Os avisos de solicitação também (D117). **Falta ligar:** envio na hora para a tela aberta (Fase 7). Os avisos do aluno anonimizado são apagados (D108).
 
 ### D103 — Fotos de pessoas e intercâmbio no site
 - O repositório é público: enviar uma foto já é publicá-la. Foto de pessoa só é enviada depois que a escola confirma a autorização de quem aparece; de criança, a do responsável, por escrito.
@@ -788,7 +788,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O certificado aponta para o resultado do livro. Se o livro for reaberto ou o resultado mudar, aparece como sem validade; confirmado de novo com aprovação, volta a valer.
 - Quem emite documentos vê, no histórico, todos os livros e boletins do aluno, mesmo sem outra permissão de notas. As alterações de nota não saem no papel.
 - Emitir fica na auditoria e no histórico do aluno. A prévia conta como consulta ao aluno, porque mostra o CPF; abrir um documento emitido por outra pessoa também fica registrado.
-- O texto e os valores do contrato entraram com as matrículas (D110). **Falta ligar:** dias de eventos do dashboard, com o dele. O prazo de guarda e a limpeza dos documentos do aluno anonimizado entraram com a LGPD (D108).
+- O texto e os valores do contrato entraram com as matrículas (D110). Os dias de eventos do dashboard entraram com o dele. O prazo de guarda e a limpeza dos documentos do aluno anonimizado entraram com a LGPD (D108).
 
 ### D105 — Relatórios no servidor
 - Os 16 relatórios usam as mesmas contas das telas de notas, frequência, planejamento e turmas. Nenhuma regra foi escrita de novo no módulo de relatórios.
@@ -821,7 +821,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A autorização de uso de imagem entrou junto: retirar apaga a foto na hora e impede outra até nova autorização (D41 e LGPD).
 - O mural mostra só quem está ativo, sem dado de contato. O professor vê a equipe e os alunos dele.
 - As imagens anexadas em eventos e comunicados são guardadas como vieram, sem regravar: podem trazer o local da foto. Só as de perfil são limpas.
-- **Falta ligar:** PDFs de livros e provas (com o gerador) e a cópia de segurança da pasta (Fase 9). As fotos na TV entraram com os painéis (D115). A anonimização já apaga a foto (D108).
+- Os PDFs de livros e provas entraram com o gerador (D118), e a pasta entra na cópia de segurança (D109). As fotos na TV entraram com os painéis (D115). A anonimização já apaga a foto (D108).
 
 ### D108 — LGPD no servidor
 - Valem as regras de D46: só a direção, prazo de 15 dias, resposta obrigatória, pedido concluído uma vez só.
@@ -834,7 +834,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
 - **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: o comando de restauração lista quem (D109).
-- Os contratos entraram com as matrículas (D110). A Conversation Club (D111), a Thematic Class (D112) e o Champions (D114) também entraram. **Falta ligar:** pedidos de livro e solicitações, cada um com o próprio módulo.
+- Os contratos entraram com as matrículas (D110). A Conversation Club (D111), a Thematic Class (D112) e o Champions (D114) também entraram. As solicitações (D117) e os pedidos de livro (D118) também.
 
 ### D109 — Backups no servidor
 - Cada cópia leva o **banco e os arquivos** (anexos e fotos) do mesmo instante, com o sistema em uso.
@@ -865,7 +865,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A cópia assinada só abre para quem vê contratos.
 - LGPD: a cópia dos dados traz os contratos do aluno e os que o responsável assinou. A anonimização apaga a cópia assinada, o texto e os dados da pessoa; ficam número, datas e valores. O contrato que um responsável anonimizado assinou também é limpo.
 - **Número com vírgula em campo de número inteiro é recusado em todo o servidor.** Antes, 10,5 virava 10 sem aviso.
-- **Falta ligar:** pedidos de livro, com o módulo deles. A lista mostra os 500 contratos mais recentes; a paginação entra na Fase 7.
+- Os pedidos de livro entraram com o gerador (D118). A lista mostra os 500 contratos mais recentes; a paginação entra na Fase 7.
 
 ### D111 — Conversation Club no servidor
 - Valem as regras do D74, conferidas pelo servidor.
@@ -960,3 +960,9 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Na versão de teste, turmas que já estavam com o mesmo emoji continuam como estão até alguém trocar.
 - **Sugestões de nome:** ao criar uma turma, o campo do nome sugere países que ainda não são nome de nenhuma turma, nem das encerradas. São os 193 da ONU, o Vaticano e a Palestina, sempre em português. A busca é a do sistema (D86) e outro nome qualquer continua valendo.
 - Escolher um país já põe a bandeira dele, se estiver livre e se a pessoa não tiver escolhido um emoji.
+
+### D121 — Contrato da API e revisão final do servidor
+- O contrato fica em `docs/api/openapi.json`, com cada rota, os campos e a permissão exigida. Sai do próprio código: se uma rota ou um campo mudar sem gerar de novo, `ContratoTest` falha.
+- O gerador do contrato existe só nos testes. O servidor de produção não publica a lista de rotas nem leva essa biblioteca.
+- `DadoAlheioTest` percorre o contrato como um professor de outra turma: nenhuma leitura traz o aluno alheio, e nenhuma rota de turma, aluno ou foto abre ou grava. Rota nova entra sozinha no teste.
+- As chamadas e respostas gravadas nos testes das regras das telas foram comparadas com o contrato em 31/12/2026. Nenhuma rota das telas falta no servidor, fora as da demonstração. Os poucos campos que só a simulação devolve não são lidos pelas telas, com uma exceção a conferir na Fase 7: a resposta de aprovar uma correção de chamada, que no servidor é a lista do que ainda está pendente.

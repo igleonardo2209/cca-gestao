@@ -276,10 +276,9 @@ public class Turmas {
       outras.stream()
           .filter(t -> Emoji.mesmo(t.dados().emoji(), d.emoji()))
           .findFirst()
-          .ifPresent(
-              t -> {
-                throw new Falha(409, "emoji_repetido", Map.of("turma", t.nome()));
-              });
+          .ifPresent(t -> {
+            throw new Falha(409, "emoji_repetido", Map.of("turma", t.nome()));
+          });
     return d;
   }
 

@@ -147,7 +147,7 @@ Com escopo `PROPRIAS_TURMAS`, a consulta já filtra por titular ou substituto vi
 
 ## API
 
-- REST em JSON sob `/api`, documentada em OpenAPI (fora de produção, só para usuários autorizados).
+- REST em JSON sob `/api`. O contrato OpenAPI é `docs/api/openapi.json`, gerado do código e conferido por teste (D121). O servidor de produção não o publica.
 - Listas paginadas: `?pagina=0&tamanho=20&ordem=nome`.
 - Erros no formato Problem Details (RFC 9457), com `codigo` traduzível, `campos` e `correlacao`. Nunca há stack trace.
 
