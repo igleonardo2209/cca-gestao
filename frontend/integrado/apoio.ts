@@ -26,6 +26,10 @@ export async function entrarCom(navegador: Browser, conta: string, senha: string
     recusados.push(`${conta}: ${r.request().method()} ${r.url()} ${r.status()} ${corpo}`);
   });
   page.on('pageerror', (e) => recusados.push(`${conta}: ${e.message}`));
+  // A tela não pode depender de nada que a proteção da produção barra (integrado/cabecalhos.json).
+  page.on('console', (m) => {
+    if (m.text().startsWith('CSP ')) recusados.push(`${conta}: ${m.text()}`);
+  });
   return page;
 }
 

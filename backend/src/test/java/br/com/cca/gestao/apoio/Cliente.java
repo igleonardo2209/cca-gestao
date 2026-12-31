@@ -71,7 +71,7 @@ public class Cliente {
             List.of(inicio.getBytes(), arquivo, "\r\n--limite--\r\n".getBytes())));
   }
 
-  private Resposta mandar(
+  public Resposta mandar(
       String metodo, String rota, String tipo, HttpRequest.BodyPublisher conteudo) {
     var p =
         HttpRequest.newBuilder(URI.create(base + rota))

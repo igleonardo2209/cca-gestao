@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.UUID;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -38,6 +39,9 @@ class PrimeiroFiltro extends OncePerRequestFilter {
     resposta.setHeader("X-Correlacao", numero);
     try {
       cadeia.doFilter(pedido, resposta);
+    } catch (InvalidParameterException e) {
+      // Endereço malformado, lido antes de chegar a uma rota.
+      if (!resposta.isCommitted()) Problema.escrever(resposta, 400, "dados_invalidos");
     } catch (Exception e) {
       LOG.error("Falha fora das rotas: {}", Rastro.de(e));
       eventos.publishEvent(new FalhaInterna(e, "entrada do servidor", numero));

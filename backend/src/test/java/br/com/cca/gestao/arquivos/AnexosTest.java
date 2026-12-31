@@ -10,6 +10,7 @@ import br.com.cca.gestao.arquivos.aplicacao.Anexos;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.http.HttpRequest.BodyPublishers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -299,5 +300,25 @@ class AnexosTest extends ComTurma {
   @Test
   void contaDaTvNaoEnvia() {
     assertThat(como(Cargo.PAINEL).enviar(ROTA, "arquivo", "a.pdf", PDF).status()).isEqualTo(403);
+  }
+
+  /** Achado na varredura da Fase 8: antes, o administrador recebia aviso de falha do sistema. */
+  @Test
+  void envioMalformadoNaoEhFalhaDoSistema() {
+    Cliente c = como(Cargo.SECRETARIA);
+    String parte =
+        "--limite\r\nContent-Disposition: form-data; name=\"arquivo\"; filename=\"a.pdf\"\r\n";
+    for (String rota : List.of("/api/arquivos", "/api/alunos/importacao"))
+      for (var envio :
+          List.of(
+              Map.entry("application/json", "{\"arquivo\":\"x\"}"),
+              Map.entry("multipart/form-data", "sem limite"),
+              Map.entry("multipart/form-data; boundary=limite", parte),
+              Map.entry("multipart/form-data; boundary=limite", "nada")))
+        assertThat(
+                c.mandar("POST", rota, envio.getKey(), BodyPublishers.ofString(envio.getValue()))
+                    .status())
+            .as(rota + " " + envio)
+            .isEqualTo(400);
   }
 }

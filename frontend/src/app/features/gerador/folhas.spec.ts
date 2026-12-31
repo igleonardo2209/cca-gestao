@@ -43,7 +43,8 @@ const contar = (html: string, parte: string) => html.split(parte).length - 1;
 
 describe('folhas do gerador', () => {
   it('nada do que se digita vira HTML', () => {
-    const mau = '<img src=x onerror=alert(1)>"\'';
+    const mau = '"onclick="alert(1)" \'onclick=\'alert(1)\' <img src=x onerror=alert(1)>';
+    const pagina = document.implementation.createHTMLDocument('');
     for (const lang of ['en', 'es'] as const)
       for (const doc of TIPOS_FOLHA)
         for (const aula of FOLHAS_DE_AULA) {
@@ -64,7 +65,15 @@ describe('folhas do gerador', () => {
               eventos: [{ tipo: 'ev', nome: mau, inicio: '2027-03-01', fim: '2027-03-01' }],
             }),
           );
-          expect(html.toLowerCase(), `${doc} ${lang}`).not.toContain('<img src=x');
+          pagina.body.innerHTML = html;
+          const estranhos = [...pagina.body.querySelectorAll('*')].filter(
+            (e) =>
+              /^(script|iframe|object|embed|link|base|form)$/i.test(e.tagName) ||
+              e.getAttribute('src') === 'x' ||
+              [...e.attributes].some((a) => /^on/i.test(a.name)),
+          );
+          expect(estranhos, `${doc} ${lang}`).toEqual([]);
+          expect(pagina.body.textContent, `${doc} ${lang}`).not.toContain('undefined');
         }
   });
 
