@@ -76,6 +76,14 @@
             <mat-error>{{ t('turmas.capacidade_faixa') }}</mat-error>
           </mat-form-field>
         </div>
+        @if (!anos().length) {
+          <p class="erro" role="alert">
+            {{ t('turmas.sem_ano') }}
+            @if (sessao.pode('ano:editar')) {
+              <a routerLink="/avaliacoes/ano-letivo">{{ t('turmas.cadastrar_ano') }}</a>
+            }
+          </p>
+        }
         <cca-campo-emoji [controle]="form.controls.emoji" />
         @if (semAvaliacao()) {
           <p role="status">{{ t('turmas.sem_avaliacao') }}</p>
@@ -102,7 +110,9 @@
       </section>
 
       <div class="acoes">
-        <button mat-flat-button [disabled]="salvando()">{{ t('turmas.salvar') }}</button>
+        <button mat-flat-button [disabled]="salvando() || !anos().length">
+          {{ t('turmas.salvar') }}
+        </button>
         <a mat-stroked-button [routerLink]="d.turma ? ['/turmas', d.turma.id] : '/turmas'">{{
           t('acoes.cancelar')
         }}</a>

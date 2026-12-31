@@ -848,7 +848,9 @@
     "emoji_escolher": "Escolher bandeira ou emoji",
     "emoji_trocar": "Trocar bandeira ou emoji",
     "emoji_tirar": "Tirar",
-    "horario_a_definir": "Horário a definir"
+    "horario_a_definir": "Horário a definir",
+    "sem_ano": "Antes de criar turmas, a direção precisa cadastrar o ano letivo.",
+    "cadastrar_ano": "Cadastrar o ano letivo"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",

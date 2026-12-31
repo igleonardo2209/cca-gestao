@@ -848,7 +848,9 @@
     "emoji_escolher": "Choose flag or emoji",
     "emoji_trocar": "Change flag or emoji",
     "emoji_tirar": "Remove",
-    "horario_a_definir": "Schedule to be set"
+    "horario_a_definir": "Schedule to be set",
+    "sem_ano": "Before creating classes, management must add the school year.",
+    "cadastrar_ano": "Add the school year"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferred",

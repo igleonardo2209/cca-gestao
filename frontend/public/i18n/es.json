@@ -848,7 +848,9 @@
     "emoji_escolher": "Elegir bandera o emoji",
     "emoji_trocar": "Cambiar bandera o emoji",
     "emoji_tirar": "Quitar",
-    "horario_a_definir": "Horario por definir"
+    "horario_a_definir": "Horario por definir",
+    "sem_ano": "Antes de crear grupos, la dirección debe registrar el año lectivo.",
+    "cadastrar_ano": "Registrar el año lectivo"
   },
   "saidas": {
     "TRANSFERENCIA": "Transferido",

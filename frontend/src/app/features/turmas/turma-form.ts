@@ -53,7 +53,8 @@ export class TurmaForm {
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
-  private readonly vagasPadrao = inject(SessaoService).atual()?.parametros.vagasPadrao || null;
+  protected readonly sessao = inject(SessaoService);
+  private readonly vagasPadrao = this.sessao.atual()?.parametros.vagasPadrao || null;
   readonly id = input<string>();
 
   private readonly este = new Date().getFullYear();
@@ -127,6 +128,12 @@ export class TurmaForm {
   );
 
   constructor() {
+    // O ano de hoje pode ainda não estar cadastrado: começa no primeiro que existe.
+    effect(() => {
+      const anos = this.anos();
+      const c = this.form.controls.ano;
+      if (anos.length && !anos.includes(c.value)) c.setValue(anos[0]);
+    });
     effect(() => {
       const t = this.dados()?.turma;
       if (!t) return;
