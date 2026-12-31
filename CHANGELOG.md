@@ -3,7 +3,7 @@
 ## Não publicado
 
 ### Site: quem já fez intercâmbio
-- Parte do CCA Abroad redesenhada, com as fotos dos grupos em Londres e em Santiago e os certificados recebidos lá.
+- Parte do CCA Abroad redesenhada: a foto de Londres abre a parte até a borda da tela, e a galeria separa os grupos de Londres e de Santiago, com os certificados recebidos lá.
 - Fotos, etapas e avião entram com movimento ao rolar a página.
 - Palco dos depoimentos (`depoimentos.js`): um por vez, com o texto surgindo aos poucos, a foto da viagem e botão de pausar. Só aparece quando houver texto escrito por quem viajou.
 

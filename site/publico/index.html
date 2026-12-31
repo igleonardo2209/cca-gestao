@@ -743,7 +743,14 @@
 
       <section id="intercambio" class="abroad">
         <div class="faixa abroad-topo">
-          <svg class="voo" viewBox="0 0 420 150" aria-hidden="true">
+          <img
+            class="abroad-ponte"
+            src="fotos/londres-ponte.webp"
+            width="1320"
+            height="1389"
+            alt="Grupo com a bandeira do CCA e a Tower Bridge, em Londres, ao fundo"
+            loading="lazy"
+          /><svg class="voo" viewBox="0 0 420 150" aria-hidden="true">
             <path class="voo-rota" d="M6 132C110 18 270 6 414 74" />
             <image class="voo-aviao" href="arte/aviao.svg" x="-42" y="-24" width="84" height="38" />
           </svg>
@@ -781,22 +788,7 @@
               <p>Em parceria com a <strong>Egali Intercâmbio</strong></p>
             </div>
           </div>
-          <div class="colagem">
-            <img
-              src="fotos/londres-ponte.webp"
-              width="1000"
-              height="1250"
-              alt="Grupo com a bandeira do CCA e a Tower Bridge, em Londres, ao fundo"
-              loading="lazy"
-            />
-            <img
-              src="fotos/santiago-mirante.webp"
-              width="640"
-              height="640"
-              alt="Uma pessoa segura a bandeira do CCA em um mirante de Santiago"
-              loading="lazy"
-            />
-          </div>
+
           <ol class="etapas">
             <li>
               <h3>Conte o seu plano</h3>
@@ -817,8 +809,7 @@
         </div>
         <div class="faixa abroad-grupos">
           <div class="abroad-chamada">
-            <h2>Eles já foram</h2>
-            <p>E voltaram com certificado internacional, de Londres e de Santiago.</p>
+            <h2>Eles já foram. E voltaram com certificado internacional.</h2>
           </div>
           <div class="galeria">
             <figure class="foto larga">
@@ -832,6 +823,15 @@
               <figcaption>
                 <strong>Londres, Inglaterra</strong> Inglês na Kensington Academy of English
               </figcaption>
+            </figure>
+            <figure class="foto alta">
+              <img
+                src="fotos/londres-galeria.webp"
+                width="800"
+                height="1156"
+                alt="Grupo com a bandeira do CCA em frente à National Gallery, em Londres"
+                loading="lazy"
+              />
             </figure>
             <figure class="foto">
               <img
@@ -851,15 +851,6 @@
                 loading="lazy"
               />
             </figure>
-            <figure class="foto alta">
-              <img
-                src="fotos/londres-galeria.webp"
-                width="800"
-                height="1156"
-                alt="Grupo com a bandeira do CCA em frente à National Gallery, em Londres"
-                loading="lazy"
-              />
-            </figure>
             <figure class="foto larga">
               <img
                 src="fotos/santiago-certificado.webp"
@@ -870,9 +861,18 @@
               />
               <figcaption><strong>Santiago, Chile</strong> Espanhol para estrangeiros</figcaption>
             </figure>
+            <figure class="foto larga">
+              <img
+                src="fotos/santiago-mirante.webp"
+                width="1200"
+                height="850"
+                alt="Uma pessoa segura a bandeira do CCA em um mirante de Santiago, com a cordilheira ao fundo"
+                loading="lazy"
+              />
+            </figure>
           </div>
         </div>
-        <div id="depoimentos" class="faixa" hidden>
+        <div id="depoimentos" hidden>
           <div class="palco-foto">
             <img
               src="fotos/londres-certificado.webp"
@@ -892,7 +892,7 @@
             />
           </div>
           <div class="palco-texto">
-            <h2>Quem foi conta como foi</h2>
+            <h3>Quem foi conta como foi</h3>
             <ul class="falas"></ul>
             <div class="nomes" role="group" aria-label="Escolher depoimento"></div>
             <button class="pausa" type="button">Pausar</button>

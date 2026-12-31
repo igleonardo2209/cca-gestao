@@ -3,7 +3,7 @@
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Cada peça entra uma vez, quando chega à tela. Sem este código, tudo aparece parado.
-  const pecas = document.querySelectorAll('.abroad .colagem, .abroad .etapas li, .abroad .foto');
+  const pecas = document.querySelectorAll('.abroad-topo, .etapas li, .foto');
   if (!parado) {
     const entrada = new IntersectionObserver(
       (l) => {
@@ -67,7 +67,7 @@
       botao.type = 'button';
       const barra = novo('i');
       // O tempo de cada um acompanha o tamanho do texto.
-      barra.style.setProperty('--tempo', `${Math.max(7, 3 + texto.split(/\s+/).length * 0.32)}s`);
+      barra.style.setProperty('--tempo', `${Math.max(7, 2.5 + texto.split(/\s+/).length * 0.28)}s`);
       barra.addEventListener('animationend', () => mostrar((n + 1) % lista.length));
       botao.append(barra, novo('span', '', nome));
       // Quem escolhe um depoimento quer ler com calma: a troca para.

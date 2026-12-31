@@ -85,7 +85,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       );
       conferir(abriu, t + 'a proteção do site barrou o áudio');
       conferir(
-        await p.locator('.foto img, .colagem img').evaluateAll(async (l) => {
+        await p.locator('.foto img, .abroad-ponte').evaluateAll(async (l) => {
           for (const i of l) i.loading = 'eager';
           await Promise.all(l.map((i) => i.decode()));
           // A medida escrita na página precisa ser a do arquivo, senão o menu para no lugar errado.
