@@ -2,6 +2,8 @@
 
 ## Não publicado
 
+As quatro partes "Site:" abaixo estão no ar em ccaidiomas.com.br desde 31/12/2026 (`7e2cbda`).
+
 ### Site: movimento e acabamento da página inteira (D137)
 - Todas as partes entram com o mesmo movimento ao rolar; quem pede menos movimento no aparelho vê tudo parado.
 - A mesma curva suave liga uma parte à outra, e todo título tem a linha vermelha.
