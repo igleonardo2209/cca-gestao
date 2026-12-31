@@ -10,7 +10,9 @@ public final class Texto {
 
   /** Junta o que estiver preenchido. */
   public static String juntar(String separador, String... partes) {
-    return Stream.of(partes).filter(p -> !p.isEmpty()).collect(Collectors.joining(separador));
+    return Stream.of(partes)
+        .filter(p -> p != null && !p.isEmpty())
+        .collect(Collectors.joining(separador));
   }
 
   /** Para comparar: sem acento, em minúsculas e com um espaço só entre as palavras. */

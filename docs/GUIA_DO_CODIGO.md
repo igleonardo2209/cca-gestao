@@ -106,7 +106,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts`. No servidor: `arquivos` guarda, `alunos/ImagemDosAlunos` e `equipe/FotosDaEquipe` decidem quem pode, `mural` monta a página |
 | Anexos | `shared/anexos.ts` | `arquivos.ts`. No servidor: `arquivos/aplicacao/Anexos`; módulo novo com anexos implementa `DonoDeAnexos` |
 | Usuários e permissões | `usuarios` | `usuarios.ts` |
-| Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts` |
+| Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts`. No servidor, `lgpd` cuida dos pedidos e chama cada módulo; módulo novo com dado de aluno implementa `DadosPessoais` (`compartilhado/privacidade`) |
 | Configurações | `configuracoes` | `configuracoes.ts`. No servidor, módulo `configuracao`: números e limites em `Numeros`, dados da escola em `Instituicao`, cabeçalho dos papéis em `Papel`. Idiomas ficam no `catalogo` |
 | Tutorial guiado | `tutorial` (`passos.ts` tem as paradas) | não tem |
 

@@ -51,6 +51,12 @@ public class Responsavel implements Auditavel {
     this.endereco = endereco;
   }
 
+  /** Sem volta. */
+  public void anonimizar(String nome) {
+    mudar(nome, "", "", Endereco.VAZIO);
+    anonimizado = true;
+  }
+
   public Long id() {
     return id;
   }

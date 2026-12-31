@@ -11,9 +11,14 @@ public class Configuracoes {
   /**
    * @param senhaValidade em dias; 0 desliga a troca periódica
    * @param sessaoMinutos sem uso por este tempo, a pessoa precisa entrar de novo
+   * @param retencaoAnos depois deste tempo parado, o cadastro aparece para a direção decidir
    */
   public record Seguranca(
-      int senhaMinimo, int senhaValidade, int senhasLembradas, int sessaoMinutos) {}
+      int senhaMinimo,
+      int senhaValidade,
+      int senhasLembradas,
+      int sessaoMinutos,
+      int retencaoAnos) {}
 
   /**
    * @param alertaOcupacao em %; a partir daqui a turma aparece como quase cheia
@@ -47,7 +52,8 @@ public class Configuracoes {
         v.get("senhaMinimo"),
         v.get("senhaValidade"),
         v.get("senhasLembradas"),
-        v.get("sessaoMinutos"));
+        v.get("sessaoMinutos"),
+        v.get("retencaoAnos"));
   }
 
   public Regras regras() {

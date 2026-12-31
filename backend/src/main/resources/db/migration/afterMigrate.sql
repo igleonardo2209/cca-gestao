@@ -6,3 +6,4 @@ REVOKE UPDATE, DELETE ON auditoria, acesso_log, senha_historico, mudanca_configu
   FROM ${aplicacao};
 REVOKE ALL ON flyway_schema_history FROM ${aplicacao};
 REVOKE INSERT, DELETE ON perfil FROM ${aplicacao};
+GRANT EXECUTE ON FUNCTION esquecer_pessoa(text, bigint) TO ${aplicacao};

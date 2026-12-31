@@ -31,7 +31,7 @@ public class MinhaConta {
   private final Sessoes sessoes;
   private final RegistroDeAcessos acessos;
   private final Credenciais credenciais;
-  private final Tentativas tentativas;
+  private final Reautenticacao senhaDeNovo;
   private final Senhas senhas;
   private final SegundaEtapa segundaEtapa;
   private final Configuracoes configuracoes;
@@ -41,7 +41,7 @@ public class MinhaConta {
       Sessoes sessoes,
       RegistroDeAcessos acessos,
       Credenciais credenciais,
-      Tentativas tentativas,
+      Reautenticacao senhaDeNovo,
       Senhas senhas,
       SegundaEtapa segundaEtapa,
       Configuracoes configuracoes) {
@@ -49,7 +49,7 @@ public class MinhaConta {
     this.sessoes = sessoes;
     this.acessos = acessos;
     this.credenciais = credenciais;
-    this.tentativas = tentativas;
+    this.senhaDeNovo = senhaDeNovo;
     this.senhas = senhas;
     this.segundaEtapa = segundaEtapa;
     this.configuracoes = configuracoes;
@@ -62,7 +62,7 @@ public class MinhaConta {
   /** Encerra os outros aparelhos e troca o cookie deste. Devolve o novo valor. */
   public String trocarSenha(UsuarioAtual quem, String atual, String nova) {
     Usuario u = travar(quem);
-    conferirSenha(quem, u, atual);
+    senhaDeNovo.conferir(quem, u, atual);
     if (senhas.confere(nova, u.senhaHash())) throw new Falha(400, "senha_repetida");
     var regras = configuracoes.seguranca();
     Falha.exigir(nova.length() >= regras.senhaMinimo());
@@ -90,7 +90,7 @@ public class MinhaConta {
   public Chave prepararDoisFatores(UsuarioAtual quem, String senha) {
     Usuario u = travar(quem);
     if (u.doisFatores()) throw new Falha(409, "dois_fatores_ligado");
-    conferirSenha(quem, u, senha);
+    senhaDeNovo.conferir(quem, u, senha);
     var chave = segundaEtapa.preparar(u);
     return new Chave(chave.segredo(), chave.uri());
   }
@@ -99,7 +99,7 @@ public class MinhaConta {
     Usuario u = travar(quem);
     if (u.doisFatores() || u.totpSegredo() == null) throw new Falha(409, "dois_fatores_ligado");
     if (!segundaEtapa.conferirCodigo(u, codigo))
-      throw errar(quem, u, Evento.CODIGO_ERRADO, "codigo_incorreto");
+      throw senhaDeNovo.errar(quem, u, Evento.CODIGO_ERRADO, "codigo_incorreto");
     u.zerarTentativas();
     acessos.anotar(Evento.DOIS_FATORES_LIGADO, u.id(), quem.aparelho());
     return new Reservas(segundaEtapa.ligar(u));
@@ -108,7 +108,7 @@ public class MinhaConta {
   public void desligarDoisFatores(UsuarioAtual quem, String senha) {
     Usuario u = travar(quem);
     if (!u.doisFatores()) throw new Falha(409, "dois_fatores_desligado");
-    conferirSenha(quem, u, senha);
+    senhaDeNovo.conferir(quem, u, senha);
     u.zerarTentativas();
     segundaEtapa.desligar(u);
     acessos.anotar(Evento.DOIS_FATORES_DESLIGADO, u.id(), quem.aparelho());
@@ -125,16 +125,5 @@ public class MinhaConta {
 
   private Usuario travar(UsuarioAtual quem) {
     return usuarios.travar(quem.id()).orElseThrow();
-  }
-
-  private void conferirSenha(UsuarioAtual quem, Usuario u, String senha) {
-    if (!senhas.confere(senha, u.senhaHash()))
-      throw errar(quem, u, Evento.SENHA_ERRADA, "senha_atual_incorreta");
-  }
-
-  private Falha errar(UsuarioAtual quem, Usuario u, Evento evento, String codigo) {
-    return tentativas.errar(u, evento, quem.aparelho())
-        ? new Falha(401, "conta_bloqueada")
-        : new Falha(400, codigo);
   }
 }

@@ -31,6 +31,33 @@ public class Auditoria {
     this.json = json;
   }
 
+  /** Os nomes que a pessoa já teve, tirados das mudanças de cadastro. */
+  public List<String> nomes(String pessoaTipo, long pessoaId) {
+    return banco
+        .sql(
+            """
+            SELECT DISTINCT n FROM auditoria a, jsonb_array_elements(a.campos) c,
+              LATERAL (VALUES (c->>'de'), (c->>'para')) AS x (n)
+            WHERE a.pessoa_tipo = ? AND a.pessoa_id = ? AND a.modulo = 'alunos'
+              AND a.registro_tipo IN ('aluno', 'responsavel') AND c->>'campo' = 'nome' AND n <> ''
+            """)
+        .params(pessoaTipo, pessoaId)
+        .query(String.class)
+        .list();
+  }
+
+  /**
+   * Tira os valores de quem foi anonimizado, da auditoria e dos documentos emitidos. A aplicação
+   * não pode mudar essas tabelas: quem muda é uma função do banco, que confere o cadastro antes.
+   */
+  public void esquecer(String pessoaTipo, long pessoaId) {
+    banco
+        .sql("SELECT 1 FROM (SELECT esquecer_pessoa(?, ?)) x")
+        .params(pessoaTipo, pessoaId)
+        .query(Integer.class)
+        .single();
+  }
+
   public void registrar(Acao acao, Auditavel.Registro r, List<CampoAuditado> campos) {
     Optional<UsuarioAtual> u = UsuarioAtual.buscar();
     banco

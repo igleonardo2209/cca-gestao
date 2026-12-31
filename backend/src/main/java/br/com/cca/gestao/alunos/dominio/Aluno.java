@@ -167,6 +167,25 @@ public class Aluno implements Auditavel {
     }
   }
 
+  /** Sem volta. Do nascimento fica o ano, para os números por idade. */
+  public void anonimizar(String nome) {
+    nivelamentos.replaceAll(
+        n -> new Nivelamento(n.idiomaId, n.data, n.nivel, n.resultado, n.aplicadoPor, ""));
+    mudar(
+        new Dados(
+            nome,
+            nascimento == null ? null : nascimento.withDayOfYear(1),
+            "",
+            "",
+            "",
+            "",
+            Endereco.VAZIO,
+            entrada,
+            "",
+            List.of()));
+    anonimizado = true;
+  }
+
   /** Quem volta depois de parar faz teste antes de seguir em qualquer idioma. */
   public void mudarSituacao(Situacao nova) {
     if (nova == Situacao.ATIVO) exigeNivelamento = true;

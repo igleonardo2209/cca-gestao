@@ -44,6 +44,33 @@ public class Movimentos {
         .update();
   }
 
+  /** Fica o que aconteceu e quando, sem os detalhes. */
+  public void esquecerAluno(long id) {
+    banco
+        .sql("DELETE FROM movimento WHERE ficha = 'ALUNO' AND ficha_id = ? AND tipo = 'FOTO'")
+        .param(id)
+        .update();
+    banco
+        .sql("UPDATE movimento SET dados = '{}' WHERE ficha = 'ALUNO' AND ficha_id = ?")
+        .param(id)
+        .update();
+  }
+
+  /** Na linha do tempo das turmas em que o aluno passou. */
+  public void trocarNomeDoAluno(Collection<Long> turmas, Collection<String> nomes, String novo) {
+    if (turmas.isEmpty() || nomes.isEmpty()) return;
+    banco
+        .sql(
+            """
+            UPDATE movimento SET dados = jsonb_set(dados, '{aluno}', to_jsonb(:novo::text))
+            WHERE ficha = 'TURMA' AND ficha_id IN (:turmas) AND dados->>'aluno' IN (:nomes)
+            """)
+        .param("novo", novo)
+        .param("turmas", turmas)
+        .param("nomes", nomes)
+        .update();
+  }
+
   public List<Movimento> de(Ficha ficha, long id) {
     return todos(ficha, List.of(id)).getOrDefault(id, List.of());
   }

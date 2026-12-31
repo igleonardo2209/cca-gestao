@@ -49,7 +49,7 @@ frontend/
   e2e/                    fluxos completos (Playwright)
 backend/
   src/main/java/br/com/cca/gestao/
-    compartilhado/        erros, paginação, auditoria, segurança
+    compartilhado/        erros, paginação, auditoria, segurança, privacidade
     <modulo>/
       api/                controllers e DTOs
       aplicacao/          serviços e transações

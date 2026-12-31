@@ -93,6 +93,6 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 | 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe | IDOR por turma e aluno |
 | 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |
 | 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas e muitas fichas abertas, com aviso no sino de quem cuida | Backup com falha e aviso fora do sistema |
-| 13. Privacidade | Teste confere que e-mail, nome e senha não saem no registro do sistema | — |
+| 13. Privacidade | Teste confere que e-mail, nome e senha não saem no registro do sistema. Pedidos dos titulares, cópia dos dados e anonimização, com teste que procura sobras no banco inteiro | Os mesmos cuidados nos módulos que ainda vão entrar; refazer a anonimização depois de restaurar um backup |
 
-Falta também a anonimização feita por rotina com usuário próprio do banco, a única que pode limpar valores antigos da auditoria.
+A anonimização é a única limpeza aceita na auditoria e nos documentos emitidos. Quem faz é uma função do banco, só sobre cadastro já anonimizado; a aplicação não tem permissão de mudar essas tabelas (D108).

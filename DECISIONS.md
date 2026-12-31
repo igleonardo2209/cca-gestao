@@ -720,7 +720,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Um cadastro por vez: duas pessoas salvando o mesmo aluno ao mesmo tempo não criam dois (ver a fila em D98).
 - A planilha é lida no servidor (`fastexcel`), sem macro nem fórmula externa. Arquivo pequeno que cresce demais ao abrir é recusado. Na confirmação, tudo é conferido de novo, sem confiar no que a tela devolve.
 - A auditoria passou a registrar também mudança em listas ligadas à ficha, como os responsáveis, sem mostrar o conteúdo.
-- Notas (D101), foto e autorização de imagem (D107) já entraram na ficha. **Falta ligar:** a anonimização, que vem com a LGPD.
+- Notas (D101), foto e autorização de imagem (D107) já entraram na ficha, e a anonimização veio com a LGPD (D108).
 
 ### D98 — Ano letivo e turmas no servidor
 - Cada livro que a turma faz é uma linha (`turma_ciclo`), com o professor e a versão da avaliação daquela época. O livro anterior não muda quando a turma segue.
@@ -769,7 +769,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Texto livre não viaja no aviso: motivo da ausência, justificativa, comentário e motivo da substituição ficam só na tela de origem. O aviso de risco leva o nome do aluno, a turma e o tipo do problema, e só chega a quem lança nota dele.
 - Aviso de risco usa as permissões de notas e de frequência da pessoa, e sai uma vez por motivo em cada livro.
 - Excluir um comunicado tira das telas e dos avisos; ele fica no banco com quem excluiu e quando.
-- Os anexos dos comunicados entraram com o módulo de arquivos (D107). **Falta ligar:** avisos de solicitação, com o módulo delas; envio na hora para a tela aberta (Fase 7); apagar os avisos do aluno anonimizado, com a LGPD.
+- Os anexos dos comunicados entraram com o módulo de arquivos (D107). **Falta ligar:** avisos de solicitação, com o módulo delas; envio na hora para a tela aberta (Fase 7). Os avisos do aluno anonimizado são apagados (D108).
 
 ### D103 — Fotos de pessoas e intercâmbio no site
 - O repositório é público: enviar uma foto já é publicá-la. Foto de pessoa só é enviada depois que a escola confirma a autorização de quem aparece; de criança, a do responsável, por escrito.
@@ -788,7 +788,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O certificado aponta para o resultado do livro. Se o livro for reaberto ou o resultado mudar, aparece como sem validade; confirmado de novo com aprovação, volta a valer.
 - Quem emite documentos vê, no histórico, todos os livros e boletins do aluno, mesmo sem outra permissão de notas. As alterações de nota não saem no papel.
 - Emitir fica na auditoria e no histórico do aluno. A prévia conta como consulta ao aluno, porque mostra o CPF; abrir um documento emitido por outra pessoa também fica registrado.
-- **Falta ligar:** texto e valores do contrato, com o módulo de matrículas; dias de eventos do dashboard, com o dele; prazo de retenção e limpeza dos documentos do aluno anonimizado, com a LGPD, que vai precisar de uma permissão própria no banco.
+- **Falta ligar:** texto e valores do contrato, com o módulo de matrículas; dias de eventos do dashboard, com o dele. O prazo de guarda e a limpeza dos documentos do aluno anonimizado entraram com a LGPD (D108).
 
 ### D105 — Relatórios no servidor
 - Os 16 relatórios usam as mesmas contas das telas de notas, frequência, planejamento e turmas. Nenhuma regra foi escrita de novo no módulo de relatórios.
@@ -821,4 +821,17 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A autorização de uso de imagem entrou junto: retirar apaga a foto na hora e impede outra até nova autorização (D41 e LGPD).
 - O mural mostra só quem está ativo, sem dado de contato. O professor vê a equipe e os alunos dele.
 - As imagens anexadas em eventos e comunicados são guardadas como vieram, sem regravar: podem trazer o local da foto. Só as de perfil são limpas.
-- **Falta ligar:** PDFs de livros e provas (com o gerador), anexos dos contratos (com as matrículas), fotos na TV (com os painéis), exclusão na anonimização (com a LGPD) e a cópia de segurança da pasta (Fase 9).
+- **Falta ligar:** PDFs de livros e provas (com o gerador), anexos dos contratos (com as matrículas), fotos na TV (com os painéis) e a cópia de segurança da pasta (Fase 9). A anonimização já apaga a foto (D108).
+
+### D108 — LGPD no servidor
+- Valem as regras de D46: só a direção, prazo de 15 dias, resposta obrigatória, pedido concluído uma vez só.
+- **Anonimizar** pede a senha de novo e a palavra ANONIMIZAR. Senha errada conta para o bloqueio da conta. Só vale para aluno que não estuda mais e para responsável sem aluno ativo. Quem só era responsável por aquele aluno é anonimizado junto.
+- **Some:** nome (também os antigos), CPF, contatos, endereço, observações, anotações da equipe, justificativas de falta, foto, autorizações de imagem, avisos com o nome dele, o nome na linha do tempo das turmas e no fechamento do livro, e os dados nos documentos já emitidos. Do nascimento fica o ano.
+- **Fica, sem dono:** notas, presenças, reposições feitas e resultados, para os números da escola continuarem certos. Da auditoria fica quem mexeu, quando e em que campo, sem os valores.
+- Ou limpa em todo lugar, ou em nenhum.
+- A aplicação continua sem poder mudar a auditoria nem os documentos. A limpeza é uma função do próprio banco, que só age sobre cadastro já anonimizado: uma aplicação invadida não consegue usá-la para apagar rastros de quem está ativo.
+- **A cópia dos dados** traz tudo o que o sistema guarda da pessoa e fica registrada na auditoria. A da equipe existe, mas os dados dela não são anonimizados, por obrigação trabalhista.
+- Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
+- **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
+- **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: entra com o módulo de backups.
+- **Falta ligar:** contratos, pedidos de livro, Champions, Conversation Club, Thematic Class e solicitações, cada um com o próprio módulo.
