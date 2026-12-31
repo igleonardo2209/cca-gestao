@@ -85,12 +85,12 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       );
       conferir(abriu, t + 'a proteção do site barrou o áudio');
       conferir(
-        await p.locator('.foto img, .abroad-ponte').evaluateAll(async (l) => {
+        await p.locator('.foto img, .abroad-ponte, .escola img').evaluateAll(async (l) => {
           for (const i of l) i.loading = 'eager';
           await Promise.all(l.map((i) => i.decode()));
           // A medida escrita na página precisa ser a do arquivo, senão o menu para no lugar errado.
           return (
-            l.length === 7 &&
+            l.length === 11 &&
             l.every(
               (i) =>
                 i.naturalWidth === +i.getAttribute('width') &&
@@ -99,7 +99,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
             )
           );
         }),
-        t + 'foto do intercâmbio faltando ou com medida errada',
+        t + 'foto da escola ou do intercâmbio faltando ou com medida errada',
       );
       // Sem depoimento, a parte não aparece; com depoimento, o texto entra como texto.
       conferir(

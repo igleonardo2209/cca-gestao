@@ -1,9 +1,9 @@
-// CCA Abroad: o que se move ao rolar a página e o palco dos depoimentos (D136).
+// O que se move ao rolar a página (escola e CCA Abroad) e o palco dos depoimentos (D136).
 {
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Cada peça entra uma vez, quando chega à tela. Sem este código, tudo aparece parado.
-  const pecas = document.querySelectorAll('.abroad-topo, .etapas li, .foto');
+  const pecas = document.querySelectorAll('.escola figure, .abroad-topo, .etapas li, .foto');
   if (!parado) {
     const entrada = new IntersectionObserver(
       (l) => {

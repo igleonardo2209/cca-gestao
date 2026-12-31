@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Site: a escola por dentro
+- Parte nova com as salas, o canto de leitura e a águia da recepção, e botão que abre o WhatsApp para marcar uma visita.
+
 ### Site: quem já fez intercâmbio
 - Parte do CCA Abroad redesenhada: a foto de Londres abre a parte até a borda da tela, e a galeria separa os grupos de Londres e de Santiago, com os certificados recebidos lá.
 - A foto de Londres encosta na curva que vem da foto da equipe: a linha vermelha é a borda dela, sem faixa azul no meio.
