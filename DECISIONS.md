@@ -759,7 +759,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O resultado do aluno em cada livro é uma fotografia do dia da confirmação: livro, professor, média e faltas não mudam se o cadastro mudar.
 - Reabrir apaga os resultados e guarda os que valiam. Na nova confirmação, só quem mudou de resultado muda de livro. Quem já seguiu outro caminho (outra turma, notas no livro novo ou curso interrompido) fica na lista para conferir, e o sistema não mexe nele.
 - As perguntas de outros módulos (a tarefa ainda pode mudar? em que prova a turma está?) são respondidas por interfaces deles, para não haver dependência em círculo.
-- A nota da Thematic Class entrou com o módulo dela (D112). **Falta ligar:** pontos do Champions.
+- A nota da Thematic Class entrou com o módulo dela (D112), e os pontos do Champions, com o dele (D114).
 
 ### D102 — Comunicados e notificações no servidor
 - O aviso é gravado junto com a ação que o causou: se a ação falha, o aviso não existe. Os módulos avisam por uma porta só (`compartilhado/avisos`), sem conhecer o módulo de notificações.
@@ -834,7 +834,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
 - **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: o comando de restauração lista quem (D109).
-- Os contratos entraram com as matrículas (D110). A Conversation Club (D111) e a Thematic Class (D112) também entraram. **Falta ligar:** pedidos de livro, Champions e solicitações, cada um com o próprio módulo.
+- Os contratos entraram com as matrículas (D110). A Conversation Club (D111), a Thematic Class (D112) e o Champions (D114) também entraram. **Falta ligar:** pedidos de livro e solicitações, cada um com o próprio módulo.
 
 ### D109 — Backups no servidor
 - Cada cópia leva o **banco e os arquivos** (anexos e fotos) do mesmo instante, com o sistema em uso.
@@ -876,7 +876,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada presença marcada ou tirada fica na auditoria, com o aluno. Excluir o encontro tira as presenças junto e deixa um registro só.
 - LGPD: os encontros entram na cópia dos dados. Na anonimização a presença fica, ligada a um cadastro já sem nome, porque os pontos são da turma.
 - Idioma com encontro marcado não pode ser apagado das configurações.
-- **Falta ligar:** somar esses pontos na classificação, com o módulo do Champions.
+- A soma desses pontos na classificação entrou com o Champions (D114).
 
 ### D112 — Thematic Class no servidor
 - Valem as regras do D80 e do D85, conferidas pelo servidor.
@@ -889,7 +889,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada nota criada, mudada ou apagada fica na auditoria e no histórico de alterações, por aluno.
 - Os dias marcados aparecem no calendário, só com as turmas que a pessoa pode ver.
 - LGPD: os quatro critérios entram na cópia dos dados. Na anonimização ficam sem dono, como as outras notas.
-- **Falta ligar:** com o módulo do Champions, somar os pontos na classificação e descontar o que já foi lançado à mão na mesma semana.
+- A soma na classificação, sem repetir o que já foi lançado à mão na mesma semana, entrou com o Champions (D114).
 
 ### D113 — Fim de uma coleção infantil: continuar em outro livro ou encerrar
 Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and Pop.
@@ -900,3 +900,12 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - A escolha vale só para aquela turma. O livro com próximo cadastrado continua seguindo a sequência, sem pergunta.
 - Livro anterior reaberto e confirmado de novo segue a escolha já feita, sem perguntar outra vez.
 - O contrato do aluno não muda sozinho. Os cursos infantis e o Interchange usam modelos e valores diferentes (D68): a escola decide quando fazer o novo.
+
+### D114 — CCA Champions no servidor
+- Valem as regras do D70, do D74 e do D85, conferidas pelo servidor.
+- No banco ficam só as formas de pontuar e os pontos lançados à mão. Os da Conversation Club e da Thematic Class são calculados a cada leitura: corrigir a presença ou a nota corrige o Champions na hora, sem cópia para ficar diferente.
+- Lançar de novo a mesma semana corrige. O valor da forma de pontuar fica fixado no primeiro lançamento de cada semana.
+- Forma de pontuar removida sai das telas, mas continua no banco, porque os pontos antigos ainda são dela. As três automáticas podem mudar de nome e valor, e não podem ser removidas.
+- O professor lança só nas turmas dele. O histórico mostra todas as turmas a todos os cargos, e o caminho para abrir o encontro ou a Thematic Class só vai para quem pode vê-los.
+- Cada aluno que ganha ou perde um ponto lançado à mão fica na auditoria, com quem lançou.
+- LGPD: os pontos lançados à mão com o nome do aluno entram na cópia dos dados. Na anonimização, o aluno sai da lista de quem pontuou e os pontos ficam, porque são da turma.

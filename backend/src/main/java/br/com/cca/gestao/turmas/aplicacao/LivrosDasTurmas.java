@@ -75,6 +75,11 @@ public class LivrosDasTurmas {
     return daTurma(turmas.findById(turmaId).orElseThrow());
   }
 
+  /** Quem chama já conferiu o alcance. */
+  public List<TurmaNoLivro> das(Collection<Long> turmaIds) {
+    return turmaIds.isEmpty() ? List.of() : montar(turmas.findByIdInOrderById(turmaIds));
+  }
+
   /** Os livros das turmas por onde o aluno passou, inclusive os que ele não fez nelas. */
   public List<TurmaNoLivro> porOndePassou(long alunoId) {
     List<Long> ids =

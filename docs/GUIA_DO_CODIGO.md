@@ -93,7 +93,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Livros e critérios | `materiais` | `livros.ts` |
 | Conversation Club | `clube` | `clube.ts`. No servidor, `Encontros` marca encontro e presença, e `LeituraDoClube` monta as telas; o valor dos pontos vem de `champions/aplicacao/ValoresDosPontos` |
 | Thematic Class | `thematic` | `thematic.ts`. No servidor, `Thematics` marca os dias e lança, `LeituraDasThematics` monta as telas, e `avaliacoes/aplicacao/NotasDaThematic` leva a soma ao boletim |
-| CCA Champions | `champions` (`champions.ts`, página inicial; `lancar.ts`, pontos da semana; `historico.ts`, com filtros, e `lista-pontos.ts`, de onde veio cada ponto), `tv/champions.*` (painel) | `champions.ts` |
+| CCA Champions | `champions` (`champions.ts`, página inicial; `lancar.ts`, pontos da semana; `historico.ts`, com filtros, e `lista-pontos.ts`, de onde veio cada ponto), `tv/champions.*` (painel) | `champions.ts`. No servidor, `Pontuacao` junta todos os pontos e monta a classificação, `SemanasDoChampions` lança, e o clube e a Thematic Class entregam os deles por `PontosAutomaticos` |
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
 | Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts`. No servidor, um módulo avisa por `compartilhado/avisos/Avisos`; o que depende do dia implementa `AvisosDoDia` no próprio módulo |

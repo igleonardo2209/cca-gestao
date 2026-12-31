@@ -38,7 +38,7 @@ public abstract class ComServidor {
     dono.sql(
             """
             SET session_replication_role = replica;
-            TRUNCATE nota_thematic, thematic, presenca_no_clube, encontro, contrato, periodo_rematricula, restauracao, backup, pedido_lgpd, arquivo, foto, autorizacao_imagem, dashboard_escolha, documento, mudanca_configuracao, central_avisos, notificacao, comunicado_leitura, comunicado, auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
+            TRUNCATE aluno_no_champions, ponto_champions, nota_thematic, thematic, presenca_no_clube, encontro, contrato, periodo_rematricula, restauracao, backup, pedido_lgpd, arquivo, foto, autorizacao_imagem, dashboard_escolha, documento, mudanca_configuracao, central_avisos, notificacao, comunicado_leitura, comunicado, auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
               evento_turma, evento, plano_edicao, plano_comentario, plano,
               resultado, fechamento, observacao_boletim, divisao_prova, alteracao_nota, nota,
               avaliacao_turma, reposicao, correcao, entrega, presenca, aula,
@@ -59,6 +59,7 @@ public abstract class ComServidor {
             DELETE FROM livro WHERE id > 22;
             DELETE FROM idioma WHERE id > 2;
             UPDATE idioma SET niveis = '{A1,A2,B1,B2,C1,C2}', ativo = true, ordem = id - 1;
+            DELETE FROM criterio_champions WHERE id > 3;
             UPDATE criterio_champions SET pontos = CASE origem WHEN 'PRESENCA' THEN 10 ELSE 5 END;
             UPDATE livro SET paginas = NULL WHERE paginas IS NOT NULL;
             RESET session_replication_role;

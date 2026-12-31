@@ -6,6 +6,8 @@ import br.com.cca.gestao.avaliacoes.aplicacao.NotasDaThematic;
 import br.com.cca.gestao.avaliacoes.aplicacao.NotasDaThematic.Unidade;
 import br.com.cca.gestao.calendario.aplicacao.Agenda;
 import br.com.cca.gestao.calendario.aplicacao.Agendas;
+import br.com.cca.gestao.champions.aplicacao.PontosAutomaticos;
+import br.com.cca.gestao.champions.aplicacao.Pontuacao;
 import br.com.cca.gestao.champions.aplicacao.ValoresDosPontos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
@@ -101,6 +103,7 @@ public class LeituraDasThematics {
   private final Agendas agendas;
   private final CadastroDeAlunos cadastro;
   private final ValoresDosPontos valores;
+  private final Pontuacao pontuacao;
 
   LeituraDasThematics(
       ThematicRepository thematics,
@@ -109,7 +112,8 @@ public class LeituraDasThematics {
       NotasDaThematic notas,
       Agendas agendas,
       CadastroDeAlunos cadastro,
-      ValoresDosPontos valores) {
+      ValoresDosPontos valores,
+      Pontuacao pontuacao) {
     this.thematics = thematics;
     this.turmas = turmas;
     this.livros = livros;
@@ -117,6 +121,7 @@ public class LeituraDasThematics {
     this.agendas = agendas;
     this.cadastro = cadastro;
     this.valores = valores;
+    this.pontuacao = pontuacao;
   }
 
   private static Comparator<String> alfabetica() {
@@ -291,8 +296,7 @@ public class LeituraDasThematics {
         vista,
         unidades,
         escolhidas(unidades, vista.provas()).stream().findFirst().map(Unidade::pontos).orElse(null),
-        new NoChampions(
-            cada, cada * (int) dadas.values().stream().filter(Criterios::apresentou).count()),
+        new NoChampions(cada, pontuacao.daFonte(PontosAutomaticos.Fonte.THEMATIC, id)),
         cadastro.achar(livro.alunos()).values().stream()
             .sorted(
                 Comparator.comparing(AlunoResumo::nome, alfabetica())

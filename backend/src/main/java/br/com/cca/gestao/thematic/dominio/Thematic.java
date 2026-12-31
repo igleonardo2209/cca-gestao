@@ -119,6 +119,15 @@ public class Thematic implements Auditavel {
     return Map.copyOf(notas);
   }
 
+  /** Zero nos quatro critérios é de quem não apresentou. */
+  public List<Long> quemApresentou() {
+    return notas.entrySet().stream()
+        .filter(n -> n.getValue().apresentou())
+        .map(Map.Entry::getKey)
+        .sorted()
+        .toList();
+  }
+
   public boolean temNotas() {
     return !notas.isEmpty();
   }

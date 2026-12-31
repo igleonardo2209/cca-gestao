@@ -12,5 +12,7 @@ public interface ThematicRepository extends JpaRepository<Thematic, Long> {
   List<Thematic> findByTurmaIdInAndDataBetweenOrderByDataAscIdAsc(
       Collection<Long> turmas, LocalDate de, LocalDate ate);
 
+  List<Thematic> findByPontosNotNullOrderByDataAscIdAsc();
+
   boolean existsByTurmaIdAndData(long turmaId, LocalDate data);
 }
