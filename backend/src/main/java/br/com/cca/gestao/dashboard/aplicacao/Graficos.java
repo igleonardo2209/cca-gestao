@@ -5,6 +5,7 @@ import br.com.cca.gestao.avaliacoes.aplicacao.NotasNoDashboard;
 import br.com.cca.gestao.avaliacoes.aplicacao.NotasNoDashboard.Medias;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.memoria.Memoria;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.configuracao.aplicacao.Configuracoes;
@@ -84,6 +85,7 @@ public class Graficos {
   private final AulasNosRelatorios aulas;
   private final Catalogo catalogo;
   private final Configuracoes configuracoes;
+  private final Memoria memoria;
 
   Graficos(
       TurmasEmAula turmas,
@@ -93,7 +95,8 @@ public class Graficos {
       NotasNoDashboard notas,
       AulasNosRelatorios aulas,
       Catalogo catalogo,
-      Configuracoes configuracoes) {
+      Configuracoes configuracoes,
+      Memoria memoria) {
     this.turmas = turmas;
     this.leitura = leitura;
     this.livros = livros;
@@ -102,9 +105,14 @@ public class Graficos {
     this.aulas = aulas;
     this.catalogo = catalogo;
     this.configuracoes = configuracoes;
+    this.memoria = memoria;
   }
 
   public Dados ver(Filtro f, UsuarioAtual quem) {
+    return memoria.de("graficos", quem, f, () -> montar(f, quem));
+  }
+
+  private Dados montar(Filtro f, UsuarioAtual quem) {
     Periodo periodo = Periodo.de(f.periodo).orElseThrow(Falha::invalido);
     LocalDate hoje = Datas.hoje();
     List<Intervalo> partes = periodo.intervalos(hoje);

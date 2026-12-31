@@ -3,6 +3,7 @@ package br.com.cca.gestao.dashboard.aplicacao;
 import br.com.cca.gestao.avaliacoes.aplicacao.Riscos;
 import br.com.cca.gestao.avaliacoes.aplicacao.Riscos.EmRisco;
 import br.com.cca.gestao.avaliacoes.aplicacao.Riscos.Motivo;
+import br.com.cca.gestao.compartilhado.memoria.Memoria;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.turmas.aplicacao.LivrosDasTurmas;
 import java.math.BigDecimal;
@@ -35,10 +36,12 @@ public class AlunosEmAtencao {
 
   private final LivrosDasTurmas livros;
   private final Riscos riscos;
+  private final Memoria memoria;
 
-  AlunosEmAtencao(LivrosDasTurmas livros, Riscos riscos) {
+  AlunosEmAtencao(LivrosDasTurmas livros, Riscos riscos, Memoria memoria) {
     this.livros = livros;
     this.riscos = riscos;
+    this.memoria = memoria;
   }
 
   /**
@@ -47,6 +50,12 @@ public class AlunosEmAtencao {
    */
   public List<Visto> listar(Long aluno, Long turma, UsuarioAtual quem) {
     if (!quem.pode("avaliacoes:ver")) return List.of();
+    if (aluno == null && turma == null)
+      return memoria.de("emAtencao", quem, "", () -> procurar(null, null, quem));
+    return procurar(aluno, turma, quem);
+  }
+
+  private List<Visto> procurar(Long aluno, Long turma, UsuarioAtual quem) {
     var l =
         livros.visiveis("avaliacoes:ver", quem).stream()
             .filter(t -> turma == null || t.turmaId() == turma)

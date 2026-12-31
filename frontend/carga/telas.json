@@ -1,0 +1,338 @@
+{
+ "carga17": {
+  "entrar": [
+   "/api/sessao",
+   "/api/notificacoes",
+   "/api/painel",
+   "/api/painel/graficos?periodo=180&idioma=&turma=&professor=",
+   "/api/solicitacoes"
+  ],
+  "/dashboard": [
+   "/api/solicitacoes",
+   "/api/riscos?",
+   "/api/andamento",
+   "/api/livros"
+  ],
+  "/alunos": [
+   "/api/alunos",
+   "/api/livros",
+   "/api/fotos/alunos/1",
+   "/api/fotos/alunos/2",
+   "/api/fotos/alunos/3",
+   "/api/fotos/alunos/4",
+   "/api/fotos/alunos/5",
+   "/api/fotos/alunos/6",
+   "/api/fotos/alunos/7",
+   "/api/fotos/alunos/8",
+   "/api/fotos/alunos/9",
+   "/api/fotos/alunos/10",
+   "/api/fotos/alunos/11",
+   "/api/fotos/alunos/12",
+   "/api/fotos/alunos/13",
+   "/api/fotos/alunos/14",
+   "/api/fotos/alunos/15",
+   "/api/fotos/alunos/16",
+   "/api/fotos/alunos/17",
+   "/api/fotos/alunos/18",
+   "/api/fotos/alunos/19",
+   "/api/fotos/alunos/20"
+  ],
+  "/turmas": [
+   "/api/turmas",
+   "/api/andamento"
+  ],
+  "/horarios": [
+   "/api/turmas",
+   "/api/alunos"
+  ],
+  "/calendario": [
+   "/api/turmas",
+   "/api/calendario?de=2026-11-30&ate=2027-01-03"
+  ],
+  "/comunicados": [
+   "/api/comunicados"
+  ],
+  "/matriculas": [
+   "/api/matriculas"
+  ],
+  "/documentos": [
+   "/api/documentos",
+   "/api/notificacoes"
+  ],
+  "/alunos/responsaveis": [
+   "/api/responsaveis"
+  ],
+  "/solicitacoes": [
+   "/api/solicitacoes"
+  ],
+  "/gerador": [
+   "/api/gerador"
+  ],
+  "/alunos/29": [
+   "/api/alunos/29",
+   "/api/livros",
+   "/api/idiomas",
+   "/api/turmas",
+   "/api/riscos?aluno=29",
+   "/api/matriculas/aluno/29",
+   "/api/reposicoes?aluno=29",
+   "/api/clube/alunos/29",
+   "/api/alunos/29/anotacoes",
+   "/api/fotos/alunos/29",
+   "/api/notificacoes"
+  ]
+ },
+ "carga1": {
+  "entrar": [
+   "/api/sessao",
+   "/api/notificacoes",
+   "/api/painel",
+   "/api/painel/graficos?periodo=180&idioma=&turma=&professor=",
+   "/api/solicitacoes",
+   "/api/aulas/minhas",
+   "/api/riscos?",
+   "/api/planejamento/pendencias",
+   "/api/andamento"
+  ],
+  "/dashboard": [],
+  "/alunos": [
+   "/api/alunos",
+   "/api/livros",
+   "/api/fotos/alunos/9",
+   "/api/fotos/alunos/19",
+   "/api/fotos/alunos/29",
+   "/api/fotos/alunos/39",
+   "/api/fotos/alunos/49",
+   "/api/fotos/alunos/59",
+   "/api/fotos/alunos/69",
+   "/api/fotos/alunos/79",
+   "/api/fotos/alunos/89",
+   "/api/fotos/alunos/99",
+   "/api/fotos/alunos/109",
+   "/api/fotos/alunos/119",
+   "/api/fotos/alunos/129",
+   "/api/fotos/alunos/139",
+   "/api/fotos/alunos/149",
+   "/api/fotos/alunos/159",
+   "/api/fotos/alunos/169",
+   "/api/fotos/alunos/179",
+   "/api/fotos/alunos/189",
+   "/api/fotos/alunos/199"
+  ],
+  "/turmas": [
+   "/api/turmas",
+   "/api/andamento"
+  ],
+  "/horarios": [
+   "/api/turmas",
+   "/api/alunos"
+  ],
+  "/calendario": [
+   "/api/turmas",
+   "/api/calendario?de=2026-11-30&ate=2027-01-03"
+  ],
+  "/comunicados": [
+   "/api/comunicados"
+  ],
+  "/frequencia": [
+   "/api/frequencia"
+  ],
+  "/avaliacoes": [
+   "/api/notas",
+   "/api/notificacoes"
+  ],
+  "/planejamento": [
+   "/api/planejamento?de=2026-12-28&ate=2027-01-02",
+   "/api/planejamento/pendencias"
+  ],
+  "/champions": [
+   "/api/champions/semanas/2026-12-31",
+   "/api/champions/historico/geral"
+  ],
+  "/solicitacoes": [
+   "/api/solicitacoes"
+  ],
+  "/thematic-class": [
+   "/api/thematic"
+  ],
+  "/turmas/30": [
+   "/api/turmas/30",
+   "/api/turmas/30/andamento",
+   "/api/thematic/turmas/30",
+   "/api/turmas/30/tarefas",
+   "/api/riscos?turma=30",
+   "/api/fotos/alunos/229",
+   "/api/fotos/alunos/279",
+   "/api/fotos/alunos/329",
+   "/api/fotos/alunos/379",
+   "/api/fotos/alunos/429",
+   "/api/fotos/alunos/479",
+   "/api/fotos/alunos/529",
+   "/api/fotos/alunos/579",
+   "/api/fotos/alunos/629",
+   "/api/fotos/alunos/679",
+   "/api/fotos/alunos/729",
+   "/api/fotos/alunos/779",
+   "/api/fotos/alunos/829",
+   "/api/fotos/alunos/879",
+   "/api/fotos/alunos/929",
+   "/api/fotos/alunos/979"
+  ],
+  "/frequencia/30/2026-12-31": [
+   "/api/turmas/30/aulas/2026-12-31"
+  ],
+  "/avaliacoes/30": [
+   "/api/turmas/30/notas",
+   "/api/turmas/30/fechamento"
+  ],
+  "/avaliacoes/30/1": [
+   "/api/turmas/30/notas/1",
+   "/api/notificacoes"
+  ],
+  "/avaliacoes/30/boletim/29": [
+   "/api/turmas/30/boletins/29"
+  ]
+ },
+ "carga15": {
+  "entrar": [
+   "/api/sessao",
+   "/api/notificacoes",
+   "/api/painel",
+   "/api/painel/graficos?periodo=180&idioma=&turma=&professor=",
+   "/api/solicitacoes"
+  ],
+  "/dashboard": [
+   "/api/solicitacoes",
+   "/api/riscos?",
+   "/api/planejamento/pendencias",
+   "/api/andamento",
+   "/api/livros"
+  ],
+  "/alunos": [
+   "/api/alunos",
+   "/api/livros",
+   "/api/fotos/alunos/1",
+   "/api/fotos/alunos/2",
+   "/api/fotos/alunos/3",
+   "/api/fotos/alunos/4",
+   "/api/fotos/alunos/5",
+   "/api/fotos/alunos/6",
+   "/api/fotos/alunos/7",
+   "/api/fotos/alunos/8",
+   "/api/fotos/alunos/9",
+   "/api/fotos/alunos/10",
+   "/api/fotos/alunos/11",
+   "/api/fotos/alunos/12",
+   "/api/fotos/alunos/13",
+   "/api/fotos/alunos/14",
+   "/api/fotos/alunos/15",
+   "/api/fotos/alunos/16",
+   "/api/fotos/alunos/17",
+   "/api/fotos/alunos/18",
+   "/api/fotos/alunos/19",
+   "/api/fotos/alunos/20"
+  ],
+  "/turmas": [
+   "/api/turmas",
+   "/api/andamento"
+  ],
+  "/horarios": [
+   "/api/turmas",
+   "/api/alunos"
+  ],
+  "/calendario": [
+   "/api/turmas",
+   "/api/calendario?de=2026-11-30&ate=2027-01-03"
+  ],
+  "/comunicados": [
+   "/api/comunicados"
+  ],
+  "/usuarios": [
+   "/api/usuarios"
+  ],
+  "/relatorios": [
+   "/api/notificacoes"
+  ],
+  "/professores": [
+   "/api/professores"
+  ],
+  "/seguranca": [
+   "/api/seguranca"
+  ],
+  "/solicitacoes": [
+   "/api/solicitacoes",
+   "/api/notificacoes"
+  ]
+ },
+ "carga11": {
+  "entrar": [
+   "/api/sessao",
+   "/api/notificacoes",
+   "/api/painel",
+   "/api/painel/graficos?periodo=180&idioma=&turma=&professor=",
+   "/api/solicitacoes",
+   "/api/riscos?",
+   "/api/planejamento/pendencias",
+   "/api/andamento",
+   "/api/livros"
+  ],
+  "/dashboard": [
+   "/api/solicitacoes"
+  ],
+  "/alunos": [
+   "/api/alunos",
+   "/api/livros",
+   "/api/fotos/alunos/1",
+   "/api/fotos/alunos/2",
+   "/api/fotos/alunos/3",
+   "/api/fotos/alunos/4",
+   "/api/fotos/alunos/5",
+   "/api/fotos/alunos/6",
+   "/api/fotos/alunos/7",
+   "/api/fotos/alunos/8",
+   "/api/fotos/alunos/9",
+   "/api/fotos/alunos/10",
+   "/api/fotos/alunos/11",
+   "/api/fotos/alunos/12",
+   "/api/fotos/alunos/13",
+   "/api/fotos/alunos/14",
+   "/api/fotos/alunos/15",
+   "/api/fotos/alunos/16",
+   "/api/fotos/alunos/17",
+   "/api/fotos/alunos/18",
+   "/api/fotos/alunos/19",
+   "/api/fotos/alunos/20"
+  ],
+  "/turmas": [
+   "/api/turmas",
+   "/api/andamento"
+  ],
+  "/horarios": [
+   "/api/turmas",
+   "/api/alunos"
+  ],
+  "/calendario": [
+   "/api/turmas",
+   "/api/calendario?de=2026-11-30&ate=2027-01-03"
+  ],
+  "/comunicados": [
+   "/api/comunicados"
+  ],
+  "/frequencia": [
+   "/api/frequencia",
+   "/api/correcoes"
+  ],
+  "/avaliacoes": [
+   "/api/notas",
+   "/api/notificacoes"
+  ],
+  "/relatorios": [],
+  "/alunos/em-risco": [
+   "/api/riscos?"
+  ],
+  "/aniversariantes": [
+   "/api/aniversariantes?mes=12",
+   "/api/notificacoes"
+  ]
+ }
+}

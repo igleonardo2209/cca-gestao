@@ -4,12 +4,15 @@ import br.com.cca.gestao.Aplicacao;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import java.sql.SQLException;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 /**
  * O servidor de verdade com um banco descartável e uma pessoa fictícia de cada cargo, para as telas
- * oficiais serem testadas com ele. Some ao desligar.
+ * oficiais serem testadas com ele. Some ao desligar. Com -Dcarga=true, já nasce com uma escola do
+ * maior tamanho previsto, para medir a resposta com muita gente.
  */
 public final class ServidorDeEnsaio {
   private ServidorDeEnsaio() {}
@@ -48,6 +51,11 @@ public final class ServidorDeEnsaio {
               c == Cargo.PAINEL ? nome : null,
               hash)
           .update();
+    }
+    if (Boolean.getBoolean("carga")) {
+      var carga = new ResourceDatabasePopulator(new ClassPathResource("carga.sql"));
+      carga.setSqlScriptEncoding("UTF-8");
+      carga.execute(Banco.PG.getDatabase("postgres", "cca"));
     }
     System.out.println("ENSAIO PRONTO");
   }

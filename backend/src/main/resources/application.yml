@@ -67,9 +67,10 @@ cca:
   antivirus: ${CCA_ANTIVIRUS}
   # Só o desenvolvimento em http://localhost desliga.
   cookie-seguro: ${CCA_COOKIE_SEGURO:true}
-  # Pedidos por minuto. O endereço de rede é um só para a escola inteira.
-  limite-rede: 1500
-  limite-pessoa: 300
+  # Pedidos por minuto. O endereço de rede é um só para a escola inteira: 50 pessoas entrando juntas e
+  # abrindo listas com fotos passam de 1.500 (D130). Quem segura o excesso de uma pessoa é o segundo.
+  limite-rede: 9000
+  limite-pessoa: 600
 logging.level:
   # As mensagens do banco repetem valores recusados. O erro é registrado sem elas.
   org.hibernate.orm.jdbc: "off"

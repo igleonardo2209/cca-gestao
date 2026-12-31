@@ -2,7 +2,9 @@ package br.com.cca.gestao.apoio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.com.cca.gestao.compartilhado.memoria.Memoria;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.EnumMap;
 import java.util.Map;
@@ -12,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.test.context.ContextConfiguration;
 
@@ -27,6 +30,8 @@ public abstract class ComServidor {
   /** O usuário da aplicação, com os limites que ele tem na produção. */
   @Autowired protected JdbcClient app;
 
+  @Autowired private Memoria memoria;
+
   /** O dono do banco, só para preparar e conferir. */
   protected JdbcClient dono;
 
@@ -34,7 +39,16 @@ public abstract class ComServidor {
 
   @BeforeEach
   void limpar() throws SQLException {
-    dono = JdbcClient.create(Banco.PG.getDatabase("postgres", "cca"));
+    // Mexer no banco por fora não passa pelo sistema: a memória das contas precisa ser avisada.
+    dono =
+        JdbcClient.create(
+            new DelegatingDataSource(Banco.PG.getDatabase("postgres", "cca")) {
+              @Override
+              public Connection getConnection() throws SQLException {
+                memoria.esquecer();
+                return super.getConnection();
+              }
+            });
     dono.sql(
             """
             SET session_replication_role = replica;
