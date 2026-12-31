@@ -230,7 +230,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       conferir(
         (await p.locator('#secretaria').isVisible()) &&
           !(await p.locator('#entrar-aluno').isVisible()),
-        t + 'painel do aluno sem endereço',
+        t + 'portal do aluno sem endereço',
       );
       await p.click('#mensagem button');
       conferir(await p.locator('#erro-nome').isVisible(), t + 'aceitou sem nome');
@@ -265,7 +265,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
           'https://aluno.exemplo.com' &&
           (await q.locator('#entrar-aluno').isVisible()) &&
           !(await q.locator('#sem-aluno').isVisible()),
-        t + 'painel do aluno com endereço',
+        t + 'portal do aluno com endereço',
       );
       conferir(
         (await q.locator('#onde-mapa').getAttribute('href')).endsWith('Rua%20Exemplo%2C%201') &&

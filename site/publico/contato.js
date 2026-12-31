@@ -35,6 +35,6 @@ window.CCA_CONTATO = {
   instagram: 'ccaidiomasgo',
   // Portal do colaborador: endereço do sistema, https://portalcolaborador.ccaidiomas.com.br. Fica vazio até a implantação, e sem ele o botão não aparece (D81).
   sistema: '',
-  // Entrada do painel do aluno, quando existir. Vazio, a página diz que está em preparação.
+  // Entrada do portal do aluno, quando existir. Vazio, a página diz que está em preparação.
   aluno: '',
 };

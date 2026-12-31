@@ -592,7 +592,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Os dados de contato ficam em um arquivo só, `contato.js`. Enquanto faltar algum, o topo mostra o aviso de prévia com a lista.
 - No mesmo dia o site foi adiado e depois retomado, já para o domínio novo (D81).
 - O site leva à entrada do sistema pelo **Portal do colaborador** (antes Painel do colaborador), no menu e no fim da página. É só um link: login, senha e permissões continuam no sistema.
-- O **Painel do aluno** também tem aba, a pedido da escola. O portal em si continua no futuro distante (D78): até existir, a página diz que está em preparação e leva à secretaria pelo WhatsApp.
+- O **Portal do aluno** também tem aba, a pedido da escola. O portal em si continua no futuro distante (D78): até existir, a página diz que está em preparação e leva à secretaria pelo WhatsApp.
 - O endereço do sistema fica em `contato.js`, montado a partir do domínio em que o site está, sem escrever o nome dele no código. Se ficar vazio, o botão não aparece e a página diz o que falta.
 
 ### D83 — Leitura de recados e notificações
