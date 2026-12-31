@@ -2,6 +2,8 @@
 
 ## Não publicado
 
+## Publicado em 31/12/2026 (`e63ca8e`)
+
 ### Cronômetro na aula
 - Botão Cronômetro dentro da aula aberta, para o intervalo, uma atividade ou uma prova.
 - O tempo ocupa a tela inteira, dá para pausar ou somar 1 minuto, e um alarme toca no fim.
