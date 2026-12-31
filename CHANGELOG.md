@@ -3,6 +3,7 @@
 ## Não publicado
 
 ### Turmas
+- Ao criar uma turma, o nome vem com sugestões de países que ainda não foram usados. Escolher um já põe a bandeira.
 - O emoji da turma não repete entre as turmas ativas, como já acontecia com o nome. O aviso diz qual turma já usa.
 
 ### Gabaritos e PDFs

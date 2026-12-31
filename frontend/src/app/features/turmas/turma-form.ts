@@ -18,8 +18,11 @@ import { AnoLetivoService } from '../ano-letivo/ano-letivo.service';
 import { EquipeService } from '../equipe/equipe.service';
 import { LivrosService } from '../materiais/livros.service';
 import { CampoEmoji } from './campo-emoji';
+import { CampoNome } from './campo-nome';
 import { ConflitosService } from './conflitos';
+import { mesmoEmoji } from './emoji';
 import { DadosTurma } from './modelos';
+import { Pais, paisesLivres } from './paises';
 import { TurmasService } from './turmas.service';
 
 @Component({
@@ -27,6 +30,7 @@ import { TurmasService } from './turmas.service';
     CabecalhoPagina,
     Campo,
     CampoEmoji,
+    CampoNome,
     Estado,
     HorariosPipe,
     ListaHorarios,
@@ -53,17 +57,20 @@ export class TurmaForm {
   readonly id = input<string>();
 
   private readonly este = new Date().getFullYear();
+  private sugerida = '';
   protected readonly salvando = signal(false);
   protected readonly pagina = resource({
     params: () => this.id() ?? 'nova',
     loader: async ({ params }) => {
-      const [livros, professores, anos, turma] = await Promise.all([
+      const [livros, professores, anos, turma, turmas] = await Promise.all([
         this.livrosServico.listar(),
         this.equipe.listar('professores'),
         this.anosServico.listar(),
         params === 'nova' ? null : this.servico.obter(Number(params)),
+        params === 'nova' ? this.servico.listar() : [],
       ]);
-      return { livros, professores, anos, turma };
+      const emojis = turmas.filter((t) => t.situacao === 'ATIVA').map((t) => t.emoji);
+      return { livros, professores, anos, turma, paises: paisesLivres(turmas), emojis };
     },
   });
   protected readonly dados = computed(() =>
@@ -132,6 +139,15 @@ export class TurmaForm {
       }
       this.form.markAsPristine();
     });
+  }
+
+  /** A bandeira acompanha o país, sem trocar um emoji que a pessoa escolheu nem repetir o de outra turma. */
+  protected porBandeira(p: Pais): void {
+    const c = this.form.controls.emoji;
+    if (c.value && c.value !== this.sugerida) return;
+    const livre = !this.dados()?.emojis.some((e) => mesmoEmoji(e, p.bandeira));
+    this.sugerida = livre ? p.bandeira : '';
+    c.setValue(this.sugerida);
   }
 
   protected trocarIdioma(): void {

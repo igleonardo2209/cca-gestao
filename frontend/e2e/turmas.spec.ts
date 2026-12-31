@@ -187,6 +187,37 @@ test('nome e emoji de outra turma ativa são recusados, dizendo de quem são', a
   await semProblemas(page);
 });
 
+test('nome da turma nova sugere só países ainda sem turma, com a bandeira', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/turmas/nova');
+  const nome = page.getByLabel('Nome da turma');
+  await nome.click();
+  const opcoes = page.getByRole('listbox', { name: 'Países ainda sem turma' }).getByRole('option');
+  // 195 países menos as 6 turmas de exemplo e a Islândia, de uma turma já encerrada.
+  await expect(opcoes).toHaveCount(188);
+  await nome.pressSequentially('co');
+  await expect(opcoes).toHaveText([
+    /Comores/,
+    /Coreia do Norte/,
+    /Coreia do Sul/,
+    /Costa do Marfim/,
+    /Costa Rica/,
+  ]);
+  await semProblemas(page);
+  await opcoes.filter({ hasText: 'Coreia do Sul' }).click();
+  await expect(nome).toHaveValue('Coreia do Sul');
+  await expect(page.getByRole('img', { name: 'Escolhido: 🇰🇷' })).toBeVisible();
+  await nome.fill('Islândia');
+  await expect(opcoes).toHaveCount(0);
+  // Outro país troca a bandeira sugerida; outro nome qualquer continua valendo.
+  await nome.fill('japao');
+  await opcoes.first().click();
+  await expect(page.getByRole('img', { name: 'Escolhido: 🇯🇵' })).toBeVisible();
+  await nome.fill('Foguetes');
+  await expect(opcoes).toHaveCount(0);
+  await semProblemas(page);
+});
+
 test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma visão', async ({
   page,
 }) => {

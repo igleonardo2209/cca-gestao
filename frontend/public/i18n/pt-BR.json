@@ -828,6 +828,8 @@
     "unidade_salva": "Unidade inicial salva.",
     "ano_inicio": "Ano de início",
     "ano_ajuda": "A turma continua nos anos seguintes.",
+    "nome_ajuda": "Escolha um país ainda sem turma ou escreva outro nome.",
+    "nome_sugestoes": "Países ainda sem turma",
     "emoji": "Bandeira ou emoji da turma",
     "emoji_ajuda": "Opcional. Ajuda a reconhecer a turma nas telas. Cada turma ativa tem o seu, sem repetir.",
     "livros": "Livros da turma",

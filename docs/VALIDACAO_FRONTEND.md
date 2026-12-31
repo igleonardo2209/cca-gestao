@@ -39,6 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| Sugerir países ainda não usados no nome da turma | Lista ao tocar no campo e ao digitar; a bandeira entra junto; outro nome continua valendo | D120 |
 | Não criar turma com nome ou emoji de outra | O nome já era recusado; o emoji agora também, dizendo de que turma é | D120 |
 | Botões de ver, trocar e remover PDF mais organizados e do mesmo tamanho | Prova e gabarito em quadros próprios; ver ocupa a linha, trocar e remover dividem a de baixo | D119 |
 | Gabarito em PDF ao lado de cada prova, para imprimir ou só ver, e em outro lugar fácil para o professor | No gerador, no perfil do livro e na tela de lançar notas | D119 |

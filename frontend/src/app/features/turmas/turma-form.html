@@ -10,7 +10,15 @@
       <section class="cartao pilha">
         <h2>{{ t('turmas.dados') }}</h2>
         <div class="grade">
-          <cca-campo rotulo="turmas.nome" [maximo]="60" [controle]="form.controls.nome" />
+          @if (d.turma) {
+            <cca-campo rotulo="turmas.nome" [maximo]="60" [controle]="form.controls.nome" />
+          } @else {
+            <cca-campo-nome
+              [controle]="form.controls.nome"
+              [paises]="d.paises"
+              (escolhido)="porBandeira($event)"
+            />
+          }
           <mat-form-field appearance="outline">
             <mat-label>{{ t('livros.idioma') }}</mat-label>
             <select matNativeControl formControlName="idioma" (change)="trocarIdioma()">

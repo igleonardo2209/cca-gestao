@@ -828,6 +828,8 @@
     "unidade_salva": "Unidad inicial guardada.",
     "ano_inicio": "Año de inicio",
     "ano_ajuda": "El grupo continúa en los años siguientes.",
+    "nome_ajuda": "Elija un país aún sin grupo o escriba otro nombre.",
+    "nome_sugestoes": "Países aún sin grupo",
     "emoji": "Bandera o emoji del grupo",
     "emoji_ajuda": "Opcional. Ayuda a reconocer al grupo en las pantallas. Cada grupo activo tiene el suyo.",
     "livros": "Libros del grupo",

@@ -958,3 +958,5 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Pedido da escola em 31/12/2026. O nome já não repetia entre turmas ativas; agora o emoji também não. Vale ao criar e ao editar, no servidor e nas telas, e o aviso diz qual turma já usa o emoji.
 - O emoji continua opcional: várias turmas podem ficar sem. Turma encerrada libera o nome e o emoji dela.
 - Na versão de teste, turmas que já estavam com o mesmo emoji continuam como estão até alguém trocar.
+- **Sugestões de nome:** ao criar uma turma, o campo do nome sugere países que ainda não são nome de nenhuma turma, nem das encerradas. São os 193 da ONU, o Vaticano e a Palestina, sempre em português. A busca é a do sistema (D86) e outro nome qualquer continua valendo.
+- Escolher um país já põe a bandeira dele, se estiver livre e se a pessoa não tiver escolhido um emoji.
