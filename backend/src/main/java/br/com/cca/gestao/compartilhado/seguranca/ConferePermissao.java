@@ -40,6 +40,7 @@ class ConferePermissao implements HandlerInterceptor {
   }
 
   private static boolean cabe(Exige exige, UsuarioAtual u) {
+    if (exige.naTv() && u.pode(Permissoes.TELA_DA_TV)) return true;
     return exige.todasTurmas()
         ? u.permissoes().get(exige.value()) == Alcance.TODOS
         : u.pode(exige.value());

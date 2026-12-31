@@ -2,6 +2,7 @@ package br.com.cca.gestao.dashboard.aplicacao;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.dashboard.aplicacao.Periodo.Intervalo;
 import java.time.LocalDate;
 import java.util.List;
@@ -45,9 +46,9 @@ class PeriodoTest {
   @Test
   void aniversarioDe29DeFevereiro() {
     LocalDate n = LocalDate.parse("2008-02-29");
-    assertThat(Aniversarios.faz(n, LocalDate.parse("2027-02-28"))).isTrue();
-    assertThat(Aniversarios.faz(n, LocalDate.parse("2027-03-01"))).isFalse();
-    assertThat(Aniversarios.faz(n, LocalDate.parse("2028-02-28"))).isFalse();
-    assertThat(Aniversarios.faz(n, LocalDate.parse("2028-02-29"))).isTrue();
+    assertThat(Datas.aniversario(n, LocalDate.parse("2027-02-28"))).isTrue();
+    assertThat(Datas.aniversario(n, LocalDate.parse("2027-03-01"))).isFalse();
+    assertThat(Datas.aniversario(n, LocalDate.parse("2028-02-28"))).isFalse();
+    assertThat(Datas.aniversario(n, LocalDate.parse("2028-02-29"))).isTrue();
   }
 }

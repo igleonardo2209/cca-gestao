@@ -42,6 +42,11 @@ public final class Datas {
     return Period.between(nascimento, hoje()).getYears();
   }
 
+  /** Quem faz 29 de fevereiro é lembrado no dia 28 nos anos comuns. */
+  public static boolean aniversario(LocalDate nascimento, LocalDate dia) {
+    return nascimento.withYear(dia.getYear()).equals(dia);
+  }
+
   public static LocalDate obrigatoria(String texto) {
     LocalDate d = ler(texto);
     Falha.exigir(d != null);

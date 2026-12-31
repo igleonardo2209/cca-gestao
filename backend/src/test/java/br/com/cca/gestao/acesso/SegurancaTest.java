@@ -94,7 +94,8 @@ class SegurancaTest extends ComServidor {
         if (r.exige == null) continue;
         var resposta = c.pedir(r.metodo, exemplo(r), null);
         String alcance = minhas.path(r.exige.value()).asString("");
-        if (r.exige.todasTurmas() ? "TODOS".equals(alcance) : !alcance.isEmpty())
+        boolean naTv = r.exige.naTv() && cargo == Cargo.PAINEL;
+        if (naTv || (r.exige.todasTurmas() ? "TODOS".equals(alcance) : !alcance.isEmpty()))
           assertThat(resposta.status()).as(cargo + " " + r).isNotIn(401, 403);
         else assertThat(resposta.codigo()).as(cargo + " " + r).isEqualTo("sem_permissao");
       }

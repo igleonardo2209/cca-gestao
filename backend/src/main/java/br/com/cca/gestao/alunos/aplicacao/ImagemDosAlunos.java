@@ -128,6 +128,17 @@ public class ImagemDosAlunos {
                 x -> new Vista(x.por(), x.data(), x.registradoPor(), x.revogadaEm())));
   }
 
+  /** As que podem aparecer em público: só com a autorização valendo. Sem foto, fica de fora. */
+  @Transactional(readOnly = true)
+  public Map<Long, Long> fotosAutorizadas(Collection<Long> ids) {
+    return fotos.versoes(
+        Fotos.Dono.ALUNO,
+        autorizacoes.ultimas(ids).values().stream()
+            .filter(x -> x.revogadaEm() == null)
+            .map(Autorizacao::alunoId)
+            .toList());
+  }
+
   private Optional<Autorizacao> ultima(long id) {
     return Optional.ofNullable(autorizacoes.ultimas(List.of(id)).get(id));
   }

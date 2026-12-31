@@ -821,7 +821,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A autorização de uso de imagem entrou junto: retirar apaga a foto na hora e impede outra até nova autorização (D41 e LGPD).
 - O mural mostra só quem está ativo, sem dado de contato. O professor vê a equipe e os alunos dele.
 - As imagens anexadas em eventos e comunicados são guardadas como vieram, sem regravar: podem trazer o local da foto. Só as de perfil são limpas.
-- **Falta ligar:** PDFs de livros e provas (com o gerador), fotos na TV (com os painéis) e a cópia de segurança da pasta (Fase 9). A anonimização já apaga a foto (D108).
+- **Falta ligar:** PDFs de livros e provas (com o gerador) e a cópia de segurança da pasta (Fase 9). As fotos na TV entraram com os painéis (D115). A anonimização já apaga a foto (D108).
 
 ### D108 — LGPD no servidor
 - Valem as regras de D46: só a direção, prazo de 15 dias, resposta obrigatória, pedido concluído uma vez só.
@@ -909,3 +909,11 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O professor lança só nas turmas dele. O histórico mostra todas as turmas a todos os cargos, e o caminho para abrir o encontro ou a Thematic Class só vai para quem pode vê-los.
 - Cada aluno que ganha ou perde um ponto lançado à mão fica na auditoria, com quem lançou.
 - LGPD: os pontos lançados à mão com o nome do aluno entram na cópia dos dados. Na anonimização, o aluno sai da lista de quem pontuou e os pontos ficam, porque são da turma.
+
+### D115 — Painéis da TV no servidor
+- Valem as regras do D70, conferidas pelo servidor.
+- A TV recebe uma resposta única, com o que aparece na tela e nada além: dois primeiros nomes, dia e turma, sem idade, contato nem quem escreveu o aviso. Ela só alcança essa rota e a das fotos; as outras a recusam.
+- Foto de aluno só sai com a autorização de imagem valendo e no mês do aniversário dele. Pedir a foto de quem não está na tela responde como inexistente. Retirar a autorização tira a foto da TV na leitura seguinte.
+- Prazo, reunião pedagógica e evento de uma turma só ficam de fora no próprio servidor. Vão os próximos 90 dias, até 12 eventos.
+- Quem parou de estudar, saiu da escola ou foi anonimizado não aparece entre os aniversariantes.
+- Mudanças nos ajustes e nos avisos ficam na auditoria.

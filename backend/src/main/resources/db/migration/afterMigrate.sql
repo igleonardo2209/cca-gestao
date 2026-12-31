@@ -8,5 +8,5 @@ REVOKE UPDATE, DELETE ON auditoria, acesso_log, senha_historico, mudanca_configu
 REVOKE UPDATE, DELETE ON contrato FROM ${aplicacao};
 GRANT UPDATE (situacao, assinado_em, motivo) ON contrato TO ${aplicacao};
 REVOKE ALL ON flyway_schema_history FROM ${aplicacao};
-REVOKE INSERT, DELETE ON perfil FROM ${aplicacao};
+REVOKE INSERT, DELETE ON perfil, ajuste_tv FROM ${aplicacao};
 GRANT EXECUTE ON FUNCTION esquecer_pessoa(text, bigint) TO ${aplicacao};

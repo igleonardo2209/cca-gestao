@@ -16,4 +16,7 @@ public @interface Exige {
 
   /** Só para quem tem a permissão em todas as turmas. */
   boolean todasTurmas() default false;
+
+  /** Atende também a TV da recepção, que não tem nenhuma permissão além de exibir a tela. */
+  boolean naTv() default false;
 }

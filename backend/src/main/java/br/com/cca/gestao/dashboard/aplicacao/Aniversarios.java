@@ -83,11 +83,11 @@ public class Aniversarios {
   private static Aniversariante novo(
       long id, String tipo, String nome, LocalDate nascimento, List<String> grupos) {
     return new Aniversariante(
-        id, tipo, nome, nascimento.getDayOfMonth(), grupos, faz(nascimento, Datas.hoje()));
-  }
-
-  /** Quem faz 29 de fevereiro é lembrado no dia 28 nos anos comuns. */
-  static boolean faz(LocalDate nascimento, LocalDate dia) {
-    return nascimento.withYear(dia.getYear()).equals(dia);
+        id,
+        tipo,
+        nome,
+        nascimento.getDayOfMonth(),
+        grupos,
+        Datas.aniversario(nascimento, Datas.hoje()));
   }
 }

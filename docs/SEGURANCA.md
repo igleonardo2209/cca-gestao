@@ -73,6 +73,8 @@ O pedido só aparece para quem fez, para o setor que recebe e para a direção (
 
 Por pedido da escola (D85), todo cargo com `champions:ver` consulta o histórico de pontos de todas as turmas, com o nome dos alunos que pontuaram. É só leitura: a resposta não traz nota, frequência nem contato, e o caminho para o encontro ou a Thematic Class só vai para quem pode abri-los. A conta do painel da TV não tem essa permissão.
 
+A TV da recepção é vista por qualquer visitante (D115). O servidor só atende a conta dela nas rotas da tela e das fotos (`naTv`), além de ver a própria sessão e sair, e confere a autorização de imagem a cada foto de aluno.
+
 ## Telas da Fase 4
 
 Prontas com dados simulados: verificação em duas etapas, sessões abertas, acessos, alertas, auditoria, backups e LGPD.

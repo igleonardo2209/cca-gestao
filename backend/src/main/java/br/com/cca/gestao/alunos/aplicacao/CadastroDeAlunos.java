@@ -76,6 +76,13 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
   public record NoCadastro(
       AlunoResumo aluno, String situacao, LocalDate entrada, List<LivroDoAluno> livros) {}
 
+  public record Aniversario(long id, String nome, LocalDate nascimento) {
+    @Override
+    public String toString() {
+      return "Aniversario[" + id + "]";
+    }
+  }
+
   private final AlunoRepository alunos;
   private final ResponsavelRepository responsaveis;
 
@@ -87,6 +94,11 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
   public Map<Long, AlunoResumo> achar(Collection<Long> ids) {
     return alunos.resumos(ids).stream()
         .collect(Collectors.toMap(AlunoResumo::id, Function.identity()));
+  }
+
+  /** De quem está na escola. Quem chama não mostra o ano. */
+  public List<Aniversario> aniversarios(int mes) {
+    return alunos.aniversarios(mes, Aluno.Situacao.ATIVO);
   }
 
   /** Alunos ativos que estão neste livro. */

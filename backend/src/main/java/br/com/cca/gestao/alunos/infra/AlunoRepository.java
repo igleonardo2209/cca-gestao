@@ -1,6 +1,7 @@
 package br.com.cca.gestao.alunos.infra;
 
 import br.com.cca.gestao.alunos.aplicacao.AlunosVisiveis;
+import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.ParaEscolha;
 import br.com.cca.gestao.alunos.dominio.Aluno;
@@ -33,6 +34,12 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
       "select new br.com.cca.gestao.alunos.infra.AlunoRepository$Chave(a.id, a.codigo, a.nome,"
           + " a.nomeBusca, a.nascimento, a.cpf) from Aluno a where not a.anonimizado order by a.id")
   List<Chave> chaves();
+
+  @Query(
+      "select new br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos$Aniversario(a.id, a.nome,"
+          + " a.nascimento) from Aluno a where a.situacao = :situacao and not a.anonimizado"
+          + " and month(a.nascimento) = :mes order by a.id")
+  List<CadastroDeAlunos.Aniversario> aniversarios(int mes, Aluno.Situacao situacao);
 
   @Query(
       "select new br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos$AlunoResumo(a.id, a.codigo,"
