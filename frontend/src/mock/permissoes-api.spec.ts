@@ -294,7 +294,13 @@ function tentar(op: string, conta?: string): string {
   b.falhas = [
     {
       ...{ id: 1, chave: 'x', causa: 'TELA', onde: '/alunos', detalhe: '', pedido: null },
-      ...{ vezes: 1, primeira: '2026-01-01', ultima: '2026-01-01', resolvida: null },
+      ...{
+        vezes: 1,
+        primeira: '2026-01-01',
+        ultima: '2026-01-01',
+        andamento: null,
+        resolvida: null,
+      },
     },
   ];
   // Do professor para a secretaria.

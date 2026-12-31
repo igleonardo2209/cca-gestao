@@ -3,6 +3,8 @@
 ## Não publicado
 
 ### Falhas do sistema
+- Cartão no dashboard do Administrador, com os incidentes, os em andamento, os resolvidos e um gráfico de resolvidos por mês.
+- Um incidente pode ser colocado em andamento, e os outros administradores veem quem está cuidando.
 - Quando algo quebra em uma tela, a pessoa recebe um aviso do que fazer. Antes, o botão só parecia não responder.
 - Página nova no menu do Administrador, com cada falha, a causa e a solução passo a passo. Só ele vê.
 
@@ -10,6 +12,11 @@
 - Cargo novo, Administrador, com acesso a tudo.
 - Cada acesso pode ter um nome de usuário. A pessoa entra com ele ou com o e-mail, na mesma tela e com a mesma senha.
 - Só um dos dois é obrigatório: quem não tem e-mail entra só com o nome de usuário.
+
+### Velocidade e segurança
+- Tela inicial rápida mesmo com muita gente entrando ao mesmo tempo.
+- As listas grandes não ficam mais lentas depois de alguns minutos de uso.
+- Um envio malformado não vira mais aviso de falha para o Administrador.
 
 ### Ligação com o servidor
 - Salvar não é mais recusado ao acaso quando a tela faz vários pedidos ao mesmo tempo.

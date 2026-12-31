@@ -1461,7 +1461,8 @@
     "andamento": "Class progress in the book",
     "notificacoes": "Notifications and alerts",
     "comunicados": "Recent announcements",
-    "solicitacoes": "Requests"
+    "solicitacoes": "Requests",
+    "falhas": "System failures"
   },
   "anexos": {
     "titulo": "Attachments",
@@ -3432,6 +3433,22 @@
     "SOBRECARGA_causa": "An operation timed out or ran out of memory. It is usually too much at once, such as a large report during class hours.",
     "SOBRECARGA_passo_1": "Wait a few minutes and try again.",
     "SOBRECARGA_passo_2": "If it is a report, use the filters to reduce the period or the classes.",
-    "SOBRECARGA_passo_3": "If it happens often, copy it for support: it may be time for a larger server."
+    "SOBRECARGA_passo_3": "If it happens often, copy it for support: it may be time for a larger server.",
+    "resumo": "What broke, what is being solved and what has already been solved.",
+    "ver_todas": "See failures",
+    "por_mes": "Incidents solved per month",
+    "mes": "Month",
+    "sem_grafico": "The chart appears when the first incident is solved.",
+    "total_ABERTA": "Incidents",
+    "total_ANDAMENTO": "In progress",
+    "total_CONCLUIDA": "Solved",
+    "nenhuma_ABERTA": "No incidents waiting.",
+    "nenhuma_ANDAMENTO": "No incidents in progress.",
+    "nenhuma_CONCLUIDA": "No incidents solved yet.",
+    "comecar": "Set in progress",
+    "devolver": "Move back to incidents",
+    "comecada": "Incident in progress.",
+    "devolvida": "Moved back to incidents.",
+    "cuidando": "{{por}} has been handling it since {{em}}"
   }
 }

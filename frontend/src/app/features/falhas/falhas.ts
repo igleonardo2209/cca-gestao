@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -11,6 +11,8 @@ import { Campo } from '../../shared/campo';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
+import { CONTADAS } from '../../shared/numeros-situacao';
+import { NumerosFalhas } from './numeros-falhas';
 import { FalhasService } from './falhas.service';
 import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
 
@@ -23,6 +25,7 @@ import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
     Estado,
     Etiqueta,
     MatButtonModule,
+    NumerosFalhas,
     RouterLink,
     TranslocoDirective,
   ],
@@ -35,11 +38,21 @@ import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
           </button>
         }
       </cca-cabecalho-pagina>
+      @if (resumo.hasValue()) {
+        <cca-numeros-falhas [resumo]="resumo.value()" [escolhida]="escolhida()" />
+      }
       @if (dados.hasValue()) {
-        @for (f of abertas(); track f.id) {
-          <section class="cartao pilha aberta" [attr.aria-labelledby]="'falha-' + f.id">
+        @for (f of mostradas(); track f.id) {
+          <section
+            class="cartao pilha aberta"
+            [class.andamento]="f.andamento"
+            [attr.aria-labelledby]="'falha-' + f.id"
+          >
             <h2 [id]="'falha-' + f.id">
               {{ t('falhas.' + f.causa + '_titulo') }}
+              @if (f.andamento) {
+                <cca-etiqueta tom="aviso">{{ t('falhas.total_ANDAMENTO') }}</cca-etiqueta>
+              }
               @if (f.voltou) {
                 <cca-etiqueta tom="aviso">{{ t('falhas.voltou') }}</cca-etiqueta>
               }
@@ -51,6 +64,9 @@ import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
               {{ t(f.vezes === 1 ? 'falhas.uma_vez' : 'falhas.vezes', { n: f.vezes }) }} ·
               {{ t('falhas.ultima', { em: (f.ultima | dataLocal) }) }}
             </p>
+            @if (f.andamento; as a) {
+              <p>{{ t('falhas.cuidando', { por: a.por, em: (a.em | dataLocal) }) }}</p>
+            }
             <div>
               <h3>{{ t('falhas.causa') }}</h3>
               <p>{{ t('falhas.' + f.causa + '_causa') }}</p>
@@ -89,6 +105,9 @@ import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
                 <button mat-flat-button type="button" (click)="abrir(f.id)">
                   {{ t('falhas.resolver') }}
                 </button>
+                <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="cuidar(f)">
+                  {{ t(f.andamento ? 'falhas.devolver' : 'falhas.comecar') }}
+                </button>
                 <button mat-stroked-button type="button" (click)="copiar(f)">
                   {{ t('falhas.copiar') }}
                 </button>
@@ -100,12 +119,17 @@ import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
             </details>
           </section>
         } @empty {
-          <section class="cartao">
-            <cca-estado tipo="vazio" [mensagem]="t('falhas.nenhuma')" />
-          </section>
+          @if (escolhida() !== 'CONCLUIDA' || !resolvidas().length) {
+            <section class="cartao">
+              <cca-estado
+                tipo="vazio"
+                [mensagem]="t(escolhida() ? 'falhas.nenhuma_' + escolhida() : 'falhas.nenhuma')"
+              />
+            </section>
+          }
         }
-        @if (resolvidas().length) {
-          <details class="cartao">
+        @if (resolvidas().length && (!escolhida() || escolhida() === 'CONCLUIDA')) {
+          <details class="cartao" [open]="escolhida() === 'CONCLUIDA'">
             <summary>{{ t('falhas.resolvidas', { n: resolvidas().length }) }}</summary>
             <ul class="linhas">
               @for (f of resolvidas(); track f.id) {
@@ -142,6 +166,9 @@ import { FalhaDoSistema, paraSuporte, ROTA_DA_SOLUCAO } from './modelos';
   styles: `
     .aberta {
       border-left: 4px solid var(--erro);
+    }
+    .andamento {
+      border-left-color: var(--laranja);
     }
     h3 {
       margin: 0 0 4px;
@@ -194,12 +221,32 @@ export class Falhas {
   protected readonly suporte = paraSuporte;
   protected readonly dados = resource({ loader: () => this.servico.todas() });
   private readonly todas = computed(() => (this.dados.hasValue() ? this.dados.value() : []));
-  protected readonly abertas = computed(() => this.todas().filter((f) => f.aberta));
+  protected readonly resumo = resource({ loader: () => this.servico.resumo() });
+  readonly situacao = input<string>();
+  protected readonly escolhida = computed(
+    () => CONTADAS.find((c) => c === this.situacao()) ?? null,
+  );
+  /** Primeiro as que ninguém pegou. */
+  protected readonly mostradas = computed(() => {
+    const abertas = this.todas().filter((f) => f.aberta);
+    const incidentes = abertas.filter((f) => !f.andamento);
+    const andamento = abertas.filter((f) => f.andamento);
+    return {
+      TODAS: [...incidentes, ...andamento],
+      ABERTA: incidentes,
+      ANDAMENTO: andamento,
+      CONCLUIDA: [],
+    }[this.escolhida() ?? 'TODAS'];
+  });
   protected readonly resolvidas = computed(() => this.todas().filter((f) => !f.aberta));
   protected readonly resolvendo = signal<number | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly nota = new FormControl('', { nonNullable: true });
 
+  private recarregar(): void {
+    this.dados.reload();
+    this.resumo.reload();
+  }
   /** A pessoa conhece a tela pelo nome do menu, e não pelo endereço. */
   protected onde(f: FalhaDoSistema, t: (chave: string, dados?: object) => string): string {
     if (!f.onde.startsWith('/')) return t('falhas.operacao', { onde: f.onde });
@@ -212,17 +259,28 @@ export class Falhas {
     this.nota.reset();
     this.resolvendo.set(id);
   }
-  protected async resolver(id: number): Promise<void> {
+  protected resolver(id: number): Promise<void> {
+    return this.gravar('falhas.resolvida', async () => {
+      await this.servico.resolver(id, this.nota.value);
+      this.resolvendo.set(null);
+    });
+  }
+  protected cuidar(f: FalhaDoSistema): Promise<void> {
+    return this.gravar(f.andamento ? 'falhas.devolvida' : 'falhas.comecada', () =>
+      this.servico.cuidar(f.id, !f.andamento),
+    );
+  }
+  private async gravar(pronto: string, fazer: () => Promise<unknown>): Promise<void> {
     if (this.ocupado()) return;
     this.ocupado.set(true);
     try {
-      await this.servico.resolver(id, this.nota.value);
-      this.resolvendo.set(null);
-      this.dados.reload();
-      this.avisos.sucesso('falhas.resolvida');
+      await fazer();
+      this.avisos.sucesso(pronto);
     } catch (e) {
       this.avisos.erro(e);
     } finally {
+      // Também quando outra pessoa já tinha resolvido.
+      this.recarregar();
       this.ocupado.set(false);
     }
   }
@@ -236,7 +294,7 @@ export class Falhas {
   }
   /** Só na demonstração: quebra de verdade, para a escola ver o aviso e a página. */
   protected simular(): void {
-    setTimeout(() => this.dados.reload(), 500);
+    setTimeout(() => this.recarregar(), 500);
     void Promise.reject(new TypeError('simulada'));
   }
 }

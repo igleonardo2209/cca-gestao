@@ -35,6 +35,7 @@ import { BlocoEvento } from '../calendario/bloco-evento';
 import { ListaComunicados } from '../comunicados/lista-comunicados';
 import { ListaNotificacoes } from '../notificacoes/lista-notificacoes';
 import { NotificacoesService } from '../notificacoes/notificacoes.service';
+import { CartaoFalhas } from '../falhas/cartao-falhas';
 import { ProximaAula } from '../frequencia/proxima-aula';
 import { PendenciasDePlano } from '../planejamento/pendencias';
 import { SeloTurma } from '../planejamento/selo-turma';
@@ -66,6 +67,7 @@ import { saudacao } from './saudacao';
     ListaNotificacoes,
     BlocoEvento,
     CabecalhoPagina,
+    CartaoFalhas,
     CartaoGrafico,
     CartaoSolicitacoes,
     DataLocalPipe,

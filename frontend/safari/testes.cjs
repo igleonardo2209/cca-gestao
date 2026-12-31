@@ -1055,10 +1055,16 @@ T['falhas do sistema: aviso, solução e resolvida, só para o administrador'] =
   await f.d.executeScript('__erros.length = 0');
   await f.ok('falha aberta');
   await f.foto('falhas');
+  await f.tocar('botao', 'Colocar em andamento');
+  await f.achar('texto', /está cuidando desde/);
   await f.tocar('botao', 'Marcar como resolvida');
   await f.escrever('O que foi feito', 'Página recarregada');
   await f.tocar('botao', 'Confirmar solução');
   await f.achar('texto', /Nenhuma falha em aberto/);
+  await f.ir('/dashboard');
+  await f.achar('texto', /Incidentes resolvidos por mês/);
+  await f.ok('cartão com gráfico');
+  await f.foto('falhas-cartao');
 };
 
 T['privacidade: imagem, pedido, exportação e restauração'] = async (f) => {

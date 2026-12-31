@@ -1031,6 +1031,9 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Nunca se guarda a mensagem do erro, que pode citar nome ou CPF: só o tipo, a tela ou operação sem números e a posição no código.
 - A falha espera na memória e é gravada em até cinco segundos. Se o banco estiver fora do ar, é gravada quando ele voltar; se o servidor for reiniciado antes, fica só no registro dele.
 - Some sozinha 180 dias depois da última vez.
+- **Cartão no dashboard, como um help desk:** Incidentes (em aberto, sem ninguém cuidando), Em andamento e Resolvidos, com o gráfico de resolvidos por mês. Só para o administrador, como a página. "Resolvidos" soma os doze meses do gráfico, pelo horário de São Paulo.
+- **Em andamento:** mostra quem está cuidando e desde quando. Acontecer de novo não tira de quem está cuidando. Resolver encerra, e se voltar é um incidente novo, sem dono.
+- Cada solução conta no mês em que aconteceu, mesmo que a falha volte depois. As falhas e a contagem ficam guardadas por 400 dias.
 - O botão "Simular uma falha" existe só na demonstração.
 - **Canal de avisos ao vivo:** quando a pessoa fechava a aba no instante de um aviso, o servidor e o código encerravam o canal ao mesmo tempo, e isso ia para o registro como erro. Agora o canal sai da lista na hora em que o envio falha, e só o servidor encerra o pedido. Sem a primeira parte, um teste repetido mostrou que o canal de quem saiu podia ficar preso até vencer.
 
@@ -1043,3 +1046,10 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Frequência só de quem aparece:** a tela de quem alcança poucas turmas soma só os alunos dela.
 - **Limite de pedidos:** a escola inteira usa um endereço de internet só, e o limite antigo (1.500 por minuto) barraria o uso normal. Passou a 9.000 por rede e 600 por pessoa. O bloqueio por senha errada continua igual e separado.
 - **Teste de carga (`frontend/carga/`):** repete os pedidos que as telas fazem de verdade, com 50 sessões no mesmo endereço, dois processadores e gravações no meio. Reprova se uma tela passar de 2 segundos no uso normal (D77) ou se um pedido for recusado.
+
+### D131 — Revisão de segurança da Fase 8
+
+- **Ataque de fora para dentro:** varredura do OWASP ZAP em todas as rotas do contrato, com a conta da direção e a de um professor. A sessão precisa ser mantida viva durante a varredura: na primeira tentativa ela caiu logo no início, e o resultado "sem falhas" não valia nada.
+- **Ataque com envios de verdade (`frontend/ataque/adulterar.mjs`):** o ZAP inventa os dados e quase tudo é recusado na entrada. Este pega as gravações que as telas fazem no ensaio e adultera um campo por vez, com 27 valores. Reprova se der erro interno, se demorar como se o banco tivesse obedecido ou se a resposta mostrar detalhe interno.
+- **Achados, corrigidos na entrada para todas as rotas:** caractere impossível em texto (até na senha, sem ter entrado), parâmetro sem nome no endereço e envio de arquivo malformado viravam falha interna. Ninguém via dado de ninguém, mas dava para encher o administrador de avisos.
+- **Proteções do navegador (`frontend/integrado/cabecalhos.json`):** o que o servidor da Fase 9 vai mandar junto com as telas. O ensaio já roda com elas, e qualquer bloqueio reprova o teste. `style-src` aceita estilo embutido porque o Angular Material e os gráficos precisam; código embutido não é aceito em lugar nenhum.

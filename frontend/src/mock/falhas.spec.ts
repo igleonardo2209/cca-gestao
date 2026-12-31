@@ -1,4 +1,4 @@
-import { FalhaDoSistema } from '../app/features/falhas/modelos';
+import { FalhaDoSistema, ResumoDasFalhas } from '../app/features/falhas/modelos';
 import { responder } from './api-simulada';
 import { Banco, bancoDeExemplos } from './dados';
 
@@ -33,6 +33,23 @@ describe('falhas do sistema', () => {
     expect(naoLidos()).toHaveLength(1);
     const adm = b.usuarios.find((u) => u.cargo === 'ADMINISTRADOR')!;
     expect(naoLidos()[0].colaboradorId).toBe(adm.colaboradorId);
+  });
+
+  it('conta incidentes, em andamento e resolvidos por mês', () => {
+    const resumo = () => chamar<ResumoDasFalhas>('GET', 'falhas/resumo');
+    erro('TypeError');
+    const { id } = lista()[0];
+    expect(resumo()).toMatchObject({ incidentes: 1, emAndamento: 0, resolvidos: 0 });
+    chamar('PUT', `falhas/${id}/andamento`, { emAndamento: true });
+    expect(lista()[0].andamento?.por).toBeTruthy();
+    expect(resumo()).toMatchObject({ incidentes: 0, emAndamento: 1, resolvidos: 0 });
+    chamar('PUT', `falhas/${id}`, { nota: '' });
+    b.resolucoes.push('2020-01-01T12:00:00Z');
+    const r = resumo();
+    expect(r).toMatchObject({ incidentes: 0, emAndamento: 0, resolvidos: 1 });
+    expect(r.meses).toHaveLength(12);
+    expect(r.meses.at(-1)!.resolvidos).toBe(1);
+    expect(() => chamar('PUT', `falhas/${id}/andamento`, { emAndamento: true })).toThrow();
   });
 
   it('resolvida sai da lista, dá baixa no aviso e volta se acontecer de novo', async () => {

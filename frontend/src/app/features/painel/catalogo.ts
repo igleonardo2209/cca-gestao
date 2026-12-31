@@ -24,6 +24,7 @@ const lista = (id: string, pode: ItemCatalogo['pode'] = sempre): ItemCatalogo =>
 /** Tudo que o dashboard sabe mostrar, na ordem padrão. O texto vem de `cartoes.<id>`. */
 export const CATALOGO: ItemCatalogo[] = [
   { id: 'solicitacoes', tamanhos: ['G', 'M'], pode: (s) => s.pode('solicitacoes:ver') },
+  { id: 'falhas', tamanhos: ['G', 'M'], pode: (s) => s.pode('falhas:ver') },
   {
     id: 'proxima_aula',
     tamanhos: ['G', 'M'],

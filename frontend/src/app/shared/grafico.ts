@@ -22,12 +22,16 @@ export interface PontoGrafico {
   rota?: (string | number)[];
   filtro?: Params;
 }
+export type TipoGrafico = 'barras' | 'colunas' | 'linha';
 export interface Referencia {
   nome: string;
   valor: number;
 }
 
-/** Barras ou linha de uma medida só. A tabela logo abaixo tem os mesmos dados e links, para teclado e leitor de tela. */
+/**
+ * Barras deitadas (para nomes), colunas (para meses) ou linha de uma medida só. A tabela logo abaixo
+ * tem os mesmos dados e links, para teclado e leitor de tela.
+ */
 @Component({
   selector: 'cca-grafico',
   imports: [RouterLink, TranslocoDirective],
@@ -122,7 +126,7 @@ export class Grafico {
   private readonly preferencias = inject(PreferenciasService).atual;
   private readonly tela = viewChild.required<ElementRef<HTMLElement>>('tela');
   readonly titulo = input.required<string>();
-  readonly tipo = input<'barras' | 'linha'>('barras');
+  readonly tipo = input<TipoGrafico>('barras');
   readonly pontos = input.required<PontoGrafico[]>();
   /** Títulos das duas colunas da tabela. */
   readonly rotulo = input.required<string>();
@@ -132,7 +136,11 @@ export class Grafico {
   readonly referencia = input<Referencia | null>(null);
 
   protected readonly altura = computed(() =>
-    this.tipo() === 'linha' ? 15 : 2.25 * this.pontos().length + (this.referencia() ? 2.5 : 1),
+    this.tipo() !== 'barras'
+      ? this.tipo() === 'linha'
+        ? 15
+        : 12
+      : 2.25 * this.pontos().length + (this.referencia() ? 2.5 : 1),
   );
   private grafico?: EChartsType;
 
@@ -198,7 +206,7 @@ function cores(el: HTMLElement) {
 
 function opcoes(
   el: HTMLElement,
-  tipo: 'barras' | 'linha',
+  tipo: TipoGrafico,
   pontos: PontoGrafico[],
   maximo: number | undefined,
   referencia: Referencia | null,
@@ -208,6 +216,7 @@ function opcoes(
   const letra = parseFloat(getComputedStyle(el.ownerDocument.documentElement).fontSize) * 0.8125;
   const fonte = { fontFamily: estilo.fontFamily, fontSize: letra };
   const barras = tipo === 'barras';
+  const colunas = tipo === 'colunas';
   const nomes = {
     type: 'category' as const,
     data: pontos.map((p) => p.nome),
@@ -227,8 +236,8 @@ function opcoes(
     minInterval: 1,
     splitNumber: 4,
     ...(maximo === 100 && { interval: 25 }),
-    axisLabel: { ...fonte, color: cor.suave, show: !barras },
-    splitLine: { show: !barras, lineStyle: { color: cor.linha } },
+    axisLabel: { ...fonte, color: cor.suave, show: tipo === 'linha' },
+    splitLine: { show: tipo === 'linha', lineStyle: { color: cor.linha } },
   };
   const ultimo = pontos.map((p) => p.valor !== null).lastIndexOf(true);
   return {
@@ -236,8 +245,8 @@ function opcoes(
     animationDuration: 300,
     grid: {
       left: 0,
-      right: barras ? letra * 4.5 : letra * 2,
-      top: barras ? (referencia ? letra * 2 : 0) : letra * 3.2,
+      right: barras ? letra * 4.5 : colunas ? 0 : letra * 2,
+      top: barras ? (referencia ? letra * 2 : 0) : letra * (colunas ? 1.8 : 3.2),
       bottom: 4,
       outerBoundsMode: 'same' as const,
     },
@@ -258,18 +267,19 @@ function opcoes(
         return caixa;
       },
     },
-    xAxis: barras ? valores : { ...nomes, boundaryGap: pontos.length < 2 },
+    xAxis: barras ? valores : { ...nomes, boundaryGap: colunas || pontos.length < 2 },
     yAxis: barras ? { ...nomes, inverse: true } : valores,
     series: [
       {
-        type: barras ? ('bar' as const) : ('line' as const),
+        type: barras || colunas ? ('bar' as const) : ('line' as const),
         data: pontos.map((p, i) => ({
           value: p.valor ?? '-',
           cursor: p.rota ? 'pointer' : 'default',
           label: {
-            show: barras || i === ultimo,
+            // Nas colunas, o zero já se vê: o número dele só atrapalha.
+            show: barras || (colunas ? !!p.valor : i === ultimo),
             // O último valor da linha em uma plaquinha, alinhada para não sair do desenho.
-            ...(!barras && {
+            ...(tipo === 'linha' && {
               color: cor.sobre,
               backgroundColor: cor.fundo,
               borderRadius: 6,
@@ -279,13 +289,13 @@ function opcoes(
             }),
           },
         })),
-        barMaxWidth: 20,
+        barMaxWidth: colunas ? 28 : 20,
         symbol: 'circle',
         symbolSize: 10,
         showSymbol: true,
         showAllSymbol: true,
         lineStyle: { width: 2.5, color: cor.dado },
-        ...(!barras && {
+        ...(tipo === 'linha' && {
           areaStyle: {
             opacity: 0.28,
             color: {
@@ -298,9 +308,10 @@ function opcoes(
             },
           },
         }),
-        itemStyle: barras
-          ? { color: cor.dado, borderRadius: [0, 4, 4, 0] }
-          : { color: cor.superficie, borderColor: cor.dado, borderWidth: 2.5 },
+        itemStyle:
+          tipo !== 'linha'
+            ? { color: cor.dado, borderRadius: barras ? [0, 4, 4, 0] : [4, 4, 0, 0] }
+            : { color: cor.superficie, borderColor: cor.dado, borderWidth: 2.5 },
         label: {
           ...fonte,
           fontWeight: 600 as const,

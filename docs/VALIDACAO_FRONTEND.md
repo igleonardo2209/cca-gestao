@@ -102,6 +102,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Secretaria vê as observações do professor; avaliação do Guess What e do Global Changer | Só leitura para a secretaria; os seis livros infantis liberados para notas | D61 |
 | Nota de workbook pelas tarefas de casa | Calculada por unidade, direto no boletim; o professor pode mudar | D60 |
 | Histórico de tarefas de casa por turma | Na ficha da turma, com totais por aluno, quem fez cada tarefa e o que falta conferir | D59 |
+| Falhas do sistema no dashboard, como um help desk, com incidentes, em andamento, resolvidos e gráfico por mês | Cartão só do Administrador, e o incidente pode ser colocado em andamento | D129 |
 | Incluir tarefa de casa e observações do professor sobre o aluno | Conferência por aluno na aula seguinte; observações internas na ficha | D58 |
 | O visual de alunos também em Professores e Funcionários | O mesmo cartão e a mesma ficha | D57 |
 | Tela de alunos mais agradável de ver | Lista em cartões e ficha com dados no topo e um painel por idioma | D56 |

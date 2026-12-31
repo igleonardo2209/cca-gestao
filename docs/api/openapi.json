@@ -2251,6 +2251,44 @@
         }
       }
     },
+    "/api/falhas/{id}/andamento" : {
+      "put" : {
+        "tags" : [ "monitoramento" ],
+        "description" : "Permissão falhas:ver",
+        "operationId" : "FalhasController.cuidar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.api.FalhasController.Cuidado"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/eventos/{id}" : {
       "get" : {
         "tags" : [ "calendario" ],
@@ -6711,6 +6749,25 @@
         }
       }
     },
+    "/api/falhas/resumo" : {
+      "get" : {
+        "tags" : [ "monitoramento" ],
+        "description" : "Permissão falhas:ver",
+        "operationId" : "FalhasController.resumo",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documentos/{id}" : {
       "get" : {
         "tags" : [ "documentos" ],
@@ -11077,8 +11134,23 @@
           "voltou" : {
             "type" : "boolean"
           },
+          "andamento" : {
+            "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada.Andamento"
+          },
           "resolvida" : {
             "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada.Resolvida"
+          }
+        }
+      },
+      "br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada.Andamento" : {
+        "type" : "object",
+        "properties" : {
+          "por" : {
+            "type" : "string"
+          },
+          "em" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -11096,6 +11168,15 @@
             "type" : "string"
           }
         }
+      },
+      "br.com.cca.gestao.monitoramento.api.FalhasController.Cuidado" : {
+        "type" : "object",
+        "properties" : {
+          "emAndamento" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "emAndamento" ]
       },
       "br.com.cca.gestao.calendario.api.CalendarioController.Dados" : {
         "type" : "object",
@@ -16096,6 +16177,42 @@
             "items" : {
               "$ref" : "#/components/schemas/br.com.cca.gestao.frequencia.aplicacao.PainelDeFrequencia.DoAluno"
             }
+          }
+        }
+      },
+      "br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas" : {
+        "type" : "object",
+        "properties" : {
+          "incidentes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "emAndamento" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolvidos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "meses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas.NoMes"
+            }
+          }
+        }
+      },
+      "br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas.NoMes" : {
+        "type" : "object",
+        "properties" : {
+          "mes" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "resolvidos" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

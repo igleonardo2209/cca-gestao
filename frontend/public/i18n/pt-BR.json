@@ -1461,7 +1461,8 @@
     "andamento": "Andamento das turmas no livro",
     "notificacoes": "Notificações e alertas",
     "comunicados": "Comunicados recentes",
-    "solicitacoes": "Solicitações"
+    "solicitacoes": "Solicitações",
+    "falhas": "Falhas do sistema"
   },
   "anexos": {
     "titulo": "Anexos",
@@ -3432,6 +3433,22 @@
     "SOBRECARGA_causa": "Uma operação passou do tempo ou faltou memória. Costuma ser muita coisa ao mesmo tempo, como um relatório grande no horário de aula.",
     "SOBRECARGA_passo_1": "Espere alguns minutos e tente de novo.",
     "SOBRECARGA_passo_2": "Se for um relatório, use os filtros para diminuir o período ou as turmas.",
-    "SOBRECARGA_passo_3": "Se acontecer com frequência, copie para o suporte: pode ser hora de aumentar o servidor."
+    "SOBRECARGA_passo_3": "Se acontecer com frequência, copie para o suporte: pode ser hora de aumentar o servidor.",
+    "resumo": "O que quebrou, o que está sendo resolvido e o que já foi resolvido.",
+    "ver_todas": "Ver falhas",
+    "por_mes": "Incidentes resolvidos por mês",
+    "mes": "Mês",
+    "sem_grafico": "O gráfico aparece quando o primeiro incidente for resolvido.",
+    "total_ABERTA": "Incidentes",
+    "total_ANDAMENTO": "Em andamento",
+    "total_CONCLUIDA": "Resolvidos",
+    "nenhuma_ABERTA": "Nenhum incidente à espera.",
+    "nenhuma_ANDAMENTO": "Nenhum incidente em andamento.",
+    "nenhuma_CONCLUIDA": "Nenhum incidente resolvido ainda.",
+    "comecar": "Colocar em andamento",
+    "devolver": "Voltar para incidentes",
+    "comecada": "Incidente em andamento.",
+    "devolvida": "Voltou para os incidentes.",
+    "cuidando": "{{por}} está cuidando desde {{em}}"
   }
 }

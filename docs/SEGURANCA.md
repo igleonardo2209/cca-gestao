@@ -2,25 +2,25 @@
 
 Requisitos obrigatórios definidos pela escola. Valem em todas as fases, não só na 8. Complementa a D05, D13, D14 e D44.
 
-**Situação:** ✔ feito e testado · ◐ parte feita · ○ planejado. Nada que depende do servidor conta como feito antes da Fase 6:
-hoje a API é simulada no navegador e **não protege dados reais**.
+**Situação:** ✔ feito e testado · ◐ parte feita · ○ planejado. O servidor ainda não está no ar:
+o link da equipe usa a API simulada no navegador e **não protege dados reais**.
 
 | # | Requisito | Como será atendido | Prova exigida | Fase | Situação |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Autorização no backend | Toda operação nega por padrão. O serviço confere cargo, permissão e alcance (próprias turmas ou todas). A tela só esconde botões por conforto | Teste automático de cada rota: sem sessão, cada cargo, registro de outra turma. Rota nova sem regra derruba o build | 6 | ○ |
-| 2 | Sessões | Cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`; CSRF; novo identificador ao entrar; expira por inatividade e por tempo máximo; encerrada ao trocar senha, cargo ou acesso; lista de sessões com encerramento | Testes de expiração, fixação e encerramento | 4 (telas), 6 | ◐ |
-| 3 | Força bruta | Bloqueio após 5 erros, limite por IP e por conta, resposta igual para conta inexistente, 2FA | Teste de rajada e de tempo de resposta | 6 | ◐ |
+| 1 | Autorização no backend | Toda operação nega por padrão. O serviço confere cargo, permissão e alcance (próprias turmas ou todas). A tela só esconde botões por conforto | Teste automático de cada rota: sem sessão, cada cargo, registro de outra turma. Rota nova sem regra derruba o build | 6 | ✔ |
+| 2 | Sessões | Cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`; CSRF; novo identificador ao entrar; expira por inatividade e por tempo máximo; encerrada ao trocar senha, cargo ou acesso; lista de sessões com encerramento | Testes de expiração, fixação e encerramento | 4 (telas), 6 | ✔ |
+| 3 | Força bruta | Bloqueio após 5 erros, limite por IP e por conta, resposta igual para conta inexistente, 2FA | Teste de rajada e de tempo de resposta | 6 | ✔ |
 | 4 | Criptografia | TLS 1.2 ou mais em tudo, HSTS; disco, banco, arquivos e backups cifrados; segredo do 2FA cifrado também na aplicação | Conferência do ambiente antes de publicar | 6, 9 | ○ |
 | 5 | Segredos | Só em variáveis do ambiente ou cofre. Busca de segredos a cada envio de código | Varredura do histórico inteiro | todas | ◐ |
 | 6 | Arquivos | Extensão, conteúdo real, tamanho, quantidade; foto de perfil regravada; antivírus antes de guardar; cifrados em pasta privada; download sempre como anexo | Arquivo disfarçado, arquivo de teste de antivírus, bomba de compactação | 4, 6 | ◐ |
 | 7 | Auditoria | Alterações com antes e depois, e **consultas** a dados sensíveis (ficha, CPF, exportação, relatório). Só aceita inserção | Teste de que alterar e excluir falham | 4 (tela), 6 | ◐ |
 | 8 | Privilégio mínimo | Matriz por cargo já definida; a API devolve só os campos que o cargo pode ver; usuário do banco sem direito de mudar estrutura ou auditoria | Teste dos campos devolvidos por cargo | 4, 6 | ◐ |
-| 9 | API | Validação de tudo que entra, rate limiting, CORS fechado (mesma origem), CSP, IDOR/BOLA barrado pelo alcance, erro sem detalhe interno | Testes por rota e varredura com OWASP ZAP | 6, 8 | ○ |
+| 9 | API | Validação de tudo que entra, rate limiting, CORS fechado (mesma origem), CSP, IDOR/BOLA barrado pelo alcance, erro sem detalhe interno | Testes por rota e varredura com OWASP ZAP | 6, 8 | ◐ |
 | 10 | Dependências | `npm run seguranca` antes de cada entrega. No servidor, verificação de Maven e das imagens. Alta ou crítica impede publicar | Relatório sem alta nem crítica | todas | ◐ |
 | 11 | Monitoramento | Alertas ao responsável técnico: rajada de erros de login, conta bloqueada, muitos acessos negados, exportação fora do comum, falha de backup | Simulação de cada alerta | 6, 9 | ◐ |
 | 12 | Backups | Banco **e arquivos**, cifrados, em conta separada, com hash conferido; restauração mensal de ensaio | Registro da restauração | 9 | ◐ |
 | 13 | Privacidade | Nenhum CPF, telefone, endereço ou nome em log, URL ou erro. Endereços só com número interno; busca por nome vai no corpo | Teste que falha se aparecer | 4, 6 | ◐ |
-| 14 | Testes de segurança | Automáticos a cada mudança; revisão OWASP ASVS nível 2 e varredura antes de publicar | Relatório da revisão | 6 a 8 | ○ |
+| 14 | Testes de segurança | Automáticos a cada mudança; revisão OWASP ASVS nível 2 e varredura antes de publicar | Relatório da revisão | 6 a 8 | ◐ |
 | 15 | Incidentes | `docs/PLANO_DE_INCIDENTES.md`, com ensaio antes de publicar | Ata do ensaio | 9 | ◐ |
 
 ## Condição para publicar
@@ -86,20 +86,20 @@ A TV da recepção é vista por qualquer visitante (D115). O servidor só atende
 
 Prontas com dados simulados: verificação em duas etapas, sessões abertas, acessos, alertas, auditoria, backups e LGPD.
 
-## Base do servidor (Fase 6, em andamento)
+## Base do servidor
 
-Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não está ligado às telas nem publicado:
+Testado com PostgreSQL de verdade (`backend/`) e ligado às telas no ensaio. Ainda não está publicado:
 
 | Requisito | O que já há | O que falta |
 | --- | --- | --- |
-| 1 e 8. Autorização e privilégio mínimo | Rota sem permissão declarada é recusada; teste de todas as rotas com cada cargo; alcance por turma em alunos, anotações, turmas, aulas, eventos, planejamento, notas, boletins, fechamento e avisos, inclusive para o substituto | O mesmo alcance nos módulos que ainda vão entrar |
+| 1 e 8. Autorização e privilégio mínimo | Rota sem permissão declarada é recusada; teste de todas as rotas com cada cargo; alcance por turma em alunos, anotações, turmas, aulas, eventos, planejamento, notas, boletins, fechamento e avisos, inclusive para o substituto | — |
 | 2. Sessões | Cookie `HttpOnly`, `Secure`, `SameSite`; expira parada e após 12 horas; troca após código e senha nova | — |
 | 3. Força bruta | Bloqueio da conta, limite por aparelho e por rede, resposta igual para conta inexistente, bloqueada ou senha errada | — |
 | 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS e disco (Fase 9) |
 | 5. Segredos | Só por variável de ambiente; sem elas o servidor não liga | Cofre de segredos (Fase 9) |
 | 6. Arquivos | Tipo, conteúdo, tamanho, macro, compactação abusiva e antivírus; cifrados em disco; foto regravada; logo da escola sem SVG | Imagens anexadas não são regravadas; ClamAV a instalar no servidor (Fase 9) |
 | 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar, como também os documentos emitidos e o histórico das configurações. Prévia e abertura de documento com CPF ficam registradas, como também cada relatório gerado | Baixar em Excel e imprimir acontecem no navegador: fica registrada a geração do relatório |
-| 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe. Teste que percorre todas as rotas do contrato com turma e aluno de outro professor | Varredura com OWASP ZAP (Fase 8) |
+| 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe. Teste que percorre todas as rotas do contrato com turma e aluno de outro professor | Mandar os cabeçalhos das telas em produção (Fase 9) |
 | 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |
 | 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas e muitas fichas abertas, com aviso no sino de quem cuida | Aviso fora do sistema |
 | 12. Backups | Cópia do banco e dos arquivos, cifrada e relida antes de valer; falha vira alerta. Rotina diária, ensaio mensal que restaura em banco separado e compara, limpeza aos 90 dias (D109) | Cópia em outra conta (Fase 9) |
@@ -114,3 +114,21 @@ A anonimização é a única limpeza aceita na auditoria e nos documentos emitid
 - O nome de usuário recebe a mesma resposta do e-mail quando está errado, bloqueado ou não existe (D127).
 - As falhas internas ficam em uma página que só o administrador abre, sem mensagem de erro nem dado pessoal (D129).
 - **Acesso total:** direção e administrador (D128). Convém dar a poucas pessoas e ligar a verificação em duas etapas em cada um desses acessos.
+
+## Revisão da Fase 8, 31/12/2026
+
+Feita no ambiente de testes, com dados fictícios. O roteiro foi o OWASP ASVS, nível 2.
+
+| Conferência | Resultado |
+| --- | --- |
+| Segredos em todo o histórico do repositório (gitleaks, 261 versões) | Nenhum |
+| Bibliotecas das telas (570) e do servidor (109) | 0 vulnerabilidades conhecidas |
+| OWASP ZAP, 215 endereços do contrato, conta da direção e de professor, cerca de 150 mil pedidos com a sessão ativa | Nenhum alerta médio ou alto. Um baixo, corrigido: parâmetro sem nome virava erro interno |
+| 109 envios de verdade das telas, adulterados campo a campo: 19.156 pedidos | Dois erros internos, corrigidos. Na repetição, nenhum erro, demora ou detalhe interno na resposta |
+| Código escondido em nome, turma, livro e outros campos das folhas impressas | Nada vira código. O teste antigo procurava um tipo só; agora procura qualquer um |
+| Proteções do navegador ligadas no ensaio | Nenhuma tela depende do que elas barram. Código estranho posto de propósito não rodou |
+| Senha errada em série durante a varredura | Conta bloqueada e entrada limitada, como deve |
+
+Achados críticos ou altos em aberto: **nenhum**.
+
+**O que esta revisão não cobre**, porque depende da hospedagem: HTTPS e HSTS, disco cifrado, cópia dos backups em outra conta, antivírus instalado, cabeçalhos mandados pelo servidor de verdade, imagem do sistema operacional e aviso fora do sistema. Ficam para a Fase 9, antes de qualquer dado real. Também não substitui um teste de invasão feito por outra pessoa.

@@ -375,10 +375,15 @@ test('o erro de uma tela chega ao registro do servidor, sem o texto dele', async
     });
   }).toPass({ timeout: 20_000 });
   await expect(adm.getByText('Tela: Dashboard')).toBeVisible();
+  await botao(adm, 'Colocar em andamento').click();
+  await expect(adm.getByText(/está cuidando desde/)).toBeVisible();
   await botao(adm, 'Marcar como resolvida').click();
   await adm.getByLabel('O que foi feito').fill('Ensaio');
   await botao(adm, 'Confirmar solução').click();
   await expect(adm.getByText('Nenhuma falha em aberto.')).toBeVisible();
+  await adm.goto('/dashboard');
+  await expect(adm.locator('cca-cartao-falhas').getByText('Resolvidos').first()).toBeVisible();
+  await expect(adm.locator('cca-cartao-falhas cca-grafico svg')).toBeVisible();
 });
 
 test('sistema atualizado com a página aberta: a tela pedida abre mesmo assim', async ({

@@ -38,11 +38,28 @@ test('defeito inesperado: a pessoa é avisada, e só o administrador vê a solu�
 
   await entrar(page, 'adm.cca', 'demo-cca-2027');
   await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
-  await page.goto('/falhas');
+  // O cartão do dashboard: um incidente, e o gráfico só depois da primeira solução.
+  const cartao = page.locator('cca-cartao-falhas');
+  await expect(cartao.getByRole('link', { name: '1 Incidentes' })).toBeVisible();
+  await expect(cartao.getByText('O gráfico aparece quando')).toBeVisible();
+  await semProblemas(page);
+  await cartao.getByRole('link', { name: '1 Incidentes' }).click();
+  await expect(page).toHaveURL(/falhas\?situacao=ABERTA/);
   await expect(page.getByRole('heading', { name: 'Uma tela apresentou defeito' })).toBeVisible();
   await expect(page.getByText('Tela: Alunos')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Como resolver' })).toBeVisible();
   await semProblemas(page);
+  await page.getByRole('button', { name: 'Colocar em andamento' }).click();
+  await expect(page.getByText('Nenhum incidente à espera.')).toBeVisible();
+  await page.getByRole('link', { name: '1 Em andamento' }).click();
+  await expect(page.getByText(/está cuidando desde/)).toBeVisible();
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Voltar para incidentes' }).click();
+  await expect(page.getByText('Nenhum incidente em andamento.')).toBeVisible();
+  await page.getByRole('link', { name: '0 Em andamento' }).click();
+  await expect(page).toHaveURL(/falhas$/);
+  await page.getByRole('button', { name: 'Colocar em andamento' }).click();
+  await expect(page.getByText(/está cuidando desde/)).toBeVisible();
   await page.getByRole('button', { name: 'Marcar como resolvida' }).click();
   await page.getByLabel('O que foi feito').fill('Página recarregada');
   await semProblemas(page);
@@ -50,5 +67,13 @@ test('defeito inesperado: a pessoa é avisada, e só o administrador vê a solu�
   await expect(page.getByText('Nenhuma falha em aberto.')).toBeVisible();
   await page.getByText('Resolvidas (1)').click();
   await expect(page.getByText('Página recarregada')).toBeVisible();
+  await semProblemas(page);
+  // O resolvido entra no mês atual do gráfico.
+  await page.goto('/dashboard');
+  await expect(cartao.getByRole('link', { name: '1 Resolvidos' })).toBeVisible();
+  await expect(cartao.locator('cca-grafico svg')).toBeVisible();
+  await cartao.getByText('Ver em tabela').click();
+  await expect(cartao.locator('tbody tr')).toHaveCount(12);
+  await expect(cartao.locator('tbody tr').last()).toContainText('1');
   await semProblemas(page);
 });

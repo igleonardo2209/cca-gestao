@@ -24,9 +24,22 @@ export interface FalhaDoSistema {
   primeira: string;
   ultima: string;
   aberta: boolean;
+  /** Quem está cuidando dela. */
+  andamento: { por: string; em: string } | null;
   /** Já tinha sido resolvida e aconteceu de novo. */
   voltou: boolean;
   resolvida: { por: string; em: string; nota: string } | null;
+}
+
+/** O cartão do dashboard. */
+export interface ResumoDasFalhas {
+  /** Em aberto e sem ninguém cuidando. */
+  incidentes: number;
+  emAndamento: number;
+  /** Nos meses do gráfico. */
+  resolvidos: number;
+  /** Os últimos doze, do mais antigo para o atual. `mes` é o primeiro dia dele. */
+  meses: { mes: string; resolvidos: number }[];
 }
 
 /** Onde se resolve, quando é dentro do próprio sistema. */

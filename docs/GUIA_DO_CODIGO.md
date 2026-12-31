@@ -107,7 +107,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts`. No servidor: `arquivos` guarda, `alunos/ImagemDosAlunos` e `equipe/FotosDaEquipe` decidem quem pode, `mural` monta a página |
 | Anexos | `shared/anexos.ts` | `arquivos.ts`. No servidor: `arquivos/aplicacao/Anexos`; módulo novo com anexos implementa `DonoDeAnexos` |
 | Usuários e permissões | `usuarios` (`identificacao.ts` tem a regra do e-mail ou nome de usuário; `acessoTotal`, em `modelos.ts`, diz quem alcança tudo) | `usuarios.ts`. No servidor, `Cargo.total()` |
-| Falhas do sistema | `falhas` (a página), `core/registro-de-erros.ts` (avisa e envia), `core/versao-nova.ts` (recarrega depois de uma atualização) | `falhas.ts`. No servidor, `monitoramento`: `Causa` diz o motivo provável; quem trata uma falha publica `FalhaInterna`. Causa nova pede texto `falhas.<CAUSA>_...` nos três idiomas |
+| Falhas do sistema | `falhas` (a página e o cartão do dashboard), `core/registro-de-erros.ts` (avisa e envia), `core/versao-nova.ts` (recarrega depois de uma atualização) | `falhas.ts`. No servidor, `monitoramento`: `Causa` diz o motivo provável; quem trata uma falha publica `FalhaInterna`. Causa nova pede texto `falhas.<CAUSA>_...` nos três idiomas |
 | Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts`. No servidor, `backups` copia, ensaia e limpa; módulo que guardar arquivo em tabela nova entra em `ArquivosGuardados.CHAVES`. `lgpd` cuida dos pedidos e chama cada módulo; módulo novo com dado de aluno implementa `DadosPessoais` (`compartilhado/privacidade`) |
 | Configurações | `configuracoes` | `configuracoes.ts`. No servidor, módulo `configuracao`: números e limites em `Numeros`, dados da escola em `Instituicao`, cabeçalho dos papéis em `Papel`. Idiomas ficam no `catalogo` |
 | Dúvidas frequentes | `duvidas` (`perguntas.ts` tem os caminhos; textos em `public/ajuda`) | não tem |
@@ -230,3 +230,10 @@ A publicação no link da equipe está em [DEMONSTRACAO_ONLINE.md](DEMONSTRACAO_
 - Não ponha dado pessoal em endereço, log ou mensagem de erro (`docs/SEGURANCA.md`).
 - O repositório está público. Nunca envie senha, chave ou dado real de aluno.
 - A branch `main` ainda tem a versão antiga, em Django.
+
+## Carga e ataque
+
+- `frontend/carga/`: `gravar.mjs` anota os pedidos que cada tela faz, e `rodar.mjs` repete com 50 pessoas (D130). `ServidorDeEnsaio` com `-Dcarga=true` monta a escola fictícia de 1.000 alunos.
+- `frontend/ataque/adulterar.mjs`: adultera os envios guardados no ensaio com `ENVIOS=arquivo` em `integrado/site.mjs` (D131). Só contra o servidor de testes: ele apaga e estraga dados.
+- `compartilhado/memoria/Memoria.java`: guarda as contas da escola toda. Quem criar uma conta nova ali precisa que toda gravação que a muda esteja em uma transação.
+- `shared/numeros-situacao.ts`: os três números de Solicitações e de Falhas do sistema. `shared/grafico.ts` tem barras, colunas e linha.

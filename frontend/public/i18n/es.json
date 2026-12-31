@@ -1461,7 +1461,8 @@
     "andamento": "Avance de los grupos en el libro",
     "notificacoes": "Notificaciones y alertas",
     "comunicados": "Comunicados recientes",
-    "solicitacoes": "Solicitudes"
+    "solicitacoes": "Solicitudes",
+    "falhas": "Fallas del sistema"
   },
   "anexos": {
     "titulo": "Adjuntos",
@@ -3432,6 +3433,22 @@
     "SOBRECARGA_causa": "Una operación superó el tiempo o faltó memoria. Suele ser demasiado a la vez, como un informe grande en horario de clases.",
     "SOBRECARGA_passo_1": "Espere unos minutos e intente de nuevo.",
     "SOBRECARGA_passo_2": "Si es un informe, use los filtros para reducir el período o los grupos.",
-    "SOBRECARGA_passo_3": "Si ocurre con frecuencia, cópielo para el soporte: puede ser hora de ampliar el servidor."
+    "SOBRECARGA_passo_3": "Si ocurre con frecuencia, cópielo para el soporte: puede ser hora de ampliar el servidor.",
+    "resumo": "Qué se rompió, qué se está resolviendo y qué ya se resolvió.",
+    "ver_todas": "Ver fallas",
+    "por_mes": "Incidentes resueltos por mes",
+    "mes": "Mes",
+    "sem_grafico": "El gráfico aparece cuando se resuelva el primer incidente.",
+    "total_ABERTA": "Incidentes",
+    "total_ANDAMENTO": "En curso",
+    "total_CONCLUIDA": "Resueltos",
+    "nenhuma_ABERTA": "Ningún incidente en espera.",
+    "nenhuma_ANDAMENTO": "Ningún incidente en curso.",
+    "nenhuma_CONCLUIDA": "Ningún incidente resuelto todavía.",
+    "comecar": "Poner en curso",
+    "devolver": "Volver a incidentes",
+    "comecada": "Incidente en curso.",
+    "devolvida": "Volvió a los incidentes.",
+    "cuidando": "{{por}} se ocupa desde el {{em}}"
   }
 }

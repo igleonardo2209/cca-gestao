@@ -8,12 +8,15 @@ import br.com.cca.gestao.compartilhado.erro.Rastro;
 import br.com.cca.gestao.compartilhado.seguranca.Permissoes;
 import br.com.cca.gestao.compartilhado.seguranca.ProblemaNoBackup;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.monitoramento.dominio.Causa;
 import br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada;
+import br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas;
 import br.com.cca.gestao.monitoramento.infra.FalhasNoBanco;
 import br.com.cca.gestao.monitoramento.infra.FalhasNoBanco.Ocorrida;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,7 +37,11 @@ public class Falhas {
   private static final String CHAVE = "falhas";
   private static final int NA_MEMORIA = 200;
   private static final int DETALHE = 4000;
-  private static final Duration GUARDA = Duration.ofDays(180);
+
+  /** Os doze meses do gráfico, com folga. */
+  private static final Duration GUARDA = Duration.ofDays(400);
+
+  private static final int MESES = 12;
 
   private final Map<String, Ocorrida> esperando = new ConcurrentHashMap<>();
   private final FalhasNoBanco banco;
@@ -113,9 +120,31 @@ public class Falhas {
     return transacao.execute(t -> {
       banco.uma(id).orElseThrow(Falha::naoEncontrado);
       if (!banco.resolver(id, quem.id(), nota.trim())) throw new Falha(409, "falha_resolvida");
+      banco.contarResolucao();
       if (banco.todas().stream().noneMatch(FalhaRegistrada::aberta)) avisos.darBaixa(CHAVE);
       return banco.uma(id).orElseThrow();
     });
+  }
+
+  /** Mostra aos outros que alguém já está cuidando, ou devolve para os incidentes. */
+  public FalhaRegistrada cuidar(long id, boolean sim, UsuarioAtual quem) {
+    return transacao.execute(t -> {
+      banco.uma(id).orElseThrow(Falha::naoEncontrado);
+      if (!banco.cuidar(id, sim ? quem.id() : null)) throw new Falha(409, "falha_resolvida");
+      return banco.uma(id).orElseThrow();
+    });
+  }
+
+  public ResumoDasFalhas resumo() {
+    var abertas = banco.todas().stream().filter(FalhaRegistrada::aberta).toList();
+    long andando = abertas.stream().filter(f -> f.andamento() != null).count();
+    LocalDate mes = Datas.hoje().withDayOfMonth(1);
+    var meses = banco.resolvidasPorMes(mes.minusMonths(MESES - 1), mes);
+    return new ResumoDasFalhas(
+        abertas.size() - andando,
+        andando,
+        meses.stream().mapToLong(ResumoDasFalhas.NoMes::resolvidos).sum(),
+        meses);
   }
 
   @Scheduled(fixedDelayString = "P1D", initialDelayString = "PT10M")

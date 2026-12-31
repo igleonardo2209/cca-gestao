@@ -5,6 +5,7 @@ import br.com.cca.gestao.compartilhado.seguranca.Permissoes;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.monitoramento.aplicacao.Falhas;
 import br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada;
+import br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 class FalhasController {
   record Solucao(@NotNull @Size(max = 500) String nota) {}
 
+  record Cuidado(@NotNull Boolean emAndamento) {}
+
   private final Falhas falhas;
 
   FalhasController(Falhas falhas) {
@@ -32,6 +35,21 @@ class FalhasController {
   @GetMapping
   List<FalhaRegistrada> todas() {
     return falhas.todas();
+  }
+
+  @Exige(Permissoes.FALHAS)
+  @GetMapping("/resumo")
+  ResumoDasFalhas resumo() {
+    return falhas.resumo();
+  }
+
+  @Exige(Permissoes.FALHAS)
+  @PutMapping("/{id}/andamento")
+  FalhaRegistrada cuidar(
+      @AuthenticationPrincipal UsuarioAtual quem,
+      @PathVariable long id,
+      @Valid @RequestBody Cuidado c) {
+    return falhas.cuidar(id, c.emAndamento(), quem);
   }
 
   @Exige(Permissoes.FALHAS)

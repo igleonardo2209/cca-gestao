@@ -1,4 +1,4 @@
-import { Causa, FalhaDoSistema } from '../app/features/falhas/modelos';
+import { Causa, FalhaDoSistema, ResumoDasFalhas } from '../app/features/falhas/modelos';
 import { VER_FALHAS } from '../app/features/usuarios/modelos';
 import { proximoId } from './acessos';
 import { avisar, comPermissao, darBaixa } from './avisar';
@@ -19,6 +19,7 @@ const CHAVE = 'falhas';
 const aberta = (f: FalhaGravada): boolean => !f.resolvida || f.ultima > f.resolvida.em;
 const completa = ({ chave: _, ...f }: FalhaGravada): FalhaDoSistema => ({
   ...f,
+  andamento: aberta(f as FalhaGravada) ? (f.andamento ?? null) : null,
   aberta: aberta(f as FalhaGravada),
   voltou: !!f.resolvida && aberta(f as FalhaGravada),
 });
@@ -42,8 +43,31 @@ function anotar(b: Banco, e: ErroDaTela): void {
     b.falhas.push({
       ...{ id: proximoId(b.falhas), chave, causa, onde, pedido: null, vezes: 1 },
       detalhe: [e.tipo, e.codigo, `[${e.onde.join(', ')}]`].filter(Boolean).join(' '),
-      ...{ primeira: agora, ultima: agora, resolvida: null },
+      ...{ primeira: agora, ultima: agora, andamento: null, resolvida: null },
     });
+}
+
+const MESES = 12;
+function resumo(b: Banco): ResumoDasFalhas {
+  const abertas = b.falhas.filter(aberta);
+  const emAndamento = abertas.filter((f) => f.andamento).length;
+  const hoje = new Date();
+  const meses = Array.from({ length: MESES }, (_, i) => {
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - MESES + 1 + i, 1);
+    const fim = new Date(inicio.getFullYear(), inicio.getMonth() + 1, 1);
+    const mes = `${inicio.getFullYear()}-${String(inicio.getMonth() + 1).padStart(2, '0')}-01`;
+    const resolvidos = b.resolucoes.filter((em) => {
+      const d = new Date(em);
+      return d >= inicio && d < fim;
+    }).length;
+    return { mes, resolvidos };
+  });
+  return {
+    incidentes: abertas.length - emAndamento,
+    emAndamento,
+    resolvidos: meses.reduce((n, m) => n + m.resolvidos, 0),
+    meses,
+  };
 }
 
 /** Devolve `undefined` quando a chamada não é deste módulo. */
@@ -60,17 +84,26 @@ export function rotasFalhas(
     if (e?.tela) anotar(b, e);
     return {};
   }
-  const rota = /^\/api\/falhas(?:\/(\d+))?$/.exec(url);
+  const rota = /^\/api\/falhas(?:\/(\d+)(\/andamento)?|\/resumo)?$/.exec(url);
   if (!rota) return undefined;
   exigir(VER_FALHAS);
+  if (metodo === 'GET' && url.endsWith('/resumo')) return resumo(b);
   if (metodo === 'GET' && !rota[1])
     return [...b.falhas].sort((x, y) => y.ultima.localeCompare(x.ultima)).map(completa);
   if (metodo !== 'PUT' || !rota[1]) return undefined;
   const f = b.falhas.find((x) => x.id === Number(rota[1]));
   if (!f) throw new Falha(404, 'nao_encontrado');
   if (!aberta(f)) throw new Falha(409, 'falha_resolvida');
+  if (rota[2]) {
+    const { emAndamento } = (corpo ?? {}) as { emAndamento?: boolean };
+    exigirValido(typeof emAndamento === 'boolean');
+    f.andamento = emAndamento ? { por: u.nome, em: new Date().toISOString() } : null;
+    return completa(f);
+  }
   const nota = String((corpo as { nota?: string }).nota ?? '').trim();
   exigirValido(nota.length <= 500);
+  f.andamento = null;
+  b.resolucoes.push(new Date().toISOString());
   f.resolvida = { por: u.nome, em: new Date().toISOString(), nota };
   if (!b.falhas.some(aberta)) darBaixa(b, CHAVE);
   return completa(f);

@@ -2,10 +2,12 @@ package br.com.cca.gestao.monitoramento.infra;
 
 import br.com.cca.gestao.monitoramento.dominio.Causa;
 import br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada;
+import br.com.cca.gestao.monitoramento.dominio.ResumoDasFalhas.NoMes;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,12 +40,14 @@ public class FalhasNoBanco {
 
   private static final String ABERTA = "(f.resolvida_em IS NULL OR f.ultima > f.resolvida_em)";
   private static final String TODAS =
-      "SELECT f.*, c.nome AS quem, "
+      "SELECT f.*, c.nome AS quem, ca.nome AS cuida, "
           + ABERTA
           + """
            AS aberta FROM falha_do_sistema f
           LEFT JOIN usuario u ON u.id = f.resolvida_por
           LEFT JOIN colaborador c ON c.id = u.colaborador_id
+          LEFT JOIN usuario ua ON ua.id = f.andamento_por
+          LEFT JOIN colaborador ca ON ca.id = ua.colaborador_id
           """;
 
   private final JdbcClient banco;
@@ -101,7 +105,8 @@ public class FalhasNoBanco {
             .sql(
                 """
                 UPDATE falha_do_sistema f
-                SET resolvida_em = now(), resolvida_por = ?, nota = ? WHERE f.id = ? AND
+                SET resolvida_em = now(), resolvida_por = ?, nota = ?,
+                  andamento_em = NULL, andamento_por = NULL WHERE f.id = ? AND
                 """
                     + ABERTA)
             .params(usuarioId, nota, id)
@@ -109,12 +114,55 @@ public class FalhasNoBanco {
         > 0;
   }
 
+  /**
+   * Só muda se ainda está aberta.
+   *
+   * @param usuarioId quem começou a cuidar, ou {@code null} para voltar a ser incidente
+   */
+  public boolean cuidar(long id, Long usuarioId) {
+    return banco
+            .sql(
+                """
+                UPDATE falha_do_sistema f SET andamento_por = :quem,
+                  andamento_em = CASE WHEN CAST(:quem AS bigint) IS NOT NULL THEN now() END
+                WHERE f.id = :id AND
+                """
+                    + ABERTA)
+            .param("quem", usuarioId)
+            .param("id", id)
+            .update()
+        > 0;
+  }
+
+  public void contarResolucao() {
+    banco.sql("INSERT INTO falha_resolucao DEFAULT VALUES").update();
+  }
+
+  /** Os meses pedidos, também os que não tiveram nenhuma. */
+  public List<NoMes> resolvidasPorMes(LocalDate primeiro, LocalDate ultimo) {
+    return banco
+        .sql(
+            """
+            SELECT m::date AS mes, count(r.id) AS resolvidos
+            FROM generate_series(CAST(:de AS timestamp), :ate, interval '1 month') m
+            LEFT JOIN falha_resolucao r
+              ON date_trunc('month', r.em AT TIME ZONE 'America/Sao_Paulo') = m
+            GROUP BY m ORDER BY m
+            """)
+        .param("de", primeiro)
+        .param("ate", ultimo)
+        .query(NoMes.class)
+        .list();
+  }
+
   public void apagarAntesDe(Instant dia) {
-    banco.sql("DELETE FROM falha_do_sistema WHERE ultima < ?").param(Timestamp.from(dia)).update();
+    for (String t : List.of("falha_do_sistema WHERE ultima", "falha_resolucao WHERE em"))
+      banco.sql("DELETE FROM " + t + " < ?").param(Timestamp.from(dia)).update();
   }
 
   private static FalhaRegistrada ler(ResultSet r, int n) throws SQLException {
     Timestamp resolvida = r.getTimestamp("resolvida_em");
+    Timestamp cuidando = r.getTimestamp("andamento_em");
     boolean aberta = r.getBoolean("aberta");
     return new FalhaRegistrada(
         r.getLong("id"),
@@ -127,6 +175,9 @@ public class FalhasNoBanco {
         r.getTimestamp("ultima").toInstant(),
         aberta,
         aberta && resolvida != null,
+        !aberta || cuidando == null
+            ? null
+            : new FalhaRegistrada.Andamento(r.getString("cuida"), cuidando.toInstant()),
         resolvida == null
             ? null
             : new FalhaRegistrada.Resolvida(

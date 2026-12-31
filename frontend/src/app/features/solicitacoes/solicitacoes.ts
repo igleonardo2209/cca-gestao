@@ -17,7 +17,8 @@ import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { BotaoSom } from './botao-som';
 import { ListaSolicitacoes } from './lista-solicitacoes';
-import { CONTADAS, emAberto, porPrioridade, setorDe, Solicitacao } from './modelos';
+import { emAberto, porPrioridade, setorDe, Solicitacao } from './modelos';
+import { CONTADAS } from '../../shared/numeros-situacao';
 import { NumerosSolicitacoes } from './numeros-solicitacoes';
 import { SolicitacoesService } from './solicitacoes.service';
 

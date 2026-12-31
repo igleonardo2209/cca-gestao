@@ -171,6 +171,8 @@ export interface Banco {
   acessos: AcessoGravado[];
   alertas: AlertaSeguranca[];
   falhas: FalhaGravada[];
+  /** Uma data por solução: a conta por mês não muda se a falha voltar. */
+  resolucoes: string[];
   auditoria: AuditoriaGravada[];
   backups: Backup[];
   restauracoes: RestauracaoGravada[];
@@ -181,7 +183,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 40;
+export const VERSAO_BANCO = 41;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -351,6 +353,8 @@ export function migrar(b: Banco): Banco | null {
     comNomeDeUsuario(b);
     b.falhas ??= [];
   }
+  if (b.versao < 41)
+    b.resolucoes ??= b.falhas.flatMap((f) => (f.resolvida ? [f.resolvida.em] : []));
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -624,6 +628,7 @@ export const bancoDeExemplos = (): Banco => {
   const b: Banco = {
     versao: VERSAO_BANCO,
     falhas: [],
+    resolucoes: [],
     sessao: null,
     ...segurancaInicial(),
     backups: backupsIniciais(),
