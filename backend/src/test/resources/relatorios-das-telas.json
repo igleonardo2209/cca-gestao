@@ -1,0 +1,377 @@
+[
+ {
+  "id": "alunos",
+  "exige": [
+   "alunos:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "situacao:chaves",
+   "idioma:texto",
+   "livro:texto",
+   "nivel:texto",
+   "turma:texto",
+   "professor:texto",
+   "entrada:data"
+  ],
+  "resumo": [
+   "alunos:numero"
+  ]
+ },
+ {
+  "id": "historico",
+  "exige": [
+   "alunos:ver",
+   "avaliacoes:ver",
+   "frequencia:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "idioma:texto",
+   "livro:texto",
+   "nivel:texto",
+   "turma:texto",
+   "professor:texto",
+   "inicio:data",
+   "fim:data",
+   "media:numero",
+   "frequencia:percentual",
+   "situacao:chaves"
+  ],
+  "resumo": [
+   "alunos:numero"
+  ]
+ },
+ {
+  "id": "frequencia_alunos",
+  "exige": [
+   "frequencia:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "idioma:texto",
+   "professor:texto",
+   "presencas:numero",
+   "faltas:numero",
+   "justificadas:numero",
+   "frequencia:percentual",
+   "alerta:chaves"
+  ],
+  "resumo": [
+   "frequencia:percentual",
+   "faltas:numero",
+   "justificadas:numero",
+   "em_alerta:numero"
+  ]
+ },
+ {
+  "id": "frequencia_turmas",
+  "exige": [
+   "frequencia:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "turma:texto",
+   "idioma:texto",
+   "livro:texto",
+   "professor:texto",
+   "aulas:numero",
+   "presencas:numero",
+   "faltas:numero",
+   "justificadas:numero",
+   "frequencia:percentual"
+  ],
+  "resumo": [
+   "aulas:numero",
+   "frequencia:percentual",
+   "faltas:numero",
+   "justificadas:numero"
+  ]
+ },
+ {
+  "id": "faltas",
+  "exige": [
+   "frequencia:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "data:data",
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "idioma:texto",
+   "professor:texto",
+   "situacao:chaves",
+   "justificativa:texto"
+  ],
+  "resumo": [
+   "faltas:numero",
+   "justificadas:numero",
+   "repostas:numero",
+   "alunos:numero"
+  ]
+ },
+ {
+  "id": "notas",
+  "exige": [
+   "avaliacoes:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "livro:texto",
+   "professor:texto",
+   "unidades:texto",
+   "avaliacao:texto",
+   "data:data",
+   "original:numero",
+   "recuperacoes:numero",
+   "nota:numero",
+   "maximo:numero",
+   "aproveitamento:percentual"
+  ],
+  "resumo": [
+   "notas:numero",
+   "aproveitamento:percentual"
+  ]
+ },
+ {
+  "id": "medias_alunos",
+  "exige": [
+   "avaliacoes:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "idioma:texto",
+   "livro:texto",
+   "professor:texto",
+   "provas:numero",
+   "media:numero",
+   "minima:numero",
+   "situacao:chaves"
+  ],
+  "resumo": [
+   "media:numero",
+   "em_recuperacao:numero"
+  ]
+ },
+ {
+  "id": "medias_turmas",
+  "exige": [
+   "avaliacoes:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "turma:texto",
+   "idioma:texto",
+   "livro:texto",
+   "professor:texto",
+   "alunos:numero",
+   "com_media:numero",
+   "media:numero",
+   "menor:numero",
+   "maior:numero",
+   "em_recuperacao:numero"
+  ],
+  "resumo": [
+   "turmas:numero",
+   "em_recuperacao:numero"
+  ]
+ },
+ {
+  "id": "recuperacoes",
+  "exige": [
+   "avaliacoes:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "idioma:texto",
+   "livro:texto",
+   "professor:texto",
+   "unidades:texto",
+   "total:numero",
+   "minima:numero",
+   "abaixo:texto",
+   "recuperacoes:numero",
+   "situacao:chaves"
+  ],
+  "resumo": [
+   "em_recuperacao:numero",
+   "recuperacoes:numero",
+   "alunos:numero"
+  ]
+ },
+ {
+  "id": "aprovacao",
+  "exige": [
+   "avaliacoes:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "ano:texto",
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "idioma:texto",
+   "livro:texto",
+   "professor:texto",
+   "media:numero",
+   "frequencia:percentual",
+   "situacao:chaves"
+  ],
+  "resumo": [
+   "aprovados:numero",
+   "reprovados:numero",
+   "aprovacao:percentual"
+  ]
+ },
+ {
+  "id": "riscos",
+  "exige": [
+   "avaliacoes:ver",
+   "frequencia:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "codigo:texto",
+   "aluno:texto",
+   "turma:texto",
+   "idioma:texto",
+   "professor:texto",
+   "media:numero",
+   "frequencia:percentual",
+   "motivos:chaves"
+  ],
+  "resumo": [
+   "alunos:numero"
+  ]
+ },
+ {
+  "id": "turmas",
+  "exige": [
+   "turmas:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "turma:texto",
+   "idioma:texto",
+   "livro:texto",
+   "professor:texto",
+   "nivel:texto",
+   "alunos:numero",
+   "capacidade:numero",
+   "vagas:numero",
+   "ocupacao:percentual",
+   "situacao:chaves"
+  ],
+  "resumo": [
+   "turmas_ativas:numero",
+   "vagas:numero",
+   "ocupacao:percentual"
+  ]
+ },
+ {
+  "id": "professores",
+  "exige": [
+   "professores:ver",
+   "frequencia:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "codigo:texto",
+   "professor:texto",
+   "turmas:numero",
+   "alunos:numero",
+   "registradas:numero",
+   "sem_chamada:numero",
+   "frequencia:percentual",
+   "substituicoes:numero",
+   "faltas_professor:numero",
+   "atrasos:numero",
+   "sem_plano:numero"
+  ],
+  "resumo": [
+   "registradas:numero",
+   "sem_chamada:numero"
+  ]
+ },
+ {
+  "id": "desempenho",
+  "exige": [
+   "professores:ver",
+   "avaliacoes:ver"
+  ],
+  "periodo": false,
+  "colunas": [
+   "codigo:texto",
+   "professor:texto",
+   "turmas:numero",
+   "com_media:numero",
+   "media:numero",
+   "em_recuperacao:numero",
+   "aprovados:numero",
+   "reprovados:numero",
+   "aprovacao:percentual"
+  ],
+  "resumo": [
+   "aprovados:numero",
+   "reprovados:numero",
+   "aprovacao:percentual"
+  ]
+ },
+ {
+  "id": "ausencias",
+  "exige": [
+   "professores:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "codigo:texto",
+   "professor:texto",
+   "tipo:chaves",
+   "inicio:data",
+   "fim:data",
+   "minutos:numero",
+   "justificada:chaves"
+  ],
+  "resumo": [
+   "faltas_professor:numero",
+   "atrasos:numero"
+  ]
+ },
+ {
+  "id": "substituicoes",
+  "exige": [
+   "professores:ver",
+   "turmas:ver"
+  ],
+  "periodo": true,
+  "colunas": [
+   "turma:texto",
+   "idioma:texto",
+   "titular:texto",
+   "substituto:texto",
+   "inicio:data",
+   "fim:data",
+   "aulas:numero"
+  ],
+  "resumo": [
+   "substituicoes:numero"
+  ]
+ }
+]

@@ -49,9 +49,9 @@ public class Catalogo {
         .collect(Collectors.toMap(LivroResumo::id, Function.identity()));
   }
 
-  /** Inclui os que a escola deixou de ensinar: há quem já os estude. */
+  /** Na ordem da escola. Inclui os que ela deixou de ensinar: há quem já os estude. */
   public List<IdiomaResumo> idiomas() {
-    return idiomas.findAll().stream()
+    return idiomas.findAllByOrderByOrdem().stream()
         .map(i -> new IdiomaResumo(i.id(), i.nome(), i.niveis()))
         .toList();
   }

@@ -789,3 +789,14 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Quem emite documentos vê, no histórico, todos os livros e boletins do aluno, mesmo sem outra permissão de notas. As alterações de nota não saem no papel.
 - Emitir fica na auditoria e no histórico do aluno. A prévia conta como consulta ao aluno, porque mostra o CPF; abrir um documento emitido por outra pessoa também fica registrado.
 - **Falta ligar:** texto e valores do contrato, com o módulo de matrículas; dias de eventos do dashboard, com o dele; prazo de retenção e limpeza dos documentos do aluno anonimizado, com a LGPD, que vai precisar de uma permissão própria no banco.
+
+### D105 — Relatórios no servidor
+- Os 16 relatórios usam as mesmas contas das telas de notas, frequência, planejamento e turmas. Nenhuma regra foi escrita de novo no módulo de relatórios.
+- Cada relatório exige `relatorios:ver` e as permissões dos módulos de onde vêm os dados. As colunas, os tipos e as permissões ficam em um arquivo só, conferido pelos testes do servidor e pelos das telas.
+- Os filtros vão no corpo do pedido, porque podem ter nome de aluno e endereços ficam em registros. O nome procurado também não entra na auditoria.
+- Gerar um relatório fica na auditoria como consulta. O mesmo relatório refeito em até dez minutos conta uma vez só, e muitas consultas em pouco tempo geram o alerta que já existe.
+- O motivo da ausência do professor e o da substituição não saem nos relatórios: podem tratar de saúde.
+- A aula de um dia com substituto conta para quem substituiu. Em livro passado, conta para o professor daquele livro.
+- Nas recuperações contam as deste livro, inclusive as feitas na turma de onde o aluno veio no meio dele. As de uma vez anterior, em que ele foi reprovado, não contam. Nos dados simulados essas ainda entram na soma.
+- "Alunos em risco" passou a ter um cálculo só no servidor, usado pelo relatório e pelos avisos, e pronto para o dashboard. Nota que falta lançar aparece no relatório, mas não vira aviso sobre o aluno.
+- **Falta ligar:** o relatório de notas de um ano inteiro pode passar de 10 MB; compactar as respostas entra na configuração do servidor (Fase 9).

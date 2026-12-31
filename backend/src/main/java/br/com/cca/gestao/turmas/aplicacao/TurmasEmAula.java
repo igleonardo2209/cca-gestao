@@ -105,7 +105,9 @@ public class TurmasEmAula {
                     .map(v -> new TurmaEmAula.Passagem(v.alunoId(), v.inicio(), v.fim()))
                     .toList(),
                 substitutos.getOrDefault(t.id(), List.of()).stream()
-                    .map(s -> new TurmaEmAula.Substituto(s.substitutoId(), s.inicio(), s.fim()))
+                    .map(s ->
+                        new TurmaEmAula.Substituto(
+                            s.substitutoId(), s.titularId(), s.inicio(), s.fim()))
                     .toList()))
         .toList();
   }

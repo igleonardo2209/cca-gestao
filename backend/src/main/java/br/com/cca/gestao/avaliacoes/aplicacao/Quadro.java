@@ -254,6 +254,17 @@ final class Quadro {
     return new DoAluno(c, nota, valem, !outras.isEmpty(), calculada);
   }
 
+  /** Quantas o aluno fez na prova, contando as da turma de onde veio no meio do livro. */
+  int recuperacoes(TurmaNoLivro t, long alunoId, String unidades) {
+    return Stream.concat(
+            Stream.of(prova(t, unidades)),
+            origens(t, alunoId).map(o -> new Prova(o.turmaId(), o.ciclo(), unidades)))
+        .distinct()
+        .flatMap(p -> avaliacoes.getOrDefault(p, List.of()).stream())
+        .mapToInt(a -> Math.max(0, nota(a, alunoId).size() - 1))
+        .sum();
+  }
+
   /** A nota do critério é a das tarefas de casa. */
   boolean pelasTarefas(DoAluno c, long alunoId) {
     return c.calculada != null && c.avaliacoes.stream().allMatch(a -> nota(a, alunoId).isEmpty());

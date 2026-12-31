@@ -7,7 +7,6 @@ import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.Cliente.Resposta;
 import br.com.cca.gestao.avaliacoes.ComNotas;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,8 +20,6 @@ import tools.jackson.databind.node.ObjectNode;
 
 class DocumentosTest extends ComNotas {
   private static final String ROTA = "/api/documentos";
-  private static final String[] BOAS = {"20", "20", "20", "10", "10"};
-  private static final String[] RUINS = {"10", "20", "20", "10", "10"};
   private static final String LOGO = "data:image/png;base64,iVBORw0KGgoAAA==";
 
   private Cliente s;
@@ -44,38 +41,6 @@ class DocumentosTest extends ComNotas {
 
   private JsonNode opcoes(long aluno) {
     return s.get(ROTA + "/opcoes/" + aluno).corpo();
-  }
-
-  private void fechar(Object chave) {
-    var r = p.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "FINALIZAR"));
-    if (r.status() != 200)
-      c.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "FINALIZAR"));
-    c.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "REVISAR"));
-    var f = d.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "CONFIRMAR"));
-    assertThat(f.status()).as(f.corpo().toString()).isEqualTo(200);
-  }
-
-  private void terminarOLivro() {
-    completar(p, turma, ana, BOAS);
-    completar(p, turma, beto, RUINS);
-    fechar(turma);
-  }
-
-  private void presenca(long turma, LocalDate dia, long aluno, String situacao) {
-    dono.sql(
-            """
-            INSERT INTO aula (turma_id, ciclo, data, conteudo, atividades, observacao, tarefa, por, em)
-            VALUES (?, 1, ?, '', '', '', '', 'x', now()) ON CONFLICT DO NOTHING
-            """)
-        .params(turma, dia)
-        .update();
-    dono.sql(
-            """
-            INSERT INTO presenca (aula_id, aluno_id, situacao, justificativa)
-            SELECT id, ?, ?, ? FROM aula WHERE turma_id = ? AND data = ?
-            """)
-        .params(aluno, situacao, "JUSTIFICADO".equals(situacao) ? "x" : "", turma, dia)
-        .update();
   }
 
   @Test
@@ -243,7 +208,7 @@ class DocumentosTest extends ComNotas {
     assertThat(s.get(ROTA).corpo().get(0).path("valido").asBoolean()).isFalse();
     assertThat(opcoes(ana).path("concluidos")).isEmpty();
     // Confirmado de novo com aprovação, volta a valer.
-    fechar(turma + "-1");
+    fecharLivro(turma + "-1");
     assertThat(s.get(ROTA + "/" + id).corpo().path("valido").asBoolean()).isTrue();
   }
 

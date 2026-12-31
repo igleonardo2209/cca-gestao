@@ -212,6 +212,7 @@ public class LivrosDasTurmas {
         terminou && c.fim() != null ? c.fim() : v.fim(),
         terminou,
         !seguiu && v.saida() == Vinculo.Saida.TRANSFERENCIA,
+        seguiu || v.saida() == null ? null : v.saida().name(),
         desde);
   }
 }

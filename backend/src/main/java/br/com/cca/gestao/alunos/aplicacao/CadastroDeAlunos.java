@@ -5,6 +5,7 @@ import br.com.cca.gestao.alunos.infra.AlunoRepository;
 import br.com.cca.gestao.catalogo.aplicacao.UsoDosIdiomas;
 import br.com.cca.gestao.catalogo.aplicacao.UsoDosLivros;
 import br.com.cca.gestao.compartilhado.valor.Datas;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,15 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
    * @param livros os que ele está cursando
    */
   public record ParaDocumento(Identidade identidade, boolean ativo, List<Long> livros) {}
+
+  public record LivroDoAluno(long idiomaId, long livroId) {}
+
+  /**
+   * @param situacao ATIVO, INATIVO ou DESISTENTE
+   * @param livros um por idioma que ele estuda ou estudou
+   */
+  public record NoCadastro(
+      AlunoResumo aluno, String situacao, LocalDate entrada, List<LivroDoAluno> livros) {}
 
   private final AlunoRepository alunos;
 
@@ -70,6 +80,20 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
                   .map(Aluno.Percurso::livroId)
                   .toList());
         });
+  }
+
+  /** O cadastro inteiro, na ordem em que foi feito. */
+  public List<NoCadastro> todos() {
+    return alunos.findAllByOrderById().stream()
+        .map(a ->
+            new NoCadastro(
+                new AlunoResumo(a.id(), a.codigo(), a.nome()),
+                a.situacao().name(),
+                a.dados().entrada(),
+                a.percursos().stream()
+                    .map(p -> new LivroDoAluno(p.idiomaId(), p.livroId()))
+                    .toList()))
+        .toList();
   }
 
   @Override

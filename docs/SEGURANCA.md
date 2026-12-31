@@ -89,7 +89,7 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 | 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS, disco e backups (Fase 9) |
 | 5. Segredos | Só por variável de ambiente; sem elas o servidor não liga | Cofre de segredos (Fase 9) |
 | 6. Arquivos | Logo da escola: tipo, tamanho e começo do arquivo conferidos; SVG recusado | Módulo de anexos |
-| 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar, como também os documentos emitidos e o histórico das configurações. Prévia e abertura de documento com CPF ficam registradas | Consulta de fichas e exportação, junto com esses módulos |
+| 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar, como também os documentos emitidos e o histórico das configurações. Prévia e abertura de documento com CPF ficam registradas, como também cada relatório gerado | Baixar em Excel e imprimir acontecem no navegador: fica registrada a geração do relatório |
 | 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe | IDOR por turma e aluno |
 | 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |
 | 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas e muitas fichas abertas, com aviso no sino de quem cuida | Backup com falha e aviso fora do sistema |

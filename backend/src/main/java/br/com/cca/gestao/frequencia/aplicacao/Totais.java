@@ -8,6 +8,8 @@ import br.com.cca.gestao.frequencia.infra.Contagens.Conta;
  */
 public record Totais(
     long presencas, long faltas, long justificadas, Double percentual, boolean alerta) {
+  public static final Totais NENHUM = new Totais(0, 0, 0, null, false);
+
   static Totais de(Conta c, int limite) {
     long base = c.presencas() + c.faltas();
     Double percentual = base == 0 ? null : c.presencas() * 100.0 / base;

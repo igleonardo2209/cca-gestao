@@ -97,7 +97,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
 | Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts`. No servidor, um módulo avisa por `compartilhado/avisos/Avisos`; o que depende do dia implementa `AvisosDoDia` no próprio módulo |
-| Relatórios | `relatorios` | `relatorios.ts` |
+| Relatórios | `relatorios` | `relatorios.ts`. No servidor, `TipoDeRelatorio` diz o que cada um exige, `Consulta` aplica os filtros e as classes `Sobre…` montam as tabelas. As contas vêm dos outros módulos (`NotasNosRelatorios`, `AulasNosRelatorios`, `Riscos`) |
 | Declarações, certificado e histórico | `documentos` | `documentos.ts`. No servidor, `Redator` reúne o que cada documento atesta e `Documentos` numera e guarda |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |
 | Critérios do Espacio Joven | `materiais` | `PROVAS_ESPACIO` e `espacio` em `dados.ts`; a troca dos valores antigos, em `criterios-espanhol.ts` |

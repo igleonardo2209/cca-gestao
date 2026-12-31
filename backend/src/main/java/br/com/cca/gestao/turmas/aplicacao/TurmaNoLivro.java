@@ -36,6 +36,8 @@ public record TurmaNoLivro(
    * @param fim no livro, e não na turma
    * @param terminou ficou até o fim do livro
    * @param transferido foi para outra turma, que leva as notas dele
+   * @param saida por que saiu da turma durante o livro ou no fim dele; {@code null} para quem
+   *     seguiu
    * @param desde primeira prova obrigatória, a partir de 1
    */
   public record NoLivro(
@@ -44,6 +46,7 @@ public record TurmaNoLivro(
       LocalDate fim,
       boolean terminou,
       boolean transferido,
+      String saida,
       int desde) {}
 
   /** Quem está na turma; no livro que acabou, quem ficou até o fim. */

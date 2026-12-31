@@ -1,10 +1,13 @@
 package br.com.cca.gestao.avaliacoes;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.Cliente.Resposta;
 import br.com.cca.gestao.apoio.ComTurma;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +17,9 @@ import tools.jackson.databind.JsonNode;
 
 /** Uma turma com Ana e Beto, e o que os testes de notas repetem. */
 public abstract class ComNotas extends ComTurma {
+  protected static final String[] BOAS = {"20", "20", "20", "10", "10"};
+  protected static final String[] RUINS = {"10", "20", "20", "10", "10"};
+
   protected long daniel;
   protected long outra;
   protected long turma;
@@ -108,5 +114,38 @@ public abstract class ComNotas extends ComTurma {
       Resposta r = lancar(quem, chave, n, aluno, valores);
       if (r.status() != 200) throw new AssertionError(r.corpo());
     }
+  }
+
+  protected void fecharLivro(Object chave) {
+    var r = p.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "FINALIZAR"));
+    if (r.status() != 200)
+      c.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "FINALIZAR"));
+    c.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "REVISAR"));
+    var f = d.pedir("POST", "/api/turmas/" + chave + "/fechamento", Map.of("acao", "CONFIRMAR"));
+    assertThat(f.status()).as(f.corpo().toString()).isEqualTo(200);
+  }
+
+  /** Ana aprovada, Beto reprovado. */
+  protected void terminarOLivro() {
+    completar(p, turma, ana, BOAS);
+    completar(p, turma, beto, RUINS);
+    fecharLivro(turma);
+  }
+
+  protected void presenca(long turma, LocalDate dia, long aluno, String situacao) {
+    dono.sql(
+            """
+            INSERT INTO aula (turma_id, ciclo, data, conteudo, atividades, observacao, tarefa, por, em)
+            VALUES (?, 1, ?, '', '', '', '', 'x', now()) ON CONFLICT DO NOTHING
+            """)
+        .params(turma, dia)
+        .update();
+    dono.sql(
+            """
+            INSERT INTO presenca (aula_id, aluno_id, situacao, justificativa)
+            SELECT id, ?, ?, ? FROM aula WHERE turma_id = ? AND data = ?
+            """)
+        .params(aluno, situacao, "JUSTIFICADO".equals(situacao) ? "x" : "", turma, dia)
+        .update();
   }
 }

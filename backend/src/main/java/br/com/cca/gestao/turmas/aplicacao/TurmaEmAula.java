@@ -43,7 +43,7 @@ public record TurmaEmAula(
 
   public record Passagem(long alunoId, LocalDate inicio, LocalDate fim) {}
 
-  public record Substituto(long id, LocalDate inicio, LocalDate fim) {
+  public record Substituto(long id, long titularId, LocalDate inicio, LocalDate fim) {
     boolean em(LocalDate dia) {
       return !inicio.isAfter(dia) && !fim.isBefore(dia);
     }
@@ -91,6 +91,11 @@ public record TurmaEmAula(
   /** Quem dá a aula do dia. */
   public long quemDa(LocalDate dia) {
     return substitutoEm(dia).map(Substituto::id).orElse(professorId);
+  }
+
+  /** Quem deu, ou daria, a aula de um dia que pode ser de um livro passado. */
+  public long quemDeu(LocalDate dia) {
+    return substitutoEm(dia).map(Substituto::id).orElse(livroEm(dia).professorId());
   }
 
   /** O titular, em qualquer data; o substituto, só no período dele. */

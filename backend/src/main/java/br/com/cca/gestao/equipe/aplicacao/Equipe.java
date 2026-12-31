@@ -5,6 +5,7 @@ import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.equipe.dominio.Colaborador;
 import br.com.cca.gestao.equipe.infra.AusenciaRepository;
 import br.com.cca.gestao.equipe.infra.ColaboradorRepository;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -66,6 +67,36 @@ public class Equipe implements UsoDosIdiomas {
               d.disponibilidade(),
               faltas.getOrDefault(c.id(), List.of()));
         })
+        .toList();
+  }
+
+  /**
+   * @param tipo FALTA, ATRASO, FERIAS ou AFASTAMENTO
+   */
+  public record AusenciaVista(
+      String tipo, LocalDate inicio, LocalDate fim, Integer minutos, boolean justificada) {}
+
+  public record ComAusencias(long id, String codigo, String nome, List<AusenciaVista> ausencias) {}
+
+  /** Todos os professores, inclusive quem já saiu. O motivo da ausência fica só na ficha. */
+  public List<ComAusencias> professoresComAusencias() {
+    List<Colaborador> l =
+        colaboradores.findAll().stream()
+            .filter(c -> c.tipo() == Colaborador.Tipo.PROFESSOR)
+            .toList();
+    Map<Long, List<AusenciaVista>> faltas =
+        ausencias.findByColaboradorIdInOrderById(l.stream().map(Colaborador::id).toList()).stream()
+            .collect(
+                Collectors.groupingBy(
+                    a -> a.colaboradorId(),
+                    Collectors.mapping(
+                        a ->
+                            new AusenciaVista(
+                                a.tipo().name(), a.inicio(), a.fim(), a.minutos(), a.justificada()),
+                        Collectors.toList())));
+    return l.stream()
+        .map(c ->
+            new ComAusencias(c.id(), c.codigo(), c.nome(), faltas.getOrDefault(c.id(), List.of())))
         .toList();
   }
 

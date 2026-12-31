@@ -150,6 +150,51 @@ public class Contagens {
     return m;
   }
 
+  public record DaAula(
+      long turmaId, int ciclo, LocalDate data, long presencas, long faltas, long justificadas) {}
+
+  /** Cada aula do período, da mais antiga para a mais nova. */
+  public List<DaAula> aulas(LocalDate de, LocalDate ate) {
+    return banco
+        .sql(
+            "SELECT a.turma_id, a.ciclo, a.data, "
+                + CONTA.replace("JOIN presenca", "LEFT JOIN presenca")
+                + "WHERE a.data BETWEEN ? AND ? GROUP BY a.id ORDER BY a.data, a.id")
+        .params(de, ate)
+        .query(DaAula.class)
+        .list();
+  }
+
+  /**
+   * @param situacao AUSENTE, JUSTIFICADO ou REPOSTA
+   */
+  public record Falta(
+      long turmaId,
+      int ciclo,
+      LocalDate data,
+      long alunoId,
+      String situacao,
+      String justificativa) {}
+
+  /** Cada falta do período, da mais nova para a mais antiga. */
+  public List<Falta> faltas(LocalDate de, LocalDate ate) {
+    return banco
+        .sql(
+            """
+            SELECT a.turma_id, a.ciclo, a.data, p.aluno_id, p.justificativa,
+              CASE WHEN EXISTS (
+                SELECT 1 FROM reposicao r WHERE r.turma_id = a.turma_id AND r.data_falta = a.data
+                  AND r.aluno_id = p.aluno_id AND r.situacao = 'FEITA')
+              THEN 'REPOSTA' ELSE p.situacao END AS situacao
+            FROM presenca p JOIN aula a ON a.id = p.aula_id
+            WHERE p.situacao <> 'PRESENTE' AND a.data BETWEEN ? AND ?
+            ORDER BY a.data DESC, a.id, p.aluno_id
+            """)
+        .params(de, ate)
+        .query(Falta.class)
+        .list();
+  }
+
   /** Justificadas sem reposição marcada nem feita, da mais nova para a mais antiga. */
   public List<FaltaJustificada> aRepor(Collection<Long> turmas) {
     if (turmas.isEmpty()) return List.of();

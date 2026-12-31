@@ -1,6 +1,7 @@
 package br.com.cca.gestao.avaliacoes.infra;
 
 import br.com.cca.gestao.avaliacoes.aplicacao.HistoricoDoAluno.LivroTerminado;
+import br.com.cca.gestao.avaliacoes.aplicacao.NotasNosRelatorios.ResultadoFinal;
 import br.com.cca.gestao.avaliacoes.dominio.Fechamento.Resultado;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Decimais;
@@ -94,6 +95,26 @@ public class Resultados {
                 r.getLong("faltas"),
                 r.getString("resultado"),
                 r.getTimestamp("em").toInstant().atZone(Datas.ZONA).toLocalDate()))
+        .list();
+  }
+
+  /** Todos os confirmados, na ordem em que foram. */
+  public List<ResultadoFinal> todos() {
+    return banco
+        .sql("SELECT * FROM resultado ORDER BY em, turma_id, aluno_id")
+        .query((r, n) ->
+            new ResultadoFinal(
+                r.getLong("turma_id"),
+                r.getInt("ciclo"),
+                r.getLong("aluno_id"),
+                r.getInt("ano"),
+                r.getString("idioma"),
+                r.getString("livro"),
+                r.getString("professor"),
+                Decimais.limpo(r.getBigDecimal("media")),
+                r.getLong("presencas"),
+                r.getLong("faltas"),
+                r.getString("resultado")))
         .list();
   }
 

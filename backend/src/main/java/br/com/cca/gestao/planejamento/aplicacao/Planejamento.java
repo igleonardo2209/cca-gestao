@@ -24,10 +24,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -181,6 +183,24 @@ public class Planejamento {
             .toList());
   }
 
+  /** Quantas aulas dos próximos dias estão sem plano, por quem vai dar a aula. */
+  @Transactional(readOnly = true)
+  public Map<Long, Integer> semPlano(UsuarioAtual quem) {
+    LocalDate hoje = Datas.hoje();
+    LocalDate ate = hoje.plusDays(configuracoes.regras().diasPlanejamento() - 1L);
+    Agenda agenda = agendas.entre(hoje, ate);
+    Set<Chave> gravados =
+        planos.findByDataBetween(hoje, ate).stream()
+            .map(p -> new Chave(p.turmaId(), p.data()))
+            .collect(Collectors.toSet());
+    Map<Long, Integer> n = new HashMap<>();
+    for (TurmaEmAula t : turmas.visiveis(VER, quem))
+      for (LocalDate d = hoje; !d.isAfter(ate); d = d.plusDays(1))
+        if (!gravados.contains(new Chave(t.id(), d)) && agenda.temAula(t, d))
+          n.merge(t.quemDeu(d), 1, Integer::sum);
+    return n;
+  }
+
   @Transactional(readOnly = true)
   public PlanoDaAula ver(long turmaId, String data, UsuarioAtual quem) {
     TurmaEmAula t = turma(turmaId, quem);
@@ -272,14 +292,12 @@ public class Planejamento {
     List<Horario> horarios =
         t.aulasEm(data).stream().sorted(Comparator.comparing(Horario::inicio)).toList();
     var livro = t.livroEm(data);
-    long professor =
-        t.substitutoEm(data).map(TurmaEmAula.Substituto::id).orElse(livro.professorId());
     return new AulaPlanejada(
         t.id(),
         t.nome(),
         t.emoji(),
         livro.nome(),
-        nomes.get(professor),
+        nomes.get(t.quemDeu(data)),
         data,
         horarios.isEmpty() ? "" : horarios.getFirst().inicio(),
         horarios.isEmpty() ? "" : horarios.getLast().fim(),
