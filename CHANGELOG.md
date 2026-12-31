@@ -2,6 +2,8 @@
 
 ## Não publicado
 
+## Publicado em 31/12/2026 (`c9da0d2`)
+
 ### Formandos e formados
 - Formandos e formados no filtro Situação, em Alunos e em Turmas: quem está no último livro do curso e quem já concluiu.
 

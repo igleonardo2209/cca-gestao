@@ -397,3 +397,5 @@ Impressão de prova, gabarito e livro, medida em 31/12/2026 com um PDF de bordas
 Certificado novo (`bd09733`), em 31/12/2026: 704 testes de tela em computador, tablet e celular (1 pulado de propósito), 80 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 601 de regras. A bateria anterior tinha pego a folha deitada dos relatórios saindo em pé e cortada, porque o estilo dela morava no arquivo do certificado antigo. Corrigido antes de publicar.
 
 Cronômetro da aula (`e63ca8e`), em 31/12/2026: 719 testes de tela em computador, tablet e celular (1 pulado de propósito), 81 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 608 de regras. O motor do iPhone tinha pego a contagem escondida atrás da aula em tela cheia; corrigido antes de publicar. Falta ouvir o alarme em aparelhos de verdade.
+
+Filtro de formandos e formados (`c9da0d2`), em 31/12/2026: 722 testes de tela em computador, tablet e celular (1 pulado de propósito), 82 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 612 de regras das telas e 449 do servidor. Nenhuma falha.
