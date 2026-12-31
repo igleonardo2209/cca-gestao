@@ -1,6 +1,9 @@
 package br.com.cca.gestao.avaliacoes.infra;
 
+import br.com.cca.gestao.avaliacoes.aplicacao.HistoricoDoAluno.LivroTerminado;
 import br.com.cca.gestao.avaliacoes.dominio.Fechamento.Resultado;
+import br.com.cca.gestao.compartilhado.valor.Datas;
+import br.com.cca.gestao.compartilhado.valor.Decimais;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -71,6 +74,27 @@ public class Resultados {
           m.put(r.getLong("aluno_id"), Resultado.valueOf(r.getString("resultado")));
         });
     return m;
+  }
+
+  /** Tudo o que o aluno terminou, do mais antigo ao mais novo. */
+  public List<LivroTerminado> terminados(long alunoId) {
+    return banco
+        .sql("SELECT * FROM resultado WHERE aluno_id = ? ORDER BY em, livro")
+        .param(alunoId)
+        .query((r, n) ->
+            new LivroTerminado(
+                r.getLong("turma_id"),
+                r.getInt("ciclo"),
+                r.getInt("ano"),
+                r.getString("idioma"),
+                r.getString("livro"),
+                r.getString("nivel"),
+                Decimais.limpo(r.getBigDecimal("media")),
+                r.getLong("presencas"),
+                r.getLong("faltas"),
+                r.getString("resultado"),
+                r.getTimestamp("em").toInstant().atZone(Datas.ZONA).toLocalDate()))
+        .list();
   }
 
   public List<DoAluno> de(long alunoId) {

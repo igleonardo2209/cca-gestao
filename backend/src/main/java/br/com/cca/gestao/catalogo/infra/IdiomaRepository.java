@@ -8,5 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface IdiomaRepository extends JpaRepository<Idioma, Long> {
   List<Idioma> findByAtivoTrueOrderByOrdem();
 
+  List<Idioma> findAllByOrderByOrdem();
+
   Optional<Idioma> findByNome(String nome);
 }

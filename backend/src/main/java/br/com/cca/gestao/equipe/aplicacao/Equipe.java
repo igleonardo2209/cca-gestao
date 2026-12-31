@@ -1,5 +1,6 @@
 package br.com.cca.gestao.equipe.aplicacao;
 
+import br.com.cca.gestao.catalogo.aplicacao.UsoDosIdiomas;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.equipe.dominio.Colaborador;
 import br.com.cca.gestao.equipe.infra.AusenciaRepository;
@@ -14,13 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 /** Porta do módulo da equipe para os demais. */
 @Service
 @Transactional(readOnly = true)
-public class Equipe {
+public class Equipe implements UsoDosIdiomas {
   private final ColaboradorRepository colaboradores;
   private final AusenciaRepository ausencias;
 
   Equipe(ColaboradorRepository colaboradores, AusenciaRepository ausencias) {
     this.ausencias = ausencias;
     this.colaboradores = colaboradores;
+  }
+
+  @Override
+  public boolean idiomaCitado(String nome) {
+    return colaboradores.daoIdioma(nome);
   }
 
   public Optional<Pessoa> achar(long id) {

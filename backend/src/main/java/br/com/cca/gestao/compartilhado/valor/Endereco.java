@@ -24,6 +24,15 @@ public record Endereco(
         uf);
   }
 
+  /** Rua, bairro e cidade em uma linha, sem o que estiver em branco. */
+  public String emLinha() {
+    return Texto.juntar(
+        " · ",
+        Texto.juntar(", ", logradouro, numero, complemento),
+        bairro,
+        Texto.juntar("/", cidade, uf));
+  }
+
   public boolean cepValido() {
     return cep.isEmpty() || cep.length() == 8;
   }

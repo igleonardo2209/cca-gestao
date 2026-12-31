@@ -1,9 +1,9 @@
 package br.com.cca.gestao.configuracao.aplicacao;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
+import br.com.cca.gestao.configuracao.infra.ConfiguracaoNoBanco;
+import java.util.Map;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /** Valores que a escola altera nas telas. Sem registro no banco, vale o padrão. */
 @Service
@@ -27,45 +27,51 @@ public class Configuracoes {
       int alertaFrequencia,
       int diasPlanejamento) {}
 
-  private final JdbcClient banco;
-  private final JsonMapper json;
-
-  Configuracoes(JdbcClient banco, JsonMapper json) {
-    this.banco = banco;
-    this.json = json;
+  /** Cada papel mostra os dados que a escola escolheu para ele. */
+  public enum Uso {
+    BOLETINS,
+    CERTIFICADOS
   }
 
-  /** Os limites valem mesmo que o banco tenha um valor fora deles. */
+  private final ConfiguracaoNoBanco banco;
+
+  Configuracoes(ConfiguracaoNoBanco banco) {
+    this.banco = banco;
+  }
+
   public Seguranca seguranca() {
-    JsonNode v = ler("seguranca");
+    Map<String, Integer> v = numeros(Numeros.SEGURANCA);
     return new Seguranca(
-        numero(v, "senhaMinimo", 12, 8, 64),
-        numero(v, "senhaValidade", 90, 0, 365),
-        numero(v, "senhasLembradas", 5, 0, 20),
-        numero(v, "sessaoMinutos", 60, 10, 480));
+        v.get("senhaMinimo"),
+        v.get("senhaValidade"),
+        v.get("senhasLembradas"),
+        v.get("sessaoMinutos"));
   }
 
   public Regras regras() {
-    JsonNode v = ler("regras");
+    Map<String, Integer> v = numeros(Numeros.REGRAS);
     return new Regras(
-        numero(v, "mediaPadrao", 60, 0, 100),
-        numero(v, "vagasPadrao", 0, 0, 1000),
-        numero(v, "alertaOcupacao", 80, 1, 100),
-        numero(v, "alertaFrequencia", 70, 0, 100),
-        numero(v, "diasPlanejamento", 7, 1, 14));
+        v.get("mediaPadrao"),
+        v.get("vagasPadrao"),
+        v.get("alertaOcupacao"),
+        v.get("alertaFrequencia"),
+        v.get("diasPlanejamento"));
   }
 
-  private JsonNode ler(String chave) {
-    return banco
-        .sql("SELECT valor::text FROM configuracao WHERE chave = ?")
-        .param(chave)
-        .query(String.class)
-        .optional()
-        .map(json::readTree)
-        .orElseGet(json::createObjectNode);
+  Map<String, Integer> numeros(Numeros quais) {
+    return quais.ler(banco.ler(quais.chave()).orElseGet(JsonNodeFactory.instance::objectNode));
   }
 
-  private static int numero(JsonNode v, String campo, int padrao, int min, int max) {
-    return Math.clamp(v.path(campo).asInt(padrao), min, max);
+  public Instituicao instituicao() {
+    return banco.ler("instituicao", Instituicao.class).orElse(Instituicao.INICIAL);
+  }
+
+  Impressos impressos() {
+    return banco.ler("documentos", Impressos.class).orElse(Impressos.INICIAL);
+  }
+
+  public Papel papel(Uso uso) {
+    Impressos d = impressos();
+    return Papel.montar(instituicao(), d, uso == Uso.BOLETINS ? d.boletins() : d.certificados());
   }
 }

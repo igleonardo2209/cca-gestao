@@ -98,7 +98,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Calendário | `calendario` | `calendario.ts` |
 | Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts`. No servidor, um módulo avisa por `compartilhado/avisos/Avisos`; o que depende do dia implementa `AvisosDoDia` no próprio módulo |
 | Relatórios | `relatorios` | `relatorios.ts` |
-| Declarações, certificado e histórico | `documentos` | `documentos.ts` |
+| Declarações, certificado e histórico | `documentos` | `documentos.ts`. No servidor, `Redator` reúne o que cada documento atesta e `Documentos` numera e guarda |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |
 | Critérios do Espacio Joven | `materiais` | `PROVAS_ESPACIO` e `espacio` em `dados.ts`; a troca dos valores antigos, em `criterios-espanhol.ts` |
 | Solicitações | `solicitacoes` (`modelos.ts` tem as regras, `campainha.ts` quando toca, `som.ts` o som, `cartao-solicitacoes.ts` o cartão) | `solicitacoes.ts` |
@@ -106,7 +106,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts` |
 | Usuários e permissões | `usuarios` | `usuarios.ts` |
 | Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts` |
-| Configurações | `configuracoes` | `configuracoes.ts` |
+| Configurações | `configuracoes` | `configuracoes.ts`. No servidor, módulo `configuracao`: números e limites em `Numeros`, dados da escola em `Instituicao`, cabeçalho dos papéis em `Papel`. Idiomas ficam no `catalogo` |
 | Tutorial guiado | `tutorial` (`passos.ts` tem as paradas) | não tem |
 
 Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e os demais arquivos são telas e janelas.

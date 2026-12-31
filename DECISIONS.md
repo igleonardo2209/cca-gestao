@@ -759,7 +759,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O resultado do aluno em cada livro é uma fotografia do dia da confirmação: livro, professor, média e faltas não mudam se o cadastro mudar.
 - Reabrir apaga os resultados e guarda os que valiam. Na nova confirmação, só quem mudou de resultado muda de livro. Quem já seguiu outro caminho (outra turma, notas no livro novo ou curso interrompido) fica na lista para conferir, e o sistema não mexe nele.
 - As perguntas de outros módulos (a tarefa ainda pode mudar? em que prova a turma está?) são respondidas por interfaces deles, para não haver dependência em círculo.
-- **Falta ligar:** nome e endereço da escola no boletim, com o de configurações; nota da Thematic Class e pontos do Champions, com os módulos deles; certificado, com o de documentos.
+- **Falta ligar:** nota da Thematic Class e pontos do Champions, com os módulos deles.
 
 ### D102 — Comunicados e notificações no servidor
 - O aviso é gravado junto com a ação que o causou: se a ação falha, o aviso não existe. Os módulos avisam por uma porta só (`compartilhado/avisos`), sem conhecer o módulo de notificações.
@@ -777,3 +777,15 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O texto do CCA Abroad só diz o que a escola informou: a parceria com a Egali Intercâmbio e os destinos das camisetas (Canadá e Santiago). Datas, duração, valores e exigências ficam para a conversa.
 - As fotos só têm o fundo recortado ou esmaecido; as pessoas não são alteradas. Foto nova precisa da largura e da altura certas na página: sem isso, o menu para no lugar errado no Safari.
 - A escola confirmou em 31/12/2026 a autorização de todas as pessoas das fotos atuais, inclusive a dos responsáveis pela criança.
+
+### D104 — Configurações e documentos no servidor
+- Cada parte das configurações é gravada sozinha. O histórico guarda quem mudou, quando e só o que mudou; a aplicação não consegue alterá-lo nem apagá-lo.
+- Enquanto a escola não grava nada, valem os dados do contrato dela e os números padrão, iguais aos das telas.
+- A logo só é aceita se o começo do arquivo for mesmo de PNG, JPEG ou WebP, até cerca de 500 KB. SVG fica de fora, porque pode carregar código.
+- Idioma ou nível em uso não sai. Quem usa responde por uma interface do catálogo: livros, turmas ativas, professores e testes de nivelamento.
+- O documento emitido guarda o que o papel dizia no dia: escola, aluno, assinatura e conteúdo. A segunda via sai igual; só a logo é a atual.
+- O número recomeça a cada ano e não se repete, garantido pelo banco. O emitido não se altera nem se apaga.
+- O certificado aponta para o resultado do livro. Se o livro for reaberto ou o resultado mudar, aparece como sem validade; confirmado de novo com aprovação, volta a valer.
+- Quem emite documentos vê, no histórico, todos os livros e boletins do aluno, mesmo sem outra permissão de notas. As alterações de nota não saem no papel.
+- Emitir fica na auditoria e no histórico do aluno. A prévia conta como consulta ao aluno, porque mostra o CPF; abrir um documento emitido por outra pessoa também fica registrado.
+- **Falta ligar:** texto e valores do contrato, com o módulo de matrículas; dias de eventos do dashboard, com o dele; prazo de retenção e limpeza dos documentos do aluno anonimizado, com a LGPD, que vai precisar de uma permissão própria no banco.

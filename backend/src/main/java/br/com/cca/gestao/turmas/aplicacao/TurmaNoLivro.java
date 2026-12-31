@@ -32,13 +32,19 @@ public record TurmaNoLivro(
     boolean passado,
     List<NoLivro> passagens) {
   /**
+   * @param inicio quando começou o livro nesta turma
    * @param fim no livro, e não na turma
    * @param terminou ficou até o fim do livro
    * @param transferido foi para outra turma, que leva as notas dele
    * @param desde primeira prova obrigatória, a partir de 1
    */
   public record NoLivro(
-      long alunoId, LocalDate fim, boolean terminou, boolean transferido, int desde) {}
+      long alunoId,
+      LocalDate inicio,
+      LocalDate fim,
+      boolean terminou,
+      boolean transferido,
+      int desde) {}
 
   /** Quem está na turma; no livro que acabou, quem ficou até o fim. */
   public List<Long> alunos() {

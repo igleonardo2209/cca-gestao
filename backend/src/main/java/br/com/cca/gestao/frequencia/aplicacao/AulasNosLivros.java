@@ -7,7 +7,9 @@ import br.com.cca.gestao.frequencia.infra.Contagens.Entregas;
 import br.com.cca.gestao.frequencia.infra.Contagens.NoLivro;
 import br.com.cca.gestao.turmas.aplicacao.LivrosDasTurmas.Origem;
 import br.com.cca.gestao.turmas.aplicacao.TurmaNoLivro;
+import java.time.LocalDate;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,6 +47,14 @@ public class AulasNosLivros {
                     .map(o -> new Livro(o.turmaId(), o.ciclo())))
         .distinct()
         .toList();
+  }
+
+  /** As presenças do aluno no período, por idioma. Sem as dos idiomas em que não houve aula. */
+  public Map<String, Totais> noPeriodo(long alunoId, LocalDate de, LocalDate ate) {
+    int limite = configuracoes.regras().alertaFrequencia();
+    Map<String, Totais> m = new LinkedHashMap<>();
+    contagens.doAluno(alunoId, de, ate).forEach((idioma, c) -> m.put(idioma, Totais.de(c, limite)));
+    return m;
   }
 
   /** Lido de uma vez: as telas de notas perguntam muitas vezes por aluno. */

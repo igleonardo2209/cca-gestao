@@ -13,7 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import tools.jackson.databind.JsonNode;
 
 /** Uma turma com Ana e Beto, e o que os testes de notas repetem. */
-abstract class ComNotas extends ComTurma {
+public abstract class ComNotas extends ComTurma {
   protected long daniel;
   protected long outra;
   protected long turma;

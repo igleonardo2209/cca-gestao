@@ -17,6 +17,8 @@ import br.com.cca.gestao.compartilhado.seguranca.Alcance;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Decimais;
+import br.com.cca.gestao.configuracao.aplicacao.Configuracoes;
+import br.com.cca.gestao.configuracao.aplicacao.Papel;
 import br.com.cca.gestao.frequencia.aplicacao.Totais;
 import br.com.cca.gestao.turmas.aplicacao.LivrosDasTurmas;
 import br.com.cca.gestao.turmas.aplicacao.TurmaNoLivro;
@@ -28,6 +30,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
@@ -90,7 +93,8 @@ public class Boletins {
       Totais frequencia,
       List<ObservacaoVista> observacoes,
       boolean podeObservar,
-      List<AlteracaoVista> alteracoes) {}
+      List<AlteracaoVista> alteracoes,
+      Papel escola) {}
 
   private final LivrosDasTurmas livros;
   private final Quadros quadros;
@@ -99,6 +103,7 @@ public class Boletins {
   private final Resultados resultados;
   private final ObservacaoRepository observacoes;
   private final CadastroDeAlunos alunos;
+  private final Configuracoes configuracoes;
 
   Boletins(
       LivrosDasTurmas livros,
@@ -107,7 +112,8 @@ public class Boletins {
       Notas notas,
       Resultados resultados,
       ObservacaoRepository observacoes,
-      CadastroDeAlunos alunos) {
+      CadastroDeAlunos alunos,
+      Configuracoes configuracoes) {
     this.livros = livros;
     this.quadros = quadros;
     this.trava = trava;
@@ -115,6 +121,7 @@ public class Boletins {
     this.resultados = resultados;
     this.observacoes = observacoes;
     this.alunos = alunos;
+    this.configuracoes = configuracoes;
   }
 
   @Transactional(readOnly = true)
@@ -173,7 +180,43 @@ public class Boletins {
 
   private Boletim montar(TurmaNoLivro t, long alunoId, UsuarioAtual quem) {
     if (t.esquemaId() == null) throw new Falha(409, "sem_avaliacao");
-    Quadro q = quadros.de(t);
+    boolean observa = livros.alcanca(t, OBSERVAR, quem) && emAberto(t);
+    return montar(
+        t,
+        alunoId,
+        lerComum(List.of(t), alunoId),
+        observa,
+        o -> observa && retira(o, quem),
+        todas(quem));
+  }
+
+  /** Sem o que é só da tela. Quem chama já conferiu a permissão e que os livros têm avaliação. */
+  List<Boletim> paraImprimir(List<TurmaNoLivro> l, long alunoId) {
+    if (l.isEmpty()) return List.of();
+    Comum c = lerComum(l, alunoId);
+    return l.stream().map(t -> montar(t, alunoId, c, false, o -> false, false)).toList();
+  }
+
+  /** O que serve para todos os boletins do aluno, lido uma vez só. */
+  private record Comum(
+      Quadro quadro, AlunoResumo aluno, List<Resultados.DoAluno> resultados, Papel escola) {}
+
+  private Comum lerComum(List<TurmaNoLivro> l, long alunoId) {
+    return new Comum(
+        quadros.de(l),
+        alunos.achar(List.of(alunoId)).get(alunoId),
+        resultados.de(alunoId),
+        configuracoes.papel(Configuracoes.Uso.BOLETINS));
+  }
+
+  private Boletim montar(
+      TurmaNoLivro t,
+      long alunoId,
+      Comum c,
+      boolean observa,
+      Predicate<Observacao> podeRetirar,
+      boolean comAlteracoes) {
+    Quadro q = c.quadro;
     List<String> provas = q.provas(t);
     List<List<DoAluno>> colunas = provas.stream().map(p -> q.doAluno(t, alunoId, p)).toList();
     List<ResultadoProva> porProva =
@@ -181,12 +224,11 @@ public class Boletins {
             .mapToObj(i -> q.julgar(t, alunoId, provas.get(i), colunas.get(i)))
             .toList();
     Optional<Resultados.DoAluno> fim =
-        resultados.de(alunoId).stream()
+        c.resultados.stream()
             .filter(r -> r.turmaId() == t.turmaId() && r.ciclo() == t.ciclo())
             .findFirst();
-    boolean observa = livros.alcanca(t, OBSERVAR, quem) && emAberto(t);
     return new Boletim(
-        alunos.achar(List.of(alunoId)).get(alunoId),
+        c.aluno,
         t.chave(),
         t.turma(),
         t.idioma(),
@@ -204,11 +246,11 @@ public class Boletins {
         observacoes
             .findByTurmaIdAndCicloAndAlunoIdOrderById(t.turmaId(), t.ciclo(), alunoId)
             .stream()
-            .map(o ->
-                new ObservacaoVista(o.id(), o.texto(), o.por(), o.em(), observa && retira(o, quem)))
+            .map(o -> new ObservacaoVista(o.id(), o.texto(), o.por(), o.em(), podeRetirar.test(o)))
             .toList(),
         observa,
-        todas(quem) ? alteracoes(alunoId, colunas) : null);
+        comAlteracoes ? alteracoes(alunoId, colunas) : null,
+        c.escola);
   }
 
   /** Quem saiu no meio do livro fica no ano em que saiu. */

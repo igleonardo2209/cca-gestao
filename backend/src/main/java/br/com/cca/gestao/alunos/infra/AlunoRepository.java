@@ -1,6 +1,7 @@
 package br.com.cca.gestao.alunos.infra;
 
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
+import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.ParaEscolha;
 import br.com.cca.gestao.alunos.dominio.Aluno;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
@@ -46,6 +47,16 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
 
   @Query("select count(a) > 0 from Aluno a join a.percursos p where p.livroId = :livroId")
   boolean usamLivro(long livroId);
+
+  @Query(
+      "select count(a) > 0 from Aluno a join a.nivelamentos n where n.idiomaId = :idiomaId and"
+          + " n.nivel = :nivel")
+  boolean nivelados(long idiomaId, String nivel);
+
+  @Query(
+      "select new br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos$ParaEscolha(a.id, a.codigo,"
+          + " a.nome, a.situacao = :ativo) from Aluno a order by a.nomeBusca, a.id")
+  List<ParaEscolha> paraEscolha(Aluno.Situacao ativo);
 
   @Query(value = "select nextval('aluno_codigo_seq')", nativeQuery = true)
   long proximoNumero();

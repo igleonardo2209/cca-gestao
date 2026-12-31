@@ -3,6 +3,7 @@ package br.com.cca.gestao.frequencia.infra;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -52,6 +53,22 @@ public class Contagens {
         .params(de, ate)
         .query(r -> {
           m.put(new NoIdioma(r.getLong("aluno_id"), r.getLong("idioma_id")), conta(r));
+        });
+    return m;
+  }
+
+  /** De um aluno só, por idioma, na ordem dos idiomas da escola. */
+  public Map<String, Conta> doAluno(long alunoId, LocalDate de, LocalDate ate) {
+    Map<String, Conta> m = new LinkedHashMap<>();
+    banco
+        .sql(
+            "SELECT i.nome, "
+                + CONTA
+                + "JOIN idioma i ON i.id = t.idioma_id WHERE p.aluno_id = ? AND a.data BETWEEN ?"
+                + " AND ? GROUP BY i.nome, i.ordem ORDER BY i.ordem")
+        .params(alunoId, de, ate)
+        .query(r -> {
+          m.put(r.getString("nome"), conta(r));
         });
     return m;
   }

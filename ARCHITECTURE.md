@@ -5,7 +5,7 @@ Atualizada em 29/12/2026. Como mexer no código: [docs/GUIA_DO_CODIGO.md](docs/G
 | Parte | Situação |
 | --- | --- |
 | Frontend | Pronto, com a API simulada |
-| Backend | Só a base (`acesso`, `equipe`, `configuracao`, `compartilhado`), na branch `claude/fase-6-base` |
+| Backend | Em andamento na branch `claude/fase-6`; os módulos prontos estão no [PROGRESS.md](PROGRESS.md) |
 | Banco | Projeto; só acesso e auditoria têm migration |
 | Implantação | Só projeto. No ar existe apenas a demonstração |
 

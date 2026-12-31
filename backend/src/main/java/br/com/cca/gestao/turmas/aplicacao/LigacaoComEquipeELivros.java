@@ -1,6 +1,7 @@
 package br.com.cca.gestao.turmas.aplicacao;
 
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
+import br.com.cca.gestao.catalogo.aplicacao.UsoDosIdiomas;
 import br.com.cca.gestao.catalogo.aplicacao.UsoDosLivros;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
@@ -20,7 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Responde à equipe e ao catálogo o que eles precisam das turmas. */
 @Component
 @Transactional
-class LigacaoComEquipeELivros implements GuardaDaEquipe, TurmasDoProfessor, UsoDosLivros {
+class LigacaoComEquipeELivros
+    implements GuardaDaEquipe, TurmasDoProfessor, UsoDosLivros, UsoDosIdiomas {
   private final TurmaRepository turmas;
   private final SubstituicaoRepository substituicoes;
   private final Catalogo catalogo;
@@ -91,6 +93,11 @@ class LigacaoComEquipeELivros implements GuardaDaEquipe, TurmasDoProfessor, UsoD
     if (professores.contains(professor))
       r.computeIfAbsent(professor, x -> new ArrayList<>())
           .add(new Turma(t.id(), t.nome(), t.dados().emoji(), t.horarios(), substituicao));
+  }
+
+  @Override
+  public boolean idiomaAtivo(long idiomaId) {
+    return ativas().stream().anyMatch(t -> t.idiomaId() == idiomaId);
   }
 
   @Override

@@ -19,6 +19,11 @@ public interface ColaboradorRepository extends JpaRepository<Colaborador, Long> 
   @Query("select c from Colaborador c where c.id = :id and c.tipo = :tipo")
   Optional<Colaborador> travar(long id, Colaborador.Tipo tipo);
 
+  @Query(
+      value = "select exists (select 1 from colaborador where :idioma = any(idiomas))",
+      nativeQuery = true)
+  boolean daoIdioma(String idioma);
+
   Optional<Colaborador> findByIdAndTipo(long id, Colaborador.Tipo tipo);
 
   @Query("select count(c) from Colaborador c where c.tipo = :tipo")

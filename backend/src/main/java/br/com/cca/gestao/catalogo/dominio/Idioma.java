@@ -18,7 +18,10 @@ public class Idioma implements Auditavel {
 
   private String nome;
   private List<String> niveis;
+
+  @ForaDaAuditoria("posição na lista")
   private int ordem;
+
   private boolean ativo;
 
   @Version
@@ -26,6 +29,17 @@ public class Idioma implements Auditavel {
   private int versao;
 
   protected Idioma() {}
+
+  public Idioma(String nome) {
+    this.nome = nome;
+  }
+
+  public void mudar(List<String> niveis, boolean ativo, int ordem) {
+    // Lista igual não vira mudança na auditoria.
+    if (!niveis.equals(this.niveis)) this.niveis = List.copyOf(niveis);
+    this.ativo = ativo;
+    this.ordem = ordem;
+  }
 
   public Long id() {
     return id;

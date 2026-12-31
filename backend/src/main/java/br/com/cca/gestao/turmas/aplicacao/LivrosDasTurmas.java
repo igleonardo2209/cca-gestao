@@ -4,6 +4,7 @@ import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.compartilhado.valor.Horario;
 import br.com.cca.gestao.turmas.aplicacao.TurmaNoLivro.NoLivro;
 import br.com.cca.gestao.turmas.dominio.Turma;
 import br.com.cca.gestao.turmas.dominio.Vinculo;
@@ -72,6 +73,42 @@ public class LivrosDasTurmas {
   /** Os livros de uma turma. Quem chama já conferiu o alcance. */
   public List<TurmaNoLivro> da(long turmaId) {
     return daTurma(turmas.findById(turmaId).orElseThrow());
+  }
+
+  /** Os livros das turmas por onde o aluno passou, inclusive os que ele não fez nelas. */
+  public List<TurmaNoLivro> porOndePassou(long alunoId) {
+    List<Long> ids =
+        vinculos.findByAlunoIdInOrderById(List.of(alunoId)).stream()
+            .map(Vinculo::turmaId)
+            .distinct()
+            .toList();
+    return ids.isEmpty() ? List.of() : montar(turmas.findByIdInOrderById(ids));
+  }
+
+  /**
+   * Onde o aluno estuda hoje.
+   *
+   * @param desde entrada na turma
+   */
+  public record Matriculado(
+      String idioma,
+      String livro,
+      String nivel,
+      String turma,
+      List<Horario> horarios,
+      LocalDate desde) {}
+
+  public List<Matriculado> ondeEstuda(long alunoId) {
+    Map<Long, LivroResumo> livros = catalogo.livros();
+    return vinculos.findByAlunoIdAndFimIsNullOrderById(alunoId).stream()
+        .flatMap(v ->
+            turmas.findById(v.turmaId()).filter(Turma::ativa).stream()
+                .map(t -> {
+                  LivroResumo l = livros.get(t.atual().livroId());
+                  return new Matriculado(
+                      l.idioma(), l.nome(), l.nivel(), t.nome(), t.horarios(), v.inicio());
+                }))
+        .toList();
   }
 
   public boolean alcanca(TurmaNoLivro l, String permissao, UsuarioAtual quem) {
@@ -171,6 +208,7 @@ public class LivrosDasTurmas {
         seguiu || v.saida() == Vinculo.Saida.REPROVACAO || v.saida() == Vinculo.Saida.ENCERRAMENTO;
     return new NoLivro(
         v.alunoId(),
+        v.inicio().isAfter(c.inicio()) ? v.inicio() : c.inicio(),
         terminou && c.fim() != null ? c.fim() : v.fim(),
         terminou,
         !seguiu && v.saida() == Vinculo.Saida.TRANSFERENCIA,
