@@ -2,6 +2,11 @@
 
 ## Não publicado
 
+### Site: equipe e intercâmbio (no ar desde 31/12/2026)
+- Fotos da escola no lugar de três desenhos: as pessoas foram recortadas do fundo e aparecem dentro dos cartões dos cursos. A foto da equipe ocupa a largura da página e se funde às cores do site.
+- Parte nova sobre o CCA Abroad, o intercâmbio em parceria com a Egali Intercâmbio, com destinos, como funciona e botão que abre o WhatsApp com o assunto pronto.
+- "Intercâmbio" entrou no menu no lugar de "Notas", que continua na página e no rodapé. Pergunta nova sobre intercâmbio.
+
 ### Segurança
 - Requisitos obrigatórios com prova e fase de cada um (`docs/SEGURANCA.md`) e plano de resposta a incidentes.
 - Anexos: o conteúdo precisa corresponder ao tipo; arquivos com macro são recusados.

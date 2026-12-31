@@ -644,7 +644,7 @@ legend {
 .curso {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto;
   column-gap: 16px;
   overflow: hidden;
@@ -655,21 +655,43 @@ legend {
   gap: 16px;
   align-content: center;
   justify-items: start;
-  padding: 40px 0 28px 40px;
+  padding: 40px 8px 28px 40px;
 }
+/* A pessoa fica apoiada na faixa dos livros, diante do disco da capa. */
 .curso > img {
+  position: relative;
   align-self: end;
-  justify-self: center;
-  width: 230px;
+  width: 256px;
+  margin-top: 40px;
+}
+.curso::before {
+  content: '';
+  position: absolute;
+  right: -26px;
+  top: 72px;
+  width: 296px;
+  aspect-ratio: 1;
+  border: 8px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(#fa0409, #a80000);
+}
+.curso .texto {
+  position: relative;
 }
 .criancas {
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1.3fr) 280px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   background: var(--logo);
   color: #fff;
 }
 .criancas > img {
-  width: 270px;
+  justify-self: end;
+  width: 100%;
+  max-width: 540px;
+  margin: 0;
+}
+.criancas::before {
+  display: none;
 }
 .adultos {
   --foco: #fff;
@@ -1011,6 +1033,75 @@ legend {
 .tematica li:nth-child(2),
 .tematica li:nth-child(3) {
   background: var(--vermelho);
+}
+
+.equipe-cca {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(64px, 8vw, 120px);
+  background: var(--ceu);
+}
+.equipe-cca .titulo {
+  position: relative;
+  z-index: 1;
+  margin: 0 var(--margem);
+}
+.equipe-cca img {
+  width: 100%;
+  height: clamp(320px, 56vw, 860px);
+  margin-top: -24px;
+  object-fit: cover;
+  object-position: 52% 60%;
+  mask-image: linear-gradient(transparent, #000 34%);
+}
+
+.abroad {
+  --foco: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 40px 72px;
+  align-items: center;
+  background: linear-gradient(#cb0a20, #8f0000);
+  color: #fff;
+}
+.abroad-marca img {
+  width: min(100%, 460px);
+}
+.abroad-marca {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  font-size: 1.1875rem;
+  text-align: center;
+}
+.abroad h2 + p {
+  margin-top: 18px;
+  font-size: 1.1875rem;
+}
+.destinos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 32px;
+}
+.destinos li {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--noite);
+}
+.destinos h3,
+.abroad h3 {
+  font-size: 1.375rem;
+}
+.destinos p {
+  margin-top: 6px;
+}
+.etapas {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 30px;
+  padding-left: 1.3em;
+  list-style: decimal;
 }
 
 .diploma {
@@ -1486,6 +1577,7 @@ footer nav a {
   }
   .cursos,
   .descubra,
+  .abroad,
   .duas,
   .perguntas,
   .contato {
@@ -1542,6 +1634,7 @@ footer nav a {
   .basilica {
     transform: translateX(-222px);
   }
+  .destinos,
   .jeitos,
   .jeitos .champions,
   .diploma,
@@ -1557,7 +1650,20 @@ footer nav a {
     padding: 32px 24px 8px;
   }
   .curso > img {
-    width: 200px;
+    justify-self: center;
+    width: 308px;
+    margin-top: 20px;
+    padding: 0 26px;
+    background: radial-gradient(circle at 50% 168px, #d2050a 142px, #fff 143px 150px, #0000 151px);
+  }
+  .curso::before {
+    display: none;
+  }
+  .criancas > img {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
   }
   .escadas {
     padding: 24px;
