@@ -68,7 +68,7 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
 
   @Query(
       "select new br.com.cca.gestao.alunos.aplicacao.AlunosVisiveis$Visto(a.id, a.codigo, a.nome,"
-          + " a.nascimento, a.entrada, a.situacao) from Aluno a order by a.id")
+          + " a.nascimento, a.entrada, a.situacao, a.anonimizado) from Aluno a order by a.id")
   List<AlunosVisiveis.Visto> vistos();
 
   @Query(

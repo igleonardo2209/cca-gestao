@@ -1,7 +1,6 @@
 package br.com.cca.gestao.arquivos.aplicacao;
 
 import br.com.cca.gestao.arquivos.dominio.TipoDeArquivo;
-import br.com.cca.gestao.arquivos.infra.Antivirus;
 import br.com.cca.gestao.arquivos.infra.Armazem;
 import br.com.cca.gestao.arquivos.infra.ArquivosNoBanco;
 import br.com.cca.gestao.arquivos.infra.ArquivosNoBanco.Guardado;
@@ -10,6 +9,7 @@ import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import java.io.ByteArrayInputStream;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,7 +31,6 @@ import org.springframework.transaction.support.TransactionOperations;
 public class Anexos {
   public static final int MAXIMO = 5;
   public static final int MAX_BYTES = 10 * 1024 * 1024;
-  private static final int MAX_NOME = 120;
 
   /** Soltos ao mesmo tempo, por pessoa: impede encher o disco sem salvar nada. */
   private static final int MAX_SOLTOS = 50;
@@ -43,45 +41,35 @@ public class Anexos {
 
   private final ArquivosNoBanco arquivos;
   private final Armazem armazem;
-  private final Antivirus antivirus;
+  private final Triagem triagem;
   private final Auditoria auditoria;
   private final ObjectProvider<DonoDeAnexos> donos;
-  private final ApplicationEventPublisher eventos;
   private final TransactionOperations transacao;
 
   Anexos(
       ArquivosNoBanco arquivos,
       Armazem armazem,
-      Antivirus antivirus,
+      Triagem triagem,
       Auditoria auditoria,
       ObjectProvider<DonoDeAnexos> donos,
-      ApplicationEventPublisher eventos,
       TransactionOperations transacao) {
     this.arquivos = arquivos;
     this.armazem = armazem;
-    this.antivirus = antivirus;
+    this.triagem = triagem;
     this.auditoria = auditoria;
     this.donos = donos;
-    this.eventos = eventos;
     this.transacao = transacao;
   }
 
   /** O antivírus demora: roda antes de ocupar uma conexão com o banco. */
   public Anexo enviar(String nomeEnviado, byte[] conteudo, UsuarioAtual quem) {
-    String nome = limpar(nomeEnviado);
+    String nome = Triagem.nome(nomeEnviado);
     if (!TipoDeArquivo.aceito(nome)) throw new Falha(400, "arquivo_tipo");
     if (conteudo.length == 0) throw new Falha(400, "arquivo_ilegivel");
     if (conteudo.length > MAX_BYTES) throw new Falha(400, "arquivo_grande");
     if (arquivos.soltosDe(quem.id()) >= MAX_SOLTOS) throw new Falha(429, "muitas_tentativas");
     if (!TipoDeArquivo.confere(nome, conteudo)) throw new Falha(400, "arquivo_conteudo");
-    switch (antivirus.conferir(conteudo)) {
-      case LIMPO -> {}
-      case PERIGOSO -> {
-        eventos.publishEvent(new ArquivoPerigoso(quem.id(), quem.aparelho().nome()));
-        throw new Falha(400, "arquivo_perigoso");
-      }
-      case FORA_DO_AR -> throw new Falha(503, "antivirus_fora");
-    }
+    triagem.exigirLimpo(new ByteArrayInputStream(conteudo), quem);
     return transacao.execute(t -> {
       long id = arquivos.criar(armazem.guardar(conteudo), nome, conteudo.length, quem.id());
       auditoria.registrar(
@@ -90,16 +78,6 @@ public class Anexos {
           List.of());
       return new Anexo(id, nome, conteudo.length);
     });
-  }
-
-  /** Só o nome, sem pasta nem caractere invisível. O fim fica, porque tem a extensão. */
-  private static String limpar(String nome) {
-    String n =
-        (nome == null ? "" : nome)
-            .replaceAll("[\\p{Cntrl}\\p{Cf}]", "")
-            .replaceAll("^.*[/\\\\]", "")
-            .strip();
-    return n.substring(Math.max(0, n.length() - MAX_NOME)).strip();
   }
 
   /** Fora do alcance da pessoa é o mesmo que não existir. */
@@ -170,6 +148,7 @@ public class Anexos {
   @Transactional
   public void limparSoltos() {
     arquivos.apagarSoltos().forEach(armazem::apagar);
+    armazem.limparEsperas();
   }
 
   private static String nomes(List<Guardado> l) {

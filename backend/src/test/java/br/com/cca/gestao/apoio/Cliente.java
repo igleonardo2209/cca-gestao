@@ -51,6 +51,10 @@ public class Cliente {
   }
 
   public Resposta enviar(String rota, String campo, String nome, byte[] arquivo) {
+    return enviar("POST", rota, campo, nome, arquivo);
+  }
+
+  public Resposta enviar(String metodo, String rota, String campo, String nome, byte[] arquivo) {
     String inicio =
         "--limite\r\nContent-Disposition: form-data; name=\""
             + campo
@@ -58,7 +62,7 @@ public class Cliente {
             + nome
             + "\"\r\nContent-Type: application/octet-stream\r\n\r\n";
     return mandar(
-        "POST",
+        metodo,
         rota,
         "multipart/form-data; boundary=limite",
         BodyPublishers.ofByteArrays(

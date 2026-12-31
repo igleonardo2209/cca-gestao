@@ -57,7 +57,9 @@ public class Livros {
       Long proximoId,
       boolean disponivel,
       AvaliacaoVista ativo,
-      AvaliacaoVista rascunho) {}
+      AvaliacaoVista rascunho,
+      PdfsDosLivros.Pdf pdf,
+      Map<String, PdfsDosLivros.Pdf> provasPdf) {}
 
   /** O que a tela envia. */
   public record Enviado(
@@ -80,6 +82,7 @@ public class Livros {
   private final Auditoria auditoria;
   private final List<UsoDosLivros> usos;
   private final Fila fila;
+  private final PdfsDosLivros pdfs;
 
   Livros(
       IdiomaRepository idiomas,
@@ -87,13 +90,15 @@ public class Livros {
       EsquemaRepository esquemas,
       Auditoria auditoria,
       List<UsoDosLivros> usos,
-      Fila fila) {
+      Fila fila,
+      PdfsDosLivros pdfs) {
     this.idiomas = idiomas;
     this.livros = livros;
     this.esquemas = esquemas;
     this.auditoria = auditoria;
     this.usos = usos;
     this.fila = fila;
+    this.pdfs = pdfs;
   }
 
   @Transactional(readOnly = true)
@@ -115,8 +120,14 @@ public class Livros {
     Map<Long, EsquemaAvaliacao> rascunhos = new HashMap<>();
     for (EsquemaAvaliacao e : esquemas.findBySituacaoNot(Situacao.SUBSTITUIDO))
       (e.situacao() == Situacao.ATIVO ? ativos : rascunhos).put(e.livroId(), e);
+    Map<Long, PdfsDosLivros.DoLivro> pdf = pdfs.todos();
     return livros.findAllByOrderById().stream()
-        .map(l -> montar(l, ativos.get(l.id()), rascunhos.get(l.id())))
+        .map(l ->
+            montar(
+                l,
+                ativos.get(l.id()),
+                rascunhos.get(l.id()),
+                pdf.getOrDefault(l.id(), PdfsDosLivros.DoLivro.NENHUM)))
         .toList();
   }
 
@@ -244,10 +255,12 @@ public class Livros {
     return montar(
         l,
         esquemas.findByLivroIdAndSituacao(l.id(), Situacao.ATIVO).orElse(null),
-        esquemas.findByLivroIdAndSituacao(l.id(), Situacao.RASCUNHO).orElse(null));
+        esquemas.findByLivroIdAndSituacao(l.id(), Situacao.RASCUNHO).orElse(null),
+        pdfs.doLivro(l.id()));
   }
 
-  private static Completo montar(Livro l, EsquemaAvaliacao ativo, EsquemaAvaliacao rascunho) {
+  private static Completo montar(
+      Livro l, EsquemaAvaliacao ativo, EsquemaAvaliacao rascunho, PdfsDosLivros.DoLivro pdf) {
     Livro.Dados d = l.dados();
     return new Completo(
         l.id(),
@@ -262,7 +275,9 @@ public class Livros {
         l.proximoId(),
         d.disponivel(),
         vista(ativo),
-        vista(rascunho));
+        vista(rascunho),
+        pdf.pdf(),
+        pdf.provas());
   }
 
   private static AvaliacaoVista vista(EsquemaAvaliacao e) {

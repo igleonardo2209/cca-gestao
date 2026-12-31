@@ -2,6 +2,8 @@ package br.com.cca.gestao.solicitacoes.aplicacao;
 
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
+import br.com.cca.gestao.catalogo.aplicacao.PdfsDosLivros;
+import br.com.cca.gestao.catalogo.aplicacao.PdfsDosLivros.DoLivro;
 import br.com.cca.gestao.compartilhado.avisos.Aviso;
 import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
@@ -66,6 +68,7 @@ public class Solicitacoes {
   private final SolicitacaoRepository solicitacoes;
   private final Passos passos;
   private final Catalogo catalogo;
+  private final PdfsDosLivros pdfs;
   private final LeituraDeTurmas turmas;
   private final TurmasEmAula nomesDasTurmas;
   private final Avisos avisos;
@@ -75,6 +78,7 @@ public class Solicitacoes {
       SolicitacaoRepository solicitacoes,
       Passos passos,
       Catalogo catalogo,
+      PdfsDosLivros pdfs,
       LeituraDeTurmas turmas,
       TurmasEmAula nomesDasTurmas,
       Avisos avisos,
@@ -82,6 +86,7 @@ public class Solicitacoes {
     this.solicitacoes = solicitacoes;
     this.passos = passos;
     this.catalogo = catalogo;
+    this.pdfs = pdfs;
     this.turmas = turmas;
     this.nomesDasTurmas = nomesDasTurmas;
     this.avisos = avisos;
@@ -106,17 +111,25 @@ public class Solicitacoes {
     return montar(achar(id, quem), quem);
   }
 
-  /** Livros e turmas para escolher no pedido. Os PDFs entram com o gerador de documentos. */
+  /** Livros e turmas para escolher no pedido. */
   @Transactional(readOnly = true)
   public Opcoes opcoes(UsuarioAtual quem) {
     Map<Long, List<String>> provas = catalogo.provasEmUso();
+    Map<Long, DoLivro> comPdf = pdfs.todos();
     return new Opcoes(
         catalogo.livros().values().stream()
             .filter(LivroResumo::disponivel)
             .sorted(Comparator.comparingLong(LivroResumo::id))
-            .map(l ->
-                new LivroParaPedir(
-                    l.id(), l.nome(), provas.getOrDefault(l.id(), List.of()), List.of(), false))
+            .map(l -> {
+              List<String> dele = provas.getOrDefault(l.id(), List.of());
+              DoLivro pdf = comPdf.getOrDefault(l.id(), DoLivro.NENHUM);
+              return new LivroParaPedir(
+                  l.id(),
+                  l.nome(),
+                  dele,
+                  dele.stream().filter(pdf.provas()::containsKey).toList(),
+                  pdf.pdf() != null);
+            })
             .toList(),
         turmas.listar(quem).stream()
             .filter(LeituraDeTurmas.Resumo::emAndamento)
@@ -240,6 +253,12 @@ public class Solicitacoes {
     return Instant.now().truncatedTo(ChronoUnit.MICROS);
   }
 
+  private static boolean temPdf(Solicitacao.Dados d, Map<Long, DoLivro> comPdf) {
+    if (d.livroId() == null) return false;
+    DoLivro l = comPdf.getOrDefault(d.livroId(), DoLivro.NENHUM);
+    return d.prova() == null ? l.pdf() != null : l.provas().containsKey(d.prova());
+  }
+
   private Vista montar(Solicitacao s, UsuarioAtual quem) {
     return montar(List.of(s), quem).getFirst();
   }
@@ -252,6 +271,7 @@ public class Solicitacoes {
                 .map(s -> s.dados().turmaId())
                 .filter(x -> x != null)
                 .collect(Collectors.toSet()));
+    Map<Long, DoLivro> comPdf = pdfs.todos();
     Map<Long, List<Passo>> historico = passos.de(l.stream().map(Solicitacao::id).toList());
     return l.stream()
         .map(s -> {
@@ -264,7 +284,7 @@ public class Solicitacoes {
               s.por(),
               d.livroId() == null ? "" : livros.get(d.livroId()).nome(),
               d.turmaId() == null ? "" : nomes.get(d.turmaId()),
-              false,
+              temPdf(d, comPdf),
               minha(s, quem),
               d.setor().cargos().contains(quem.cargo()),
               s.atendidaPor(quem.cargo()),

@@ -1,10 +1,9 @@
-package br.com.cca.gestao.backups.infra;
+package br.com.cca.gestao.compartilhado.seguranca;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.cca.gestao.apoio.ComServidor;
-import br.com.cca.gestao.compartilhado.seguranca.Cifra;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -21,14 +20,15 @@ class CifradaTest extends ComServidor {
 
   private byte[] cifrar(byte[] claro) throws IOException {
     ByteArrayOutputStream b = new ByteArrayOutputStream();
-    SaidaCifrada s = new SaidaCifrada(b, cifra);
+    SaidaCifrada s = new SaidaCifrada(b, cifra, "teste");
     s.write(claro);
     s.terminar();
     return b.toByteArray();
   }
 
   private byte[] abrir(byte[] guardado) throws IOException {
-    try (EntradaCifrada e = new EntradaCifrada(new ByteArrayInputStream(guardado), cifra)) {
+    try (EntradaCifrada e =
+        new EntradaCifrada(new ByteArrayInputStream(guardado), cifra, "teste")) {
       return e.readAllBytes();
     }
   }

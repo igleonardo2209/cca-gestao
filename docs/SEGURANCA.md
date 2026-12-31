@@ -65,6 +65,10 @@ Os cabeçalhos em `site/publico/_headers` só permitem arquivos do próprio site
 
 Não é uma avaliação completa: não há servidor para testar.
 
+## PDFs dos livros e das provas
+
+No servidor (D118), ficam cifrados em pasta que nenhum endereço alcança, passam pela conferência do conteúdo e pelo antivírus, e só saem para quem tem a permissão do gerador, sempre para baixar. Enviar, trocar, remover e abrir ficam na auditoria. O sistema não sabe se a escola tem a autorização da editora: isso é de quem envia.
+
 ## Solicitações
 
 O pedido só aparece para quem fez, para o setor que recebe e para a direção (D89). Para os demais, a resposta é 404, sem revelar que existe. Os textos são livres: a equipe não deve escrever neles dados pessoais de alunos além do necessário.

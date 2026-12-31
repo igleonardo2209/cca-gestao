@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service;
 public class ArquivosGuardados {
   /** Tudo o que o sistema usa do disco. Módulo que guardar arquivo em outra tabela entra aqui. */
   public static final String CHAVES =
-      "SELECT chave FROM (SELECT chave FROM arquivo UNION SELECT chave FROM foto) c";
+      "SELECT chave FROM (SELECT chave FROM arquivo UNION SELECT chave FROM foto"
+          + " UNION SELECT chave FROM pdf_livro) c";
 
   private final Armazem armazem;
   private final JdbcClient banco;
@@ -19,6 +20,11 @@ public class ArquivosGuardados {
   ArquivosGuardados(Armazem armazem, JdbcClient banco) {
     this.armazem = armazem;
     this.banco = banco;
+  }
+
+  /** O que cada arquivo diz ao ser cifrado: o de um não abre no lugar de outro. */
+  public static String uso(String chave) {
+    return Armazem.uso(chave);
   }
 
   /** Devolve {@code false} se o arquivo não está no disco ou não abre mais. */

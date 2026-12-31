@@ -1,6 +1,5 @@
-package br.com.cca.gestao.backups.infra;
+package br.com.cca.gestao.compartilhado.seguranca;
 
-import br.com.cca.gestao.compartilhado.seguranca.Cifra;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -8,30 +7,35 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /**
- * Cifra em blocos, para uma cópia de qualquer tamanho passar com pouca memória. Cada bloco sabe de
- * que cópia é, em que posição está e se é o último: trocar, repetir ou cortar um deles impede
+ * Cifra em blocos, para um arquivo de qualquer tamanho passar com pouca memória. Cada bloco sabe de
+ * que arquivo é, em que posição está e se é o último: trocar, repetir ou cortar um deles impede
  * abrir.
  */
-class SaidaCifrada extends OutputStream {
+public class SaidaCifrada extends OutputStream {
   static final int BLOCO = 1 << 20;
-  static final String MARCA = "CCABKP01";
+  static final String MARCA = "CCACIF01";
   static final int LETRAS = 32;
 
   private final DataOutputStream para;
   private final Cifra cifra;
+  private final String uso;
   private final String id = Cifra.sortearLetras(LETRAS);
   private final byte[] bloco = new byte[BLOCO];
   private int cheio;
   private long posicao;
 
-  SaidaCifrada(OutputStream para, Cifra cifra) throws IOException {
+  /**
+   * @param uso para que serve o conteúdo; só abre quem disser o mesmo
+   */
+  public SaidaCifrada(OutputStream para, Cifra cifra, String uso) throws IOException {
     this.para = new DataOutputStream(para);
     this.cifra = cifra;
+    this.uso = uso;
     this.para.write((MARCA + id).getBytes(StandardCharsets.US_ASCII));
   }
 
-  static String dono(String id, long posicao, boolean ultimo) {
-    return "backup:" + id + ":" + posicao + ":" + ultimo;
+  static String dono(String uso, String id, long posicao, boolean ultimo) {
+    return uso + ":" + id + ":" + posicao + ":" + ultimo;
   }
 
   @Override
@@ -53,15 +57,15 @@ class SaidaCifrada extends OutputStream {
     }
   }
 
-  /** Sem isto a cópia fica sem o último bloco, e não abre. */
-  void terminar() throws IOException {
+  /** Sem isto o arquivo fica sem o último bloco, e não abre. */
+  public void terminar() throws IOException {
     gravar(true);
     para.flush();
   }
 
   private void gravar(boolean ultimo) throws IOException {
     byte[] claro = Arrays.copyOf(bloco, cheio);
-    byte[] c = cifra.cifrar(claro, dono(id, posicao++, ultimo));
+    byte[] c = cifra.cifrar(claro, dono(uso, id, posicao++, ultimo));
     para.writeBoolean(ultimo);
     para.writeInt(c.length);
     para.write(c);

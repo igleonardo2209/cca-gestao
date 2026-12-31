@@ -8,6 +8,7 @@ import br.com.cca.gestao.apoio.ComTurma;
 import br.com.cca.gestao.backups.infra.Cofre;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.Cifra;
+import br.com.cca.gestao.compartilhado.seguranca.EntradaCifrada;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -103,7 +104,9 @@ class BackupsTest extends ComTurma {
       assertThat(c.path("fora")).isEmpty();
       assertThat(new String(dados.readNBytes(5), StandardCharsets.US_ASCII)).isEqualTo("PGDMP");
     }
-    assertThat(cifra.decifrar(Files.readAllBytes(cofre.doArquivo(chave)), chave)).isEqualTo(PDF);
+    assertThat(
+            EntradaCifrada.abrir(cofre.doArquivo(chave), cifra, "arquivo:" + chave).readAllBytes())
+        .isEqualTo(PDF);
     assertThat(naPastaDoBanco()).noneMatch(p -> p.toString().endsWith(".parcial"));
     assertThat(contar("auditoria WHERE registro_tipo = 'backup'")).isEqualTo(1);
   }

@@ -392,6 +392,7 @@ class LgpdTest extends ComNotas {
                 .list())
         .containsExactlyInAnyOrder(
             "aluno_responsavel",
+            "pedido_livro",
             "percurso",
             "nivelamento",
             "anotacao",

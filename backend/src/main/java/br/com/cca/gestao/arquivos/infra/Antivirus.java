@@ -1,7 +1,9 @@
 package br.com.cca.gestao.arquivos.infra;
 
+import java.io.ByteArrayInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -22,7 +24,7 @@ public class Antivirus {
   private static final Logger LOG = LoggerFactory.getLogger(Antivirus.class);
   private static final int BLOCO = 64 * 1024;
   private static final int CONECTAR_MS = 3_000;
-  private static final int RESPONDER_MS = 30_000;
+  private static final int RESPONDER_MS = 120_000;
   private static final int MAX_RESPOSTA = 1_024;
 
   private final String maquina;
@@ -42,16 +44,20 @@ public class Antivirus {
   }
 
   public Resultado conferir(byte[] conteudo) {
+    return conferir(new ByteArrayInputStream(conteudo));
+  }
+
+  public Resultado conferir(InputStream conteudo) {
     if (maquina == null) return Resultado.LIMPO;
     try (Socket s = new Socket()) {
       s.connect(new InetSocketAddress(maquina, porta), CONECTAR_MS);
       s.setSoTimeout(RESPONDER_MS);
       DataOutputStream envio = new DataOutputStream(s.getOutputStream());
       envio.write("zINSTREAM\0".getBytes(StandardCharsets.US_ASCII));
-      for (int i = 0; i < conteudo.length; i += BLOCO) {
-        int n = Math.min(BLOCO, conteudo.length - i);
+      byte[] b = new byte[BLOCO];
+      for (int n = conteudo.read(b); n > 0; n = conteudo.read(b)) {
         envio.writeInt(n);
-        envio.write(conteudo, i, n);
+        envio.write(b, 0, n);
       }
       envio.writeInt(0);
       envio.flush();

@@ -1,6 +1,9 @@
 package br.com.cca.gestao.backups.infra;
 
+import br.com.cca.gestao.arquivos.aplicacao.ArquivosGuardados;
 import br.com.cca.gestao.compartilhado.seguranca.Cifra;
+import br.com.cca.gestao.compartilhado.seguranca.EntradaCifrada;
+import br.com.cca.gestao.compartilhado.seguranca.SaidaCifrada;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.FileOutputStream;
@@ -8,7 +11,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
@@ -41,6 +43,7 @@ public class Cofre {
    */
   public record Copia(long tamanho, String hash) {}
 
+  private static final String USO = "backup";
   private static final Pattern NOME = Pattern.compile("cca-[0-9]{8}-[0-9]{9}-[a-z2-9]{4}\\.bkp");
   private static final Pattern CHAVE = Pattern.compile("[a-z2-9]{32}");
 
@@ -70,7 +73,7 @@ public class Cofre {
     try {
       byte[] escrito;
       try (FileOutputStream f = new FileOutputStream(parcial.toFile())) {
-        SaidaCifrada cifrada = new SaidaCifrada(new BufferedOutputStream(f), cifra);
+        SaidaCifrada cifrada = new SaidaCifrada(new BufferedOutputStream(f), cifra, USO);
         DigestOutputStream claro = new DigestOutputStream(cifrada, sha256());
         conteudo.escrever(claro);
         cifrada.terminar();
@@ -89,7 +92,7 @@ public class Cofre {
     DigestInputStream cifrado =
         new DigestInputStream(new BufferedInputStream(Files.newInputStream(arquivo)), sha256());
     try (DigestInputStream claro =
-        new DigestInputStream(new EntradaCifrada(cifrado, cifra), sha256())) {
+        new DigestInputStream(new EntradaCifrada(cifrado, cifra, USO), sha256())) {
       claro.transferTo(OutputStream.nullOutputStream());
       if (!Arrays.equals(claro.getMessageDigest().digest(), escrito))
         throw new IOException("a cópia lida do disco é diferente da gravada");
@@ -99,7 +102,7 @@ public class Cofre {
   }
 
   public InputStream abrir(String nome) throws IOException {
-    return new EntradaCifrada(new BufferedInputStream(Files.newInputStream(doBanco(nome))), cifra);
+    return EntradaCifrada.abrir(doBanco(nome), cifra, USO);
   }
 
   /** Pelo nome, que começa com a data: serve também quando o banco se perdeu. */
@@ -110,12 +113,7 @@ public class Cofre {
   }
 
   public boolean abre(String chave) throws IOException {
-    try {
-      cifra.decifrar(Files.readAllBytes(doArquivo(chave)), chave);
-      return true;
-    } catch (NoSuchFileException | IllegalStateException e) {
-      return false;
-    }
+    return EntradaCifrada.confere(doArquivo(chave), cifra, ArquivosGuardados.uso(chave));
   }
 
   public void exigirVazia(Path destino) throws IOException {

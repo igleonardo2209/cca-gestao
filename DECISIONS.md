@@ -932,4 +932,16 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O pedido guarda só o que vale para o tipo. Turma, só as que a pessoa alcança. Páginas aceitas como "1, 3, 5-8" ou "5 a 8".
 - **Texto livre:** assunto, detalhe e mensagens não vão para a auditoria, que não se apaga. Ela registra quem mudou, quando e a situação.
 - **LGPD:** a cópia dos dados da equipe traz os pedidos feitos pela pessoa. Ao anonimizar um aluno, o nome dele escrito por inteiro nos pedidos é trocado, e os avisos daquele pedido saem. Nome escrito pela metade ou com erro não é encontrado: o texto não tem ligação com o cadastro.
-- **Falta ligar:** dizer se o PDF da prova ou do livro já está no sistema, com o gerador de documentos; o aviso chegar sem esperar a próxima consulta, e a lista em partes quando houver anos de pedidos (Fase 7).
+- O pedido mostra se o PDF da prova ou do livro já está no sistema (D118).
+- **Falta ligar:** o aviso chegar sem esperar a próxima consulta, e a lista em partes quando houver anos de pedidos (Fase 7).
+
+### D118 — Gerador de documentos e PDFs no servidor
+- Valem as regras das D71, D87 e D88, conferidas pelo servidor. Quem edita materiais envia, troca, numera e remove; quem usa o gerador, professores inclusive, só abre e imprime.
+- **Até 100 MB, em pedaços:** o PDF é lido direto da rede, cifrado em blocos e gravado aos poucos, sem ficar inteiro na memória nem em cópia temporária legível. Todos os arquivos guardados passaram a usar esse formato, o mesmo dos backups. Os outros envios continuam com o limite de 10 MB.
+- Só entra depois de conferidos o nome, o conteúdo, o tamanho e o antivírus. Recusado ou interrompido, não deixa pedaço no disco; se o servidor cair no meio, a sobra sai em um dia.
+- A prova só entra em lacuna que o boletim do livro tem hoje. Pippa and Pop não tem prova: não aceita PDF nem pedido de impressão de prova. Prova que saiu do boletim continua guardada até alguém remover.
+- A auditoria registra quem enviou, trocou, numerou, removeu e abriu cada PDF.
+- Materiais pedidos são vistos por toda a equipe. O pedido de livro leva nome de aluno: o professor só vê e só faz para alunos das próprias turmas. Apaga ou muda quem escreveu, ou quem alcança a escola inteira.
+- **LGPD:** os pedidos de livro entram na cópia dos dados do aluno e são apagados na anonimização.
+- O calendário para imprimir leva só eventos da escola inteira, sem prazos nem reunião pedagógica.
+- **Fase 9:** o antivírus vem com limite próprio de tamanho. Precisa aceitar 100 MB (`StreamMaxLength`, `MaxScanSize` e `MaxFileSize`), senão o envio de livro grande é recusado.

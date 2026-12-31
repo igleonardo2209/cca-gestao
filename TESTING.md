@@ -17,7 +17,7 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe (31/12/2026, `4a30bb9`), com a escolha no fim das coleções infantis (D113): 540 testes das regras, 659 no Chrome (1 pulado), 77 no Safari e 352 no servidor, sem falhas.
+Última versão publicada no link da equipe (31/12/2026, `9dc619a`), com a opção de mostrar a idade nos painéis da TV (D116): 541 testes das regras, 662 no Chrome (1 pulado), 77 no Safari e 377 no servidor, sem falhas.
 
 Versão anterior publicada no link da equipe (30/12/2026, `efa642a`), em que professor com substituição marcada não pode ser desativado (D98): 534 testes das regras, 656 no Chrome (1 pulado) e a bateria do Safari, sem falhas.
 
@@ -315,7 +315,7 @@ Cobre entrada, bloqueio com tentativas simultâneas, sessões, duas etapas (exem
 
 Roda em três processos, cada um com o próprio banco, em pouco mais de um minuto.
 
-Em 31/12/2026, 540 testes das regras das telas e 377 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
+Em 31/12/2026, 541 testes das regras das telas e 406 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
 
 Notas e fechamento: os pontos e o mínimo dos 20 livros contra a tabela da escola, unidade por unidade no Espacio Joven; limites de 59,99 e 60 e de 15,99 e 16; recuperação menor, maior e desfeita; critério sem nota; nota pelas tarefas; transferência no meio do livro; entrada atrasada; três pessoas na mesma nota ao mesmo tempo; acesso à turma de outro professor; etapas por cargo; reprovado, turma inteira reprovada, último livro e correção depois de confirmado.
 
@@ -350,3 +350,7 @@ Prova fora dos testes: o programa empacotado, num PostgreSQL 16 novo criado por 
 Conferências feitas uma vez, em 31/12/2026, fora da bateria: o servidor conversou com um ClamAV de verdade, que aprovou um arquivo limpo e um de 10 MB e barrou o arquivo padrão de teste de antivírus; 20.000 provas sorteadas (70.029 critérios) calculadas pelas telas e pelo servidor, sem nenhuma diferença; e 50 turmas com 1.000 alunos e 40.080 notas no ambiente de testes, com o painel de notas em 0,4 a 0,5 segundo (1,4 na primeira vez) e a grade de uma turma em 0,1. Também com 50 turmas, 1.000 alunos e 80.160 presenças, sem notas, o sino respondeu em 0,5 a 0,9 segundo quando confere tudo e em 0,02 nas outras consultas. Com 5.000 documentos emitidos, a lista (os 500 mais recentes) respondeu em menos de 0,1 segundo, e uma emissão também. Com 1.000 alunos, 80.000 presenças e 40.000 notas, cada um dos 16 relatórios respondeu em menos de 0,8 segundo; o maior, com as 40.000 notas, tem 10 MB. Com os mesmos dados e 50.000 linhas de histórico, o dashboard da direção respondeu em cerca de 0,6 segundo (1 segundo na primeira vez), os gráficos em 0,4 e a busca em 0,03. O teste de carga completo é da Fase 8.
 
 Em 28/12/2026, o servidor empacotado também foi usado pelas telas de produção no Chromium: primeira entrada, troca de senha, usuários, permissões, segurança e conta. As demais telas ainda não têm rota no servidor.
+
+Solicitações: quem vê, quem assume e quem recebe o aviso; disputa pelo mesmo pedido; motivo obrigatório na recusa; páginas e provas que existem; nome de aluno trocado na anonimização.
+
+Gerador e PDFs: livro de 30 MB que volta igual, mais de 100 MB recusado, programa disfarçado, vírus e antivírus fora do ar sem deixar pedaço no disco; conteúdo ilegível no disco; troca que apaga o anterior; prova só na lacuna do boletim e a que saiu dele ainda removível; professor que abre e não envia; entrada na cópia de segurança; pedidos de livro só dos alunos das próprias turmas, na cópia e na anonimização da LGPD. Não foi testado com o ClamAV de verdade nem com o PDF real de um livro.

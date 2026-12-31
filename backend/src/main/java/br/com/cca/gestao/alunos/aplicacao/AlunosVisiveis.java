@@ -28,7 +28,8 @@ public class AlunosVisiveis {
       String nome,
       LocalDate nascimento,
       LocalDate entrada,
-      Aluno.Situacao situacao) {
+      Aluno.Situacao situacao,
+      boolean anonimizado) {
     public boolean ativo() {
       return situacao == Aluno.Situacao.ATIVO;
     }

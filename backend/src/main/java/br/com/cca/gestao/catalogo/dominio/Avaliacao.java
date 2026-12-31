@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
@@ -23,6 +24,8 @@ public record Avaliacao(
     List<Criterio> criterios,
     List<List<Valor>> porProva) {
   public static final int MAX_UNIDADES = 60;
+  private static final Pattern PROVA =
+      Pattern.compile("prova|escrita|oral", Pattern.CASE_INSENSITIVE);
   private static final BigDecimal CEM = BigDecimal.valueOf(100);
 
   /**
@@ -74,6 +77,11 @@ public record Avaliacao(
   }
 
   /** As unidades de cada prova: 1-2, 3-4 … 15-16. */
+  /** Sem critério de prova, as divisões do boletim são só lacunas de nota. */
+  public boolean temProva() {
+    return criterios.stream().anyMatch(c -> PROVA.matcher(c.nome()).find());
+  }
+
   public List<String> nomesDasProvas() {
     return IntStream.range(0, provas())
         .mapToObj(i -> {

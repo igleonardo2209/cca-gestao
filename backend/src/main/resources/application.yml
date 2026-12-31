@@ -32,6 +32,8 @@ spring:
     max-request-size: 11MB
     # Fica na memória: em disco, a cópia temporária estaria sem cifra.
     file-size-threshold: 11MB
+    # Só lê o formulário quando a rota pede: o PDF de um livro é lido em pedaços, direto da rede.
+    resolve-lazily: true
   web.resources.add-mappings: false
   web.error.include-message: never
 server:

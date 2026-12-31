@@ -30,7 +30,14 @@ public class Catalogo {
       boolean disponivel,
       Integer paginas,
       Long proximoId,
-      boolean infantil) {}
+      boolean infantil) {
+    /** O que ocupa o lugar do livro na turma que ainda não escolheu o seu. */
+    public boolean aDefinir() {
+      return nome.equals(A_DEFINIR);
+    }
+  }
+
+  public static final String A_DEFINIR = "Livro a definir";
 
   public record IdiomaResumo(long id, String nome, List<String> niveis) {}
 
@@ -64,10 +71,13 @@ public class Catalogo {
         .map(EsquemaAvaliacao::id);
   }
 
-  /** As provas que cada livro tem hoje. Livro sem avaliação ativa não aparece. */
+  /** As provas que cada livro tem hoje; vazio no que é avaliado sem prova. */
   public Map<Long, List<String>> provasEmUso() {
     return esquemas.findBySituacao(EsquemaAvaliacao.Situacao.ATIVO).stream()
-        .collect(Collectors.toMap(EsquemaAvaliacao::livroId, e -> e.avaliacao().nomesDasProvas()));
+        .collect(
+            Collectors.toMap(
+                EsquemaAvaliacao::livroId,
+                e -> e.avaliacao().temProva() ? e.avaliacao().nomesDasProvas() : List.of()));
   }
 
   /** As provas de uma versão da avaliação, pelas unidades de cada uma. */
