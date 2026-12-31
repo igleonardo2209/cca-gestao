@@ -681,3 +681,8 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Pedido da escola em 30/12/2026: o tutorial explica o CCA Champions e todas as funcionalidades. Assuntos novos: Livros e provas, Thematic Class, Conversation Club, CCA Champions e Painéis da TV. Dashboard, pessoas, notas, dia a dia, documentos e administração ganharam passos.
 - O passeio completo ficou longo (67 passos na secretaria), por isso a abertura continua oferecendo cada assunto separado, e dá para sair a qualquer momento.
 - Cada cargo vê só os passos do que pode usar. Um teste confere que toda tela do menu tem ao menos um passo em cada cargo: tela nova sem explicação faz o teste falhar.
+
+### D103 — Fotos de pessoas e intercâmbio no site
+- O repositório é público: enviar uma foto já é publicá-la. Foto de pessoa só é enviada depois que a escola confirma a autorização de quem aparece; de criança, a do responsável, por escrito.
+- As fotos vão sem os dados do aparelho e do local, e sem nome na página.
+- O texto do CCA Abroad só diz o que a escola informou: a parceria com a Egali Intercâmbio e os destinos das camisetas (Canadá e Santiago). Datas, duração, valores e exigências ficam para a conversa.

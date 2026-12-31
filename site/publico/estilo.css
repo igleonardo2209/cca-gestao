@@ -644,7 +644,7 @@ legend {
 .curso {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto;
   column-gap: 16px;
   overflow: hidden;
@@ -658,18 +658,28 @@ legend {
   padding: 40px 0 28px 40px;
 }
 .curso > img {
-  align-self: end;
-  justify-self: center;
-  width: 230px;
+  align-self: center;
+  width: 210px;
+  margin: 32px 32px 32px 0;
+  border: 4px solid #fff;
+  border-radius: 20px;
 }
 .criancas {
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1.3fr) 280px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   background: var(--logo);
   color: #fff;
 }
 .criancas > img {
-  width: 270px;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  max-height: 460px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 30%;
 }
 .adultos {
   --foco: #fff;
@@ -1011,6 +1021,60 @@ legend {
 .tematica li:nth-child(2),
 .tematica li:nth-child(3) {
   background: var(--vermelho);
+}
+
+.equipe-cca {
+  background: var(--ceu);
+}
+.equipe-cca img {
+  width: 100%;
+  border-radius: 28px;
+}
+
+.abroad {
+  --foco: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 40px 72px;
+  align-items: center;
+  background: linear-gradient(#cb0a20, #8f0000);
+  color: #fff;
+}
+.abroad-marca {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  font-size: 1.1875rem;
+  text-align: center;
+}
+.abroad h2 + p {
+  margin-top: 18px;
+  font-size: 1.1875rem;
+}
+.destinos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 32px;
+}
+.destinos li {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--noite);
+}
+.destinos h3,
+.abroad h3 {
+  font-size: 1.375rem;
+}
+.destinos p {
+  margin-top: 6px;
+}
+.etapas {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 30px;
+  padding-left: 1.3em;
+  list-style: decimal;
 }
 
 .diploma {
@@ -1486,6 +1550,7 @@ footer nav a {
   }
   .cursos,
   .descubra,
+  .abroad,
   .duas,
   .perguntas,
   .contato {
@@ -1542,6 +1607,7 @@ footer nav a {
   .basilica {
     transform: translateX(-222px);
   }
+  .destinos,
   .jeitos,
   .jeitos .champions,
   .diploma,
@@ -1557,7 +1623,14 @@ footer nav a {
     padding: 32px 24px 8px;
   }
   .curso > img {
-    width: 200px;
+    justify-self: center;
+    width: 230px;
+    margin: 20px 24px 28px;
+  }
+  .criancas > img {
+    width: 100%;
+    max-height: 340px;
+    margin: 20px 0 0;
   }
   .escadas {
     padding: 24px;
