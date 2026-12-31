@@ -30,6 +30,7 @@
     <script src="niveis.js" defer></script>
     <script src="depoimentos.js" defer></script>
     <script src="site.js" defer></script>
+    <script src="intercambio.js" defer></script>
   </head>
   <body>
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -742,6 +743,10 @@
 
       <section id="intercambio" class="abroad">
         <div class="faixa abroad-topo">
+          <svg class="voo" viewBox="0 0 420 150" aria-hidden="true">
+            <path class="voo-rota" d="M6 132C110 18 270 6 414 74" />
+            <image class="voo-aviao" href="arte/aviao.svg" x="-42" y="-24" width="84" height="38" />
+          </svg>
           <div class="abroad-texto">
             <img
               class="abroad-marca"
@@ -866,9 +871,31 @@
               <figcaption><strong>Santiago, Chile</strong> Espanhol para estrangeiros</figcaption>
             </figure>
           </div>
-          <div id="depoimentos" hidden>
-            <h3>Quem foi conta como foi</h3>
-            <ul class="relatos"></ul>
+        </div>
+        <div id="depoimentos" class="faixa" hidden>
+          <div class="palco-foto">
+            <img
+              src="fotos/londres-certificado.webp"
+              data-foto="londres-certificado"
+              width="1200"
+              height="850"
+              alt=""
+              loading="lazy"
+            />
+            <img
+              src="fotos/santiago-certificado.webp"
+              data-foto="santiago-certificado"
+              width="1200"
+              height="850"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+          <div class="palco-texto">
+            <h2>Quem foi conta como foi</h2>
+            <ul class="falas"></ul>
+            <div class="nomes" role="group" aria-label="Escolher depoimento"></div>
+            <button class="pausa" type="button">Pausar</button>
           </div>
         </div>
       </section>

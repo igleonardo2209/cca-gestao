@@ -25,6 +25,12 @@ const servidor = http.createServer((q, r) => {
       );
   if (nome === '/contato.js')
     return r.writeHead(200, { 'content-type': 'text/javascript' }).end('window.CCA_CONTATO={}');
+  if (nome === '/depoimentos.js')
+    return r
+      .writeHead(200, { 'content-type': 'text/javascript' })
+      .end(
+        "window.CCA_DEPOIMENTOS=[{nome:'Teste',viagem:'Londres',texto:'Primeiro texto'},{nome:'Outro',viagem:'Santiago',texto:'Segundo texto'}]",
+      );
   const arquivo = path.join(raiz, nome === '/' ? 'index.html' : nome);
   if (!arquivo.startsWith(raiz) || !fs.existsSync(arquivo)) return r.writeHead(404).end();
   r.writeHead(200, { 'content-type': TIPO[path.extname(arquivo).slice(1)] }).end(
@@ -107,6 +113,18 @@ const servidor = http.createServer((q, r) => {
       const src = await nav.executeScript('return window.sons.at(-1)');
       conferir(src.endsWith('-lento.mp3') === (modo === 'lento'), `som ${modo}: ${src}`);
     }
+    await tocar('.nomes button:nth-child(2)');
+    await espera(1500);
+    conferir(
+      (await css('.falas .vez').getText()).replace(/\s+/g, ' ').includes('Segundo texto Outro'),
+      'o depoimento não trocou',
+    );
+    if (process.argv[2])
+      fs.writeFileSync(
+        `${process.argv[2]}/depoimento-iphone.png`,
+        await nav.takeScreenshot(),
+        'base64',
+      );
     await tocar('#mensagem button');
     conferir(await css('#erro-nome').isDisplayed(), 'aceitou sem nome');
     await css('#nome').sendKeys('Pessoa Exemplo');

@@ -108,17 +108,56 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         t + 'parte dos depoimentos não acompanha o arquivo',
       );
       const outra = await ctx.newPage();
+      outra.on('pageerror', (e) => erros.push(t + e.message));
+      outra.on('console', (m) => m.type() === 'error' && erros.push(t + m.text()));
       await outra.route('**/depoimentos.js', (r) =>
         r.fulfill({
           contentType: 'text/javascript',
-          body: "window.CCA_DEPOIMENTOS=[{nome:'Teste',viagem:'Londres',texto:'<b>Texto</b> de teste'}]",
+          body: "window.CCA_DEPOIMENTOS=[{nome:'Teste',viagem:'Londres',texto:'<b>Texto</b> de teste'},{nome:'Outro',viagem:'Santiago',texto:'Segundo texto'}]",
         }),
       );
       await outra.goto(url);
+      const vez = async () =>
+        (await outra.locator('.falas .vez').innerText()).replace(/\s+/g, ' ').trim();
+      const foto = () => outra.locator('.palco-foto .vez').getAttribute('data-foto');
       conferir(
-        (await outra.locator('#depoimentos li').innerText()).startsWith('<b>Texto</b> de teste') &&
-          (await outra.evaluate(() => document.documentElement.scrollWidth <= innerWidth)),
+        (await vez()) === '<b>Texto</b> de teste Teste Londres',
         t + 'depoimento não apareceu como foi escrito',
+      );
+      await outra.locator('#depoimentos').scrollIntoViewIfNeeded();
+      const barra = () =>
+        outra
+          .locator('.nomes .vez i')
+          .evaluate((e) => e.getAnimations().map((a) => a.playState)[0]);
+      await outra.locator('.palco-texto').scrollIntoViewIfNeeded();
+      await outra.waitForFunction(() => document.querySelector('.na-tela'));
+      conferir((await barra()) === 'running', t + 'os depoimentos não andam sozinhos');
+      // Adianta o relógio da barra em vez de esperar os segundos dela.
+      await outra
+        .locator('.nomes .vez i')
+        .evaluate((e) => e.getAnimations().forEach((a) => a.finish()));
+      await outra.waitForFunction(() =>
+        document.querySelector('.falas li:nth-child(2)').classList.contains('vez'),
+      );
+      conferir((await foto()) === 'santiago-certificado', t + 'a foto não acompanhou a viagem');
+      await outra.getByRole('button', { name: 'Teste' }).click();
+      conferir((await vez()).endsWith('Teste Londres'), t + 'o nome não abriu o depoimento');
+      conferir(
+        !(await barra()) && (await outra.locator('.pausa').innerText()) === 'Continuar',
+        t + 'escolher um depoimento não parou a troca',
+      );
+      await outra.waitForTimeout(1200);
+      conferir(
+        await outra.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        t + 'depoimentos passam da largura',
+      );
+      await outra.emulateMedia({ reducedMotion: 'reduce' });
+      await outra.reload();
+      conferir(
+        !(await outra.locator('.pausa').isVisible()) &&
+          !(await outra.locator('.entra').count()) &&
+          !(await barra()),
+        t + 'movimento para quem pediu para reduzir',
       );
       await outra.close();
       const sons = await p.locator('.ouvir').evaluateAll((l) => l.map((b) => b.dataset.som));

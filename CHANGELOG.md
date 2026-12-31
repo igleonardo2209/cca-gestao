@@ -4,7 +4,8 @@
 
 ### Site: quem já fez intercâmbio
 - Parte do CCA Abroad redesenhada, com as fotos dos grupos em Londres e em Santiago e os certificados recebidos lá.
-- Lugar pronto para depoimentos (`depoimentos.js`). Só aparece quando houver texto escrito por quem viajou.
+- Fotos, etapas e avião entram com movimento ao rolar a página.
+- Palco dos depoimentos (`depoimentos.js`): um por vez, com o texto surgindo aos poucos, a foto da viagem e botão de pausar. Só aparece quando houver texto escrito por quem viajou.
 
 ### Site: equipe e intercâmbio
 - Fotos da escola no lugar de três desenhos: as pessoas foram recortadas do fundo e aparecem dentro dos cartões dos cursos. A foto da equipe ocupa a largura da página e se funde às cores do site.

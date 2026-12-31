@@ -694,3 +694,4 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Os depoimentos ficam em `site/publico/depoimentos.js`, só com o primeiro nome. Sem nenhum, a parte não aparece na página.
 - Nos certificados das fotos, a linha com o nome completo foi desfocada. As pessoas não foram alteradas.
 - Valem as regras da D103: as fotos só são enviadas ao repositório depois da autorização de quem aparece.
+- Os depoimentos trocam sozinhos, param quando a pessoa escolhe um nome ou toca em Pausar e só andam enquanto estão na tela. Quem pede menos movimento no aparelho vê tudo parado.
