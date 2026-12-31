@@ -1064,4 +1064,4 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Idioma:** o do curso. O de espanhol sai todo em espanhol, inclusive o nome do nível, e só nele a logo diz "Language School" (`logo-papel-es.webp`, letra Rokkitt). Se a escola trocar a logo geral, a do espanhol precisa ser trocada à parte.
 - **Livros infantis com CEFR**, iguais aos do site: Pippa and Pop, Pre-A1; Guess What I, Pre-A1, II e III, A1; Global Changer Starter, Pre-A1, I, A1, II, A2. Onde a editora dá uma faixa (Pre-A1 a A1), vale o começo dela, para o certificado não atestar mais do que o livro garante. A direção muda o nível em Materiais didáticos.
 - Apagar os dados de uma pessoa (LGPD) apaga também o nome guardado no certificado.
-- **A confirmar com a escola:** o modelo recebido cita meio livro ("Passages 1A"). O sistema conclui o Passages 1 inteiro; para meio livro, a direção digita.
+- **Um certificado por livro finalizado**, confirmado pela escola em 31/12/2026. O "Passages 1A" do modelo recebido foi um caso isolado; se houver outro, a direção digita.
