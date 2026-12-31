@@ -166,7 +166,7 @@
   },
   "formandos": {
     "pergunta": "How do I see students who are graduating or have graduated?",
-    "dica": "Under Graduation, choose Graduating, for those on the last book of the course, or Graduated, for those who finished. Classes has the same filter.",
+    "dica": "Under Status, choose Graduating, for those on the last book of the course, or Graduated, for those who finished. Classes has the same filter.",
     "palavras": "graduate graduation finish last book complete"
   },
   "aluno_saiu": {

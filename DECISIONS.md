@@ -1079,7 +1079,7 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 
 ### D134 — Formandos e formados
 
-- Pedido da escola em 31/12/2026: filtro na própria tela de Alunos e na de Turmas. Ninguém marca nada à mão.
+- Pedido da escola em 31/12/2026: filtro na própria tela de Alunos e na de Turmas. Fica dentro de Situação, não em um campo à parte. Ninguém marca nada à mão.
 - **Formando:** aluno ativo cursando o último livro da sequência, o que não tem seguinte. Hoje, Passages 2 e Espacio Joven B1.2. **Formado:** quem concluiu esse livro com aprovação.
 - **Turma formanda:** ativa, no último livro. **Turma formada:** encerrada depois de fechar um livro sem seguinte, com alguém aprovado. Encerrar sem resultado, ou em um livro com seguinte, não conta.
 - O último livro infantil não faz formandos, porque a turma pode seguir para outra coleção (D113). Se a direção encerra o curso ali, os aprovados ficam como formados.

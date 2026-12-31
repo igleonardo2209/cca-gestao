@@ -1513,13 +1513,13 @@ T['formandos: filtro em alunos e em turmas'] = async (f) => {
     for(const a of b.alunos)for(const p of a.percursos)if(ids.includes(a.id)&&p.idioma==='Inglês')p.livroId=6;
     localStorage.CCA_API_SIMULADA=JSON.stringify(b)`);
   await f.ir('/alunos');
-  await f.escolher('Formatura', 'Formandos');
+  await f.escolher('Situação', 'Formandos');
   await f.achar('texto', 'Resultados: 4');
   await f.ok('alunos formandos');
   await f.ir('/turmas');
-  await f.escolher('Formatura', 'Formandas');
+  await f.escolher('Situação', 'Formandas');
   await f.achar('texto', 'Resultados: 1');
   await f.ok('turmas formandas');
-  await f.escolher('Formatura', 'Formadas');
+  await f.escolher('Situação', 'Formadas');
   await f.achar('texto', 'Resultados: 0');
 };

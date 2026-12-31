@@ -166,7 +166,7 @@
   },
   "formandos": {
     "pergunta": "¿Cómo ver a los alumnos que están por graduarse o ya se graduaron?",
-    "dica": "En Graduación, elija Por graduarse, quien está en el último libro del curso, o Graduados, quien ya terminó. El mismo filtro está en Grupos.",
+    "dica": "En Situación, elija Por graduarse, quien está en el último libro del curso, o Graduados, quien ya terminó. El mismo filtro está en Grupos.",
     "palavras": "graduación graduados terminar último libro concluir"
   },
   "aluno_saiu": {
