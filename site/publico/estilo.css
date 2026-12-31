@@ -97,7 +97,10 @@ h2 {
   font-weight: 400;
   line-height: 1.12;
 }
-.titulo h2::after {
+:is(.titulo, .escola-chamada, .abroad-chamada) h2::after,
+.diploma > div > h2::after,
+.perguntas > div > h2::after,
+.duas > div > h2::after {
   content: '';
   display: block;
   width: 132px;
@@ -644,61 +647,71 @@ legend {
 .curso {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr auto;
-  column-gap: 16px;
+  /* Os dois cartões de baixo dividem as mesmas linhas, para texto e livros ficarem alinhados. */
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   overflow: hidden;
   border-radius: 28px;
 }
+/* A foto ocupa o alto do cartão e o texto sobe sobre ela pela curva da marca. */
+.curso > img {
+  order: -1;
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  object-position: 50% 0;
+}
 .curso .texto {
+  --subida: clamp(28px, 4vw, 54px);
+  position: relative;
   display: grid;
   gap: 16px;
-  align-content: center;
+  align-content: start;
   justify-items: start;
-  padding: 40px 8px 28px 40px;
+  margin-top: calc(-1 * var(--subida));
+  padding: calc(var(--subida) + 14px) 40px 36px;
+  background: var(--painel);
+  mask:
+    url(arte/curva.svg) 0 0 / 100% var(--subida) no-repeat,
+    linear-gradient(#000, #000) 0 calc(var(--subida) - 1px) / 100% 100% no-repeat;
 }
-/* A pessoa fica apoiada na faixa dos livros, diante do disco da capa. */
-.curso > img {
-  position: relative;
-  align-self: end;
-  width: 256px;
-  margin-top: 40px;
-}
-.curso::before {
-  content: '';
-  position: absolute;
-  right: -26px;
-  top: 72px;
-  width: 296px;
-  aspect-ratio: 1;
-  border: 8px solid #fff;
-  border-radius: 50%;
-  background: linear-gradient(#fa0409, #a80000);
-}
-.curso .texto {
-  position: relative;
+.curso .texto h3 {
+  font-size: clamp(1.75rem, 2.8vw, 2.375rem);
 }
 .criancas {
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-row: auto;
+  grid-template-rows: 1fr auto;
   background: var(--logo);
   color: #fff;
 }
-.criancas > img {
-  justify-self: end;
-  width: 100%;
-  max-width: 540px;
+.criancas .texto {
+  align-content: center;
   margin: 0;
+  padding: 40px 8px 40px 40px;
+  background: none;
+  font-size: 1.1875rem;
+  mask: none;
 }
-.criancas::before {
-  display: none;
+.criancas .texto h3 {
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+}
+.criancas > img {
+  order: 0;
+  /* Reserva o espaço antes de a foto carregar; sem isso o menu para no lugar errado. */
+  aspect-ratio: 941 / 868;
+  align-self: end;
 }
 .adultos {
   --foco: #fff;
+  --painel: var(--azul);
   color: #fff;
-  background: var(--noturno);
+  background: var(--azul);
 }
 .espanhol {
+  --painel: #dbe2f1;
   background: #dbe2f1;
   color: var(--tinta);
 }
@@ -1377,12 +1390,129 @@ legend {
   }
 }
 
-/* Entradas ao rolar a página. */
+/* Entre uma parte e outra, a mesma curva: a parte de baixo sobe e é recortada por ela. */
+.curvada {
+  --subida: clamp(28px, 5vw, 76px);
+  position: relative;
+  margin-top: calc(-1 * var(--subida));
+  mask:
+    url(arte/curva.svg) 0 0 / 100% var(--subida) no-repeat,
+    linear-gradient(#000, #000) 0 calc(var(--subida) - 1px) / 100% 100% no-repeat;
+}
+.faixa.curvada {
+  padding-top: calc(clamp(64px, 8vw, 120px) + var(--subida) * 0.7);
+}
+
+/* Movimento (D137). Um só jeito de entrar: títulos se revelam, o resto sobe. --i é a vez de cada peça. */
+:root {
+  --suave-saida: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
 .entra:not(.chegou, .abroad-topo) {
   opacity: 0;
 }
+.chegou {
+  animation: sobe 0.8s calc(var(--i, 0) * 90ms) var(--suave-saida) backwards;
+}
+:is(h2, h3).chegou {
+  animation-name: revela;
+}
+h2.chegou::after {
+  animation: estica 0.7s calc(var(--i, 0) * 90ms + 0.35s) var(--suave-saida) backwards;
+  transform-origin: left;
+}
+/* Estas não entram inteiras: quem se move são as partes delas. */
+:is(.passeio, .abroad-topo, .escada, .barras, .passos).chegou {
+  animation: none;
+}
 .abroad-topo.chegou .abroad-ponte {
-  animation: aproxima 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: aproxima 2.4s var(--suave-saida) backwards;
+}
+.equipe-cca > img.chegou {
+  animation: aproxima 1.6s var(--suave-saida) backwards;
+}
+.curso.chegou > img {
+  animation: aproxima 1.4s calc(var(--i, 0) * 90ms + 0.15s) var(--suave-saida) backwards;
+}
+.escada.chegou li {
+  animation: degrau 0.6s calc(var(--i, 0) * 90ms + var(--n, 0) * 90ms + 0.2s) var(--suave-saida)
+    backwards;
+}
+:is(.escada, .barras) li:nth-child(2) {
+  --n: 1;
+}
+:is(.escada, .barras) li:nth-child(3) {
+  --n: 2;
+}
+:is(.escada, .barras) li:nth-child(4) {
+  --n: 3;
+}
+:is(.escada, .barras) li:nth-child(5) {
+  --n: 4;
+}
+.barras.chegou .barra {
+  animation: estica 1s calc(var(--n, 0) * 110ms + 0.3s) var(--suave-saida) backwards;
+  transform-origin: left;
+}
+.clube.chegou .conversa span,
+.tematica.chegou li {
+  animation: cresce 0.5s calc(var(--n, 0) * 0.22s + 0.5s) var(--suave-saida) backwards;
+}
+:is(.conversa span, .tematica li):nth-child(2) {
+  --n: 1;
+}
+:is(.conversa span, .tematica li):nth-child(3) {
+  --n: 2;
+}
+.tematica li:nth-child(4) {
+  --n: 3;
+}
+.passos.chegou::before {
+  animation: risca 1.6s 0.2s ease-in-out backwards;
+}
+.passos li.chegou::before {
+  animation: cresce 0.6s calc(var(--i, 0) * 90ms + 0.2s) var(--suave-saida) backwards;
+}
+.aviao-rota.chegou {
+  animation: pousa 2s 0.1s var(--suave-saida) backwards;
+}
+.frase > * {
+  animation: sobe 0.8s calc(var(--n, 0) * 0.12s + 0.1s) var(--suave-saida) backwards;
+}
+.frase > h1 {
+  animation-name: revela;
+}
+.frase > p {
+  --n: 1;
+}
+.frase > .acoes {
+  --n: 2;
+}
+.disco {
+  animation: cresce 0.9s var(--suave-saida) backwards;
+}
+.turma {
+  animation: sobe 0.9s 0.15s var(--suave-saida) backwards;
+}
+#nivel[open] {
+  animation: sobe 0.45s var(--suave-saida);
+}
+#nivel[open]::backdrop {
+  animation: surge-cor 0.3s;
+}
+@keyframes sobe {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@keyframes revela {
+  from {
+    clip-path: inset(0 -5% 100%);
+    transform: translateY(0.7em);
+  }
+  to {
+    clip-path: inset(-20% -5%);
+  }
 }
 @keyframes aproxima {
   from {
@@ -1390,22 +1520,64 @@ legend {
     transform: scale(1.08);
   }
 }
-.etapas .chegou,
-.foto.chegou {
-  animation: sobe 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-.etapas .chegou:nth-child(2),
-.foto.chegou:nth-child(2) {
-  animation-delay: 0.12s;
-}
-.etapas .chegou:nth-child(3),
-.foto.chegou:nth-child(3) {
-  animation-delay: 0.24s;
-}
-@keyframes sobe {
+@keyframes cresce {
   from {
     opacity: 0;
-    transform: translateY(44px);
+    scale: 0.7;
+  }
+}
+@keyframes estica {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes degrau {
+  from {
+    clip-path: inset(100% 0 0);
+    transform: translateY(20px);
+  }
+  to {
+    clip-path: inset(-12px);
+  }
+}
+@keyframes risca {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pousa {
+  from {
+    opacity: 0;
+    transform: translate(-55vw, 60px) rotate(-8deg);
+  }
+}
+@keyframes surge-cor {
+  from {
+    opacity: 0;
+  }
+}
+/* As respostas abrem deslizando onde o navegador sabe fazer isso; nos outros, abrem direto. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s var(--suave-saida),
+      content-visibility 0.35s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+@media print {
+  .entra {
+    opacity: 1 !important;
   }
 }
 
@@ -1432,7 +1604,7 @@ legend {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 72px var(--margem) 72px clamp(32px, 4.5vw, 72px);
+  padding: calc(72px + var(--subida)) var(--margem) 72px clamp(32px, 4.5vw, 72px);
 }
 .palco-texto h3 {
   color: #b9c6e6;
@@ -2014,6 +2186,7 @@ footer nav a {
   }
   .topo nav.aberto {
     display: flex;
+    animation: surge-cor 0.25s;
   }
   .topo nav a:not(.botao) {
     min-height: 54px;
@@ -2226,23 +2399,14 @@ footer nav a {
     grid-template-columns: minmax(0, 1fr);
   }
   .curso .texto {
-    padding: 32px 24px 8px;
+    padding: calc(var(--subida) + 10px) 24px 30px;
   }
-  .curso > img {
-    justify-self: center;
-    width: 308px;
-    margin-top: 20px;
-    padding: 0 26px;
-    background: radial-gradient(circle at 50% 168px, #d2050a 142px, #fff 143px 150px, #0000 151px);
+  .criancas {
+    grid-template-rows: auto auto auto;
   }
-  .curso::before {
-    display: none;
-  }
-  .criancas > img {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: none;
+  .criancas .texto {
+    padding: 34px 24px 6px;
+    font-size: 1.0625rem;
   }
   .escadas {
     padding: 24px;
@@ -2283,7 +2447,10 @@ footer nav a {
   html {
     scroll-behavior: auto;
   }
-  * {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
     transition: none !important;
     animation: none !important;
   }

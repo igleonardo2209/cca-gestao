@@ -696,3 +696,10 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Valem as regras da D103: as fotos só são enviadas ao repositório depois da autorização de quem aparece.
 - Os depoimentos trocam sozinhos, param quando a pessoa escolhe um nome ou toca em Pausar e só andam enquanto estão na tela. Quem pede menos movimento no aparelho vê tudo parado.
 - A escola enviou os cinco primeiros depoimentos e confirmou em 31/12/2026 a autorização das fotos. Os textos estão como foram enviados.
+
+### D137 — Movimento no site de divulgação
+- Um só jeito de entrar para a página inteira: títulos se revelam, o resto sobe, uma vez, quando chega à tela. Movimento próprio só onde ele explica algo: escada dos livros, barras de nota, passos e a rota do avião.
+- As peças ficam na lista de `site/publico/movimento.js`; o desenho do movimento fica no fim do trecho "Movimento" de `estilo.css`. Parte nova na página entra nessa lista.
+- Sem o código, na impressão ou para quem pede menos movimento no aparelho, tudo aparece parado. A capa não espera a rolagem.
+- Entre uma parte e outra vale a classe `curvada`. Todo título de parte tem a linha vermelha.
+- Fotos dos cursos com o fundo real, sem a arte colada nos cantos. As pessoas não foram alteradas.

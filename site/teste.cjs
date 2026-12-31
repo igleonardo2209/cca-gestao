@@ -295,6 +295,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         }, livro);
         conferir(certo, `${t}nível de ${livro}`);
         if (livro === 'Guess What I') {
+          await q.waitForTimeout(600);
           const erros = await q.evaluate(async () =>
             (await window.axe?.run('#nivel'))?.violations.map((v) => v.id),
           );
@@ -420,6 +421,60 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         new URL(nova.url()).searchParams.get('text').startsWith('Olá! Meu nome é Ana & Bia.'),
         t + 'texto do WhatsApp',
       );
+      // Cada peça entra ao chegar à tela, uma vez, sem ficar nada escondido para quem percorre a página.
+      const r = await c2.newPage();
+      await r.goto(url);
+      const total = await r.locator('.entra').count();
+      conferir(total > 60, t + 'peças com movimento: ' + total);
+      conferir(
+        await r.evaluate(() => !document.querySelector('.capa .entra')),
+        t + 'a capa não pode esperar a rolagem',
+      );
+      await r.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+          scrollTo({ top: y, behavior: 'instant' });
+          await new Promise((f) => setTimeout(f, 60));
+        }
+      });
+      await r.waitForTimeout(300);
+      const falta = await r
+        .locator('.entra:not(.chegou)')
+        .evaluateAll((l) => l.filter((e) => e.getClientRects().length).map((e) => e.className));
+      conferir(!falta.length, t + 'ficou escondido: ' + falta);
+      // Foto que ainda não carregou já ocupa o lugar dela: a página não pode crescer depois.
+      const semFoto = await c2.newPage();
+      await semFoto.route('**/*.webp', (x) => x.abort());
+      await semFoto.goto(url);
+      const [alto, certo] = [
+        await semFoto.evaluate(() => document.querySelector('#contato').offsetTop),
+        await r.evaluate(() => document.querySelector('#contato').offsetTop),
+      ];
+      conferir(
+        Math.abs(alto - certo) < 4,
+        `${t}a página muda de altura com as fotos: ${alto} ${certo}`,
+      );
+      await semFoto.close();
+      // Quem pula direto para o fim também encontra tudo o que ficou para trás.
+      await r.reload();
+      await r.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      await r.waitForTimeout(400);
+      await r.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await r.locator('#cursos').scrollIntoViewIfNeeded();
+      await r.waitForTimeout(1800);
+      conferir(
+        (await r.locator('#cursos h2').evaluate((e) => getComputedStyle(e).opacity)) === '1',
+        t + 'título escondido depois de pular',
+      );
+      await r.close();
+      await q.evaluate(() => {
+        document.querySelectorAll('.entra').forEach((e) => e.classList.add('chegou'));
+        document
+          .getAnimations()
+          .filter(
+            (a) => a.animationName !== 'tempo' && a.effect.getTiming().iterations !== Infinity,
+          )
+          .forEach((a) => a.finish());
+      });
       const { violations } = await q.evaluate(() => window.axe.run());
       for (const v of violations) erros.push(`${t}${v.id}: ${v.nodes[0].html.slice(0, 120)}`);
       await c2.close();

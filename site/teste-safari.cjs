@@ -133,6 +133,14 @@ const servidor = http.createServer((q, r) => {
       (await css('#resposta').getText()).includes('Pessoa Exemplo'),
       'mensagem não apareceu',
     );
+    // A leitura confere a página já revelada.
+    await nav.executeScript(() => {
+      document.querySelectorAll('.entra').forEach((e) => e.classList.add('chegou'));
+      document
+        .getAnimations()
+        .filter((a) => a.animationName !== 'tempo' && a.effect.getTiming().iterations !== Infinity)
+        .forEach((a) => a.finish());
+    });
     await nav.executeScript(axe());
     const v = await nav.executeAsyncScript(
       'const f=arguments[0];axe.run().then(r=>f(r.violations.map(x=>x.id+": "+x.nodes[0].html.slice(0,120))))',

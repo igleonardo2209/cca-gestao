@@ -2,6 +2,12 @@
 
 ## Não publicado
 
+### Site: movimento e acabamento da página inteira (D137)
+- Todas as partes entram com o mesmo movimento ao rolar; quem pede menos movimento no aparelho vê tudo parado.
+- A mesma curva suave liga uma parte à outra, e todo título tem a linha vermelha.
+- Cartões dos cursos com as fotos reais, com o fundo delas, no lugar dos recortes.
+- Escadas dos livros, barras de nota, passos, janela do nível, menu e sugestão de curso também se movem.
+
 ### Site: a escola por dentro
 - Passeio pela escola: quatro ambientes de ponta a ponta, com o texto dentro da foto, e o escolhido se abre. No celular, anda com o dedo. Botão que abre o WhatsApp para marcar uma visita.
 

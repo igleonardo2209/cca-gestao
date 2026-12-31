@@ -1,25 +1,6 @@
-// O que se move ao rolar a página (escola e CCA Abroad) e o palco dos depoimentos (D136).
+// O passeio pela escola e o palco dos depoimentos (D136).
 {
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Cada peça entra uma vez, quando chega à tela. Sem este código, tudo aparece parado.
-  const pecas = document.querySelectorAll('.passeio, .abroad-topo, .etapas li, .foto');
-  if (!parado) {
-    const entrada = new IntersectionObserver(
-      (l) => {
-        for (const { isIntersecting, target } of l) {
-          if (!isIntersecting) continue;
-          target.classList.add('chegou');
-          entrada.unobserve(target);
-        }
-      },
-      { threshold: 0.15 },
-    );
-    for (const p of pecas) {
-      p.classList.add('entra');
-      entrada.observe(p);
-    }
-  }
 
   // Passeio pela escola: o ambiente apontado, tocado ou focado se abre.
   const ambientes = [...document.querySelectorAll('.passeio button')];

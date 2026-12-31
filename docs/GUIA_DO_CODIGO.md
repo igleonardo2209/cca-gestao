@@ -53,7 +53,7 @@ frontend/
   scripts/            conferência da produção, lista de emojis, servidor local da demonstração
   demonstracao/       cabeçalhos de segurança do link da equipe
 docs/                 análise, design system, segurança, banco, este guia
-site/                 site de divulgação: publico/ vai ao ar (contato.js tem os dados da escola; horario.js diz se está aberta; niveis.js tem o nível dos livros; depoimentos.js tem os textos de quem fez intercâmbio e intercambio.js os mostra; fotos/ só com autorização, D103); os testes ficam fora dela
+site/                 site de divulgação: publico/ vai ao ar (contato.js tem os dados da escola; horario.js diz se está aberta; niveis.js tem o nível dos livros; depoimentos.js tem os textos de quem fez intercâmbio e intercambio.js os mostra e abre o passeio pela escola; movimento.js faz as peças entrarem ao rolar, D137; fotos/ só com autorização, D103); os testes ficam fora dela
 ```
 
 ## O caminho de um clique
