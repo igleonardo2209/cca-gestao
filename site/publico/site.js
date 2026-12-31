@@ -67,6 +67,20 @@
     id('dados-contato').append(linha);
   }
 
+  // Depoimentos do intercâmbio: a parte só aparece quando há algum.
+  for (const { nome, viagem, texto } of window.CCA_DEPOIMENTOS ?? []) {
+    const relato = document.createElement('li');
+    const fala = document.createElement('blockquote');
+    const quem = document.createElement('p');
+    const forte = document.createElement('strong');
+    fala.textContent = texto;
+    forte.textContent = nome;
+    quem.append(forte, ` ${viagem}`);
+    relato.append(fala, quem);
+    document.querySelector('.relatos').append(relato);
+    id('depoimentos').hidden = false;
+  }
+
   // Portal do colaborador: só um link para a tela de entrada do sistema.
   if (c.sistema) {
     for (const a of document.querySelectorAll('[data-sistema]')) a.href = c.sistema;

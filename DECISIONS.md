@@ -688,3 +688,9 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O texto do CCA Abroad só diz o que a escola informou: a parceria com a Egali Intercâmbio e os destinos das camisetas (Canadá e Santiago). Datas, duração, valores e exigências ficam para a conversa.
 - As fotos só têm o fundo recortado ou esmaecido; as pessoas não são alteradas. Foto nova precisa da largura e da altura certas na página: sem isso, o menu para no lugar errado no Safari.
 - A escola confirmou em 31/12/2026 a autorização de todas as pessoas das fotos atuais, inclusive a dos responsáveis pela criança.
+
+### D136 — Fotos e depoimentos de quem fez intercâmbio
+- Depoimento só entra com o texto escrito pela própria pessoa e com a autorização dela. Não se inventa depoimento, nem como exemplo no ar.
+- Os depoimentos ficam em `site/publico/depoimentos.js`, só com o primeiro nome. Sem nenhum, a parte não aparece na página.
+- Nos certificados das fotos, a linha com o nome completo foi desfocada. As pessoas não foram alteradas.
+- Valem as regras da D103: as fotos só são enviadas ao repositório depois da autorização de quem aparece.

@@ -2,6 +2,10 @@
 
 ## Não publicado
 
+### Site: quem já fez intercâmbio
+- Fotos dos grupos em Londres e em Santiago na parte do CCA Abroad, com os certificados recebidos lá.
+- Lugar pronto para depoimentos (`depoimentos.js`). Só aparece quando houver texto escrito por quem viajou.
+
 ### Site: equipe e intercâmbio
 - Fotos da escola no lugar de três desenhos: as pessoas foram recortadas do fundo e aparecem dentro dos cartões dos cursos. A foto da equipe ocupa a largura da página e se funde às cores do site.
 - Parte nova sobre o CCA Abroad, o intercâmbio em parceria com a Egali Intercâmbio, com destinos, como funciona e botão que abre o WhatsApp com o assunto pronto.

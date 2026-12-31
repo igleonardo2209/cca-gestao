@@ -84,6 +84,43 @@ const conferir = (ok, texto) => ok || erros.push(texto);
           }),
       );
       conferir(abriu, t + 'a proteção do site barrou o áudio');
+      conferir(
+        await p.locator('.viagem img').evaluateAll(async (l) => {
+          for (const i of l) i.loading = 'eager';
+          await Promise.all(l.map((i) => i.decode()));
+          // A medida escrita na página precisa ser a do arquivo, senão o menu para no lugar errado.
+          return (
+            l.length === 7 &&
+            l.every(
+              (i) =>
+                i.naturalWidth === +i.getAttribute('width') &&
+                i.naturalHeight === +i.getAttribute('height') &&
+                i.alt,
+            )
+          );
+        }),
+        t + 'foto do intercâmbio faltando ou com medida errada',
+      );
+      // Sem depoimento, a parte não aparece; com depoimento, o texto entra como texto.
+      conferir(
+        (await p.locator('#depoimentos').isVisible()) ===
+          (await p.evaluate(() => window.CCA_DEPOIMENTOS.length > 0)),
+        t + 'parte dos depoimentos não acompanha o arquivo',
+      );
+      const outra = await ctx.newPage();
+      await outra.route('**/depoimentos.js', (r) =>
+        r.fulfill({
+          contentType: 'text/javascript',
+          body: "window.CCA_DEPOIMENTOS=[{nome:'Teste',viagem:'Londres',texto:'<b>Texto</b> de teste'}]",
+        }),
+      );
+      await outra.goto(url);
+      conferir(
+        (await outra.locator('#depoimentos li').innerText()).startsWith('<b>Texto</b> de teste') &&
+          (await outra.evaluate(() => document.documentElement.scrollWidth <= innerWidth)),
+        t + 'depoimento não apareceu como foi escrito',
+      );
+      await outra.close();
       const sons = await p.locator('.ouvir').evaluateAll((l) => l.map((b) => b.dataset.som));
       conferir(
         sons.length === (await p.locator('.frases [data-som$=".mp3"]').count()) &&
