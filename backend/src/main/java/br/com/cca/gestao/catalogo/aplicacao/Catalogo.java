@@ -1,16 +1,19 @@
 package br.com.cca.gestao.catalogo.aplicacao;
 
+import br.com.cca.gestao.catalogo.dominio.Avaliacao;
 import br.com.cca.gestao.catalogo.dominio.EsquemaAvaliacao;
 import br.com.cca.gestao.catalogo.dominio.Livro;
 import br.com.cca.gestao.catalogo.infra.EsquemaRepository;
 import br.com.cca.gestao.catalogo.infra.IdiomaRepository;
 import br.com.cca.gestao.catalogo.infra.LivroRepository;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +28,8 @@ public class Catalogo {
       String idioma,
       String nivel,
       boolean disponivel,
-      Integer paginas) {}
+      Integer paginas,
+      Long proximoId) {}
 
   public record IdiomaResumo(long id, String nome, List<String> niveis) {}
 
@@ -80,6 +84,53 @@ public class Catalogo {
                         e.avaliacao().criterios().stream().anyMatch(c -> c.tarefas()))));
   }
 
+  /**
+   * @param pontos {@code null} enquanto o professor não divide
+   * @param livre o professor divide, em cada turma, o que sobra da prova
+   */
+  public record CriterioDaProva(
+      String nome, BigDecimal pontos, BigDecimal minimo, boolean livre, boolean tarefas) {}
+
+  /**
+   * As regras de nota de uma versão da avaliação.
+   *
+   * @param provas pelas unidades de cada uma
+   * @param criterios por prova, na ordem do boletim
+   * @param porProva cada prova tem os próprios valores
+   */
+  public record Regras(
+      BigDecimal mediaMinima,
+      List<String> provas,
+      List<List<CriterioDaProva>> criterios,
+      boolean porProva) {}
+
+  public Map<Long, Regras> regras(Collection<Long> esquemas) {
+    return this.esquemas.findAllById(esquemas).stream()
+        .collect(Collectors.toMap(EsquemaAvaliacao::id, e -> regras(e.avaliacao())));
+  }
+
+  private static Regras regras(Avaliacao a) {
+    return new Regras(
+        a.mediaMinima(),
+        a.nomesDasProvas(),
+        IntStream.range(0, a.provas())
+            .mapToObj(p ->
+                IntStream.range(0, a.criterios().size())
+                    .mapToObj(i -> {
+                      var c = a.criterios().get(i);
+                      var v = a.porProva() == null ? null : a.porProva().get(p).get(i);
+                      return new CriterioDaProva(
+                          c.nome(),
+                          v == null ? c.pontos() : v.pontos(),
+                          v == null ? c.minimo() : v.minimo(),
+                          c.livre(),
+                          c.tarefas());
+                    })
+                    .toList())
+            .toList(),
+        a.porProva() != null);
+  }
+
   private static LivroResumo resumo(Livro l) {
     Livro.Dados d = l.dados();
     return new LivroResumo(
@@ -89,6 +140,7 @@ public class Catalogo {
         d.idioma().nome(),
         d.nivel(),
         d.disponivel(),
-        d.paginas());
+        d.paginas(),
+        l.proximoId());
   }
 }

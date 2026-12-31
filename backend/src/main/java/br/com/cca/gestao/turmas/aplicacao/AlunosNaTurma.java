@@ -35,6 +35,7 @@ public class AlunosNaTurma {
   private final Movimentos movimentos;
   private final Auditoria auditoria;
   private final Fila fila;
+  private final ProvasComecadas provas;
 
   AlunosNaTurma(
       TurmaRepository turmas,
@@ -45,7 +46,9 @@ public class AlunosNaTurma {
       CadastroDeAlunos alunos,
       Movimentos movimentos,
       Auditoria auditoria,
-      Fila fila) {
+      Fila fila,
+      ProvasComecadas provas) {
+    this.provas = provas;
     this.auditoria = auditoria;
     this.turmas = turmas;
     this.vinculos = vinculos;
@@ -84,7 +87,9 @@ public class AlunosNaTurma {
             .findFirst()
             .orElseThrow(() -> new Falha(409, "aluno_incompativel"));
     receber(t, a, Set.of(turmaId), autorizar, quem);
-    vinculos.saveAndFlush(new Vinculo(t, alunoId, Datas.hoje(), 1));
+    // Quem chega com o livro em andamento não precisa das notas das unidades que não fez.
+    int desde = provas.atual(turmaId, t.numeroDoCiclo(), leitura.provas(t));
+    vinculos.saveAndFlush(new Vinculo(t, alunoId, Datas.hoje(), desde));
     anotar(Ficha.TURMA, turmaId, "ALUNO_ENTROU", Map.of("aluno", a.nome()), quem);
     anotar(Ficha.ALUNO, alunoId, "TURMA_ENTRADA", Map.of("turma", t.nome()), quem);
     return leitura.montar(t);

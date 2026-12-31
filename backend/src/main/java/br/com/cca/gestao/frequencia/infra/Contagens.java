@@ -70,6 +70,58 @@ public class Contagens {
     return m;
   }
 
+  public record NoLivro(long turmaId, int ciclo, long alunoId) {}
+
+  /** Presenças em cada livro das turmas, por aluno. */
+  public Map<NoLivro, Conta> porLivro(Collection<Long> turmas) {
+    Map<NoLivro, Conta> m = new HashMap<>();
+    if (turmas.isEmpty()) return m;
+    banco
+        .sql(
+            "SELECT a.turma_id, a.ciclo, p.aluno_id, "
+                + CONTA
+                + "WHERE a.turma_id IN (:turmas) GROUP BY a.turma_id, a.ciclo, p.aluno_id")
+        .param("turmas", turmas)
+        .query(r -> {
+          m.put(
+              new NoLivro(r.getLong("turma_id"), r.getInt("ciclo"), r.getLong("aluno_id")),
+              conta(r));
+        });
+    return m;
+  }
+
+  /**
+   * Tarefas de casa conferidas de um aluno em uma unidade.
+   *
+   * @param unidade {@code null} quando a tarefa não conta em nota
+   */
+  public record Entregas(
+      long turmaId,
+      int ciclo,
+      long alunoId,
+      Integer unidade,
+      long feitas,
+      long parte,
+      long naoFeitas) {}
+
+  public List<Entregas> entregas(Collection<Long> turmas) {
+    if (turmas.isEmpty()) return List.of();
+    return banco
+        .sql(
+            """
+            SELECT a.turma_id, a.ciclo, e.aluno_id, a.tarefa_unidade AS unidade,
+              count(*) FILTER (WHERE e.situacao = 'FEZ') AS feitas,
+              count(*) FILTER (WHERE e.situacao = 'PARTE') AS parte,
+              count(*) FILTER (WHERE e.situacao = 'NAO_FEZ') AS nao_feitas
+            FROM entrega e JOIN aula a ON a.id = e.aula_id
+            WHERE a.turma_id IN (:turmas) AND (a.tarefa <> '' OR a.tarefa_paginas IS NOT NULL)
+            GROUP BY a.turma_id, a.ciclo, e.aluno_id, a.tarefa_unidade
+            """)
+        .param("turmas", turmas)
+        .query(Entregas.class)
+        .list();
+  }
+
   public Map<Long, Conta> porAula(long turmaId) {
     Map<Long, Conta> m = new HashMap<>();
     banco

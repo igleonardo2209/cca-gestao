@@ -10,6 +10,8 @@ public interface TurmaRepository extends JpaRepository<Turma, Long> {
 
   List<Turma> findBySituacaoOrderById(Turma.Situacao situacao);
 
+  List<Turma> findByIdInOrderById(java.util.Collection<Long> ids);
+
   @Query("select count(t) > 0 from Turma t join t.ciclos c where c.livroId = :livroId")
   boolean usamLivro(long livroId);
 }

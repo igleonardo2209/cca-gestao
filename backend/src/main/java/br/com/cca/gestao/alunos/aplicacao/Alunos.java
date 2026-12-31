@@ -58,6 +58,7 @@ public class Alunos {
   /**
    * @param restrito professor recebe só o necessário: sem CPF, endereço nem observação
    *     administrativa
+   * @param notas {@code null} na lista, que não as mostra
    */
   public record Completo(
       long id,
@@ -80,6 +81,7 @@ public class Alunos {
       List<NivelamentoVisto> nivelamentos,
       List<TurmasDosAlunos.Passagem> turmas,
       List<FrequenciaDosAlunos.FrequenciaIdioma> frequencia,
+      List<NotasDosAlunos.NotasDoLivro> notas,
       List<Movimento> movimentos) {
     @Override
     public String toString() {
@@ -97,6 +99,7 @@ public class Alunos {
   private final Consultas consultas;
   private final TurmasDosAlunos turmas;
   private final FrequenciaDosAlunos frequencia;
+  private final NotasDosAlunos notas;
   private final Fila fila;
 
   Alunos(
@@ -107,7 +110,9 @@ public class Alunos {
       Consultas consultas,
       TurmasDosAlunos turmas,
       FrequenciaDosAlunos frequencia,
+      NotasDosAlunos notas,
       Fila fila) {
+    this.notas = notas;
     this.frequencia = frequencia;
     this.alunos = alunos;
     this.responsaveis = responsaveis;
@@ -120,15 +125,15 @@ public class Alunos {
 
   @Transactional(readOnly = true)
   public List<Completo> listar(UsuarioAtual quem) {
-    if (veTodos(quem)) return montar(alunos.findAllByOrderById(), false);
-    return montar(alunos.findByIdInOrderById(doProfessor(quem)), true);
+    if (veTodos(quem)) return montar(alunos.findAllByOrderById(), false, false);
+    return montar(alunos.findByIdInOrderById(doProfessor(quem)), true, false);
   }
 
   /** Abrir a ficha deixa rastro. */
   public Completo ver(long id, UsuarioAtual quem) {
     Aluno a = visivel(id, quem);
     consultas.registrar(a.registro());
-    return montar(List.of(a), !veTodos(quem)).getFirst();
+    return montar(List.of(a), !veTodos(quem), true).getFirst();
   }
 
   /** Fora do alcance da pessoa é o mesmo que não existir. */
@@ -306,10 +311,10 @@ public class Alunos {
   /** Quem altera vê a ficha inteira: editar alunos vale para todas as turmas. */
   private Completo montar(Aluno a) {
     alunos.flush();
-    return montar(List.of(a), false).getFirst();
+    return montar(List.of(a), false, true).getFirst();
   }
 
-  private List<Completo> montar(List<Aluno> l, boolean restrito) {
+  private List<Completo> montar(List<Aluno> l, boolean restrito, boolean comNotas) {
     Map<Long, List<Movimento>> historico =
         movimentos.todos(Movimentos.Ficha.ALUNO, l.stream().map(Aluno::id).toList());
     Set<Long> ids =
@@ -334,6 +339,7 @@ public class Alunos {
                 historico.getOrDefault(a.id(), List.of()),
                 passagens.getOrDefault(a.id(), List.of()),
                 presencas.getOrDefault(a.id(), List.of()),
+                comNotas ? notas.de(a.id()) : null,
                 contatos,
                 idiomas))
         .toList();
@@ -345,6 +351,7 @@ public class Alunos {
       List<Movimento> historico,
       List<TurmasDosAlunos.Passagem> passagens,
       List<FrequenciaDosAlunos.FrequenciaIdioma> presencas,
+      List<NotasDosAlunos.NotasDoLivro> notas,
       Map<Long, Responsavel> contatos,
       Map<Long, String> idiomas) {
     Aluno.Dados d = a.dados();
@@ -392,6 +399,7 @@ public class Alunos {
             .toList(),
         passagens,
         presencas,
+        notas,
         historico);
   }
 }

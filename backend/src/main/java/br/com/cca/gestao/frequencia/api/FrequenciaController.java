@@ -9,6 +9,7 @@ import br.com.cca.gestao.frequencia.aplicacao.Chamada;
 import br.com.cca.gestao.frequencia.aplicacao.LeituraDeAulas;
 import br.com.cca.gestao.frequencia.aplicacao.LeituraDeAulas.AulaCompleta;
 import br.com.cca.gestao.frequencia.aplicacao.PainelDeFrequencia;
+import br.com.cca.gestao.frequencia.aplicacao.Tarefas;
 import br.com.cca.gestao.frequencia.dominio.Aula;
 import br.com.cca.gestao.frequencia.dominio.Presenca;
 import jakarta.validation.Valid;
@@ -87,9 +88,15 @@ class FrequenciaController {
   private final AulasDoProfessor minhas;
   private final LeituraDeAulas leitura;
   private final Chamada chamada;
+  private final Tarefas tarefas;
 
   FrequenciaController(
-      PainelDeFrequencia painel, AulasDoProfessor minhas, LeituraDeAulas leitura, Chamada chamada) {
+      PainelDeFrequencia painel,
+      AulasDoProfessor minhas,
+      LeituraDeAulas leitura,
+      Chamada chamada,
+      Tarefas tarefas) {
+    this.tarefas = tarefas;
     this.painel = painel;
     this.minhas = minhas;
     this.leitura = leitura;
@@ -214,5 +221,11 @@ class FrequenciaController {
       @PathVariable long id,
       @PathVariable String data) {
     return chamada.excluir(id, data, quem);
+  }
+
+  @Exige(VER)
+  @GetMapping("/turmas/{id}/tarefas")
+  Tarefas.DaTurma tarefas(@AuthenticationPrincipal UsuarioAtual quem, @PathVariable long id) {
+    return tarefas.da(id, quem);
   }
 }

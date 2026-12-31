@@ -40,7 +40,8 @@ public abstract class ComServidor {
             SET session_replication_role = replica;
             TRUNCATE auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
               evento_turma, evento, plano_edicao, plano_comentario, plano,
-              reposicao, correcao, entrega, presenca, aula,
+              resultado, fechamento, observacao_boletim, divisao_prova, alteracao_nota, nota,
+              avaliacao_turma, reposicao, correcao, entrega, presenca, aula,
               substituicao, vinculo_ciclo, vinculo, turma_ciclo, turma, ano_letivo,
               movimento, ausencia, anotacao, nivelamento, percurso, aluno_responsavel, aluno,
               responsavel, usuario, colaborador, configuracao RESTART IDENTITY CASCADE;

@@ -140,6 +140,13 @@ public class Turma implements Auditavel {
     situacao = Situacao.ENCERRADA;
   }
 
+  /** Termina o livro atual e começa outro, que pode ser o mesmo de novo. */
+  public void seguir(long livroId, Long esquemaId, LocalDate hoje) {
+    Ciclo c = atual();
+    trocarAtual(new Ciclo(c.livroId, c.professorId, c.esquemaId, c.inicio, hoje));
+    ciclos.add(new Ciclo(livroId, c.professorId, esquemaId, hoje, null));
+  }
+
   private void trocarAtual(Ciclo novo) {
     if (!novo.equals(atual())) ciclos.set(ciclos.size() - 1, novo);
   }

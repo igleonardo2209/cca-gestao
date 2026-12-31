@@ -142,6 +142,7 @@ public class LeituraDeAulas {
   private final TurmasEmAula turmas;
   private final CadastroDeAlunos alunos;
   private final PlanosDeAula planos;
+  private final TravaDasTarefas trava;
 
   LeituraDeAulas(
       AulaRepository aulas,
@@ -151,7 +152,9 @@ public class LeituraDeAulas {
       Alcances alcances,
       TurmasEmAula turmas,
       CadastroDeAlunos alunos,
-      PlanosDeAula planos) {
+      PlanosDeAula planos,
+      TravaDasTarefas trava) {
+    this.trava = trava;
     this.planos = planos;
     this.aulas = aulas;
     this.correcoes = correcoes;
@@ -252,9 +255,11 @@ public class LeituraDeAulas {
   }
 
   /** A tarefa que conta na nota de um livro já fechado não muda mais: mudaria o boletim. */
-  static boolean tarefaFechada(TurmaEmAula t, int ciclo, Integer unidade) {
+  boolean tarefaFechada(TurmaEmAula t, int ciclo, Integer unidade, UsuarioAtual quem) {
     LivroEmAula l = t.livros().get(ciclo - 1);
-    return unidade != null && l.contaTarefas() && (!t.ativa() || l.fim() != null);
+    return unidade != null
+        && l.contaTarefas()
+        && trava.notasFechadas(t.id(), ciclo, t.ativa() && l.fim() == null, quem);
   }
 
   AulaCompleta montar(Alcances.Dia d, UsuarioAtual quem) {
@@ -294,7 +299,7 @@ public class LeituraDeAulas {
                   e.tarefaUnidade(),
                   registra
                       && !data.isAfter(Datas.hoje())
-                      && !tarefaFechada(t, a.ciclo(), e.tarefaUnidade()),
+                      && !tarefaFechada(t, a.ciclo(), e.tarefaUnidade(), quem),
                   pessoas.stream()
                       .map(p ->
                           new AlunoNaTarefa(

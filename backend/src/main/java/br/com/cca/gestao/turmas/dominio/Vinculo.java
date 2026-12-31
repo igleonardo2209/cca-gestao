@@ -81,6 +81,21 @@ public class Vinculo implements Auditavel {
     desde.put(ultimoCiclo(), prova);
   }
 
+  /** O aluno segue com a turma para o próximo livro, do começo. */
+  public void seguir(int ciclo) {
+    desde.put(ciclo, 1);
+  }
+
+  /** Desfaz a ida para o livro atual: o último dele volta a ser o anterior. */
+  public void voltar() {
+    if (desde.size() > 1) desde.remove(ultimoCiclo());
+  }
+
+  /** Os livros da turma que ele fez nesta passagem. */
+  public Map<Integer, Integer> desdePorCiclo() {
+    return Map.copyOf(desde);
+  }
+
   public int desde() {
     return desde.get(ultimoCiclo());
   }

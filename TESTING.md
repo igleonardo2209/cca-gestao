@@ -311,8 +311,12 @@ transferência no meio do ano; reabertura após o fechamento; último nível; re
 `cd backend && mvn test`. Liga um PostgreSQL de verdade, com os dois usuários da produção, e fala com o servidor por HTTP, com cookies.
 Cobre entrada, bloqueio com tentativas simultâneas, sessões, duas etapas (exemplos da RFC 6238), usuários, permissões de todas as rotas com cada cargo, auditoria, limites do usuário do banco, dados pessoais no registro e regras de arquitetura.
 
-Roda em dois processos, cada um com o próprio banco, em cerca de um minuto.
+Roda em três processos, cada um com o próprio banco, em pouco mais de um minuto.
 
-Em 30/12/2026: 136 testes do servidor e 534 das regras das telas passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
+Em 30/12/2026, 534 testes das regras das telas passaram, sem falha. Em 31/12/2026, 170 testes do servidor também. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
+
+Notas e fechamento: os pontos e o mínimo dos 20 livros contra a tabela da escola, unidade por unidade no Espacio Joven; limites de 59,99 e 60 e de 15,99 e 16; recuperação menor, maior e desfeita; critério sem nota; nota pelas tarefas; transferência no meio do livro; entrada atrasada; três pessoas na mesma nota ao mesmo tempo; acesso à turma de outro professor; etapas por cargo; reprovado, turma inteira reprovada, último livro e correção depois de confirmado.
+
+Conferências feitas uma vez, em 31/12/2026, fora da bateria: 20.000 provas sorteadas (70.029 critérios) calculadas pelas telas e pelo servidor, sem nenhuma diferença; e 50 turmas com 1.000 alunos e 40.080 notas no ambiente de testes, com o painel de notas em 0,4 a 0,5 segundo (1,4 na primeira vez) e a grade de uma turma em 0,1. O teste de carga completo é da Fase 8.
 
 Em 28/12/2026, o servidor empacotado também foi usado pelas telas de produção no Chromium: primeira entrada, troca de senha, usuários, permissões, segurança e conta. As demais telas ainda não têm rota no servidor.

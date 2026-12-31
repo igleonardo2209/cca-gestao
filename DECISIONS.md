@@ -750,3 +750,13 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Quem não tem permissão de planejamento recebe a aula sem o texto planejado. É o caso da Secretaria.
 - A meta de páginas é da turma, vai para o histórico dela e só entra quando muda.
 - **Falta ligar:** anexos dos eventos, com o de arquivos (até lá, o servidor recusa o evento com anexo, para não perder o arquivo sem avisar); dias de Thematic Class no calendário, com o módulo dela; avisos de evento e de comentário no plano, com o de notificações; próximos eventos no dashboard.
+
+### D101 — Notas, boletins e fechamento no servidor
+- A conta é feita com números exatos e arredondada uma vez só, no resultado, para duas casas; a metade sobe. Critério, prova e livro têm um lugar único: `avaliacoes/dominio/Calculo`.
+- A avaliação padrão de cada critério só é criada na primeira nota. Até lá, a tela recebe a avaliação sem número.
+- Cada gravação confere tudo antes de gravar: uma nota errada ou mudada por outra pessoa recusa o envio inteiro.
+- Toda nota criada, mudada ou apagada vai para a auditoria. A mudança de uma nota já lançada também aparece no boletim de quem acompanha a escola toda.
+- O resultado do aluno em cada livro é uma fotografia do dia da confirmação: livro, professor, média e faltas não mudam se o cadastro mudar.
+- Reabrir apaga os resultados e guarda os que valiam. Na nova confirmação, só quem mudou de resultado muda de livro. Quem já seguiu outro caminho (outra turma, notas no livro novo ou curso interrompido) fica na lista para conferir, e o sistema não mexe nele.
+- As perguntas de outros módulos (a tarefa ainda pode mudar? em que prova a turma está?) são respondidas por interfaces deles, para não haver dependência em círculo.
+- **Falta ligar:** nome e endereço da escola no boletim, com o de configurações; nota da Thematic Class e pontos do Champions, com os módulos deles; avisos de cada etapa, com o de notificações; certificado, com o de documentos.

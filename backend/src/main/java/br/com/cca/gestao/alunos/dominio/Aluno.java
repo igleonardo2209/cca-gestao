@@ -200,6 +200,11 @@ public class Aluno implements Auditavel {
     trocar(new Percurso(idiomaId, p.livroId, SituacaoPercurso.INTERROMPIDO));
   }
 
+  /** O fechamento de um livro: segue para o próximo, fica no mesmo ou conclui o idioma. */
+  public void levar(long idiomaId, long livroId, SituacaoPercurso situacao) {
+    trocar(new Percurso(idiomaId, livroId, situacao));
+  }
+
   private void trocar(Percurso novo) {
     for (int i = 0; i < percursos.size(); i++)
       if (percursos.get(i).idiomaId == novo.idiomaId) {

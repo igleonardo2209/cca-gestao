@@ -93,8 +93,8 @@ public class Chamada {
     // Trocar a unidade leva a tarefa de uma prova para outra: vale a trava das duas pontas.
     if (!a.entregas().isEmpty()
         && !java.util.Objects.equals(antes.tarefaUnidade(), novo.tarefaUnidade())) {
-      travar(d.turma(), a, antes.tarefaUnidade());
-      travar(d.turma(), a, novo.tarefaUnidade());
+      travar(d.turma(), a, antes.tarefaUnidade(), quem);
+      travar(d.turma(), a, novo.tarefaUnidade(), quem);
     }
     a.escrever(novo);
     aulas.flush();
@@ -116,7 +116,7 @@ public class Chamada {
             .comTarefaAntes(turmaId, d.data())
             .filter(x -> x.data().equals(origem))
             .orElseThrow(() -> new Falha(409, "tarefa_desatualizada"));
-    travar(d.turma(), a, a.escrito().tarefaUnidade());
+    travar(d.turma(), a, a.escrito().tarefaUnidade(), quem);
     Collection<Long> alunos = LeituraDeAulas.alunosDe(d);
     Falha.exigir(alunos.containsAll(entregas.keySet()));
     Map<Long, Aula.Entrega> antes = a.entregas();
@@ -187,7 +187,7 @@ public class Chamada {
     fila.entrar();
     Dia d = alcances.paraMudar(turmaId, data, quem);
     Aula a = dada(d);
-    if (!a.entregas().isEmpty()) travar(d.turma(), a, a.escrito().tarefaUnidade());
+    if (!a.entregas().isEmpty()) travar(d.turma(), a, a.escrito().tarefaUnidade(), quem);
     reposicoes.soltar(turmaId, d.data(), a.presencas().keySet());
     correcoes.deleteAll(correcoes.findByAulaIdOrderByIdDesc(a.id()));
     correcoes.flush();
@@ -243,8 +243,8 @@ public class Chamada {
     return v == null ? "" : v.name();
   }
 
-  private static void travar(TurmaEmAula t, Aula a, Integer unidade) {
-    if (LeituraDeAulas.tarefaFechada(t, a.ciclo(), unidade))
+  private void travar(TurmaEmAula t, Aula a, Integer unidade, UsuarioAtual quem) {
+    if (leitura.tarefaFechada(t, a.ciclo(), unidade, quem))
       throw new Falha(409, "tarefa_livro_fechado");
   }
 
