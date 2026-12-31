@@ -19,6 +19,9 @@ import { AniversarianteTv } from './modelos';
                 <cca-foto-tv [pessoa]="p" [lado]="deHoje().length > 1 ? 9 : 19" />
                 <strong>{{ p.nome }}</strong>
                 <span>{{ p.emoji }} {{ p.turma || t('tv.equipe') }}</span>
+                @if (p.idade) {
+                  <em>{{ t('tv.anos', { n: p.idade }) }}</em>
+                }
               </div>
             }
           </div>
@@ -33,7 +36,12 @@ import { AniversarianteTv } from './modelos';
               <cca-foto-tv [pessoa]="p" [lado]="poucos() ? 11 : 4.3" />
               <div>
                 <strong>{{ p.nome }}</strong>
-                <span>{{ p.emoji }} {{ p.turma || t('tv.equipe') }}</span>
+                <span class="de">
+                  <span>{{ p.emoji }} {{ p.turma || t('tv.equipe') }}</span>
+                  @if (p.idade) {
+                    <em>{{ t('tv.anos', { n: p.idade }) }}</em>
+                  }
+                </span>
               </div>
               <b
                 ><small>{{ t(p.hoje ? 'tv.hoje' : 'tv.dia') }}</small

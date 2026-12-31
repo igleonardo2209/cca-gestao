@@ -53,12 +53,41 @@ for (const [id, titulo] of [
     await ligarTv(page);
     await painel(page, id, titulo);
     await semProblemas(page);
-    // Nenhum nome cortado com reticências.
+    // Nenhum nome nem idade cortados com reticências.
     const cortados = await page
-      .locator('cca-aniversarios-tv strong')
-      .evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+      .locator('cca-aniversarios-tv :is(strong, em)')
+      .evaluateAll((l) =>
+        l
+          .filter(
+            (e) =>
+              e.scrollWidth > e.clientWidth ||
+              e.getBoundingClientRect().right > e.parentElement!.getBoundingClientRect().right + 1,
+          )
+          .map((e) => e.textContent),
+      );
     expect(cortados).toEqual([]);
   });
+
+test('a idade dos aniversariantes aparece, e a secretaria pode tirar', async ({ page }) => {
+  const idade = page.locator('cca-aniversarios-tv').getByText(/\d+ anos/);
+  await entrarComo(page, 'Secretaria');
+  await painel(page, 'aniversariantes', 'Aniversariantes do mês');
+  await expect(idade.first()).toBeVisible();
+  await page.goto('/paineis');
+  const opcao = page.getByLabel('Mostrar a idade dos aniversariantes');
+  await expect(opcao).toBeChecked();
+  await semProblemas(page);
+  await opcao.uncheck();
+  await page.getByRole('button', { name: 'Salvar o que aparece' }).click();
+  await expect(page.getByText('Os painéis mudam em até um minuto.')).toBeVisible();
+  await painel(page, 'aniversariantes', 'Aniversariantes do mês');
+  await expect(idade).toHaveCount(0);
+  // Sem o painel, a opção não faz sentido e some.
+  await page.goto('/paineis');
+  await expect(opcao).not.toBeChecked();
+  await page.getByLabel('Aniversariantes do mês').uncheck();
+  await expect(opcao).toHaveCount(0);
+});
 
 test('as telas trocam sozinhas, param na pausa e passam à mão', async ({ page }) => {
   await page.clock.install();

@@ -337,7 +337,7 @@ Thematic Class: soma em todas as unidades; um quarto dos pontos por critério, e
 
 CCA Champions: lançar de novo corrige; trimestres separados do geral; empate; valor fixado; forma de pontuar removida; pontos do clube e da nota que mudam junto com a origem e não somam duas vezes; histórico com o mesmo total da classificação; professor só nas turmas dele; quem saiu da turma; auditoria por aluno, cópia dos dados e aluno anonimizado.
 
-Painéis da TV: a conta da TV só alcança a tela e as fotos dela; aniversariantes com dois nomes e sem idade; foto de aluno só com autorização valendo e no mês dele; eventos internos e de uma turma só que não saem; aviso só no período; limites de tempo; quem pode mudar; auditoria.
+Painéis da TV: a conta da TV só alcança a tela e as fotos dela; aniversariantes com dois nomes, com a idade só quando a opção está marcada; foto de aluno só com autorização valendo e no mês dele; eventos internos e de uma turma só que não saem; aviso só no período; limites de tempo; quem pode mudar; auditoria.
 
 Medição de 31/12/2026, com 1.000 alunos, 50 turmas, 100 encontros, 400 Thematic Classes e um ano de lançamentos, no ambiente de testes: a tela da TV respondeu em até 0,33 segundo, a semana do Champions em até 0,27 e o histórico geral em até 0,46. A meta é 2 segundos (D77). Foi uma pessoa por vez; o teste com 50 é da Fase 8.
 

@@ -21,6 +21,16 @@
           </div>
         }
       </div>
+      @if (ligado('aniversariantes')) {
+        <div>
+          <label class="opcao"
+            ><input type="checkbox" formControlName="idade" aria-describedby="idade-ajuda" />{{
+              t('tv.idade')
+            }}</label
+          >
+          <small id="idade-ajuda" class="suave">{{ t('tv.idade_ajuda') }}</small>
+        </div>
+      }
       <cca-campo
         class="tempo"
         rotulo="tv.segundos"

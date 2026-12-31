@@ -177,7 +177,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 37;
+export const VERSAO_BANCO = 38;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -340,6 +340,7 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 35) comPontosDaThematic(b);
   if (b.versao < 36) comSolicitacoes(b);
   if (b.versao < 37) comCriteriosEspanhol(b, Object.keys(PROVAS_ESPACIO), espacio);
+  if (b.versao < 38) b.tv.idade ??= true;
   b.versao = VERSAO_BANCO;
   return b;
 }

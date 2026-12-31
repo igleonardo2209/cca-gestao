@@ -62,7 +62,7 @@ public abstract class ComServidor {
             DELETE FROM criterio_champions WHERE id > 3;
             UPDATE criterio_champions SET pontos = CASE origem WHEN 'PRESENCA' THEN 10 ELSE 5 END;
             UPDATE ajuste_tv SET aniversariantes = true, avisos = true, champions = true,
-              eventos = true, segundos = 20;
+              eventos = true, idade = true, segundos = 20;
             UPDATE livro SET paginas = NULL WHERE paginas IS NOT NULL;
             RESET session_replication_role;
             """)

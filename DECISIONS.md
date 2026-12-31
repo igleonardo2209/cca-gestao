@@ -482,7 +482,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Pedido da escola em 29/12/2026. Um tipo de acesso só para a TV abre direto a tela da recepção e não alcança mais nada: o que ele pode ler é uma lista fechada, conferida antes de qualquer permissão. Só a direção cria essa conta, que não é de nenhuma pessoa.
 - Quatro painéis se alternam: aniversariantes do mês (com destaque para o dia), avisos, CCA Champions e eventos e feriados. Direção e secretaria escolhem o que aparece, o tempo de cada tela (10 a 120 segundos) e escrevem os avisos. Painel sem nada para mostrar é pulado; o Champions aparece sempre.
 - A senha da TV não é provisória nem vence, porque ninguém fica ao lado para trocar. A sessão dura até 180 dias, ou 30 sem uso. Desativar a conta ou gerar outra senha derruba a TV.
-- Aniversariantes aparecem com os dois primeiros nomes e a turma, sem idade. **A foto do aluno só aparece com a autorização de uso de imagem valendo**; sem ela, ficam as iniciais. A tela é pública.
+- Aniversariantes aparecem com os dois primeiros nomes e a turma. A idade, antes de fora, virou opção (D116). **A foto do aluno só aparece com a autorização de uso de imagem valendo**; sem ela, ficam as iniciais. A tela é pública.
 - Comunicados internos, prazos, reuniões pedagógicas e eventos de uma turma só não vão para a TV.
 - O Champions segue o visual e as regras do site da escola: pontos por turma, semana e forma de pontuar; quatro trimestres e o geral; quem pontuou. Lançar de novo a mesma semana corrige, não soma. Mudar o valor de uma forma de pontuar não muda o que já foi lançado. Empate divide a posição.
 - Direção, coordenação e secretaria lançam para qualquer turma; o professor, só para as dele. Os pontos do site antigo não foram trazidos.
@@ -912,8 +912,15 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 
 ### D115 — Painéis da TV no servidor
 - Valem as regras do D70, conferidas pelo servidor.
-- A TV recebe uma resposta única, com o que aparece na tela e nada além: dois primeiros nomes, dia e turma, sem idade, contato nem quem escreveu o aviso. Ela só alcança essa rota e a das fotos; as outras a recusam.
+- A TV recebe uma resposta única, com o que aparece na tela e nada além: dois primeiros nomes, dia, turma e, se a escola quiser, a idade (D116). Contato, data de nascimento e quem escreveu o aviso ficam de fora. Ela só alcança essa rota e a das fotos; as outras a recusam.
 - Foto de aluno só sai com a autorização de imagem valendo e no mês do aniversário dele. Pedir a foto de quem não está na tela responde como inexistente. Retirar a autorização tira a foto da TV na leitura seguinte.
 - Prazo, reunião pedagógica e evento de uma turma só ficam de fora no próprio servidor. Vão os próximos 90 dias, até 12 eventos.
 - Quem parou de estudar, saiu da escola ou foi anonimizado não aparece entre os aniversariantes.
 - Mudanças nos ajustes e nos avisos ficam na auditoria.
+
+### D116 — Idade dos aniversariantes nos painéis da TV
+- Pedido da escola em 31/12/2026: opção para mostrar ou não a idade, ligada por padrão. Muda a regra do D70.
+- Vale para alunos e equipe juntos. Quem muda é a direção ou a secretaria, em Painéis, e a mudança fica na auditoria.
+- O número é a idade que a pessoa completa no ano. Desmarcada a opção, a idade nem sai do servidor.
+- Só nos painéis da TV. O dashboard e a lista de aniversariantes continuam sem idade.
+- A tela é vista por qualquer visitante e inclui crianças: a tela de ajustes avisa isso, e o ponto entra na revisão da advocacia da escola (LGPD).

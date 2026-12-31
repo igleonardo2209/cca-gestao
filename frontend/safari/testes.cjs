@@ -1145,6 +1145,7 @@ T['painéis na TV'] = async (f) => {
     await f.ir('/paineis/tela?painel=' + painel);
     await f.achar('botao', 'Pausar');
     await f.tocar('botao', 'Pausar');
+    if (painel === 'aniversariantes') await f.achar('texto', /\d+ anos/);
     await f.ok(painel);
     await f.foto('tv-' + painel);
   }

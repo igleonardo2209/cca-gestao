@@ -97,6 +97,7 @@ export class PaginaPaineis {
     avisos: true,
     champions: true,
     eventos: true,
+    idade: true,
     segundos: [SEGUNDOS.padrao as number, inteiroEntre(SEGUNDOS.min, SEGUNDOS.max)],
   });
 
@@ -119,9 +120,9 @@ export class PaginaPaineis {
 
   protected async salvar(): Promise<void> {
     if (!conferir(this.form)) return;
-    const { segundos, ...paineis } = this.form.getRawValue();
+    const { segundos, ...opcoes } = this.form.getRawValue();
     await this.executar('tv.salvo', async () => {
-      const r = await this.servico.ajustar({ ...paineis, segundos: Number(segundos) });
+      const r = await this.servico.ajustar({ ...opcoes, segundos: Number(segundos) });
       this.form.markAsPristine();
       return r;
     });

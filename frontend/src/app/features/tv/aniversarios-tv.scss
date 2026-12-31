@@ -63,6 +63,12 @@ h2 {
     font-size: u(1.6);
     font-weight: 600;
   }
+  em {
+    color: var(--vermelho-texto);
+    font-size: u(2);
+    font-style: normal;
+    font-weight: 800;
+  }
 }
 .varios .pessoa {
   strong {
@@ -70,6 +76,9 @@ h2 {
   }
   span {
     font-size: u(1.15);
+  }
+  em {
+    font-size: u(1.4);
   }
 }
 .mes {
@@ -134,6 +143,19 @@ li {
     color: var(--suave);
     font-size: u(1.1);
     font-weight: 600;
+  }
+  // Falta espaço: encurta o nome da turma, nunca a idade.
+  .de {
+    display: flex;
+    gap: 0.4em;
+  }
+  em {
+    flex: none;
+    font-style: normal;
+    font-weight: 800;
+    &::before {
+      content: '· ';
+    }
   }
   b {
     color: var(--marinho);

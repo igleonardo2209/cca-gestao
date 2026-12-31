@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Painéis da TV
+- Aniversariantes: a idade aparece junto da turma e no destaque de quem faz aniversário hoje. Em Painéis, "Mostrar a idade dos aniversariantes" vem marcada e pode ser desligada.
+
 ### Fechamento do livro
 - No último livro do Guess What, do Global Changer e do Pippa and Pop, a direção escolhe se a turma continua em outro livro, inclusive de outra coleção, ou se o curso termina. Antes a turma era encerrada sem perguntar.
 

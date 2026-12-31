@@ -32,6 +32,7 @@ class PaineisController {
       @NotNull Boolean avisos,
       @NotNull Boolean champions,
       @NotNull Boolean eventos,
+      @NotNull Boolean idade,
       @NotNull Integer segundos) {}
 
   record Aviso(@NotNull @Size(max = 1000) String texto, @NotNull String inicio, String fim) {
@@ -71,7 +72,7 @@ class PaineisController {
   ControleDaTv.Controle ajustar(@Valid @RequestBody Ajustes a) {
     controle.ajustar(
         new AjusteTv.Dados(
-            a.aniversariantes(), a.avisos(), a.champions(), a.eventos(), a.segundos()));
+            a.aniversariantes(), a.avisos(), a.champions(), a.eventos(), a.idade(), a.segundos()));
     return controle.ver();
   }
 

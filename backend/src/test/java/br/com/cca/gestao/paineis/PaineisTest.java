@@ -78,6 +78,7 @@ class PaineisTest extends ComTurma {
         "avisos", false,
         "champions", true,
         "eventos", true,
+        "idade", false,
         "segundos", segundos);
   }
 
@@ -115,7 +116,7 @@ class PaineisTest extends ComTurma {
   }
 
   @Test
-  void aniversariantesDoMesComDoisNomesESemIdade() {
+  void aniversariantesDoMesComDoisNomesEIdade() {
     nascer("colaborador", daniel, HOJE.withYear(1988));
     dono.sql("UPDATE colaborador SET nome = 'Daniel Prado Reis' WHERE id = ?")
         .param(daniel)
@@ -127,6 +128,11 @@ class PaineisTest extends ComTurma {
     assertThat(pessoa("Ana de Souza").path("dia").asInt()).isEqualTo(1);
     assertThat(pessoa("Daniel Prado").path("hoje").asBoolean()).isTrue();
     assertThat(pessoa("Daniel Prado").path("dono").asString()).isEqualTo("equipe");
+    assertThat(pessoa("Daniel Prado").path("idade").asInt()).isEqualTo(HOJE.getYear() - 1988);
+    assertThat(pessoa("Ana de Souza").path("idade").asInt()).isEqualTo(HOJE.getYear() - 2012);
+    // Desmarcada, a idade nem sai do servidor.
+    s.pedir("PUT", ROTA + "/ajustes", ajustes(20));
+    for (JsonNode x : tela().path("aniversariantes")) assertThat(x.path("idade").isNull()).isTrue();
     // Quem parou de estudar ou saiu da escola não aparece.
     dono.sql("UPDATE aluno SET situacao = 'INATIVO' WHERE id = ?").param(ana).update();
     dono.sql("UPDATE colaborador SET ativo = false WHERE id = ?").param(daniel).update();

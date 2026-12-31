@@ -10,6 +10,7 @@ const AJUSTES: AjustesTv = {
   avisos: true,
   champions: true,
   eventos: true,
+  idade: true,
   segundos: SEGUNDOS.padrao,
 };
 /** Os critérios são os que a escola já usa na competição. */

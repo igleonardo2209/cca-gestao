@@ -22,6 +22,7 @@ import { fotoDe } from './fotos';
 import { imagemDe } from './lgpd';
 import { fazHoje } from './painel';
 
+const OPCOES = [...PAINEIS, 'idade'] as const;
 const DIAS_DE_EVENTOS = 90;
 const MAX_EVENTOS = 12;
 /** Assunto interno da equipe não vai para a recepção. */
@@ -34,6 +35,8 @@ function aniversariantes(b: Banco): AniversarianteTv[] {
     nome: doisNomes(p.nome),
     dia: Number(p.nascimento.slice(8)),
     hoje: fazHoje(p.nascimento),
+    // Sem a opção, o número nem sai do servidor.
+    idade: b.tv.idade ? Number(hojeIso().slice(0, 4)) - Number(p.nascimento.slice(0, 4)) : null,
   });
   const doMes = (p: { nascimento: string }) => p.nascimento.slice(5, 7) === mes;
   return [
@@ -142,8 +145,8 @@ export function rotasTv(
     exigirValido(
       Number.isInteger(d.segundos) && d.segundos >= SEGUNDOS.min && d.segundos <= SEGUNDOS.max,
     );
-    exigirValido(PAINEIS.every((p) => typeof d[p] === 'boolean'));
-    for (const p of PAINEIS) b.tv[p] = d[p];
+    exigirValido(OPCOES.every((p) => typeof d[p] === 'boolean'));
+    for (const p of OPCOES) b.tv[p] = d[p];
     b.tv.segundos = d.segundos;
     return controle(b);
   }

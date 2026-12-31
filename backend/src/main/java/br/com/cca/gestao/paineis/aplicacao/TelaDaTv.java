@@ -45,6 +45,7 @@ public class TelaDaTv {
    * @param dono alunos ou equipe
    * @param nome só os dois primeiros
    * @param turma vazia para a equipe
+   * @param idade quantos anos completa neste ano; {@code null} se a escola prefere não mostrar
    * @param foto versão dela; 0 sem foto ou, no aluno, sem autorização de imagem
    */
   public record Aniversariante(
@@ -55,7 +56,8 @@ public class TelaDaTv {
       String emoji,
       long foto,
       int dia,
-      boolean hoje) {}
+      boolean hoje,
+      Integer idade) {}
 
   public record Aviso(long id, String texto, LocalDate inicio) {}
 
@@ -115,10 +117,11 @@ public class TelaDaTv {
 
   public Tela ver(UsuarioAtual quem) {
     LocalDate hoje = Datas.hoje();
+    AjusteTv.Dados ajuste = ajustes.findById(AjusteTv.UNICO).orElseThrow().dados();
     return new Tela(
         hoje,
-        ajustes.findById(AjusteTv.UNICO).orElseThrow().dados(),
-        aniversariantes(hoje),
+        ajuste,
+        aniversariantes(hoje, ajuste.idade()),
         avisos.findAllByOrderByInicioDescIdDesc().stream()
             .filter(a -> a.passaEm(hoje))
             .map(a -> new Aviso(a.id(), a.dados().texto(), a.dados().inicio()))
@@ -131,13 +134,13 @@ public class TelaDaTv {
   /** Só a foto de quem está na tela. */
   public byte[] foto(String dono, long id) {
     boolean naTela =
-        aniversariantes(Datas.hoje()).stream()
+        aniversariantes(Datas.hoje(), false).stream()
             .anyMatch(a -> a.dono.equals(dono) && a.id == id && a.foto != 0);
     if (!naTela) throw Falha.naoEncontrado();
     return fotos.ler(dono.equals(ALUNOS) ? Fotos.Dono.ALUNO : Fotos.Dono.EQUIPE, id);
   }
 
-  private List<Aniversariante> aniversariantes(LocalDate hoje) {
+  private List<Aniversariante> aniversariantes(LocalDate hoje, boolean comIdade) {
     int mes = hoje.getMonthValue();
     List<Aniversariante> l = new ArrayList<>();
     var doMes = alunos.aniversarios(mes);
@@ -159,7 +162,8 @@ public class TelaDaTv {
               a.nascimento(),
               t,
               autorizadas.getOrDefault(a.id(), 0L),
-              hoje));
+              hoje,
+              comIdade));
     }
     var daEquipe =
         equipe.aniversarios().stream().filter(c -> c.nascimento().getMonthValue() == mes).toList();
@@ -174,7 +178,8 @@ public class TelaDaTv {
               c.nascimento(),
               null,
               versoes.getOrDefault(c.id(), 0L),
-              hoje));
+              hoje,
+              comIdade));
     l.sort(
         Comparator.comparingInt(Aniversariante::dia)
             .thenComparing(Aniversariante::nome, Collator.getInstance(Locale.of("pt", "BR"))));
@@ -188,7 +193,8 @@ public class TelaDaTv {
       LocalDate nascimento,
       TurmaEmAula t,
       long foto,
-      LocalDate hoje) {
+      LocalDate hoje,
+      boolean comIdade) {
     return new Aniversariante(
         dono,
         id,
@@ -197,7 +203,8 @@ public class TelaDaTv {
         t == null ? "" : t.emoji(),
         foto,
         nascimento.getDayOfMonth(),
-        Datas.aniversario(nascimento, hoje));
+        Datas.aniversario(nascimento, hoje),
+        comIdade ? hoje.getYear() - nascimento.getYear() : null);
   }
 
   private List<EventoNaTv> eventos(LocalDate hoje, UsuarioAtual quem) {

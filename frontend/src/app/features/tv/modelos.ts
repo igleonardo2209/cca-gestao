@@ -9,6 +9,8 @@ export const MAX_AVISO = 200;
 
 /** O que a direção e a secretaria escolhem. */
 export type AjustesTv = Record<PainelTv, boolean> & {
+  /** Com a idade de quem faz aniversário, alunos e equipe. */
+  idade: boolean;
   /** Tempo de cada tela antes de passar para a próxima. */
   segundos: number;
 };
@@ -35,6 +37,8 @@ export interface AniversarianteTv {
   foto: number;
   dia: number;
   hoje: boolean;
+  /** Quantos anos completa neste ano; `null` quando a escola prefere não mostrar. */
+  idade: number | null;
 }
 export interface EventoTv {
   tipo: TipoEvento;

@@ -39,6 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| Opção para mostrar a idade dos aniversariantes nos painéis | Vem marcada; a direção ou a secretaria desligam em Painéis, para alunos e equipe | D116 |
 | Turma que termina o Guess What passar para o Interchange | No fechamento do último livro das coleções infantis, a direção escolhe continuar em outro livro ou encerrar o curso; publicado em 31/12/2026 | D113 |
 | Horários bagunçados para quem vê todas as turmas | Três visões sem aulas cobertas: semana, dia e professor | D84 |
 | Nota da Thematic Class dar os pontos do Champions | Automático ao salvar a nota | D85 |

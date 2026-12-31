@@ -111,13 +111,28 @@ describe('o que a tela mostra', () => {
   const nascer = (id: number, dia = HOJE.slice(5)) =>
     (b.alunos.find((a) => a.id === id)!.nascimento = `2012-${dia}`);
 
-  it('aniversariantes do mês com dois nomes, sem idade, e o de hoje marcado', () => {
+  it('aniversariantes do mês com dois nomes, a idade que completam, e o de hoje marcado', () => {
     nascer(1);
     entrar('ccapainelrecep');
     const p = tela().aniversariantes.find((x) => x.dono === 'alunos' && x.id === 1)!;
-    expect(p).toMatchObject({ hoje: true, dia: Number(HOJE.slice(8)) });
+    expect(p).toMatchObject({
+      hoje: true,
+      dia: Number(HOJE.slice(8)),
+      idade: Number(HOJE.slice(0, 4)) - 2012,
+    });
     expect(p.nome).toBe(doisNomes(b.alunos.find((a) => a.id === 1)!.nome));
     expect(JSON.stringify(tela().aniversariantes)).not.toMatch(/2012|nascimento|cpf|telefone/);
+  });
+
+  it('a idade some para todos quando a escola desmarca', () => {
+    nascer(1);
+    entrar('secretaria');
+    expect(tela().ajustes.idade).toBe(true);
+    chamar('PUT', 'tv/ajustes', { ...b.tv, idade: false } satisfies AjustesTv);
+    expect(tela().aniversariantes.length).toBeGreaterThan(0);
+    expect(tela().aniversariantes.every((p) => p.idade === null)).toBe(true);
+    const { idade: _, ...semIdade } = b.tv;
+    expect(falha(() => chamar('PUT', 'tv/ajustes', semIdade))).toBe('dados_invalidos');
   });
   it.each([
     ['Lara Souza Lima', 'Lara Souza'],
@@ -199,7 +214,7 @@ describe('o que a tela mostra', () => {
     expect(quadrosDe(t).filter((q) => q.painel === 'aniversariantes')).toHaveLength(2);
     expect(ordem(t).slice(0, 2)).toEqual(['aniversariantes', 'champions']);
     const nada = { aniversariantes: false, avisos: false, champions: false, eventos: false };
-    expect(quadrosDe({ ...t, ajustes: { ...nada, segundos: 20 } })).toEqual([]);
+    expect(quadrosDe({ ...t, ajustes: { ...nada, idade: true, segundos: 20 } })).toEqual([]);
   });
 
   it('o tempo de cada tela tem limite', () => {
