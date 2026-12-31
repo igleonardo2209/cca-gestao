@@ -2,12 +2,13 @@ package br.com.cca.gestao.acesso.aplicacao;
 
 import br.com.cca.gestao.acesso.dominio.Evento;
 import br.com.cca.gestao.acesso.dominio.Usuario;
-import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.acesso.infra.PerfilRepository;
 import br.com.cca.gestao.acesso.infra.RegistroDeAcessos;
 import br.com.cca.gestao.acesso.infra.Sessoes;
 import br.com.cca.gestao.acesso.infra.UsuarioRepository;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.equipe.aplicacao.Equipe;
@@ -82,6 +83,7 @@ public class Usuarios {
   private final Movimentos movimentos;
   private final Senhas senhas;
   private final SegundaEtapa segundaEtapa;
+  private final Avisos avisos;
 
   Usuarios(
       UsuarioRepository usuarios,
@@ -91,7 +93,9 @@ public class Usuarios {
       RegistroDeAcessos acessos,
       Movimentos movimentos,
       Senhas senhas,
-      SegundaEtapa segundaEtapa) {
+      SegundaEtapa segundaEtapa,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.usuarios = usuarios;
     this.perfis = perfis;
     this.equipe = equipe;
@@ -141,8 +145,7 @@ public class Usuarios {
 
   private ComSenha criarConta(Pessoa p, String email, Cargo cargo, UsuarioAtual quem) {
     String senha = Senhas.provisoria();
-    Usuario u =
-        usuarios.saveAndFlush(new Usuario(p.id(), cargo, email, senhas.resumir(senha)));
+    Usuario u = usuarios.saveAndFlush(new Usuario(p.id(), cargo, email, senhas.resumir(senha)));
     anotar(u, quem, "ACESSO_CRIADO", Map.of("cargo", cargo.name()));
     return new ComSenha(completo(u, quem), senha);
   }
@@ -171,6 +174,7 @@ public class Usuarios {
     Usuario u = travar(id);
     if (!u.bloqueado()) throw new Falha(409, "conta_nao_bloqueada");
     u.desbloquear();
+    avisos.darBaixa(Tentativas.chaveDaConta(id));
     anotar(u, quem, "ACESSO_DESBLOQUEIO", Map.of());
     return completo(u, quem);
   }
@@ -193,6 +197,7 @@ public class Usuarios {
     String senha = Senhas.provisoria();
     u.definirSenha(senhas.resumir(senha), u.cargo() != Cargo.PAINEL);
     u.desbloquear();
+    avisos.darBaixa(Tentativas.chaveDaConta(id));
     sessoes.encerrarTodas(u.id(), 0);
     anotar(u, quem, "ACESSO_SENHA", Map.of());
     return new ComSenha(completo(u, quem), senha);
@@ -214,12 +219,11 @@ public class Usuarios {
   void pessoaVaiSair(long colaboradorId, UsuarioAtual quem) {
     usuarios
         .travarPorColaborador(colaboradorId)
-        .ifPresent(
-            u -> {
-              impedirProprio(u, quem);
-              exigirOutraDirecao(u);
-              sessoes.encerrarTodas(u.id(), 0);
-            });
+        .ifPresent(u -> {
+          impedirProprio(u, quem);
+          exigirOutraDirecao(u);
+          sessoes.encerrarTodas(u.id(), 0);
+        });
   }
 
   private Usuario travar(long colaboradorId) {

@@ -1,0 +1,62 @@
+package br.com.cca.gestao.notificacoes.aplicacao;
+
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
+import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.notificacoes.infra.Caixas;
+import br.com.cca.gestao.notificacoes.infra.Caixas.Pessoa;
+import java.util.Collection;
+import java.util.function.Predicate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+class Entrega implements Avisos {
+  private final Caixas caixas;
+
+  Entrega(Caixas caixas) {
+    this.caixas = caixas;
+  }
+
+  @Override
+  public void aQuemPode(String permissao, Aviso aviso, UsuarioAtual autor) {
+    entregar(p -> p.permissoes().containsKey(permissao), aviso, autor);
+  }
+
+  @Override
+  public void aEquipe(Collection<Long> colaboradores, Aviso aviso, UsuarioAtual autor) {
+    entregar(p -> colaboradores.contains(p.colaboradorId()), aviso, autor);
+  }
+
+  private void entregar(Predicate<Pessoa> para, Aviso aviso, UsuarioAtual autor) {
+    caixas.entregar(
+        caixas.pessoas().stream()
+            .filter(p -> autor == null || p.usuarioId() != autor.id())
+            .filter(p -> !p.desligados().contains(aviso.tipo()))
+            .filter(para)
+            .map(Pessoa::usuarioId)
+            .toList(),
+        aviso);
+  }
+
+  @Override
+  public void darBaixa(String chave) {
+    caixas.darBaixa(chave, null);
+  }
+
+  @Override
+  public void darBaixa(String chave, UsuarioAtual quem) {
+    caixas.darBaixa(chave, quem.id());
+  }
+
+  @Override
+  public void marcarLido(String chave, UsuarioAtual quem) {
+    caixas.marcarLido(chave, quem.id());
+  }
+
+  @Override
+  public void retirar(String chave) {
+    caixas.retirar(chave);
+  }
+}

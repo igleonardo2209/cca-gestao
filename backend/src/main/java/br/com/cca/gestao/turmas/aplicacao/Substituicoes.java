@@ -1,10 +1,13 @@
 package br.com.cca.gestao.turmas.aplicacao;
 
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Horario;
 import br.com.cca.gestao.equipe.aplicacao.Equipe;
 import br.com.cca.gestao.equipe.aplicacao.Professor;
@@ -34,6 +37,7 @@ public class Substituicoes {
   private final Catalogo catalogo;
   private final Movimentos movimentos;
   private final Fila fila;
+  private final Avisos avisos;
 
   Substituicoes(
       SubstituicaoRepository substituicoes,
@@ -43,7 +47,9 @@ public class Substituicoes {
       Equipe equipe,
       Catalogo catalogo,
       Movimentos movimentos,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.substituicoes = substituicoes;
     this.turmas = turmas;
     this.leitura = leitura;
@@ -79,17 +85,37 @@ public class Substituicoes {
         new Substituicao(t, p.id(), n.inicio, n.fim, n.motivo.strip(), quem.nome()));
     conflitos.registrar(l, turmaId, quem);
     anotar(turmaId, "SUBSTITUICAO", Map.of("substituto", p.nome()), quem);
+    Map<String, String> dados = dados(t, n.inicio, n.fim);
+    avisar(List.of(p.id()), "SUBSTITUI", dados, quem);
+    dados.put("substituto", p.nome());
+    avisar(List.of(t.atual().professorId()), "SUBSTITUIDO", dados, quem);
     return leitura.montar(t);
   }
 
   public LeituraDeTurmas.Completa remover(long turmaId, long id, UsuarioAtual quem) {
     fila.entrar();
     Turma t = turmas.paraMudar(turmaId, quem);
-    substituicoes.delete(
-        substituicoes.findByIdAndTurmaId(id, turmaId).orElseThrow(Falha::naoEncontrado));
+    Substituicao s =
+        substituicoes.findByIdAndTurmaId(id, turmaId).orElseThrow(Falha::naoEncontrado);
+    substituicoes.delete(s);
     substituicoes.flush();
     anotar(turmaId, "SUBSTITUICAO_REMOVIDA", Map.of(), quem);
+    if (!s.fim().isBefore(Datas.hoje()))
+      avisar(
+          List.of(s.substitutoId(), t.atual().professorId()),
+          "SUBSTITUICAO_CANCELADA",
+          dados(t, s.inicio(), s.fim()),
+          quem);
     return leitura.montar(t);
+  }
+
+  private static Map<String, String> dados(Turma t, LocalDate inicio, LocalDate fim) {
+    return new java.util.HashMap<>(
+        Map.of("turma", t.nome(), "data", inicio.toString(), "ate", fim.toString()));
+  }
+
+  private void avisar(List<Long> para, String texto, Map<String, String> dados, UsuarioAtual quem) {
+    avisos.aEquipe(para, new Aviso(Aviso.Tipo.SUBSTITUICAO, texto, dados, "/horarios"), quem);
   }
 
   private void anotar(long turmaId, String tipo, Map<String, String> dados, UsuarioAtual quem) {

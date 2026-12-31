@@ -96,7 +96,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | CCA Champions | `champions` (`champions.ts`, página inicial; `lancar.ts`, pontos da semana; `historico.ts`, com filtros, e `lista-pontos.ts`, de onde veio cada ponto), `tv/champions.*` (painel) | `champions.ts` |
 | Painéis da TV | `tv` | `tv.ts` |
 | Calendário | `calendario` | `calendario.ts` |
-| Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts` |
+| Comunicados e notificações | `comunicados`, `notificacoes` | `comunicados.ts`, `notificacoes.ts`, `avisar.ts`. O que falta ler e a ordem ficam em `comunicados/modelos.ts` (`paraLer`, `naFila`); a divisão por dia, em `notificacoes/por-dia.ts`. No servidor, um módulo avisa por `compartilhado/avisos/Avisos`; o que depende do dia implementa `AvisosDoDia` no próprio módulo |
 | Relatórios | `relatorios` | `relatorios.ts` |
 | Declarações, certificado e histórico | `documentos` | `documentos.ts` |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts` |

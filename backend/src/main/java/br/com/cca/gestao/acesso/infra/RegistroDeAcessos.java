@@ -2,7 +2,10 @@ package br.com.cca.gestao.acesso.infra;
 
 import br.com.cca.gestao.acesso.dominio.Evento;
 import br.com.cca.gestao.acesso.dominio.TipoAlerta;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.seguranca.Aparelho;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -24,8 +27,10 @@ public class RegistroDeAcessos {
       """;
 
   private final JdbcClient banco;
+  private final Avisos avisos;
 
-  RegistroDeAcessos(JdbcClient banco) {
+  RegistroDeAcessos(JdbcClient banco, Avisos avisos) {
+    this.avisos = avisos;
     this.banco = banco;
   }
 
@@ -85,6 +90,13 @@ public class RegistroDeAcessos {
                 """)
             .params(tipo.name(), usuarioId, aparelho)
             .update();
-    if (novo > 0) LOG.warn("ALERTA_SEGURANCA tipo={} usuario={}", tipo, usuarioId);
+    if (novo == 0) return;
+    LOG.warn("ALERTA_SEGURANCA tipo={} usuario={}", tipo, usuarioId);
+    // A conta bloqueada tem um aviso próprio, para quem pode desbloquear.
+    if (tipo != TipoAlerta.CONTA_BLOQUEADA)
+      avisos.aQuemPode(
+          "seguranca:ver",
+          new Aviso(Aviso.Tipo.REGISTRO, "ALERTA_SEGURANCA", Map.of(), "/seguranca"),
+          null);
   }
 }

@@ -5,9 +5,13 @@ import br.com.cca.gestao.acesso.dominio.TipoAlerta;
 import br.com.cca.gestao.acesso.dominio.Usuario;
 import br.com.cca.gestao.acesso.infra.RegistroDeAcessos;
 import br.com.cca.gestao.acesso.infra.Sessoes;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.AcessoNegado;
 import br.com.cca.gestao.compartilhado.seguranca.Aparelho;
+import br.com.cca.gestao.equipe.aplicacao.Equipe;
+import java.util.Map;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,8 +32,12 @@ class Tentativas {
 
   private final RegistroDeAcessos acessos;
   private final Sessoes sessoes;
+  private final Equipe equipe;
+  private final Avisos avisos;
 
-  Tentativas(RegistroDeAcessos acessos, Sessoes sessoes) {
+  Tentativas(RegistroDeAcessos acessos, Sessoes sessoes, Equipe equipe, Avisos avisos) {
+    this.avisos = avisos;
+    this.equipe = equipe;
     this.acessos = acessos;
     this.sessoes = sessoes;
   }
@@ -49,7 +57,21 @@ class Tentativas {
     sessoes.encerrarTodas(u.id(), 0);
     acessos.anotar(Evento.CONTA_BLOQUEADA, u.id(), de);
     acessos.alertar(TipoAlerta.CONTA_BLOQUEADA, u.id(), null);
+    long pessoa = u.colaboradorId();
+    avisos.aQuemPode(
+        "usuarios:ver",
+        new Aviso(
+            Aviso.Tipo.REGISTRO,
+            "CONTA_BLOQUEADA",
+            Map.of("nome", equipe.achar(pessoa).orElseThrow().nome()),
+            "/usuarios/" + pessoa,
+            chaveDaConta(pessoa)),
+        null);
     return true;
+  }
+
+  static String chaveDaConta(long colaboradorId) {
+    return "conta:" + colaboradorId;
   }
 
   /** A tela não oferece o que o cargo não pode: insistir é estranho. */

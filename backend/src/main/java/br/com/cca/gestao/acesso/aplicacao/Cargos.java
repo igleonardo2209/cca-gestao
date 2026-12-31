@@ -3,11 +3,14 @@ package br.com.cca.gestao.acesso.aplicacao;
 import br.com.cca.gestao.acesso.dominio.Perfil;
 import br.com.cca.gestao.acesso.infra.ConsultaSeguranca;
 import br.com.cca.gestao.acesso.infra.PerfilRepository;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.Permissao;
 import br.com.cca.gestao.compartilhado.seguranca.Permissoes;
+import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -40,8 +43,10 @@ public class Cargos {
   private final PerfilRepository perfis;
   private final ConsultaSeguranca consulta;
   private final Usuarios usuarios;
+  private final Avisos avisos;
 
-  Cargos(PerfilRepository perfis, ConsultaSeguranca consulta, Usuarios usuarios) {
+  Cargos(PerfilRepository perfis, ConsultaSeguranca consulta, Usuarios usuarios, Avisos avisos) {
+    this.avisos = avisos;
     this.perfis = perfis;
     this.consulta = consulta;
     this.usuarios = usuarios;
@@ -53,7 +58,8 @@ public class Cargos {
     return montar(perfis.findById(cargo).orElseThrow());
   }
 
-  public DoCargo gravar(Cargo cargo, Alcance alcance, Collection<String> pedidas) {
+  public DoCargo gravar(
+      Cargo cargo, Alcance alcance, Collection<String> pedidas, UsuarioAtual quem) {
     exigirEditavel(cargo);
     Set<String> novas = new LinkedHashSet<>(pedidas);
     for (String codigo : novas) {
@@ -64,8 +70,19 @@ public class Cargos {
     }
     Perfil perfil = perfis.travar(cargo);
     // Na ordem do catálogo: marcar e desmarcar a mesma permissão não vira mudança.
-    perfil.mudar(alcance, ordenar(novas));
+    List<String> ordenadas = ordenar(novas);
+    boolean mudou = perfil.alcance() != alcance || !ordenar(perfil.permissoes()).equals(ordenadas);
+    perfil.mudar(alcance, ordenadas);
     perfis.flush();
+    if (mudou)
+      avisos.aQuemPode(
+          "usuarios:ver",
+          new Aviso(
+              Aviso.Tipo.REGISTRO,
+              "PERMISSOES",
+              Map.of("por", quem.nome(), "cargo", cargo.name()),
+              "/usuarios/permissoes/" + cargo),
+          quem);
     return montar(perfil);
   }
 

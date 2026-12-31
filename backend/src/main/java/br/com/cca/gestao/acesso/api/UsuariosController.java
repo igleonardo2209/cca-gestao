@@ -26,9 +26,7 @@ class UsuariosController {
   private static final String VER = "usuarios:ver";
 
   record Novo(
-      @NotNull Long colaboradorId,
-      @NotNull @Size(max = 254) String email,
-      @NotNull Cargo cargo) {}
+      @NotNull Long colaboradorId, @NotNull @Size(max = 254) String email, @NotNull Cargo cargo) {}
 
   /** Na conta da TV, {@code email} é o nome de usuário. */
   record NovoPainel(
@@ -125,7 +123,10 @@ class UsuariosController {
 
   @Exige(VER)
   @PutMapping("/api/permissoes/{cargo}")
-  Cargos.DoCargo gravarPermissoes(@PathVariable Cargo cargo, @Valid @RequestBody Regra r) {
-    return cargos.gravar(cargo, r.alcance(), r.permissoes());
+  Cargos.DoCargo gravarPermissoes(
+      @AuthenticationPrincipal UsuarioAtual quem,
+      @PathVariable Cargo cargo,
+      @Valid @RequestBody Regra r) {
+    return cargos.gravar(cargo, r.alcance(), r.permissoes(), quem);
   }
 }

@@ -4,6 +4,8 @@ import br.com.cca.gestao.catalogo.aplicacao.Livros;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
 import br.com.cca.gestao.compartilhado.auditoria.Consultas;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
@@ -86,6 +88,7 @@ public class Fichas {
   private final Consultas consultas;
   private final TurmasDoProfessor turmas;
   private final Fila fila;
+  private final Avisos avisos;
 
   Fichas(
       ColaboradorRepository colaboradores,
@@ -96,7 +99,9 @@ public class Fichas {
       Auditoria auditoria,
       Consultas consultas,
       TurmasDoProfessor turmas,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.colaboradores = colaboradores;
     this.ausencias = ausencias;
     this.movimentos = movimentos;
@@ -159,6 +164,19 @@ public class Fichas {
         new Ausencia(
             id, a.tipo(), a.inicio(), a.fim(), a.minutos(), a.motivo().strip(), a.justificada()));
     ausenciaMudou(c, "AUSENCIA_" + a.tipo(), quem);
+    // O motivo pode ser de saúde: não vai no aviso.
+    avisos.aQuemPode(
+        "ausencias:registrar",
+        new Aviso(
+            Aviso.Tipo.REGISTRO,
+            a.inicio().equals(a.fim()) ? "AUSENCIA" : "AUSENCIA_PERIODO",
+            Map.of(
+                "nome", c.nome(),
+                "ausencia", a.tipo().name(),
+                "data", a.inicio().toString(),
+                "ate", a.fim().toString()),
+            "/professores/" + id),
+        quem);
     return montar(c);
   }
 

@@ -713,7 +713,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Abrir uma ficha fica na auditoria. Voltar a ela em 10 minutos conta uma vez só, e 40 fichas em 10 minutos geram alerta.
 - O motivo da ausência pode ser de saúde: a auditoria diz só que as ausências mudaram.
 - O histórico das fichas passou a ter uma tabela só (`movimento`).
-- **Falta ligar:** foto e aviso de ausência, que dependem dos módulos de arquivos e notificações.
+- **Falta ligar:** foto, com o módulo de arquivos.
 
 ### D97 — Alunos e responsáveis no servidor
 - Quem vê só as próprias turmas recebe a ficha sem CPF, endereço nem observação administrativa, e não abre a lista de responsáveis. Aluno fora do alcance responde como se não existisse.
@@ -729,7 +729,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Conflito impede por padrão. Só quem tem `excecoes:autorizar` dispensa, e cada tipo dispensado fica no histórico da turma. Editar outra coisa depois não pede a autorização de novo.
 - O substituto vê a turma e os alunos dela só durante o período. Quem tem alcance "próprias turmas" para alunos vê só os das turmas em que dá aula, mesmo que possa ver todas as turmas. Aqui o servidor é mais restrito que a demonstração.
 - O banco oficial começa sem ano letivo: a direção cadastra o primeiro antes da primeira turma.
-- **Falta ligar:** fechamento, resumo do ano, unidade inicial automática de quem entra com o livro em andamento e meta de páginas, com os módulos de notas e planejamento; avisos ao titular e ao substituto, com o de notificações; fotos, com o de arquivos.
+- **Falta ligar:** fechamento, resumo do ano, unidade inicial automática de quem entra com o livro em andamento e meta de páginas, com os módulos de notas e planejamento; fotos, com o de arquivos.
 - Professor com substituição marcada para hoje ou depois não pode ser desativado: a aula ficaria sem ninguém. O sistema diz em quais turmas. Decidido pela escola em 30/12/2026; vale no servidor e nas telas.
 
 ### D99 — Frequência no servidor
@@ -739,7 +739,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O substituto vê todas as aulas da turma durante o período, mas só registra os dias dele.
 - Reposição marcada ou feita só existe uma por falta, também garantido pelo banco.
 - Feriados, recessos, planejamento e meta de páginas foram ligados depois (D100).
-- **Falta ligar:** histórico de tarefas da turma e trava das notas finalizadas, com o de notas; avisos de correção e de reposição, com o de notificações; encontros do Conversation Club; fotos.
+- **Falta ligar:** histórico de tarefas da turma e trava das notas finalizadas, com o de notas; encontros do Conversation Club; fotos.
 
 ### D100 — Calendário, planejamento e andamento do livro no servidor
 - Um só lugar responde se há aula no dia (`Agenda.temAula`): turma ativa, com alunos, com horário naquele dia, em ano letivo cadastrado e fora de feriado e recesso. Usam essa resposta as aulas sem chamada, a próxima aula, o planejamento e a previsão do fim do livro. A reposição só consulta o feriado e o recesso.
@@ -749,7 +749,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Pedido de ajuste só é atendido por quem leu o último comentário: um pedido que chega enquanto o professor escreve continua em aberto.
 - Quem não tem permissão de planejamento recebe a aula sem o texto planejado. É o caso da Secretaria.
 - A meta de páginas é da turma, vai para o histórico dela e só entra quando muda.
-- **Falta ligar:** anexos dos eventos, com o de arquivos (até lá, o servidor recusa o evento com anexo, para não perder o arquivo sem avisar); dias de Thematic Class no calendário, com o módulo dela; avisos de evento e de comentário no plano, com o de notificações; próximos eventos no dashboard.
+- **Falta ligar:** anexos dos eventos, com o de arquivos (até lá, o servidor recusa o evento com anexo, para não perder o arquivo sem avisar); dias de Thematic Class no calendário, com o módulo dela; próximos eventos no dashboard.
 
 ### D101 — Notas, boletins e fechamento no servidor
 - A conta é feita com números exatos e arredondada uma vez só, no resultado, para duas casas; a metade sobe. Critério, prova e livro têm um lugar único: `avaliacoes/dominio/Calculo`.
@@ -759,4 +759,14 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O resultado do aluno em cada livro é uma fotografia do dia da confirmação: livro, professor, média e faltas não mudam se o cadastro mudar.
 - Reabrir apaga os resultados e guarda os que valiam. Na nova confirmação, só quem mudou de resultado muda de livro. Quem já seguiu outro caminho (outra turma, notas no livro novo ou curso interrompido) fica na lista para conferir, e o sistema não mexe nele.
 - As perguntas de outros módulos (a tarefa ainda pode mudar? em que prova a turma está?) são respondidas por interfaces deles, para não haver dependência em círculo.
-- **Falta ligar:** nome e endereço da escola no boletim, com o de configurações; nota da Thematic Class e pontos do Champions, com os módulos deles; avisos de cada etapa, com o de notificações; certificado, com o de documentos.
+- **Falta ligar:** nome e endereço da escola no boletim, com o de configurações; nota da Thematic Class e pontos do Champions, com os módulos deles; certificado, com o de documentos.
+
+### D102 — Comunicados e notificações no servidor
+- O aviso é gravado junto com a ação que o causou: se a ação falha, o aviso não existe. Os módulos avisam por uma porta só (`compartilhado/avisos`), sem conhecer o módulo de notificações.
+- Ninguém é avisado do que ele mesmo fez, do tipo que desligou ou depois de perder o acesso. A conta da TV não recebe avisos.
+- Ligados: conta bloqueada, alerta de segurança, permissões mudadas, ausência, troca de titular e de horário, substituição, correção de chamada, reposição, comentário no plano e as etapas do fechamento.
+- Conferidos quando a pessoa consulta o sino: comunicados e eventos a cada consulta; aluno em risco e aula sem planejamento, contas mais pesadas, no máximo a cada dez minutos. Planejar dá baixa na hora.
+- Texto livre não viaja no aviso: motivo da ausência, justificativa, comentário e motivo da substituição ficam só na tela de origem. O aviso de risco leva o nome do aluno, a turma e o tipo do problema, e só chega a quem lança nota dele.
+- Aviso de risco usa as permissões de notas e de frequência da pessoa, e sai uma vez por motivo em cada livro.
+- Excluir um comunicado tira das telas e dos avisos; ele fica no banco com quem excluiu e quando.
+- **Falta ligar:** anexos dos comunicados, com o módulo de arquivos (até lá, o servidor recusa o comunicado com anexo); avisos de solicitação, com o módulo delas; envio na hora para a tela aberta (Fase 7); apagar os avisos do aluno anonimizado, com a LGPD.

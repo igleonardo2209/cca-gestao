@@ -18,6 +18,8 @@ import br.com.cca.gestao.avaliacoes.infra.Resultados;
 import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
@@ -99,6 +101,7 @@ public class Fechamentos {
   private final Movimentos movimentos;
   private final Auditoria auditoria;
   private final Fila fila;
+  private final Avisos avisos;
 
   Fechamentos(
       LivrosDasTurmas livros,
@@ -113,7 +116,9 @@ public class Fechamentos {
       AnosLetivos anos,
       Movimentos movimentos,
       Auditoria auditoria,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.livros = livros;
     this.quadros = quadros;
     this.leitura = leitura;
@@ -207,7 +212,23 @@ public class Fechamentos {
     f.avancar(acao, quem.nome());
     anotar(t, "FECHAMENTO_" + acao, Map.of("livro", t.livro()), quem);
     auditar(t, antes, f.etapa(), null);
-    if (acao == Acao.CONFIRMAR) f.aConferir(confirmar(t, q, f, l, quem));
+    avisos.darBaixa(chave(t));
+    if (acao == Acao.CONFIRMAR) {
+      f.aConferir(confirmar(t, q, f, l, quem));
+      // A turma pode já estar no livro seguinte: o aviso abre o que terminou.
+      avisarTitular(t, "RESULTADO", livros.da(t.turmaId()).get(t.ciclo() - 1).chave(), quem);
+    } else {
+      Acao seguinte = Acao.values()[acao.ordinal() + 1];
+      avisos.aQuemPode(
+          seguinte.permissao,
+          new Aviso(
+              Aviso.Tipo.APROVACAO,
+              "NOTAS_" + seguinte,
+              dados(t),
+              "/avaliacoes/" + t.chave(),
+              chave(t)),
+          quem);
+    }
     fechamentos.saveAndFlush(f);
     // Confirmado, o endereço da turma já aponta para o próximo livro.
     return ver(chave, quem);
@@ -312,6 +333,8 @@ public class Fechamentos {
     fechamentos.saveAndFlush(f);
     anotar(t, "FECHAMENTO_REABERTO", Map.of("livro", t.livro(), "motivo", texto), quem);
     auditar(t, antes, f.etapa(), texto);
+    avisos.darBaixa(chave(t));
+    avisarTitular(t, "NOTAS_REABERTAS", t.chave(), quem);
     return ver(chave, quem);
   }
 
@@ -352,6 +375,21 @@ public class Fechamentos {
 
   private void anotar(TurmaNoLivro t, String tipo, Map<String, String> dados, UsuarioAtual quem) {
     movimentos.anotar(Movimentos.Ficha.TURMA, t.turmaId(), tipo, dados, quem.nome());
+  }
+
+  private static String chave(TurmaNoLivro t) {
+    return "fechamento:" + t.turmaId() + ":" + t.ciclo();
+  }
+
+  private static Map<String, String> dados(TurmaNoLivro t) {
+    return Map.of("turma", t.turma(), "livro", t.livro());
+  }
+
+  private void avisarTitular(TurmaNoLivro t, String texto, String livro, UsuarioAtual quem) {
+    avisos.aEquipe(
+        List.of(t.professorId()),
+        new Aviso(Aviso.Tipo.REGISTRO, texto, dados(t), "/avaliacoes/" + livro),
+        quem);
   }
 
   private void auditar(TurmaNoLivro t, Etapa de, Etapa para, String motivo) {

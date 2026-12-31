@@ -99,6 +99,10 @@ public class Correcao implements Auditavel {
     return situacao;
   }
 
+  public long porId() {
+    return porId;
+  }
+
   public String por() {
     return por;
   }

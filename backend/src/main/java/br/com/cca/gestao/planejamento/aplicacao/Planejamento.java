@@ -2,6 +2,8 @@ package br.com.cca.gestao.planejamento.aplicacao;
 
 import br.com.cca.gestao.calendario.aplicacao.Agenda;
 import br.com.cca.gestao.calendario.aplicacao.Agendas;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
@@ -96,6 +98,7 @@ public class Planejamento {
   private final Equipe equipe;
   private final Configuracoes configuracoes;
   private final Fila fila;
+  private final Avisos avisos;
 
   Planejamento(
       PlanoRepository planos,
@@ -104,7 +107,9 @@ public class Planejamento {
       AulasDadas aulas,
       Equipe equipe,
       Configuracoes configuracoes,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.planos = planos;
     this.turmas = turmas;
     this.agendas = agendas;
@@ -200,6 +205,7 @@ public class Planejamento {
     if (atual.isEmpty()) planos.save(new Plano(turmaId, data, limpo, quem.nome()));
     else if (!atual.get().editar(limpo, vistos, quem.nome())) throw new Falha(409, "plano_igual");
     planos.flush();
+    avisos.darBaixa(AulasSemPlano.chave(turmaId, data));
     return montar(t, data, quem);
   }
 
@@ -214,6 +220,16 @@ public class Planejamento {
     Falha.exigir(!texto.isBlank());
     p.comentar(texto.strip(), pedeAjuste, quem.nome());
     planos.flush();
+    List<Long> professores = new ArrayList<>(List.of(t.professorId()));
+    t.substitutoEm(data).ifPresent(s -> professores.add(s.id()));
+    avisos.aEquipe(
+        professores,
+        new Aviso(
+            Aviso.Tipo.PLANEJAMENTO,
+            pedeAjuste ? "PLANO_AJUSTE" : "PLANO_COMENTARIO",
+            Map.of("turma", t.nome(), "data", dia),
+            "/planejamento/" + turmaId + "/" + dia),
+        quem);
     return montar(t, data, quem);
   }
 

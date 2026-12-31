@@ -2,6 +2,8 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
@@ -15,6 +17,7 @@ import br.com.cca.gestao.frequencia.infra.AulaRepository;
 import br.com.cca.gestao.frequencia.infra.CorrecaoRepository;
 import br.com.cca.gestao.turmas.aplicacao.TurmaEmAula;
 import br.com.cca.gestao.turmas.aplicacao.TurmaEmAula.LivroEmAula;
+import br.com.cca.gestao.turmas.aplicacao.TurmasEmAula;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,9 +37,11 @@ public class Chamada {
   private final Alcances alcances;
   private final LeituraDeAulas leitura;
   private final Reposicoes reposicoes;
+  private final TurmasEmAula turmas;
   private final Movimentos movimentos;
   private final Auditoria auditoria;
   private final Fila fila;
+  private final Avisos avisos;
 
   Chamada(
       AulaRepository aulas,
@@ -44,14 +49,18 @@ public class Chamada {
       Alcances alcances,
       LeituraDeAulas leitura,
       Reposicoes reposicoes,
+      TurmasEmAula turmas,
       Movimentos movimentos,
       Auditoria auditoria,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.aulas = aulas;
     this.correcoes = correcoes;
     this.alcances = alcances;
     this.leitura = leitura;
     this.reposicoes = reposicoes;
+    this.turmas = turmas;
     this.movimentos = movimentos;
     this.auditoria = auditoria;
     this.fila = fila;
@@ -170,6 +179,16 @@ public class Chamada {
       c.decidir(true, quem.nome());
     }
     correcoes.saveAndFlush(c);
+    if (!aprova)
+      avisos.aQuemPode(
+          "chamada:aprovar",
+          new Aviso(
+              Aviso.Tipo.APROVACAO,
+              "CORRECAO_PEDIDA",
+              Map.of("nome", quem.nome(), "turma", d.turma().nome(), "data", data),
+              rota(a),
+              chave(c)),
+          quem);
     return leitura.montar(d, quem);
   }
 
@@ -180,6 +199,16 @@ public class Chamada {
     if (aprovar) aplicar(c);
     c.decidir(aprovar, quem.nome());
     correcoes.flush();
+    avisos.darBaixa(chave(c));
+    Aula a = c.aula();
+    avisos.aEquipe(
+        List.of(c.porId()),
+        new Aviso(
+            Aviso.Tipo.REGISTRO,
+            aprovar ? "CORRECAO_APROVADA" : "CORRECAO_RECUSADA",
+            Map.of("turma", turmas.nome(a.turmaId()), "data", a.data().toString()),
+            rota(a)),
+        quem);
   }
 
   /** Para a aula lançada no dia errado. Fica no histórico da turma. */
@@ -189,13 +218,23 @@ public class Chamada {
     Aula a = dada(d);
     if (!a.entregas().isEmpty()) travar(d.turma(), a, a.escrito().tarefaUnidade(), quem);
     reposicoes.soltar(turmaId, d.data(), a.presencas().keySet());
-    correcoes.deleteAll(correcoes.findByAulaIdOrderByIdDesc(a.id()));
+    List<Correcao> pedidos = correcoes.findByAulaIdOrderByIdDesc(a.id());
+    pedidos.forEach(c -> avisos.retirar(chave(c)));
+    correcoes.deleteAll(pedidos);
     correcoes.flush();
     aulas.delete(a);
     aulas.flush();
     movimentos.anotar(
         Movimentos.Ficha.TURMA, turmaId, "AULA_EXCLUIDA", Map.of("data", data), quem.nome());
     return leitura.montar(new Dia(d.turma(), d.data(), java.util.Optional.empty()), quem);
+  }
+
+  private static String chave(Correcao c) {
+    return "correcao:" + c.id();
+  }
+
+  private static String rota(Aula a) {
+    return "/frequencia/" + a.turmaId() + "/" + a.data();
   }
 
   private Dia paraRegistrar(long turmaId, String data, UsuarioAtual quem) {

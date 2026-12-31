@@ -46,6 +46,10 @@ public class TurmasEmAula {
     return montar(turmas.findAllByOrderById(), vinculos.findAll(), substituicoes.findAll());
   }
 
+  public String nome(long id) {
+    return turmas.findById(id).orElseThrow().nome();
+  }
+
   /** As que a pessoa alcança com a permissão. */
   public List<TurmaEmAula> visiveis(String permissao, UsuarioAtual quem) {
     return montar(

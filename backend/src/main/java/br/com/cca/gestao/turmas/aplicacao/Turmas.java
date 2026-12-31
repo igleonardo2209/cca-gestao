@@ -7,6 +7,8 @@ import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
@@ -58,6 +60,7 @@ public class Turmas {
   private final Movimentos movimentos;
   private final Auditoria auditoria;
   private final Fila fila;
+  private final Avisos avisos;
 
   Turmas(
       TurmaRepository turmas,
@@ -71,7 +74,9 @@ public class Turmas {
       AnosLetivos anos,
       Movimentos movimentos,
       Auditoria auditoria,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.turmas = turmas;
     this.vinculos = vinculos;
     this.substituicoes = substituicoes;
@@ -102,6 +107,7 @@ public class Turmas {
                 catalogo.avaliacaoEmUso(livro.id()).orElse(null),
                 Datas.hoje()));
     anotar(t, "CADASTRO", Map.of(), quem);
+    avisarTitular(t, quem);
     conflitos.registrar(l, t.id(), quem);
     return leitura.montar(t);
   }
@@ -142,9 +148,43 @@ public class Turmas {
     if (!trocouTitular && !mudouHorario) anotar(t, "ALTERACAO", Map.of(), quem);
     t.mudar(d, catalogo.avaliacaoEmUso(livro.id()).orElse(null));
     turmas.flush();
+    if (trocouTitular) {
+      avisarTitular(t, quem);
+      avisos.aEquipe(
+          List.of(antes.professorId()),
+          new Aviso(
+              Aviso.Tipo.REGISTRO,
+              "TITULAR_SAIU",
+              Map.of("turma", d.nome(), "professor", professor.nome()),
+              null),
+          quem);
+    }
+    if (mudouHorario)
+      avisos.aEquipe(
+          quemDaAula(t),
+          new Aviso(Aviso.Tipo.HORARIO, "HORARIO", Map.of("turma", d.nome()), "/horarios"),
+          quem);
     if (!campos.isEmpty()) auditoria.registrar(Auditoria.Acao.ALTEROU, t.registro(), campos);
     conflitos.registrar(l, id, quem);
     return leitura.montar(t);
+  }
+
+  private void avisarTitular(Turma t, UsuarioAtual quem) {
+    avisos.aEquipe(
+        List.of(t.atual().professorId()),
+        new Aviso(
+            Aviso.Tipo.REGISTRO, "TITULAR_ENTROU", Map.of("turma", t.nome()), "/turmas/" + t.id()),
+        quem);
+  }
+
+  /** O titular e quem substitui agora ou ainda vai substituir. */
+  private Set<Long> quemDaAula(Turma t) {
+    LocalDate hoje = Datas.hoje();
+    Set<Long> l = new java.util.HashSet<>(Set.of(t.atual().professorId()));
+    substituicoes.findByTurmaIdOrderByInicioDescIdDesc(t.id()).stream()
+        .filter(s -> !s.fim().isBefore(hoje))
+        .forEach(s -> l.add(s.substitutoId()));
+    return l;
   }
 
   /** Quem chama confere se a pessoa pode mudar a meta desta turma. */

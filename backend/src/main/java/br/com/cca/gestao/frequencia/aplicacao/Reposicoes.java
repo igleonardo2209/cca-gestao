@@ -4,6 +4,8 @@ import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
 import br.com.cca.gestao.calendario.aplicacao.Agenda;
 import br.com.cca.gestao.calendario.aplicacao.Agendas;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
@@ -83,6 +85,7 @@ public class Reposicoes {
   private final Equipe equipe;
   private final Agendas agendas;
   private final Fila fila;
+  private final Avisos avisos;
 
   Reposicoes(
       ReposicaoRepository reposicoes,
@@ -91,7 +94,9 @@ public class Reposicoes {
       CadastroDeAlunos alunos,
       Equipe equipe,
       Agendas agendas,
-      Fila fila) {
+      Fila fila,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.agendas = agendas;
     this.reposicoes = reposicoes;
     this.contagens = contagens;
@@ -137,7 +142,7 @@ public class Reposicoes {
                 && x.turmaId == f.turmaId()
                 && x.dataFalta.equals(f.dataFalta()))) throw new Falha(409, "reposicao_sem_falta");
     conferir(f, e, null, quem);
-    reposicoes.saveAndFlush(new Reposicao(f, e, quem.nome()));
+    avisarProfessor(reposicoes.saveAndFlush(new Reposicao(f, e, quem.nome())), quem);
   }
 
   public void remarcar(long id, Encontro e, UsuarioAtual quem) {
@@ -145,11 +150,14 @@ public class Reposicoes {
     conferir(r.falta(), e, r, quem);
     r.remarcar(e);
     reposicoes.flush();
+    avisarProfessor(r, quem);
   }
 
   public void cancelar(long id, UsuarioAtual quem) {
-    reposicoes.delete(paraMudar(id, quem));
+    Reposicao r = paraMudar(id, quem);
+    reposicoes.delete(r);
     reposicoes.flush();
+    avisos.retirar(chave(r));
   }
 
   public void confirmar(long id, boolean veio, String feito, UsuarioAtual quem) {
@@ -165,6 +173,29 @@ public class Reposicoes {
       throw new Falha(409, "reposicao_repetida");
     r.confirmar(veio, feito.strip());
     reposicoes.flush();
+    avisos.retirar(chave(r));
+  }
+
+  private static String chave(Reposicao r) {
+    return "reposicao:" + r.id();
+  }
+
+  /** O aviso anterior sai: remarcada, vale só o novo dia, e o professor pode ser outro. */
+  private void avisarProfessor(Reposicao r, UsuarioAtual quem) {
+    avisos.retirar(chave(r));
+    long aluno = r.falta().alunoId();
+    avisos.aEquipe(
+        List.of(r.encontro().professorId()),
+        new Aviso(
+            Aviso.Tipo.HORARIO,
+            "REPOSICAO",
+            Map.of(
+                "aluno", alunos.achar(List.of(aluno)).get(aluno).nome(),
+                "data", r.encontro().data().toString(),
+                "hora", r.encontro().inicio()),
+            "/frequencia/reposicoes",
+            chave(r)),
+        quem);
   }
 
   /**
@@ -178,6 +209,7 @@ public class Reposicoes {
             .toList();
     if (suas.stream().anyMatch(r -> r.situacao() == Situacao.FEITA))
       throw new Falha(409, "falta_reposta");
+    suas.forEach(r -> avisos.retirar(chave(r)));
     reposicoes.deleteAll(suas);
     reposicoes.flush();
   }

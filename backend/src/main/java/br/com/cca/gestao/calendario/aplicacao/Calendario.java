@@ -5,6 +5,7 @@ import br.com.cca.gestao.calendario.dominio.Evento;
 import br.com.cca.gestao.calendario.infra.EventoRepository;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.turmas.aplicacao.LeituraDeTurmas;
@@ -55,13 +56,16 @@ public class Calendario {
   private final TurmasEmAula todas;
   private final AnosLetivos anos;
   private final Auditoria auditoria;
+  private final Avisos avisos;
 
   Calendario(
       EventoRepository eventos,
       LeituraDeTurmas turmas,
       TurmasEmAula todas,
       AnosLetivos anos,
-      Auditoria auditoria) {
+      Auditoria auditoria,
+      Avisos avisos) {
+    this.avisos = avisos;
     this.eventos = eventos;
     this.turmas = turmas;
     this.todas = todas;
@@ -118,6 +122,7 @@ public class Calendario {
     Evento e = achar(id, visiveis(quem));
     e.excluir(quem.nome());
     eventos.flush();
+    avisos.retirar(EventosProximos.chave(id));
     auditoria.registrar(Auditoria.Acao.EXCLUIU, e.registro(), List.of());
   }
 
