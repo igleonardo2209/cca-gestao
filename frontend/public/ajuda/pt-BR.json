@@ -513,5 +513,10 @@
     "pergunta": "Como ver ou imprimir as fotos da equipe e dos alunos?",
     "dica": "Filtre por grupo ou turma. Dá para ver também quem ainda está sem foto.",
     "palavras": "mural rosto quem é"
+  },
+  "cronometro": {
+    "pergunta": "Como usar o cronômetro no intervalo ou em uma atividade?",
+    "dica": "Escolha o tempo e inicie: ele ocupa a tela inteira e toca um alarme no fim. Dá para pausar ou dar mais 1 minuto.",
+    "palavras": "timer tempo alarme relógio contagem regressiva recreio pausa"
   }
 }

@@ -464,6 +464,19 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.turmas', '#turma', 'turmas.encerrar'],
   },
   {
+    id: 'cronometro',
+    grupo: 'aulas',
+    rota: '/frequencia',
+    permissao: 'frequencia:ver',
+    caminho: [
+      'modulos.frequencia',
+      '#turma',
+      'frequencia.abrir',
+      'cronometro.titulo',
+      'cronometro.iniciar',
+    ],
+  },
+  {
     id: 'horarios',
     grupo: 'turmas',
     rota: '/horarios',

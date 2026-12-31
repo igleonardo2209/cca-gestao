@@ -5,6 +5,9 @@
       [titulo]="a.turma"
       [descricao]="(a.data | dataAula) + ' · ' + (a.data | dataLocal) + ' · ' + a.livro"
     >
+      <button mat-stroked-button type="button" (click)="abrirCronometro()">
+        <cca-icone [desenho]="iconeCronometro" />{{ t('cronometro.titulo') }}
+      </button>
       <a mat-stroked-button [routerLink]="['/frequencia', a.turmaId]">{{
         t('frequencia.ver_aulas')
       }}</a>

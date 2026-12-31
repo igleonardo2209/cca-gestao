@@ -513,5 +513,10 @@
     "pergunta": "¿Cómo veo o imprimo las fotos del equipo y de los alumnos?",
     "dica": "Filtre por grupo. También puede ver quién aún no tiene foto.",
     "palavras": "mural rostro quién es"
+  },
+  "cronometro": {
+    "pergunta": "¿Cómo uso el cronómetro en el descanso o en una actividad?",
+    "dica": "Elija el tiempo e inicie: ocupa toda la pantalla y suena una alarma al final. Puede pausarlo o dar 1 minuto más.",
+    "palavras": "temporizador reloj alarma cuenta atrás recreo"
   }
 }

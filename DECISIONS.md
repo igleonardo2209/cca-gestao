@@ -1065,3 +1065,13 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Livros infantis com CEFR**, iguais aos do site: Pippa and Pop, Pre-A1; Guess What I, Pre-A1, II e III, A1; Global Changer Starter, Pre-A1, I, A1, II, A2. Onde a editora dá uma faixa (Pre-A1 a A1), vale o começo dela, para o certificado não atestar mais do que o livro garante. A direção muda o nível em Materiais didáticos.
 - Apagar os dados de uma pessoa (LGPD) apaga também o nome guardado no certificado.
 - **Um certificado por livro finalizado**, confirmado pela escola em 31/12/2026. O "Passages 1A" do modelo recebido foi um caso isolado; se houver outro, a direção digita.
+
+### D133 — Cronômetro na aula
+
+- Pedido da escola em 31/12/2026. Fica dentro da aula aberta, e não no menu: o professor usa sem sair da chamada, que continua como estava.
+- Até 180 minutos, com nome na tela. Muda de cor no último minuto e quando acaba. O alarme toca por até 30 segundos ou até alguém parar, e é diferente do sino das solicitações.
+- O alarme é marcado no áudio do navegador já no início. Assim toca na hora mesmo com outra aba na frente, quando o navegador atrasa os relógios da página.
+- **Sessão:** ninguém mexe no sistema durante a contagem, e a sessão parada venceria no meio dela, levando junto a chamada não salva. Enquanto conta, a tela avisa o servidor a cada 4 minutos. Pausado ou no fim, o prazo volta a correr.
+- Visual com a marca: logo, águia ao fundo e um relógio redondo cujo anel se esvazia. No centro ficam o nome, o tempo e a hora em que termina. Azul, laranja no último minuto e vermelho no fim, iguais nos temas claro e escuro.
+- Nada é gravado. Recarregar a página encerra a contagem.
+- No iPhone o navegador não abre em tela cheia: a contagem ocupa a página inteira. Falta ouvir o alarme em aparelhos de verdade.

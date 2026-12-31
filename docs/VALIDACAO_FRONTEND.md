@@ -107,5 +107,6 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | O visual de alunos também em Professores e Funcionários | O mesmo cartão e a mesma ficha | D57 |
 | Tela de alunos mais agradável de ver | Lista em cartões e ficha com dados no topo e um painel por idioma | D56 |
 | Certificado novo, preenchido sozinho, com campos para a direção corrigir; o de espanhol todo em espanhol e com "Language School" na logo; livros infantis com nível do CEFR | Modelo da escola redesenhado, horas do contrato e correção registrada na auditoria | D132 |
+| Cronômetro em tela cheia, com alarme, dentro da aula aberta | Botão no topo da aula, para intervalo, atividade ou prova | D133 |
 | Turmas em cartões também em Avaliações e notas e em Frequência | O mesmo cartão, com a média da turma ou a frequência no rodapé | D55 |
 | No cartão da turma, mostrar onde ela está no livro, não a quantidade de alunos | Barra com as páginas feitas do livro | D53 |

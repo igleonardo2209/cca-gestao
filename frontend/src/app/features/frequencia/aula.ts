@@ -21,6 +21,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
+import { mdiTimerOutline } from '@mdi/js';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { AvisosService } from '../../core/avisos.service';
@@ -38,6 +39,8 @@ import { CamposPlano } from '../planejamento/campos-plano';
 import { ConferenciaTarefa } from './conferencia-tarefa';
 import { DataAulaPipe } from './data-aula';
 import { FrequenciaService } from './frequencia.service';
+import { Icone } from '../../shared/icone';
+import { JanelaCronometro } from '../cronometro/janela-cronometro';
 import { JanelaJustificar } from './janela-justificar';
 import { GrupoPresenca, grupoPresenca, ListaChamada } from './lista-chamada';
 import { ListaCorrecoes } from './lista-correcoes';
@@ -58,6 +61,7 @@ import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from
     Estado,
     Etiqueta,
     HorariosPipe,
+    Icone,
     ListaChamada,
     ListaCorrecoes,
     MatButtonModule,
@@ -71,6 +75,11 @@ import { Aula, ConteudoAula, PresencaAluno, PresencaEnviada, TOM_PRESENCA } from
   ],
   templateUrl: './aula.html',
   styles: `
+    button cca-icone {
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
     .paginas {
       grid-template-columns: repeat(2, minmax(0, 220px));
     }
@@ -92,6 +101,7 @@ export class PaginaAula {
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly janela = inject(MatDialog);
+  protected readonly iconeCronometro = mdiTimerOutline;
   private readonly fb = inject(FormBuilder);
   readonly turmaId = input.required<string>();
   readonly data = input.required<string>();
@@ -273,6 +283,10 @@ export class PaginaAula {
   }
   protected cancelarCorrecao(): void {
     this.preencher(this.aula()!);
+  }
+  /** Abre por cima da aula: a chamada que está sendo feita continua como estava. */
+  protected abrirCronometro(): void {
+    this.janela.open(JanelaCronometro, { width: '560px', maxWidth: '95vw' });
   }
 
   protected async justificar(a: PresencaAluno): Promise<void> {

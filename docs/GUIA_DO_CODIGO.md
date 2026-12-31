@@ -86,6 +86,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Turmas e emojis | `turmas` | `turmas.ts`, `regras-turma.ts` |
 | Horários | `horarios` (`organizar.ts` monta semana, dia e professor) | `turmas.ts` |
 | Aulas, chamada e tarefa de casa | `frequencia` | `frequencia.ts`, `tarefas.ts` |
+| Cronômetro da aula | `cronometro` (`janela-cronometro.ts` escolhe o tempo, `contagem.ts` é a tela cheia, `alarme.ts` é o som) | – (nada é gravado) |
 | Reposições | `reposicoes` | `reposicoes.ts` |
 | Andamento por páginas | `andamento` | `andamento.ts`, `paginas.ts` |
 | Notas, recuperação e boletim | `avaliacoes` | `notas.ts`, `calculo-notas.ts` |

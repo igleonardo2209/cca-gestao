@@ -1481,3 +1481,21 @@ T['solicitações: pedir, atender e concluir'] = async (f) => {
   await f.achar('titulo', 'Encerradas');
   await f.ok('lista');
 };
+
+T['aula: cronômetro em tela cheia'] = async (f) => {
+  await f.entrar('Professor');
+  await f.ir('/frequencia/1');
+  await f.tocar('link', /^Abrir aula/);
+  await f.tocar('botao', 'Cronômetro');
+  await f.achar('titulo', 'Cronômetro');
+  await f.ok('escolha do tempo');
+  await f.foto('cronometro-janela');
+  await f.escrever('Minutos', '0');
+  await f.escrever('Segundos', '4');
+  await f.tocar('botao', 'Iniciar cronômetro');
+  await f.achar('texto', 'Tempo esgotado!');
+  await f.tocar('botao', 'Parar o alarme');
+  await f.ok('contagem');
+  await f.foto('cronometro-fim');
+  await f.tocar('botao', 'Fechar');
+};
