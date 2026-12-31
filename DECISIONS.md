@@ -835,3 +835,14 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
 - **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: entra com o módulo de backups.
 - **Falta ligar:** contratos, pedidos de livro, Champions, Conversation Club, Thematic Class e solicitações, cada um com o próprio módulo.
+
+### D109 — Backups no servidor
+- Cada cópia leva o **banco e os arquivos** (anexos e fotos) do mesmo instante, com o sistema em uso.
+- A cópia do banco é cifrada em blocos com a `CCA_CHAVE`. Cortar, alterar ou trocar um pedaço impede abrir. Os arquivos já são cifrados no disco e saem assim.
+- Só vale como **concluída** depois de relida do disco, decifrada e comparada com o original. O hash mostrado é o do arquivo guardado.
+- Anexos e fotos são copiados **uma vez só**, porque o conteúdo deles nunca muda.
+- Arquivo que o sistema usa e sumiu ou estragou no disco não para a cópia, mas gera alerta. Falha também gera alerta e fica na lista.
+- Uma cópia por vez, mesmo com dois servidores ligados.
+- Usa o `pg_dump` do próprio PostgreSQL, na mesma versão do banco ou mais nova. Os testes passaram a usar o PostgreSQL 16.
+- **Sem a `CCA_CHAVE` nenhuma cópia abre.** Ela precisa estar guardada fora do servidor.
+- **Falta:** ensaio de restauração, rotina diária e semanal, limpeza aos 90 dias, pedido de restauração (D14, D46) e, na Fase 9, levar a cópia para outra conta. Até lá ela fica na mesma máquina.

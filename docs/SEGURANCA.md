@@ -86,13 +86,14 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 | 1 e 8. Autorização e privilégio mínimo | Rota sem permissão declarada é recusada; teste de todas as rotas com cada cargo; alcance por turma em alunos, anotações, turmas, aulas, eventos, planejamento, notas, boletins, fechamento e avisos, inclusive para o substituto | O mesmo alcance nos módulos que ainda vão entrar |
 | 2. Sessões | Cookie `HttpOnly`, `Secure`, `SameSite`; expira parada e após 12 horas; troca após código e senha nova | — |
 | 3. Força bruta | Bloqueio da conta, limite por aparelho e por rede, resposta igual para conta inexistente, bloqueada ou senha errada | — |
-| 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS, disco e backups (Fase 9) |
+| 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS e disco (Fase 9) |
 | 5. Segredos | Só por variável de ambiente; sem elas o servidor não liga | Cofre de segredos (Fase 9) |
 | 6. Arquivos | Tipo, conteúdo, tamanho, macro, compactação abusiva e antivírus; cifrados em disco; foto regravada; logo da escola sem SVG | Imagens anexadas não são regravadas; ClamAV a instalar no servidor (Fase 9) |
 | 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar, como também os documentos emitidos e o histórico das configurações. Prévia e abertura de documento com CPF ficam registradas, como também cada relatório gerado | Baixar em Excel e imprimir acontecem no navegador: fica registrada a geração do relatório |
 | 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe | IDOR por turma e aluno |
 | 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |
-| 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas e muitas fichas abertas, com aviso no sino de quem cuida | Backup com falha e aviso fora do sistema |
+| 11. Alertas | Conta bloqueada, tentativas em massa, recusas repetidas e muitas fichas abertas, com aviso no sino de quem cuida | Aviso fora do sistema |
+| 12. Backups | Cópia do banco e dos arquivos, cifrada e relida antes de valer; falha vira alerta (D109) | Ensaio de restauração, rotina diária, limpeza e cópia em outra conta |
 | 13. Privacidade | Teste confere que e-mail, nome e senha não saem no registro do sistema. Pedidos dos titulares, cópia dos dados e anonimização, com teste que procura sobras no banco inteiro | Os mesmos cuidados nos módulos que ainda vão entrar; refazer a anonimização depois de restaurar um backup |
 
 A anonimização é a única limpeza aceita na auditoria e nos documentos emitidos. Quem faz é uma função do banco, só sobre cadastro já anonimizado; a aplicação não tem permissão de mudar essas tabelas (D108).

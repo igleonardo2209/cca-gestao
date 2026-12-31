@@ -1,10 +1,12 @@
 package br.com.cca.gestao.acesso.infra;
 
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +23,7 @@ public class ConsultaSeguranca {
   /** Os mais recentes. A paginação entra com a ligação das telas (Fase 7). */
   private static final int LIMITE = 500;
 
+  private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
   private static final String ALERTAS =
       """
       SELECT a.id, a.tipo, a.em, a.aparelho, a.conclusao, a.tratado_em, c.nome, u.colaborador_id,
@@ -172,10 +175,20 @@ public class ConsultaSeguranca {
         r.getLong("id"),
         r.getString("tipo"),
         r.getTimestamp("em").toInstant(),
-        nome == null ? Map.of("aparelho", r.getString("aparelho")) : Map.of("nome", nome),
-        nome == null ? null : "/usuarios/" + r.getLong("colaborador_id"),
+        dados(nome, r),
+        nome != null
+            ? "/usuarios/" + r.getLong("colaborador_id")
+            : r.getString("tipo").equals("BACKUP_FALHOU") ? "/seguranca/backups" : null,
         tratado == null
             ? null
             : new Tratado(r.getString("por"), tratado.toInstant(), r.getString("conclusao")));
+  }
+
+  /** De uma conta, de um aparelho, ou do próprio servidor: aí o que conta é o dia. */
+  private static Map<String, String> dados(String nome, ResultSet r) throws SQLException {
+    if (nome != null) return Map.of("nome", nome);
+    String aparelho = r.getString("aparelho");
+    if (aparelho != null) return Map.of("aparelho", aparelho);
+    return Map.of("data", DIA.format(r.getTimestamp("em").toInstant().atZone(Datas.ZONA)));
   }
 }

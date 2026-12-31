@@ -3,10 +3,14 @@ package br.com.cca.gestao.arquivos.infra;
 import br.com.cca.gestao.compartilhado.seguranca.Cifra;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,6 +70,33 @@ public class Armazem {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  /** Copia para fora, conferindo antes que o arquivo abre e depois que a cópia saiu igual. */
+  public boolean copiar(String chave, Path destino) throws IOException {
+    byte[] guardado;
+    try {
+      guardado = Files.readAllBytes(caminho(chave));
+      cifra.decifrar(guardado, chave);
+    } catch (NoSuchFileException | IllegalStateException e) {
+      return false;
+    }
+    Files.createDirectories(destino.getParent());
+    Path parcial = destino.resolveSibling(chave + ".parcial");
+    try (FileChannel f =
+        FileChannel.open(
+            parcial,
+            StandardOpenOption.CREATE,
+            StandardOpenOption.WRITE,
+            StandardOpenOption.TRUNCATE_EXISTING)) {
+      ByteBuffer b = ByteBuffer.wrap(guardado);
+      while (b.hasRemaining()) f.write(b);
+      f.force(true);
+    }
+    if (!Arrays.equals(Files.readAllBytes(parcial), guardado))
+      throw new IOException("a cópia do arquivo saiu diferente");
+    Files.move(parcial, destino, StandardCopyOption.ATOMIC_MOVE);
+    return true;
   }
 
   /** Só depois de o banco confirmar: senão o registro ficaria apontando para nada. */

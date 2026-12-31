@@ -56,7 +56,7 @@ backend/
       dominio/            entidades e regras
       infra/              repositories e integrações
   src/main/resources/db/migration/
-infra/                    containers, pipelines, backup e restauração
+infra/                    containers e pipelines
 docs/                     análise, design system, modelo de dados, manuais
 site/                     site de divulgação, independente do sistema (D82); na versão oficial, o sistema fica no subdomínio portalcolaborador (D81)
 ```

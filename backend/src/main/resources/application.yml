@@ -47,6 +47,10 @@ cca:
   chave: ${CCA_CHAVE}
   # Pasta dos anexos e das fotos, cifrados com a mesma chave. Entra no backup junto com o banco.
   arquivos: ${CCA_ARQUIVOS}
+  # Pasta das cópias de segurança. Fora do servidor vai outra cópia (Fase 9).
+  backups: ${CCA_BACKUPS}
+  # Onde estão pg_dump e pg_restore, se não estiverem no caminho do sistema.
+  postgres-programas: ${CCA_POSTGRES_PROGRAMAS:}
   # ClamAV, em maquina:porta. "desligado" só para desenvolver.
   antivirus: ${CCA_ANTIVIRUS}
   # Só o desenvolvimento em http://localhost desliga.

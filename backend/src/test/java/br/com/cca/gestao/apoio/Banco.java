@@ -16,11 +16,12 @@ import org.springframework.context.ConfigurableApplicationContext;
  */
 public class Banco implements ApplicationContextInitializer<ConfigurableApplicationContext> {
   public static final EmbeddedPostgres PG = iniciar();
-  public static final Path PASTA = pasta();
+  public static final Path PASTA = pasta("arquivos-de-teste");
+  public static final Path BACKUPS = pasta("backups-de-teste");
 
-  private static Path pasta() {
+  private static Path pasta(String nome) {
     try {
-      return Files.createTempDirectory(Path.of("target"), "arquivos-de-teste").toAbsolutePath();
+      return Files.createTempDirectory(Path.of("target"), nome).toAbsolutePath();
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
@@ -51,6 +52,7 @@ public class Banco implements ApplicationContextInitializer<ConfigurableApplicat
             "CCA_MIGRACAO_SENHA=x",
             "CCA_CHAVE=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
             "CCA_ARQUIVOS=" + PASTA,
+            "CCA_BACKUPS=" + BACKUPS,
             "CCA_ANTIVIRUS=localhost:" + AntivirusDeTeste.PORTA,
             "cca.limite-rede=100000",
             "cca.limite-pessoa=100000")

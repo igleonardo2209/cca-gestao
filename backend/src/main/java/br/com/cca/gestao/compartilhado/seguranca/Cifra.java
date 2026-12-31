@@ -56,6 +56,7 @@ public class Cifra {
   }
 
   public byte[] decifrar(byte[] guardado, String dono) {
+    if (guardado.length <= 1 + NONCE) throw new IllegalStateException("texto cifrado incompleto");
     if (guardado[0] != VERSAO) throw new IllegalStateException("versão de cifra desconhecida");
     byte[] nonce = Arrays.copyOfRange(guardado, 1, 1 + NONCE);
     return gcm(
