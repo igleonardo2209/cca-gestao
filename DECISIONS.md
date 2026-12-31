@@ -702,4 +702,5 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - As peças ficam na lista de `site/publico/movimento.js`; o desenho do movimento fica no fim do trecho "Movimento" de `estilo.css`. Parte nova na página entra nessa lista.
 - Sem o código, na impressão ou para quem pede menos movimento no aparelho, tudo aparece parado. A capa não espera a rolagem.
 - Entre uma parte e outra vale a classe `curvada`. Todo título de parte tem a linha vermelha.
+- O nível escrito em cada livro repete `niveis.js`; o teste compara os dois. Mudou o nível, mude nos dois lugares.
 - Fotos dos cursos com o fundo real, sem a arte colada nos cantos. As pessoas não foram alteradas.

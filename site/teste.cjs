@@ -288,6 +288,11 @@ const conferir = (ok, texto) => ok || erros.push(texto);
               .map((e) => e.textContent)
               .join() === seus.join() &&
             x('ul').length === seus.length &&
+            // O nível escrito no livro é o mesmo da janela.
+            [seus.join(' a '), undefined].includes(
+              document.querySelector(`[data-livro="${l}"] small`)?.textContent,
+            ) &&
+            (l.startsWith('Espacio') || document.querySelector(`[data-livro="${l}"] small`)) &&
             decodeURIComponent(x('a')[0].href).includes(l) &&
             document.querySelector('#nivel').scrollWidth <=
               document.querySelector('#nivel').clientWidth
