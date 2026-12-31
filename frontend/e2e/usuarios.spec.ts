@@ -193,7 +193,8 @@ test('nome de usuário: a pessoa entra com ele, com ou sem e-mail', async ({ pag
   await expect(page.getByText('Nome de usuário: de – para coordena.cca')).toBeVisible();
   await semProblemas(page);
   await page.goto('/usuarios');
-  await expect(page.getByText('coordena.cca').first()).toBeVisible();
+  // No tablet, a lista guarda esta coluna para a ficha.
+  await expect(page.getByText('coordena.cca').first()).toBeAttached();
 
   await sair(page);
   await entrar(page, 'Coordena.CCA', 'demo-cca-2027');

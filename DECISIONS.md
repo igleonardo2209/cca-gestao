@@ -1032,4 +1032,12 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - A falha espera na memória e é gravada em até cinco segundos. Se o banco estiver fora do ar, é gravada quando ele voltar; se o servidor for reiniciado antes, fica só no registro dele.
 - Some sozinha 180 dias depois da última vez.
 - O botão "Simular uma falha" existe só na demonstração.
-- **Canal de avisos ao vivo:** quando a pessoa fechava a aba no instante de um aviso, o servidor e o código encerravam o canal ao mesmo tempo, e isso ia para o registro como erro. Agora só o servidor encerra.
+- **Canal de avisos ao vivo:** quando a pessoa fechava a aba no instante de um aviso, o servidor e o código encerravam o canal ao mesmo tempo, e isso ia para o registro como erro. Agora o canal sai da lista na hora em que o envio falha, e só o servidor encerra o pedido. Sem a primeira parte, um teste repetido mostrou que o canal de quem saiu podia ficar preso até vencer.
+
+### D130 — Muita gente ao mesmo tempo: contas reaproveitadas e limite por pessoa
+
+- **O que o teste mostrou:** com 50 pessoas entrando no mesmo instante e 1.000 alunos, a tela inicial levava mais de 30 segundos e alguns pedidos falhavam. Cada pessoa refazia sozinha a soma das notas e presenças da escola inteira.
+- **Memória das contas (`compartilhado/memoria/Memoria.java`):** os alunos em risco e os gráficos do dashboard são calculados uma vez e servem a quem tem as mesmas permissões. Quem só alcança as próprias turmas tem a sua conta separada.
+- **Nunca mostra número antigo:** qualquer gravação confirmada no banco descarta tudo na hora. Ficam de fora só as que não mudam essas contas: sessão, entrada, registro de consulta e avisos. Vale porque o sistema roda em um servidor só; com dois, precisa mudar.
+- **Limite de pedidos:** a escola inteira usa um endereço de internet só, e o limite antigo (1.500 por minuto) barraria o uso normal. Passou a 9.000 por rede e 600 por pessoa. O bloqueio por senha errada continua igual e separado.
+- **Teste de carga (`frontend/carga/`):** repete os pedidos que as telas fazem de verdade, com 50 sessões no mesmo endereço, dois processadores e gravações no meio. Reprova se uma tela passar de 2 segundos no uso normal (D77) ou se um pedido for recusado.

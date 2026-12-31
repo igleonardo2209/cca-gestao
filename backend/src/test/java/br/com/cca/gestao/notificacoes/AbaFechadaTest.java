@@ -19,7 +19,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 /** Fechar a aba no instante em que chega um aviso é rotina, e não falha do servidor. */
 @ExtendWith(OutputCaptureExtension.class)
 class AbaFechadaTest extends ComServidor {
-  private static final int VEZES = 60;
+  private static final int VEZES = 400;
 
   @LocalServerPort private int porta;
   @Autowired private AoVivo aoVivo;
@@ -54,6 +54,11 @@ class AbaFechadaTest extends ComServidor {
       Thread.sleep(20);
     }
     assertThat(aoVivo.todas()).isEmpty();
-    assertThat(saida).doesNotContain(" ERROR ", "Exception in thread");
+    assertThat(p.get("/api/notificacoes").status()).isEqualTo(200);
+    // Quem some no mesmo milissegundo em que conectou faz o Tomcat anotar "Error reading request,
+    // ignored": ele descarta o pedido e segue. Fora isso, nenhum erro.
+    assertThat(saida).doesNotContain("Exception in thread");
+    assertThat(saida.toString().lines().filter(l -> l.contains(" ERROR ")))
+        .allMatch(l -> l.endsWith("Error reading request, ignored"));
   }
 }

@@ -33,10 +33,10 @@ class AoVivoController {
     // Sem isto, um proxy pode juntar os avisos e entregar todos de uma vez.
     resposta.setHeader("X-Accel-Buffering", "no");
     SseEmitter canal = new SseEmitter(DURACAO.toMillis());
-    Canal tela = new Canal(canal);
+    Canal tela = new Canal(canal, aoVivo, quem.id());
     canal.onTimeout(canal::complete);
-    canal.onError(e -> aoVivo.sair(quem.id(), tela));
-    canal.onCompletion(() -> aoVivo.sair(quem.id(), tela));
+    canal.onError(e -> tela.sair());
+    canal.onCompletion(tela::sair);
     aoVivo.entrar(quem.id(), tela);
     tela.mandar(SseEmitter.event().comment("ligado").reconnectTime(3000));
     return canal;
@@ -55,7 +55,7 @@ class AoVivoController {
     aoVivo.todas().forEach(AoVivo.Tela::fechar);
   }
 
-  private record Canal(SseEmitter emissor) implements AoVivo.Tela {
+  private record Canal(SseEmitter emissor, AoVivo aoVivo, long pessoa) implements AoVivo.Tela {
     @Override
     public void mudou() {
       mandar(SseEmitter.event().name("mudou").data(""));
@@ -66,12 +66,18 @@ class AoVivoController {
       emissor.complete();
     }
 
+    void sair() {
+      aoVivo.sair(pessoa, this);
+    }
+
     void mandar(SseEmitter.SseEventBuilder evento) {
       try {
         emissor.send(evento);
       } catch (IOException | IllegalStateException e) {
-        // A pessoa fechou a aba: o servidor encerra o canal, que se retira. Encerrar também daqui
-        // faria os dois ao mesmo tempo.
+        // A pessoa fechou a aba: sai da lista já. O pedido quem encerra é o servidor; encerrar
+        // também
+        // daqui faria os dois ao mesmo tempo.
+        sair();
       }
     }
   }

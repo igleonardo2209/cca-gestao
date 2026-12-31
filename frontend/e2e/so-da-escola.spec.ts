@@ -91,6 +91,7 @@ test('Coordenador/Professor tem acesso próprio e dá aula na turma que recebe',
   await page.goto('/entrar');
   await expect(page.locator('.cargos button')).toHaveText([
     'Direção',
+    'Administrador',
     'Coordenação',
     'Coordenador/Professor',
     'Secretaria',

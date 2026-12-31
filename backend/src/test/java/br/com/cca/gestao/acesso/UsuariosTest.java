@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.node.ObjectNode;
 
 class UsuariosTest extends ComServidor {
   @Autowired private AcessoDoServidor servidor;
@@ -71,7 +72,9 @@ class UsuariosTest extends ComServidor {
   @Test
   void oAdministradorAlcancaTudoComoADirecao() {
     Cliente adm = como(Cargo.ADMINISTRADOR);
-    var minhas = adm.get("/api/sessao").corpo().path("permissoes");
+    var minhas = (ObjectNode) adm.get("/api/sessao").corpo().path("permissoes");
+    // As falhas do sistema são a única coisa que nem a direção vê.
+    assertThat(minhas.remove("falhas:ver").asString()).isEqualTo("TODOS");
     assertThat(minhas).isEqualTo(como(Cargo.DIRECAO).get("/api/sessao").corpo().path("permissoes"));
     // Vale também para mexer no acesso da direção, desde que reste alguém com acesso total.
     var cargo = Map.of("email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA");
