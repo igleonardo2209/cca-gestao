@@ -11,6 +11,7 @@
   --papel-suave: #525b78;
   /* No celular o texto não encolhe abaixo do legível: a folha cresce para baixo. No papel, zera. */
   --piso: 1;
+  /* Medidas em pé. Deitada é a folha dos relatórios, que também usa este arquivo. */
   --folha: 210 / 296;
   --letra: 2.15cqw;
   --letra-titulo: 8.4cqw;
@@ -18,6 +19,16 @@
   --logo: 27cqw;
   --canto: 25cqw;
   --recuo: 9cqw;
+}
+:host(.deitada) {
+  max-width: 1000px;
+  --folha: 297 / 208;
+  --letra: 1.65cqw;
+  --letra-titulo: 7cqw;
+  --letra-escola: 1.05cqw;
+  --logo: 19cqw;
+  --canto: 19cqw;
+  --recuo: 4.5cqw;
 }
 .folha {
   position: relative;
@@ -172,6 +183,11 @@ h2 {
     line-height: 1.25;
   }
 }
+:host(.deitada) .compacto {
+  --letra-titulo: 5cqw;
+  --letra-escola: 0.85cqw;
+  --logo: 13cqw;
+}
 @container (max-width: 560px) {
   .folha {
     aspect-ratio: auto;
@@ -190,7 +206,8 @@ h2 {
 }
 
 @media print {
-  :host {
+  :host,
+  :host(.deitada) {
     max-width: none;
     --piso: 0;
   }
