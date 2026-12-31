@@ -24,7 +24,7 @@ Incidente é qualquer acesso, perda, alteração ou divulgação indevida de dad
 1. **Identificar.** Anotar hora, quem percebeu e o que foi visto. Abrir o registro do incidente. Não apagar nada.
 2. **Conter.** Encerrar sessões, bloquear a conta, trocar chaves e senhas afetadas, tirar o sistema do ar se houver dado exposto. Antes de reiniciar ou restaurar, guardar cópia dos registros e do banco.
 3. **Investigar.** Pela auditoria e pelos acessos: por onde entrou, desde quando, quais dados e quantas pessoas, em especial menores.
-4. **Corrigir.** Fechar a causa, testar e só então voltar. Se restaurar backup, usar um anterior ao incidente e conferir o hash.
+4. **Corrigir.** Fechar a causa, testar e só então voltar. Se restaurar backup, usar um anterior ao incidente, conferir o hash e seguir `backend/README.md`, na parte de backups.
 5. **Comunicar.** Havendo risco ou dano relevante aos titulares, avisar a ANPD e as pessoas afetadas (no caso de menores, os responsáveis) em **3 dias úteis** desde o conhecimento, conforme a Resolução CD/ANPD nº 15/2024. A direção decide com o encarregado e orientação jurídica.
 6. **Aprender.** Em até 10 dias, escrever causa, linha do tempo e o que muda. Guardar o registro por 5 anos, no mínimo.
 

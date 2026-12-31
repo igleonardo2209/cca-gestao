@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
@@ -15,7 +16,9 @@ import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HexFormat;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -92,6 +95,39 @@ public class Cofre {
 
   public InputStream abrir(String nome) throws IOException {
     return new EntradaCifrada(new BufferedInputStream(Files.newInputStream(doBanco(nome))), cifra);
+  }
+
+  /** Pelo nome, que começa com a data: serve também quando o banco se perdeu. */
+  public String maisNovo() throws IOException {
+    try (Stream<Path> l = Files.list(pasta.resolve("banco"))) {
+      return l.map(p -> p.getFileName().toString())
+          .filter(n -> n.endsWith(".bkp"))
+          .max(Comparator.naturalOrder())
+          .orElseThrow(() -> new IOException("não há cópia na pasta"));
+    }
+  }
+
+  public boolean abre(String chave) throws IOException {
+    try {
+      cifra.decifrar(Files.readAllBytes(doArquivo(chave)), chave);
+      return true;
+    } catch (NoSuchFileException | IllegalStateException e) {
+      return false;
+    }
+  }
+
+  public void exigirVazia(Path destino) throws IOException {
+    Files.createDirectories(destino);
+    try (Stream<Path> l = Files.list(destino)) {
+      if (l.findAny().isPresent()) throw new IOException("a pasta de destino precisa estar vazia");
+    }
+  }
+
+  public void devolver(String chave, Path destino) throws IOException {
+    if (!abre(chave)) throw new IOException("arquivo que não abre na cópia: " + chave);
+    Path para = destino.resolve(chave.substring(0, 2)).resolve(chave);
+    Files.createDirectories(para.getParent());
+    Files.copy(doArquivo(chave), para);
   }
 
   public Path doArquivo(String chave) {

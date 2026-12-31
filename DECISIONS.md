@@ -845,4 +845,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Uma cópia por vez, mesmo com dois servidores ligados.
 - Usa o `pg_dump` do próprio PostgreSQL, na mesma versão do banco ou mais nova. Os testes passaram a usar o PostgreSQL 16.
 - **Sem a `CCA_CHAVE` nenhuma cópia abre.** Ela precisa estar guardada fora do servidor.
-- **Falta:** ensaio de restauração, rotina diária e semanal, limpeza aos 90 dias, pedido de restauração (D14, D46) e, na Fase 9, levar a cópia para outra conta. Até lá ela fica na mesma máquina.
+- **Ensaio:** a última cópia é restaurada no banco `cca_ensaio`, separado e fechado para a aplicação. Compara a versão, a quantidade de registros de cada tabela e abre cada anexo e foto. Depois tudo é apagado de lá. Se falhar, gera alerta.
+- **Restaurar de verdade** é um comando no servidor (`abrir-backup`), que monta a cópia ao lado, em banco e pasta vazios. Recusa o banco em uso e destino com algo dentro. A troca é feita pelo responsável técnico, depois de conferir.
+- O comando diz quem foi **anonimizado depois da cópia**, para refazer (D108). Só consegue se o banco em uso ainda existir. Foto apagada depois da cópia também volta.
+- **Falta:** rotina diária e semanal, limpeza aos 90 dias, pedido de restauração (D14, D46) e, na Fase 9, levar a cópia para outra conta. Até lá ela fica na mesma máquina.

@@ -34,7 +34,11 @@ public class Banco implements ApplicationContextInitializer<ConfigurableApplicat
           var s = c.createStatement()) {
         s.execute("CREATE ROLE cca_dono LOGIN PASSWORD 'x'");
         s.execute("CREATE ROLE cca_app LOGIN PASSWORD 'x'");
-        s.execute("CREATE DATABASE cca OWNER cca_dono");
+        for (String b : new String[] {"cca", "cca_ensaio", "cca_aberto"}) {
+          s.execute("CREATE DATABASE " + b + " OWNER cca_dono");
+          s.execute("REVOKE ALL ON DATABASE " + b + " FROM PUBLIC");
+        }
+        s.execute("GRANT CONNECT ON DATABASE cca TO cca_app");
       }
       return pg;
     } catch (IOException | SQLException e) {

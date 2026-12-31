@@ -1,5 +1,6 @@
 package br.com.cca.gestao.backups.infra;
 
+import br.com.cca.gestao.compartilhado.erro.Falha;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -8,7 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -21,6 +24,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class Postgres {
+  /** Uma cópia ou um ensaio por vez, mesmo com dois servidores ligados. */
+  private static final int VEZ = 7002;
+
   private final String host;
   private final int porta;
   private final String nome;
@@ -46,11 +52,69 @@ public class Postgres {
     return conectar(nome);
   }
 
-  Connection conectar(String banco) throws SQLException {
+  public Connection conectar(String banco) throws SQLException {
     return DriverManager.getConnection(
         "jdbc:postgresql://" + host + ":" + porta + "/" + banco + "?logServerErrorDetail=false",
         usuario,
         senha);
+  }
+
+  /** A vez dura enquanto a conexão estiver aberta, mesmo que o servidor caia no meio. */
+  public Connection reservar() throws SQLException {
+    Connection c = conectar();
+    try (Statement s = c.createStatement();
+        ResultSet r = s.executeQuery("SELECT pg_try_advisory_lock(" + VEZ + ")")) {
+      r.next();
+      if (r.getBoolean(1)) return c;
+    } catch (SQLException e) {
+      c.close();
+      throw e;
+    }
+    c.close();
+    throw new Falha(409, "backup_em_andamento");
+  }
+
+  /** Onde os ensaios acontecem. Criado junto com o principal, e a aplicação não entra nele. */
+  public String ensaio() {
+    return nome + "_ensaio";
+  }
+
+  public void exigirOutro(String banco) {
+    if (banco.equals(nome) || !banco.matches("[a-z][a-z0-9_]*"))
+      throw new IllegalArgumentException("O banco em uso não pode ser o destino.");
+  }
+
+  /** Tudo ou nada: o primeiro erro desfaz. */
+  public void restaurar(String banco, InputStream de) throws IOException {
+    exigirOutro(banco);
+    Process p = ligar("pg_restore", banco, "--no-password", "--no-owner", "--single-transaction");
+    CompletableFuture<String> erro = CompletableFuture.supplyAsync(() -> ler(p.getErrorStream()));
+    try {
+      OutputStream para = p.getOutputStream();
+      byte[] b = new byte[1 << 16];
+      boolean aberto = true;
+      // Se o programa parar antes, a cópia ainda é lida até o fim: é o que prova que está inteira.
+      for (int n; (n = de.read(b)) >= 0; ) {
+        if (aberto) aberto = escrever(para, b, n);
+      }
+      try {
+        para.close();
+      } catch (IOException e) {
+        // já terminou; o código de saída diz por quê
+      }
+      terminar(p, "pg_restore", erro);
+    } finally {
+      p.destroyForcibly();
+    }
+  }
+
+  private static boolean escrever(OutputStream para, byte[] b, int n) {
+    try {
+      para.write(b, 0, n);
+      return true;
+    } catch (IOException e) {
+      return false; // o programa já terminou; o código de saída diz por quê
+    }
   }
 
   /**

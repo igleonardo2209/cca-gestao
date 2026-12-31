@@ -53,6 +53,24 @@ java -jar target/gestao-*.jar
 java -jar target/gestao-*.jar liberar-direcao --email=pessoa@escola.com
 ```
 
+## Backups
+
+Provar que a última cópia volta. Restaura no banco `cca_ensaio`, compara e apaga:
+
+```bash
+java -jar target/gestao-*.jar ensaiar-backup
+```
+
+**Restaurar.** O sistema em uso não é tocado. Crie um banco vazio com dono `cca_dono` e abra a cópia nele e em uma pasta vazia. Sem `--backup=` usa a mais nova da pasta:
+
+```bash
+java -jar target/gestao-*.jar abrir-backup --banco=cca_restaurado --pasta=/caminho/novo --backup=cca-AAAAMMDD-HHMMSS-xxxx.bkp
+```
+
+Confira com a direção, dê `GRANT CONNECT` no banco novo ao `cca_app`, aponte `CCA_BANCO_URL` e `CCA_ARQUIVOS` para os novos e reinicie. Crie também o banco de ensaio dele (`cca_restaurado_ensaio`). Refaça as anonimizações que o comando listar.
+
+**O servidor se perdeu?** Em uma máquina nova: a mesma `CCA_CHAVE`, a pasta das cópias em `CCA_BACKUPS`, os bancos de `scripts/criar-banco.sql`, e o comando acima.
+
 ## Rota nova
 
 Toda rota declara `@Exige("permissao")`, `@Autenticado` ou `@Publico`. Sem isso ela é recusada e um teste falha.

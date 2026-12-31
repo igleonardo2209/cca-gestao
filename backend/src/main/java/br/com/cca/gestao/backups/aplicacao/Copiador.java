@@ -3,7 +3,6 @@ package br.com.cca.gestao.backups.aplicacao;
 import br.com.cca.gestao.arquivos.aplicacao.ArquivosGuardados;
 import br.com.cca.gestao.backups.infra.Cofre;
 import br.com.cca.gestao.backups.infra.Postgres;
-import br.com.cca.gestao.compartilhado.erro.Falha;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,9 +22,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** Faz uma cópia do banco e dos arquivos, todos do mesmo instante. */
 @Component
 class Copiador {
-  /** Um backup por vez, mesmo com dois servidores ligados. */
-  private static final int VEZ = 7002;
-
   record Feita(Cofre.Copia banco, long tamanhoArquivos, List<String> ausentes) {}
 
   private final Postgres postgres;
@@ -41,10 +37,8 @@ class Copiador {
   }
 
   Feita copiar(String nome, Instant inicio) throws IOException, SQLException {
-    try (Connection c = postgres.conectar();
+    try (Connection c = postgres.reservar();
         Statement s = c.createStatement()) {
-      if (!um(s, "SELECT pg_try_advisory_lock(" + VEZ + ")").equals("t"))
-        throw new Falha(409, "backup_em_andamento");
       // Enquanto esta transação estiver aberta, a cópia vê o banco parado neste instante.
       s.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
       String retrato = um(s, "SELECT pg_export_snapshot()");
@@ -102,5 +96,9 @@ class Copiador {
       while (r.next()) l.add(r.getString(1));
     }
     return l;
+  }
+
+  static List<Long> numeros(Statement s, String sql) throws SQLException {
+    return lista(s, sql).stream().map(Long::valueOf).toList();
   }
 }

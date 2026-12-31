@@ -6,6 +6,7 @@ import br.com.cca.gestao.backups.infra.Cofre.Copia;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -67,5 +68,22 @@ public class BackupsNoBanco {
               teste == null ? null : teste.toInstant());
         })
         .list();
+  }
+
+  public record NaPasta(long id, String nome) {}
+
+  public Optional<NaPasta> ultimoNaPasta() {
+    return banco
+        .sql(
+            """
+            SELECT id, nome FROM backup WHERE situacao = 'CONCLUIDO' AND apagado_em IS NULL
+            ORDER BY id DESC LIMIT 1
+            """)
+        .query(NaPasta.class)
+        .optional();
+  }
+
+  public void testado(long id) {
+    banco.sql("UPDATE backup SET testado_em = now() WHERE id = ?").param(id).update();
   }
 }

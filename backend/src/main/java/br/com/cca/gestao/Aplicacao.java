@@ -7,7 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class Aplicacao {
-  private static final Set<String> COMANDOS = Set.of("criar-direcao", "liberar-direcao");
+  private static final Set<String> COMANDOS =
+      Set.of("criar-direcao", "liberar-direcao", "ensaiar-backup", "abrir-backup");
 
   public static void main(String[] args) {
     var app = new SpringApplication(Aplicacao.class);
