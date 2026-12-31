@@ -22,6 +22,9 @@ CREATE TABLE turma ( -- permanente: muda de livro e só encerra no fim do curso
   UNIQUE (id, idioma_id)
 );
 CREATE UNIQUE INDEX turma_nome_uk ON turma (lower(nome)) WHERE situacao = 'ATIVA';
+-- U+FE0F é um sinal invisível: com ou sem ele, o desenho é o mesmo.
+CREATE UNIQUE INDEX turma_emoji_uk ON turma (replace(emoji, U&'\FE0F', ''))
+  WHERE situacao = 'ATIVA' AND emoji <> '';
 
 CREATE TABLE turma_ciclo ( -- cada livro que a turma fez; o de maior número é o atual
   turma_id bigint REFERENCES turma, ciclo int CHECK (ciclo > 0),

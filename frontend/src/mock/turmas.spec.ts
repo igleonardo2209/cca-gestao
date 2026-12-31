@@ -343,6 +343,26 @@ describe('nome e emoji da turma', () => {
     );
   });
 
+  it('o emoji não repete entre as turmas ativas; sem emoji pode, e a encerrada libera o dela', () => {
+    b = bancoDeExemplos();
+    entrar('secretaria');
+    const nova = { ...b.turmas[0], horarios: [{ dia: 6, inicio: '06:00', fim: '06:30' }] };
+    const criar = (nome: string, emoji: string) =>
+      chamar('POST', 'turmas', { ...nova, nome, emoji, autorizar: false });
+    expect(falha(() => criar('Nova', b.turmas[1].emoji))).toBe('emoji_repetido');
+    b.turmas[1].emoji = '❤️';
+    expect(falha(() => chamar('PUT', 'turmas/1', { ...b.turmas[0], emoji: '❤' }))).toBe(
+      'emoji_repetido',
+    );
+    b.turmas[1].situacao = 'ENCERRADA';
+    expect(chamar('PUT', 'turmas/1', { ...b.turmas[0], emoji: '❤' })).toMatchObject({ emoji: '❤' });
+    b.turmas[2].emoji = b.turmas[3].emoji = '';
+    chamar('PUT', 'turmas/3', { ...b.turmas[2], nome: 'Sem emoji' });
+    // Quem já repetia antes da regra ainda edita o resto.
+    b.turmas[4].emoji = b.turmas[5].emoji;
+    chamar('PUT', 'turmas/5', { ...b.turmas[4], nome: 'Outro nome' });
+  });
+
   it('turmas fictícias têm nome de país; na demonstração antiga, só muda a que não foi renomeada', () => {
     b = bancoDeExemplos();
     expect(b.turmas.map((t) => `${t.emoji} ${t.nome}`)).toEqual([

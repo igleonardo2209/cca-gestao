@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Turmas
+- O emoji da turma não repete entre as turmas ativas, como já acontecia com o nome. O aviso diz qual turma já usa.
+
 ### Gabaritos e PDFs
 - Cada prova tem ao lado um lugar para o PDF do gabarito, no perfil do livro e no gerador de documentos. O gabarito pode ser impresso ou só visto na tela, com botões para aumentar.
 - Os botões de cada PDF têm o mesmo tamanho: ver em destaque, trocar e remover lado a lado.

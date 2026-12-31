@@ -266,9 +266,20 @@ public class Turmas {
     Falha.exigir(!d.horarios().isEmpty() && d.horarios().stream().allMatch(Horario::emOrdem));
     if (!professor.idiomas().contains(livro.idioma())) throw new Falha(409, "professor_idioma");
     if (Horario.algumSobreposto(d.horarios())) throw new Falha(409, "horarios_sobrepostos");
-    if (turmas.findBySituacaoOrderById(Turma.Situacao.ATIVA).stream()
-        .anyMatch(t -> t != atual && t.nome().equalsIgnoreCase(d.nome())))
+    var outras =
+        turmas.findBySituacaoOrderById(Turma.Situacao.ATIVA).stream()
+            .filter(t -> t != atual)
+            .toList();
+    if (outras.stream().anyMatch(t -> t.nome().equalsIgnoreCase(d.nome())))
       throw new Falha(409, "turma_repetida");
+    if (!d.emoji().isEmpty())
+      outras.stream()
+          .filter(t -> Emoji.mesmo(t.dados().emoji(), d.emoji()))
+          .findFirst()
+          .ifPresent(
+              t -> {
+                throw new Falha(409, "emoji_repetido", Map.of("turma", t.nome()));
+              });
     return d;
   }
 

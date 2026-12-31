@@ -165,6 +165,23 @@ class TurmasTest extends ComServidor {
   }
 
   @Test
+  void emojiNaoRepeteEntreAsAtivas() {
+    long coracao = criar(turma("Um", "emoji", "❤️"));
+    Object[] outroDia = {"horarios", List.of(h(1, "17:00", "18:00"))};
+    var repetida = turma("Dois", outroDia[0], outroDia[1], "emoji", "❤");
+    var r = s.pedir("POST", ROTA, repetida);
+    assertThat(falha(r)).isEqualTo("emoji_repetido");
+    assertThat(r.corpo().path("dados").path("turma").asString()).isEqualTo("Um");
+    // Guardar a própria turma com o emoji dela não é repetição, e sem emoji pode haver várias.
+    assertThat(s.pedir("PUT", ROTA + "/" + coracao, turma("Um só", "emoji", "❤️")).status())
+        .isEqualTo(200);
+    criar(turma("Três", outroDia[0], outroDia[1]));
+    criar(turma("Quatro", "horarios", List.of(h(1, "18:00", "19:00"))));
+    dono.sql("UPDATE turma SET situacao = 'ENCERRADA' WHERE id = ?").param(coracao).update();
+    criar(turma("Dois", "horarios", List.of(h(1, "19:00", "20:00")), "emoji", "❤"));
+  }
+
+  @Test
   void conflitosDoProfessorEExcecaoDaDirecao() {
     criar(turma("Um"));
     dono.sql("UPDATE colaborador SET disponibilidade = ?::jsonb WHERE id = ?")

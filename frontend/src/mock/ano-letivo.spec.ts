@@ -458,6 +458,7 @@ describe('mínimos configurados pela administração', () => {
     const nova = chamar<Turma>('POST', 'turmas', {
       ...base,
       nome: 'Intro Sábado',
+      emoji: '',
       horarios: [{ dia: 5, inicio: '14:00', fim: '15:30' }],
     });
     const regra = (turma: number) => {
@@ -539,6 +540,7 @@ describe('mínimos configurados pela administração', () => {
       const { id } = chamar<Turma>('POST', 'turmas', {
         ...base,
         nome: 'Espanhol Sábado',
+        emoji: '',
         idioma: 'Espanhol',
         livroId: 9,
         professorId: b.equipe.find((c) => c.idiomas?.includes('Espanhol'))!.id,
@@ -603,7 +605,8 @@ describe('anos letivos', () => {
   });
 
   it('turma só em ano cadastrado; o professor vê só as próprias', () => {
-    const { avaliacao: _a, ...base } = b.turmas[5];
+    const { avaliacao: _a, ...outra } = b.turmas[5];
+    const base = { ...outra, emoji: '' };
     expect(falha(() => chamar('POST', 'turmas', { ...base, nome: 'Nova', ano: 2029 }))).toBe(
       'dados_invalidos',
     );

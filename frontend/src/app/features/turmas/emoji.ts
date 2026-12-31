@@ -42,6 +42,10 @@ export function emojiValido(v: string): boolean {
   return partes.length === 1 && /\p{Extended_Pictographic}|\p{RI}{2}|\u20e3/u.test(v);
 }
 
+/** ❤ e ❤️ são o mesmo desenho: o segundo só traz junto um sinal que não aparece. */
+export const mesmoEmoji = (a: string, b: string) =>
+  a.replace(/\ufe0f/g, '') === b.replace(/\ufe0f/g, '');
+
 const pais = (x: { e: string }) => /^\p{RI}{2}$/u.test(x.e);
 
 /** Deixa de fora os que este aparelho não sabe desenhar. Países vêm primeiro, em ordem alfabética. */

@@ -164,7 +164,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Turma com alunos não encerra à mão. Para cancelar uma, os alunos são retirados ou transferidos antes.
 - Endereços: `/avaliacoes/3` é o livro atual da turma 3 e `/avaliacoes/3-1` é o primeiro que ela fechou.
 - Conflitos de horário não olham mais o ano, porque a turma continua. O nome não repete entre turmas ativas.
-- O emoji é opcional e aceita qualquer um; a tela sugere 32. Repetir é permitido.
+- O emoji é opcional e aceita qualquer um. Não repete entre turmas ativas (D120).
 
 ### D31 — Planejamento de aulas
 - Um planejamento por turma e dia, escrito pelo professor titular, por quem substitui nesse dia ou pela direção. A coordenação lê, comenta e pede ajuste. A secretaria não tem acesso, como no pedido original.
@@ -953,3 +953,8 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Só a secretaria e a direção enviam, trocam e removem**, com confirmação antes de remover. É a permissão `materiais:pdf`, que não pode ser dada a outro cargo. Muda a D87, a D88 e a D118, em que a coordenação também podia. Editar os dados do livro continua como antes.
 - Quem usa o gerador vê e imprime, professores inclusive. A conta da TV não tem acesso. A auditoria separa gabarito de prova e registra quem abriu.
 - No servidor: `GET/PUT/DELETE /api/livros/{id}/gabaritos/{lacuna}`, com as mesmas conferências da D118, e o lançamento de notas diz se o gabarito existe (`temGabarito`).
+
+### D120 — Nome e emoji da turma não repetem
+- Pedido da escola em 31/12/2026. O nome já não repetia entre turmas ativas; agora o emoji também não. Vale ao criar e ao editar, no servidor e nas telas, e o aviso diz qual turma já usa o emoji.
+- O emoji continua opcional: várias turmas podem ficar sem. Turma encerrada libera o nome e o emoji dela.
+- Na versão de teste, turmas que já estavam com o mesmo emoji continuam como estão até alguém trocar.

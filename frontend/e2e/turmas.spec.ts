@@ -173,6 +173,20 @@ test('secretaria muda o nome e o emoji de uma turma que já tem alunos', async (
   await expect(cartoes(page).filter({ hasText: 'Foguetes' })).toContainText('🚀');
 });
 
+test('nome e emoji de outra turma ativa são recusados, dizendo de quem são', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/turmas/1/editar');
+  await page.getByLabel('Nome da turma').fill('jordânia');
+  await page.getByRole('button', { name: 'Salvar turma' }).click();
+  await expect(page.getByText('Já existe uma turma ativa com esse nome.')).toBeVisible();
+  await page.getByLabel('Nome da turma').fill('Foguetes');
+  await page.getByRole('button', { name: 'Trocar bandeira ou emoji' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'bandeira: Jordânia' }).click();
+  await page.getByRole('button', { name: 'Salvar turma' }).click();
+  await expect(page.getByText('A turma Jordânia já usa esse emoji. Escolha outro.')).toBeVisible();
+  await semProblemas(page);
+});
+
 test('turmas em cartões: filtra, busca pelo professor, abre e volta na mesma visão', async ({
   page,
 }) => {

@@ -12,7 +12,7 @@ import {
   DadosDoCartao,
   TurmaResumo,
 } from '../app/features/turmas/modelos';
-import { emojiValido } from '../app/features/turmas/emoji';
+import { emojiValido, mesmoEmoji } from '../app/features/turmas/emoji';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { Horario, Movimento } from '../app/shared/modelos-pessoa';
 import { AlunoGravado, Banco, permissoesDe, UsuarioSimulado } from './dados';
@@ -382,6 +382,12 @@ function gravar(
     )
   )
     throw new Falha(409, 'turma_repetida');
+  // Só quando muda: turmas que já tinham o mesmo emoji continuam podendo ser editadas.
+  const mesma =
+    d.emoji &&
+    d.emoji !== atual?.emoji &&
+    b.turmas.find((t) => t !== atual && t.situacao === 'ATIVA' && mesmoEmoji(t.emoji, d.emoji));
+  if (mesma) throw new Falha(409, 'emoji_repetido', { turma: mesma.nome });
   if (atual?.vinculos.length && atual.livroId !== d.livroId)
     throw new Falha(409, 'turma_com_alunos');
 
