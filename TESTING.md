@@ -19,7 +19,7 @@ Dentro de `frontend/`:
 
 Servidor, revisão final da Fase 6 (31/12/2026, D121): 413 testes, sem falhas, com o contrato da API e a volta por todas as rotas como professor de outra turma. Bibliotecas: 109 do servidor e as das telas, nenhuma vulnerabilidade conhecida.
 
-Última versão publicada no link da equipe (31/12/2026, `12c4e49`), com o gabarito em PDF ao lado de cada prova (D119): 543 testes das regras, 78 no Safari e 409 no servidor, sem falhas. No Chrome, a bateria completa deu 667 aprovados, 1 pulado e 4 falhas, de duas causas: o teste dos dez documentos não conhecia o nome novo do cartão "Provas e gabaritos" (nos três aparelhos) e, no celular, a porcentagem do aumento do gabarito tinha sumido também para o leitor de tela. Corrigidas as duas, os testes do gerador e do gabarito passaram de novo nos três aparelhos, e os do gabarito e das provas no Safari. A bateria inteira não foi repetida depois da correção.
+Última versão publicada no link da equipe (31/12/2026, `6845355`): 572 testes de regras. Telas: 683 passaram e 1 pulado, em computador, tablet e celular, na versão sem a folha por turma (D123); com ela, os testes do gerador, das provas e dos livros passaram (71 e 1 pulado). iPhone: 78 de 79; o que falhou, do fechamento do Guess What, saía da tela antes de salvar, foi corrigido no teste e passou. Com a folha, os 7 testes ligados a ela também passaram no iPhone.
 
 Versão anterior publicada (31/12/2026, `9dc619a`), com a opção de mostrar a idade nos painéis da TV (D116): 541 testes das regras, 662 no Chrome (1 pulado), 77 no Safari e 377 no servidor, sem falhas.
 
