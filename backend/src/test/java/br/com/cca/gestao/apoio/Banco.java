@@ -2,6 +2,8 @@ package br.com.cca.gestao.apoio;
 
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import org.springframework.boot.test.util.TestPropertyValues;
@@ -14,6 +16,15 @@ import org.springframework.context.ConfigurableApplicationContext;
  */
 public class Banco implements ApplicationContextInitializer<ConfigurableApplicationContext> {
   public static final EmbeddedPostgres PG = iniciar();
+  public static final Path PASTA = pasta();
+
+  private static Path pasta() {
+    try {
+      return Files.createTempDirectory(Path.of("target"), "arquivos-de-teste").toAbsolutePath();
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
 
   private static EmbeddedPostgres iniciar() {
     try {
@@ -39,6 +50,8 @@ public class Banco implements ApplicationContextInitializer<ConfigurableApplicat
             "CCA_MIGRACAO_USUARIO=cca_dono",
             "CCA_MIGRACAO_SENHA=x",
             "CCA_CHAVE=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "CCA_ARQUIVOS=" + PASTA,
+            "CCA_ANTIVIRUS=localhost:" + AntivirusDeTeste.PORTA,
             "cca.limite-rede=100000",
             "cca.limite-pessoa=100000")
         .applyTo(contexto);

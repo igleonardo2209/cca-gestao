@@ -12,6 +12,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /** Toda falha vira {@link Problema}. O detalhe técnico fica no registro, nunca na resposta. */
 @RestControllerAdvice
@@ -29,6 +30,11 @@ class TratadorDeErros {
   })
   ResponseEntity<Problema> ilegivel(Exception e) {
     return responder(Problema.de(400, "dados_invalidos", null));
+  }
+
+  @ExceptionHandler
+  ResponseEntity<Problema> grande(MaxUploadSizeExceededException e) {
+    return responder(Problema.de(400, "arquivo_grande", null));
   }
 
   /** Duas gravações ao mesmo tempo: a segunda recarrega e decide de novo. */

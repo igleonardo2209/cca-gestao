@@ -27,7 +27,9 @@ python3 scripts/verificar-bibliotecas.py
 | `CCA_BANCO_URL` | `jdbc:postgresql://localhost:5432/cca` |
 | `CCA_BANCO_USUARIO`, `CCA_BANCO_SENHA` | `cca_app`: lê e grava, mas não muda a estrutura nem o histórico |
 | `CCA_MIGRACAO_USUARIO`, `CCA_MIGRACAO_SENHA` | `cca_dono`: só atualiza a estrutura |
-| `CCA_CHAVE` | 32 bytes em base64 (`openssl rand -base64 32`). **Guarde fora do servidor:** sem ela, as duas etapas de todos param de funcionar |
+| `CCA_CHAVE` | 32 bytes em base64 (`openssl rand -base64 32`). **Guarde fora do servidor:** sem ela, as duas etapas de todos param de funcionar e os anexos e fotos não abrem mais |
+| `CCA_ARQUIVOS` | Pasta dos anexos e das fotos, fora do que é publicado. Fica cifrada com a `CCA_CHAVE` e entra no backup junto com o banco |
+| `CCA_ANTIVIRUS` | ClamAV, em `maquina:porta` (`localhost:3310`). `desligado` só para desenvolver. Fora do ar, nenhum anexo entra |
 | `CCA_COOKIE_SEGURO` | `false` só para desenvolver sem HTTPS em navegador que recuse cookie seguro em `localhost` |
 | `CCA_PROXY` | `native` só quando houver um proxy próprio na frente; senão o endereço de rede poderia ser forjado |
 

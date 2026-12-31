@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public record SessaoDaPessoa(
     long colaboradorId,
-    int foto,
+    long foto,
     String nome,
     String email,
     Cargo cargo,

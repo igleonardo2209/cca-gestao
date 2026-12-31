@@ -1,5 +1,7 @@
 package br.com.cca.gestao.comunicados.aplicacao;
 
+import br.com.cca.gestao.arquivos.aplicacao.Anexos;
+import br.com.cca.gestao.arquivos.aplicacao.DonoDeAnexos;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.avisos.Aviso;
 import br.com.cca.gestao.compartilhado.avisos.Avisos;
@@ -21,6 +23,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** O mural da equipe. */
 @Service
 @Transactional
-public class Comunicados implements AvisosDoDia {
+public class Comunicados implements AvisosDoDia, DonoDeAnexos {
+  private static final String TIPO = "comunicado";
   private static final String VER = "comunicados:ver";
   private static final String EDITAR = "comunicados:editar";
   private static final String LEITURAS = "comunicados:leituras";
@@ -64,13 +68,10 @@ public class Comunicados implements AvisosDoDia {
    */
   public record Leitura(String nome, Cargo cargo, Instant em, boolean versaoAnterior) {}
 
-  /**
-   * @param anexos sempre vazio até o módulo de arquivos existir
-   */
   public record Completo(
       @JsonUnwrapped Basico basico,
       String conteudo,
-      List<Object> anexos,
+      List<Anexos.Anexo> anexos,
       Comunicado.Edicao edicao,
       List<Leitura> leituras) {}
 
@@ -78,9 +79,15 @@ public class Comunicados implements AvisosDoDia {
   private final Leituras leituras;
   private final Avisos avisos;
   private final Auditoria auditoria;
+  private final Anexos anexos;
 
   Comunicados(
-      ComunicadoRepository comunicados, Leituras leituras, Avisos avisos, Auditoria auditoria) {
+      ComunicadoRepository comunicados,
+      Leituras leituras,
+      Avisos avisos,
+      Auditoria auditoria,
+      Anexos anexos) {
+    this.anexos = anexos;
     this.comunicados = comunicados;
     this.leituras = leituras;
     this.avisos = avisos;
@@ -94,7 +101,9 @@ public class Comunicados implements AvisosDoDia {
     boolean acompanha = quem.pode(LEITURAS);
     List<Leitor> leitores = acompanha ? leituras.leitores() : List.of();
     Map<Long, Map<Long, Instant>> todas = acompanha ? leituras.todas() : Map.of();
-    return comunicados.ate(ate).stream()
+    List<Comunicado> achados = comunicados.ate(ate);
+    var arquivos = anexos.de(TIPO, achados.stream().map(Comunicado::id).toList());
+    return achados.stream()
         .map(c -> {
           Confirmacoes n = null;
           if (acompanha && c.publicado(Datas.hoje())) {
@@ -104,7 +113,10 @@ public class Comunicados implements AvisosDoDia {
                     l.stream().filter(x -> x.em != null && !x.versaoAnterior).count(), l.size());
           }
           return new Resumo(
-              basico(c, minhas.get(c.id()), quem), 0, trecho(c.dados().conteudo()), n);
+              basico(c, minhas.get(c.id()), quem),
+              arquivos.getOrDefault(c.id(), List.of()).size(),
+              trecho(c.dados().conteudo()),
+              n);
         })
         .toList();
   }
@@ -114,13 +126,18 @@ public class Comunicados implements AvisosDoDia {
     return montar(achar(id, quem), quem);
   }
 
-  public Completo criar(Comunicado.Dados d, UsuarioAtual quem) {
+  /**
+   * @param anexoIds {@code null} é sem anexos; ao alterar, deixa os que já tem
+   */
+  public Completo criar(Comunicado.Dados d, List<Long> anexoIds, UsuarioAtual quem) {
     Comunicado.Dados limpo = conferir(d);
     Falha.exigir(!d.publicacao().isBefore(Datas.hoje()));
-    return montar(comunicados.saveAndFlush(new Comunicado(limpo, quem.id(), quem.nome())), quem);
+    Comunicado c = comunicados.saveAndFlush(new Comunicado(limpo, quem.id(), quem.nome()));
+    anexos.ligar(c.registro(), anexoIds, quem);
+    return montar(c, quem);
   }
 
-  public Completo alterar(long id, Comunicado.Dados d, UsuarioAtual quem) {
+  public Completo alterar(long id, Comunicado.Dados d, List<Long> anexoIds, UsuarioAtual quem) {
     Comunicado c = achar(id, quem);
     Comunicado.Dados limpo = conferir(d);
     // Depois de publicado, a data não muda: as pessoas já receberam.
@@ -130,6 +147,7 @@ public class Comunicados implements AvisosDoDia {
             : !d.publicacao().isBefore(Datas.hoje()));
     c.mudar(limpo, quem.nome(), Datas.hoje());
     comunicados.flush();
+    anexos.ligar(c.registro(), anexoIds, quem);
     return montar(c, quem);
   }
 
@@ -172,6 +190,18 @@ public class Comunicados implements AvisosDoDia {
         .toList();
   }
 
+  /** O anexo abre para quem vê o comunicado. */
+  @Override
+  @Transactional(readOnly = true)
+  public boolean abre(long id, UsuarioAtual quem) {
+    return quem.pode(VER) && visivel(id, quem).isPresent();
+  }
+
+  @Override
+  public String tipo() {
+    return TIPO;
+  }
+
   private static String chave(Comunicado c) {
     return "comunicado:" + c.id();
   }
@@ -181,10 +211,11 @@ public class Comunicados implements AvisosDoDia {
   }
 
   private Comunicado achar(long id, UsuarioAtual quem) {
-    return comunicados
-        .achar(id)
-        .filter(c -> c.publicado(Datas.hoje()) || quem.pode(EDITAR))
-        .orElseThrow(Falha::naoEncontrado);
+    return visivel(id, quem).orElseThrow(Falha::naoEncontrado);
+  }
+
+  private Optional<Comunicado> visivel(long id, UsuarioAtual quem) {
+    return comunicados.achar(id).filter(c -> c.publicado(Datas.hoje()) || quem.pode(EDITAR));
   }
 
   private static Comunicado.Dados conferir(Comunicado.Dados d) {
@@ -214,7 +245,7 @@ public class Comunicados implements AvisosDoDia {
     return new Completo(
         basico(c, todas.get(quem.id()), quem),
         c.dados().conteudo(),
-        List.of(),
+        anexos.de(TIPO, c.id()),
         c.edicao(),
         quem.pode(LEITURAS) && c.publicado(Datas.hoje())
             ? leiturasDe(c, leituras.leitores(), todas)

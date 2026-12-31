@@ -1,5 +1,6 @@
 package br.com.cca.gestao.comunicados.api;
 
+import br.com.cca.gestao.arquivos.aplicacao.Anexos;
 import br.com.cca.gestao.compartilhado.seguranca.Exige;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
@@ -26,15 +27,12 @@ class ComunicadosController {
   private static final String VER = "comunicados:ver";
   private static final String EDITAR = "comunicados:editar";
 
-  /**
-   * @param anexoIds recusado até o módulo de anexos existir: aceitar calado perderia o arquivo
-   */
   record Dados(
       @NotNull @Size(max = 120) String titulo,
       @NotNull @Size(max = 5000) String conteudo,
       @NotNull String publicacao,
       @NotNull Comunicado.Prioridade prioridade,
-      @Size(max = 0) List<Long> anexoIds) {
+      @Size(max = Anexos.MAXIMO) List<@NotNull Long> anexoIds) {
     Comunicado.Dados valor() {
       return new Comunicado.Dados(titulo, conteudo, Datas.obrigatoria(publicacao), prioridade);
     }
@@ -69,7 +67,7 @@ class ComunicadosController {
   @PostMapping
   Comunicados.Completo criar(
       @AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody Dados d) {
-    return comunicados.criar(d.valor(), quem);
+    return comunicados.criar(d.valor(), d.anexoIds(), quem);
   }
 
   @Exige(EDITAR)
@@ -78,7 +76,7 @@ class ComunicadosController {
       @AuthenticationPrincipal UsuarioAtual quem,
       @PathVariable long id,
       @Valid @RequestBody Dados d) {
-    return comunicados.alterar(id, d.valor(), quem);
+    return comunicados.alterar(id, d.valor(), d.anexoIds(), quem);
   }
 
   @Exige(EDITAR)

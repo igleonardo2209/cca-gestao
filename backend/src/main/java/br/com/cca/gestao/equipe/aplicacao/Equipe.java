@@ -122,6 +122,27 @@ public class Equipe implements UsoDosIdiomas {
         .toList();
   }
 
+  /**
+   * @param grupo PROFESSOR ou o cargo do funcionário
+   * @param detalhe idiomas do professor ou setor do funcionário
+   */
+  public record NoMural(long id, String nome, String grupo, String detalhe) {}
+
+  /** Quem está na escola, sem dado de contato. */
+  public List<NoMural> noMural() {
+    return colaboradores.findByAtivoTrueAndTipoNotOrderByNome(Colaborador.Tipo.PAINEL).stream()
+        .map(c -> {
+          Colaborador.Dados d = c.dados();
+          boolean ensina = c.tipo() == Colaborador.Tipo.PROFESSOR;
+          return new NoMural(
+              c.id(),
+              d.nome(),
+              ensina ? "PROFESSOR" : d.cargo(),
+              ensina ? String.join(", ", d.idiomas()) : d.setor());
+        })
+        .toList();
+  }
+
   /** Inclui as contas da TV, que têm nome e número, mas não são de ninguém. */
   public List<Pessoa> todas() {
     return colaboradores.findAll().stream().map(Equipe::pessoa).toList();

@@ -6,6 +6,7 @@ import br.com.cca.gestao.acesso.infra.PerfilRepository;
 import br.com.cca.gestao.acesso.infra.RegistroDeAcessos;
 import br.com.cca.gestao.acesso.infra.Sessoes;
 import br.com.cca.gestao.acesso.infra.UsuarioRepository;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Movimentos;
@@ -41,7 +42,7 @@ public class Usuarios {
   public record Resumo(
       long id,
       String nome,
-      int foto,
+      long foto,
       String email,
       Cargo cargo,
       Situacao situacao,
@@ -51,7 +52,7 @@ public class Usuarios {
   public record Completo(
       long id,
       String nome,
-      int foto,
+      long foto,
       String email,
       Cargo cargo,
       Situacao situacao,
@@ -84,6 +85,7 @@ public class Usuarios {
   private final Senhas senhas;
   private final SegundaEtapa segundaEtapa;
   private final Avisos avisos;
+  private final Fotos fotos;
 
   Usuarios(
       UsuarioRepository usuarios,
@@ -94,7 +96,9 @@ public class Usuarios {
       Movimentos movimentos,
       Senhas senhas,
       SegundaEtapa segundaEtapa,
-      Avisos avisos) {
+      Avisos avisos,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.avisos = avisos;
     this.usuarios = usuarios;
     this.perfis = perfis;
@@ -110,7 +114,11 @@ public class Usuarios {
   public List<Resumo> listar() {
     Map<Long, Pessoa> pessoas =
         equipe.todas().stream().collect(Collectors.toMap(Pessoa::id, Function.identity()));
-    return usuarios.findAll().stream().map(u -> resumo(u, pessoas.get(u.colaboradorId()))).toList();
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.EQUIPE, pessoas.keySet());
+    return usuarios.findAll().stream()
+        .map(u ->
+            resumo(u, pessoas.get(u.colaboradorId()), versoes.getOrDefault(u.colaboradorId(), 0L)))
+        .toList();
   }
 
   @Transactional(readOnly = true)
@@ -282,18 +290,18 @@ public class Usuarios {
     movimentos.anotar(Movimentos.Ficha.USUARIO, u.id(), tipo, dados, quem.nome());
   }
 
-  private static Resumo resumo(Usuario u, Pessoa p) {
+  private static Resumo resumo(Usuario u, Pessoa p, long foto) {
     Situacao s =
         !u.ativo() || !p.ativo()
             ? Situacao.DESATIVADO
             : u.bloqueado() ? Situacao.BLOQUEADO : Situacao.ATIVO;
     return new Resumo(
-        p.id(), p.nome(), 0, u.email(), u.cargo(), s, u.provisoria(), u.ultimoAcesso());
+        p.id(), p.nome(), foto, u.email(), u.cargo(), s, u.provisoria(), u.ultimoAcesso());
   }
 
   private Completo completo(Usuario u, UsuarioAtual quem) {
     Pessoa p = pessoa(u);
-    Resumo r = resumo(u, p);
+    Resumo r = resumo(u, p, fotos.versao(Fotos.Dono.EQUIPE, p.id()));
     return new Completo(
         r.id,
         r.nome,

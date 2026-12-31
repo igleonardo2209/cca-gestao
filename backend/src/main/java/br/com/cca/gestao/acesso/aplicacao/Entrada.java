@@ -6,6 +6,7 @@ import br.com.cca.gestao.acesso.infra.PerfilRepository;
 import br.com.cca.gestao.acesso.infra.RegistroDeAcessos;
 import br.com.cca.gestao.acesso.infra.Sessoes;
 import br.com.cca.gestao.acesso.infra.UsuarioRepository;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.Aparelho;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
@@ -43,6 +44,7 @@ public class Entrada {
   private final Senhas senhas;
   private final SegundaEtapa segundaEtapa;
   private final Configuracoes configuracoes;
+  private final Fotos fotos;
 
   Entrada(
       UsuarioRepository usuarios,
@@ -53,7 +55,9 @@ public class Entrada {
       Tentativas tentativas,
       Senhas senhas,
       SegundaEtapa segundaEtapa,
-      Configuracoes configuracoes) {
+      Configuracoes configuracoes,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.usuarios = usuarios;
     this.perfis = perfis;
     this.equipe = equipe;
@@ -128,7 +132,7 @@ public class Entrada {
     var regras = configuracoes.regras();
     return new SessaoDaPessoa(
         p.id(),
-        0,
+        fotos.versao(Fotos.Dono.EQUIPE, p.id()),
         p.nome(),
         u.email(),
         u.cargo(),

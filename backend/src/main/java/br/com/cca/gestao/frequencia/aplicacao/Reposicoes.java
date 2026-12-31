@@ -2,6 +2,7 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.calendario.aplicacao.Agenda;
 import br.com.cca.gestao.calendario.aplicacao.Agendas;
 import br.com.cca.gestao.compartilhado.avisos.Aviso;
@@ -43,6 +44,7 @@ public class Reposicoes {
    */
   public record FaltaVista(
       long alunoId,
+      long foto,
       String aluno,
       long turmaId,
       String turma,
@@ -86,6 +88,7 @@ public class Reposicoes {
   private final Agendas agendas;
   private final Fila fila;
   private final Avisos avisos;
+  private final Fotos fotos;
 
   Reposicoes(
       ReposicaoRepository reposicoes,
@@ -95,7 +98,9 @@ public class Reposicoes {
       Equipe equipe,
       Agendas agendas,
       Fila fila,
-      Avisos avisos) {
+      Avisos avisos,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.avisos = avisos;
     this.agendas = agendas;
     this.reposicoes = reposicoes;
@@ -268,11 +273,13 @@ public class Reposicoes {
             .toList();
     Map<Long, AlunoResumo> pessoas =
         alunos.achar(l.stream().map(Contagens.FaltaJustificada::alunoId).distinct().toList());
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.ALUNO, pessoas.keySet());
     return l.stream()
         .map(f -> {
           TurmaEmAula t = porId.get(f.turmaId());
           return new FaltaVista(
               f.alunoId(),
+              versoes.getOrDefault(f.alunoId(), 0L),
               pessoas.get(f.alunoId()).nome(),
               t.id(),
               t.nome(),
@@ -293,6 +300,7 @@ public class Reposicoes {
         turmas.todas().stream().collect(Collectors.toMap(TurmaEmAula::id, Function.identity()));
     Map<Long, AlunoResumo> pessoas =
         alunos.achar(l.stream().map(r -> r.falta().alunoId()).distinct().toList());
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.ALUNO, pessoas.keySet());
     Map<Long, String> nomes =
         equipe.todas().stream().collect(Collectors.toMap(Pessoa::id, Pessoa::nome));
     Map<Long, String> perdidos = contagens.conteudoPerdido();
@@ -306,6 +314,7 @@ public class Reposicoes {
               r.id(),
               new FaltaVista(
                   r.falta().alunoId(),
+                  versoes.getOrDefault(r.falta().alunoId(), 0L),
                   pessoas.get(r.falta().alunoId()).nome(),
                   t.id(),
                   t.nome(),

@@ -2,6 +2,7 @@ package br.com.cca.gestao.turmas.aplicacao;
 
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
 import br.com.cca.gestao.compartilhado.erro.Falha;
@@ -83,6 +84,7 @@ public class LeituraDeTurmas {
    */
   public record AlunoDaTurma(
       long id,
+      long foto,
       String codigo,
       String nome,
       LocalDate inicio,
@@ -120,6 +122,7 @@ public class LeituraDeTurmas {
   private final Equipe equipe;
   private final Movimentos movimentos;
   private final Configuracoes configuracoes;
+  private final Fotos fotos;
 
   LeituraDeTurmas(
       TurmaRepository turmas,
@@ -129,7 +132,9 @@ public class LeituraDeTurmas {
       Catalogo catalogo,
       Equipe equipe,
       Movimentos movimentos,
-      Configuracoes configuracoes) {
+      Configuracoes configuracoes,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.turmas = turmas;
     this.vinculos = vinculos;
     this.substituicoes = substituicoes;
@@ -245,6 +250,7 @@ public class LeituraDeTurmas {
     List<Vinculo> passagens = vinculos.findByTurmaIdOrderById(t.id());
     Map<Long, AlunoResumo> pessoas =
         alunos.achar(passagens.stream().map(Vinculo::alunoId).distinct().toList());
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.ALUNO, pessoas.keySet());
     Collator alfabetica = Collator.getInstance(Locale.of("pt", "BR"));
     return new Completa(
         resumir(List.of(t)).getFirst(),
@@ -261,7 +267,14 @@ public class LeituraDeTurmas {
             .map(v -> {
               AlunoResumo a = pessoas.get(v.alunoId());
               return new AlunoDaTurma(
-                  a.id(), a.codigo(), a.nome(), v.inicio(), v.fim(), v.saida(), v.desde());
+                  a.id(),
+                  versoes.getOrDefault(a.id(), 0L),
+                  a.codigo(),
+                  a.nome(),
+                  v.inicio(),
+                  v.fim(),
+                  v.saida(),
+                  v.desde());
             })
             .sorted(Comparator.comparing(AlunoDaTurma::nome, alfabetica))
             .toList(),

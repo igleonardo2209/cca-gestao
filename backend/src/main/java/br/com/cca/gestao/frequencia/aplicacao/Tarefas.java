@@ -2,6 +2,7 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Paginas;
@@ -48,7 +49,7 @@ public class Tarefas {
       @JsonUnwrapped ResumoTarefas resumo,
       List<AlunoNaTarefa> alunos) {}
 
-  public record DoAluno(long id, String nome, ResumoTarefas resumo) {}
+  public record DoAluno(long id, long foto, String nome, ResumoTarefas resumo) {}
 
   /**
    * @param tarefas da mais nova para a mais antiga
@@ -67,13 +68,16 @@ public class Tarefas {
   private final LivrosDasTurmas livros;
   private final AulasNosLivros contagens;
   private final CadastroDeAlunos alunos;
+  private final Fotos fotos;
 
   Tarefas(
       AulaRepository aulas,
       Alcances alcances,
       LivrosDasTurmas livros,
       AulasNosLivros contagens,
-      CadastroDeAlunos alunos) {
+      CadastroDeAlunos alunos,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.aulas = aulas;
     this.alcances = alcances;
     this.livros = livros;
@@ -100,10 +104,13 @@ public class Tarefas {
             .values()
             .stream()
             .collect(Collectors.toMap(AlunoResumo::id, AlunoResumo::nome));
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.ALUNO, nomes.keySet());
     List<Tarefa> l = new ArrayList<>();
     for (int i = 0; i < dadas.size(); i++)
       if (dadas.get(i).escrito().temTarefa())
-        l.add(tarefa(t, dadas.get(i), i + 1 < dadas.size() ? dadas.get(i + 1) : null, nomes));
+        l.add(
+            tarefa(
+                t, dadas.get(i), i + 1 < dadas.size() ? dadas.get(i + 1) : null, nomes, versoes));
     Collections.reverse(l);
     return new DaTurma(
         t.id(),
@@ -111,10 +118,11 @@ public class Tarefas {
         t.livro().nome(),
         alcances.registra(t, Datas.hoje(), quem),
         l,
-        totais(atual, nomes));
+        totais(atual, nomes, versoes));
   }
 
-  private static Tarefa tarefa(TurmaEmAula t, Aula a, Aula seguinte, Map<Long, String> nomes) {
+  private static Tarefa tarefa(
+      TurmaEmAula t, Aula a, Aula seguinte, Map<Long, String> nomes, Map<Long, Long> versoes) {
     var e = a.escrito();
     var livro = t.livros().get(a.ciclo() - 1);
     Map<Long, Presenca> depois = seguinte == null ? Map.of() : seguinte.presencas();
@@ -135,6 +143,7 @@ public class Tarefas {
             .map(id ->
                 new AlunoNaTarefa(
                     id,
+                    versoes.getOrDefault(id, 0L),
                     nomes.get(id),
                     a.entregas().get(id),
                     depois.containsKey(id)
@@ -144,7 +153,8 @@ public class Tarefas {
   }
 
   /** Quem trocou de turma no meio do livro traz as tarefas da outra. */
-  private List<DoAluno> totais(TurmaNoLivro atual, Map<Long, String> nomes) {
+  private List<DoAluno> totais(
+      TurmaNoLivro atual, Map<Long, String> nomes, Map<Long, Long> versoes) {
     var origens = livros.origens(atual.alunos());
     Map<Long, List<AulasNosLivros.Livro>> deCada =
         atual.alunos().stream()
@@ -158,7 +168,11 @@ public class Tarefas {
                 .collect(Collectors.toSet()));
     return deCada.entrySet().stream()
         .map(x ->
-            new DoAluno(x.getKey(), nomes.get(x.getKey()), lidas.tarefas(x.getKey(), x.getValue())))
+            new DoAluno(
+                x.getKey(),
+                versoes.getOrDefault(x.getKey(), 0L),
+                nomes.get(x.getKey()),
+                lidas.tarefas(x.getKey(), x.getValue())))
         .sorted(
             Comparator.comparingLong((DoAluno a) -> a.resumo == null ? 0 : -a.resumo.naoFeitas())
                 .thenComparingLong(a -> a.resumo == null ? 0 : -a.resumo.parte())

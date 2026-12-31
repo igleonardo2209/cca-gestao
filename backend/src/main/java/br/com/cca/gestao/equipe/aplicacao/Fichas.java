@@ -1,5 +1,6 @@
 package br.com.cca.gestao.equipe.aplicacao;
 
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.catalogo.aplicacao.Livros;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
@@ -64,7 +65,8 @@ public class Fichas {
       List<Horario> disponibilidade,
       List<AusenciaVista> ausencias,
       List<TurmasDoProfessor.Turma> turmas,
-      List<Movimento> movimentos) {
+      List<Movimento> movimentos,
+      long foto) {
     @Override
     public String toString() {
       return "Completa[" + id + "]";
@@ -89,6 +91,7 @@ public class Fichas {
   private final TurmasDoProfessor turmas;
   private final Fila fila;
   private final Avisos avisos;
+  private final Fotos fotos;
 
   Fichas(
       ColaboradorRepository colaboradores,
@@ -100,7 +103,9 @@ public class Fichas {
       Consultas consultas,
       TurmasDoProfessor turmas,
       Fila fila,
-      Avisos avisos) {
+      Avisos avisos,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.avisos = avisos;
     this.colaboradores = colaboradores;
     this.ausencias = ausencias;
@@ -263,13 +268,15 @@ public class Fichas {
             .collect(Collectors.groupingBy(Ausencia::colaboradorId));
     Map<Long, List<Movimento>> historico = movimentos.todos(Movimentos.Ficha.EQUIPE, ids);
     Map<Long, List<TurmasDoProfessor.Turma>> aulas = turmas.de(ids);
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.EQUIPE, ids);
     return l.stream()
         .map(c ->
             montar(
                 c,
                 faltas.getOrDefault(c.id(), List.of()),
                 aulas.getOrDefault(c.id(), List.of()),
-                historico.getOrDefault(c.id(), List.of())))
+                historico.getOrDefault(c.id(), List.of()),
+                versoes.getOrDefault(c.id(), 0L)))
         .toList();
   }
 
@@ -277,7 +284,8 @@ public class Fichas {
       Colaborador c,
       List<Ausencia> faltas,
       List<TurmasDoProfessor.Turma> aulas,
-      List<Movimento> historico) {
+      List<Movimento> historico,
+      long foto) {
     Dados d = c.dados();
     return new Completa(
         c.id(),
@@ -309,6 +317,7 @@ public class Fichas {
                     a.justificada()))
             .toList(),
         aulas,
-        historico);
+        historico,
+        foto);
   }
 }

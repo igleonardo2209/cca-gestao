@@ -29,7 +29,7 @@ O restante deste documento descreve o sistema completo.
 Navegador ── HTTPS ──► mesma origem
                         ├─ /        Angular (arquivos estáticos)
                         └─ /api     Spring Boot ──► PostgreSQL
-                                        └─────────► armazenamento de objetos (anexos)
+                                        └─────────► pasta cifrada (anexos e fotos)
 ```
 
 Isto é o projeto para a versão oficial. Uma aplicação, um banco e um serviço de arquivos por ambiente (desenvolvimento, homologação e produção).
@@ -166,7 +166,7 @@ O serviço registra a auditoria na mesma transação da mudança: se uma falha, 
 
 ## Anexos
 
-Envio pela API, que valida tamanho, extensão e conteúdo real do arquivo. O anexo fica indisponível até passar pelo antivírus. Leitura só após checar permissão, por link de curta duração. O bucket é privado.
+Envio pela API, que valida tamanho, extensão e conteúdo real e passa o ClamAV antes de guardar. O arquivo fica cifrado em uma pasta do servidor (`CCA_ARQUIVOS`), fora do que é publicado (D107). Leitura só pela API, depois de checar a permissão no registro dono do anexo.
 
 ## Implantação
 

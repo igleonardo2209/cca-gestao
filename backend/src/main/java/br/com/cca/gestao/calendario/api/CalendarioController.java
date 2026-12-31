@@ -1,5 +1,6 @@
 package br.com.cca.gestao.calendario.api;
 
+import br.com.cca.gestao.arquivos.aplicacao.Anexos;
 import br.com.cca.gestao.calendario.aplicacao.Calendario;
 import br.com.cca.gestao.calendario.dominio.Evento;
 import br.com.cca.gestao.compartilhado.seguranca.Exige;
@@ -30,9 +31,6 @@ class CalendarioController {
   private static final String EDITAR = "calendario:editar";
   private static final String HORA = "(([01]\\d|2[0-3]):[0-5]\\d)?";
 
-  /**
-   * @param anexoIds recusado até o módulo de anexos existir: aceitar calado perderia o arquivo
-   */
   record Dados(
       @NotNull Evento.Tipo tipo,
       @NotNull @Size(max = 120) String titulo,
@@ -42,7 +40,7 @@ class CalendarioController {
       @NotNull @Pattern(regexp = HORA) String horaInicio,
       @NotNull @Pattern(regexp = HORA) String horaFim,
       @NotNull @Size(max = 500) List<@NotNull Long> turmaIds,
-      @Size(max = 0) List<Long> anexoIds) {
+      @Size(max = Anexos.MAXIMO) List<@NotNull Long> anexoIds) {
     Evento.Dados valor() {
       return new Evento.Dados(
           tipo,
@@ -80,7 +78,7 @@ class CalendarioController {
   @Exige(EDITAR)
   @PostMapping("/eventos")
   Calendario.Visto criar(@AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody Dados d) {
-    return calendario.criar(d.valor(), quem);
+    return calendario.criar(d.valor(), d.anexoIds(), quem);
   }
 
   @Exige(EDITAR)
@@ -89,7 +87,7 @@ class CalendarioController {
       @AuthenticationPrincipal UsuarioAtual quem,
       @PathVariable long id,
       @Valid @RequestBody Dados d) {
-    return calendario.alterar(id, d.valor(), quem);
+    return calendario.alterar(id, d.valor(), d.anexoIds(), quem);
   }
 
   @Exige(EDITAR)

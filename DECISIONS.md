@@ -713,14 +713,14 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Abrir uma ficha fica na auditoria. Voltar a ela em 10 minutos conta uma vez só, e 40 fichas em 10 minutos geram alerta.
 - O motivo da ausência pode ser de saúde: a auditoria diz só que as ausências mudaram.
 - O histórico das fichas passou a ter uma tabela só (`movimento`).
-- **Falta ligar:** foto, com o módulo de arquivos.
+- A foto entrou com o módulo de arquivos (D107).
 
 ### D97 — Alunos e responsáveis no servidor
 - Quem vê só as próprias turmas recebe a ficha sem CPF, endereço nem observação administrativa, e não abre a lista de responsáveis. Aluno fora do alcance responde como se não existisse.
 - Um cadastro por vez: duas pessoas salvando o mesmo aluno ao mesmo tempo não criam dois (ver a fila em D98).
 - A planilha é lida no servidor (`fastexcel`), sem macro nem fórmula externa. Arquivo pequeno que cresce demais ao abrir é recusado. Na confirmação, tudo é conferido de novo, sem confiar no que a tela devolve.
 - A auditoria passou a registrar também mudança em listas ligadas à ficha, como os responsáveis, sem mostrar o conteúdo.
-- **Falta ligar:** foto, autorização de imagem e notas na ficha, que dependem dos módulos deles; e a anonimização, que vem com a LGPD.
+- Notas (D101), foto e autorização de imagem (D107) já entraram na ficha. **Falta ligar:** a anonimização, que vem com a LGPD.
 
 ### D98 — Ano letivo e turmas no servidor
 - Cada livro que a turma faz é uma linha (`turma_ciclo`), com o professor e a versão da avaliação daquela época. O livro anterior não muda quando a turma segue.
@@ -749,7 +749,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Pedido de ajuste só é atendido por quem leu o último comentário: um pedido que chega enquanto o professor escreve continua em aberto.
 - Quem não tem permissão de planejamento recebe a aula sem o texto planejado. É o caso da Secretaria.
 - A meta de páginas é da turma, vai para o histórico dela e só entra quando muda.
-- **Falta ligar:** anexos dos eventos, com o de arquivos (até lá, o servidor recusa o evento com anexo, para não perder o arquivo sem avisar); dias de Thematic Class no calendário, com o módulo dela; próximos eventos no dashboard.
+- Os anexos dos eventos entraram com o módulo de arquivos (D107). **Falta ligar:** dias de Thematic Class no calendário, com o módulo dela; próximos eventos no dashboard.
 
 ### D101 — Notas, boletins e fechamento no servidor
 - A conta é feita com números exatos e arredondada uma vez só, no resultado, para duas casas; a metade sobe. Critério, prova e livro têm um lugar único: `avaliacoes/dominio/Calculo`.
@@ -769,7 +769,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Texto livre não viaja no aviso: motivo da ausência, justificativa, comentário e motivo da substituição ficam só na tela de origem. O aviso de risco leva o nome do aluno, a turma e o tipo do problema, e só chega a quem lança nota dele.
 - Aviso de risco usa as permissões de notas e de frequência da pessoa, e sai uma vez por motivo em cada livro.
 - Excluir um comunicado tira das telas e dos avisos; ele fica no banco com quem excluiu e quando.
-- **Falta ligar:** anexos dos comunicados, com o módulo de arquivos (até lá, o servidor recusa o comunicado com anexo); avisos de solicitação, com o módulo delas; envio na hora para a tela aberta (Fase 7); apagar os avisos do aluno anonimizado, com a LGPD.
+- Os anexos dos comunicados entraram com o módulo de arquivos (D107). **Falta ligar:** avisos de solicitação, com o módulo delas; envio na hora para a tela aberta (Fase 7); apagar os avisos do aluno anonimizado, com a LGPD.
 
 ### D103 — Fotos de pessoas e intercâmbio no site
 - O repositório é público: enviar uma foto já é publicá-la. Foto de pessoa só é enviada depois que a escola confirma a autorização de quem aparece; de criança, a do responsável, por escrito.
@@ -809,3 +809,16 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - As escolhas de cartões são de cada pessoa, ficam no banco e não vão para a auditoria, por serem gosto pessoal.
 - A busca do topo segue a regra única (D86) e procura no servidor, com até cinco resultados por grupo. O termo vai no corpo do pedido, porque costuma ser nome de aluno e endereços ficam em registros.
 - **Para a integração (Fase 7):** a busca das telas ainda baixa as listas inteiras; passa a usar `POST /api/busca`, esperando a pessoa parar de digitar.
+
+### D107 — Fotos, anexos e mural no servidor
+- **Onde ficam:** em uma pasta do próprio servidor, fora do que é publicado, e não em um serviço de nuvem à parte: menos um custo e menos um lugar com dados de alunos. Trocar por nuvem depois muda uma classe só (`Armazem`).
+- Cada arquivo é cifrado antes de ir para o disco, com nome sorteado. Quem copiar a pasta não abre os arquivos nem sabe de quem são. Arquivo alterado no disco é recusado. **A chave do servidor precisa estar guardada fora dele:** sem ela, o backup dos arquivos não abre.
+- **Anexos:** valem os limites de sempre (5 por registro, 10 MB cada, PDF, JPG, PNG, DOCX, XLSX e PPTX). O servidor confere o conteúdo, recusa macro e pacote que cresce demais ao abrir, e passa o antivírus.
+- **Sem antivírus, nada entra.** Se ele estiver fora do ar, o envio é recusado com aviso, em vez de guardado sem conferir. Arquivo recusado pelo antivírus não é guardado e vira alerta de segurança.
+- O anexo abre só para quem vê o evento ou o comunicado, e sempre para baixar. Enviado e não salvo, só quem enviou vê, e some depois de um dia. Cada pessoa tem até 50 nessa situação.
+- Um arquivo pertence a um registro só, e só entra no registro o que foi enviado pela mesma pessoa que está salvando.
+- **Fotos:** a imagem é desenhada de novo no servidor, para não sobrar local, aparelho nem outro dado escondido. Trocar ou remover apaga a anterior do disco.
+- A autorização de uso de imagem entrou junto: retirar apaga a foto na hora e impede outra até nova autorização (D41 e LGPD).
+- O mural mostra só quem está ativo, sem dado de contato. O professor vê a equipe e os alunos dele.
+- As imagens anexadas em eventos e comunicados são guardadas como vieram, sem regravar: podem trazer o local da foto. Só as de perfil são limpas.
+- **Falta ligar:** PDFs de livros e provas (com o gerador), anexos dos contratos (com as matrículas), fotos na TV (com os painéis), exclusão na anonimização (com a LGPD) e a cópia de segurança da pasta (Fase 9).

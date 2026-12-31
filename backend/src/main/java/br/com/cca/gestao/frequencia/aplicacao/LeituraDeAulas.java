@@ -2,6 +2,7 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Horario;
@@ -48,6 +49,7 @@ public class LeituraDeAulas {
    */
   public record AlunoNaAula(
       long id,
+      long foto,
       String codigo,
       String nome,
       Presenca.Situacao situacao,
@@ -57,7 +59,8 @@ public class LeituraDeAulas {
   /**
    * @param faltou não estava na aula em que a tarefa é conferida
    */
-  public record AlunoNaTarefa(long id, String nome, Aula.Entrega situacao, boolean faltou) {}
+  public record AlunoNaTarefa(
+      long id, long foto, String nome, Aula.Entrega situacao, boolean faltou) {}
 
   /** A tarefa passada na aula anterior, conferida nesta. */
   public record TarefaAnterior(
@@ -143,6 +146,7 @@ public class LeituraDeAulas {
   private final CadastroDeAlunos alunos;
   private final PlanosDeAula planos;
   private final TravaDasTarefas trava;
+  private final Fotos fotos;
 
   LeituraDeAulas(
       AulaRepository aulas,
@@ -153,7 +157,9 @@ public class LeituraDeAulas {
       TurmasEmAula turmas,
       CadastroDeAlunos alunos,
       PlanosDeAula planos,
-      TravaDasTarefas trava) {
+      TravaDasTarefas trava,
+      Fotos fotos) {
+    this.fotos = fotos;
     this.trava = trava;
     this.planos = planos;
     this.aulas = aulas;
@@ -275,6 +281,8 @@ public class LeituraDeAulas {
     Collator alfabetica = Collator.getInstance(Locale.of("pt", "BR"));
     List<AlunoResumo> pessoas = new ArrayList<>(alunos.achar(alunosDe(d)).values());
     pessoas.sort(Comparator.comparing(AlunoResumo::nome, alfabetica));
+    Map<Long, Long> versoes =
+        fotos.versoes(Fotos.Dono.ALUNO, pessoas.stream().map(AlunoResumo::id).toList());
     Map<Long, ReposicaoDaFalta> repostas =
         reposicoes.findByTurmaIdAndDataFalta(t.id(), data).stream()
             .filter(r -> r.situacao() != Reposicao.Situacao.FALTOU)
@@ -304,6 +312,7 @@ public class LeituraDeAulas {
                       .map(p ->
                           new AlunoNaTarefa(
                               p.id(),
+                              versoes.getOrDefault(p.id(), 0L),
                               p.nome(),
                               entregas.get(p.id()),
                               presencas.containsKey(p.id())
@@ -336,6 +345,7 @@ public class LeituraDeAulas {
               Presenca x = presencas.get(p.id());
               return new AlunoNaAula(
                   p.id(),
+                  versoes.getOrDefault(p.id(), 0L),
                   p.codigo(),
                   p.nome(),
                   x == null ? null : x.situacao(),

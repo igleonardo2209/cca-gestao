@@ -38,7 +38,7 @@ public abstract class ComServidor {
     dono.sql(
             """
             SET session_replication_role = replica;
-            TRUNCATE dashboard_escolha, documento, mudanca_configuracao, central_avisos, notificacao, comunicado_leitura, comunicado, auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
+            TRUNCATE arquivo, foto, autorizacao_imagem, dashboard_escolha, documento, mudanca_configuracao, central_avisos, notificacao, comunicado_leitura, comunicado, auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
               evento_turma, evento, plano_edicao, plano_comentario, plano,
               resultado, fechamento, observacao_boletim, divisao_prova, alteracao_nota, nota,
               avaliacao_turma, reposicao, correcao, entrega, presenca, aula,

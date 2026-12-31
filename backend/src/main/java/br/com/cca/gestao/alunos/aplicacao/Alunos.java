@@ -6,7 +6,9 @@ import br.com.cca.gestao.alunos.dominio.Aluno.Situacao;
 import br.com.cca.gestao.alunos.dominio.Parentesco;
 import br.com.cca.gestao.alunos.dominio.Responsavel;
 import br.com.cca.gestao.alunos.infra.AlunoRepository;
+import br.com.cca.gestao.alunos.infra.AutorizacoesDeImagem;
 import br.com.cca.gestao.alunos.infra.ResponsavelRepository;
+import br.com.cca.gestao.arquivos.aplicacao.Fotos;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.IdiomaResumo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
@@ -58,6 +60,7 @@ public class Alunos {
   /**
    * @param restrito professor recebe só o necessário: sem CPF, endereço nem observação
    *     administrativa
+   * @param imagem última autorização de uso de imagem, valendo ou retirada
    * @param notas {@code null} na lista, que não as mostra
    */
   public record Completo(
@@ -82,7 +85,9 @@ public class Alunos {
       List<TurmasDosAlunos.Passagem> turmas,
       List<FrequenciaDosAlunos.FrequenciaIdioma> frequencia,
       List<NotasDosAlunos.NotasDoLivro> notas,
-      List<Movimento> movimentos) {
+      List<Movimento> movimentos,
+      long foto,
+      ImagemDosAlunos.Vista imagem) {
     @Override
     public String toString() {
       return "Completo[" + id + "]";
@@ -101,6 +106,8 @@ public class Alunos {
   private final FrequenciaDosAlunos frequencia;
   private final NotasDosAlunos notas;
   private final Fila fila;
+  private final Fotos fotos;
+  private final AutorizacoesDeImagem autorizacoes;
 
   Alunos(
       AlunoRepository alunos,
@@ -111,7 +118,11 @@ public class Alunos {
       TurmasDosAlunos turmas,
       FrequenciaDosAlunos frequencia,
       NotasDosAlunos notas,
-      Fila fila) {
+      Fila fila,
+      Fotos fotos,
+      AutorizacoesDeImagem autorizacoes) {
+    this.autorizacoes = autorizacoes;
+    this.fotos = fotos;
     this.notas = notas;
     this.frequencia = frequencia;
     this.alunos = alunos;
@@ -331,6 +342,9 @@ public class Alunos {
         turmas.de(l.stream().map(Aluno::id).toList());
     Map<Long, List<FrequenciaDosAlunos.FrequenciaIdioma>> presencas =
         frequencia.de(l.stream().map(Aluno::id).toList());
+    List<Long> todos = l.stream().map(Aluno::id).toList();
+    Map<Long, Long> versoes = fotos.versoes(Fotos.Dono.ALUNO, todos);
+    Map<Long, ImagemDosAlunos.Vista> imagens = ImagemDosAlunos.vistas(autorizacoes, todos);
     return l.stream()
         .map(a ->
             montar(
@@ -341,7 +355,9 @@ public class Alunos {
                 presencas.getOrDefault(a.id(), List.of()),
                 comNotas ? notas.de(a.id()) : null,
                 contatos,
-                idiomas))
+                idiomas,
+                versoes.getOrDefault(a.id(), 0L),
+                imagens.get(a.id())))
         .toList();
   }
 
@@ -353,7 +369,9 @@ public class Alunos {
       List<FrequenciaDosAlunos.FrequenciaIdioma> presencas,
       List<NotasDosAlunos.NotasDoLivro> notas,
       Map<Long, Responsavel> contatos,
-      Map<Long, String> idiomas) {
+      Map<Long, String> idiomas,
+      long foto,
+      ImagemDosAlunos.Vista imagem) {
     Aluno.Dados d = a.dados();
     return new Completo(
         a.id(),
@@ -400,6 +418,8 @@ public class Alunos {
         passagens,
         presencas,
         notas,
-        historico);
+        historico,
+        foto,
+        imagem);
   }
 }

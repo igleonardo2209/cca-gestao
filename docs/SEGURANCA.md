@@ -12,7 +12,7 @@ hoje a API é simulada no navegador e **não protege dados reais**.
 | 3 | Força bruta | Bloqueio após 5 erros, limite por IP e por conta, resposta igual para conta inexistente, 2FA | Teste de rajada e de tempo de resposta | 6 | ◐ |
 | 4 | Criptografia | TLS 1.2 ou mais em tudo, HSTS; disco, banco, arquivos e backups cifrados; segredo do 2FA cifrado também na aplicação | Conferência do ambiente antes de publicar | 6, 9 | ○ |
 | 5 | Segredos | Só em variáveis do ambiente ou cofre. Busca de segredos a cada envio de código | Varredura do histórico inteiro | todas | ◐ |
-| 6 | Arquivos | Extensão, conteúdo real, tamanho, quantidade; imagem regravada; antivírus antes de liberar; bucket privado; download sempre como anexo | Arquivo disfarçado, arquivo de teste de antivírus, bomba de compactação | 4, 6 | ◐ |
+| 6 | Arquivos | Extensão, conteúdo real, tamanho, quantidade; foto de perfil regravada; antivírus antes de guardar; cifrados em pasta privada; download sempre como anexo | Arquivo disfarçado, arquivo de teste de antivírus, bomba de compactação | 4, 6 | ◐ |
 | 7 | Auditoria | Alterações com antes e depois, e **consultas** a dados sensíveis (ficha, CPF, exportação, relatório). Só aceita inserção | Teste de que alterar e excluir falham | 4 (tela), 6 | ◐ |
 | 8 | Privilégio mínimo | Matriz por cargo já definida; a API devolve só os campos que o cargo pode ver; usuário do banco sem direito de mudar estrutura ou auditoria | Teste dos campos devolvidos por cargo | 4, 6 | ◐ |
 | 9 | API | Validação de tudo que entra, rate limiting, CORS fechado (mesma origem), CSP, IDOR/BOLA barrado pelo alcance, erro sem detalhe interno | Testes por rota e varredura com OWASP ZAP | 6, 8 | ○ |
@@ -88,7 +88,7 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 | 3. Força bruta | Bloqueio da conta, limite por aparelho e por rede, resposta igual para conta inexistente, bloqueada ou senha errada | — |
 | 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS, disco e backups (Fase 9) |
 | 5. Segredos | Só por variável de ambiente; sem elas o servidor não liga | Cofre de segredos (Fase 9) |
-| 6. Arquivos | Logo da escola: tipo, tamanho e começo do arquivo conferidos; SVG recusado | Módulo de anexos |
+| 6. Arquivos | Tipo, conteúdo, tamanho, macro, compactação abusiva e antivírus; cifrados em disco; foto regravada; logo da escola sem SVG | Imagens anexadas não são regravadas; ClamAV a instalar no servidor (Fase 9) |
 | 7. Auditoria | Toda gravação, com dados sensíveis mascarados; o sistema não consegue alterar nem apagar, como também os documentos emitidos e o histórico das configurações. Prévia e abertura de documento com CPF ficam registradas, como também cada relatório gerado | Baixar em Excel e imprimir acontecem no navegador: fica registrada a geração do relatório |
 | 9. API | Entrada conferida, limite de pedidos, sem CORS, proteção contra pedido forjado, erro sem detalhe | IDOR por turma e aluno |
 | 10. Bibliotecas | `backend/scripts/verificar-bibliotecas.py` | Rodar sozinho a cada entrega (Fase 9) |

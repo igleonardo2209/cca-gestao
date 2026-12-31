@@ -47,10 +47,16 @@ public class Cliente {
 
   /** Um arquivo de formulário, como o navegador envia. */
   public Resposta enviar(String rota, String campo, byte[] arquivo) {
+    return enviar(rota, campo, "a.xlsx", arquivo);
+  }
+
+  public Resposta enviar(String rota, String campo, String nome, byte[] arquivo) {
     String inicio =
         "--limite\r\nContent-Disposition: form-data; name=\""
             + campo
-            + "\"; filename=\"a.xlsx\"\r\nContent-Type: application/octet-stream\r\n\r\n";
+            + "\"; filename=\""
+            + nome
+            + "\"\r\nContent-Type: application/octet-stream\r\n\r\n";
     return mandar(
         "POST",
         rota,
@@ -86,6 +92,24 @@ public class Cliente {
           r.statusCode(),
           b.startsWith("{") || b.startsWith("[") ? JSON.readTree(b) : JSON.createObjectNode(),
           r);
+    } catch (IOException | InterruptedException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /** Conteúdo que não é texto. */
+  public HttpResponse<byte[]> baixar(String rota) {
+    try {
+      return HTTP.send(
+          HttpRequest.newBuilder(URI.create(base + rota))
+              .header("User-Agent", agente)
+              .header(
+                  "Cookie",
+                  cookies.entrySet().stream()
+                      .map(c -> c.getKey() + "=" + c.getValue())
+                      .collect(Collectors.joining("; ")))
+              .build(),
+          HttpResponse.BodyHandlers.ofByteArray());
     } catch (IOException | InterruptedException e) {
       throw new IllegalStateException(e);
     }

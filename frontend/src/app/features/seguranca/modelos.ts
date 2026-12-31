@@ -89,7 +89,12 @@ export interface RegistroAuditoria {
 }
 
 export type TipoAlerta =
-  'CONTA_BLOQUEADA' | 'RAJADA_LOGIN' | 'ACESSOS_NEGADOS' | 'MUITAS_CONSULTAS' | 'BACKUP_FALHOU';
+  | 'CONTA_BLOQUEADA'
+  | 'RAJADA_LOGIN'
+  | 'ACESSOS_NEGADOS'
+  | 'MUITAS_CONSULTAS'
+  | 'ARQUIVO_PERIGOSO'
+  | 'BACKUP_FALHOU';
 export interface AlertaSeguranca {
   id: number;
   tipo: TipoAlerta;

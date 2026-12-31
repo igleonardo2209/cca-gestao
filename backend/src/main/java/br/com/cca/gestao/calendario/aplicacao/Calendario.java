@@ -1,6 +1,8 @@
 package br.com.cca.gestao.calendario.aplicacao;
 
 import br.com.cca.gestao.anoletivo.aplicacao.AnosLetivos;
+import br.com.cca.gestao.arquivos.aplicacao.Anexos;
+import br.com.cca.gestao.arquivos.aplicacao.DonoDeAnexos;
 import br.com.cca.gestao.calendario.dominio.Evento;
 import br.com.cca.gestao.calendario.infra.EventoRepository;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
@@ -28,7 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Eventos da escola e das turmas. */
 @Service
 @Transactional
-public class Calendario {
+public class Calendario implements DonoDeAnexos {
+  private static final String TIPO = "evento";
   private static final int MAX_DIAS = 400;
 
   public record TurmaDoEvento(long id, String nome, String emoji, String idioma) {}
@@ -48,6 +51,7 @@ public class Calendario {
       String horaFim,
       boolean geral,
       List<TurmaDoEvento> turmas,
+      List<Anexos.Anexo> anexos,
       String por,
       Instant em) {}
 
@@ -57,6 +61,7 @@ public class Calendario {
   private final AnosLetivos anos;
   private final Auditoria auditoria;
   private final Avisos avisos;
+  private final Anexos anexos;
 
   Calendario(
       EventoRepository eventos,
@@ -64,7 +69,9 @@ public class Calendario {
       TurmasEmAula todas,
       AnosLetivos anos,
       Auditoria auditoria,
-      Avisos avisos) {
+      Avisos avisos,
+      Anexos anexos) {
+    this.anexos = anexos;
     this.avisos = avisos;
     this.eventos = eventos;
     this.turmas = turmas;
@@ -82,9 +89,11 @@ public class Calendario {
       if (dentro(a.inicio(), de, ate)) l.add(doAno("INICIO_ANO", a.ano(), a.inicio()));
       if (dentro(a.fim(), de, ate)) l.add(doAno("FIM_ANO", a.ano(), a.fim()));
     }
-    eventos.entre(de, ate).stream()
-        .filter(e -> alcanca(e, visiveis))
-        .map(e -> visto(e, visiveis))
+    List<Evento> achados =
+        eventos.entre(de, ate).stream().filter(e -> alcanca(e, visiveis)).toList();
+    var arquivos = anexos.de(TIPO, achados.stream().map(Evento::id).toList());
+    achados.stream()
+        .map(e -> visto(e, visiveis, arquivos.getOrDefault(e.id(), List.of())))
         .forEach(l::add);
     l.sort(
         Comparator.comparing(Visto::inicio)
@@ -99,17 +108,22 @@ public class Calendario {
     return visto(achar(id, visiveis), visiveis);
   }
 
-  public Visto criar(Evento.Dados d, UsuarioAtual quem) {
+  /**
+   * @param anexoIds {@code null} é sem anexos; ao alterar, deixa os que já tem
+   */
+  public Visto criar(Evento.Dados d, List<Long> anexoIds, UsuarioAtual quem) {
     Evento e = eventos.saveAndFlush(new Evento(conferir(d, Set.of()), quem.nome()));
+    anexos.ligar(e.registro(), anexoIds, quem);
     return visto(e, visiveis(quem));
   }
 
-  public Visto alterar(long id, Evento.Dados d, UsuarioAtual quem) {
+  public Visto alterar(long id, Evento.Dados d, List<Long> anexoIds, UsuarioAtual quem) {
     Map<Long, TurmaDoEvento> visiveis = visiveis(quem);
     Evento e = achar(id, visiveis);
     Set<Long> antes = e.dados().turmaIds();
     e.mudar(conferir(d, antes), quem.nome());
     eventos.flush();
+    anexos.ligar(e.registro(), anexoIds, quem);
     if (!antes.equals(d.turmaIds()))
       auditoria.registrar(
           Auditoria.Acao.ALTEROU,
@@ -132,7 +146,19 @@ public class Calendario {
 
   private static Visto doAno(String tipo, int ano, LocalDate dia) {
     return new Visto(
-        null, tipo, String.valueOf(ano), "", dia, dia, "", "", true, List.of(), "", null);
+        null,
+        tipo,
+        String.valueOf(ano),
+        "",
+        dia,
+        dia,
+        "",
+        "",
+        true,
+        List.of(),
+        List.of(),
+        "",
+        null);
   }
 
   private Map<Long, TurmaDoEvento> visiveis(UsuarioAtual quem) {
@@ -153,7 +179,25 @@ public class Calendario {
     return eventos.achar(id).filter(e -> alcanca(e, visiveis)).orElseThrow(Falha::naoEncontrado);
   }
 
-  private static Visto visto(Evento e, Map<Long, TurmaDoEvento> visiveis) {
+  /** O anexo abre para quem vê o evento. */
+  @Override
+  @Transactional(readOnly = true)
+  public boolean abre(long id, UsuarioAtual quem) {
+    return quem.pode("calendario:ver")
+        && eventos.achar(id).filter(e -> alcanca(e, visiveis(quem))).isPresent();
+  }
+
+  @Override
+  public String tipo() {
+    return TIPO;
+  }
+
+  private Visto visto(Evento e, Map<Long, TurmaDoEvento> visiveis) {
+    return visto(e, visiveis, anexos.de(TIPO, e.id()));
+  }
+
+  private static Visto visto(
+      Evento e, Map<Long, TurmaDoEvento> visiveis, List<Anexos.Anexo> anexos) {
     Evento.Dados d = e.dados();
     return new Visto(
         e.id(),
@@ -166,6 +210,7 @@ public class Calendario {
         d.horaFim(),
         d.turmaIds().isEmpty(),
         d.turmaIds().stream().sorted().filter(visiveis::containsKey).map(visiveis::get).toList(),
+        anexos,
         e.por(),
         e.em());
   }
