@@ -45,7 +45,7 @@ frontend/
     app.routes.ts     todas as páginas e a permissão de cada uma
     config/           menu; ambiente.ts (simulação) e ambiente.producao.ts (sem simulação)
     core/             sessão, permissões nas rotas, erros, tema e idioma
-    layouts/          menu lateral, topo e busca geral
+    layouts/          menu lateral, topo, busca geral e botão Voltar (`voltar.ts`, D138)
     shared/           peças usadas por várias telas
     features/         uma pasta por módulo
   src/mock/           API simulada, com as regras da escola e os testes delas

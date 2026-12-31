@@ -38,6 +38,7 @@ import { Guia } from '../features/tutorial/guia';
 import { TutorialService } from '../features/tutorial/tutorial';
 import { BuscaGeral } from './busca-geral';
 import { MenuLateral } from './menu-lateral';
+import { PaginasVisitadas, Voltar } from './voltar';
 
 @Component({
   imports: [
@@ -53,10 +54,12 @@ import { MenuLateral } from './menu-lateral';
     RouterOutlet,
     Sino,
     TranslocoDirective,
+    Voltar,
   ],
   templateUrl: './aplicacao.html',
   styleUrl: './aplicacao.scss',
   providers: [
+    PaginasVisitadas,
     {
       // Sem a camada invisível do Material, que segurava a rolagem da tela com um menu aberto.
       provide: MAT_MENU_DEFAULT_OPTIONS,
@@ -105,6 +108,8 @@ export class Aplicacao {
   constructor() {
     // Só de existir, já toca quando chega uma solicitação, em qualquer página.
     inject(Campainha);
+    // Antes da primeira página terminar de abrir, para ela também entrar no caminho.
+    inject(PaginasVisitadas);
     afterNextRender(() => this.tutorial.seForNovo());
     // A cada troca de página, leitor de tela e teclado recomeçam no conteúdo.
     inject(Router)

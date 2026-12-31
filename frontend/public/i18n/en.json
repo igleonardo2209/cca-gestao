@@ -55,7 +55,9 @@
     "pular": "Skip to content",
     "abrir": "Open menu",
     "recolher": "Collapse menu",
-    "expandir": "Expand menu"
+    "expandir": "Expand menu",
+    "voltar": "Back",
+    "voltar_ajuda": "Back to the previous page"
   },
   "login": {
     "titulo": "Sign in",
@@ -2568,7 +2570,7 @@
     "completo": "Start the tour",
     "esta_tela": "Explain this screen",
     "escolha": "Or go straight to a topic",
-    "menu_1": "This is the menu. It leads to every screen. On a phone, tap here, on the three lines, to open it.",
+    "menu_1": "This is the menu. It leads to every screen. On a phone, tap here, on the three lines, to open it. The Back button, at the top, takes you to the previous page.",
     "menu_2": "Find a student, a class or an announcement by name, from any screen.",
     "menu_3": "The bell shows notices that need your attention.",
     "menu_4": "Switch between light and dark themes and change the language here.",
@@ -3388,7 +3390,8 @@
     "p_solicitacao": "Select the request",
     "p_seunome": "Your name, at the top",
     "p_sino": "The bell, at the top",
-    "p_aniversarios": "See the month"
+    "p_aniversarios": "See the month",
+    "p_pagina": "Any page"
   },
   "falhas": {
     "descricao": "What broke in the system, why it happened and how to solve it. Only the administrator sees this page.",

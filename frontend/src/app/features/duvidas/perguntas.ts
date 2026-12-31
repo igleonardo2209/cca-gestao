@@ -855,6 +855,12 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['#seunome', 'conta.titulo', 'conta.trocar_senha', 'conta.salvar_senha'],
   },
   {
+    id: 'voltar',
+    grupo: 'conta',
+    rota: '/notificacoes',
+    caminho: ['#pagina', 'menu.voltar'],
+  },
+  {
     id: 'minha_foto',
     grupo: 'conta',
     rota: '/conta',

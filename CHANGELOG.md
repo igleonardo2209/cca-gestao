@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Voltar para a página anterior
+- Botão "Voltar" no alto de todas as páginas do sistema: leva à página de onde a pessoa veio. No tutorial e nas Dúvidas frequentes também.
+
 ## Publicado em 31/12/2026 (`4438df5`)
 
 ### Solicitações

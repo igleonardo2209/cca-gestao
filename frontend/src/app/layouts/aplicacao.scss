@@ -82,6 +82,12 @@ header {
   width: 1px;
   background: var(--linha);
 }
+/* No celular e no tablet, o topo não tem espaço: o botão fica em uma faixa logo abaixo. */
+.faixa-voltar:not(:empty) {
+  padding: 0 12px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linha);
+}
 main {
   flex: 1;
   position: relative;
@@ -199,7 +205,8 @@ main > :not(.londres) {
   aside,
   header,
   .londres,
-  .pular {
+  .pular,
+  .faixa-voltar {
     display: none;
   }
 }

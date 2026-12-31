@@ -1510,6 +1510,16 @@ T['aula: cronômetro em tela cheia'] = async (f) => {
   await f.tocar('botao', 'Fechar');
 };
 
+T['voltar: página anterior em qualquer tela'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/calendario/novo');
+  await f.tocar('botao', 'Voltar para a página anterior');
+  await f.achar('titulo', 'Março de 2027');
+  await f.ok('calendario');
+  await f.tocar('botao', 'Voltar para a página anterior');
+  await f.achar('titulo', /^(Bom dia|Boa tarde|Boa noite), /);
+};
+
 T['formandos: filtro em alunos e em turmas'] = async (f) => {
   await f.entrar('Direção');
   // A turma 1 e os seus alunos passam ao último livro.

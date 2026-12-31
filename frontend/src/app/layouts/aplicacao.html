@@ -30,6 +30,9 @@
       >
         <cca-icone [desenho]="larga() && !recolhido() ? icones.recolher : icones.abrir" />
       </button>
+      @if (larga()) {
+        <cca-voltar />
+      }
       <cca-busca-geral />
       @if (demonstracao) {
         <span class="demo">{{ t('demo.faixa') }}</span>
@@ -94,6 +97,9 @@
         </mat-menu>
       }
     </header>
+    @if (!larga()) {
+      <cca-voltar class="faixa-voltar" />
+    }
     <main #conteudo tabindex="-1" (scroll)="fecharMenus()">
       <div class="londres" aria-hidden="true"></div>
       <router-outlet />

@@ -528,5 +528,10 @@
     "pergunta": "How do I use the timer for a break or an activity?",
     "dica": "Choose the time and start: it fills the whole screen and an alarm rings at the end. You can pause it or add 1 minute.",
     "palavras": "countdown clock alarm stopwatch"
+  },
+  "voltar": {
+    "pergunta": "How do I go back to the previous page?",
+    "dica": "The button is at the top of every page.",
+    "palavras": "back return previous arrow leave screen"
   }
 }

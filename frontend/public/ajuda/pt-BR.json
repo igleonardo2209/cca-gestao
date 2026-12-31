@@ -528,5 +528,10 @@
     "pergunta": "Como usar o cronômetro no intervalo ou em uma atividade?",
     "dica": "Escolha o tempo e inicie: ele ocupa a tela inteira e toca um alarme no fim. Dá para pausar ou dar mais 1 minuto.",
     "palavras": "timer tempo alarme relógio contagem regressiva recreio pausa"
+  },
+  "voltar": {
+    "pergunta": "Como volto para a página anterior?",
+    "dica": "O botão fica no alto, em todas as páginas.",
+    "palavras": "voltar retornar anterior seta sair da tela"
   }
 }

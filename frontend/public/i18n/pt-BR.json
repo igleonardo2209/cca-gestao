@@ -55,7 +55,9 @@
     "pular": "Pular para o conteúdo",
     "abrir": "Abrir menu",
     "recolher": "Recolher menu",
-    "expandir": "Expandir menu"
+    "expandir": "Expandir menu",
+    "voltar": "Voltar",
+    "voltar_ajuda": "Voltar para a página anterior"
   },
   "login": {
     "titulo": "Entrar no sistema",
@@ -2568,7 +2570,7 @@
     "completo": "Começar o passeio",
     "esta_tela": "Explicar esta tela",
     "escolha": "Ou vá direto a um assunto",
-    "menu_1": "Este é o menu. Ele leva a todas as telas do sistema. No celular, toque aqui, nos três riscos, para abrir.",
+    "menu_1": "Este é o menu. Ele leva a todas as telas do sistema. No celular, toque aqui, nos três riscos, para abrir. O botão Voltar, no alto, leva à página anterior.",
     "menu_2": "Procure um aluno, uma turma ou um comunicado pelo nome, de qualquer tela.",
     "menu_3": "O sino mostra os avisos que precisam da sua atenção.",
     "menu_4": "Aqui você muda entre o tema claro e o escuro e troca o idioma do sistema.",
@@ -3388,7 +3390,8 @@
     "p_solicitacao": "Selecione a solicitação",
     "p_seunome": "Seu nome, no topo da tela",
     "p_sino": "O sino, no topo da tela",
-    "p_aniversarios": "Ver o mês"
+    "p_aniversarios": "Ver o mês",
+    "p_pagina": "Qualquer página"
   },
   "falhas": {
     "descricao": "O que quebrou no sistema, por que aconteceu e como resolver. Só o administrador vê esta página.",

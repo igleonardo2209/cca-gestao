@@ -528,5 +528,10 @@
     "pergunta": "¿Cómo uso el cronómetro en el descanso o en una actividad?",
     "dica": "Elija el tiempo e inicie: ocupa toda la pantalla y suena una alarma al final. Puede pausarlo o dar 1 minuto más.",
     "palavras": "temporizador reloj alarma cuenta atrás recreo"
+  },
+  "voltar": {
+    "pergunta": "¿Cómo vuelvo a la página anterior?",
+    "dica": "El botón está arriba, en todas las páginas.",
+    "palavras": "volver regresar anterior flecha salir de la pantalla"
   }
 }

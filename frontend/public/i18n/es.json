@@ -55,7 +55,9 @@
     "pular": "Saltar al contenido",
     "abrir": "Abrir menú",
     "recolher": "Contraer menú",
-    "expandir": "Expandir menú"
+    "expandir": "Expandir menú",
+    "voltar": "Volver",
+    "voltar_ajuda": "Volver a la página anterior"
   },
   "login": {
     "titulo": "Iniciar sesión",
@@ -2568,7 +2570,7 @@
     "completo": "Empezar el recorrido",
     "esta_tela": "Explicar esta pantalla",
     "escolha": "O ve directo a un tema",
-    "menu_1": "Este es el menú. Lleva a todas las pantallas. En el celular, toca aquí, en las tres rayas, para abrirlo.",
+    "menu_1": "Este es el menú. Lleva a todas las pantallas. En el celular, toca aquí, en las tres rayas, para abrirlo. El botón Volver, arriba, lleva a la página anterior.",
     "menu_2": "Busca un alumno, un grupo o un comunicado por su nombre, desde cualquier pantalla.",
     "menu_3": "La campana muestra los avisos que necesitan tu atención.",
     "menu_4": "Aquí cambias entre el tema claro y el oscuro y eliges el idioma.",
@@ -3388,7 +3390,8 @@
     "p_solicitacao": "Seleccione la solicitud",
     "p_seunome": "Su nombre, arriba",
     "p_sino": "La campana, arriba",
-    "p_aniversarios": "Ver el mes"
+    "p_aniversarios": "Ver el mes",
+    "p_pagina": "Cualquier página"
   },
   "falhas": {
     "descricao": "Qué se rompió en el sistema, por qué ocurrió y cómo resolverlo. Solo el administrador ve esta página.",
