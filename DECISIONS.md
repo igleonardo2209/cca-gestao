@@ -924,3 +924,12 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O número é a idade que a pessoa completa no ano. Desmarcada a opção, a idade nem sai do servidor.
 - Só nos painéis da TV. O dashboard e a lista de aniversariantes continuam sem idade.
 - A tela é vista por qualquer visitante e inclui crianças: a tela de ajustes avisa isso, e o ponto entra na revisão da advocacia da escola (LGPD).
+
+### D117 — Solicitações no servidor
+- Valem as regras da D89, conferidas pelo servidor. Quem não fez o pedido nem é do setor recebe "não encontrado", também ao tentar mudar ou escrever.
+- O pedido chega ao sino de quem é do setor e tem a permissão de solicitações. Quando alguém assume ou encerra, o aviso sai das não lidas de todo o setor.
+- Duas pessoas podem abrir o mesmo pedido, mas só uma assume; a outra é avisada de que ele já mudou.
+- O pedido guarda só o que vale para o tipo. Turma, só as que a pessoa alcança. Páginas aceitas como "1, 3, 5-8" ou "5 a 8".
+- **Texto livre:** assunto, detalhe e mensagens não vão para a auditoria, que não se apaga. Ela registra quem mudou, quando e a situação.
+- **LGPD:** a cópia dos dados da equipe traz os pedidos feitos pela pessoa. Ao anonimizar um aluno, o nome dele escrito por inteiro nos pedidos é trocado, e os avisos daquele pedido saem. Nome escrito pela metade ou com erro não é encontrado: o texto não tem ligação com o cadastro.
+- **Falta ligar:** dizer se o PDF da prova ou do livro já está no sistema, com o gerador de documentos; o aviso chegar sem esperar a próxima consulta, e a lista em partes quando houver anos de pedidos (Fase 7).

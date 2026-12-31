@@ -64,6 +64,12 @@ public class Catalogo {
         .map(EsquemaAvaliacao::id);
   }
 
+  /** As provas que cada livro tem hoje. Livro sem avaliação ativa não aparece. */
+  public Map<Long, List<String>> provasEmUso() {
+    return esquemas.findBySituacao(EsquemaAvaliacao.Situacao.ATIVO).stream()
+        .collect(Collectors.toMap(EsquemaAvaliacao::livroId, e -> e.avaliacao().nomesDasProvas()));
+  }
+
   /** As provas de uma versão da avaliação, pelas unidades de cada uma. */
   public List<String> provas(long esquemaId) {
     return esquemas.findById(esquemaId).orElseThrow().avaliacao().nomesDasProvas();

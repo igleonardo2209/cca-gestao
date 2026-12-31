@@ -9,5 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface EsquemaRepository extends JpaRepository<EsquemaAvaliacao, Long> {
   List<EsquemaAvaliacao> findBySituacaoNot(Situacao fora);
 
+  List<EsquemaAvaliacao> findBySituacao(Situacao situacao);
+
   Optional<EsquemaAvaliacao> findByLivroIdAndSituacao(long livroId, Situacao situacao);
 }

@@ -2,10 +2,12 @@ package br.com.cca.gestao.notificacoes.aplicacao;
 
 import br.com.cca.gestao.compartilhado.avisos.Aviso;
 import br.com.cca.gestao.compartilhado.avisos.Avisos;
+import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.notificacoes.infra.Caixas;
 import br.com.cca.gestao.notificacoes.infra.Caixas.Pessoa;
 import java.util.Collection;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,12 @@ class Entrega implements Avisos {
   @Override
   public void aQuemPode(String permissao, Aviso aviso, UsuarioAtual autor) {
     entregar(p -> p.permissoes().containsKey(permissao), aviso, autor);
+  }
+
+  @Override
+  public void aosCargos(Set<Cargo> cargos, String permissao, Aviso aviso, UsuarioAtual autor) {
+    entregar(
+        p -> cargos.contains(p.cargo()) && p.permissoes().containsKey(permissao), aviso, autor);
   }
 
   @Override
@@ -48,6 +56,11 @@ class Entrega implements Avisos {
   @Override
   public void darBaixa(String chave, UsuarioAtual quem) {
     caixas.darBaixa(chave, quem.id());
+  }
+
+  @Override
+  public void darBaixa(String chave, Set<Cargo> cargos) {
+    caixas.darBaixaNosCargos(chave, cargos);
   }
 
   @Override

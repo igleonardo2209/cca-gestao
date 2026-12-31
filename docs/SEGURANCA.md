@@ -69,6 +69,8 @@ Não é uma avaliação completa: não há servidor para testar.
 
 O pedido só aparece para quem fez, para o setor que recebe e para a direção (D89). Para os demais, a resposta é 404, sem revelar que existe. Os textos são livres: a equipe não deve escrever neles dados pessoais de alunos além do necessário.
 
+No servidor (D117), as mesmas regras valem para ver, mudar e escrever. O texto do pedido e das mensagens não vai para a auditoria nem para o registro do sistema.
+
 ## Pontos do Champions
 
 Por pedido da escola (D85), todo cargo com `champions:ver` consulta o histórico de pontos de todas as turmas, com o nome dos alunos que pontuaram. É só leitura: a resposta não traz nota, frequência nem contato, e o caminho para o encontro ou a Thematic Class só vai para quem pode abri-los. A conta do painel da TV não tem essa permissão.

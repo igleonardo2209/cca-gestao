@@ -75,6 +75,10 @@ public class LeituraDeTurmas {
     public boolean ativa() {
       return situacao == Turma.Situacao.ATIVA;
     }
+
+    public boolean emAndamento() {
+      return situacao != Turma.Situacao.ENCERRADA;
+    }
   }
 
   public record LivroDaTurma(String chave, String livro, boolean atual, boolean semAvaliacao) {}

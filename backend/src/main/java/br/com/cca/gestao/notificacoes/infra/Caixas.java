@@ -34,6 +34,7 @@ public class Caixas {
   public record Pessoa(
       long usuarioId,
       long colaboradorId,
+      Cargo cargo,
       Map<String, Alcance> permissoes,
       Set<Aviso.Tipo> desligados) {}
 
@@ -60,6 +61,7 @@ public class Caixas {
             new Pessoa(
                 r.getLong("id"),
                 r.getLong("colaborador_id"),
+                Cargo.valueOf(r.getString("cargo")),
                 Permissoes.expandir(
                     Cargo.valueOf(r.getString("cargo")),
                     Alcance.valueOf(r.getString("alcance")),
@@ -99,6 +101,19 @@ public class Caixas {
             """)
         .param("chave", chave)
         .param("usuario", usuarioId)
+        .update();
+  }
+
+  public void darBaixaNosCargos(String chave, Collection<Cargo> cargos) {
+    banco
+        .sql(
+            """
+            UPDATE notificacao SET lida = true, chaves = array_remove(chaves, :chave::text)
+            WHERE chaves @> ARRAY[:chave]::text[]
+              AND usuario_id IN (SELECT id FROM usuario WHERE cargo IN (:cargos))
+            """)
+        .param("chave", chave)
+        .param("cargos", cargos.stream().map(Enum::name).toList())
         .update();
   }
 

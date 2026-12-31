@@ -10,6 +10,7 @@ import br.com.cca.gestao.turmas.dominio.Vinculo;
 import br.com.cca.gestao.turmas.infra.SubstituicaoRepository;
 import br.com.cca.gestao.turmas.infra.TurmaRepository;
 import br.com.cca.gestao.turmas.infra.VinculoRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,6 +49,10 @@ public class TurmasEmAula {
 
   public String nome(long id) {
     return turmas.findById(id).orElseThrow().nome();
+  }
+
+  public Map<Long, String> nomes(Collection<Long> ids) {
+    return turmas.findAllById(ids).stream().collect(Collectors.toMap(Turma::id, Turma::nome));
   }
 
   /** As que a pessoa alcança com a permissão. */
