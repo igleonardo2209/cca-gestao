@@ -84,6 +84,36 @@ test('professor finaliza, coordenação revisa, direção confirma e o aluno ava
   await semProblemas(page);
 });
 
+test('do Guess What III, a direção leva a turma para o Interchange', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await encurtarLivro(page);
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!);
+    b.turmas[0].livroId = 11;
+    localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));
+  });
+  await page.goto('/avaliacoes/1');
+  await etapa(page, 'Finalizar notas');
+  await etapa(page, 'Concluir revisão');
+  await fechamento(page).getByRole('button', { name: 'Confirmar resultado' }).click();
+  const janela = page.getByRole('dialog');
+  const confirmar = janela.getByRole('button', { name: 'Confirmar resultado' });
+  await confirmar.click();
+  await expect(janela.getByText('Escolha o que acontece com a turma.')).toBeVisible();
+  await janela.getByLabel('Continuar em outro livro').check();
+  await confirmar.click();
+  await expect(janela.getByText('Preencha este campo.')).toBeVisible();
+  await janela.getByLabel('Próximo livro').selectOption('Interchange Intro');
+  await semProblemas(page);
+  await confirmar.click();
+  await expect(page.locator('cca-cabecalho-pagina')).toContainText('Interchange Intro');
+  await page.goto('/turmas/1');
+  await expect(page.getByText('Ativa', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Mudou de livro: de Guess What III para Interchange Intro'),
+  ).toBeVisible();
+});
+
 test('reabrir exige motivo e volta ao começo', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await encurtarLivro(page);

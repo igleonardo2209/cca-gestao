@@ -158,7 +158,7 @@ Parte substituída pela D30: o fechamento é do livro, não do ano, e a turma n�
 Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fechamento.
 - A turma é sempre a mesma: código, nome, emoji, professor, horários e alunos. O que muda é o livro. Cada livro guarda as próprias notas, observações, chamadas, critérios e fechamento.
 - O fechamento é por livro, quando ele termina, e não pelo calendário. Quem não termina até dezembro continua no mesmo livro no ano seguinte. O resultado entra no ano em que foi confirmado.
-- Confirmado o resultado, a turma passa para o próximo livro da sequência com quem foi aprovado. No último livro, o curso termina e a turma encerra.
+- Confirmado o resultado, a turma passa para o próximo livro da sequência com quem foi aprovado. No último livro, o curso termina e a turma encerra; nas coleções infantis, a direção escolhe (D113).
 - Reprovado sai da turma e fica no mesmo livro, para entrar em outra, porque a regra da escola é repetir o livro. Se ninguém passar, a turma recomeça o livro junta. A saída do reprovado foi confirmada pela escola em 28/12/2026; a turma que recomeça junta é interpretação nossa.
 - Reabrir um livro anterior não tira a turma do livro atual. Se um aprovado vira reprovado e ainda não tem nota no livro novo, ele sai da turma e volta ao anterior; com nota, a tela lista o nome para conferência.
 - Turma com alunos não encerra à mão. Para cancelar uma, os alunos são retirados ou transferidos antes.
@@ -890,3 +890,13 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Os dias marcados aparecem no calendário, só com as turmas que a pessoa pode ver.
 - LGPD: os quatro critérios entram na cópia dos dados. Na anonimização ficam sem dono, como as outras notas.
 - **Falta ligar:** com o módulo do Champions, somar os pontos na classificação e descontar o que já foi lançado à mão na mesma semana.
+
+### D113 — Fim de uma coleção infantil: continuar em outro livro ou encerrar
+Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and Pop.
+- No último livro dessas coleções, se alguém foi aprovado, a direção escolhe, ao confirmar o fechamento: a turma continua em outro livro ou o curso termina. Sem a escolha, nada é gravado. Assim o Guess What III pode ir para o Interchange.
+- O sistema reconhece essas coleções pelo público "Infantil" do cadastro do livro. Nos outros, como Passages 2 e Espacio Joven B1.2, terminar o último livro continua encerrando a turma, com o aviso antes de confirmar.
+- A lista traz os livros disponíveis do mesmo idioma, de qualquer coleção, menos o que acabou.
+- Continuando, vale o mesmo de qualquer troca de livro: turma, professor, horários e aprovados seguem, com as regras de nota do livro novo; reprovados saem e ficam no mesmo livro.
+- A escolha vale só para aquela turma. O livro com próximo cadastrado continua seguindo a sequência, sem pergunta.
+- Livro anterior reaberto e confirmado de novo segue a escolha já feita, sem perguntar outra vez.
+- O contrato do aluno não muda sozinho. Os cursos infantis e o Interchange usam modelos e valores diferentes (D68): a escola decide quando fazer o novo.

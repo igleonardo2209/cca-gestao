@@ -277,7 +277,8 @@
     "nota_da_thematic": "Esta nota vem da Thematic Class e só muda lá.",
     "pdf_tipo": "Este arquivo não é um PDF.",
     "pdf_grande": "O PDF passa do limite de 100 MB.",
-    "solicitacao_mudou": "Outra pessoa já mudou esta solicitação. Atualize a página."
+    "solicitacao_mudou": "Outra pessoa já mudou esta solicitação. Atualize a página.",
+    "fechamento_sem_destino": "Este é o último livro da sequência. Escolha se a turma continua em outro livro ou se o curso termina."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1238,9 +1239,16 @@
     "reabrir_texto": "O professor volta a poder mudar as notas, e o fechamento recomeça.",
     "reabrir_confirmada": "O resultado final é desfeito e o fechamento recomeça. Só coordenação e direção podem mudar as notas. Os alunos ficam onde estão até a nova confirmação.",
     "reaberta_aviso": "Notas reabertas.",
-    "texto_CONFIRMAR_fim": "Este é o último livro da sequência, então o curso termina e a turma é encerrada. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}.",
     "texto_CONFIRMAR_repete": "Ninguém foi aprovado: {{reprovados}}. A turma continua junta e recomeça o mesmo livro.",
-    "texto_CONFIRMAR_passado": "A turma já está em outro livro e não muda. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}."
+    "texto_CONFIRMAR_passado": "A turma já está em outro livro e não muda. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}.",
+    "destino_titulo": "O que acontece com a turma?",
+    "destino_texto": "{{livro}} é o último livro da sequência. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}, que saem da turma e ficam no mesmo livro.",
+    "destino_continuar": "Continuar em outro livro",
+    "destino_continuar_ajuda": "A turma continua a mesma, com quem foi aprovado, e segue as regras de nota do livro novo.",
+    "destino_encerrar": "Encerrar o curso",
+    "destino_encerrar_ajuda": "Os aprovados concluem o curso e a turma é encerrada.",
+    "destino_escolha": "Escolha o que acontece com a turma.",
+    "texto_CONFIRMAR_fim": "Este é o último livro da sequência, então o curso termina e a turma é encerrada. Aprovados: {{aprovados}}. Reprovados: {{reprovados}}."
   },
   "planejamento": {
     "descricao": "O que será dado em cada aula, com os comentários da coordenação.",

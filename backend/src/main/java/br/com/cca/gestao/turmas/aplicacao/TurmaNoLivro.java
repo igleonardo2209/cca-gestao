@@ -1,5 +1,6 @@
 package br.com.cca.gestao.turmas.aplicacao;
 
+import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -8,6 +9,7 @@ import java.util.List;
  *
  * @param chave "3" é o livro atual e "3-1" o primeiro, depois que ela passou dele
  * @param professorId o titular; nos livros passados, quem era no fim
+ * @param proximoId se ela já passou deste, o livro para onde foi; senão, o da sequência
  * @param esquemaId {@code null} quando o livro não tem avaliação
  * @param emCurso é o livro atual de uma turma ativa
  * @param passado a turma já está em outro livro
@@ -48,6 +50,29 @@ public record TurmaNoLivro(
       boolean transferido,
       String saida,
       int desde) {}
+
+  /** No último infantil, a direção escolhe para onde a turma vai. */
+  public TurmaNoLivro seguindoPara(LivroResumo l) {
+    return new TurmaNoLivro(
+        turmaId,
+        ciclo,
+        chave,
+        turma,
+        ano,
+        idiomaId,
+        idioma,
+        livroId,
+        livro,
+        nivel,
+        l.id(),
+        l.nome(),
+        professorId,
+        professor,
+        esquemaId,
+        emCurso,
+        passado,
+        passagens);
+  }
 
   /** Quem está na turma; no livro que acabou, quem ficou até o fim. */
   public List<Long> alunos() {

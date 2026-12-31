@@ -556,6 +556,36 @@ T['ano letivo: unidade inicial e fechamento'] = async (f) => {
   await f.foto('ano-letivo');
 };
 
+T['ano letivo: do Guess What para o Interchange'] = async (f) => {
+  await f.entrar('Direção');
+  await f.d.executeScript(
+    `const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA'));
+     b.turmas[0].avaliacao.unidades = 2;
+     b.turmas[0].livroId = 11;
+     localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));`,
+  );
+  await f.ir('/avaliacoes/1');
+  for (const acao of ['Finalizar notas', 'Concluir revisão']) {
+    await f.tocar('botao', acao);
+    await f.tocar('botao', acao, '[role=alertdialog]');
+  }
+  await f.tocar('botao', 'Confirmar resultado');
+  await f.achar('texto', 'O que acontece com a turma?');
+  await f.d.executeScript(`document.querySelector('[role=dialog] .escolha input').click()`);
+  await f.achar('texto', 'Próximo livro', D);
+  await f.d.executeScript(
+    `const s = document.querySelector('[role=dialog] select');
+     s.selectedIndex = [...s.options].findIndex((o) => o.text.trim() === 'Interchange Intro');
+     s.dispatchEvent(new Event('change', { bubbles: true }));`,
+  );
+  await f.ok('escolha do livro');
+  await f.foto('ultimo-livro');
+  await f.tocar('botao', 'Confirmar resultado', D);
+  await f.achar('texto', /Resultado confirmado/);
+  await f.ir('/turmas/1');
+  await f.achar('texto', 'Mudou de livro: de Guess What III para Interchange Intro');
+};
+
 T['turmas: cartões, busca e lista'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/turmas');

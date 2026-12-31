@@ -277,7 +277,8 @@
     "nota_da_thematic": "Esta nota viene de la Thematic Class y solo se cambia allí.",
     "pdf_tipo": "Este archivo no es un PDF.",
     "pdf_grande": "El PDF supera el límite de 100 MB.",
-    "solicitacao_mudou": "Otra persona ya cambió esta solicitud. Actualice la página."
+    "solicitacao_mudou": "Otra persona ya cambió esta solicitud. Actualice la página.",
+    "fechamento_sem_destino": "Este es el último libro de la secuencia. Elige si el grupo continúa en otro libro o si el curso termina."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1238,9 +1239,16 @@
     "reabrir_texto": "El profesor puede volver a cambiar las notas, y el cierre empieza de nuevo.",
     "reabrir_confirmada": "El resultado final se deshace y el cierre empieza de nuevo. Solo coordinación y dirección pueden cambiar las notas. Los alumnos quedan donde están hasta la nueva confirmación.",
     "reaberta_aviso": "Notas reabiertas.",
-    "texto_CONFIRMAR_fim": "Este es el último libro de la secuencia, así que el curso termina y el grupo se cierra. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}.",
     "texto_CONFIRMAR_repete": "Nadie aprobó: {{reprovados}}. El grupo sigue junto y empieza de nuevo el mismo libro.",
-    "texto_CONFIRMAR_passado": "El grupo ya está en otro libro y no cambia. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}."
+    "texto_CONFIRMAR_passado": "El grupo ya está en otro libro y no cambia. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}.",
+    "destino_titulo": "¿Qué pasa con el grupo?",
+    "destino_texto": "{{livro}} es el último libro de la secuencia. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}, que salen del grupo y quedan en el mismo libro.",
+    "destino_continuar": "Continuar en otro libro",
+    "destino_continuar_ajuda": "El grupo sigue siendo el mismo, con los aprobados, y sigue las reglas de notas del libro nuevo.",
+    "destino_encerrar": "Terminar el curso",
+    "destino_encerrar_ajuda": "Los aprobados completan el curso y el grupo se cierra.",
+    "destino_escolha": "Elige qué pasa con el grupo.",
+    "texto_CONFIRMAR_fim": "Este es el último libro de la secuencia, así que el curso termina y el grupo se cierra. Aprobados: {{aprovados}}. Reprobados: {{reprovados}}."
   },
   "planejamento": {
     "descricao": "Lo que se dará en cada clase, con los comentarios de la coordinación.",

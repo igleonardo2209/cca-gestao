@@ -29,7 +29,8 @@ public class Catalogo {
       String nivel,
       boolean disponivel,
       Integer paginas,
-      Long proximoId) {}
+      Long proximoId,
+      boolean infantil) {}
 
   public record IdiomaResumo(long id, String nome, List<String> niveis) {}
 
@@ -141,6 +142,7 @@ public class Catalogo {
         d.nivel(),
         d.disponivel(),
         d.paginas(),
-        l.proximoId());
+        l.proximoId(),
+        d.publico() == Livro.Publico.INFANTIL);
   }
 }

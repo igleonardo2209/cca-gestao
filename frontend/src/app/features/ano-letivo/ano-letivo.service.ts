@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AcaoFechamento, AnoLetivo, DetalheAno, Fechamento } from './modelos';
+import { AcaoFechamento, AnoLetivo, Destino, DetalheAno, Fechamento } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class AnoLetivoService {
@@ -14,8 +14,10 @@ export class AnoLetivoService {
 
   fechamento = (turmaId: string) =>
     firstValueFrom(this.http.get<Fechamento>(`/api/turmas/${turmaId}/fechamento`));
-  avancar = (turmaId: string, acao: AcaoFechamento) =>
-    firstValueFrom(this.http.post<Fechamento>(`/api/turmas/${turmaId}/fechamento`, { acao }));
+  avancar = (turmaId: string, acao: AcaoFechamento, destino?: Destino) =>
+    firstValueFrom(
+      this.http.post<Fechamento>(`/api/turmas/${turmaId}/fechamento`, { acao, ...destino }),
+    );
   reabrir = (turmaId: string, motivo: string) =>
     firstValueFrom(
       this.http.post<Fechamento>(`/api/turmas/${turmaId}/fechamento/reabrir`, { motivo }),

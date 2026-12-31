@@ -5,6 +5,7 @@ import {
   DetalheAno,
   Etapa,
   Fechamento,
+  Destino,
   Resultado,
 } from '../app/features/ano-letivo/modelos';
 import { dataValida } from '../app/shared/formatos';
@@ -88,8 +89,34 @@ function acaoDe(b: Banco, t: TurmaGravada, u: UsuarioSimulado): AcaoFechamento |
   return pode(b, u, permissao) ? acao : null;
 }
 
+/**
+ * O livro seguinte. Se a turma já passou deste, é para onde ela foi: no último infantil, quem
+ * escolheu foi a direção.
+ */
+function proximoDe(b: Banco, t: TurmaGravada): number | null {
+  if (t.passado) {
+    const seguinte = ciclosDe(b.turmas.find((x) => x.id === t.id)!)[t.ciclo].livroId;
+    if (seguinte !== t.livroId) return seguinte;
+  }
+  return livroDe(b, t).proximoId;
+}
+
+/** A coleção infantil acabou com aprovados: a direção diz se a turma continua em outra. */
+const pedeDestino = (b: Banco, t: TurmaGravada, alunos: AlunoNoFechamento[]) =>
+  t.situacao === 'ATIVA' &&
+  livroDe(b, t).publico === 'INFANTIL' &&
+  !proximoDe(b, t) &&
+  alunos.some((a) => a.resultado === 'APROVADO');
+
+const destinosDe = (b: Banco, t: TurmaGravada) =>
+  b.livros
+    .filter((l) => l.disponivel && l.idioma === t.idioma && l.id !== t.livroId)
+    .map(({ id, nome }) => ({ id, nome }));
+
 function fechamento(b: Banco, t: TurmaGravada, u: UsuarioSimulado): Fechamento {
   const livro = livroDe(b, t);
+  const alunos = alunosDoFechamento(b, t);
+  const acao = acaoDe(b, t, u);
   const { antes: _a, conferir, ...passos } = t.fechamento;
   return {
     ...passos,
@@ -97,17 +124,17 @@ function fechamento(b: Banco, t: TurmaGravada, u: UsuarioSimulado): Fechamento {
     etapa: etapaDe(t),
     semResultado: semResultado(t),
     livro: livro.nome,
-    proximo: b.livros.find((l) => l.id === livro.proximoId)?.nome ?? null,
-    alunos: alunosDoFechamento(b, t),
-    acao: acaoDe(b, t, u),
+    proximo: b.livros.find((l) => l.id === proximoDe(b, t))?.nome ?? null,
+    destinos: acao === 'CONFIRMAR' && pedeDestino(b, t, alunos) ? destinosDe(b, t) : null,
+    alunos,
+    acao,
     passado: !!t.passado,
     podeReabrir: etapaDe(t) !== 'ABERTA' && pode(b, u, 'notas:reabrir'),
   };
 }
 
 /** Aprovado vai para o próximo livro, ou conclui a sequência; reprovado fica no mesmo. */
-function destinoDe(b: Banco, t: TurmaGravada, resultado: Resultado) {
-  const { proximoId } = livroDe(b, t);
+function destinoDe(t: TurmaGravada, resultado: Resultado, proximoId: number | null) {
   const aprovado = resultado === 'APROVADO';
   return {
     livroId: aprovado && proximoId ? proximoId : t.livroId,
@@ -126,7 +153,8 @@ function corrigirLivro(
   por: string,
 ): boolean {
   const p = aluno.percursos.find((x) => x.idioma === t.idioma)!;
-  const destino = destinoDe(b, t, resultado);
+  const proximoId = proximoDe(b, t);
+  const destino = destinoDe(t, resultado, proximoId);
   if (p.livroId === destino.livroId && p.situacao === destino.situacao) return true;
   const atual = b.turmas.find(
     (x) => x.idioma === t.idioma && x.vinculos.some((v) => v.alunoId === aluno.id && !v.fim),
@@ -142,7 +170,7 @@ function corrigirLivro(
   if (
     (atual && !soSeguiu) ||
     p.situacao === 'INTERROMPIDO' ||
-    ![t.livroId, livroDe(b, t).proximoId].includes(p.livroId)
+    ![t.livroId, proximoId].includes(p.livroId)
   )
     return false;
   if (atual) sairDasTurmas(b, aluno, t.idioma, 'REPROVACAO', por);
@@ -150,7 +178,13 @@ function corrigirLivro(
   return true;
 }
 
-function confirmar(b: Banco, t: TurmaGravada, alunos: AlunoNoFechamento[], por: string): void {
+function confirmar(
+  b: Banco,
+  t: TurmaGravada,
+  alunos: AlunoNoFechamento[],
+  proximoId: number | null,
+  por: string,
+): void {
   const livro = livroDe(b, t);
   const em = new Date().toISOString();
   const ano = new Date().getFullYear();
@@ -182,23 +216,49 @@ function confirmar(b: Banco, t: TurmaGravada, alunos: AlunoNoFechamento[], por: 
     if (primeira)
       Object.assign(
         aluno.percursos.find((p) => p.idioma === t.idioma)!,
-        destinoDe(b, t, resultado!),
+        destinoDe(t, resultado!, proximoId),
       );
     else if (!corrigirLivro(b, t, aluno, resultado!, por)) t.fechamento.conferir.push(nome);
   }
   if (!primeira) return;
   const turma = b.turmas.find((x) => x.id === t.id)!;
   const reprovados = alunos.filter((a) => a.resultado === 'REPROVADO').map((a) => a.id);
-  // Ninguém passou: a turma refaz o livro junta. No último livro, passar encerra o curso.
+  // Ninguém passou: a turma refaz o livro junta. Sem próximo livro, o curso acabou.
   if (reprovados.length === alunos.length) mudarDeLivro(b, turma, t.livroId, [], por);
-  else if (livro.proximoId) mudarDeLivro(b, turma, livro.proximoId, reprovados, por);
+  else if (proximoId) mudarDeLivro(b, turma, proximoId, reprovados, por);
   else encerrar(b, turma, por);
 }
 
 const chaveFechamento = (t: TurmaGravada) => `fechamento:${t.id}:${t.ciclo}`;
 const rotaNotas = (t: TurmaGravada) => `/avaliacoes/${chaveDe(t)}`;
 
-function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimulado): void {
+/** Para onde a turma vai. O último livro infantil só fecha com a escolha feita. */
+function escolherProximo(
+  b: Banco,
+  t: TurmaGravada,
+  alunos: AlunoNoFechamento[],
+  { livroId, encerrar: fim }: EnvioFechamento,
+): number | null {
+  const escolheu = livroId != null || !!fim;
+  if (!pedeDestino(b, t, alunos)) {
+    // A sequência mudou com a janela aberta: o que a pessoa leu já não vale.
+    if (escolheu) throw new Falha(409, 'conflito');
+    return proximoDe(b, t);
+  }
+  if (!escolheu) throw new Falha(409, 'fechamento_sem_destino');
+  if (livroId == null) return null;
+  exigirValido(!fim && destinosDe(b, t).some((l) => l.id === livroId));
+  return livroId;
+}
+
+interface EnvioFechamento {
+  acao: AcaoFechamento;
+  livroId?: number | null;
+  encerrar?: boolean;
+}
+
+function avancar(b: Banco, t: TurmaGravada, envio: EnvioFechamento, u: UsuarioSimulado): void {
+  const { acao } = envio;
   const regra = ACOES[acao];
   exigirValido(regra);
   if (!pode(b, u, regra.permissao)) throw new Falha(403, 'sem_permissao');
@@ -211,6 +271,7 @@ function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimu
   if (!alunos.length) throw new Falha(409, 'fechamento_sem_alunos');
   const n = alunos.filter((a) => !a.resultado).length;
   if (n) throw new Falha(409, 'fechamento_pendente', { n });
+  const proximoId = acao === 'CONFIRMAR' ? escolherProximo(b, t, alunos, envio) : null;
   t.fechamento[regra.campo] = { por: u.nome, em: new Date().toISOString() };
   anotar(t, u.nome, `FECHAMENTO_${acao}`, { livro: livroDe(b, t).nome });
   const aviso = { dados: { turma: t.nome, livro: livroDe(b, t).nome }, rota: rotaNotas(t) };
@@ -227,7 +288,7 @@ function avancar(b: Banco, t: TurmaGravada, acao: AcaoFechamento, u: UsuarioSimu
   if (acao !== 'CONFIRMAR') return;
   const { ciclo } = t;
   t.fechamento.reaberta = false;
-  confirmar(b, t, alunos, u.nome);
+  confirmar(b, t, alunos, proximoId, u.nome);
   // A turma pode já estar no livro seguinte; o aviso abre o que terminou.
   const seguiu = b.turmas.find((x) => x.id === t.id)!.ciclo !== ciclo;
   avisar(
@@ -344,7 +405,7 @@ export function rotasAnoLetivo(
   exigir('avaliacoes:ver');
   const t = porChave(turmasVisiveis(b, u), rota[1]);
   if (metodo === 'POST' && rota[2]) reabrir(b, t, (corpo as { motivo: string }).motivo, u);
-  else if (metodo === 'POST') avancar(b, t, (corpo as { acao: AcaoFechamento }).acao, u);
+  else if (metodo === 'POST') avancar(b, t, corpo as EnvioFechamento, u);
   else if (metodo !== 'GET' || rota[2]) return undefined;
   // Confirmado, o endereço da turma já aponta para o próximo livro.
   return fechamento(b, porChave(b.turmas, rota[1]), u);

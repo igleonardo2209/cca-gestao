@@ -15,6 +15,8 @@ import br.com.cca.gestao.avaliacoes.dominio.Fechamento.Resultado;
 import br.com.cca.gestao.avaliacoes.infra.FechamentoRepository;
 import br.com.cca.gestao.avaliacoes.infra.Notas;
 import br.com.cca.gestao.avaliacoes.infra.Resultados;
+import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
+import br.com.cca.gestao.catalogo.aplicacao.Catalogo.LivroResumo;
 import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
 import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
@@ -32,11 +34,13 @@ import br.com.cca.gestao.turmas.aplicacao.TurmaNoLivro;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +57,18 @@ public class Fechamentos {
   public record AlunoNoFechamento(
       long id, String nome, BigDecimal media, Resultado resultado, List<String> faltam) {}
 
+  /** O que a direção escolheu para a turma no último livro infantil. */
+  public record Destino(Long livroId, boolean encerrar) {
+    boolean vazio() {
+      return livroId == null && !encerrar;
+    }
+  }
+
+  public record Opcao(long id, String nome) {}
+
   /**
+   * @param destinos só na confirmação do último livro infantil: para onde a turma pode ir se não
+   *     encerrar
    * @param passado a turma já está em outro livro
    * @param semResultado a turma terminou sem passar pelo fechamento
    * @param conferir já estavam em outro caminho quando o resultado mudou: o livro deles não foi
@@ -70,6 +85,7 @@ public class Fechamentos {
       boolean semResultado,
       String livro,
       String proximo,
+      List<Opcao> destinos,
       List<AlunoNoFechamento> alunos,
       List<String> conferir,
       Acao acao,
@@ -102,6 +118,7 @@ public class Fechamentos {
   private final Auditoria auditoria;
   private final Fila fila;
   private final Avisos avisos;
+  private final Catalogo catalogo;
 
   Fechamentos(
       LivrosDasTurmas livros,
@@ -117,7 +134,9 @@ public class Fechamentos {
       Movimentos movimentos,
       Auditoria auditoria,
       Fila fila,
-      Avisos avisos) {
+      Avisos avisos,
+      Catalogo catalogo) {
+    this.catalogo = catalogo;
     this.avisos = avisos;
     this.livros = livros;
     this.quadros = quadros;
@@ -138,6 +157,8 @@ public class Fechamentos {
   public Visto ver(String chave, UsuarioAtual quem) {
     TurmaNoLivro t = livros.visivel(chave, LeituraDeNotas.VER, quem);
     Fechamento f = trava.fechamento(t.turmaId(), t.ciclo());
+    List<AlunoNoFechamento> alunos = alunos(t, quadros.de(t));
+    Acao acao = acao(t, f, quem).orElse(null);
     return new Visto(
         f.etapa(),
         f.finalizada(),
@@ -148,9 +169,12 @@ public class Fechamentos {
         !Trava.emAberto(t, f) && f.etapa() != Etapa.CONFIRMADA,
         t.livro(),
         t.proximo(),
-        alunos(t, quadros.de(t)),
+        acao == Acao.CONFIRMAR && pedeDestino(t, alunos)
+            ? destinos(t).map(l -> new Opcao(l.id(), l.nome())).toList()
+            : null,
+        alunos,
         f.conferir(),
-        acao(t, f, quem).orElse(null),
+        acao,
         f.etapa() != Etapa.ABERTA && quem.pode(REABRIR));
   }
 
@@ -192,7 +216,35 @@ public class Fechamentos {
     return Optional.empty();
   }
 
-  public Visto avancar(String chave, Acao acao, UsuarioAtual quem) {
+  /** A coleção infantil acabou com aprovados: a direção diz se a turma continua em outra. */
+  private boolean pedeDestino(TurmaNoLivro t, List<AlunoNoFechamento> alunos) {
+    return t.emCurso()
+        && t.proximoId() == null
+        && catalogo.livros().get(t.livroId()).infantil()
+        && alunos.stream().anyMatch(a -> a.resultado == Resultado.APROVADO);
+  }
+
+  private Stream<LivroResumo> destinos(TurmaNoLivro t) {
+    return catalogo.livros().values().stream()
+        .filter(l -> l.disponivel() && l.idiomaId() == t.idiomaId() && l.id() != t.livroId())
+        .sorted(Comparator.comparing(LivroResumo::id));
+  }
+
+  /** O último livro infantil só fecha com a escolha feita. */
+  private TurmaNoLivro escolher(TurmaNoLivro t, List<AlunoNoFechamento> alunos, Destino d) {
+    if (!pedeDestino(t, alunos)) {
+      // A sequência mudou com a janela aberta: o que a pessoa leu já não vale.
+      if (!d.vazio()) throw new Falha(409, "conflito");
+      return t;
+    }
+    if (d.vazio()) throw new Falha(409, "fechamento_sem_destino");
+    if (d.livroId == null) return t;
+    Falha.exigir(!d.encerrar);
+    return t.seguindoPara(
+        destinos(t).filter(l -> l.id() == d.livroId).findFirst().orElseThrow(Falha::invalido));
+  }
+
+  public Visto avancar(String chave, Acao acao, Destino destino, UsuarioAtual quem) {
     fila.entrar();
     TurmaNoLivro t = livros.visivel(chave, LeituraDeNotas.VER, quem);
     Fechamento f = trava.fechamento(t.turmaId(), t.ciclo());
@@ -207,6 +259,8 @@ public class Fechamentos {
     if (l.isEmpty()) throw new Falha(409, "fechamento_sem_alunos");
     long faltam = l.stream().filter(a -> a.resultado == null).count();
     if (faltam > 0) throw new Falha(409, "fechamento_pendente", Map.of("n", faltam));
+
+    if (acao == Acao.CONFIRMAR) t = escolher(t, l, destino);
 
     Etapa antes = f.etapa();
     f.avancar(acao, quem.nome());
@@ -269,7 +323,7 @@ public class Fechamentos {
     return conferir;
   }
 
-  /** Ninguém passou: a turma refaz o livro junta. No último livro, passar encerra o curso. */
+  /** Ninguém passou: a turma refaz o livro junta. Sem próximo livro, o curso acabou. */
   private void seguir(TurmaNoLivro t, List<AlunoNoFechamento> alunos, UsuarioAtual quem) {
     List<Long> reprovados =
         alunos.stream()

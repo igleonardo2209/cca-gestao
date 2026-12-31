@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.Cliente.Resposta;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,10 @@ class FechamentoTest extends ComNotas {
 
   private Resposta avancar(Cliente quem, Object chave, String acao) {
     return quem.pedir("POST", rota(chave), Map.of("acao", acao));
+  }
+
+  private Resposta confirmar(String campo, Object valor) {
+    return d.pedir("POST", rota(turma), Map.of("acao", "CONFIRMAR", campo, valor));
   }
 
   private Resposta fechar(Object chave) {
@@ -154,6 +159,63 @@ class FechamentoTest extends ComNotas {
     assertThat(contar("percurso WHERE situacao = 'CONCLUIDO' AND aluno_id = ?", ana)).isEqualTo(1);
     assertThat(contar("percurso WHERE situacao = 'EM_CURSO' AND aluno_id = ?", beto)).isEqualTo(1);
     assertThat(naTurma(ana) || naTurma(beto)).isFalse();
+  }
+
+  @Test
+  void noUltimoInfantilADirecaoPodeEncerrar() {
+    noGuessWhat();
+    assertThat(contar("turma WHERE situacao = 'ATIVA'")).isEqualTo(1);
+    assertThat(codigo(confirmar("encerrar", true))).isEqualTo("aceitou");
+    assertThat(contar("turma WHERE situacao = 'ENCERRADA'")).isEqualTo(1);
+    assertThat(contar("percurso WHERE situacao = 'CONCLUIDO' AND aluno_id = ?", ana)).isEqualTo(1);
+  }
+
+  /** Guess What III, o último da coleção, pronto para a direção: Ana aprovada, Beto não. */
+  private void noGuessWhat() {
+    livro(11, 1);
+    completar(p, turma, ana, "20", "30", "30", "20");
+    completar(p, turma, beto, "7.99", "30", "30", "20");
+    assertThat(codigo(fechar(turma))).isEqualTo("fechamento_sem_destino");
+  }
+
+  @Test
+  void doGuessWhatADirecaoLevaATurmaParaOInterchange() {
+    noGuessWhat();
+    var antes = d.get(rota(turma)).corpo();
+    List<Long> ids = antes.path("destinos").valueStream().map(l -> l.path("id").asLong()).toList();
+    // Só do mesmo idioma, e nunca o próprio livro.
+    assertThat(ids).contains(1L, 7L).doesNotContain(11L);
+    long espanhol =
+        dono.sql("SELECT min(id) FROM livro WHERE idioma_id = 2").query(Long.class).single();
+    assertThat(ids).doesNotContain(espanhol);
+    assertThat(c.get(rota(turma)).corpo().path("destinos").isNull()).isTrue();
+    for (long id : List.of(11L, espanhol, 999L))
+      assertThat(codigo(confirmar("livroId", id))).isEqualTo("dados_invalidos");
+    var f = confirmar("livroId", 1).corpo();
+    assertThat(f.path("livro").asString()).isEqualTo("Interchange Intro");
+    assertThat(naTurma(ana)).isTrue();
+    assertThat(naTurma(beto)).isFalse();
+    assertThat(livroDe(ana)).isEqualTo(1);
+    assertThat(contar("percurso WHERE situacao = 'EM_CURSO' AND aluno_id = ?", ana)).isEqualTo(1);
+    // Reaberto e confirmado de novo, vale a escolha já feita.
+    var passado = d.get(rota(turma + "-1")).corpo();
+    assertThat(passado.path("proximo").asString()).isEqualTo("Interchange Intro");
+    assertThat(reabrir(c, turma + "-1").status()).isEqualTo(200);
+    f = fecharDeNovo(turma + "-1").corpo();
+    assertThat(f.path("etapa").asString()).isEqualTo("CONFIRMADA");
+    assertThat(f.path("conferir")).isEmpty();
+    assertThat(livroDe(ana)).isEqualTo(1);
+    assertThat(contar("percurso WHERE situacao = 'CONCLUIDO'")).isZero();
+  }
+
+  @Test
+  void comProximoLivroNaSequenciaNaoAceitaOutro() {
+    completar(p, turma, ana, BOAS);
+    completar(p, turma, beto, BOAS);
+    avancar(p, turma, "FINALIZAR");
+    avancar(c, turma, "REVISAR");
+    assertThat(d.get(rota(turma)).corpo().path("destinos").isNull()).isTrue();
+    assertThat(codigo(confirmar("livroId", 1))).isEqualTo("conflito");
   }
 
   @Test

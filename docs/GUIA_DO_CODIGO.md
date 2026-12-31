@@ -123,7 +123,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Falta justificada pode ser reposta e vira presença | `reposicoes.ts` | D66 |
 | A turma é permanente e guarda um ciclo por livro | `turmas.ts`; `regras-turma.ts`, `ciclosDe` | |
 | Conflito de professor, de aluno e de vaga | `turmas.ts` | |
-| Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
+| Fechamento em três etapas; aprovado segue, reprovado sai; escolha no último livro infantil | `ano-letivo.ts` | |
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
 | Busca pelo começo do nome, em todas as telas | `shared/buscar.ts`; no servidor, a do topo é `busca/aplicacao/Busca` | D86, D106 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |

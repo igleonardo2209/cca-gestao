@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Fechamento do livro
+- No último livro do Guess What, do Global Changer e do Pippa and Pop, a direção escolhe se a turma continua em outro livro, inclusive de outra coleção, ou se o curso termina. Antes a turma era encerrada sem perguntar.
+
 ### Site: equipe e intercâmbio (no ar desde 31/12/2026)
 - Fotos da escola no lugar de três desenhos: as pessoas foram recortadas do fundo e aparecem dentro dos cartões dos cursos. A foto da equipe ocupa a largura da página e se funde às cores do site.
 - Parte nova sobre o CCA Abroad, o intercâmbio em parceria com a Egali Intercâmbio, com destinos, como funciona e botão que abre o WhatsApp com o assunto pronto.

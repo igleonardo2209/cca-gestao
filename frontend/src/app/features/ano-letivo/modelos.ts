@@ -33,6 +33,9 @@ export interface DetalheAno extends AnoLetivo {
   turmas: TurmaNoAno[];
 }
 
+/** O que acontece com a turma no último livro de uma coleção infantil. */
+export type Destino = { encerrar: true } | { livroId: number };
+
 export interface Passo {
   por: string;
   em: string;
@@ -58,6 +61,8 @@ export interface Fechamento {
   semResultado: boolean;
   livro: string;
   proximo: string | null;
+  /** Só na confirmação do último livro infantil: para onde a turma pode ir se não for encerrar. */
+  destinos: { id: number; nome: string }[] | null;
   alunos: AlunoNoFechamento[];
   /** Já estavam em outra turma quando o resultado mudou, então o livro deles não foi alterado. */
   conferir: string[];

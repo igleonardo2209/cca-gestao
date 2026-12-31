@@ -10,8 +10,9 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { NotaPipe } from '../avaliacoes/nota';
 import { AnoLetivoService } from './ano-letivo.service';
+import { DadosDestino, JanelaDestino } from './janela-destino';
 import { JanelaMotivo } from './janelas';
-import { Fechamento, TOM_ETAPA, TOM_RESULTADO } from './modelos';
+import { Destino, Fechamento, TOM_ETAPA, TOM_RESULTADO } from './modelos';
 
 /** As três etapas do fim do ano de uma turma, com o resultado de cada aluno. */
 @Component({
@@ -171,16 +172,28 @@ export class FechamentoDaTurma {
 
   protected async avancar(f: Fechamento): Promise<void> {
     const n = (r: string) => f.alunos.filter((a) => a.resultado === r).length;
-    const ok = await this.confirmacao.perguntar({
-      titulo: `fechamento.titulo_${f.acao}`,
-      texto: this.textoDe(f, n('APROVADO')),
-      confirmar: `fechamento.acao_${f.acao}`,
-      dados: { aprovados: n('APROVADO'), reprovados: n('REPROVADO'), proximo: f.proximo },
-    });
-    if (!ok) return;
+    const [aprovados, reprovados] = [n('APROVADO'), n('REPROVADO')];
+    let destino: Destino | undefined;
+    if (f.destinos) {
+      const ref = this.janela.open<JanelaDestino, DadosDestino, Destino>(JanelaDestino, {
+        data: { livro: f.livro, destinos: f.destinos, aprovados, reprovados },
+        width: '520px',
+        maxWidth: '95vw',
+      });
+      destino = await firstValueFrom(ref.afterClosed());
+      if (!destino) return;
+    } else {
+      const ok = await this.confirmacao.perguntar({
+        titulo: `fechamento.titulo_${f.acao}`,
+        texto: this.textoDe(f, aprovados),
+        confirmar: `fechamento.acao_${f.acao}`,
+        dados: { aprovados, reprovados, proximo: f.proximo },
+      });
+      if (!ok) return;
+    }
     this.ocupado.set(true);
     try {
-      this.pagina.set(await this.servico.avancar(this.turmaId(), f.acao!));
+      this.pagina.set(await this.servico.avancar(this.turmaId(), f.acao!, destino));
       this.avisos.sucesso(`fechamento.feito_${f.acao}`);
       this.mudou.emit();
     } catch (e) {

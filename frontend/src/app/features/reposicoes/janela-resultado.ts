@@ -52,36 +52,6 @@ export interface DadosJanelaResultado {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .escolhas {
-      display: grid;
-      gap: 10px;
-    }
-    .escolha {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      min-height: 44px;
-      padding: 10px 14px;
-      border: 1px solid var(--contorno);
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .escolha:has(:checked) {
-      border-color: var(--primaria);
-      box-shadow: inset 0 0 0 1px var(--primaria);
-    }
-    .escolha input {
-      flex: none;
-      width: 1.25rem;
-      height: 1.25rem;
-      margin: 0;
-      accent-color: var(--primaria);
-    }
-    .escolha .suave {
-      display: block;
-    }
-  `,
 })
 export class JanelaResultado {
   private readonly d = inject<DadosJanelaResultado>(MAT_DIALOG_DATA);

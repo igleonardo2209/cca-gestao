@@ -21,7 +21,11 @@ class FechamentoController {
   private static final String VER = "avaliacoes:ver";
   private static final String FECHAMENTO = "/turmas/{chave}/fechamento";
 
-  record Passo(@NotNull Fechamento.Acao acao) {}
+  /**
+   * @param livroId só ao confirmar o último livro infantil: para onde a turma vai
+   * @param encerrar no mesmo caso, o curso acabou
+   */
+  record Passo(@NotNull Fechamento.Acao acao, Long livroId, Boolean encerrar) {}
 
   record Motivo(@NotNull @Size(max = 200) String motivo) {}
 
@@ -44,7 +48,11 @@ class FechamentoController {
       @AuthenticationPrincipal UsuarioAtual quem,
       @PathVariable String chave,
       @Valid @RequestBody Passo p) {
-    return fechamentos.avancar(chave, p.acao(), quem);
+    return fechamentos.avancar(
+        chave,
+        p.acao(),
+        new Fechamentos.Destino(p.livroId(), Boolean.TRUE.equals(p.encerrar())),
+        quem);
   }
 
   @Exige("notas:reabrir")

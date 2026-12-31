@@ -175,6 +175,8 @@ public class LivrosDasTurmas {
     Turma.Ciclo c = t.ciclo(n);
     LivroResumo livro = livros.get(c.livroId());
     boolean passado = n < t.numeroDoCiclo();
+    Long proximoId = livro.proximoId();
+    if (passado && t.ciclo(n + 1).livroId() != livro.id()) proximoId = t.ciclo(n + 1).livroId();
     List<NoLivro> dentro = new ArrayList<>();
     for (Vinculo v : l) {
       Integer desde = v.desdePorCiclo().get(n);
@@ -191,8 +193,8 @@ public class LivrosDasTurmas {
         livro.id(),
         livro.nome(),
         livro.nivel(),
-        livro.proximoId(),
-        livro.proximoId() == null ? null : livros.get(livro.proximoId()).nome(),
+        proximoId,
+        proximoId == null ? null : livros.get(proximoId).nome(),
         c.professorId(),
         nomes.get(c.professorId()),
         c.esquemaId(),

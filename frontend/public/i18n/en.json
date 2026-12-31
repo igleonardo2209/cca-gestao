@@ -277,7 +277,8 @@
     "nota_da_thematic": "This grade comes from the Thematic Class and can only be changed there.",
     "pdf_tipo": "This file is not a PDF.",
     "pdf_grande": "The PDF is over the 100 MB limit.",
-    "solicitacao_mudou": "Someone else already changed this request. Refresh the page."
+    "solicitacao_mudou": "Someone else already changed this request. Refresh the page.",
+    "fechamento_sem_destino": "This is the last book in the sequence. Choose whether the class continues in another book or the course ends."
   },
   "tabela": {
     "buscar": "Search",
@@ -1238,9 +1239,16 @@
     "reabrir_texto": "The teacher can change the grades again, and closing starts over.",
     "reabrir_confirmada": "The final result is undone and closing starts over. Only coordination and management can change the grades. Students stay where they are until the new confirmation.",
     "reaberta_aviso": "Grades reopened.",
-    "texto_CONFIRMAR_fim": "This is the last book in the sequence, so the course ends and the class is closed. Passed: {{aprovados}}. Failed: {{reprovados}}.",
     "texto_CONFIRMAR_repete": "Nobody passed: {{reprovados}}. The class stays together and restarts the same book.",
-    "texto_CONFIRMAR_passado": "The class is already in another book and does not change. Passed: {{aprovados}}. Failed: {{reprovados}}."
+    "texto_CONFIRMAR_passado": "The class is already in another book and does not change. Passed: {{aprovados}}. Failed: {{reprovados}}.",
+    "destino_titulo": "What happens to the class?",
+    "destino_texto": "{{livro}} is the last book in the sequence. Passed: {{aprovados}}. Failed: {{reprovados}}, who leave the class and stay in the same book.",
+    "destino_continuar": "Continue in another book",
+    "destino_continuar_ajuda": "The class stays the same, with the students who passed, and follows the grading rules of the new book.",
+    "destino_encerrar": "End the course",
+    "destino_encerrar_ajuda": "Students who passed complete the course and the class is closed.",
+    "destino_escolha": "Choose what happens to the class.",
+    "texto_CONFIRMAR_fim": "This is the last book in the sequence, so the course ends and the class is closed. Passed: {{aprovados}}. Failed: {{reprovados}}."
   },
   "planejamento": {
     "descricao": "What will be taught in each lesson, with comments from coordination.",

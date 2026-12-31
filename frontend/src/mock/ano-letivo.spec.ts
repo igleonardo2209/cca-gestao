@@ -23,8 +23,8 @@ const falha = (acao: () => unknown): string => {
 const aluno = (id: number) => chamar<Aluno>('GET', `alunos/${id}`);
 const livroDo = (id: number, idioma = 'Inglês') =>
   b.alunos.find((a) => a.id === id)!.percursos.find((p) => p.idioma === idioma)!;
-const avancar = (acao: string, turma: number | string = 1) =>
-  chamar('POST', `turmas/${turma}/fechamento`, { acao });
+const avancar = (acao: string, turma: number | string = 1, destino: object = {}) =>
+  chamar('POST', `turmas/${turma}/fechamento`, { acao, ...destino });
 const reabrir = (turma: number | string = 1, motivo = 'Nota trocada') =>
   chamar('POST', `turmas/${turma}/fechamento/reabrir`, { motivo });
 
@@ -55,13 +55,13 @@ function completar(turmaId = 1): void {
   });
 }
 /** Professor, coordenação e direção, cada um na sua etapa. */
-function fechar(turma: number | string = 1): Fechamento {
+function fechar(turma: number | string = 1, destino: object = {}): Fechamento {
   entrar('professor');
   avancar('FINALIZAR', turma);
   entrar('coordenacao');
   avancar('REVISAR', turma);
   entrar('direcao');
-  return avancar('CONFIRMAR', turma);
+  return avancar('CONFIRMAR', turma, destino);
 }
 
 beforeEach(() => {
@@ -213,6 +213,76 @@ describe('fechamento do livro', () => {
     expect(livroDo(1).situacao).toBe('CONCLUIDO');
     chamar('POST', 'alunos/1/idiomas', { idioma: 'Inglês', livroId: 5, teste: null });
     expect(livroDo(1)).toMatchObject({ livroId: 5, situacao: 'EM_CURSO' });
+  });
+
+  /** A turma 1 termina o Guess What III, o último da coleção. */
+  function noGuessWhat(): void {
+    b.turmas[0].livroId = 11;
+    for (const v of b.turmas[0].vinculos) livroDo(v.alunoId).livroId = 11;
+    completar();
+  }
+
+  it('só o último livro das coleções infantis pergunta o que acontece com a turma', () => {
+    completar();
+    entrar('professor');
+    avancar('FINALIZAR');
+    entrar('coordenacao');
+    avancar('REVISAR');
+    entrar('direcao');
+    const perguntam = b.livros.filter((l) => {
+      b.turmas[0].livroId = l.id;
+      return chamar('GET', 'turmas/1/fechamento').destinos;
+    });
+    expect(perguntam.map((l) => l.nome)).toEqual([
+      'Guess What III',
+      'Global Changer II',
+      'Pippa and Pop III',
+    ]);
+  });
+
+  it('no último infantil, a direção também pode encerrar o curso', () => {
+    noGuessWhat();
+    expect(falha(() => fechar())).toBe('fechamento_sem_destino');
+    expect(b.turmas[0].situacao).toBe('ATIVA');
+    expect(avancar('CONFIRMAR', 1, { encerrar: true })).toMatchObject({ etapa: 'CONFIRMADA' });
+    expect(b.turmas[0].situacao).toBe('ENCERRADA');
+    expect(livroDo(1).situacao).toBe('CONCLUIDO');
+  });
+
+  it('do Guess What III, a direção pode levar a turma para o Interchange', () => {
+    noGuessWhat();
+    entrar('professor');
+    expect(avancar('FINALIZAR').destinos).toBeNull();
+    entrar('coordenacao');
+    expect(avancar('REVISAR').destinos).toBeNull();
+    entrar('direcao');
+    const ids = chamar('GET', 'turmas/1/fechamento').destinos!.map((l) => l.id);
+    expect(ids).toContain(1);
+    // Nem o próprio livro, nem o de outro idioma.
+    expect(ids).not.toContain(11);
+    expect(ids).not.toContain(9);
+    for (const livroId of [11, 9, 999])
+      expect(falha(() => avancar('CONFIRMAR', 1, { livroId }))).toBe('dados_invalidos');
+    expect(falha(() => avancar('CONFIRMAR', 1, { livroId: 1, encerrar: true }))).toBe(
+      'dados_invalidos',
+    );
+    expect(avancar('CONFIRMAR', 1, { livroId: 1 })).toMatchObject({ livro: 'Interchange Intro' });
+    expect(b.turmas[0]).toMatchObject({ livroId: 1, ciclo: 2, situacao: 'ATIVA' });
+    expect(livroDo(1)).toMatchObject({ livroId: 1, situacao: 'EM_CURSO' });
+    expect(livroDo(7)).toMatchObject({ livroId: 11, situacao: 'EM_CURSO' });
+    expect(chamar('GET', 'turmas/1-1/fechamento').proximo).toBe('Interchange Intro');
+    // Reaberto e confirmado de novo, vale a escolha já feita.
+    reabrir('1-1');
+    avancar('FINALIZAR', '1-1');
+    avancar('REVISAR', '1-1');
+    expect(avancar('CONFIRMAR', '1-1')).toMatchObject({ destinos: null, conferir: [] });
+    expect(livroDo(1)).toMatchObject({ livroId: 1, situacao: 'EM_CURSO' });
+  });
+
+  it('com próximo livro na sequência, não aceita escolher outro', () => {
+    completar();
+    expect(falha(() => fechar(1, { livroId: 5 }))).toBe('conflito');
+    expect(chamar('GET', 'turmas/1/fechamento').destinos).toBeNull();
   });
 
   it('finalizada, a nota trava; a coordenação reabre com motivo e o professor volta a lançar', () => {
