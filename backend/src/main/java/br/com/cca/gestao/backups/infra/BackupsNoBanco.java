@@ -86,4 +86,61 @@ public class BackupsNoBanco {
   public void testado(long id) {
     banco.sql("UPDATE backup SET testado_em = now() WHERE id = ?").param(id).update();
   }
+
+  /**
+   * @param feito já houve uma cópia automática boa neste dia
+   */
+  public record Dia(boolean feito, int falhas, Instant ultimaFalha) {}
+
+  public Dia daRotina(Instant desde) {
+    return banco
+        .sql(
+            """
+            SELECT coalesce(bool_or(situacao = 'CONCLUIDO'), false) AS feito,
+              count(*) FILTER (WHERE situacao = 'FALHOU') AS falhas,
+              max(fim) FILTER (WHERE situacao = 'FALHOU') AS ultima
+            FROM backup WHERE tipo <> 'MANUAL' AND inicio >= ?
+            """)
+        .param(Timestamp.from(desde))
+        .query((r, n) -> {
+          Timestamp u = r.getTimestamp("ultima");
+          return new Dia(
+              r.getBoolean("feito"), r.getInt("falhas"), u == null ? null : u.toInstant());
+        })
+        .single();
+  }
+
+  public Optional<Instant> ultimoTeste() {
+    return banco
+        .sql("SELECT testado_em FROM backup WHERE testado_em IS NOT NULL ORDER BY 1 DESC LIMIT 1")
+        .query((r, n) -> r.getTimestamp(1).toInstant())
+        .optional();
+  }
+
+  public List<String> comRestauracaoPedida() {
+    return banco
+        .sql(
+            """
+            SELECT b.nome FROM backup b JOIN restauracao r ON r.backup_id = b.id
+            WHERE r.situacao = 'SOLICITADA'
+            """)
+        .query(String.class)
+        .list();
+  }
+
+  public void apagado(String nome) {
+    banco.sql("UPDATE backup SET apagado_em = now() WHERE nome = ?").param(nome).update();
+  }
+
+  /** Saem da lista junto com as cópias do mesmo tempo. */
+  public void esquecerFalhas(Instant antes) {
+    banco
+        .sql(
+            """
+            UPDATE backup SET apagado_em = now()
+            WHERE situacao = 'FALHOU' AND apagado_em IS NULL AND fim < ?
+            """)
+        .param(Timestamp.from(antes))
+        .update();
+  }
 }

@@ -5,6 +5,8 @@ import br.com.cca.gestao.compartilhado.Comando;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,15 +45,18 @@ class ComandosDeBackup {
           args.containsOption("backup") ? Comando.valor(args, "backup") : cofre.maisNovo();
       cofre.exigirVazia(pasta);
       Conteudo c = restaurador.restaurar(nome, banco);
-      for (String chave : Restaurador.dentro(c)) cofre.devolver(chave, pasta);
+      // Um anexo perdido não impede o resto de voltar.
+      List<String> perdidos = new ArrayList<>(c.fora());
+      for (String chave : Restaurador.dentro(c))
+        if (!cofre.devolver(chave, pasta)) perdidos.add(chave);
       return "Cópia de "
           + c.inicio()
           + " aberta e conferida em "
           + banco
           + " e "
           + pasta
-          + ".\nArquivos que não estavam nela: "
-          + c.fora().size()
+          + ".\nAnexos e fotos que não voltaram: "
+          + perdidos
           + "\nAnonimizar de novo depois da troca, alunos: "
           + restaurador.aRefazer("aluno", banco)
           + ", responsáveis: "

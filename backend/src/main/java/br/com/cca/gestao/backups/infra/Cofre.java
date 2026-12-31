@@ -16,8 +16,10 @@ import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -38,6 +40,9 @@ public class Cofre {
    * @param hash SHA-256 do arquivo como está no disco
    */
   public record Copia(long tamanho, String hash) {}
+
+  private static final Pattern NOME = Pattern.compile("cca-[0-9]{8}-[0-9]{6}-[a-z2-9]{4}\\.bkp");
+  private static final Pattern CHAVE = Pattern.compile("[a-z2-9]{32}");
 
   private final Path pasta;
   private final Cifra cifra;
@@ -99,12 +104,9 @@ public class Cofre {
 
   /** Pelo nome, que começa com a data: serve também quando o banco se perdeu. */
   public String maisNovo() throws IOException {
-    try (Stream<Path> l = Files.list(pasta.resolve("banco"))) {
-      return l.map(p -> p.getFileName().toString())
-          .filter(n -> n.endsWith(".bkp"))
-          .max(Comparator.naturalOrder())
-          .orElseThrow(() -> new IOException("não há cópia na pasta"));
-    }
+    List<String> l = nomes();
+    if (l.isEmpty()) throw new IOException("não há cópia na pasta");
+    return l.getLast();
   }
 
   public boolean abre(String chave) throws IOException {
@@ -123,21 +125,22 @@ public class Cofre {
     }
   }
 
-  public void devolver(String chave, Path destino) throws IOException {
-    if (!abre(chave)) throw new IOException("arquivo que não abre na cópia: " + chave);
+  /** Devolve {@code false} se o arquivo não está na cópia ou não abre. */
+  public boolean devolver(String chave, Path destino) throws IOException {
+    if (!abre(chave)) return false;
     Path para = destino.resolve(chave.substring(0, 2)).resolve(chave);
     Files.createDirectories(para.getParent());
     Files.copy(doArquivo(chave), para);
+    return true;
   }
 
   public Path doArquivo(String chave) {
-    if (!chave.matches("[a-z2-9]{32}")) throw new IllegalArgumentException("chave");
+    if (!CHAVE.matcher(chave).matches()) throw new IllegalArgumentException("chave");
     return pasta.resolve("arquivos").resolve(chave.substring(0, 2)).resolve(chave);
   }
 
   Path doBanco(String nome) {
-    if (!nome.matches("cca-[0-9]{8}-[0-9]{6}-[a-z2-9]{4}\\.bkp"))
-      throw new IllegalArgumentException("nome de backup");
+    if (!NOME.matcher(nome).matches()) throw new IllegalArgumentException("nome de backup");
     return pasta.resolve("banco").resolve(nome);
   }
 
@@ -146,6 +149,37 @@ public class Cofre {
       return MessageDigest.getInstance("SHA-256");
     } catch (NoSuchAlgorithmException e) {
       throw new IllegalStateException(e);
+    }
+  }
+
+  public List<String> nomes() throws IOException {
+    try (Stream<Path> l = Files.list(pasta.resolve("banco"))) {
+      return l.map(p -> p.getFileName().toString())
+          .filter(n -> NOME.matcher(n).matches())
+          .sorted()
+          .toList();
+    }
+  }
+
+  public void apagarDoBanco(String nome) throws IOException {
+    Files.deleteIfExists(doBanco(nome));
+  }
+
+  public void apagarArquivosMenos(Set<String> usados) throws IOException {
+    for (Path p : tudo("arquivos"))
+      if (CHAVE.matcher(p.getFileName().toString()).matches()
+          && !usados.contains(p.getFileName().toString())) Files.delete(p);
+  }
+
+  /** O que sobrou de uma cópia interrompida por queda do servidor. */
+  public void apagarPedacos() throws IOException {
+    for (String parte : List.of("banco", "arquivos"))
+      for (Path p : tudo(parte)) if (p.toString().endsWith(".parcial")) Files.delete(p);
+  }
+
+  private List<Path> tudo(String parte) throws IOException {
+    try (Stream<Path> l = Files.walk(pasta.resolve(parte))) {
+      return l.filter(Files::isRegularFile).toList();
     }
   }
 }

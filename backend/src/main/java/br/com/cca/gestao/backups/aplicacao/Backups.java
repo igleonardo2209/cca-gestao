@@ -49,20 +49,27 @@ public class Backups {
       String hash,
       Instant testadoEm) {}
 
-  public record Painel(List<Backup> backups, Instant ultimo, Instant ultimoTeste) {}
+  public record Painel(
+      List<Backup> backups,
+      List<Restauracoes.Restauracao> restauracoes,
+      Instant ultimo,
+      Instant ultimoTeste) {}
 
   private final Copiador copiador;
   private final BackupsNoBanco banco;
+  private final Restauracoes restauracoes;
   private final Auditoria auditoria;
   private final ApplicationEventPublisher eventos;
 
   Backups(
       Copiador copiador,
       BackupsNoBanco banco,
+      Restauracoes restauracoes,
       Auditoria auditoria,
       ApplicationEventPublisher eventos) {
     this.copiador = copiador;
     this.banco = banco;
+    this.restauracoes = restauracoes;
     this.auditoria = auditoria;
     this.eventos = eventos;
   }
@@ -71,6 +78,7 @@ public class Backups {
     List<Backup> l = banco.todos();
     return new Painel(
         l,
+        restauracoes.todas(),
         l.stream()
             .filter(b -> b.situacao().equals(CONCLUIDO))
             .map(Backup::fim)
@@ -86,6 +94,11 @@ public class Backups {
   public Painel fazerAgora() {
     if (!fazer(Tipo.MANUAL)) throw new Falha(503, "backup_falhou");
     return painel();
+  }
+
+  /** O dia da cópia, pelo nome: vale mesmo para a que o banco não conhece. */
+  static Instant quando(String nome) {
+    return NOME.parse(nome.substring(4, 19), Instant::from);
   }
 
   /** Devolve se deu certo. */

@@ -1,6 +1,8 @@
 # Nenhum segredo aqui: tudo que é senha ou chave vem do ambiente.
 spring:
   application.name: cca-gestao
+  # A cópia de segurança pode demorar: não segura as outras rotinas.
+  task.scheduling.pool.size: 2
   datasource:
     # logServerErrorDetail=false: o detalhe do erro do banco cita o valor recusado (CPF, e-mail).
     url: ${CCA_BANCO_URL}?logServerErrorDetail=false

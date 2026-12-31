@@ -833,7 +833,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - **A cópia dos dados** traz tudo o que o sistema guarda da pessoa e fica registrada na auditoria. A da equipe existe, mas os dados dela não são anonimizados, por obrigação trabalhista.
 - Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
-- **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: entra com o módulo de backups.
+- **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: o comando de restauração lista quem (D109).
 - **Falta ligar:** contratos, pedidos de livro, Champions, Conversation Club, Thematic Class e solicitações, cada um com o próprio módulo.
 
 ### D109 — Backups no servidor
@@ -847,5 +847,10 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - **Sem a `CCA_CHAVE` nenhuma cópia abre.** Ela precisa estar guardada fora do servidor.
 - **Ensaio:** a última cópia é restaurada no banco `cca_ensaio`, separado e fechado para a aplicação. Compara a versão, a quantidade de registros de cada tabela e abre cada anexo e foto. Depois tudo é apagado de lá. Se falhar, gera alerta.
 - **Restaurar de verdade** é um comando no servidor (`abrir-backup`), que monta a cópia ao lado, em banco e pasta vazios. Recusa o banco em uso e destino com algo dentro. A troca é feita pelo responsável técnico, depois de conferir.
+- Anexo ou foto que não abre não impede o resto de voltar: o comando lista o que faltou.
 - O comando diz quem foi **anonimizado depois da cópia**, para refazer (D108). Só consegue se o banco em uso ainda existir. Foto apagada depois da cópia também volta.
-- **Falta:** rotina diária e semanal, limpeza aos 90 dias, pedido de restauração (D14, D46) e, na Fase 9, levar a cópia para outra conta. Até lá ela fica na mesma máquina.
+- **Rotina:** todo dia a partir das 3h; a de domingo é a semanal. Se o servidor estava desligado, copia quando voltar. Falhou, tenta de novo depois de uma hora, até três vezes no dia.
+- O ensaio roda sozinho depois da cópia do dia, quando o último bom tem 29 dias ou mais.
+- **Limpeza:** cópia de mais de 90 dias sai, e com ela os anexos que só ela usava. Só acontece depois de uma cópia nova dar certo. A que tem restauração pedida fica.
+- **Pedido de restauração** na tela: motivo, senha e a palavra RESTAURAR, um por vez, e pode ser cancelado (D46).
+- **Falta (Fase 9):** levar a cópia para outra conta, fora do servidor. Até lá ela fica na mesma máquina, e perder a máquina é perder as duas.

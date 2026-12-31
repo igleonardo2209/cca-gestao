@@ -139,7 +139,10 @@ class RestauracaoTest extends ComTurma {
     aluno("Beto Fictício", turma);
 
     String r = rodar("abrir-backup", "--banco=cca_aberto", "--pasta=" + pasta);
-    assertThat(r).contains("alunos: [" + aluno + "]").contains("responsáveis: []");
+    assertThat(r)
+        .contains("não voltaram: []")
+        .contains("alunos: [" + aluno + "]")
+        .contains("responsáveis: []");
     assertThat(ler("cca_aberto", "SELECT nome FROM aluno")).containsExactly("Zulmira Fictícia");
     // Os arquivos ficam como o servidor os lê, e a aplicação enxerga o banco aberto.
     assertThat(Files.readAllBytes(pasta.resolve(chave.substring(0, 2)).resolve(chave)))
@@ -158,6 +161,14 @@ class RestauracaoTest extends ComTurma {
     assertThatThrownBy(
             () -> rodar("abrir-backup", "--banco=cca_aberto", "--pasta=" + pasta.resolve("outra")))
         .hasMessageContaining("vazio");
+  }
+
+  @Test
+  void anexoPerdidoNaoImpedeOResto() throws Exception {
+    Files.delete(cofre.doArquivo(chave));
+    assertThat(rodar("abrir-backup", "--banco=cca_aberto", "--pasta=" + pasta))
+        .contains("não voltaram: [" + chave + "]");
+    assertThat(ler("cca_aberto", "SELECT nome FROM aluno")).containsExactly("Zulmira Fictícia");
   }
 
   @Test

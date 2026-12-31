@@ -51,9 +51,7 @@ class Restaurador {
     }
     Conteudo conteudo;
     try (DataInputStream d = new DataInputStream(cofre.abrir(nome))) {
-      int tamanho = d.readInt();
-      if (tamanho < 0 || tamanho > MAIOR_CONTEUDO) throw new IOException("cópia sem conteúdo");
-      conteudo = json.readValue(d.readNBytes(tamanho), Conteudo.class);
+      conteudo = conteudo(d);
       postgres.restaurar(banco, d);
     }
     try (Connection c = postgres.conectar(banco);
@@ -63,6 +61,18 @@ class Restaurador {
         throw new IOException("o banco restaurado é diferente do copiado");
     }
     return conteudo;
+  }
+
+  Conteudo conteudo(String nome) throws IOException {
+    try (DataInputStream d = new DataInputStream(cofre.abrir(nome))) {
+      return conteudo(d);
+    }
+  }
+
+  private Conteudo conteudo(DataInputStream d) throws IOException {
+    int tamanho = d.readInt();
+    if (tamanho < 0 || tamanho > MAIOR_CONTEUDO) throw new IOException("cópia sem conteúdo");
+    return json.readValue(d.readNBytes(tamanho), Conteudo.class);
   }
 
   static Set<String> dentro(Conteudo c) {
