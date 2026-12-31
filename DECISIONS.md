@@ -1061,7 +1061,7 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Nome, livro e data** vêm do resultado do livro concluído. **Nível** vem do CEFR do livro, com o nome dele por extenso (B2, Upper Intermediate).
 - **Horas:** do contrato do aluno no mesmo idioma: primeiro o do mesmo livro, depois o do mesmo ano. Contrato cancelado não conta. Sem contrato, valem as horas do modelo de contrato da coleção. Se nem isso houver, o certificado não é emitido até alguém informar.
 - **Correção:** permissão `documentos:corrigir`. Direção e Administrador sempre têm; a direção pode dar à secretaria. A correção vale só para aquele certificado, não muda a ficha do aluno, e a auditoria guarda o que era e o que ficou.
-- **Idioma:** o do curso. O de espanhol sai todo em espanhol, inclusive o nome do nível.
+- **Idioma:** o do curso. O de espanhol sai todo em espanhol, inclusive o nome do nível, e só nele a logo diz "Language School" (`logo-papel-es.webp`, letra Rokkitt). Se a escola trocar a logo geral, a do espanhol precisa ser trocada à parte.
 - **Livros infantis com CEFR**, iguais aos do site: Pippa and Pop, Pre-A1; Guess What I, Pre-A1, II e III, A1; Global Changer Starter, Pre-A1, I, A1, II, A2. Onde a editora dá uma faixa (Pre-A1 a A1), vale o começo dela, para o certificado não atestar mais do que o livro garante. A direção muda o nível em Materiais didáticos.
 - Apagar os dados de uma pessoa (LGPD) apaga também o nome guardado no certificado.
 - **A confirmar com a escola:** o modelo recebido cita meio livro ("Passages 1A"). O sistema conclui o Passages 1 inteiro; para meio livro, a direção digita.

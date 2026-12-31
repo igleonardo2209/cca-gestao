@@ -53,11 +53,7 @@ const caber = (texto: string, letra: number, largura: number, menor: number) =>
       <article class="papel" [lang]="lingua()">
         <cca-arte-certificado />
         <div class="corpo">
-          <img
-            class="logo"
-            [src]="d.escola.logo ?? 'marca/logo-papel.webp'"
-            [alt]="d.escola.nome"
-          />
+          <img class="logo" [src]="logo().endereco" [alt]="logo().nome" />
           <h2>
             <span class="titulo">{{ x.titulo[0] }}</span>&ngsp;<span class="sub">{{
               x.titulo[1]
@@ -111,6 +107,13 @@ export class FolhaCertificado {
   protected readonly nome = computed(() => this.conteudo().aluno ?? this.documento().aluno.nome);
   protected readonly lingua = computed(() => linguaDoCertificado(this.conteudo().idioma));
   protected readonly textos = computed(() => TEXTOS[this.lingua()]);
+  /** Só a do espanhol diz "Language School", e vale mesmo que a escola troque a logo geral. */
+  protected readonly logo = computed(() => {
+    const { logo, nome } = this.documento().escola;
+    return this.lingua() === 'es'
+      ? { endereco: 'marca/logo-papel-es.webp', nome: 'CCA Language School' }
+      : { endereco: logo ?? 'marca/logo-papel.webp', nome };
+  });
   protected readonly nomeDoCurso = computed(() => {
     const { idioma } = this.conteudo();
     return this.lingua() === 'es' ? 'Curso de Español' : `${EM_INGLES[idioma] ?? idioma} Course`;

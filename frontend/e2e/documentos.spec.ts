@@ -51,6 +51,7 @@ test('certificado em uma página; histórico com os boletins, uma página por an
   await expect(folha(page).getByText('Beginner Level', { exact: true })).toBeVisible();
   await expect(folha(page).getByText('A1 (Interchange Intro)')).toBeVisible();
   await expect(folha(page).getByText('Beginner Level - A1 English Course')).toBeVisible();
+  await expect(folha(page).locator('.logo')).toHaveAttribute('src', 'marca/logo-papel.webp');
   await expect(folha(page).locator('.horas')).toHaveText('100');
   await expect(folha(page).getByText('10/12/2026')).toBeVisible();
   await semProblemas(page);
@@ -204,6 +205,9 @@ test('o certificado de espanhol sai todo em espanhol', async ({ page }) => {
   await page.getByRole('radio', { name: /Certificado/ }).check();
   const f = folha(page);
   await expect(f.getByRole('heading', { name: 'Certificado de aprovechamiento' })).toBeVisible();
+  const logo = f.getByRole('img', { name: 'CCA Language School' });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await expect(f.getByText('Nivel Elemental', { exact: true })).toBeVisible();
   await expect(f.getByText('Curso de Español, Nivel Elemental - A2')).toBeVisible();
   await expect(f.getByText(/con un total de 100 horas lectivas/)).toBeVisible();
