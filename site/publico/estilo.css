@@ -1055,103 +1055,146 @@ legend {
   mask-image: linear-gradient(transparent, #000 34%);
 }
 
-.abroad {
+.abroad-topo {
   --foco: #fff;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 40px 72px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 72px clamp(40px, 7vw, 104px);
   align-items: center;
-  background: linear-gradient(#cb0a20, #8f0000);
+  background: linear-gradient(#051740, #0a2566);
   color: #fff;
 }
-.abroad-marca img {
-  width: min(100%, 460px);
-}
 .abroad-marca {
-  display: grid;
-  gap: 20px;
-  justify-items: center;
-  font-size: 1.1875rem;
-  text-align: center;
+  width: 210px;
+  margin-bottom: 28px;
 }
-.abroad h2 + p {
-  margin-top: 18px;
+.abroad-topo h2 {
+  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+}
+.abroad-abre {
+  max-width: 34em;
+  margin-top: 20px;
   font-size: 1.1875rem;
 }
 .destinos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 28px 0 32px;
+  gap: 24px;
+  margin: 32px 0 36px;
 }
 .destinos li {
-  padding: 20px 22px;
-  border-radius: 20px;
-  background: var(--noite);
+  padding-left: 18px;
+  border-left: 3px solid #ff4a5c;
 }
-.destinos h3,
 .abroad h3 {
   font-size: 1.375rem;
 }
-.destinos p {
+.destinos p,
+.etapas p {
   margin-top: 6px;
+  color: #d5def3;
+}
+.abroad-acao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+}
+.colagem {
+  position: relative;
+  padding: 0 0 56px 56px;
+}
+.colagem img {
+  width: 100%;
+  border-radius: 24px;
+}
+.colagem img + img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  border: 6px solid #0a2160;
 }
 .etapas {
   display: grid;
-  gap: 12px;
-  margin: 14px 0 30px;
-  padding-left: 1.3em;
-  list-style: decimal;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 48px;
+  counter-reset: etapa;
+}
+.etapas li {
+  padding-top: 22px;
+  border-top: 1px solid #ffffff40;
+  counter-increment: etapa;
+}
+.etapas h3::before {
+  content: counter(etapa) '. ';
 }
 
-.viagens {
+.abroad-grupos {
   display: grid;
-  grid-column: 1 / -1;
-  gap: 32px;
-  margin-top: 24px;
+  gap: 40px;
+  background: #fff;
 }
-.viagens[hidden] {
-  display: none;
-}
-.viagens > h3 {
-  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
-}
-/* As larguras deixam a foto larga (24:17) e o quadrado ao lado com a mesma altura. */
-.viagem {
+.abroad-chamada {
   display: grid;
-  grid-template-columns: minmax(0, 24fr) minmax(0, 17fr);
-  gap: 14px;
-  margin: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 48px;
+  align-items: end;
 }
-.viagem.virada {
-  grid-template-columns: minmax(0, 17fr) minmax(0, 24fr);
+.abroad-chamada p {
+  color: var(--suave);
+  font-size: 1.1875rem;
 }
-.viagem.virada > :first-child {
-  order: 1;
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
-.viagem img {
+.foto {
+  position: relative;
+  padding: 0;
+  border-radius: 20px;
+  background: var(--noite);
+  overflow: hidden;
+}
+/* A foto larga define a altura da linha; as outras preenchem o espaço ao lado. */
+.foto.larga {
+  grid-row: span 2;
+  grid-column: span 2;
+  aspect-ratio: 24 / 17;
+}
+.foto.alta {
+  grid-row: span 2;
+}
+.foto img {
+  position: absolute;
   width: 100%;
   height: 100%;
-  border-radius: 18px;
   object-fit: cover;
+  transition: transform 0.6s ease-out;
 }
-.passeios {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+.foto.alta img {
+  object-position: bottom;
 }
-.viagem figcaption {
-  grid-column: 1 / -1;
-  order: 2;
+.foto:hover img {
+  transform: scale(1.03);
+}
+/* No alto da foto só há parede: os certificados ficam livres. */
+.foto figcaption {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 26px 30px 90px;
+  background: linear-gradient(#051740f0 20%, #05174000);
   font:
-    1.0625rem/1.6 'Public Sans',
+    1.0625rem/1.45 'Public Sans',
     system-ui,
     sans-serif;
 }
-.viagem strong {
+.foto strong {
   display: block;
   font:
-    700 1.375rem/1.3 'Zilla Slab',
+    700 1.75rem/1.2 'Zilla Slab',
     Rockwell,
     Georgia,
     serif;
@@ -1160,27 +1203,24 @@ legend {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 24px;
 }
 .relatos li {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   justify-content: space-between;
-  padding: 26px;
+  padding: 30px;
   border-radius: 20px;
-  background: #fff;
-  color: var(--tinta);
+  background: var(--ceu);
 }
 .relatos blockquote {
   margin: 0;
+  font-size: 1.125rem;
 }
 .relatos strong {
   display: block;
-  color: var(--vermelho);
-  font-size: 1.1875rem;
+  color: var(--azul);
 }
 
 .diploma {
@@ -1656,18 +1696,33 @@ footer nav a {
   }
   .cursos,
   .descubra,
-  .abroad,
   .duas,
   .perguntas,
   .contato {
     grid-template-columns: minmax(0, 1fr);
   }
-  .viagem,
-  .viagem.virada {
+  .abroad-topo,
+  .abroad-chamada,
+  .etapas {
     grid-template-columns: minmax(0, 1fr);
   }
-  .viagem.virada > :first-child {
-    order: 0;
+  .galeria {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .foto {
+    aspect-ratio: 1;
+  }
+  .foto.alta {
+    grid-column: span 2;
+    aspect-ratio: 1;
+  }
+  .foto figcaption {
+    padding: 12px 16px 36px;
+    font-size: 0.875rem;
+  }
+  .foto strong {
+    font-size: 1.25rem;
   }
   .resultado {
     margin-top: 32px;

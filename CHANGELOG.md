@@ -3,7 +3,7 @@
 ## Não publicado
 
 ### Site: quem já fez intercâmbio
-- Fotos dos grupos em Londres e em Santiago na parte do CCA Abroad, com os certificados recebidos lá.
+- Parte do CCA Abroad redesenhada, com as fotos dos grupos em Londres e em Santiago e os certificados recebidos lá.
 - Lugar pronto para depoimentos (`depoimentos.js`). Só aparece quando houver texto escrito por quem viajou.
 
 ### Site: equipe e intercâmbio
