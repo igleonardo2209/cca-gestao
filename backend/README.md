@@ -1,7 +1,7 @@
 # Servidor do CCA Gestão
 
-Java 21, Spring Boot e PostgreSQL 16 ou mais novo. Por enquanto só a base: entrada, sessões, duas etapas, usuários, permissões, alertas e auditoria.
-As telas ainda usam dados simulados; a ligação é a Fase 7.
+Java 21, Spring Boot e PostgreSQL 16 ou mais novo. Todos os módulos estão prontos.
+O link da equipe ainda usa dados simulados. Para ver as telas oficiais com este servidor, rode `bash integrado/rodar.sh` em `frontend/` (D124).
 
 ## Testar
 

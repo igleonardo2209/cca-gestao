@@ -1,6 +1,7 @@
 package br.com.cca.gestao.turmas.dominio;
 
 import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
+import br.com.cca.gestao.compartilhado.auditoria.ForaDaAuditoria;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,6 +23,8 @@ public class Substituicao implements Auditavel {
   private LocalDate inicio;
   private LocalDate fim;
   private String motivo;
+
+  @ForaDaAuditoria("a auditoria já diz quem")
   private String por;
 
   protected Substituicao() {}

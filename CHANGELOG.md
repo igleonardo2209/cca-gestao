@@ -2,6 +2,10 @@
 
 ## Não publicado
 
+### Ligação com o servidor
+- Turma nova avisa quando ainda não há ano letivo cadastrado, com o caminho para cadastrar.
+- Auditoria com o nome de todos os campos do contrato e do livro.
+
 ### Gerador de documentos
 - As folhas de notas de uma turma usam a pontuação com que ela começou o livro, a mesma do boletim. Mudar um critério no livro não altera a folha das turmas em andamento.
 

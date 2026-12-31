@@ -9,11 +9,17 @@ Dentro de `frontend/`:
 | Regras e componentes | `npm test` | `npx ng test --watch=false --include='src/mock/notas.spec.ts'` |
 | Telas no Chromium | `npm run e2e -- --trace off` | `npx playwright test e2e/login.spec.ts --project=celular --trace off` |
 | Motor do Safari | `npm run safari` | `npm run safari` uma vez e depois `node safari/rodar.cjs login` |
+| Telas oficiais com o servidor | `bash integrado/rodar.sh` | `bash integrado/rodar.sh -g "acesso novo"` |
 
 - Os testes de tela ligam `CCA_EXEMPLOS`, que carrega pessoas e turmas fictícias. A escola não vê esses dados.
 - `so-da-escola.spec.ts` e `sem-exemplos.spec.ts` testam só o cadastro da escola, sem alunos (`CCA_EXEMPLOS` com o valor `escola`).
 - `turmas-de-teste.spec.ts` testa o que o link da equipe abre: o cadastro da escola e uma turma de teste por livro.
 - `permissoes-api.spec.ts` confere cada operação com cada cargo.
+
+## Integração, 31/12/2026
+
+Primeira parte da Fase 7 (D124): 20 testes das telas oficiais com o servidor de verdade, no Chromium em tamanho de computador, sem falhas. Cobrem ano letivo, aluno, turma, chamada, correção, notas, boletim, planejamento, comunicado com anexo, solicitação, Conversation Club, Thematic Class, foto, planilha, documento, contrato, PDFs, acesso novo, configurações, TV, relatório, busca, backup, LGPD, auditoria e sessões. Servidor: 415 testes, sem falhas. Regras das telas: 572.
+**Ainda não testado com o servidor:** celular, tablet, iPhone, reposição, fechamento do livro, calendário, permissões mudadas pela direção, duas etapas e antivírus de verdade (o ensaio usa um de teste).
 
 ## Validação da escola, 30/12/2026
 

@@ -2,6 +2,7 @@ import { Component, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { ambiente } from '../../config/ambiente';
 import { AvisosService } from '../../core/avisos.service';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { ConfirmacaoService } from '../../shared/confirmacao';
@@ -39,7 +40,9 @@ import { PrivacidadeService } from './privacidade.service';
       </cca-cabecalho-pagina>
       @if (dados.hasValue()) {
         @let d = dados.value();
-        <p class="cartao">{{ t('privacidade.backup_demo') }}</p>
+        @if (demonstracao) {
+          <p class="cartao">{{ t('privacidade.backup_demo') }}</p>
+        }
         @for (r of d.restauracoes; track r.id) {
           <section class="cartao pilha">
             <h2>
@@ -133,6 +136,7 @@ import { PrivacidadeService } from './privacidade.service';
   `,
 })
 export class Backups {
+  protected readonly demonstracao = ambiente.demonstracao;
   private readonly servico = inject(PrivacidadeService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);

@@ -132,3 +132,16 @@ test('secretaria define a Thematic Class e o professor lança a nota', async ({ 
     .click();
   await expect(professor.getByText(/CCA Champions/).first()).toBeVisible();
 });
+
+test('som das solicitações, tema e idioma ficam guardados na conta', async ({ browser }) => {
+  const page = await entrar(browser, 'secretaria');
+  await page.goto('/solicitacoes');
+  await page.getByRole('button', { name: /^Som/ }).click();
+  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+  await page.waitForLoadState('networkidle');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Usar tema claro' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Som/ })).toContainText('desligado');
+  await page.getByRole('button', { name: 'Usar tema claro' }).click();
+  await page.waitForLoadState('networkidle');
+});

@@ -4,21 +4,22 @@ export type Cargo =
   'direcao' | 'coordenacao' | 'coordenacao_professor' | 'secretaria' | 'professor' | 'painel';
 
 /** Cada cargo no próprio navegador, como em computadores diferentes. Pedido recusado é falha. */
-export async function entrar(navegador: Browser, cargo: Cargo): Promise<Page> {
+export const entrar = (navegador: Browser, cargo: Cargo): Promise<Page> =>
+  entrarCom(navegador, cargo === 'painel' ? cargo : `${cargo}@teste.local`, 'uma-senha-de-teste');
+
+export async function entrarCom(navegador: Browser, conta: string, senha: string): Promise<Page> {
   const page = await (await navegador.newContext()).newPage();
   await page.goto('/entrar');
-  await page
-    .locator('input[autocomplete=username]')
-    .fill(cargo === 'painel' ? cargo : `${cargo}@teste.local`);
-  await page.locator('input[type=password]').fill('uma-senha-de-teste');
+  await page.locator('input[autocomplete=username]').fill(conta);
+  await page.locator('input[type=password]').fill(senha);
   await page.locator('button[type=submit]').click();
   await page.waitForURL((u) => !u.pathname.startsWith('/entrar'));
   page.on('response', async (r) => {
     if (r.status() < 400 || !r.url().includes('/api/')) return;
     const corpo = await r.text().catch(() => '');
-    recusados.push(`${cargo}: ${r.request().method()} ${r.url()} ${r.status()} ${corpo}`);
+    recusados.push(`${conta}: ${r.request().method()} ${r.url()} ${r.status()} ${corpo}`);
   });
-  page.on('pageerror', (e) => recusados.push(`${cargo}: ${e.message}`));
+  page.on('pageerror', (e) => recusados.push(`${conta}: ${e.message}`));
   return page;
 }
 

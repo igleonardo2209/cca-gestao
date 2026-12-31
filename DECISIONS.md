@@ -979,3 +979,14 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Com a turma escolhida, vale a regra dela. Sem turma, ou trocando o livro só para aquela impressão, vale a atual do livro.
 - No servidor, `GET /api/gerador` devolve `avaliacao` em cada turma.
 - A folha de avaliação da Thematic Class tem texto fixo ("Até 20 por aula"), como no modelo da escola, e não segue os critérios.
+
+### D124 — Ensaio das telas oficiais com o servidor (Fase 7)
+- Autorizado por quem responde pelo projeto em 31/12/2026.
+- `frontend/integrado/rodar.sh` compila as telas oficiais, sem nada simulado, liga o servidor com um banco descartável e uma pessoa fictícia de cada cargo, e percorre o uso de verdade em navegadores separados. Qualquer pedido recusado sem o teste esperar é falha.
+- Telas e servidor ficam no mesmo endereço, como na produção: o cookie da sessão não precisa valer para outro site.
+- O ensaio mostrou o que a simulação escondia, porque o sistema oficial começa vazio:
+  - Sem ano letivo cadastrado, a turma nova respondia só "dados inválidos". Agora a tela avisa e leva a direção ao cadastro.
+  - Desligar o som das solicitações (D92) era recusado pelo servidor, que não conhecia a preferência.
+  - A página de backups dizia "Demonstração" também no sistema oficial.
+  - A auditoria mostrava códigos no lugar do nome de 14 campos, e não dizia qual seção das configurações mudou. `TextosDaAuditoriaTest` passa a cobrar o nome de todo campo e módulo auditado.
+  - Faltavam as mensagens de backup em andamento e de backup que falhou.

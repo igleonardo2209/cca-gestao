@@ -11076,6 +11076,9 @@
           },
           "tutorialVisto" : {
             "type" : "boolean"
+          },
+          "somSolicitacoes" : {
+            "type" : "boolean"
           }
         },
         "required" : [ "idioma", "tema" ]

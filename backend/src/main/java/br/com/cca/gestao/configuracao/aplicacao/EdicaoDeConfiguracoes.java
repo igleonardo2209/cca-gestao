@@ -186,7 +186,7 @@ public class EdicaoDeConfiguracoes {
       auditoria.registrar(
           Auditoria.Acao.ALTEROU,
           new Auditavel.Registro(
-              "configuracoes", "configuracao", secao, null, null, "", "/configuracoes"),
+              "configuracoes", "configuracao", secao, null, null, secao, "/configuracoes/" + secao),
           auditados(l));
     }
     return ver();

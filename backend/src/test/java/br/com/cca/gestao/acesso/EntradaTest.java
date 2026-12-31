@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.ComServidor;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
@@ -187,6 +188,19 @@ class EntradaTest extends ComServidor {
     assertThat(c.pedir("PUT", "/api/conta/preferencias", boas).status()).isEqualTo(204);
     assertThat(c.get("/api/sessao").corpo().path("preferencias").path("idioma").asString())
         .isEqualTo("en");
+    // Quem nunca escolheu fica com o som ligado; desligar vale até entrar de novo (D92).
+    assertThat(c.get("/api/sessao").corpo().path("preferencias").path("somSolicitacoes").isNull())
+        .isTrue();
+    var semSom = new HashMap<String, Object>(boas);
+    semSom.put("somSolicitacoes", false);
+    assertThat(c.pedir("PUT", "/api/conta/preferencias", semSom).status()).isEqualTo(204);
+    assertThat(
+            c.get("/api/sessao")
+                .corpo()
+                .path("preferencias")
+                .path("somSolicitacoes")
+                .asBoolean(true))
+        .isFalse();
     var ruins =
         Map.of(
             "idioma",

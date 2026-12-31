@@ -279,7 +279,9 @@
     "pdf_tipo": "Este arquivo não é um PDF.",
     "pdf_grande": "O PDF passa do limite de 100 MB.",
     "solicitacao_mudou": "Outra pessoa já mudou esta solicitação. Atualize a página.",
-    "fechamento_sem_destino": "Este é o último livro da sequência. Escolha se a turma continua em outro livro ou se o curso termina."
+    "fechamento_sem_destino": "Este é o último livro da sequência. Escolha se a turma continua em outro livro ou se o curso termina.",
+    "backup_em_andamento": "Já há um backup em andamento. Espere terminar.",
+    "backup_falhou": "O backup não foi concluído. Tente de novo; se continuar, avise o responsável técnico."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -2379,7 +2381,21 @@
     "c_copias": "Cópias",
     "c_urgente": "Urgente",
     "c_assunto": "Assunto",
-    "c_gabaritosPdf": "Gabaritos em PDF"
+    "c_gabaritosPdf": "Gabaritos em PDF",
+    "c_cargaHoraria": "Carga horária (horas)",
+    "c_dia": "Dia dos demais vencimentos",
+    "c_horasSemana": "Horas por semana",
+    "c_idioma_ativo": "Idioma em uso",
+    "c_materialIncluso": "Material didático incluso no curso",
+    "c_meses": "Prazo máximo (meses)",
+    "c_nome_modelo": "Nome do modelo",
+    "c_parcela": "Mensalidade (R$)",
+    "c_parcelas": "Número de parcelas",
+    "c_primeira": "Folha do PDF com a página 1",
+    "c_primeiroDia": "Dia da 1ª mensalidade",
+    "c_removido": "Removido",
+    "c_substitutoId": "Substituto",
+    "c_titularId": "Titular"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",

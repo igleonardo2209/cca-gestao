@@ -19,6 +19,8 @@ public class Anotacao implements Auditavel {
   private long alunoId;
   private long autorId;
   @Sigiloso private String texto;
+
+  @ForaDaAuditoria("a auditoria já diz quando")
   private Instant em;
 
   @ForaDaAuditoria("acompanha o texto")

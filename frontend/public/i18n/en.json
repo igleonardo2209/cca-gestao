@@ -279,7 +279,9 @@
     "pdf_tipo": "This file is not a PDF.",
     "pdf_grande": "The PDF is over the 100 MB limit.",
     "solicitacao_mudou": "Someone else already changed this request. Refresh the page.",
-    "fechamento_sem_destino": "This is the last book in the sequence. Choose whether the class continues in another book or the course ends."
+    "fechamento_sem_destino": "This is the last book in the sequence. Choose whether the class continues in another book or the course ends.",
+    "backup_em_andamento": "A backup is already running. Wait for it to finish.",
+    "backup_falhou": "The backup was not completed. Try again; if it keeps failing, tell the technical owner."
   },
   "tabela": {
     "buscar": "Search",
@@ -2379,7 +2381,21 @@
     "c_copias": "Copies",
     "c_urgente": "Urgent",
     "c_assunto": "Subject",
-    "c_gabaritosPdf": "Answer key PDFs"
+    "c_gabaritosPdf": "Answer key PDFs",
+    "c_cargaHoraria": "Course hours",
+    "c_dia": "Day of other payments",
+    "c_horasSemana": "Hours per week",
+    "c_idioma_ativo": "Language in use",
+    "c_materialIncluso": "Course materials included",
+    "c_meses": "Maximum term (months)",
+    "c_nome_modelo": "Template name",
+    "c_parcela": "Monthly fee (R$)",
+    "c_parcelas": "Number of installments",
+    "c_primeira": "PDF sheet with page 1",
+    "c_primeiroDia": "Day of 1st payment",
+    "c_removido": "Removed",
+    "c_substitutoId": "Substitute",
+    "c_titularId": "Lead teacher"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",

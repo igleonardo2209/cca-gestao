@@ -279,7 +279,9 @@
     "pdf_tipo": "Este archivo no es un PDF.",
     "pdf_grande": "El PDF supera el límite de 100 MB.",
     "solicitacao_mudou": "Otra persona ya cambió esta solicitud. Actualice la página.",
-    "fechamento_sem_destino": "Este es el último libro de la secuencia. Elige si el grupo continúa en otro libro o si el curso termina."
+    "fechamento_sem_destino": "Este es el último libro de la secuencia. Elige si el grupo continúa en otro libro o si el curso termina.",
+    "backup_em_andamento": "Ya hay una copia de seguridad en curso. Espera a que termine.",
+    "backup_falhou": "La copia de seguridad no se completó. Inténtalo de nuevo; si continúa, avisa al responsable técnico."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -2379,7 +2381,21 @@
     "c_copias": "Copias",
     "c_urgente": "Urgente",
     "c_assunto": "Asunto",
-    "c_gabaritosPdf": "Claves de respuestas en PDF"
+    "c_gabaritosPdf": "Claves de respuestas en PDF",
+    "c_cargaHoraria": "Carga horaria (horas)",
+    "c_dia": "Día de los demás vencimientos",
+    "c_horasSemana": "Horas por semana",
+    "c_idioma_ativo": "Idioma en uso",
+    "c_materialIncluso": "Material didáctico incluido en el curso",
+    "c_meses": "Plazo máximo (meses)",
+    "c_nome_modelo": "Nombre del modelo",
+    "c_parcela": "Mensualidad (R$)",
+    "c_parcelas": "Número de cuotas",
+    "c_primeira": "Hoja del PDF con la página 1",
+    "c_primeiroDia": "Día de la 1.ª mensualidad",
+    "c_removido": "Eliminado",
+    "c_substitutoId": "Sustituto",
+    "c_titularId": "Titular"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
