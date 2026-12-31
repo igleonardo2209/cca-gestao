@@ -709,6 +709,11 @@ legend {
 .adultos > img {
   mask-image: linear-gradient(#000 52%, transparent 83%);
 }
+/* O rosto fica inteiro e nítido: a foto só começa a se dissolver abaixo do queixo. */
+.espanhol > img {
+  aspect-ratio: 956 / 652;
+  mask-image: linear-gradient(#000 80%, transparent);
+}
 .espanhol {
   background: linear-gradient(#cb0a20, #8f0000);
 }
