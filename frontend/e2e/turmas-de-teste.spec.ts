@@ -50,3 +50,51 @@ test('professor encontra as próprias turmas de teste', async ({ page }) => {
   await page.goto('/avaliacoes');
   await expect(page.getByText('Teste Interchange Intro').first()).toBeVisible();
 });
+
+test('com dezenas de turmas, os gráficos param em cinco barras e abrem no "Ver mais"', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  for (const nome of [
+    'Alunos por turma',
+    'Médias por turma',
+    'Desempenho por critério',
+    'Ocupação das turmas',
+  ]) {
+    const cartao = page.locator('cca-cartao-grafico', {
+      has: page.getByRole('heading', { name: nome }),
+    });
+    const tela = cartao.locator('.tela');
+    const altura = async () => (await tela.boundingBox())!.height;
+    const mais = cartao.getByRole('button', { name: /^Ver mais/ });
+    await expect(mais).toHaveAttribute('aria-expanded', 'false');
+    const total = await cartao.locator('tbody tr a, tbody tr th:not(:has(a))').count();
+    expect(total, nome).toBeGreaterThan(5);
+    const fechado = await altura();
+    expect(fechado, nome).toBeLessThan(240);
+    await mais.click();
+    await expect.poll(altura, nome).toBeGreaterThan(fechado);
+    await cartao.getByRole('button', { name: /^Ver menos/ }).click();
+    await expect.poll(altura, nome).toBe(fechado);
+    await expect(tela).toBeInViewport();
+  }
+
+  // Aberto, uma barra que estava escondida leva à turma certa, e o cartão ao lado não estica.
+  const turmas = page.locator('cca-cartao-grafico', { hasText: 'Alunos por turma' });
+  await turmas.getByRole('button', { name: /^Ver mais/ }).click();
+  await semProblemas(page);
+  const linhas = turmas.locator('tbody tr');
+  const decima = await linhas.nth(9).locator('a').getAttribute('href');
+  const vizinho = page.locator('cca-cartao-grafico', { hasText: 'Frequência por período' });
+  expect((await vizinho.locator('section').boundingBox())!.height).toBeLessThan(700);
+  const caixa = (await turmas.locator('.tela').boundingBox())!;
+  await turmas
+    .locator('.tela')
+    .click({
+      position: {
+        x: caixa.width * 0.44 + 6,
+        y: ((caixa.height - 4) / (await linhas.count())) * 9.5,
+      },
+    });
+  await expect(page).toHaveURL(new RegExp(`${decima}$`));
+});

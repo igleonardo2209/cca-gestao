@@ -1403,7 +1403,9 @@
     "vazio_evolucao": "No students with these filters.",
     "centro": "enrollments",
     "alunos_n": "{{n}} students",
-    "alunos_1": "1 student"
+    "alunos_1": "1 student",
+    "ver_mais": "Show more ({{n}})",
+    "ver_menos": "Show less"
   },
   "riscos": {
     "titulo": "Students at risk",

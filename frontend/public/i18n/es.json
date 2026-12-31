@@ -1403,7 +1403,9 @@
     "vazio_evolucao": "Ningún alumno con estos filtros.",
     "centro": "matrículas",
     "alunos_n": "{{n}} alumnos",
-    "alunos_1": "1 alumno"
+    "alunos_1": "1 alumno",
+    "ver_mais": "Ver más ({{n}})",
+    "ver_menos": "Ver menos"
   },
   "riscos": {
     "titulo": "Alumnos en riesgo",

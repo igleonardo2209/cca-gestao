@@ -5,6 +5,9 @@
 ### Andamento das turmas no livro
 - No dashboard, dá para escolher o livro e o professor e ordenar por quem fez mais ou menos páginas ou em ordem alfabética. "Todos" volta ao padrão.
 
+### Gráficos do dashboard
+- Os gráficos com muitas turmas ou critérios mostram cinco barras, com "Ver mais" para abrir o resto.
+
 ### Voltar para a página anterior
 - Botão com seta acima do título de todas as páginas do sistema: leva à página de onde a pessoa veio. No tutorial e nas Dúvidas frequentes também.
 

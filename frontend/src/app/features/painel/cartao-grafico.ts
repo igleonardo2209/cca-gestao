@@ -82,6 +82,7 @@ const FORMAS: Record<IdGrafico, Forma> = {
           [medida]="t('grafico.medida_' + tipo())"
           [maximo]="maximo()"
           [referencia]="referencia()"
+          [limite]="forma().linha ? Infinity : limite"
         />
       } @else {
         <p class="vazio">{{ t('grafico.vazio_' + tipo()) }}</p>
@@ -128,6 +129,9 @@ export class CartaoGrafico {
   readonly periodo = input.required<Periodo>();
   readonly periodoChange = output<Periodo>();
   protected readonly periodos = PERIODOS;
+  /** Com dezenas de turmas, o cartão tomaria a página inteira. */
+  protected readonly limite = 5;
+  protected readonly Infinity = Infinity;
 
   protected readonly forma = computed(() => FORMAS[this.tipo()]);
   protected readonly titulo = computed(() => {

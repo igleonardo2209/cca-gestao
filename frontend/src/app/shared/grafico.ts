@@ -6,12 +6,16 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { Params, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
 import type { EChartsType } from 'echarts/core';
 import { PreferenciasService } from '../core/preferencias.service';
+import { Icone } from './icone';
 
 export interface PontoGrafico {
   nome: string;
@@ -34,7 +38,7 @@ export interface Referencia {
  */
 @Component({
   selector: 'cca-grafico',
-  imports: [RouterLink, TranslocoDirective],
+  imports: [Icone, MatButtonModule, RouterLink, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <div
@@ -44,6 +48,21 @@ export interface Referencia {
         [attr.aria-label]="t('grafico.descricao', { titulo: titulo() })"
         [style.height.rem]="altura()"
       ></div>
+      @if (sobra(); as n) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="mais"
+          [attr.aria-expanded]="aberto()"
+          (click)="alternar()"
+        >
+          <span class="rotulo"
+            >{{ aberto() ? t('grafico.ver_menos') : t('grafico.ver_mais', { n })
+            }}<span class="so-leitor">: {{ titulo() }}</span
+            ><cca-icone [desenho]="aberto() ? setas.fechar : setas.abrir"
+          /></span>
+        </button>
+      }
       <details>
         <summary>{{ t('grafico.tabela') }}</summary>
         <table>
@@ -92,6 +111,14 @@ export interface Referencia {
       min-width: 0;
       overflow: hidden;
     }
+    .mais {
+      justify-self: center;
+    }
+    .rotulo {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
     summary {
       width: fit-content;
       padding: 8px 0;
@@ -134,13 +161,28 @@ export class Grafico {
   /** Fim do eixo; sem ele, o maior valor. */
   readonly maximo = input<number>();
   readonly referencia = input<Referencia | null>(null);
+  /** Quantas barras aparecem antes do "Ver mais". Sem ele, todas. */
+  readonly limite = input(Infinity);
+
+  protected readonly setas = { abrir: mdiChevronDown, fechar: mdiChevronUp };
+  protected readonly aberto = signal(false);
+  protected readonly sobra = computed(() => Math.max(0, this.pontos().length - this.limite()));
+  private readonly visiveis = computed(() =>
+    this.aberto() ? this.pontos() : this.pontos().slice(0, this.limite()),
+  );
+  /** O mesmo eixo com e sem o resto: as barras não mudam de tamanho ao abrir. */
+  private readonly eixo = computed(
+    () =>
+      this.maximo() ??
+      (this.sobra() ? Math.max(1, ...this.pontos().map((p) => p.valor ?? 0)) : undefined),
+  );
 
   protected readonly altura = computed(() =>
     this.tipo() !== 'barras'
       ? this.tipo() === 'linha'
         ? 15
         : 12
-      : 2.25 * this.pontos().length + (this.referencia() ? 2.5 : 1),
+      : 2.25 * this.visiveis().length + (this.referencia() ? 2.5 : 1),
   );
   private grafico?: EChartsType;
 
@@ -155,9 +197,9 @@ export class Grafico {
     });
     afterRenderEffect(() => {
       const [pontos, tipo, maximo, referencia] = [
-        this.pontos(),
+        this.visiveis(),
         this.tipo(),
-        this.maximo(),
+        this.eixo(),
         this.referencia(),
       ];
       // Tema e tamanho do texto mudam as cores e as letras do desenho.
@@ -177,8 +219,14 @@ export class Grafico {
     });
   }
 
+  protected alternar(): void {
+    this.aberto.update((a) => !a);
+    // Ao fechar uma lista longa, a página encolhe: o gráfico continua à vista.
+    if (!this.aberto())
+      requestAnimationFrame(() => this.tela().nativeElement.scrollIntoView({ block: 'nearest' }));
+  }
   private abrir(indice: number): void {
-    const p = this.pontos()[indice];
+    const p = this.visiveis()[indice];
     if (p?.rota) void this.router.navigate(p.rota, { queryParams: p.filtro });
   }
 }

@@ -1117,3 +1117,10 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Nas páginas, conta o número de páginas, não a porcentagem, porque foi assim que a escola pediu. Para comparar turmas de livros diferentes, escolha o mesmo livro antes: cada livro tem um total.
 - As listas mostram só livros e professores de alguma turma ativa. Quem vê turmas de um professor só, como o próprio professor, não recebe o campo Professor.
 - A escolha vale enquanto o dashboard está aberto.
+
+### D140 — Gráficos de barras do dashboard com "Ver mais"
+
+- Pedido da escola em 31/12/2026: com dezenas de turmas, Alunos por turma, Médias por turma, Desempenho por critério e Ocupação das turmas tomavam a página inteira.
+- Cada um mostra as cinco primeiras barras. "Ver mais", com o número que falta, abre o resto no mesmo cartão, e "Ver menos" fecha. Vale também para um critério ou uma turma a mais que cinco.
+- O eixo é o mesmo aberto e fechado: as barras não mudam de tamanho.
+- "Ver em tabela" continua com todas as linhas.
