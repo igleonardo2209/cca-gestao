@@ -801,6 +801,13 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.seguranca', 'seguranca.backups', 'privacidade.fazer_backup'],
   },
   {
+    id: 'falha_no_sistema',
+    grupo: 'adm',
+    rota: '/falhas',
+    permissao: 'falhas:ver',
+    caminho: ['modulos.falhas', 'falhas.solucao', 'falhas.resolver'],
+  },
+  {
     id: 'trocar_senha',
     grupo: 'conta',
     rota: '/conta',

@@ -205,6 +205,7 @@ export const FORA = [
   'sessoes',
   'acessos',
   'alertas',
+  'falhas',
   'auditoria',
   'codigoPendente',
 ];

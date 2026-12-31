@@ -2,11 +2,14 @@ package br.com.cca.gestao.monitoramento.api;
 
 import br.com.cca.gestao.compartilhado.seguranca.Autenticado;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.monitoramento.aplicacao.Falhas;
+import br.com.cca.gestao.monitoramento.dominio.Causa;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -24,6 +27,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class ErrosDasTelasController {
   private static final Logger LOG = LoggerFactory.getLogger(ErrosDasTelasController.class);
+
+  /** Já anotadas onde aconteceram: a tela só repete a resposta do servidor. */
+  private static final Set<String> DO_SERVIDOR =
+      Set.of("servidor", "antivirus_fora", "backup_falhou");
+
+  private static final String VERSAO_ANTIGA = "VersaoAntiga";
+
+  private final Falhas falhas;
+
+  ErrosDasTelasController(Falhas falhas) {
+    this.falhas = falhas;
+  }
 
   record ErroDaTela(
       @NotNull @Pattern(regexp = "[A-Za-z]{1,40}") String tipo,
@@ -46,5 +61,13 @@ class ErrosDasTelasController {
         quem.cargo(),
         quem.aparelho().nome(),
         e.onde());
+    if (e.codigo() != null && DO_SERVIDOR.contains(e.codigo())) return;
+    Causa causa = e.tipo().equals(VERSAO_ANTIGA) ? Causa.VERSAO_ANTIGA : Causa.TELA;
+    falhas.anotar(
+        causa,
+        causa == Causa.TELA ? e.tela() : "",
+        causa == Causa.TELA ? e.tipo() + e.codigo() + e.onde().stream().findFirst() : "",
+        e.tipo() + (e.codigo() == null ? "" : " " + e.codigo()) + " " + e.onde(),
+        e.correlacao());
   }
 }

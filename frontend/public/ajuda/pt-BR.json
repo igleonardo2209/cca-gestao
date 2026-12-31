@@ -469,6 +469,11 @@
     "dica": "O sistema já faz uma por dia. Use o botão antes de uma mudança grande.",
     "palavras": "backup restaurar salvar dados"
   },
+  "falha_no_sistema": {
+    "pergunta": "O sistema deu erro: onde vejo a solução?",
+    "dica": "Só o administrador vê. Cada falha mostra o que aconteceu e o passo a passo para resolver.",
+    "palavras": "erro falha defeito quebrou travou não funciona bug solução administrador"
+  },
   "trocar_senha": {
     "pergunta": "Como trocar a minha senha?",
     "dica": "Se esqueceu a atual, peça à direção para gerar outra.",

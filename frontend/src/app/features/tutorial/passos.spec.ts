@@ -6,17 +6,15 @@ import { assuntosPara } from './passos';
 
 describe('tutorial', () => {
   const b = bancoDeExemplos();
-  const de = (cargo: Cargo) =>
-    assuntosPara(
-      permissoesDe(
-        b,
-        b.usuarios.find((u) => u.cargo === cargo)!,
-      ),
-      cargo,
-    );
+  // Os exemplos não têm administrador: é a conta da direção com outro cargo.
+  const conta = (cargo: Cargo) =>
+    cargo === 'ADMINISTRADOR'
+      ? { ...b.usuarios.find((u) => u.cargo === 'DIRECAO')!, cargo }
+      : b.usuarios.find((u) => u.cargo === cargo)!;
+  const de = (cargo: Cargo) => assuntosPara(permissoesDe(b, conta(cargo)), cargo);
   const ids = (cargo: Cargo) => de(cargo).map((a) => a.id);
   const textos = (pt as unknown as Record<string, Record<string, string>>)['tutorial'];
-  const cargos: Cargo[] = ['DIRECAO', 'COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
+  const cargos: Cargo[] = ['ADMINISTRADOR', 'DIRECAO', 'COORDENACAO', 'SECRETARIA', 'PROFESSOR'];
 
   it('mostra a cada cargo só o que ele usa', () => {
     expect(ids('PROFESSOR')).toEqual([
@@ -51,14 +49,11 @@ describe('tutorial', () => {
   it('explica as solicitações a todos; atender e o som, só a quem recebe', () => {
     const paradas = (cargo: Cargo) =>
       de(cargo).find((a) => a.id === 'solicitacoes')!.paradas.length;
-    expect(cargos.map(paradas)).toEqual([4, 4, 4, 2]);
+    expect(cargos.map(paradas)).toEqual([4, 4, 4, 4, 2]);
   });
   it('passa por todas as telas do menu que cada cargo tem', () => {
     for (const cargo of cargos) {
-      const acesso = permissoesDe(
-        b,
-        b.usuarios.find((u) => u.cargo === cargo)!,
-      );
+      const acesso = permissoesDe(b, conta(cargo));
       const rotas = de(cargo).flatMap((a) => a.paradas.map((p) => p.rota));
       for (const i of MENU.flatMap((g) => g.itens))
         // O dashboard do professor é explicado em "Dar uma aula".

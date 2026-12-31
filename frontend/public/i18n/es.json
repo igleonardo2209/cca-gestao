@@ -46,7 +46,8 @@
     "gerador": "Generador de documentos",
     "clube": "Conversation Club",
     "thematic": "Thematic Class",
-    "solicitacoes": "Solicitudes"
+    "solicitacoes": "Solicitudes",
+    "falhas": "Fallas del sistema"
   },
   "menu": {
     "principal": "Menú principal",
@@ -283,7 +284,9 @@
     "solicitacao_mudou": "Otra persona ya cambió esta solicitud. Actualice la página.",
     "fechamento_sem_destino": "Este es el último libro de la secuencia. Elige si el grupo continúa en otro libro o si el curso termina.",
     "backup_em_andamento": "Ya hay una copia de seguridad en curso. Espera a que termine.",
-    "backup_falhou": "La copia de seguridad no se completó. Inténtalo de nuevo; si continúa, avisa al responsable técnico."
+    "backup_falhou": "La copia de seguridad no se completó. Inténtalo de nuevo; si continúa, avisa al responsable técnico.",
+    "tela": "Algo salió mal en esta pantalla. Recargue la página e intente de nuevo. Si continúa, avise al administrador.",
+    "falha_resolvida": "Esta falla ya fue marcada como resuelta."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1675,7 +1678,8 @@
     "SOLICITACAO_CONCLUIDA": "Solicitud concluida: {{pedido}}",
     "SOLICITACAO_RECUSADA": "Solicitud rechazada: {{pedido}}",
     "SOLICITACAO_CANCELADA": "{{nome}} canceló: {{pedido}}",
-    "SOLICITACAO_MENSAGEM": "Mensaje de {{nome}}: {{pedido}}"
+    "SOLICITACAO_MENSAGEM": "Mensaje de {{nome}}: {{pedido}}",
+    "FALHA_NO_SISTEMA": "El sistema registró una falla. Vea la solución"
   },
   "usuarios": {
     "descricao": "Quién puede entrar al sistema y con qué cargo.",
@@ -2635,7 +2639,8 @@
     "conta_1": "Pon tu foto. Aparece arriba y en el mural.",
     "conta_2": "Activa la verificación en dos pasos para proteger tu acceso.",
     "conta_3": "Mira en qué dispositivos estás conectado y sal de los que no usas.",
-    "notas_4": "En el año lectivo, sigue el cierre de los grupos: notas finalizadas, resultado de cada alumno y cambio de libro."
+    "notas_4": "En el año lectivo, sigue el cierre de los grupos: notas finalizadas, resultado de cada alumno y cambio de libro.",
+    "administracao_6": "Solo el administrador ve esta página. Cuando algo se rompe en el sistema, la falla aparece aquí con la causa y la solución."
   },
   "busca_geral": {
     "rotulo": "Búsqueda general",
@@ -3363,5 +3368,70 @@
     "p_seunome": "Su nombre, arriba",
     "p_sino": "La campana, arriba",
     "p_aniversarios": "Ver el mes"
+  },
+  "falhas": {
+    "descricao": "Qué se rompió en el sistema, por qué ocurrió y cómo resolverlo. Solo el administrador ve esta página.",
+    "nenhuma": "Ninguna falla abierta. El sistema funciona bien.",
+    "simular": "Simular una falla",
+    "causa": "Qué ocurrió",
+    "solucao": "Cómo resolverlo",
+    "uma_vez": "Ocurrió una vez",
+    "vezes": "Ocurrió {{n}} veces",
+    "ultima": "Última el {{em}}",
+    "voltou": "Volvió a ocurrir",
+    "tela": "Pantalla: {{onde}}",
+    "operacao": "Operación: {{onde}}",
+    "copiar": "Copiar para el soporte",
+    "copiado": "Detalles copiados. Péguelos en el mensaje al soporte.",
+    "nao_copiou": "No fue posible copiar. Abra los detalles técnicos y copie desde allí.",
+    "tecnico": "Detalles técnicos",
+    "resolver": "Marcar como resuelta",
+    "confirmar": "Confirmar solución",
+    "nota": "Qué se hizo",
+    "nota_ajuda": "Opcional. Ayuda si la falla vuelve.",
+    "resolvida": "Falla marcada como resuelta.",
+    "resolvidas": "Resueltas ({{n}})",
+    "resolvida_por": "Resuelta por {{por}} el {{em}}",
+    "abrir_solucao": "Abrir copias",
+    "TELA_titulo": "Una pantalla presentó un defecto",
+    "TELA_causa": "Un botón o una parte de la pantalla dejó de responder. Lo que ya estaba guardado no se pierde.",
+    "TELA_passo_1": "Pida a la persona que recargue la página e intente de nuevo.",
+    "TELA_passo_2": "Si la falla vuelve, toque \"Copiar para el soporte\" y envíelo a quien cuida del sistema, diciendo qué intentaba hacer la persona.",
+    "TELA_passo_3": "Después de la corrección, márquela como resuelta. Si ocurre de nuevo, reaparece aquí.",
+    "VERSAO_ANTIGA_titulo": "Alguien tenía abierta una versión antigua",
+    "VERSAO_ANTIGA_causa": "El sistema se actualizó mientras la persona lo usaba, y la pantalla pedida ya no existe en su versión.",
+    "VERSAO_ANTIGA_passo_1": "Pida a la persona que recargue la página. Eso trae la versión nueva.",
+    "VERSAO_ANTIGA_passo_2": "Si continúa, pida que cierre todas las pestañas del sistema y entre de nuevo.",
+    "VERSAO_ANTIGA_passo_3": "¿Funcionó? Márquela como resuelta.",
+    "SERVIDOR_titulo": "Una operación del servidor falló",
+    "SERVIDOR_causa": "El servidor no pudo terminar un pedido, y la persona vio \"El servidor encontró un error\". Lo que intentaba guardar puede no haberse grabado.",
+    "SERVIDOR_passo_1": "Pida a la persona que verifique si la información se guardó y, si no, que intente una vez más.",
+    "SERVIDOR_passo_2": "Si la falla vuelve, toque \"Copiar para el soporte\" y envíelo a quien cuida del sistema.",
+    "SERVIDOR_passo_3": "Después de la corrección, márquela como resuelta.",
+    "BANCO_titulo": "La base de datos quedó fuera de servicio",
+    "BANCO_causa": "El servidor no pudo comunicarse con la base, donde están todos los datos. Mientras tanto, nadie puede abrir ni guardar nada.",
+    "BANCO_passo_1": "Abra el Dashboard. Si carga, la base ya volvió.",
+    "BANCO_passo_2": "Si no carga, reinicie el servidor desde el panel del alojamiento y espere unos minutos.",
+    "BANCO_passo_3": "Si no vuelve o se repite, cópielo para el soporte y avise con urgencia.",
+    "DISCO_titulo": "Se acabó el espacio del servidor",
+    "DISCO_causa": "No queda lugar para guardar archivos, notas o copias. Nada nuevo se guarda hasta liberar espacio.",
+    "DISCO_passo_1": "Avise al soporte con urgencia y envíe los detalles copiados.",
+    "DISCO_passo_2": "En el panel del alojamiento, vea el uso del disco y aumente el espacio del plan si hace falta.",
+    "DISCO_passo_3": "No borre archivos del servidor sin el soporte: pueden ser fotos, exámenes o copias de la escuela.",
+    "ANTIVIRUS_titulo": "El antivirus dejó de responder",
+    "ANTIVIRUS_causa": "Todo archivo enviado pasa por el antivirus. Sin él, el sistema rechaza fotos, adjuntos y PDF. Lo demás funciona normalmente.",
+    "ANTIVIRUS_passo_1": "Espere unos minutos e intente enviar un archivo pequeño. El antivirus puede estar solo actualizándose.",
+    "ANTIVIRUS_passo_2": "Si sigue rechazando, reinicie el servidor desde el panel del alojamiento.",
+    "ANTIVIRUS_passo_3": "Si no vuelve, cópielo para el soporte.",
+    "BACKUP_titulo": "Una copia de seguridad no terminó",
+    "BACKUP_causa": "La copia falló o quedó sin algún archivo. Los datos en uso no fueron afectados, pero falta una copia reciente.",
+    "BACKUP_passo_1": "Toque \"Abrir copias\" y luego \"Hacer copia ahora\".",
+    "BACKUP_passo_2": "Si aparece como concluida, marque esta falla como resuelta.",
+    "BACKUP_passo_3": "Si falla de nuevo, cópielo para el soporte el mismo día: no conviene quedarse sin copia.",
+    "SOBRECARGA_titulo": "El servidor tardó demasiado",
+    "SOBRECARGA_causa": "Una operación superó el tiempo o faltó memoria. Suele ser demasiado a la vez, como un informe grande en horario de clases.",
+    "SOBRECARGA_passo_1": "Espere unos minutos e intente de nuevo.",
+    "SOBRECARGA_passo_2": "Si es un informe, use los filtros para reducir el período o los grupos.",
+    "SOBRECARGA_passo_3": "Si ocurre con frecuencia, cópielo para el soporte: puede ser hora de ampliar el servidor."
   }
 }

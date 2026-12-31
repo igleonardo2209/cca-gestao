@@ -12,6 +12,7 @@ type Letra = keyof typeof CARGOS;
 
 /**
  * Quem passa em cada operação, com as permissões de fábrica: Direção, Coordenação, Secretaria, Professor e TV.
+ * O administrador passa em todas; as que têm A são só dele.
  * A turma 1 é do professor de exemplo; a 4 e o aluno 5 não são. Operação nova entra aqui e, na Fase 6, no teste do servidor.
  */
 const MATRIZ = `
@@ -41,6 +42,9 @@ GET /anos/{ano}                                  DCSP
 PUT /anos/{ano}                                  D
 POST /arquivos                                   DCSP
 GET /arquivos/1                                  DCSP
+POST /erros                                      DCSPT
+GET /falhas                                      A
+PUT /falhas/1                                    A
 GET /aulas/minhas                                DP
 GET /backups                                     D
 POST /backups                                    D
@@ -277,7 +281,7 @@ POST /usuarios/tv                                D
 const linhas = MATRIZ.trim()
   .split('\n')
   .map((l) => {
-    const [, op, quem] = /^(\w+ \S+)\s+([DCSPT-]+)$/.exec(l)!;
+    const [, op, quem] = /^(\w+ \S+)\s+([DCSPTA-]+)$/.exec(l)!;
     return [op, quem] as const;
   });
 
@@ -287,6 +291,12 @@ function tentar(op: string, conta?: string): string {
     ...{ id: i + 1, turmaId, ciclo: null, data: '2026-01-01', tema: '', provas: [], notas: [] },
     ...{ por: 'Teste', em: '' },
   }));
+  b.falhas = [
+    {
+      ...{ id: 1, chave: 'x', causa: 'TELA', onde: '/alunos', detalhe: '', pedido: null },
+      ...{ vezes: 1, primeira: '2026-01-01', ultima: '2026-01-01', resolvida: null },
+    },
+  ];
   // Do professor para a secretaria.
   const professor = b.usuarios.find((x) => x.email === 'professor@demo.example')!;
   b.solicitacoes = [

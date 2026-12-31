@@ -1,11 +1,14 @@
 import { expect, Page, test } from '@playwright/test';
-import { entrar, entrarCom, hoje, semRecusas } from './apoio';
+import { entrar, entrarCom, fecharTudo, hoje, semRecusas } from './apoio';
 
 /**
  * Abrir, mudar e salvar o que já existe, e desfazer. O que o servidor devolve precisa voltar a ele
  * do mesmo jeito: é onde um campo a mais ou de outro tipo apareceria.
  */
-test.afterEach(() => semRecusas());
+test.afterEach(async ({ browser }) => {
+  semRecusas();
+  await fecharTudo(browser);
+});
 
 const DIAS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira'];
 const dia = [...DIAS, 'Sexta-feira', 'Sábado'][new Date(`${hoje()}T12:00:00`).getDay()];
@@ -361,7 +364,21 @@ test('o erro de uma tela chega ao registro do servidor, sem o texto dele', async
   expect(pedido.postDataJSON()).toMatchObject({ tipo: 'TypeError', tela: '/dashboard' });
   expect(pedido.postData()).not.toMatch(/Lara|529/);
   expect((await pedido.response())!.status()).toBe(204);
+  await expect(page.getByText(/Algo deu errado nesta tela/)).toBeVisible();
   semRecusas('Lara Exemplo');
+  // Aparece para o administrador, com a solução. O servidor guarda em até cinco segundos.
+  const adm = await entrar(browser, 'administrador');
+  await expect(async () => {
+    await adm.goto('/falhas');
+    await expect(adm.getByRole('heading', { name: 'Uma tela apresentou defeito' })).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass({ timeout: 20_000 });
+  await expect(adm.getByText('Tela: Dashboard')).toBeVisible();
+  await botao(adm, 'Marcar como resolvida').click();
+  await adm.getByLabel('O que foi feito').fill('Ensaio');
+  await botao(adm, 'Confirmar solução').click();
+  await expect(adm.getByText('Nenhuma falha em aberto.')).toBeVisible();
 });
 
 test('sistema atualizado com a página aberta: a tela pedida abre mesmo assim', async ({

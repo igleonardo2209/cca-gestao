@@ -520,6 +520,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'falhas',
+        canActivate: [exigePermissao('falhas:ver')],
+        loadComponent: () => import('./features/falhas/falhas').then((m) => m.Falhas),
+      },
+      {
         path: 'seguranca',
         canActivate: [exigePermissao('seguranca:ver')],
         children: [

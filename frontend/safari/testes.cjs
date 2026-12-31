@@ -1040,6 +1040,27 @@ T['segurança: duas etapas, sessões e auditoria'] = async (f) => {
   await f.ok('sessões');
 };
 
+T['falhas do sistema: aviso, solução e resolvida, só para o administrador'] = async (f) => {
+  await f.entrar('Direção');
+  await f.d.executeScript(
+    `const b=JSON.parse(localStorage.CCA_API_SIMULADA);b.usuarios.find(u=>u.cargo==='DIRECAO').cargo='ADMINISTRADOR';localStorage.CCA_API_SIMULADA=JSON.stringify(b)`,
+  );
+  await f.ir('/falhas');
+  await f.achar('texto', /Nenhuma falha em aberto/);
+  await f.ok('sem falhas');
+  await f.tocar('botao', 'Simular uma falha');
+  await f.achar('texto', /Algo deu errado nesta tela/);
+  await f.achar('titulo', 'Uma tela apresentou defeito');
+  // Este erro foi de propósito.
+  await f.d.executeScript('__erros.length = 0');
+  await f.ok('falha aberta');
+  await f.foto('falhas');
+  await f.tocar('botao', 'Marcar como resolvida');
+  await f.escrever('O que foi feito', 'Página recarregada');
+  await f.tocar('botao', 'Confirmar solução');
+  await f.achar('texto', /Nenhuma falha em aberto/);
+};
+
 T['privacidade: imagem, pedido, exportação e restauração'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/alunos/2');

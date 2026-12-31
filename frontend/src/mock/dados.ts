@@ -1,5 +1,6 @@
 import type { MaterialGravado, PedidoLivroGravado } from './gerador';
 import { enderecoTexto } from '../app/shared/modelos-pessoa';
+import type { FalhaGravada } from './falhas';
 import type { AlertaSeguranca } from '../app/features/seguranca/modelos';
 import { proximoId, type AcessoGravado, type DoisFatores, type SessaoGravada } from './acessos';
 import type { AuditoriaGravada } from './auditoria';
@@ -169,6 +170,7 @@ export interface Banco {
   codigoPendente: { email: string; em: string } | null;
   acessos: AcessoGravado[];
   alertas: AlertaSeguranca[];
+  falhas: FalhaGravada[];
   auditoria: AuditoriaGravada[];
   backups: Backup[];
   restauracoes: RestauracaoGravada[];
@@ -345,7 +347,10 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 37) comCriteriosEspanhol(b, Object.keys(PROVAS_ESPACIO), espacio);
   if (b.versao < 38) b.tv.idade ??= true;
   if (b.versao < 39) b.cargos.SECRETARIA.permissoes.push('materiais:pdf');
-  if (b.versao < 40) comNomeDeUsuario(b);
+  if (b.versao < 40) {
+    comNomeDeUsuario(b);
+    b.falhas ??= [];
+  }
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -618,6 +623,7 @@ export const bancoDeExemplos = (): Banco => {
     t.avaliacao = structuredClone(livros.find((l) => l.id === t.livroId)!.ativo);
   const b: Banco = {
     versao: VERSAO_BANCO,
+    falhas: [],
     sessao: null,
     ...segurancaInicial(),
     backups: backupsIniciais(),

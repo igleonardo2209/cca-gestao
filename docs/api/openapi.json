@@ -2213,6 +2213,44 @@
         }
       }
     },
+    "/api/falhas/{id}" : {
+      "put" : {
+        "tags" : [ "monitoramento" ],
+        "description" : "Permissão falhas:ver",
+        "operationId" : "FalhasController.resolver",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.api.FalhasController.Solucao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/eventos/{id}" : {
       "get" : {
         "tags" : [ "calendario" ],
@@ -6651,6 +6689,28 @@
         }
       }
     },
+    "/api/falhas" : {
+      "get" : {
+        "tags" : [ "monitoramento" ],
+        "description" : "Permissão falhas:ver",
+        "operationId" : "FalhasController.todas",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documentos/{id}" : {
       "get" : {
         "tags" : [ "documentos" ],
@@ -10967,6 +11027,75 @@
           }
         },
         "required" : [ "imagem" ]
+      },
+      "br.com.cca.gestao.monitoramento.api.FalhasController.Solucao" : {
+        "type" : "object",
+        "properties" : {
+          "nota" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "nota" ]
+      },
+      "br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "causa" : {
+            "type" : "string",
+            "enum" : [ "TELA", "VERSAO_ANTIGA", "SERVIDOR", "BANCO", "DISCO", "ANTIVIRUS", "BACKUP", "SOBRECARGA" ]
+          },
+          "onde" : {
+            "type" : "string"
+          },
+          "detalhe" : {
+            "type" : "string"
+          },
+          "pedido" : {
+            "type" : "string"
+          },
+          "vezes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "primeira" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ultima" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "aberta" : {
+            "type" : "boolean"
+          },
+          "voltou" : {
+            "type" : "boolean"
+          },
+          "resolvida" : {
+            "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada.Resolvida"
+          }
+        }
+      },
+      "br.com.cca.gestao.monitoramento.dominio.FalhaRegistrada.Resolvida" : {
+        "type" : "object",
+        "properties" : {
+          "por" : {
+            "type" : "string"
+          },
+          "em" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "nota" : {
+            "type" : "string"
+          }
+        }
       },
       "br.com.cca.gestao.calendario.api.CalendarioController.Dados" : {
         "type" : "object",

@@ -469,6 +469,11 @@
     "dica": "El sistema ya hace una por día. Use el botón antes de un cambio grande.",
     "palavras": "backup restaurar datos"
   },
+  "falha_no_sistema": {
+    "pergunta": "El sistema dio error: ¿dónde veo la solución?",
+    "dica": "Solo el administrador lo ve. Cada falla muestra qué ocurrió y los pasos para resolverla.",
+    "palavras": "error falla defecto rompió trabado no funciona bug solución administrador"
+  },
   "trocar_senha": {
     "pergunta": "¿Cómo cambio mi contraseña?",
     "dica": "Si olvidó la actual, pida a la dirección que genere otra.",

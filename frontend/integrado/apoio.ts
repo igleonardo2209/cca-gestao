@@ -1,7 +1,13 @@
 import { Browser, expect, Page } from '@playwright/test';
 
 export type Cargo =
-  'direcao' | 'coordenacao' | 'coordenacao_professor' | 'secretaria' | 'professor' | 'painel';
+  | 'direcao'
+  | 'administrador'
+  | 'coordenacao'
+  | 'coordenacao_professor'
+  | 'secretaria'
+  | 'professor'
+  | 'painel';
 
 /** Cada cargo no próprio navegador, como em computadores diferentes. Pedido recusado é falha. */
 export const entrar = (navegador: Browser, cargo: Cargo): Promise<Page> =>
@@ -29,6 +35,11 @@ export function semRecusas(esperada?: string): void {
   const todas = recusados.splice(0);
   expect(todas.filter((r) => !esperada || !r.includes(esperada))).toEqual([]);
 }
+
+/** O sino de quem ficou de um teste continuaria perguntando durante o seguinte. */
+export const fecharTudo = async (navegador: Browser): Promise<void> => {
+  await Promise.all(navegador.contexts().map((c) => c.close()));
+};
 
 /** Hoje, no horário da escola, no formato do sistema. */
 export const hoje = () =>

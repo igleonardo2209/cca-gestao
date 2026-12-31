@@ -318,6 +318,7 @@ const ASSUNTOS: Regra[] = [
       { rota: '/usuarios', alvo: ['main cca-cabecalho-pagina button'] },
       { rota: '/configuracoes', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/seguranca', alvo: ['main section.cartao:first-of-type'] },
+      { rota: '/falhas', alvo: ['main section.cartao:first-of-type'] },
     ],
   },
   {

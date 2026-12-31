@@ -46,7 +46,8 @@
     "gerador": "Gerador de documentos",
     "clube": "Conversation Club",
     "thematic": "Thematic Class",
-    "solicitacoes": "Solicitações"
+    "solicitacoes": "Solicitações",
+    "falhas": "Falhas do sistema"
   },
   "menu": {
     "principal": "Menu principal",
@@ -283,7 +284,9 @@
     "solicitacao_mudou": "Outra pessoa já mudou esta solicitação. Atualize a página.",
     "fechamento_sem_destino": "Este é o último livro da sequência. Escolha se a turma continua em outro livro ou se o curso termina.",
     "backup_em_andamento": "Já há um backup em andamento. Espere terminar.",
-    "backup_falhou": "O backup não foi concluído. Tente de novo; se continuar, avise o responsável técnico."
+    "backup_falhou": "O backup não foi concluído. Tente de novo; se continuar, avise o responsável técnico.",
+    "tela": "Algo deu errado nesta tela. Recarregue a página e tente de novo. Se continuar, avise o administrador.",
+    "falha_resolvida": "Esta falha já foi marcada como resolvida."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1675,7 +1678,8 @@
     "SOLICITACAO_CONCLUIDA": "Solicitação concluída: {{pedido}}",
     "SOLICITACAO_RECUSADA": "Solicitação recusada: {{pedido}}",
     "SOLICITACAO_CANCELADA": "{{nome}} cancelou: {{pedido}}",
-    "SOLICITACAO_MENSAGEM": "Mensagem de {{nome}}: {{pedido}}"
+    "SOLICITACAO_MENSAGEM": "Mensagem de {{nome}}: {{pedido}}",
+    "FALHA_NO_SISTEMA": "O sistema registrou uma falha. Veja a solução"
   },
   "usuarios": {
     "descricao": "Quem pode entrar no sistema e com qual cargo.",
@@ -2635,7 +2639,8 @@
     "conta_1": "Coloque sua foto. Ela aparece no topo e no mural.",
     "conta_2": "Ligue a verificação em duas etapas para proteger seu acesso.",
     "conta_3": "Veja em quais aparelhos você está conectado e saia dos que não usa.",
-    "notas_4": "No Ano letivo, acompanhe o fechamento das turmas: notas finalizadas, resultado de cada aluno e troca de livro."
+    "notas_4": "No Ano letivo, acompanhe o fechamento das turmas: notas finalizadas, resultado de cada aluno e troca de livro.",
+    "administracao_6": "Só o administrador vê esta página. Quando algo quebra no sistema, a falha aparece aqui com a causa e a solução."
   },
   "busca_geral": {
     "rotulo": "Busca geral",
@@ -3363,5 +3368,70 @@
     "p_seunome": "Seu nome, no topo da tela",
     "p_sino": "O sino, no topo da tela",
     "p_aniversarios": "Ver o mês"
+  },
+  "falhas": {
+    "descricao": "O que quebrou no sistema, por que aconteceu e como resolver. Só o administrador vê esta página.",
+    "nenhuma": "Nenhuma falha em aberto. O sistema está funcionando bem.",
+    "simular": "Simular uma falha",
+    "causa": "O que aconteceu",
+    "solucao": "Como resolver",
+    "uma_vez": "Aconteceu uma vez",
+    "vezes": "Aconteceu {{n}} vezes",
+    "ultima": "Última em {{em}}",
+    "voltou": "Voltou a acontecer",
+    "tela": "Tela: {{onde}}",
+    "operacao": "Operação: {{onde}}",
+    "copiar": "Copiar para o suporte",
+    "copiado": "Detalhes copiados. Cole na mensagem para o suporte.",
+    "nao_copiou": "Não foi possível copiar. Abra os detalhes técnicos e copie de lá.",
+    "tecnico": "Detalhes técnicos",
+    "resolver": "Marcar como resolvida",
+    "confirmar": "Confirmar solução",
+    "nota": "O que foi feito",
+    "nota_ajuda": "Opcional. Ajuda se a falha voltar.",
+    "resolvida": "Falha marcada como resolvida.",
+    "resolvidas": "Resolvidas ({{n}})",
+    "resolvida_por": "Resolvida por {{por}} em {{em}}",
+    "abrir_solucao": "Abrir backups",
+    "TELA_titulo": "Uma tela apresentou defeito",
+    "TELA_causa": "Um botão ou uma parte da tela parou de responder. O que já estava salvo não se perde.",
+    "TELA_passo_1": "Peça para a pessoa recarregar a página e tentar de novo.",
+    "TELA_passo_2": "Se a falha voltar, toque em \"Copiar para o suporte\" e mande para quem cuida do sistema, dizendo o que a pessoa tentava fazer.",
+    "TELA_passo_3": "Depois da correção, marque como resolvida. Se acontecer de novo, ela reaparece aqui.",
+    "VERSAO_ANTIGA_titulo": "Alguém estava com uma versão antiga aberta",
+    "VERSAO_ANTIGA_causa": "O sistema foi atualizado enquanto a pessoa usava, e a tela pedida não existe mais na versão dela.",
+    "VERSAO_ANTIGA_passo_1": "Peça para a pessoa recarregar a página. Isso traz a versão nova.",
+    "VERSAO_ANTIGA_passo_2": "Se continuar, peça para fechar todas as abas do sistema e entrar de novo.",
+    "VERSAO_ANTIGA_passo_3": "Funcionou? Marque como resolvida.",
+    "SERVIDOR_titulo": "Uma operação do servidor falhou",
+    "SERVIDOR_causa": "O servidor não conseguiu terminar um pedido, e a pessoa viu \"O servidor encontrou um erro\". O que ela tentava salvar pode não ter sido gravado.",
+    "SERVIDOR_passo_1": "Peça para a pessoa conferir se a informação foi salva e, se não foi, tentar mais uma vez.",
+    "SERVIDOR_passo_2": "Se a falha voltar, toque em \"Copiar para o suporte\" e mande para quem cuida do sistema.",
+    "SERVIDOR_passo_3": "Depois da correção, marque como resolvida.",
+    "BANCO_titulo": "O banco de dados ficou fora do ar",
+    "BANCO_causa": "O servidor não conseguiu falar com o banco, onde ficam todos os dados. Enquanto isso, ninguém consegue abrir nem salvar nada.",
+    "BANCO_passo_1": "Abra o Dashboard. Se ele carregar, o banco já voltou.",
+    "BANCO_passo_2": "Se não carregar, reinicie o servidor pelo painel da hospedagem e espere alguns minutos.",
+    "BANCO_passo_3": "Se não voltar ou se repetir, copie para o suporte e avise com urgência.",
+    "DISCO_titulo": "O espaço do servidor acabou",
+    "DISCO_causa": "Não há mais lugar para guardar arquivos, notas ou backups. Nada novo é salvo até liberar espaço.",
+    "DISCO_passo_1": "Avise o suporte com urgência e mande os detalhes copiados.",
+    "DISCO_passo_2": "No painel da hospedagem, veja o uso do disco e aumente o espaço do plano, se for preciso.",
+    "DISCO_passo_3": "Não apague arquivos do servidor sem o suporte: podem ser fotos, provas ou backups da escola.",
+    "ANTIVIRUS_titulo": "O antivírus parou de responder",
+    "ANTIVIRUS_causa": "Todo arquivo enviado passa pelo antivírus. Sem ele, o sistema recusa fotos, anexos e PDFs. O resto funciona normalmente.",
+    "ANTIVIRUS_passo_1": "Espere alguns minutos e tente enviar um arquivo pequeno. O antivírus pode estar só se atualizando.",
+    "ANTIVIRUS_passo_2": "Se continuar recusando, reinicie o servidor pelo painel da hospedagem.",
+    "ANTIVIRUS_passo_3": "Se não voltar, copie para o suporte.",
+    "BACKUP_titulo": "Um backup não foi concluído",
+    "BACKUP_causa": "A cópia de segurança falhou ou ficou sem algum arquivo. Os dados em uso não foram afetados, mas falta uma cópia recente.",
+    "BACKUP_passo_1": "Toque em \"Abrir backups\" e depois em \"Fazer backup agora\".",
+    "BACKUP_passo_2": "Se aparecer como concluído, marque esta falha como resolvida.",
+    "BACKUP_passo_3": "Se falhar de novo, copie para o suporte no mesmo dia: não é bom ficar sem cópia.",
+    "SOBRECARGA_titulo": "O servidor demorou demais",
+    "SOBRECARGA_causa": "Uma operação passou do tempo ou faltou memória. Costuma ser muita coisa ao mesmo tempo, como um relatório grande no horário de aula.",
+    "SOBRECARGA_passo_1": "Espere alguns minutos e tente de novo.",
+    "SOBRECARGA_passo_2": "Se for um relatório, use os filtros para diminuir o período ou as turmas.",
+    "SOBRECARGA_passo_3": "Se acontecer com frequência, copie para o suporte: pode ser hora de aumentar o servidor."
   }
 }

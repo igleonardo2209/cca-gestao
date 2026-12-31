@@ -112,4 +112,5 @@ A anonimização é a única limpeza aceita na auditoria e nos documentos emitid
 - O código contra pedidos forjados mudava a cada pedido e recusava envios legítimos feitos ao mesmo tempo. Agora muda na entrada, junto com a sessão (D126).
 - O registro das falhas das telas não leva mensagem, nome, número de cadastro nem endereço completo, e tem formato fechado: o que foge dele é recusado. Um teste confere.
 - O nome de usuário recebe a mesma resposta do e-mail quando está errado, bloqueado ou não existe (D127).
+- As falhas internas ficam em uma página que só o administrador abre, sem mensagem de erro nem dado pessoal (D129).
 - **Acesso total:** direção e administrador (D128). Convém dar a poucas pessoas e ligar a verificação em duas etapas em cada um desses acessos.

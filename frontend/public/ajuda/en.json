@@ -469,6 +469,11 @@
     "dica": "The system already makes one a day. Use the button before a big change.",
     "palavras": "restore copy data"
   },
+  "falha_no_sistema": {
+    "pergunta": "The system showed an error: where is the solution?",
+    "dica": "Only the administrator sees it. Each failure shows what happened and the steps to solve it.",
+    "palavras": "error failure defect broke stuck not working bug solution administrator"
+  },
   "trocar_senha": {
     "pergunta": "How do I change my password?",
     "dica": "If you forgot the current one, ask management for a new one.",

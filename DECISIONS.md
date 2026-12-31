@@ -1021,3 +1021,14 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O que continua valendo para ele não é falta de permissão, é proteção de todos: ninguém vê a senha de outra pessoa, ninguém altera a auditoria, ninguém desativa o próprio acesso, e sempre resta alguém com acesso total (direção ou administrador).
 - É um cargo de acesso. Na ficha da equipe, a pessoa continua com o cargo que tem na escola.
 - O link de teste tem um acesso próprio, "Administrador CCA". Não existe na versão oficial.
+
+### D129 — Falhas do sistema, só para o administrador
+- Pedido da escola em 31/12/2026: o erro interno aparece para o administrador em uma página própria, com a solução, e quem estava usando recebe um aviso.
+- **Quem estava usando:** "Algo deu errado nesta tela. Recarregue a página e tente de novo. Se continuar, avise o administrador."
+- **Página "Falhas do sistema"**, no menu: o que aconteceu, onde, quantas vezes e três passos para resolver. Oito causas: tela, versão antiga, servidor, banco, espaço em disco, antivírus, backup e demora. "Copiar para o suporte" leva os detalhes técnicos.
+- **Só o administrador:** `falhas:ver` não está na lista de permissões dos cargos, e nem a direção a recebe. O servidor confere. É a única diferença de acesso entre os dois, além das duas de D128. Sem ninguém no cargo, as falhas são guardadas, mas ninguém é avisado.
+- Falhas iguais viram uma só, com a contagem. A resolvida sai da lista e volta sozinha se acontecer de novo. O aviso no sino é um só até tudo ser resolvido.
+- Nunca se guarda a mensagem do erro, que pode citar nome ou CPF: só o tipo, a tela ou operação sem números e a posição no código.
+- A falha espera na memória e é gravada em até cinco segundos. Se o banco estiver fora do ar, é gravada quando ele voltar; se o servidor for reiniciado antes, fica só no registro dele.
+- Some sozinha 180 dias depois da última vez.
+- O botão "Simular uma falha" existe só na demonstração.

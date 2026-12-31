@@ -49,6 +49,7 @@ import {
 import { auditar, auditarConsulta, fotografar } from './auditoria';
 import { rotasAnotacoes } from './anotacoes';
 import { rotasBusca } from './busca';
+import { rotasFalhas } from './falhas';
 import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
@@ -77,7 +78,8 @@ const CONTAS_DEMO = [
   'ccapainelrecep',
 ];
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
-const DA_TV = /^(GET \/api\/(sessao|tv(\/fotos\/\w+\/\d+)?)|DELETE \/api\/sessao)$/;
+const DA_TV =
+  /^(GET \/api\/(sessao|tv(\/fotos\/\w+\/\d+)?)|DELETE \/api\/sessao|POST \/api\/erros)$/;
 
 /** Os testes de tela usam pessoas e turmas fictícias (`1`) ou só o cadastro da escola (`escola`). */
 const inicio = () => localStorage.getItem('CCA_EXEMPLOS');
@@ -222,6 +224,7 @@ function atenderPessoa(
     rotasCalendario(b, metodo, url, corpo, exigir, u) ??
     rotasPlanejamento(b, metodo, url, corpo, exigir, u) ??
     rotasFrequencia(b, metodo, url, corpo, exigir, u) ??
+    rotasFalhas(b, metodo, url, corpo, exigir, u) ??
     rotasBackups(b, metodo, url, corpo, exigir, u) ??
     rotasLgpd(b, metodo, url, corpo, exigir, u) ??
     rotasSeguranca(b, metodo, url, corpo, exigir, u) ??

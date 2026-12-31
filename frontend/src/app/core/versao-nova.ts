@@ -6,6 +6,9 @@ const ESPERA = 30_000;
 /** As mensagens do Chrome, do Safari e do Firefox para um pedaço do sistema que não veio. */
 const NAO_VEIO = /dynamically imported module|importing a module script/i;
 
+export const pedacoNaoVeio = (e: unknown): boolean =>
+  e instanceof Error && NAO_VEIO.test(e.message);
+
 let recarregando = false;
 /** A falha já está resolvida: a página nova vem a caminho. */
 export const versaoNovaACaminho = (): boolean => recarregando;
@@ -19,8 +22,7 @@ export function abrirVersaoNova(
   ir = (url: string) => location.assign(url),
   agora = Date.now(),
 ): boolean {
-  if (!(e.error instanceof Error) || !NAO_VEIO.test(e.error.message) || !navigator.onLine)
-    return false;
+  if (!pedacoNaoVeio(e.error) || !navigator.onLine) return false;
   if (agora - Number(sessionStorage.getItem(CHAVE) ?? 0) < ESPERA) return false;
   sessionStorage.setItem(CHAVE, String(agora));
   recarregando = true;

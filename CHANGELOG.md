@@ -2,6 +2,10 @@
 
 ## Não publicado
 
+### Falhas do sistema
+- Quando algo quebra em uma tela, a pessoa recebe um aviso do que fazer. Antes, o botão só parecia não responder.
+- Página nova no menu do Administrador, com cada falha, a causa e a solução passo a passo. Só ele vê.
+
 ### Usuários e permissões
 - Cargo novo, Administrador, com acesso a tudo.
 - Cada acesso pode ter um nome de usuário. A pessoa entra com ele ou com o e-mail, na mesma tela e com a mesma senha.
@@ -23,7 +27,7 @@
 - As folhas de notas de uma turma usam a pontuação com que ela começou o livro, a mesma do boletim. Mudar um critério no livro não altera a folha das turmas em andamento.
 
 ### Dúvidas frequentes
-- Página nova no menu com o caminho de cada tarefa, passo a passo, como "Alunos › Selecione o aluno › Boletim escolar". São 101 dúvidas, de todos os módulos, em 12 assuntos.
+- Página nova no menu com o caminho de cada tarefa, passo a passo, como "Alunos › Selecione o aluno › Boletim escolar". São 102 dúvidas, de todos os módulos, em 12 assuntos.
 - Dá para escrever o que se quer fazer, como "como lançar notas". Cada dúvida tem um botão que leva à tela.
 - Cada pessoa vê só as dúvidas do que o cargo dela permite. Em português, inglês e espanhol.
 

@@ -221,10 +221,12 @@ describe('administrador', () => {
     chamar('POST', 'sessao', { email: 'adm.cca', senha: 'demo-cca-2027' });
   });
 
-  it('tem as mesmas permissões da direção', () => {
+  it('tem as permissões da direção e, só ele, as falhas do sistema', () => {
     const dele = chamar<Sessao>('GET', 'sessao').permissoes;
     entrar('direcao');
-    expect(dele).toEqual(chamar<Sessao>('GET', 'sessao').permissoes);
+    const direcao = chamar<Sessao>('GET', 'sessao').permissoes;
+    expect(dele).toEqual({ ...direcao, 'falhas:ver': 'TODOS' });
+    expect(direcao).not.toHaveProperty('falhas:ver');
   });
 
   it('pode mudar o acesso da direção, mas o último com acesso total não sai', () => {

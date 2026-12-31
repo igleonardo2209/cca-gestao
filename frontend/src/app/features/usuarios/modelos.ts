@@ -199,6 +199,9 @@ export const cabe = (p: Permissao, cargo: CargoEditavel, r: RegraCargo): boolean
   !(p.todasTurmas && r.alcance !== 'TODOS') &&
   (!p.requer || r.permissoes.includes(p.requer));
 
+/** Só do administrador: nem a direção a recebe, e por isso não está no catálogo. */
+export const VER_FALHAS = 'falhas:ver';
+
 /** Do cadastro do cargo para o que a sessão usa: permissão → alcance. */
 export function expandir(cargo: Cargo, regra?: RegraCargo): Record<string, Escopo> {
   // A TV fica ligada na recepção, sem ninguém por perto: só mostra a tela dela.
@@ -212,6 +215,7 @@ export function expandir(cargo: Cargo, regra?: RegraCargo): Record<string, Escop
       p.codigo,
       soNasProprias(p.codigo, cargo) ? 'PROPRIAS_TURMAS' : p.porTurma ? alcance : 'TODOS',
     ]),
+    ...(cargo === 'ADMINISTRADOR' ? [[VER_FALHAS, 'TODOS']] : []),
   ]);
 }
 

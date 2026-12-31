@@ -19,6 +19,9 @@ public final class Permissoes {
   /** Única permissão da TV. Não está no catálogo: ninguém a recebe nem a perde. */
   public static final String TELA_DA_TV = "tv:exibir";
 
+  /** Só do administrador: nem a direção a recebe. Também fica fora do catálogo (D129). */
+  public static final String FALHAS = "falhas:ver";
+
   /** O que é de quem dá a aula: a coordenação que dá aula só faz nas próprias turmas (D75). */
   private static final Set<String> DE_QUEM_DA_AULA =
       Set.of("chamada:registrar", "faltas:justificar", "planejamento:editar");
@@ -103,6 +106,7 @@ public final class Permissoes {
     for (Permissao p : CATALOGO)
       if (cargo.total() || dadas.contains(p.codigo()))
         todas.put(p.codigo(), alcanceDe(p, cargo, alcance));
+    if (cargo == Cargo.ADMINISTRADOR) todas.put(FALHAS, Alcance.TODOS);
     return todas;
   }
 

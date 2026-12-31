@@ -46,7 +46,8 @@
     "gerador": "Document generator",
     "clube": "Conversation Club",
     "thematic": "Thematic Class",
-    "solicitacoes": "Requests"
+    "solicitacoes": "Requests",
+    "falhas": "System failures"
   },
   "menu": {
     "principal": "Main menu",
@@ -283,7 +284,9 @@
     "solicitacao_mudou": "Someone else already changed this request. Refresh the page.",
     "fechamento_sem_destino": "This is the last book in the sequence. Choose whether the class continues in another book or the course ends.",
     "backup_em_andamento": "A backup is already running. Wait for it to finish.",
-    "backup_falhou": "The backup was not completed. Try again; if it keeps failing, tell the technical owner."
+    "backup_falhou": "The backup was not completed. Try again; if it keeps failing, tell the technical owner.",
+    "tela": "Something went wrong on this screen. Reload the page and try again. If it continues, tell the administrator.",
+    "falha_resolvida": "This failure was already marked as solved."
   },
   "tabela": {
     "buscar": "Search",
@@ -1675,7 +1678,8 @@
     "SOLICITACAO_CONCLUIDA": "Request completed: {{pedido}}",
     "SOLICITACAO_RECUSADA": "Request declined: {{pedido}}",
     "SOLICITACAO_CANCELADA": "{{nome}} cancelled: {{pedido}}",
-    "SOLICITACAO_MENSAGEM": "Message from {{nome}}: {{pedido}}"
+    "SOLICITACAO_MENSAGEM": "Message from {{nome}}: {{pedido}}",
+    "FALHA_NO_SISTEMA": "The system recorded a failure. See the solution"
   },
   "usuarios": {
     "descricao": "Who can sign in and with which role.",
@@ -2635,7 +2639,8 @@
     "conta_1": "Add your photo. It appears at the top and on the photo board.",
     "conta_2": "Turn on two-step verification to protect your access.",
     "conta_3": "See which devices you are signed in on and sign out of those you do not use.",
-    "notas_4": "In the school year, follow how classes are closed: final grades, each student result and the move to the next book."
+    "notas_4": "In the school year, follow how classes are closed: final grades, each student result and the move to the next book.",
+    "administracao_6": "Only the administrator sees this page. When something breaks in the system, the failure appears here with its cause and solution."
   },
   "busca_geral": {
     "rotulo": "General search",
@@ -3363,5 +3368,70 @@
     "p_seunome": "Your name, at the top",
     "p_sino": "The bell, at the top",
     "p_aniversarios": "See the month"
+  },
+  "falhas": {
+    "descricao": "What broke in the system, why it happened and how to solve it. Only the administrator sees this page.",
+    "nenhuma": "No open failures. The system is working well.",
+    "simular": "Simulate a failure",
+    "causa": "What happened",
+    "solucao": "How to solve it",
+    "uma_vez": "Happened once",
+    "vezes": "Happened {{n}} times",
+    "ultima": "Last on {{em}}",
+    "voltou": "Happened again",
+    "tela": "Screen: {{onde}}",
+    "operacao": "Operation: {{onde}}",
+    "copiar": "Copy for support",
+    "copiado": "Details copied. Paste them in your message to support.",
+    "nao_copiou": "Could not copy. Open the technical details and copy from there.",
+    "tecnico": "Technical details",
+    "resolver": "Mark as solved",
+    "confirmar": "Confirm solution",
+    "nota": "What was done",
+    "nota_ajuda": "Optional. Helps if the failure comes back.",
+    "resolvida": "Failure marked as solved.",
+    "resolvidas": "Solved ({{n}})",
+    "resolvida_por": "Solved by {{por}} on {{em}}",
+    "abrir_solucao": "Open backups",
+    "TELA_titulo": "A screen had a defect",
+    "TELA_causa": "A button or part of the screen stopped responding. What was already saved is not lost.",
+    "TELA_passo_1": "Ask the person to reload the page and try again.",
+    "TELA_passo_2": "If the failure comes back, tap \"Copy for support\" and send it to whoever maintains the system, saying what the person was trying to do.",
+    "TELA_passo_3": "After the fix, mark it as solved. If it happens again, it reappears here.",
+    "VERSAO_ANTIGA_titulo": "Someone had an old version open",
+    "VERSAO_ANTIGA_causa": "The system was updated while the person was using it, and the requested screen no longer exists in their version.",
+    "VERSAO_ANTIGA_passo_1": "Ask the person to reload the page. This brings the new version.",
+    "VERSAO_ANTIGA_passo_2": "If it continues, ask them to close every tab of the system and sign in again.",
+    "VERSAO_ANTIGA_passo_3": "Did it work? Mark it as solved.",
+    "SERVIDOR_titulo": "A server operation failed",
+    "SERVIDOR_causa": "The server could not finish a request, and the person saw \"The server found an error\". What they were trying to save may not have been stored.",
+    "SERVIDOR_passo_1": "Ask the person to check whether the information was saved and, if not, to try once more.",
+    "SERVIDOR_passo_2": "If the failure comes back, tap \"Copy for support\" and send it to whoever maintains the system.",
+    "SERVIDOR_passo_3": "After the fix, mark it as solved.",
+    "BANCO_titulo": "The database went offline",
+    "BANCO_causa": "The server could not reach the database, where all data is kept. Meanwhile, nobody can open or save anything.",
+    "BANCO_passo_1": "Open the Dashboard. If it loads, the database is back.",
+    "BANCO_passo_2": "If it does not load, restart the server from the hosting panel and wait a few minutes.",
+    "BANCO_passo_3": "If it does not come back or repeats, copy it for support and tell them it is urgent.",
+    "DISCO_titulo": "The server ran out of space",
+    "DISCO_causa": "There is no room left for files, grades or backups. Nothing new is saved until space is freed.",
+    "DISCO_passo_1": "Tell support urgently and send the copied details.",
+    "DISCO_passo_2": "In the hosting panel, check disk usage and increase the plan space if needed.",
+    "DISCO_passo_3": "Do not delete server files without support: they may be photos, exams or backups of the school.",
+    "ANTIVIRUS_titulo": "The antivirus stopped responding",
+    "ANTIVIRUS_causa": "Every uploaded file goes through the antivirus. Without it, the system refuses photos, attachments and PDFs. Everything else works normally.",
+    "ANTIVIRUS_passo_1": "Wait a few minutes and try uploading a small file. The antivirus may just be updating.",
+    "ANTIVIRUS_passo_2": "If it still refuses, restart the server from the hosting panel.",
+    "ANTIVIRUS_passo_3": "If it does not come back, copy it for support.",
+    "BACKUP_titulo": "A backup was not completed",
+    "BACKUP_causa": "The backup failed or is missing a file. The data in use was not affected, but there is no recent copy.",
+    "BACKUP_passo_1": "Tap \"Open backups\" and then \"Back up now\".",
+    "BACKUP_passo_2": "If it appears as completed, mark this failure as solved.",
+    "BACKUP_passo_3": "If it fails again, copy it for support on the same day: it is not good to be without a copy.",
+    "SOBRECARGA_titulo": "The server took too long",
+    "SOBRECARGA_causa": "An operation timed out or ran out of memory. It is usually too much at once, such as a large report during class hours.",
+    "SOBRECARGA_passo_1": "Wait a few minutes and try again.",
+    "SOBRECARGA_passo_2": "If it is a report, use the filters to reduce the period or the classes.",
+    "SOBRECARGA_passo_3": "If it happens often, copy it for support: it may be time for a larger server."
   }
 }

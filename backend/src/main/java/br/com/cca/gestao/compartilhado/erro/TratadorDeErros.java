@@ -1,7 +1,10 @@
 package br.com.cca.gestao.compartilhado.erro;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatusCode;
@@ -14,14 +17,22 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.HandlerMapping;
 
 /** Toda falha vira {@link Problema}. O detalhe técnico fica no registro, nunca na resposta. */
 @RestControllerAdvice
 class TratadorDeErros {
   private static final Logger LOG = LoggerFactory.getLogger(TratadorDeErros.class);
 
+  private final ApplicationEventPublisher eventos;
+
+  TratadorDeErros(ApplicationEventPublisher eventos) {
+    this.eventos = eventos;
+  }
+
   @ExceptionHandler
-  ResponseEntity<Problema> prevista(Falha f) {
+  ResponseEntity<Problema> prevista(Falha f, HttpServletRequest pedido) {
+    if (f.status() >= 500) avisar(f, pedido);
     return responder(Problema.de(f.status(), f.codigo(), f.dados()));
   }
 
@@ -50,11 +61,23 @@ class TratadorDeErros {
   void saiu(AsyncRequestNotUsableException e) {}
 
   @ExceptionHandler
-  ResponseEntity<Problema> outra(Exception e) {
+  ResponseEntity<Problema> outra(Exception e, HttpServletRequest pedido) {
     HttpStatusCode status =
         e instanceof ErrorResponse r ? r.getStatusCode() : HttpStatusCode.valueOf(500);
-    if (status.is5xxServerError()) LOG.error("Falha inesperada: {}", Rastro.de(e));
+    if (status.is5xxServerError()) {
+      LOG.error("Falha inesperada: {}", Rastro.de(e));
+      avisar(e, pedido);
+    }
     return responder(Problema.de(status.value(), codigo(status.value()), null));
+  }
+
+  private void avisar(Exception e, HttpServletRequest pedido) {
+    Object rota = pedido.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+    eventos.publishEvent(
+        new FalhaInterna(
+            e,
+            pedido.getMethod() + " " + (rota == null ? "/" : rota),
+            MDC.get(Problema.CORRELACAO)));
   }
 
   static String codigo(int status) {

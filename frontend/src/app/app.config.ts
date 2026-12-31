@@ -14,9 +14,10 @@ import {
 import { provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
 import { ambiente } from './config/ambiente';
-import { errosInterceptor, RegistroDeErros } from './core/erros';
+import { errosInterceptor } from './core/erros';
 import { IdiomaLoader } from './core/idioma.loader';
 import { PreferenciasService } from './core/preferencias.service';
+import { RegistroDeErros } from './core/registro-de-erros';
 import { abrirVersaoNova } from './core/versao-nova';
 
 export const appConfig: ApplicationConfig = {

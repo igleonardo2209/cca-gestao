@@ -1,10 +1,9 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { ErrorHandler, inject, Injectable, Injector } from '@angular/core';
+import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
-import { ambiente } from '../config/ambiente';
 import { Problema } from './modelos';
 import { SessaoService } from './sessao.service';
-import { versaoNovaACaminho } from './versao-nova';
+import { pedacoNaoVeio } from './versao-nova';
 
 const POR_STATUS: Record<number, string> = {
   0: 'rede',
@@ -61,6 +60,7 @@ export function resumoDoErro(erro: unknown): ResumoDoErro {
     const { codigo, correlacao } = paraErroApi(causa).problema;
     return { tipo: 'api', codigo, correlacao, onde: [] };
   }
+  if (pedacoNaoVeio(causa)) return { tipo: 'VersaoAntiga', onde: [] };
   if (!(causa instanceof Error)) return { tipo: typeof causa, onde: [] };
   const onde = causa.stack?.match(/[\w-]{1,60}\.js:\d{1,7}:\d{1,7}/g) ?? [];
   return {
@@ -76,33 +76,3 @@ export const telaSemNumeros = (caminho: string): string =>
     .map((p) => (/^[a-z-]{0,30}$/.test(p) ? p : 'n'))
     .join('/')
     .slice(0, 80);
-
-/** Último recurso: registra o que ninguém tratou e avisa o servidor. */
-@Injectable()
-export class RegistroDeErros implements ErrorHandler {
-  private readonly injetor = inject(Injector);
-  private readonly enviados = new Set<string>();
-
-  handleError(erro: unknown): void {
-    console.error('[cca]', ambiente.demonstracao ? erro : resumoDoErro(erro));
-    if (!ambiente.demonstracao && !versaoNovaACaminho()) this.enviar(resumoDoErro(erro));
-  }
-
-  /** Cada falha vai uma vez, e no máximo dez por abertura do sistema: uma que se repete não inunda. */
-  private enviar(resumo: ResumoDoErro): void {
-    const corpo = { ...resumo, tela: telaSemNumeros(location.pathname) };
-    const chave = JSON.stringify({ ...corpo, correlacao: null });
-    if (this.enviados.size >= 10 || this.enviados.has(chave)) return;
-    // Os serviços são pedidos só agora: eles também podem falhar ao nascer.
-    try {
-      if (!this.injetor.get(SessaoService).atual()) return;
-      this.enviados.add(chave);
-      this.injetor
-        .get(HttpClient)
-        .post('/api/erros', corpo)
-        .subscribe({ error: () => undefined });
-    } catch {
-      // Sem o servidor, fica o registro do navegador.
-    }
-  }
-}
