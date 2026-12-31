@@ -123,6 +123,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Nota do critério, total, recuperação e média do livro | `calculo-notas.ts` (contas puras, sem tela nem banco) | D09 |
 | Nota de workbook pelas tarefas: fez 1, em parte ½, não fez 0, sem conferir fica fora | `calculo-notas.ts`, `notaDasTarefas` | D60 |
 | Vale a maior nota entre a prova e as recuperações | `notas.ts` | D09 |
+| Quem é formando ou formado | `features/materiais/modelos.ts`, `ultimoDoCurso`; `turmas.ts`, `formaturaDe`. No servidor, `LivroResumo.ultimoDoCurso` e `LeituraDeTurmas.formatura` | D134 |
 | Percentual de frequência e alerta | `frequencia.ts`; o limite de 70% fica em Configurações | |
 | Falta justificada pode ser reposta e vira presença | `reposicoes.ts` | D66 |
 | A turma é permanente e guarda um ciclo por livro | `turmas.ts`; `regras-turma.ts`, `ciclosDe` | |

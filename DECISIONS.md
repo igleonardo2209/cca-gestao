@@ -1076,3 +1076,13 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Nada é gravado. Recarregar a página encerra a contagem.
 - Vai para a tela cheia a contagem, e não a página. No Safari, a página em tela cheia cobria a contagem, que corria escondida. O teste no motor do iPhone pegou isso antes de publicar.
 - No iPhone o navegador não abre em tela cheia: a contagem ocupa a página inteira. Falta ouvir o alarme em aparelhos de verdade.
+
+### D134 — Formandos e formados
+
+- Pedido da escola em 31/12/2026: filtro na própria tela de Alunos e na de Turmas. Ninguém marca nada à mão.
+- **Formando:** aluno ativo cursando o último livro da sequência, o que não tem seguinte. Hoje, Passages 2 e Espacio Joven B1.2. **Formado:** quem concluiu esse livro com aprovação.
+- **Turma formanda:** ativa, no último livro. **Turma formada:** encerrada depois de fechar um livro sem seguinte, com alguém aprovado. Encerrar sem resultado, ou em um livro com seguinte, não conta.
+- O último livro infantil não faz formandos, porque a turma pode seguir para outra coleção (D113). Se a direção encerra o curso ali, os aprovados ficam como formados.
+- "Livro a definir" não conta.
+- Com o filtro de idioma, vale o mesmo idioma: quem se forma em inglês não aparece como formando em espanhol.
+- O formado que começa outro livro no mesmo idioma volta a ser aluno em curso e sai de Formados. O resultado antigo continua no histórico.

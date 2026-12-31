@@ -150,6 +150,7 @@ class FechamentoTest extends ComNotas {
   @Test
   void oUltimoLivroEncerraATurma() {
     livro(6, 1);
+    assertThat(formatura()).isEqualTo("FORMANDA");
     completar(p, turma, ana, "45", "20", "8", "8", "4");
     completar(p, turma, beto, "19.99", "25", "10", "10", "5");
     var f = fechar(turma).corpo();
@@ -159,15 +160,37 @@ class FechamentoTest extends ComNotas {
     assertThat(contar("percurso WHERE situacao = 'CONCLUIDO' AND aluno_id = ?", ana)).isEqualTo(1);
     assertThat(contar("percurso WHERE situacao = 'EM_CURSO' AND aluno_id = ?", beto)).isEqualTo(1);
     assertThat(naTurma(ana) || naTurma(beto)).isFalse();
+    assertThat(formatura()).isEqualTo("FORMADA");
+    // Reaberto, o resultado deixa de valer até a nova confirmação.
+    assertThat(reabrir(c, turma).status()).isEqualTo(200);
+    assertThat(formatura()).isEqualTo("");
   }
 
   @Test
   void noUltimoInfantilADirecaoPodeEncerrar() {
     noGuessWhat();
+    // Do infantil a turma ainda pode seguir para outra coleção.
+    assertThat(formatura()).isEqualTo("");
     assertThat(contar("turma WHERE situacao = 'ATIVA'")).isEqualTo(1);
     assertThat(codigo(confirmar("encerrar", true))).isEqualTo("aceitou");
     assertThat(contar("turma WHERE situacao = 'ENCERRADA'")).isEqualTo(1);
     assertThat(contar("percurso WHERE situacao = 'CONCLUIDO' AND aluno_id = ?", ana)).isEqualTo(1);
+    assertThat(formatura()).isEqualTo("FORMADA");
+  }
+
+  @Test
+  void turmaEncerradaSemResultadoNaoSeFormou() {
+    livro(6, 1);
+    dono.sql("UPDATE turma SET situacao = 'ENCERRADA' WHERE id = ?").param(turma).update();
+    assertThat(formatura()).isEmpty();
+  }
+
+  /** Como a turma aparece na lista; vazio quando não é formanda nem formada. */
+  private String formatura() {
+    for (var t : d.get("/api/turmas").corpo())
+      if (t.path("id").asString().equals(String.valueOf(turma)))
+        return t.path("formatura").asString("");
+    throw new AssertionError("turma fora da lista");
   }
 
   /** Guess What III, o último da coleção, pronto para a direção: Ana aprovada, Beto não. */

@@ -334,6 +334,13 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.alunos', 'responsaveis.titulo'],
   },
   {
+    id: 'formandos',
+    grupo: 'alunos',
+    rota: '/alunos',
+    permissao: 'alunos:ver',
+    caminho: ['modulos.alunos', 'formatura.titulo', 'formatura.formandos'],
+  },
+  {
     id: 'aluno_saiu',
     grupo: 'alunos',
     rota: '/alunos',

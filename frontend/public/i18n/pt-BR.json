@@ -3487,5 +3487,12 @@
     "tela_cheia": "Tela cheia",
     "fechar": "Fechar",
     "termina": "Termina às {{hora}}"
+  },
+  "formatura": {
+    "titulo": "Formatura",
+    "formandos": "Formandos",
+    "formados": "Formados",
+    "formandas": "Formandas",
+    "formadas": "Formadas"
   }
 }

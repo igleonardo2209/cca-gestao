@@ -357,3 +357,51 @@ test('as buscas mostram só nomes que começam com as letras digitadas', async (
   await page.getByRole('combobox', { name: 'Busca geral' }).fill('ca');
   await expect(page.getByRole('option').locator('strong')).toHaveText(['Camila Teixeira']);
 });
+
+test('formandos e formados: na lista de alunos e na de turmas', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  // Turma 1 no último livro; um aluno dela já concluiu o curso.
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    const turma = b.turmas.find((t: { id: number }) => t.id === 1);
+    turma.livroId = 6;
+    const ids = turma.vinculos
+      .filter((v: { fim: string | null }) => !v.fim)
+      .map((v: { alunoId: number }) => v.alunoId);
+    for (const a of b.alunos)
+      for (const p of a.percursos) {
+        if (p.idioma !== 'Inglês') continue;
+        Object.assign(p, { livroId: ids.includes(a.id) ? 6 : 1, situacao: 'EM_CURSO' });
+        if (a.nome === 'Gabriela Souto') p.situacao = 'CONCLUIDO';
+      }
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
+  await page.goto('/alunos');
+  const alunos = page.locator('cca-cartao-aluno');
+  await page.getByLabel('Formatura').selectOption('Formandos');
+  await expect(alunos).toHaveCount(3);
+  await expect(alunos.filter({ hasText: 'Passages 2' })).toHaveCount(3);
+  await expect(alunos.filter({ hasText: 'Gabriela Souto' })).toHaveCount(0);
+  await semProblemas(page);
+  // Os dois filtros olham o mesmo idioma: quem se forma em inglês não é formando em espanhol.
+  await page.getByLabel('Idioma', { exact: false }).last().selectOption('Espanhol');
+  await expect(alunos).toHaveCount(0);
+  await page.getByLabel('Idioma', { exact: false }).last().selectOption('Todos');
+  await page.getByLabel('Formatura').selectOption('Formados');
+  await expect(alunos).toHaveCount(1);
+  await expect(alunos).toContainText('Gabriela Souto');
+
+  await page.goto('/turmas');
+  const turmas = page.locator('cca-cartao-turma');
+  await page.getByLabel('Formatura').selectOption('Formandas');
+  await expect(turmas).toHaveCount(1);
+  await expect(turmas).toContainText('Colômbia');
+  await semProblemas(page);
+  // As formadas já encerraram: a situação muda junto, e volta ao tirar o filtro.
+  await page.getByLabel('Formatura').selectOption('Formadas');
+  await expect(page.getByLabel('Situação')).toHaveValue('ENCERRADA');
+  await expect(turmas).toHaveCount(0);
+  await page.getByLabel('Formatura').selectOption('Todas');
+  await expect(page.getByLabel('Situação')).toHaveValue('ATIVA');
+  await expect(turmas.first()).toBeVisible();
+});

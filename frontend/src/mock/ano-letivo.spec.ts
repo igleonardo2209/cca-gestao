@@ -2,7 +2,8 @@ import { Aluno } from '../app/features/alunos/modelos';
 import { AnoLetivo, DetalheAno, Fechamento } from '../app/features/ano-letivo/modelos';
 import { Boletim, Lancamento, NotasDaTurma, PainelNotas } from '../app/features/avaliacoes/modelos';
 import { Aula, MinhasAulas } from '../app/features/frequencia/modelos';
-import { Turma } from '../app/features/turmas/modelos';
+import { Livro, ultimoDoCurso } from '../app/features/materiais/modelos';
+import { Turma, TurmaResumo } from '../app/features/turmas/modelos';
 import { responder } from './api-simulada';
 import { Banco, bancoDeExemplos } from './dados';
 import { provasDe } from './regras-turma';
@@ -213,6 +214,43 @@ describe('fechamento do livro', () => {
     expect(livroDo(1).situacao).toBe('CONCLUIDO');
     chamar('POST', 'alunos/1/idiomas', { idioma: 'Inglês', livroId: 5, teste: null });
     expect(livroDo(1)).toMatchObject({ livroId: 5, situacao: 'EM_CURSO' });
+  });
+
+  const formatura = () => chamar<TurmaResumo[]>('GET', 'turmas').find((t) => t.id === 1)!.formatura;
+
+  it('a turma é formanda no último livro e formada quando ele fecha com aprovados', () => {
+    entrar('direcao');
+    expect(formatura()).toBeNull();
+    b.livros.find((l) => l.id === 1)!.proximoId = null;
+    expect(formatura()).toBe('FORMANDA');
+    completar();
+    fechar();
+    expect(formatura()).toBe('FORMADA');
+    // Reaberto, o resultado deixa de valer até a nova confirmação.
+    reabrir();
+    expect(formatura()).toBeNull();
+  });
+
+  it('a turma que encerrou em um livro com seguinte não se formou', () => {
+    entrar('direcao');
+    const islandia = chamar<TurmaResumo[]>('GET', 'turmas').find((t) => t.nome === 'Islândia');
+    expect(islandia).toMatchObject({ situacao: 'ENCERRADA', formatura: null });
+  });
+
+  it('encerrada sem resultado não se formou', () => {
+    entrar('direcao');
+    b.turmas[0].livroId = 6;
+    b.turmas[0].situacao = 'ENCERRADA';
+    expect(formatura()).toBeNull();
+  });
+
+  it('só o último livro de curso não infantil forma alguém, e livro a definir não conta', () => {
+    entrar('direcao');
+    const ultimos = chamar<Livro[]>('GET', 'livros').filter(ultimoDoCurso);
+    expect(ultimos.map((l) => l.nome)).toEqual(['Passages 2', 'Espacio Joven B1.2']);
+    expect(ultimoDoCurso({ nome: 'Livro a definir', proximoId: null, publico: 'GERAL' })).toBe(
+      false,
+    );
   });
 
   /** A turma 1 termina o Guess What III, o último da coleção. */

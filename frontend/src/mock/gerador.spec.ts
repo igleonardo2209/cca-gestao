@@ -4,7 +4,8 @@ import { emojiValido } from '../app/features/turmas/emoji';
 import { responder } from './api-simulada';
 import { Banco, bancoDeExemplos, bancoDaEscola } from './dados';
 import { feriadosDe } from './eventos-iniciais';
-import { LIVRO_A_DEFINIR, turmasDaEscola } from './turmas-escola';
+import { LIVRO_A_DEFINIR } from '../app/features/materiais/modelos';
+import { turmasDaEscola } from './turmas-escola';
 
 let b: Banco;
 const chamar = <T = PainelGerador>(metodo: string, url: string, corpo: unknown = null) =>

@@ -13,7 +13,7 @@ import type { Banco, UsuarioSimulado } from './dados';
 import { permissoesDe } from './dados';
 import { exigirValido, Falha } from './falha';
 import { alunosVisiveis, turmasVisiveis } from './turmas';
-import { LIVRO_A_DEFINIR } from './turmas-escola';
+import { LIVRO_A_DEFINIR } from '../app/features/materiais/modelos';
 
 interface Autoria {
   id: number;

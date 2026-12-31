@@ -7887,6 +7887,10 @@
           "semAvaliacao" : {
             "type" : "boolean"
           },
+          "formatura" : {
+            "type" : "string",
+            "enum" : [ "FORMANDA", "FORMADA" ]
+          },
           "provas" : {
             "type" : "array",
             "items" : {
@@ -8010,6 +8014,10 @@
           },
           "semAvaliacao" : {
             "type" : "boolean"
+          },
+          "formatura" : {
+            "type" : "string",
+            "enum" : [ "FORMANDA", "FORMADA" ]
           }
         }
       },

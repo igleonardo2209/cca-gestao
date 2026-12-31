@@ -1,4 +1,4 @@
-import { LIVRO_A_DEFINIR } from './turmas-escola';
+import { LIVRO_A_DEFINIR } from '../app/features/materiais/modelos';
 import { Aluno } from '../app/features/alunos/modelos';
 import { Anotacoes } from '../app/features/alunos/anotacoes-modelos';
 import { Boletim, Lancamento } from '../app/features/avaliacoes/modelos';

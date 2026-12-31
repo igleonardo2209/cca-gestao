@@ -1,6 +1,8 @@
 import { Horario, Movimento } from '../../shared/modelos-pessoa';
 
 export type Saida = 'TRANSFERENCIA' | 'INTERRUPCAO' | 'RETIRADA' | 'ENCERRAMENTO' | 'REPROVACAO';
+/** FORMANDA está no último livro do curso; FORMADA encerrou nele, com alguém aprovado. */
+export type Formatura = 'FORMANDA' | 'FORMADA';
 export type Lotacao = 'LIVRE' | 'QUASE' | 'LOTADA';
 
 /** Um livro da turma. `chave` é o endereço das notas dele. */
@@ -35,6 +37,7 @@ export interface TurmaResumo extends DadosTurma {
   lotacao: Lotacao;
   /** O livro ainda não tem avaliação em uso: a turma funciona, mas não recebe notas. */
   semAvaliacao: boolean;
+  formatura: Formatura | null;
 }
 /** O que o cartão mostra em qualquer tela. */
 export type DadosDoCartao = Pick<

@@ -3487,5 +3487,12 @@
     "tela_cheia": "Full screen",
     "fechar": "Close",
     "termina": "Ends at {{hora}}"
+  },
+  "formatura": {
+    "titulo": "Graduation",
+    "formandos": "Graduating",
+    "formados": "Graduated",
+    "formandas": "Graduating",
+    "formadas": "Graduated"
   }
 }

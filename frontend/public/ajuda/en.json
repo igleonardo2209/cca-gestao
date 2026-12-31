@@ -164,6 +164,11 @@
     "dica": "Tap the name to change it. The change applies to all of their students.",
     "palavras": "father mother phone contact"
   },
+  "formandos": {
+    "pergunta": "How do I see students who are graduating or have graduated?",
+    "dica": "Under Graduation, choose Graduating, for those on the last book of the course, or Graduated, for those who finished. Classes has the same filter.",
+    "palavras": "graduate graduation finish last book complete"
+  },
   "aluno_saiu": {
     "pergunta": "A student left the school. What do I do?",
     "dica": "The history is kept. If they return, their page has a button to reactivate.",

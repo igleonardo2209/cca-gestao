@@ -1,10 +1,11 @@
 import { fotoDe } from './fotos';
 import { Passo, Resultado } from '../app/features/ano-letivo/modelos';
-import { Avaliacao } from '../app/features/materiais/modelos';
+import { Avaliacao, Livro, ultimoDoCurso } from '../app/features/materiais/modelos';
 import {
   Conflito,
   DadosSubstituicao,
   DadosTurma,
+  Formatura,
   Saida,
   Turma,
   TurmaDoAluno,
@@ -151,6 +152,14 @@ export function turmasDoProfessor(b: Banco, id: number): TurmaDoProfessor[] {
     ]);
 }
 
+/** Encerrar não basta: é preciso ter terminado, com alguém aprovado, um livro sem seguinte. */
+function formaturaDe(b: Banco, t: TurmaGravada, livro: Livro): Formatura | null {
+  if (t.situacao === 'ATIVA') return ultimoDoCurso(livro) ? 'FORMANDA' : null;
+  const aprovou = b.resultados.some(
+    (r) => r.turmaId === t.id && r.ciclo === t.ciclo && r.resultado === 'APROVADO',
+  );
+  return aprovou && livro.proximoId === null ? 'FORMADA' : null;
+}
 export function resumoDaTurma(b: Banco, t: TurmaGravada): TurmaResumo {
   const {
     vinculos: _v,
@@ -179,6 +188,7 @@ export function resumoDaTurma(b: Banco, t: TurmaGravada): TurmaResumo {
     vagas: Math.max(0, t.capacidade - alunoIds.length),
     lotacao: cheia >= 100 ? 'LOTADA' : cheia >= b.parametros.alertaOcupacao ? 'QUASE' : 'LIVRE',
     semAvaliacao: !avaliacao,
+    formatura: formaturaDe(b, t, livro),
   };
 }
 

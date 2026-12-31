@@ -35,6 +35,13 @@ public class Catalogo {
     public boolean aDefinir() {
       return nome.equals(A_DEFINIR);
     }
+
+    /**
+     * Quem está nele está se formando. Do infantil, a turma ainda pode seguir para outra coleção.
+     */
+    public boolean ultimoDoCurso() {
+      return proximoId == null && !infantil && !aDefinir();
+    }
   }
 
   public static final String A_DEFINIR = "Livro a definir";

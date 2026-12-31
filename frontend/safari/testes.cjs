@@ -1503,3 +1503,23 @@ T['aula: cronômetro em tela cheia'] = async (f) => {
   await f.foto('cronometro-fim');
   await f.tocar('botao', 'Fechar');
 };
+
+T['formandos: filtro em alunos e em turmas'] = async (f) => {
+  await f.entrar('Direção');
+  // A turma 1 e os seus alunos passam ao último livro.
+  await f.d.executeScript(`
+    const b=JSON.parse(localStorage.CCA_API_SIMULADA),t=b.turmas.find(t=>t.id===1);t.livroId=6;
+    const ids=t.vinculos.filter(v=>!v.fim).map(v=>v.alunoId);
+    for(const a of b.alunos)for(const p of a.percursos)if(ids.includes(a.id)&&p.idioma==='Inglês')p.livroId=6;
+    localStorage.CCA_API_SIMULADA=JSON.stringify(b)`);
+  await f.ir('/alunos');
+  await f.escolher('Formatura', 'Formandos');
+  await f.achar('texto', 'Resultados: 4');
+  await f.ok('alunos formandos');
+  await f.ir('/turmas');
+  await f.escolher('Formatura', 'Formandas');
+  await f.achar('texto', 'Resultados: 1');
+  await f.ok('turmas formandas');
+  await f.escolher('Formatura', 'Formadas');
+  await f.achar('texto', 'Resultados: 0');
+};

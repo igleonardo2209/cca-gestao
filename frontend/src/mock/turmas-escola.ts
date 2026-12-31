@@ -1,3 +1,4 @@
+import { LIVRO_A_DEFINIR } from '../app/features/materiais/modelos';
 import type { Livro } from '../app/features/materiais/modelos';
 import type { Banco, ColaboradorGravado } from './dados';
 import { FECHAMENTO_VAZIO } from './turmas';
@@ -70,7 +71,6 @@ const ESCOLA = [
   },
   { professor: 'Deusene', idioma: 'Espanhol', turmas: ['🇲🇽 MÉXICO', '🏰 BARCELONA', '🇨🇱 CHILE'] },
 ];
-export const LIVRO_A_DEFINIR = 'Livro a definir';
 
 /** O livro é obrigatório na turma. Este marca o que falta escolher e não aparece para turmas novas. */
 const livroADefinir = (id: number, idioma: string): Livro => ({

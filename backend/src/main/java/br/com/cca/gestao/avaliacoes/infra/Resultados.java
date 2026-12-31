@@ -5,19 +5,22 @@ import br.com.cca.gestao.avaliacoes.aplicacao.NotasNosRelatorios.ResultadoFinal;
 import br.com.cca.gestao.avaliacoes.dominio.Fechamento.Resultado;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Decimais;
+import br.com.cca.gestao.turmas.aplicacao.AprovadosNasTurmas;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /** O fim de cada livro, por aluno, como estava no dia da confirmação. */
 @Repository
-public class Resultados {
+public class Resultados implements AprovadosNasTurmas {
   public record Foto(
       long turmaId,
       int ciclo,
@@ -135,6 +138,23 @@ public class Resultados {
         .param("desde", desde.atStartOfDay(Datas.ZONA).toOffsetDateTime())
         .query(r -> {
           m.put(Resultado.valueOf(r.getString("resultado")), r.getLong("n"));
+        });
+    return m;
+  }
+
+  @Override
+  public Map<Long, Set<Integer>> livrosComAprovados(Collection<Long> turmas) {
+    Map<Long, Set<Integer>> m = new HashMap<>();
+    if (turmas.isEmpty()) return m;
+    banco
+        .sql(
+            """
+            SELECT DISTINCT turma_id, ciclo FROM resultado
+            WHERE turma_id IN (:turmas) AND resultado = 'APROVADO'
+            """)
+        .param("turmas", turmas)
+        .query(r -> {
+          m.computeIfAbsent(r.getLong("turma_id"), x -> new HashSet<>()).add(r.getInt("ciclo"));
         });
     return m;
   }

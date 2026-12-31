@@ -73,6 +73,14 @@ import { TurmasService } from './turmas.service';
             </select>
           </mat-form-field>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ t('formatura.titulo') }}</mat-label>
+            <select matNativeControl #f [value]="formatura()" (change)="filtrarFormatura(f.value)">
+              <option value="">{{ t('alunos.todas') }}</option>
+              <option value="FORMANDA">{{ t('formatura.formandas') }}</option>
+              <option value="FORMADA">{{ t('formatura.formadas') }}</option>
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ t('turmas.vagas') }}</mat-label>
             <select matNativeControl #v (change)="lotacao.set(v.value)">
               <option value="">{{ t('alunos.todas') }}</option>
@@ -174,18 +182,17 @@ import { TurmasService } from './turmas.service';
     </ng-container>
   `,
   styles: `
-    @media (max-width: 479px) {
+    @media (max-width: 1199px) {
       .filtros {
         grid-template-columns: 1fr 1fr;
       }
-      .filtros > :first-child,
-      .filtros > :last-child {
+      .filtros > :first-child {
         grid-column: 1 / -1;
       }
     }
     @media (min-width: 1200px) {
       .filtros {
-        grid-template-columns: 1.4fr 1fr 1fr 1fr;
+        grid-template-columns: 1.4fr repeat(4, 1fr);
       }
     }
     small {
@@ -212,6 +219,7 @@ export class Turmas {
   protected readonly situacao = signal('ATIVA');
   protected readonly idioma = signal('');
   protected readonly lotacao = signal('');
+  protected readonly formatura = signal('');
   protected readonly lista = resource({ loader: () => this.servico.listar() });
   private readonly andamento = resource({ loader: () => this.andamentoServico.listar() });
   /** Sem ele, os cartões aparecem do mesmo jeito, só sem o progresso. */
@@ -228,6 +236,7 @@ export class Turmas {
       (x) =>
         (!this.situacao() || x.situacao === this.situacao()) &&
         (!this.idioma() || x.idioma === this.idioma()) &&
+        (!this.formatura() || x.formatura === this.formatura()) &&
         (!this.lotacao() || x.lotacao === this.lotacao()),
     );
     return buscar(
@@ -237,6 +246,11 @@ export class Turmas {
       (x) => this.termos(x),
     );
   });
+  /** A turma formada já encerrou, e a lista abre só com as ativas: a situação acompanha. */
+  protected filtrarFormatura(f: string): void {
+    this.formatura.set(f);
+    this.situacao.set(f === 'FORMADA' ? 'ENCERRADA' : 'ATIVA');
+  }
   private termos(x: TurmaResumo): string[] {
     return [
       x.codigo,

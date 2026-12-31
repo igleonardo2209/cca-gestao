@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Formandos e formados
+- Filtro Formatura em Alunos e em Turmas: quem está no último livro do curso e quem já concluiu.
+
 ## Publicado em 31/12/2026 (`e63ca8e`)
 
 ### Cronômetro na aula

@@ -164,6 +164,11 @@
     "dica": "Toque no nome para mudar. A mudança vale para todos os alunos dele.",
     "palavras": "pai mãe telefone contato"
   },
+  "formandos": {
+    "pergunta": "Como ver os alunos que estão se formando ou já se formaram?",
+    "dica": "Em Formatura, escolha Formandos, quem está no último livro do curso, ou Formados, quem já concluiu. O mesmo filtro existe em Turmas.",
+    "palavras": "formando formandos formado formados formatura terminar concluir último livro"
+  },
   "aluno_saiu": {
     "pergunta": "O aluno saiu da escola. O que fazer?",
     "dica": "O histórico fica guardado. Se ele voltar, a ficha mostra o botão para reativar.",

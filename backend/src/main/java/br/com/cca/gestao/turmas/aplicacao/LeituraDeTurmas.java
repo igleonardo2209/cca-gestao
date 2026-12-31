@@ -45,6 +45,12 @@ public class LeituraDeTurmas {
     LOTADA
   }
 
+  /** FORMANDA está no último livro do curso; FORMADA encerrou nele, com alguém aprovado. */
+  public enum Formatura {
+    FORMANDA,
+    FORMADA
+  }
+
   /** Quem dá a aula hoje no lugar do titular. */
   public record Substituto(String nome, LocalDate ate) {}
 
@@ -71,7 +77,8 @@ public class LeituraDeTurmas {
       List<Long> alunoIds,
       int vagas,
       Lotacao lotacao,
-      boolean semAvaliacao) {
+      boolean semAvaliacao,
+      Formatura formatura) {
     public boolean ativa() {
       return situacao == Turma.Situacao.ATIVA;
     }
@@ -127,6 +134,7 @@ public class LeituraDeTurmas {
   private final Movimentos movimentos;
   private final Configuracoes configuracoes;
   private final Fotos fotos;
+  private final AprovadosNasTurmas aprovados;
 
   LeituraDeTurmas(
       TurmaRepository turmas,
@@ -137,7 +145,9 @@ public class LeituraDeTurmas {
       Equipe equipe,
       Movimentos movimentos,
       Configuracoes configuracoes,
-      Fotos fotos) {
+      Fotos fotos,
+      AprovadosNasTurmas aprovados) {
+    this.aprovados = aprovados;
     this.fotos = fotos;
     this.turmas = turmas;
     this.vinculos = vinculos;
@@ -209,6 +219,12 @@ public class LeituraDeTurmas {
             .collect(
                 Collectors.groupingBy(
                     Vinculo::turmaId, Collectors.mapping(Vinculo::alunoId, Collectors.toList())));
+    Map<Long, Set<Integer>> comAprovados =
+        aprovados.livrosComAprovados(
+            l.stream()
+                .filter(t -> t.situacao() == Turma.Situacao.ENCERRADA)
+                .map(Turma::id)
+                .toList());
     int alerta = configuracoes.regras().alertaOcupacao();
     return l.stream()
         .map(t -> {
@@ -238,9 +254,19 @@ public class LeituraDeTurmas {
               cheia >= d.capacidade() * 100
                   ? Lotacao.LOTADA
                   : cheia >= d.capacidade() * alerta ? Lotacao.QUASE : Lotacao.LIVRE,
-              t.atual().esquemaId() == null);
+              t.atual().esquemaId() == null,
+              formatura(t, livro, comAprovados));
         })
         .toList();
+  }
+
+  private static Formatura formatura(
+      Turma t, LivroResumo livro, Map<Long, Set<Integer>> aprovados) {
+    if (t.ativa()) return livro.ultimoDoCurso() ? Formatura.FORMANDA : null;
+    boolean terminou =
+        livro.proximoId() == null
+            && aprovados.getOrDefault(t.id(), Set.of()).contains(t.numeroDoCiclo());
+    return terminou ? Formatura.FORMADA : null;
   }
 
   List<String> provas(Turma t) {

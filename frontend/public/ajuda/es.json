@@ -164,6 +164,11 @@
     "dica": "Toque el nombre para cambiarlo. El cambio vale para todos sus alumnos.",
     "palavras": "padre madre teléfono contacto"
   },
+  "formandos": {
+    "pergunta": "¿Cómo ver a los alumnos que están por graduarse o ya se graduaron?",
+    "dica": "En Graduación, elija Por graduarse, quien está en el último libro del curso, o Graduados, quien ya terminó. El mismo filtro está en Grupos.",
+    "palavras": "graduación graduados terminar último libro concluir"
+  },
   "aluno_saiu": {
     "pergunta": "El alumno dejó la escuela. ¿Qué hago?",
     "dica": "El historial queda guardado. Si vuelve, la ficha muestra el botón para reactivarlo.",

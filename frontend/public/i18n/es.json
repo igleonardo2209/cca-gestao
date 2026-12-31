@@ -3487,5 +3487,12 @@
     "tela_cheia": "Pantalla completa",
     "fechar": "Cerrar",
     "termina": "Termina a las {{hora}}"
+  },
+  "formatura": {
+    "titulo": "Graduación",
+    "formandos": "Por graduarse",
+    "formados": "Graduados",
+    "formandas": "Por graduarse",
+    "formadas": "Graduadas"
   }
 }

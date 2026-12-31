@@ -1,6 +1,6 @@
 import { telefones } from '../../shared/buscar';
 import { Avatar } from '../../shared/avatar';
-import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -14,9 +14,10 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { mascarar } from '../../shared/formatos';
 import { Cartao, Celula, Coluna, Tabela } from '../../shared/tabela';
 import { LivrosService } from '../materiais/livros.service';
+import { ultimoDoCurso } from '../materiais/modelos';
 import { AlunosService } from './alunos.service';
 import { CartaoAluno } from './cartao-aluno';
-import { Aluno, SituacaoAluno, telefoneDeContato, TOM_SITUACAO } from './modelos';
+import { Aluno, Percurso, SituacaoAluno, telefoneDeContato, TOM_SITUACAO } from './modelos';
 
 @Component({
   imports: [
@@ -85,6 +86,14 @@ import { Aluno, SituacaoAluno, telefoneDeContato, TOM_SITUACAO } from './modelos
               }
             </select>
           </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+            <mat-label>{{ t('formatura.titulo') }}</mat-label>
+            <select matNativeControl #f (change)="formatura.set(f.value)">
+              <option value="">{{ t('alunos.todos') }}</option>
+              <option value="FORMANDO">{{ t('formatura.formandos') }}</option>
+              <option value="FORMADO">{{ t('formatura.formados') }}</option>
+            </select>
+          </mat-form-field>
           <cca-alternar-visao class="visao" [visao]="vista()" />
           <ng-template ccaCartao let-a>
             <cca-cartao-aluno [aluno]="a" [livros]="dados.value()!.livros" />
@@ -143,12 +152,17 @@ export class Alunos {
   readonly visao = input<string>();
   protected readonly vista = computed(() => lerVisao(this.visao()));
   protected readonly situacao = linkedSignal(() => this.situacaoInicial() ?? '');
+  protected readonly formatura = signal('');
   protected readonly idioma = linkedSignal(() => this.idiomaInicial() ?? '');
 
   protected readonly dados = resource({
     loader: async () => {
       const [alunos, livros] = await Promise.all([this.servico.listar(), this.livros.listar()]);
-      return { alunos, livros: new Map(livros.map((l) => [l.id, l.nome])) };
+      return {
+        alunos,
+        livros: new Map(livros.map((l) => [l.id, l.nome])),
+        ultimos: new Set(livros.filter(ultimoDoCurso).map((l) => l.id)),
+      };
     },
   });
   private readonly alunos = computed(() =>
@@ -161,9 +175,20 @@ export class Alunos {
     this.alunos().filter(
       (a) =>
         (!this.situacao() || a.situacao === this.situacao()) &&
-        (!this.idioma() || a.percursos.some((p) => p.idioma === this.idioma())),
+        ((!this.idioma() && !this.formatura()) || a.percursos.some((p) => this.noFiltro(a, p))),
     ),
   );
+  /** Os dois filtros olham o mesmo idioma: formando em espanhol não é o formando em inglês. */
+  private noFiltro(a: Aluno, p: Percurso): boolean {
+    if (this.idioma() && p.idioma !== this.idioma()) return false;
+    if (this.formatura() === 'FORMADO') return p.situacao === 'CONCLUIDO';
+    return (
+      !this.formatura() ||
+      (a.situacao === 'ATIVO' &&
+        p.situacao === 'EM_CURSO' &&
+        !!this.dados.value()?.ultimos.has(p.livroId))
+    );
+  }
   /** Buscados mesmo sem aparecer na tabela. CPF e telefone valem com ou sem pontuação. */
   protected readonly termos = (a: Aluno) => [
     a.cpf,

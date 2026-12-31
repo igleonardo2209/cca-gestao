@@ -40,6 +40,8 @@ export const criteriosNaProva = (a: Avaliacao, prova: number): Criterio[] =>
     };
   });
 export type Publico = 'GERAL' | 'INFANTIL';
+/** Ocupa o lugar do livro na turma que ainda não escolheu o seu. */
+export const LIVRO_A_DEFINIR = 'Livro a definir';
 export interface DadosLivro {
   nome: string;
   colecao: string;
@@ -114,6 +116,13 @@ export const provasDoLivro = (a: Avaliacao | null): string[] =>
   a?.criterios.some((c) => /prova|escrita|oral/i.test(c.nome))
     ? lacunas(a.unidades, a.unidadesPorProva)
     : [];
+
+/**
+ * Quem está nele está se formando. Do infantil, a turma ainda pode seguir para outra coleção, então
+ * ele não conta (D134).
+ */
+export const ultimoDoCurso = (l: Pick<DadosLivro, 'nome' | 'proximoId' | 'publico'>): boolean =>
+  l.proximoId === null && l.publico !== 'INFANTIL' && l.nome !== LIVRO_A_DEFINIR;
 
 /** Encadeia os livros pela indicação de "próximo", a partir dos que não vêm depois de nenhum outro. */
 export function sequencias(livros: Livro[]): Livro[][] {
