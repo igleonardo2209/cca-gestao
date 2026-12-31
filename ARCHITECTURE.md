@@ -65,6 +65,8 @@ Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis 
 `planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
 Entraram na validação, e o servidor também precisa deles: `matriculas`, `reposicoes`, `clube`, `thematic`, `paineis`, `champions` e `gerador`.
 
+Entrou nas fases 7 e 8: `monitoramento`, com as falhas do sistema para o Administrador (D129). As contas pesadas do dashboard ficam na memória do servidor e são descartadas a cada gravação (D130). Isso vale para um servidor só.
+
 Regras verificadas por teste: `dominio` não conhece web; controller não acessa repository; entidade JPA não sai na API;
 um módulo só usa a camada `aplicacao` de outro. Regras puras, como o cálculo de notas, não dependem do Spring.
 

@@ -16,6 +16,23 @@ Dentro de `frontend/`:
 - `turmas-de-teste.spec.ts` testa o que o link da equipe abre: o cadastro da escola e uma turma de teste por livro.
 - `permissoes-api.spec.ts` confere cada operação com cada cargo.
 
+## Fase 8, 31/12/2026
+
+Versão `981ae61`, publicada no link da equipe, com uma bateria de cada vez:
+
+| Bateria | Resultado |
+| --- | --- |
+| Servidor | 445, sem falhas |
+| Regras das telas | 598, sem falhas |
+| Telas no Chromium: computador, tablet e celular | 695 passaram e 1 pulado de propósito |
+| Motor do Safari | 80, sem falhas |
+| Telas oficiais com o servidor | 41, sem falhas, e 4 no motor do iPhone |
+| Bibliotecas | Nenhuma vulnerabilidade conhecida nas 109 do servidor nem nas das telas |
+
+- **Carga (D130):** 1.000 alunos, 50 pessoas ao mesmo tempo e 2 processadores. Metade dos pedidos em até 55 ms, 95% em até 0,8 s e o pior em 1,2 s. A meta é 2 s (D77). Se as 50 entrarem no mesmo instante, a primeira tela pode levar cerca de 4 s.
+- **Ataque (D131):** cerca de 150 mil pedidos do OWASP ZAP, como direção e como professor, sem falha média ou alta. Outros 19.156 envios adulterados, sem erro interno nem dado vazado depois das correções.
+- **Ainda não testado:** iPhone, Android, Windows e Firefox de verdade, leitor de tela, TV, impressora, PDF de livro de verdade e o servidor contratado. Ficam para as fases 9 e 10.
+
 ## Integração, 31/12/2026
 
 Primeira parte da Fase 7 (D124): 20 testes das telas oficiais com o servidor de verdade, no Chromium em tamanho de computador, sem falhas. Cobrem ano letivo, aluno, turma, chamada, correção, notas, boletim, planejamento, comunicado com anexo, solicitação, Conversation Club, Thematic Class, foto, planilha, documento, contrato, PDFs, acesso novo, configurações, TV, relatório, busca, backup, LGPD, auditoria e sessões. Servidor: 415 testes, sem falhas. Regras das telas: 572.
