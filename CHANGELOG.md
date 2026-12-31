@@ -2,6 +2,11 @@
 
 ## Não publicado
 
+### Solicitações
+- O professor vê só os pedidos que fez, com a situação de cada um, sem os números de pendentes, em andamento e realizadas.
+- No dashboard do professor, a próxima aula, as aulas sem registro, as notificações e os comunicados vêm antes das solicitações.
+- Botão Finalizar no pedido realizado ou recusado: quem pediu indica que viu o resultado, e quem atendeu fica sabendo.
+
 ## Publicado em 31/12/2026 (`c9da0d2`)
 
 ### Formandos e formados

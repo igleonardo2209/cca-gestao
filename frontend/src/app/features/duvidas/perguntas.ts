@@ -685,6 +685,13 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.solicitacoes', 'solicitacoes.nova', 'solicitacoes.enviar'],
   },
   {
+    id: 'finalizar',
+    grupo: 'escola',
+    rota: '/solicitacoes',
+    permissao: 'solicitacoes:ver',
+    caminho: ['modulos.solicitacoes', '#solicitacao', 'solicitacoes.finalizar'],
+  },
+  {
     id: 'atender',
     grupo: 'escola',
     rota: '/solicitacoes',

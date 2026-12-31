@@ -30,8 +30,8 @@ interface RegraParada {
   /** Seletores do que destacar, em ordem de preferência. O texto é `tutorial.<assunto>_<n>`. */
   alvo: string[];
   permissao?: string;
-  /** Só para quem atende solicitações. */
-  atende?: true;
+  /** `true`: só para quem atende solicitações; `false`: só para quem apenas pede. */
+  atende?: boolean;
 }
 interface Regra {
   id: string;
@@ -93,9 +93,10 @@ const ASSUNTOS: Regra[] = [
     icone: mdiHeadset,
     paradas: [
       { rota: '/solicitacoes', alvo: ['main a[href$="/solicitacoes/nova"]'] },
-      { rota: '/solicitacoes', alvo: ['main cca-numeros-solicitacoes'] },
+      { rota: '/solicitacoes', alvo: ['main cca-numeros-solicitacoes'], atende: true },
       { rota: '/solicitacoes', alvo: ['main section.cartao:first-of-type'], atende: true },
       { rota: '/solicitacoes', alvo: ['main cca-botao-som'], atende: true },
+      { rota: '/solicitacoes', alvo: ['main section.cartao:first-of-type'], atende: false },
     ],
   },
   {
@@ -352,7 +353,9 @@ export function assuntosPara(permissoes: Record<string, Escopo>, cargo: Cargo): 
       id,
       icone,
       paradas: paradas.flatMap(({ rota, alvo, permissao, atende }, i) =>
-        abre(rota) && (!permissao || permissao in permissoes) && (!atende || setorDe(cargo))
+        abre(rota) &&
+        (!permissao || permissao in permissoes) &&
+        (atende === undefined || atende === !!setorDe(cargo))
           ? [{ assunto: id, texto: `tutorial.${id}_${i + 1}`, rota, alvo }]
           : [],
       ),

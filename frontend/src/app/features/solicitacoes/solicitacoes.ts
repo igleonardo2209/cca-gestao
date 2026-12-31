@@ -17,7 +17,7 @@ import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Estado } from '../../shared/estado';
 import { BotaoSom } from './botao-som';
 import { ListaSolicitacoes } from './lista-solicitacoes';
-import { emAberto, porPrioridade, setorDe, Solicitacao } from './modelos';
+import { acompanha, emAberto, porAcompanhar, porPrioridade, setorDe, Solicitacao } from './modelos';
 import { CONTADAS } from '../../shared/numeros-situacao';
 import { NumerosSolicitacoes } from './numeros-solicitacoes';
 import { SolicitacoesService } from './solicitacoes.service';
@@ -68,7 +68,9 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
             }
           </div>
         }
-        <cca-numeros-solicitacoes [itens]="daAba()" [escolhida]="contada()" />
+        @if (setor) {
+          <cca-numeros-solicitacoes [itens]="daAba()" [escolhida]="contada()" />
+        }
         @if (contada(); as c) {
           <section class="cartao pilha" aria-labelledby="titulo-situacao">
             <div class="topo">
@@ -78,7 +80,10 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
               }}</a>
             </div>
             @if (daSituacao().length) {
-              <cca-lista-solicitacoes [itens]="daSituacao().slice(0, limite())" />
+              <cca-lista-solicitacoes
+                [itens]="daSituacao().slice(0, limite())"
+                (mudou)="lista.reload()"
+              />
               @if (daSituacao().length > limite()) {
                 <div>
                   <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
@@ -92,9 +97,11 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
           </section>
         } @else {
           <section class="cartao pilha" aria-labelledby="titulo-abertas">
-            <h2 id="titulo-abertas">{{ t('solicitacoes.abertas') }}</h2>
+            <h2 id="titulo-abertas">
+              {{ t('solicitacoes.' + (aba() === 'minhas' ? 'acompanhar' : 'abertas')) }}
+            </h2>
             @if (abertas().length) {
-              <cca-lista-solicitacoes [itens]="abertas()" />
+              <cca-lista-solicitacoes [itens]="abertas()" (mudou)="lista.reload()" />
             } @else {
               <cca-estado tipo="vazio" [mensagem]="t('solicitacoes.sem_abertas')" />
             }
@@ -102,7 +109,10 @@ const DA_ABA: Record<Aba, (s: Solicitacao) => boolean> = {
           @if (encerradas().length) {
             <section class="cartao pilha" aria-labelledby="titulo-encerradas">
               <h2 id="titulo-encerradas">{{ t('solicitacoes.encerradas') }}</h2>
-              <cca-lista-solicitacoes [itens]="encerradas().slice(0, limite())" />
+              <cca-lista-solicitacoes
+                [itens]="encerradas().slice(0, limite())"
+                (mudou)="lista.reload()"
+              />
               @if (encerradas().length > limite()) {
                 <div>
                   <button mat-stroked-button type="button" (click)="limite.set(limite() + pagina)">
@@ -154,16 +164,27 @@ export class PaginaSolicitacoes {
   });
   protected readonly lista = resource({ loader: () => this.servico.listar() });
   protected readonly daAba = computed(() =>
-    this.lista.hasValue() ? this.lista.value().filter(DA_ABA[this.aba()]).sort(porPrioridade) : [],
+    this.lista.hasValue()
+      ? this.lista
+          .value()
+          .filter(DA_ABA[this.aba()])
+          .sort(this.aba() === 'minhas' ? porAcompanhar : porPrioridade)
+      : [],
   );
   /** Do endereço: a situação tocada nos números. */
   readonly situacao = input<string>();
-  protected readonly contada = computed(() => CONTADAS.find((c) => c === this.situacao()) ?? null);
+  protected readonly contada = computed(() =>
+    this.setor ? (CONTADAS.find((c) => c === this.situacao()) ?? null) : null,
+  );
   protected readonly daSituacao = computed(() =>
     this.daAba().filter((s) => s.situacao === this.contada()),
   );
-  protected readonly abertas = computed(() => this.daAba().filter((s) => emAberto(s.situacao)));
-  protected readonly encerradas = computed(() => this.daAba().filter((s) => !emAberto(s.situacao)));
+  protected readonly abertas = computed(() =>
+    this.daAba().filter((s) => this.falta(this.aba(), s)),
+  );
+  protected readonly encerradas = computed(() =>
+    this.daAba().filter((s) => !this.falta(this.aba(), s)),
+  );
 
   constructor() {
     effect(() => {
@@ -172,6 +193,9 @@ export class PaginaSolicitacoes {
     });
   }
   protected abertasDe(a: Aba): number {
-    return this.lista.value()!.filter((s) => DA_ABA[a](s) && emAberto(s.situacao)).length;
+    return this.lista.value()!.filter((s) => DA_ABA[a](s) && this.falta(a, s)).length;
   }
+  /** Nas próprias, a realizada só vai para as encerradas depois de finalizada. */
+  private falta = (a: Aba, s: Solicitacao): boolean =>
+    a === 'minhas' ? acompanha(s) : emAberto(s.situacao);
 }

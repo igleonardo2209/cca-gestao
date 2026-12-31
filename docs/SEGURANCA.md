@@ -74,7 +74,7 @@ No servidor (D118), ficam cifrados em pasta que nenhum endereço alcança, passa
 
 O pedido só aparece para quem fez, para o setor que recebe e para a direção (D89). Para os demais, a resposta é 404, sem revelar que existe. Os textos são livres: a equipe não deve escrever neles dados pessoais de alunos além do necessário.
 
-No servidor (D117), as mesmas regras valem para ver, mudar e escrever. O texto do pedido e das mensagens não vai para a auditoria nem para o registro do sistema.
+No servidor (D117), as mesmas regras valem para ver, mudar e escrever. Finalizar é só de quem pediu (D135). O texto do pedido e das mensagens não vai para a auditoria nem para o registro do sistema.
 
 ## Pontos do Champions
 

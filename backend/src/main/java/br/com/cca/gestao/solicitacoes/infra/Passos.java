@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class Passos {
   /**
-   * @param acao a situação para a qual passou, ou {@code MENSAGEM}
+   * @param acao a situação para a qual passou, {@code FINALIZADA} ou {@code MENSAGEM}
    */
   public record Passo(Instant em, String por, String acao, String texto) {
     @Override

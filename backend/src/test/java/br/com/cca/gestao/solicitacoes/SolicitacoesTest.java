@@ -162,6 +162,40 @@ class SolicitacoesTest extends ComTurma {
         .containsExactly("SOLICITACAO_CONCLUIDA", "SOLICITACAO_MENSAGEM", "SOLICITACAO_ANDAMENTO");
   }
 
+  private static Resposta finalizar(Cliente quem, long id) {
+    return quem.pedir("POST", ROTA + "/" + id + "/finalizar", Map.of());
+  }
+
+  @Test
+  void quemPediuFinalizaDepoisDeRealizada() {
+    long id = id(pedir(p));
+    assertThat(finalizar(p, id).status()).isEqualTo(409);
+    mudar(s, id, "CONCLUIDA", "");
+    assertThat(p.get(ROTA).corpo().get(0).path("podeFinalizar").asBoolean()).isTrue();
+    // Quem atendeu e a direção veem, mas não finalizam pelo professor; para os outros, não existe.
+    assertThat(s.get(ROTA).corpo().get(0).path("podeFinalizar").asBoolean()).isFalse();
+    assertThat(finalizar(s, id).status()).isEqualTo(403);
+    assertThat(finalizar(d, id).status()).isEqualTo(403);
+    assertThat(finalizar(como("outra"), id).status()).isEqualTo(404);
+
+    int antes = textos(s).size();
+    var x = finalizar(p, id).corpo();
+    assertThat(x.path("situacao").asString()).isEqualTo("CONCLUIDA");
+    assertThat(x.path("finalizada").asBoolean()).isTrue();
+    assertThat(x.path("podeFinalizar").asBoolean()).isFalse();
+    assertThat(x.path("historico").get(2).path("acao").asString()).isEqualTo("FINALIZADA");
+    assertThat(finalizar(p, id).status()).isEqualTo(409);
+    assertThat(s.get(ROTA).corpo().get(0).path("finalizada").asBoolean()).isTrue();
+    assertThat(textos(s)).hasSize(antes);
+
+    long recusada = id(pedir(p));
+    mudar(s, recusada, "RECUSADA", "Sem papel");
+    assertThat(finalizar(p, recusada).corpo().path("situacao").asString()).isEqualTo("RECUSADA");
+    long cancelada = id(pedir(p));
+    mudar(p, cancelada, "CANCELADA", "");
+    assertThat(finalizar(p, cancelada).status()).isEqualTo(409);
+  }
+
   @Test
   void recusarPedeMotivoECancelarESoDeQuemPediu() {
     long id = id(pedir(p));

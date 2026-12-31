@@ -22,6 +22,11 @@ export const MAX_PAGINA = 2000;
 export const deImpressao = (t: TipoSolicitacao): boolean => t === 'PROVA' || t === 'PAGINAS';
 /** As que o cartão e a página contam. Recusada e cancelada ficam só na lista das encerradas. */
 export const emAberto = (s: SituacaoSolicitacao): boolean => s === 'ABERTA' || s === 'ANDAMENTO';
+/** O que quem pediu ainda acompanha: até ver o resultado e finalizar. */
+export const acompanha = (s: Solicitacao): boolean => emAberto(s.situacao) || s.podeFinalizar;
+/** Chave da situação na tela: a realizada que quem pediu já viu aparece como finalizada. */
+export const rotuloDe = (s: Solicitacao): string =>
+  s.finalizada && s.situacao === 'CONCLUIDA' ? 'FINALIZADA' : s.situacao;
 /** Professor não recebe: não tem setor. */
 export const setorDe = (cargo: Cargo): Setor | null =>
   cargo === 'COORDENACAO_PROFESSOR'
@@ -48,12 +53,14 @@ export interface DadosSolicitacao {
 export interface PassoSolicitacao {
   em: string;
   por: string;
-  acao: SituacaoSolicitacao | 'MENSAGEM';
+  acao: SituacaoSolicitacao | 'FINALIZADA' | 'MENSAGEM';
   texto: string;
 }
 export interface Solicitacao extends DadosSolicitacao {
   id: number;
   situacao: SituacaoSolicitacao;
+  /** Quem pediu indicou que viu o resultado. */
+  finalizada: boolean;
   em: string;
   por: string;
   livro: string;
@@ -67,12 +74,18 @@ export interface Solicitacao extends DadosSolicitacao {
   podeAtender: boolean;
   /** Quem pediu e o administrador. */
   podeCancelar: boolean;
+  /** Só quem pediu, depois de realizada ou recusada. */
+  podeFinalizar: boolean;
   historico: PassoSolicitacao[];
 }
 export interface OpcoesSolicitacao {
   livros: { id: number; nome: string; provas: string[]; provasComPdf: string[]; pdf: boolean }[];
   turmas: { id: number; nome: string; livroId: number | null }[];
 }
+
+/** Para quem pediu: primeiro o que já tem resultado e espera ser visto. */
+export const porAcompanhar = (x: Solicitacao, y: Solicitacao): number =>
+  Number(y.podeFinalizar) - Number(x.podeFinalizar) || porPrioridade(x, y);
 
 /** Na fila: o que está aberto primeiro, urgente antes, depois o prazo mais próximo. */
 export function porPrioridade(x: Solicitacao, y: Solicitacao): number {

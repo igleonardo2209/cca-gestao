@@ -8,12 +8,12 @@ import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
 import { BotaoSom } from './botao-som';
 import { ListaSolicitacoes } from './lista-solicitacoes';
-import { emAberto, porPrioridade, setorDe } from './modelos';
+import { acompanha, emAberto, porAcompanhar, porPrioridade, setorDe } from './modelos';
 import { NumerosSolicitacoes } from './numeros-solicitacoes';
 import { SolicitacoesService } from './solicitacoes.service';
 
 const NA_FILA = 5;
-const MINHAS = 3;
+const MINHAS = 5;
 
 /** No dashboard: a fila de quem atende, os pedidos de quem pediu e o botão de pedir. */
 @Component({
@@ -42,8 +42,8 @@ const MINHAS = 3;
         </div>
       </div>
       @if (lista.hasValue()) {
-        <cca-numeros-solicitacoes [itens]="contadas()" />
         @if (setor) {
+          <cca-numeros-solicitacoes [itens]="contadas()" />
           <div>
             <h3>{{ t('solicitacoes.para_atender') }}</h3>
             @if (fila().length) {
@@ -56,7 +56,7 @@ const MINHAS = 3;
         @if (minhas().length) {
           <div>
             <h3>{{ t('solicitacoes.minhas') }}</h3>
-            <cca-lista-solicitacoes [itens]="minhas()" />
+            <cca-lista-solicitacoes [itens]="minhas()" (mudou)="lista.reload()" />
           </div>
         } @else if (!setor) {
           <p class="suave">{{ t('solicitacoes.convite') }}</p>
@@ -111,15 +111,14 @@ export class CartaoSolicitacoes {
   private readonly todas = computed(() =>
     this.lista.hasValue() ? [...this.lista.value()].sort(porPrioridade) : [],
   );
-  /** Quem atende conta o que é do setor; a direção, tudo; os outros, o que pediram. */
-  protected readonly contadas = computed(() =>
-    this.todas().filter((s) => (this.setor ? s.podeAtender : s.minha)),
-  );
+  /** Quem atende conta o que é do setor; a direção, tudo. O professor não vê os números (D135). */
+  protected readonly contadas = computed(() => this.todas().filter((s) => s.podeAtender));
   protected readonly fila = computed(() => this.contadas().filter((s) => emAberto(s.situacao)));
   protected readonly minhas = computed(() =>
     this.todas()
       // O que já está na fila não se repete aqui.
-      .filter((s) => s.minha && !(this.setor && s.podeAtender))
+      .filter((s) => s.minha && acompanha(s) && !(s.podeAtender && emAberto(s.situacao)))
+      .sort(porAcompanhar)
       .slice(0, MINHAS),
   );
 

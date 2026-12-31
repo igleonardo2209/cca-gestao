@@ -31,6 +31,7 @@ export interface SolicitacaoGravada extends DadosSolicitacao {
   por: string;
   em: string;
   situacao: SituacaoSolicitacao;
+  finalizada?: boolean;
   historico: PassoSolicitacao[];
 }
 
@@ -41,6 +42,9 @@ const atende = (s: SolicitacaoGravada, u: UsuarioSimulado): boolean =>
 const cancela = (s: SolicitacaoGravada, u: UsuarioSimulado): boolean =>
   s.autorId === u.colaboradorId || u.cargo === 'ADMINISTRADOR';
 
+const finalizavel = (s: SolicitacaoGravada): boolean =>
+  !s.finalizada && (s.situacao === 'CONCLUIDA' || s.situacao === 'RECUSADA');
+
 function completa(b: Banco, s: SolicitacaoGravada, u: UsuarioSimulado): Solicitacao {
   const { autorId, ...resto } = s;
   const livro = b.livros.find((l) => l.id === s.livroId);
@@ -49,10 +53,12 @@ function completa(b: Banco, s: SolicitacaoGravada, u: UsuarioSimulado): Solicita
     livro: livro?.nome ?? '',
     turma: b.turmas.find((t) => t.id === s.turmaId)?.nome ?? '',
     temPdf: s.tipo === 'PROVA' ? !!livro?.provasPdf?.[s.prova ?? ''] : !!livro?.pdf,
+    finalizada: !!s.finalizada,
     minha: autorId === u.colaboradorId,
     paraMim: doSetor(s.setor)(u),
     podeAtender: atende(s, u),
     podeCancelar: cancela(s, u),
+    podeFinalizar: autorId === u.colaboradorId && finalizavel(s),
   };
 }
 
@@ -157,7 +163,9 @@ export function rotasSolicitacoes(
   exigir: (p: string) => void,
   u: UsuarioSimulado,
 ): unknown {
-  const rota = /^\/api\/solicitacoes(?:\/(opcoes|\d+)(?:\/(situacao|mensagens))?)?$/.exec(url);
+  const rota = /^\/api\/solicitacoes(?:\/(opcoes|\d+)(?:\/(situacao|mensagens|finalizar))?)?$/.exec(
+    url,
+  );
   if (!rota) return undefined;
   exigir('solicitacoes:ver');
   const minha = (s: SolicitacaoGravada) => s.autorId === u.colaboradorId;
@@ -187,6 +195,14 @@ export function rotasSolicitacoes(
       mudar(b, s, situacao, (texto ?? '').trim(), u);
       break;
     }
+    case 'POST finalizar':
+      if (!minha(s)) throw new Falha(403, 'sem_permissao');
+      if (!finalizavel(s)) throw new Falha(409, 'solicitacao_mudou');
+      s.finalizada = true;
+      s.historico.push({
+        ...{ em: new Date().toISOString(), por: u.nome, acao: 'FINALIZADA', texto: '' },
+      });
+      break;
     case 'POST mensagens': {
       const texto = String((corpo as { texto?: string }).texto ?? '').trim();
       exigirValido(texto && texto.length <= MAX_TEXTO);

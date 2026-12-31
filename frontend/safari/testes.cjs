@@ -1480,6 +1480,12 @@ T['solicitações: pedir, atender e concluir'] = async (f) => {
   await f.ir('/solicitacoes');
   await f.achar('titulo', 'Encerradas');
   await f.ok('lista');
+  await f.trocar('Professor');
+  await f.ok('cartão do professor');
+  await f.foto('solicitacao-professor');
+  await f.tocar('botao', /^Finalizar/);
+  await f.achar('texto', 'Solicitação finalizada.');
+  await f.achar('texto', 'Precisa de uma prova impressa ou de algum material? Peça por aqui.');
 };
 
 T['aula: cronômetro em tela cheia'] = async (f) => {

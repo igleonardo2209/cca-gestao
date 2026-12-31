@@ -26,6 +26,12 @@ test('professor pede a prova, a secretaria ouve, atende e ele é avisado', async
   const cartao = page.locator('cca-cartao-solicitacoes');
   await expect(cartao.getByText('Precisa de uma prova impressa')).toBeVisible();
   await expect(cartao.getByRole('button', { name: /Som/ })).toHaveCount(0);
+  // No dashboard do professor, a aula e os recados vêm antes das solicitações.
+  const ordem = await page
+    .locator('.painel-grade > div > *')
+    .evaluateAll((l) => l.map((e) => e.localName));
+  expect(ordem[0]).toBe('cca-proxima-aula');
+  expect(ordem.indexOf('cca-cartao-solicitacoes')).toBe(3);
   await cartao.getByRole('link', { name: 'Nova solicitação' }).click();
 
   await page.getByRole('button', { name: 'Enviar solicitação' }).click();
@@ -85,7 +91,22 @@ test('professor pede a prova, a secretaria ouve, atende e ele é avisado', async
   await expect(page.getByRole('heading', { name: 'Encerradas' })).toBeVisible();
 
   await sairE(page, 'Professor');
+  // O professor vê só os seus pedidos, sem os números, e finaliza o que viu pronto.
   await expect(cartao.getByText('Realizada', { exact: true })).toBeVisible();
+  await expect(numeros(page)).toHaveCount(0);
+  await semProblemas(page);
+  await page.goto('/solicitacoes?situacao=CONCLUIDA');
+  await expect(page.getByRole('heading', { name: 'Em acompanhamento' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Encerradas' })).toHaveCount(0);
+  await expect(numeros(page)).toHaveCount(0);
+  await semProblemas(page);
+  await page.getByRole('button', { name: /^Finalizar: Imprimir prova 3-4/ }).click();
+  await expect(page.getByText('Solicitação finalizada.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Encerradas' })).toBeVisible();
+  await expect(page.getByText('Finalizada', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Finalizar/ })).toHaveCount(0);
+  await page.goto('/dashboard');
+  await expect(cartao.getByText('Precisa de uma prova impressa')).toBeVisible();
   await page.goto('/notificacoes');
   await expect(
     page.getByText('Solicitação concluída: Imprimir prova 3-4 · Interchange 1'),

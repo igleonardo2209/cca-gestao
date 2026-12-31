@@ -384,6 +384,11 @@
     "dica": "Escolha para quem vai o pedido. Quem recebe é avisado com som, e você acompanha até ficar pronto.",
     "palavras": "solicitação help desk imprimir secretaria"
   },
+  "finalizar": {
+    "pergunta": "Meu pedido foi realizado. Como finalizar?",
+    "dica": "O botão Finalizar também aparece na lista e no dashboard. Ele mostra a quem atendeu que você viu.",
+    "palavras": "solicitação encerrar chamado visto concluir pronto"
+  },
   "atender": {
     "pergunta": "Como atender uma solicitação?",
     "dica": "Quem pediu é avisado em cada etapa. Se não der para atender, recuse e escreva o motivo.",

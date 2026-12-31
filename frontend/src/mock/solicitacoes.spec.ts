@@ -1,5 +1,10 @@
 import { Notificacao } from '../app/features/notificacoes/modelos';
-import { DadosSolicitacao, porPrioridade, Solicitacao } from '../app/features/solicitacoes/modelos';
+import {
+  DadosSolicitacao,
+  porPrioridade,
+  rotuloDe,
+  Solicitacao,
+} from '../app/features/solicitacoes/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { responder } from './api-simulada';
 import { Banco, bancoDeExemplos, migrar, VERSAO_BANCO } from './dados';
@@ -70,6 +75,25 @@ describe('solicitações', () => {
     expect(avisos().map((n) => n.texto)).toEqual([
       ...['SOLICITACAO_CONCLUIDA', 'SOLICITACAO_MENSAGEM', 'SOLICITACAO_ANDAMENTO'],
     ]);
+  });
+  it('quem pediu finaliza depois de realizada ou recusada, e só ele', () => {
+    const finalizar = (id: number) =>
+      responder(b, 'POST', `/api/solicitacoes/${id}/finalizar`, {}) as Solicitacao;
+    const [feita, recusada] = [pedir(), pedir()];
+    expect(() => finalizar(feita.id)).toThrow();
+    entrar('secretaria');
+    expect(mudar(feita.id, 'CONCLUIDA').podeFinalizar).toBe(false);
+    mudar(recusada.id, 'RECUSADA', 'Sem papel');
+    expect(() => finalizar(feita.id)).toThrow();
+    entrar('professor');
+    expect(lista().map((s) => s.podeFinalizar)).toEqual([true, true]);
+    expect(finalizar(feita.id)).toMatchObject({
+      ...{ situacao: 'CONCLUIDA', finalizada: true, podeFinalizar: false },
+    });
+    expect(finalizar(recusada.id).historico.at(-1)!.acao).toBe('FINALIZADA');
+    expect(() => finalizar(feita.id)).toThrow();
+    entrar('secretaria');
+    expect(lista().map(rotuloDe).sort()).toEqual(['FINALIZADA', 'RECUSADA']);
   });
   it('recusar pede o motivo; cancelar é só de quem pediu', () => {
     const { id } = pedir();

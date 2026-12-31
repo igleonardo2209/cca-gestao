@@ -15,6 +15,8 @@ CREATE TABLE solicitacao (
   urgente boolean NOT NULL,
   situacao text NOT NULL
     CHECK (situacao IN ('ABERTA', 'ANDAMENTO', 'CONCLUIDA', 'RECUSADA', 'CANCELADA')),
+  -- quem pediu viu o resultado
+  finalizada boolean NOT NULL DEFAULT false CHECK (NOT finalizada OR situacao IN ('CONCLUIDA', 'RECUSADA')),
   autor_id bigint NOT NULL REFERENCES colaborador,
   por text NOT NULL,
   em timestamptz NOT NULL,
@@ -34,7 +36,7 @@ CREATE TABLE passo_solicitacao ( -- do pedido ao fim, com as mensagens
   em timestamptz NOT NULL,
   por text NOT NULL,
   acao text NOT NULL CHECK (acao IN
-    ('ABERTA', 'ANDAMENTO', 'CONCLUIDA', 'RECUSADA', 'CANCELADA', 'MENSAGEM')),
+    ('ABERTA', 'ANDAMENTO', 'CONCLUIDA', 'RECUSADA', 'CANCELADA', 'FINALIZADA', 'MENSAGEM')),
   texto text NOT NULL CHECK (length(texto) <= 1000),
   CHECK (acao NOT IN ('RECUSADA', 'MENSAGEM') OR texto <> '')
 );

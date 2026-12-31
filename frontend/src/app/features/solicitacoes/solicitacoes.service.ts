@@ -22,6 +22,8 @@ export class SolicitacoesService {
     firstValueFrom(
       this.http.put<Solicitacao>(`/api/solicitacoes/${id}/situacao`, { situacao, texto }),
     );
+  finalizar = (id: number) =>
+    firstValueFrom(this.http.post<Solicitacao>(`/api/solicitacoes/${id}/finalizar`, {}));
   escrever = (id: number, texto: string) =>
     firstValueFrom(this.http.post<Solicitacao>(`/api/solicitacoes/${id}/mensagens`, { texto }));
 }

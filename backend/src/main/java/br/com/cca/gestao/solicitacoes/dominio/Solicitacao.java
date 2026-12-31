@@ -108,6 +108,8 @@ public class Solicitacao implements Auditavel {
   @Enumerated(EnumType.STRING)
   private Situacao situacao;
 
+  private boolean finalizada;
+
   @ForaDaAuditoria("a auditoria já diz quem")
   private long autorId;
 
@@ -146,6 +148,16 @@ public class Solicitacao implements Auditavel {
     situacao = nova;
   }
 
+  /** Quem pediu viu o resultado. A situação continua dizendo como o pedido terminou. */
+  public void finalizar() {
+    if (!podeFinalizar()) throw new Falha(409, "solicitacao_mudou");
+    finalizada = true;
+  }
+
+  public boolean podeFinalizar() {
+    return !finalizada && (situacao == Situacao.CONCLUIDA || situacao == Situacao.RECUSADA);
+  }
+
   /** Só quem fez e o setor que recebe veem; a direção vê e atende todas. */
   public boolean visivelPara(long colaboradorId, Cargo cargo) {
     return autorId == colaboradorId || atendidaPor(cargo);
@@ -166,6 +178,10 @@ public class Solicitacao implements Auditavel {
 
   public Situacao situacao() {
     return situacao;
+  }
+
+  public boolean finalizada() {
+    return finalizada;
   }
 
   public long autorId() {

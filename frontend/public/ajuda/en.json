@@ -384,6 +384,11 @@
     "dica": "Choose who gets the request. They are notified with a sound, and you can follow it until it is done.",
     "palavras": "request help desk print"
   },
+  "finalizar": {
+    "pergunta": "My request is done. How do I close it?",
+    "dica": "The Close request button is also in the list and on the dashboard. It shows whoever helped that you have seen it.",
+    "palavras": "request finish seen done ticket"
+  },
   "atender": {
     "pergunta": "How do I handle a request?",
     "dica": "The person who asked is notified at each step. If you cannot do it, refuse and write why.",

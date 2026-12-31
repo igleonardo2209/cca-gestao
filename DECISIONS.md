@@ -1086,3 +1086,16 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - "Livro a definir" não conta.
 - Com o filtro de idioma, vale o mesmo idioma: quem se forma em inglês não aparece como formando em espanhol.
 - O formado que começa outro livro no mesmo idioma volta a ser aluno em curso e sai de Formados. O resultado antigo continua no histórico.
+
+### D135 — O professor vê só os seus pedidos e finaliza o que ficou pronto
+
+- Pedido da escola em 31/12/2026. Muda a D89.
+- Para o professor, saem os números de pendentes, em andamento e realizadas, no cartão e na página. Fica a lista do que ele pediu, com a situação. Quem atende (secretaria, coordenação, direção e administrador) continua com os números.
+- Só quem pediu finaliza, e só depois de realizada ou recusada. Vale para qualquer cargo que tenha pedido. A cancelada não precisa: foi a própria pessoa que desistiu.
+- Finalizar não é uma situação nova: é uma marca (`finalizada`). O número de realizadas de quem atende não muda, e a recusada continua aparecendo como recusada.
+- Até finalizar, o pedido fica "Em acompanhamento" e no cartão, com os prontos primeiro. Depois vai para "Encerradas".
+- Ninguém é avisado quando o pedido é finalizado, para não encher de avisos: quem atendeu vê "Finalizada" na lista e no andamento.
+- No dashboard do professor, a ordem padrão passa a ser próxima aula (com as aulas sem registro), notificações e alertas, comunicados e só então solicitações. Para quem atende, as solicitações continuam no topo. Quem já personalizou o dashboard mantém a ordem que escolheu.
+- Não há prazo: se a pessoa não finalizar, o pedido só continua na lista dela.
+- A escola avaliou enviar solicitações para professores e decidiu não fazer agora. Rever no teste com turmas reais.
+- No servidor: `POST /api/solicitacoes/{id}/finalizar`.

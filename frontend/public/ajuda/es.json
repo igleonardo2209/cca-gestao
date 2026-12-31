@@ -384,6 +384,11 @@
     "dica": "Elija para quién va el pedido. Quien lo recibe es avisado con sonido, y usted lo sigue hasta que esté listo.",
     "palavras": "solicitud imprimir secretaría"
   },
+  "finalizar": {
+    "pergunta": "Mi solicitud fue realizada. ¿Cómo finalizarla?",
+    "dica": "El botón Finalizar también aparece en la lista y en el panel. Muestra a quien atendió que usted lo vio.",
+    "palavras": "solicitud cerrar visto listo"
+  },
   "atender": {
     "pergunta": "¿Cómo atiendo una solicitud?",
     "dica": "Quien pidió es avisado en cada etapa. Si no puede atender, rechace y escriba el motivo.",

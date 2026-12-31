@@ -2418,7 +2418,8 @@
     "c_removido": "Removed",
     "c_substitutoId": "Substitute",
     "c_titularId": "Lead teacher",
-    "c_nivelNome": "Level name"
+    "c_nivelNome": "Level name",
+    "c_finalizada": "Closed by requester"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2596,6 +2597,7 @@
     "solicitacoes_2": "Follow the requests: pending, in progress and done. Tap a number to see the list.",
     "solicitacoes_3": "Requests are listed here. Open one, tap Start working on it and, when finished, Complete. The person who asked is notified.",
     "solicitacoes_4": "A new request plays a sound. It is on every time you sign in, and plays right away if a request is pending. Tap here to turn it off.",
+    "solicitacoes_5": "Your requests are here, each with its status. When one is done, choose Close request to show that you have seen it.",
     "dashboard_1": "The school numbers are here. Tap one to see the full list.",
     "dashboard_2": "Filter the charts by period, language, class or teacher.",
     "dashboard_3": "Use this button to choose which panels appear and in what order.",
@@ -3342,7 +3344,13 @@
     "mostrar_todas": "Show all",
     "nenhuma": "No requests here.",
     "espera_uma": "You have 1 pending request.",
-    "esperam": "You have {{n}} pending requests."
+    "esperam": "You have {{n}} pending requests.",
+    "FINALIZADA": "Closed by requester",
+    "finalizar": "Close request",
+    "finalizar_ajuda": "Choose Close request to show that you have seen the result.",
+    "feito_FINALIZADA": "Request closed.",
+    "passo_FINALIZADA": "saw the result and closed it",
+    "acompanhar": "In progress for you"
   },
   "duvidas": {
     "titulo": "Frequently asked questions",

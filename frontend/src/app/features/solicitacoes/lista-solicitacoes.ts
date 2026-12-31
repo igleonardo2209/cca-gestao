@@ -1,4 +1,5 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
@@ -8,12 +9,14 @@ import {
   mdiHelpCircleOutline,
   mdiPackageVariantClosed,
 } from '@mdi/js';
+import { AvisosService } from '../../core/avisos.service';
 import { PreferenciasService } from '../../core/preferencias.service';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, hojeIso } from '../../shared/formatos';
 import { Icone } from '../../shared/icone';
 import { QuandoPipe } from '../../shared/quando';
-import { emAberto, SituacaoSolicitacao, Solicitacao, TipoSolicitacao } from './modelos';
+import { emAberto, rotuloDe, SituacaoSolicitacao, Solicitacao, TipoSolicitacao } from './modelos';
+import { SolicitacoesService } from './solicitacoes.service';
 import { TituloSolicitacaoPipe } from './titulo-solicitacao';
 
 export const ICONE_TIPO: Record<TipoSolicitacao, string> = {
@@ -37,6 +40,7 @@ export const TOM_SITUACAO: Record<SituacaoSolicitacao, 'neutro' | 'sucesso' | 'a
     DataLocalPipe,
     Etiqueta,
     Icone,
+    MatButtonModule,
     QuandoPipe,
     RouterLink,
     TituloSolicitacaoPipe,
@@ -75,16 +79,37 @@ export const TOM_SITUACAO: Record<SituacaoSolicitacao, 'neutro' | 'sucesso' | 'a
                 <cca-etiqueta tom="erro">{{ t('solicitacoes.urgente') }}</cca-etiqueta>
               }
               <cca-etiqueta [tom]="tons[s.situacao]">{{
-                t('solicitacoes.' + s.situacao)
+                t('solicitacoes.' + rotulo(s))
               }}</cca-etiqueta>
             </span>
             <cca-icone [desenho]="seta" />
           </a>
+          @if (s.podeFinalizar) {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="ocupado()"
+              [attr.aria-label]="t('solicitacoes.finalizar') + ': ' + (s | tituloSolicitacao)"
+              (click)="finalizar(s)"
+            >
+              {{ t('solicitacoes.finalizar') }}
+            </button>
+          }
         </li>
       }
     </ul>
   `,
   styles: `
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 20px;
+      align-items: center;
+    }
+    li > a {
+      flex: 1 1 300px;
+      min-width: 0;
+    }
     .selo {
       flex: none;
       display: grid;
@@ -126,16 +151,38 @@ export const TOM_SITUACAO: Record<SituacaoSolicitacao, 'neutro' | 'sucesso' | 'a
         justify-content: flex-start;
         padding-left: 52px;
       }
+      li > button {
+        margin: 0 0 12px 52px;
+      }
     }
   `,
 })
 export class ListaSolicitacoes {
   // Relê a lista quando o idioma muda.
   protected readonly preferencias = inject(PreferenciasService).atual;
+  private readonly servico = inject(SolicitacoesService);
+  private readonly avisos = inject(AvisosService);
   readonly itens = input.required<Solicitacao[]>();
+  /** Uma delas foi finalizada: quem mostra a lista a busca de novo. */
+  readonly mudou = output();
+  protected readonly ocupado = signal(false);
+  protected readonly rotulo = rotuloDe;
   protected readonly icones = ICONE_TIPO;
   protected readonly tons = TOM_SITUACAO;
   protected readonly seta = mdiChevronRight;
   protected readonly hoje = hojeIso();
+  protected async finalizar(s: Solicitacao): Promise<void> {
+    if (this.ocupado()) return;
+    this.ocupado.set(true);
+    try {
+      await this.servico.finalizar(s.id);
+      this.avisos.sucesso('solicitacoes.feito_FINALIZADA');
+    } catch (e) {
+      this.avisos.erro(e);
+    } finally {
+      this.ocupado.set(false);
+      this.mudou.emit();
+    }
+  }
   protected aberta = (s: Solicitacao): boolean => emAberto(s.situacao);
 }

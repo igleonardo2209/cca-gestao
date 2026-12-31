@@ -24,7 +24,7 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { QuandoPipe } from '../../shared/quando';
 import { TOM_SITUACAO } from './lista-solicitacoes';
-import { emAberto, MAX_TEXTO, SituacaoSolicitacao, Solicitacao } from './modelos';
+import { emAberto, MAX_TEXTO, rotuloDe, SituacaoSolicitacao, Solicitacao } from './modelos';
 import { SolicitacoesService } from './solicitacoes.service';
 import { TituloSolicitacaoPipe } from './titulo-solicitacao';
 
@@ -108,6 +108,7 @@ export class PaginaSolicitacao {
   private readonly confirmacao = inject(ConfirmacaoService);
   protected readonly podeImprimir = inject(SessaoService).pode('gerador:ver');
   protected readonly tons = TOM_SITUACAO;
+  protected readonly rotulo = rotuloDe;
   protected readonly maxTexto = MAX_TEXTO;
   readonly id = input.required<string>();
 
@@ -152,6 +153,8 @@ export class PaginaSolicitacao {
     });
     if (sim) await this.mudar('CANCELADA');
   }
+  protected finalizar = (): Promise<boolean> =>
+    this.executar(() => this.servico.finalizar(Number(this.id())), 'solicitacoes.feito_FINALIZADA');
   protected async escrever(campo: HTMLTextAreaElement): Promise<void> {
     const texto = campo.value.trim();
     if (!texto) return;

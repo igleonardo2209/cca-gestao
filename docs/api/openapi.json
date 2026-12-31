@@ -4211,6 +4211,34 @@
         }
       }
     },
+    "/api/solicitacoes/{id}/finalizar" : {
+      "post" : {
+        "tags" : [ "solicitacoes" ],
+        "description" : "Permissão solicitacoes:ver",
+        "operationId" : "SolicitacoesController.finalizar",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.solicitacoes.aplicacao.Solicitacoes.Vista"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sessao" : {
       "get" : {
         "tags" : [ "acesso" ],
@@ -9419,6 +9447,9 @@
             "type" : "string",
             "enum" : [ "ABERTA", "ANDAMENTO", "CONCLUIDA", "RECUSADA", "CANCELADA" ]
           },
+          "finalizada" : {
+            "type" : "boolean"
+          },
           "em" : {
             "type" : "string",
             "format" : "date-time"
@@ -9445,6 +9476,9 @@
             "type" : "boolean"
           },
           "podeCancelar" : {
+            "type" : "boolean"
+          },
+          "podeFinalizar" : {
             "type" : "boolean"
           },
           "historico" : {

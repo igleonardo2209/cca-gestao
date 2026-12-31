@@ -117,6 +117,12 @@ class SolicitacoesController {
   }
 
   @Exige(VER)
+  @PostMapping("/{id}/finalizar")
+  Solicitacoes.Vista finalizar(@AuthenticationPrincipal UsuarioAtual quem, @PathVariable long id) {
+    return solicitacoes.finalizar(id, quem);
+  }
+
+  @Exige(VER)
   @PostMapping("/{id}/mensagens")
   Solicitacoes.Vista escrever(
       @AuthenticationPrincipal UsuarioAtual quem,

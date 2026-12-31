@@ -2418,7 +2418,8 @@
     "c_removido": "Removido",
     "c_substitutoId": "Substituto",
     "c_titularId": "Titular",
-    "c_nivelNome": "Nome do nível"
+    "c_nivelNome": "Nome do nível",
+    "c_finalizada": "Finalizada por quem pediu"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2596,6 +2597,7 @@
     "solicitacoes_2": "Acompanhe os pedidos: pendentes, em andamento e realizados. Toque em um número para ver a lista.",
     "solicitacoes_3": "Os pedidos ficam aqui. Abra um, toque em Começar a atender e, no fim, em Concluir. Quem pediu é avisado.",
     "solicitacoes_4": "Pedido novo faz um som. Ele vem ligado sempre que você entra no sistema, e já toca se houver pedido pendente. Toque aqui para desligar.",
+    "solicitacoes_5": "Aqui ficam os seus pedidos, com a situação de cada um. Quando estiver realizado, toque em Finalizar para indicar que você viu.",
     "dashboard_1": "Os números da escola ficam aqui. Toque em um deles para ver a lista completa.",
     "dashboard_2": "Filtre os gráficos por período, idioma, turma ou professor.",
     "dashboard_3": "Use este botão para escolher quais quadros aparecem e em que ordem.",
@@ -3342,7 +3344,13 @@
     "mostrar_todas": "Mostrar todas",
     "nenhuma": "Nenhuma solicitação aqui.",
     "espera_uma": "Há 1 solicitação pendente para você.",
-    "esperam": "Há {{n}} solicitações pendentes para você."
+    "esperam": "Há {{n}} solicitações pendentes para você.",
+    "FINALIZADA": "Finalizada",
+    "finalizar": "Finalizar",
+    "finalizar_ajuda": "Toque em Finalizar para indicar que você viu o resultado.",
+    "feito_FINALIZADA": "Solicitação finalizada.",
+    "passo_FINALIZADA": "viu o resultado e finalizou",
+    "acompanhar": "Em acompanhamento"
   },
   "duvidas": {
     "titulo": "Dúvidas frequentes",

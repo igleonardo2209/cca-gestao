@@ -62,12 +62,20 @@ const FORA_DO_PROFESSOR = new Set([
   ...['grafico_ocupacao', 'grafico_evolucao', 'grafico_aprovacao'],
 ]);
 
+/** O que o professor vê primeiro: a aula, com as que faltam registrar, e os recados (D135). */
+const PRIMEIRO_DO_PROFESSOR = ['proxima_aula', 'notificacoes', 'comunicados', 'solicitacoes'];
+const posicao = (id: string): number => {
+  const i = PRIMEIRO_DO_PROFESSOR.indexOf(id);
+  return i < 0 ? PRIMEIRO_DO_PROFESSOR.length : i;
+};
+
 export const disponiveis = (s: SessaoService): ItemCatalogo[] => CATALOGO.filter((i) => i.pode(s));
 
 export function padrao(s: SessaoService): PreferenciasPainel {
   return {
     itens: disponiveis(s)
       .filter((i) => !professor(s) || !FORA_DO_PROFESSOR.has(i.id))
+      .sort((x, y) => (professor(s) ? posicao(x.id) - posicao(y.id) : 0))
       .map(({ id, tamanhos }) => ({
         id,
         tamanho: professor(s) && tamanhos[0] === 'P' ? 'M' : tamanhos[0],

@@ -38,16 +38,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class Solicitacoes {
   private static final String VER = "solicitacoes:ver";
   private static final String MENSAGEM = "MENSAGEM";
+  private static final String FINALIZADA = "FINALIZADA";
 
   /**
    * @param temPdf o PDF da prova ou do livro já está no sistema
    * @param minha foi a própria pessoa que pediu
+   * @param finalizada quem pediu indicou que viu o resultado
    * @param paraMim é do setor da pessoa: aparece na fila dela
    */
   public record Vista(
       long id,
       @JsonUnwrapped Solicitacao.Dados dados,
       Situacao situacao,
+      boolean finalizada,
       Instant em,
       String por,
       String livro,
@@ -57,6 +60,7 @@ public class Solicitacoes {
       boolean paraMim,
       boolean podeAtender,
       boolean podeCancelar,
+      boolean podeFinalizar,
       List<Passo> historico) {}
 
   public record LivroParaPedir(
@@ -167,6 +171,17 @@ public class Solicitacoes {
     String aviso = "SOLICITACAO_" + nova;
     if (nova == Situacao.CANCELADA) avisarSetor(s, aviso, quem);
     if (!minha(s, quem)) avisarAutor(s, aviso, quem);
+    return montar(s, quem);
+  }
+
+  /** Só quem pediu, depois de realizada ou recusada. Ninguém é avisado: fica no andamento. */
+  public Vista finalizar(long id, UsuarioAtual quem) {
+    fila.entrar();
+    Solicitacao s = achar(id, quem);
+    if (!minha(s, quem)) throw new Falha(403, "sem_permissao");
+    s.finalizar();
+    solicitacoes.flush();
+    passos.anotar(id, new Passo(agora(), quem.nome(), FINALIZADA, ""));
     return montar(s, quem);
   }
 
@@ -286,6 +301,7 @@ public class Solicitacoes {
               s.id(),
               d,
               s.situacao(),
+              s.finalizada(),
               s.em(),
               s.por(),
               d.livroId() == null ? "" : livros.get(d.livroId()).nome(),
@@ -295,6 +311,7 @@ public class Solicitacoes {
               d.setor().cargos().contains(quem.cargo()),
               s.atendidaPor(quem.cargo()),
               cancela(s, quem),
+              minha(s, quem) && s.podeFinalizar(),
               historico.getOrDefault(s.id(), List.of()));
         })
         .toList();
