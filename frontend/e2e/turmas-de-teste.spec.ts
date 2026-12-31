@@ -88,13 +88,11 @@ test('com dezenas de turmas, os gráficos param em cinco barras e abrem no "Ver 
   const vizinho = page.locator('cca-cartao-grafico', { hasText: 'Frequência por período' });
   expect((await vizinho.locator('section').boundingBox())!.height).toBeLessThan(700);
   const caixa = (await turmas.locator('.tela').boundingBox())!;
-  await turmas
-    .locator('.tela')
-    .click({
-      position: {
-        x: caixa.width * 0.44 + 6,
-        y: ((caixa.height - 4) / (await linhas.count())) * 9.5,
-      },
-    });
+  await turmas.locator('.tela').click({
+    position: {
+      x: caixa.width * 0.44 + 6,
+      y: ((caixa.height - 4) / (await linhas.count())) * 9.5,
+    },
+  });
   await expect(page).toHaveURL(new RegExp(`${decima}$`));
 });
