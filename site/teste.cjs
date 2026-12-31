@@ -101,6 +101,18 @@ const conferir = (ok, texto) => ok || erros.push(texto);
         }),
         t + 'foto da escola ou do intercâmbio faltando ou com medida errada',
       );
+      await p.getByRole('button', { name: /Recepção/ }).click();
+      await p.waitForTimeout(900);
+      conferir(
+        await p.locator('.passeio li').evaluateAll((l) => {
+          const w = l.map((x) => x.getBoundingClientRect().width);
+          const abertos = l.filter((x) => x.querySelector('[aria-pressed="true"]'));
+          return (
+            abertos.length === 1 && abertos[0] === l[3] && (innerWidth <= 720 || w[3] > 3 * w[0])
+          );
+        }),
+        t + 'o passeio não abriu o ambiente tocado',
+      );
       // Sem depoimento, a parte não aparece; com depoimento, o texto entra como texto.
       conferir(
         (await p.locator('#depoimentos').isVisible()) ===

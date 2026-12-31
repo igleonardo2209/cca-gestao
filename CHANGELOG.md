@@ -3,7 +3,7 @@
 ## Não publicado
 
 ### Site: a escola por dentro
-- Parte nova com as salas, o canto de leitura e a águia da recepção, e botão que abre o WhatsApp para marcar uma visita.
+- Passeio pela escola: quatro ambientes de ponta a ponta, com o texto dentro da foto, e o escolhido se abre. No celular, anda com o dedo. Botão que abre o WhatsApp para marcar uma visita.
 
 ### Site: quem já fez intercâmbio
 - Parte do CCA Abroad redesenhada: a foto de Londres abre a parte até a borda da tela, e a galeria separa os grupos de Londres e de Santiago, com os certificados recebidos lá.

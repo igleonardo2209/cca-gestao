@@ -719,58 +719,67 @@
         </div>
       </section>
 
-      <section id="escola" class="faixa escola">
-        <div class="escola-texto">
+      <section id="escola" class="escola">
+        <div class="escola-chamada">
           <h2>Conheça a escola por dentro</h2>
-          <p>
-            Salas de aula com quadro e TV, um canto de leitura e uma recepção pronta para receber
-            você. Venha ver de perto antes de se matricular.
-          </p>
-          <a class="botao escuro grande" href="#contato" data-whats="Quero visitar a escola."
+          <a class="botao claro grande" href="#contato" data-whats="Quero visitar a escola."
             >Quero visitar a escola</a
           >
         </div>
-        <figure class="escola-principal">
-          <img
-            src="fotos/escola-sala.webp"
-            width="1172"
-            height="714"
-            alt="Sala de aula com parede vermelha, quadro de vidro, TV com a marca da CCA e carteiras vermelhas"
-            loading="lazy"
-          />
-        </figure>
-        <div class="ambientes">
-          <figure class="ambiente">
-            <img
-              src="fotos/escola-sala-2.webp"
-              width="960"
-              height="720"
-              alt="Sala de aula com carteiras vermelhas, quadro de vidro, TV, ar-condicionado e bichos de pelúcia na prateleira"
-              loading="lazy"
-            />
-            <figcaption>Sala com TV e ar-condicionado</figcaption>
-          </figure>
-          <figure class="ambiente">
-            <img
-              src="fotos/escola-leitura.webp"
-              width="960"
-              height="720"
-              alt="Estante de livros, poltrona preta e tapete redondo ao lado de uma porta de vidro"
-              loading="lazy"
-            />
-            <figcaption>Canto de leitura</figcaption>
-          </figure>
-          <figure class="ambiente">
-            <img
-              src="fotos/escola-aguia.webp"
-              width="960"
-              height="720"
-              alt="Águia azul com cinco estrelas vermelhas e as letras CCA na parede"
-              loading="lazy"
-            />
-            <figcaption>A nossa águia, na recepção</figcaption>
-          </figure>
-        </div>
+        <ul class="passeio">
+          <li>
+            <button type="button" class="vez" aria-pressed="true">
+              <img
+                src="fotos/escola-sala.webp"
+                width="1172"
+                height="714"
+                alt="Sala de aula com parede vermelha, quadro de vidro, TV com a marca da CCA e carteiras vermelhas"
+                loading="lazy"
+              /><strong>Sala de aula</strong
+              ><span>Quadro de vidro, TV e carteiras para a turma toda participar.</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" aria-pressed="false">
+              <img
+                src="fotos/escola-leitura.webp"
+                width="1008"
+                height="690"
+                alt="Estante de livros, poltrona preta e tapete redondo ao lado de uma porta de vidro"
+                loading="lazy"
+              /><strong>Canto de leitura</strong
+              ><span>Livros e uma poltrona para chegar antes da aula sem pressa.</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" aria-pressed="false">
+              <img
+                src="fotos/escola-sala-2.webp"
+                width="1190"
+                height="720"
+                alt="Sala de aula com carteiras vermelhas, quadro de vidro, TV, ar-condicionado e bichos de pelúcia na prateleira"
+                loading="lazy"
+              /><strong>Sala climatizada</strong
+              ><span>Quadro, TV e ar-condicionado para estudar com conforto.</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" aria-pressed="false">
+              <img
+                src="fotos/escola-aguia.webp"
+                width="1320"
+                height="721"
+                alt="Águia azul com cinco estrelas vermelhas e as letras CCA na parede"
+                loading="lazy"
+              /><strong>Recepção</strong><span>É aqui que a nossa águia recebe você.</span>
+            </button>
+          </li>
+        </ul>
+        <svg class="faixas" viewBox="0 0 800 285" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 150C230 300 520 240 800 20V90C540 270 240 320 0 185Z" fill="#e3101e" />
+          <path d="M0 185C240 320 540 270 800 90V145C540 300 240 335 0 208Z" fill="#fff" />
+          <path d="M0 206C240 333 540 298 800 143V287H0Z" fill="#edf1fa" />
+        </svg>
       </section>
 
       <section id="equipe" class="equipe-cca">

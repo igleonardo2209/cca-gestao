@@ -3,7 +3,7 @@
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Cada peça entra uma vez, quando chega à tela. Sem este código, tudo aparece parado.
-  const pecas = document.querySelectorAll('.escola figure, .abroad-topo, .etapas li, .foto');
+  const pecas = document.querySelectorAll('.passeio, .abroad-topo, .etapas li, .foto');
   if (!parado) {
     const entrada = new IntersectionObserver(
       (l) => {
@@ -19,6 +19,20 @@
       p.classList.add('entra');
       entrada.observe(p);
     }
+  }
+
+  // Passeio pela escola: o ambiente apontado, tocado ou focado se abre.
+  const ambientes = [...document.querySelectorAll('.passeio button')];
+  for (const b of ambientes) {
+    const abrir = () => {
+      for (const x of ambientes) {
+        x.classList.toggle('vez', x === b);
+        x.setAttribute('aria-pressed', String(x === b));
+      }
+    };
+    b.addEventListener('click', abrir);
+    b.addEventListener('focus', abrir);
+    b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && abrir());
   }
 
   const lista = window.CCA_DEPOIMENTOS ?? [];

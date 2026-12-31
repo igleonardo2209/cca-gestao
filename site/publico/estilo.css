@@ -1035,51 +1035,140 @@ legend {
   background: var(--vermelho);
 }
 
+/* Continua o azul das aulas e termina na curva da marca, que entrega a página à equipe. */
 .escola {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  gap: clamp(24px, 3vw, 40px) clamp(40px, 5vw, 80px);
+  --foco: #fff;
+  position: relative;
+  padding-bottom: calc(clamp(80px, 11vw, 170px) * 0.62);
+  background: var(--noite);
+  color: #fff;
+}
+.escola-chamada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
   align-items: center;
-  background: #fff;
+  justify-content: space-between;
+  margin: 0 var(--margem) clamp(28px, 3.5vw, 48px);
 }
-.escola-texto p {
-  margin: 20px 0 30px;
-  color: var(--suave);
-  font-size: 1.1875rem;
-}
-.escola figure {
+/* De ponta a ponta. O ambiente escolhido se abre; a altura não muda, a foto só revela mais. */
+.passeio {
+  display: flex;
+  gap: 5px;
+  margin: 0;
   padding: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--tinta);
+  list-style: none;
 }
-.escola img {
+.passeio li {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.8s cubic-bezier(0.3, 0, 0.1, 1);
+}
+.passeio li:has(.vez) {
+  flex-grow: 6;
+}
+.passeio button {
+  position: relative;
+  display: block;
   width: 100%;
+  height: clamp(440px, 46vw, 780px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #1748c4;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.passeio button:focus-visible {
+  outline-offset: -6px;
+}
+.passeio img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  opacity: 0.62;
+  transform: scale(1.12);
+  transition:
+    opacity 0.6s,
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* A foto principal vai até a borda da tela. */
-.escola-principal {
-  margin-right: calc(-1 * var(--margem));
+.passeio button:not(.vez):hover img {
+  opacity: 0.85;
 }
-.escola-principal img {
-  height: clamp(300px, 36vw, 620px);
-  border-radius: 28px 0 0 28px;
+.passeio .vez {
+  background: var(--noite);
 }
-.ambientes {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 28px);
+.passeio .vez img {
+  opacity: 1;
+  transform: none;
 }
-.ambiente img {
-  border-radius: 20px;
+/* A águia fica inteira acima do texto. */
+.passeio li:last-child img {
+  height: 80%;
+  mask-image: linear-gradient(#000 86%, transparent);
 }
-.escola figcaption {
-  margin-top: 12px;
+/* Sombra só no pé da foto, para o texto. */
+.passeio button::after {
+  position: absolute;
+  inset: 58% 0 0;
+  background: linear-gradient(transparent, rgb(8 36 112 / 0.78) 45%, var(--noite) 92%);
+  content: '';
+}
+.passeio strong,
+.passeio span {
+  position: absolute;
+  z-index: 1;
+  text-shadow: 0 1px 10px rgb(5 23 64 / 0.75);
+}
+/* Fechado: o nome fica em pé, como na lombada de um livro. */
+.passeio strong {
+  bottom: clamp(72px, 7.5vw, 124px);
+  left: 50%;
   font:
-    600 1.0625rem/1.4 'Public Sans',
-    system-ui,
-    sans-serif;
+    700 clamp(1.25rem, 1.7vw, 1.75rem)/1 'Zilla Slab',
+    Rockwell,
+    Georgia,
+    serif;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+}
+.passeio span {
+  bottom: clamp(72px, 7.5vw, 124px);
+  left: clamp(24px, 4vw, 64px);
+  max-width: 32em;
+  font-size: 1.125rem;
+  visibility: hidden;
+}
+.passeio .vez strong {
+  bottom: calc(clamp(72px, 7.5vw, 124px) + 2.6rem);
+  left: clamp(24px, 4vw, 64px);
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  writing-mode: horizontal-tb;
+  transform: none;
+  animation: sobe 0.6s 0.35s ease-out backwards;
+}
+.passeio .vez span {
+  visibility: visible;
+  white-space: nowrap;
+  animation: sobe 0.6s 0.5s ease-out backwards;
+}
+.passeio.chegou li {
+  animation: sobe 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.passeio.chegou li:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.passeio.chegou li:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.passeio.chegou li:nth-child(4) {
+  animation-delay: 0.3s;
 }
 
 .equipe-cca {
@@ -1302,17 +1391,14 @@ legend {
   }
 }
 .etapas .chegou,
-.escola .chegou,
 .foto.chegou {
   animation: sobe 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 .etapas .chegou:nth-child(2),
-.ambiente.chegou:nth-child(2),
 .foto.chegou:nth-child(2) {
   animation-delay: 0.12s;
 }
 .etapas .chegou:nth-child(3),
-.ambiente.chegou:nth-child(3),
 .foto.chegou:nth-child(3) {
   animation-delay: 0.24s;
 }
@@ -1992,16 +2078,6 @@ footer nav a {
   .voo {
     display: none;
   }
-  .escola {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .escola-principal {
-    margin-left: calc(-1 * var(--margem));
-  }
-  .escola-principal img {
-    height: auto;
-    border-radius: 0;
-  }
   .abroad-ponte {
     position: static;
     width: calc(100% + 2 * var(--margem));
@@ -2061,9 +2137,51 @@ footer nav a {
   }
 }
 @media (max-width: 720px) {
-  .ambientes {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+  /* No celular, o passeio anda com o dedo. */
+  .escola {
+    padding-bottom: 116px;
+  }
+  .passeio {
+    gap: 10px;
+    padding: 0 16px;
+    scroll-padding: 16px;
+    scroll-snap-type: x mandatory;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .passeio li,
+  .passeio li:has(.vez) {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
+  }
+  .passeio button {
+    height: 400px;
+    border-radius: 20px;
+  }
+  .passeio img {
+    opacity: 1;
+    transform: none;
+  }
+  .passeio strong,
+  .passeio .vez strong {
+    bottom: 84px;
+    left: 20px;
+    font-size: 1.75rem;
+    writing-mode: horizontal-tb;
+    transform: none;
+    animation: none;
+  }
+  .passeio span,
+  .passeio .vez span {
+    top: calc(100% - 74px);
+    right: 20px;
+    bottom: auto;
+    left: 20px;
+    font-size: 1rem;
+    line-height: 1.45;
+    white-space: normal;
+    visibility: visible;
+    animation: none;
   }
   .paineis {
     grid-template-columns: minmax(0, 1fr);
