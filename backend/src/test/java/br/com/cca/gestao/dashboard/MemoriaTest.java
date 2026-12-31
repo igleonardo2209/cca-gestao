@@ -16,10 +16,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** As contas guardadas nunca mostram número antigo nem o que é de outra pessoa. */
 class MemoriaTest extends ComNotas {
   @Autowired private Memoria memoria;
+  @Autowired private JdbcClient conexao;
 
   private static UsuarioAtual pessoa(long id, Alcance alcance) {
     return new UsuarioAtual(
@@ -41,6 +43,13 @@ class MemoriaTest extends ComNotas {
     assertThat(d.get("/api/riscos").corpo()).isEmpty();
     assertThat(p.get("/api/riscos").corpo()).isEmpty();
     assertThat(d.get("/api/painel").corpo().path("numeros").path("emRisco").asInt()).isZero();
+  }
+
+  /** Sem isto, as consultas da escola toda ficam lentas depois de alguns usos (D130). */
+  @Test
+  void oBancoMontaOPlanoParaCadaConsulta() {
+    assertThat(conexao.sql("SHOW plan_cache_mode").query(String.class).single())
+        .isEqualTo("force_custom_plan");
   }
 
   @Test

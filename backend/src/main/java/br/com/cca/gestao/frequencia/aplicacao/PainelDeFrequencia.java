@@ -82,7 +82,6 @@ public class PainelDeFrequencia implements FrequenciaDosAlunos {
     LocalDate de = inicio != null ? inicio : LocalDate.of(fim == null ? ano : 1900, 1, 1);
     LocalDate ate = fim != null ? fim : LocalDate.of(inicio == null ? ano : 2199, 12, 31);
     int limite = configuracoes.regras().alertaFrequencia();
-    Map<NoIdioma, Conta> porAluno = contagens.porAluno(de, ate);
     Map<Long, DaTurma> porTurma = contagens.porTurma(de, ate);
     Map<Long, TurmaEmAula> dados = new HashMap<>();
     turmas.visiveis("frequencia:ver", quem).forEach(t -> dados.put(t.id(), t));
@@ -90,8 +89,9 @@ public class PainelDeFrequencia implements FrequenciaDosAlunos {
         leitura.listar("frequencia:ver", quem).stream()
             .filter(t -> dados.get(t.id()).ativa())
             .toList();
-    Map<Long, AlunoResumo> pessoas =
-        alunos.achar(ativas.stream().flatMap(t -> t.alunoIds().stream()).distinct().toList());
+    List<Long> ids = ativas.stream().flatMap(t -> t.alunoIds().stream()).distinct().toList();
+    Map<Long, AlunoResumo> pessoas = alunos.achar(ids);
+    Map<NoIdioma, Conta> porAluno = contagens.porAluno(de, ate, ids);
     List<DoAluno> lista = new ArrayList<>();
     for (var t : ativas)
       for (long id : t.alunoIds()) {
@@ -131,7 +131,7 @@ public class PainelDeFrequencia implements FrequenciaDosAlunos {
     if (quem == null || !quem.pode("frequencia:ver")) return Map.of();
     LocalDate de = LocalDate.of(Datas.hoje().getYear(), 1, 1);
     int limite = configuracoes.regras().alertaFrequencia();
-    Map<NoIdioma, Conta> contas = contagens.porAluno(de, de.plusYears(1).minusDays(1));
+    Map<NoIdioma, Conta> contas = contagens.porAluno(de, de.plusYears(1).minusDays(1), ids);
     Map<Long, Map<Long, FrequenciaIdioma>> r = new HashMap<>();
     for (TurmaEmAula t : turmas.visiveis("frequencia:ver", quem))
       for (var p : t.passagens())

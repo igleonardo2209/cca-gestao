@@ -47,7 +47,7 @@ public class AulasNosRelatorios {
     int limite = configuracoes.regras().alertaFrequencia();
     Map<Long, Map<Long, Totais>> m = new HashMap<>();
     contagens
-        .porAluno(de, ate)
+        .porAluno(de, ate, null)
         .forEach((x, c) ->
             m.computeIfAbsent(x.alunoId(), k -> new HashMap<>())
                 .put(x.idiomaId(), Totais.de(c, limite)));

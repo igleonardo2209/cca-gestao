@@ -4,7 +4,9 @@
  * recado de solicitação sendo gravados no meio. Todas saem do mesmo endereço de rede, como na escola.
  *
  * Uso: BASE=... SEGUNDOS=60 PAUSA=8 node carga/rodar.mjs telas.json
- * PAUSA é o tempo médio, em segundos, entre abrir uma tela e a próxima.
+ * PAUSA é o tempo médio, em segundos, entre abrir uma tela e a próxima. As pessoas chegam ao longo de
+ * CHEGADA segundos, como no começo do turno; com CHEGADA=0 entram todas no mesmo instante, que é o
+ * pior caso e só precisa funcionar sem erro.
  */
 import { readFileSync } from 'node:fs';
 import { Agent, request } from 'node:http';
@@ -12,6 +14,7 @@ import { Agent, request } from 'node:http';
 const BASE = new URL(process.env.BASE ?? 'http://localhost:8091');
 const SEGUNDOS = Number(process.env.SEGUNDOS ?? 60);
 const PAUSA = Number(process.env.PAUSA ?? 8);
+const CHEGADA = Number(process.env.CHEGADA ?? 60);
 const PESSOAS = Number(process.env.PESSOAS ?? 50);
 const META = 2000; // D77
 const telas = JSON.parse(readFileSync(process.argv[2], 'utf8'));
@@ -204,10 +207,17 @@ const resumo = (l) => {
 
 const pessoas = Array.from({ length: PESSOAS }, (_, i) => new Pessoa(i + 1));
 const t0 = Date.now();
-const entraram = (await Promise.all(pessoas.map((p) => p.entrar()))).filter(Boolean).length;
+const entraram = (
+  await Promise.all(
+    pessoas.map(async (p, i) => {
+      await espera((i * CHEGADA * 1000) / PESSOAS);
+      return p.entrar();
+    }),
+  )
+).filter(Boolean).length;
 const daEntrada = aberturas.splice(0);
 console.log(
-  `Entraram ${entraram} de ${PESSOAS} juntas em ${Date.now() - t0} ms; ` +
+  `Entraram ${entraram} de ${PESSOAS} em ${Date.now() - t0} ms; ` +
     `senha ${resumo(pedidos.filter((p) => p.chave === 'POST /api/sessao'))}; tela inicial ${resumo(daEntrada)}`,
 );
 pedidos.splice(0);
@@ -230,7 +240,7 @@ for (const [n, l] of Object.entries(escritas))
   console.log(`  gravação ${n} (${l.length}): ${resumo(l)}`);
 for (const [n, q] of recusas) console.log(`RECUSADO ${n}: ${q}`);
 if (cairam) console.log(`CONEXÃO PERDIDA: ${cairam}`);
-const lentas = aberturas.filter((a) => a.ms > META).length;
+const lentas = [...(CHEGADA ? daEntrada : []), ...aberturas].filter((a) => a.ms > META).length;
 // 409 é o segundo registro da mesma aula, que o teste provoca.
 const erros = [...recusas].filter(([n]) => !n.startsWith('409')).length;
 const passou = entraram === PESSOAS && !lentas && !erros && !cairam;

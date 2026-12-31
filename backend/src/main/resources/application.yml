@@ -9,6 +9,9 @@ spring:
     username: ${CCA_BANCO_USUARIO}
     password: ${CCA_BANCO_SENHA}
     hikari.maximum-pool-size: 10
+    # Sem isto, depois de alguns usos o banco passa a repetir um plano genérico, que serve para
+    # poucos registros: a lista de 1.000 alunos ia de 0,2 para 1,8 segundo (D130).
+    hikari.connection-init-sql: SET plan_cache_mode = force_custom_plan
   flyway:
     # Só este usuário muda a estrutura. O da aplicação não altera nem apaga a auditoria.
     user: ${CCA_MIGRACAO_USUARIO}

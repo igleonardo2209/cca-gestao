@@ -43,15 +43,24 @@ public class Contagens {
     this.banco = banco;
   }
 
-  /** A frequência é do aluno no idioma: quem troca de turma leva a sua. */
-  public Map<NoIdioma, Conta> porAluno(LocalDate de, LocalDate ate) {
+  /**
+   * A frequência é do aluno no idioma: quem troca de turma leva a sua.
+   *
+   * @param alunos {@code null} para a escola toda
+   */
+  public Map<NoIdioma, Conta> porAluno(LocalDate de, LocalDate ate, Collection<Long> alunos) {
     Map<NoIdioma, Conta> m = new HashMap<>();
+    if (alunos != null && alunos.isEmpty()) return m;
     banco
         .sql(
             "SELECT p.aluno_id, t.idioma_id, "
                 + CONTA
-                + "WHERE a.data BETWEEN ? AND ? GROUP BY p.aluno_id, t.idioma_id")
-        .params(de, ate)
+                + "WHERE a.data BETWEEN :de AND :ate"
+                + (alunos == null ? "" : " AND p.aluno_id IN (:alunos)")
+                + " GROUP BY p.aluno_id, t.idioma_id")
+        .param("de", de)
+        .param("ate", ate)
+        .param("alunos", alunos)
         .query(r -> {
           m.put(new NoIdioma(r.getLong("aluno_id"), r.getLong("idioma_id")), conta(r));
         });
