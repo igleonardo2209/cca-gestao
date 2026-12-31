@@ -17,7 +17,9 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe, com o som das solicitações também no botão que o liga e desliga (D89):
+Última versão publicada no link da equipe (30/12/2026, `efa642a`), em que professor com substituição marcada não pode ser desativado (D98): 534 testes das regras, 656 no Chrome (1 pulado) e a bateria do Safari, sem falhas.
+
+Versão anterior publicada no link da equipe, com o som das solicitações também no botão que o liga e desliga (D89):
 
 | Verificação | Resultado |
 | --- | --- |
