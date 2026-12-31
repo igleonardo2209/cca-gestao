@@ -56,6 +56,28 @@ mat-form-field {
     outline-offset: 2px;
   }
 }
+.parte {
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+
+  .suave {
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+}
+.arquivo {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
 .erro {
   margin: 8px 0 0;
   color: var(--erro);

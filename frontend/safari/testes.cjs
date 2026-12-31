@@ -1314,6 +1314,35 @@ T['provas do livro em PDF'] = async (f) => {
   await f.ok('prova no gerador');
   await f.foto('gerador-prova');
 };
+T['gabarito: envia, vê na tela de notas e remove'] = async (f) => {
+  await f.entrar('Direção');
+  await f.ir('/gerador?livro=1&prova=1-2&parte=gabaritos');
+  await f.achar('texto', /^O gabarito das unidades 1-2/);
+  const pdf = require('fs')
+    .readFileSync(require('path').join(__dirname, 'livro-ficticio.pdf'))
+    .toString('base64');
+  await f.d.executeScript(
+    `const b=Uint8Array.from(atob(arguments[0]),c=>c.charCodeAt(0)),i=document.querySelector('cca-paginas-do-livro input[type=file]'),t=new DataTransfer();t.items.add(new File([b],'gabarito-ficticio.pdf',{type:'application/pdf'}));i.files=t.files;i.dispatchEvent(new Event('change',{bubbles:true}))`,
+    pdf,
+  );
+  await f.achar('texto', /^Páginas marcadas: [1-9]/);
+  await f.ok('gabarito no gerador');
+  await f.foto('gerador-gabarito');
+  await f.ir('/avaliacoes/1/1');
+  await f.tocar('botao', /^Ver gabarito/);
+  await f.achar('titulo', /^Gabarito · /, '[role=dialog]');
+  await f.d.wait(
+    () => f.d.executeScript("return !!document.querySelector('[role=dialog] img')?.naturalWidth"),
+    15000,
+  );
+  await f.ok('gabarito na tela de notas');
+  await f.foto('notas-gabarito');
+  await f.tocar('botao', 'Fechar', '[role=dialog]');
+  await f.ir('/gerador?livro=1&prova=1-2&parte=gabaritos');
+  await f.tocar('botao', 'Remover PDF');
+  await f.tocar('botao', 'Remover PDF', '[role=alertdialog]');
+  await f.achar('texto', /^O gabarito das unidades 1-2/);
+};
 T['turmas de teste, uma por livro'] = async (f) => {
   await f.ir('/entrar');
   await f.d.executeScript("localStorage.SO_ESCOLA='1';localStorage.CCA_EXEMPLOS='teste'");

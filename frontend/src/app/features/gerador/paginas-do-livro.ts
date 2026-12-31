@@ -17,30 +17,34 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { mdiCheckCircle } from '@mdi/js';
 import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
+import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
 import { PdfDoLivroService } from '../materiais/pdf-do-livro.service';
-import { PdfDoLivro, provasDoLivro } from '../materiais/modelos';
+import { LugarDoPdf, PartePdf, PARTES_PDF, PdfDoLivro, provasDoLivro } from '../materiais/modelos';
 import { Estante } from './estante';
 import { abrirPdf, folhaDaPagina } from './leitor-pdf';
 import { Miniatura } from './miniatura';
 import { FolhaPronta, montarPdf } from './montar-pdf';
 import { LivroDoGerador } from './modelos';
 import { escreverPaginas, intervalo, lerPaginas, Quais } from './paginas';
+import { VerPdf } from './ver-pdf';
 
 /** O próprio livro ou as provas dele. */
 export type TipoEnviado = 'livro' | 'provas';
 export interface PdfRecebido {
   id: number;
-  prova: string | null;
-  pdf: PdfDoLivro;
+  /** Nulo quando o PDF é o do próprio livro. */
+  prova: { parte: PartePdf; lacuna: string } | null;
+  /** Nulo quando foi removido. */
+  pdf: PdfDoLivro | null;
 }
 
 /** Lado menor da página em pixels: 200 pontos por polegada, ou 150 quando são muitas folhas. */
 const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
 
 /**
- * Escolhe e imprime páginas do PDF de um livro ou de uma prova dele.
+ * Escolhe e imprime páginas do PDF de um livro, de uma prova dele ou do gabarito dela.
  * Os números são os impressos no livro; as folhas antes da página 1 ficam em 0, -1, -2…
  */
 @Component({
@@ -55,6 +59,7 @@ const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
     Miniatura,
     RouterLink,
     TranslocoDirective,
+    VerPdf,
   ],
   templateUrl: './paginas-do-livro.html',
   styleUrl: './paginas-do-livro.scss',
@@ -62,7 +67,9 @@ const [NITIDA, LEVE, MUITAS] = [1654, 1240, 40];
 export class PaginasDoLivro {
   private readonly servico = inject(PdfDoLivroService);
   private readonly avisos = inject(AvisosService);
-  protected readonly podeEnviar = inject(SessaoService).pode('materiais:editar');
+  private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly t = inject(TranslocoService);
+  protected readonly podeEnviar = inject(SessaoService).pode('materiais:pdf');
   /** Quem envia os PDFs é quem imprime; os outros podem pedir. */
   protected readonly podePedir = !this.podeEnviar && inject(SessaoService).pode('solicitacoes:ver');
   protected readonly iconeMarcada = mdiCheckCircle;
@@ -70,10 +77,11 @@ export class PaginasDoLivro {
 
   readonly tipo = input<TipoEnviado>('livro');
   readonly provaInicial = input<string | null>(null);
+  readonly parteInicial = input<PartePdf>('provas');
   readonly paginasIniciais = input('');
   readonly livros = input.required<LivroDoGerador[]>();
   readonly inicial = input<number | null>(null);
-  readonly enviou = output<PdfRecebido>();
+  readonly mudou = output<PdfRecebido>();
   protected readonly livroId = linkedSignal(() => this.inicial());
   protected readonly livro = computed(
     () => this.livros().find((l) => l.id === this.livroId()) ?? null,
@@ -94,19 +102,26 @@ export class PaginasDoLivro {
       return provas.find((p) => p === quer) ?? null;
     },
   });
+  protected readonly partes = PARTES_PDF;
+  protected readonly parte = linkedSignal(() => this.parteInicial());
+  private readonly lugar = computed<LugarDoPdf>(() =>
+    this.prova() ? `${this.parte()}/${this.prova()}` : null,
+  );
   protected readonly ficha = computed(() => {
     const [livro, prova] = [this.livro(), this.prova()];
     if (this.tipo() === 'livro') return livro?.pdf ?? null;
-    return (prova && livro?.provas[prova]) || null;
+    return (prova && livro?.[this.parte()][prova]) || null;
   });
-  protected readonly enviando = signal(false);
+  protected readonly ocupado = signal(false);
 
   protected readonly documento = resource({
     // Texto, e não objeto: um objeto novo a cada leitura recarregaria o arquivo.
-    params: () => (this.ficha() ? `${this.livro()!.id}/${this.prova() ?? ''}` : undefined),
+    params: () => (this.ficha() ? `${this.livro()!.id}/${this.lugar() ?? ''}` : undefined),
     loader: async ({ params, abortSignal }) => {
-      const [id, prova] = params.split('/');
-      const pdf = await abrirPdf(await this.servico.abrir(Number(id), prova));
+      const [id, ...lugar] = params.split('/');
+      const pdf = await abrirPdf(
+        await this.servico.abrir(Number(id), (lugar.join('/') || null) as LugarDoPdf),
+      );
       abortSignal.addEventListener('abort', () => void pdf.loadingTask.destroy());
       return pdf;
     },
@@ -148,9 +163,15 @@ export class PaginasDoLivro {
   /** Endereço do último PDF montado. Some quando a escolha muda, para não imprimir o antigo. */
   protected readonly arquivo = signal('');
   protected readonly nomeDoArquivo = computed(
-    () => `${[this.livro()?.nome, this.prova()].filter(Boolean).join(' - ')}.pdf`,
+    () =>
+      `${[
+        this.livro()?.nome,
+        this.prova(),
+        this.prova() && this.parte() === 'gabaritos' && this.t.translate('gerador.parte_gabaritos'),
+      ]
+        .filter(Boolean)
+        .join(' - ')}.pdf`,
   );
-  private readonly t = inject(TranslocoService);
   private fechada = false;
 
   constructor() {
@@ -165,22 +186,50 @@ export class PaginasDoLivro {
     livro: this.livroId(),
     ...(this.prova() ? { prova: this.prova() } : { paginas: this.texto() }),
   }));
+  /** Pede confirmação, porque o arquivo não volta. */
+  protected async remover(): Promise<void> {
+    const [livro, lacuna, parte, lugar] = [this.livro()!, this.prova(), this.parte(), this.lugar()];
+    const qual = !lacuna ? 'pdf' : parte === 'provas' ? 'prova' : 'gabarito';
+    const sim = await this.confirmacao.perguntar({
+      titulo: `livros.${qual}_remover_titulo`,
+      texto: `livros.${qual}_remover_texto`,
+      confirmar: 'livros.pdf_remover',
+      dados: { n: lacuna ?? '' },
+    });
+    if (!sim) return;
+    await this.trocar(
+      'livros.pdf_removido',
+      livro.id,
+      lacuna ? { parte, lacuna } : null,
+      async () => {
+        await this.servico.remover(livro.id, lugar);
+        return null;
+      },
+    );
+  }
   protected async enviar(campo: HTMLInputElement): Promise<void> {
-    const [arquivo, livro, prova] = [campo.files?.[0], this.livro(), this.prova()];
+    const [arquivo, livro, lacuna] = [campo.files?.[0], this.livro(), this.prova()];
+    const [parte, lugar] = [this.parte(), this.lugar()];
     campo.value = '';
     if (!arquivo || !livro) return;
-    this.enviando.set(true);
+    await this.trocar('livros.pdf_salvo', livro.id, lacuna ? { parte, lacuna } : null, () =>
+      this.servico.enviar(livro.id, arquivo, lugar),
+    );
+  }
+  private async trocar(
+    feito: string,
+    id: number,
+    prova: PdfRecebido['prova'],
+    acao: () => Promise<PdfDoLivro | null>,
+  ): Promise<void> {
+    this.ocupado.set(true);
     try {
-      this.enviou.emit({
-        id: livro.id,
-        prova,
-        pdf: await this.servico.enviar(livro.id, arquivo, prova),
-      });
-      this.avisos.sucesso('livros.pdf_salvo');
+      this.mudou.emit({ id, prova, pdf: await acao() });
+      this.avisos.sucesso(feito);
     } catch (e) {
       this.avisos.erro(e);
     } finally {
-      this.enviando.set(false);
+      this.ocupado.set(false);
     }
   }
 

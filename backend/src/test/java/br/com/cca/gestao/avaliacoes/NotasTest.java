@@ -79,6 +79,19 @@ class NotasTest extends ComNotas {
           "17;45 20 18 17|46 20 18 16|51 20 15 14|56 20 13 11|55 20 13 12|50 20 16 14");
 
   @Test
+  void lancamentoDizSeOGabaritoDaProvaJaChegou() {
+    String notas = "/api/turmas/" + turma + "/notas/";
+    JsonNode antes = p.get(notas + 1).corpo();
+    assertThat(antes.path("livroId").asLong()).isEqualTo(4);
+    assertThat(antes.path("temGabarito").toString()).isEqualTo("false");
+    byte[] pdf = "%PDF-1.7 respostas".getBytes();
+    assertThat(d.enviar("PUT", "/api/livros/4/gabaritos/1-2", "arquivo", "r.pdf", pdf).status())
+        .isEqualTo(200);
+    assertThat(p.get(notas + 1).corpo().path("temGabarito").toString()).isEqualTo("true");
+    assertThat(p.get(notas + 2).corpo().path("temGabarito").toString()).isEqualTo("false");
+  }
+
+  @Test
   void cadaLivroTemOsPontosDaEscola() {
     for (String linha : LIVROS) {
       String[] l = linha.split(";");

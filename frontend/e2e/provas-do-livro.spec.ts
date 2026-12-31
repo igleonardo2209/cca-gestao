@@ -15,7 +15,7 @@ test('o perfil do livro tem um lugar por prova do boletim, e a prova abre no ger
   await page.goto('/materiais/1');
   const cartao = page.locator('cca-provas-do-livro');
   await expect(
-    cartao.getByText('Uma prova para cada coluna do boletim: 8 no total.'),
+    cartao.getByText('Uma prova e um gabarito para cada coluna do boletim: 8 no total.'),
   ).toBeVisible();
   await expect(cartao.getByRole('listitem')).toHaveCount(8);
   await expect(cartao.getByRole('heading', { name: 'Unidades 15-16' })).toBeVisible();
@@ -24,7 +24,7 @@ test('o perfil do livro tem um lugar por prova do boletim, e a prova abre no ger
   await cartao.getByRole('button', { name: 'Enviar PDF: Unidades 3-4' }).click();
   await (await escolha).setFiles(prova('prova-3-4.pdf', 2));
   await expect(cartao.getByText('prova-3-4.pdf')).toBeVisible();
-  await expect(cartao.getByText('Sem PDF')).toHaveCount(7);
+  await expect(cartao.getByText('Sem PDF')).toHaveCount(15);
   await semProblemas(page);
 
   await cartao.getByRole('link', { name: 'Ver e imprimir: Unidades 3-4' }).click();
@@ -75,7 +75,7 @@ test('trocar e remover uma prova não mexe nas outras nem no livro', async ({ pa
   await expect(cartao.getByText('a.pdf')).toHaveCount(0);
   await page.reload();
   await expect(cartao.getByText('b.pdf')).toBeVisible();
-  await expect(cartao.getByText('Sem PDF')).toHaveCount(7);
+  await expect(cartao.getByText('Sem PDF')).toHaveCount(15);
 });
 
 test('professor vê e imprime as provas, sem enviar nem remover', async ({ page }) => {

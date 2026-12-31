@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 
-/** O PDF de cada livro e o de cada prova dele, para ver e imprimir. */
+/** O PDF de cada livro, o de cada prova dele e o do gabarito dela, para ver e imprimir. */
 @Service
 public class PdfsDosLivros {
   private static final int MAX_PRIMEIRA = 200;
@@ -33,9 +33,20 @@ public class PdfsDosLivros {
   /**
    * @param pdf o do próprio livro, ou {@code null}
    * @param provas pelas unidades de cada uma, inclusive as que saíram do boletim
+   * @param gabaritos as respostas, pelas mesmas unidades
    */
-  public record DoLivro(Pdf pdf, Map<String, Pdf> provas) {
-    public static final DoLivro NENHUM = new DoLivro(null, Map.of());
+  public record DoLivro(Pdf pdf, Map<String, Pdf> provas, Map<String, Pdf> gabaritos) {
+    public static final DoLivro NENHUM = new DoLivro(null, Map.of(), Map.of());
+  }
+
+  /**
+   * Onde o PDF fica no livro.
+   *
+   * @param prova as unidades dela, como "1-2"; {@code null} no PDF do próprio livro
+   * @param gabarito as respostas da prova, e não a prova
+   */
+  public record Lugar(String prova, boolean gabarito) {
+    public static final Lugar LIVRO = new Lugar(null, false);
   }
 
   public record Aberto(String nome, int tamanho, InputStream conteudo) {}
@@ -82,26 +93,33 @@ public class PdfsDosLivros {
   private static DoLivro juntar(List<Guardado> l) {
     Pdf livro = null;
     Map<String, Pdf> provas = new LinkedHashMap<>();
+    Map<String, Pdf> gabaritos = new LinkedHashMap<>();
     for (Guardado g : l)
       if (g.prova() == null) livro = pdf(g);
-      else provas.put(g.prova(), pdf(g));
-    return new DoLivro(livro, provas);
+      else (g.gabarito() ? gabaritos : provas).put(g.prova(), pdf(g));
+    return new DoLivro(livro, provas, gabaritos);
+  }
+
+  /** Se as respostas daquela prova já foram enviadas. */
+  @Transactional(readOnly = true)
+  public boolean temGabarito(long livroId, String prova) {
+    return pdfs.achar(livroId, prova, true).isPresent();
   }
 
   /** Uma chamada só abre o arquivo; a leitura vem depois, sem ocupar o banco. */
   @Transactional
-  public Aberto abrir(long livroId, String prova) {
+  public Aberto abrir(long livroId, Lugar lugar) {
     Livro l = livros.findById(livroId).orElseThrow(Falha::naoEncontrado);
-    Guardado g = achar(livroId, prova);
+    Guardado g = achar(livroId, lugar);
     auditoria.registrar(
-        Auditoria.Acao.CONSULTOU, l.registro(), List.of(campo(prova, null, texto(g))));
+        Auditoria.Acao.CONSULTOU, l.registro(), List.of(campo(lugar, null, texto(g))));
     return new Aberto(g.nome(), g.tamanho(), arquivos.abrir(g.chave()));
   }
 
   /** Confere o destino antes de receber cem megabytes, e de novo na hora de guardar. */
   public Pdf guardar(
-      long livroId, String prova, String nome, InputStream conteudo, UsuarioAtual quem) {
-    transacao.executeWithoutResult(t -> destino(livroId, prova));
+      long livroId, Lugar lugar, String nome, InputStream conteudo, UsuarioAtual quem) {
+    transacao.executeWithoutResult(t -> destino(livroId, lugar.prova()));
     return arquivos.receber(
         nome,
         conteudo,
@@ -109,18 +127,25 @@ public class PdfsDosLivros {
         c ->
             transacao.execute(t -> {
               fila.entrar();
-              Livro l = destino(livroId, prova);
-              Optional<Guardado> antes = pdfs.achar(livroId, prova);
+              Livro l = destino(livroId, lugar.prova());
+              Optional<Guardado> antes = pdfs.achar(livroId, lugar.prova(), lugar.gabarito());
               antes.ifPresent(this::apagar);
               Guardado g =
-                  new Guardado(livroId, prova, c.nome(), c.tamanho(), 1, arquivos.efetivar(c));
+                  new Guardado(
+                      livroId,
+                      lugar.prova(),
+                      lugar.gabarito(),
+                      c.nome(),
+                      c.tamanho(),
+                      1,
+                      arquivos.efetivar(c));
               pdfs.criar(g);
-              registrar(l, prova, antes.orElse(null), g);
+              registrar(l, lugar, antes.orElse(null), g);
               return pdf(g);
             }));
   }
 
-  /** Só entra prova que o boletim do livro tem hoje. */
+  /** Só entra prova, ou gabarito, de lacuna que o boletim do livro tem hoje. */
   private Livro destino(long livroId, String prova) {
     Livro l = livros.findById(livroId).orElseThrow(Falha::naoEncontrado);
     if (prova != null && !catalogo.provasEmUso().getOrDefault(livroId, List.of()).contains(prova))
@@ -132,7 +157,7 @@ public class PdfsDosLivros {
   public Pdf numerar(long livroId, int primeira) {
     fila.entrar();
     Livro l = livros.findById(livroId).orElseThrow(Falha::naoEncontrado);
-    Guardado g = achar(livroId, null);
+    Guardado g = achar(livroId, Lugar.LIVRO);
     Falha.exigir(primeira >= 1 && primeira <= MAX_PRIMEIRA);
     if (primeira != g.primeira()) {
       pdfs.numerar(livroId, primeira);
@@ -146,30 +171,31 @@ public class PdfsDosLivros {
 
   /** Vale também para a prova que ficou fora do boletim depois de enviada. */
   @Transactional
-  public void remover(long livroId, String prova) {
+  public void remover(long livroId, Lugar lugar) {
     fila.entrar();
     Livro l = livros.findById(livroId).orElseThrow(Falha::naoEncontrado);
-    Guardado g = achar(livroId, prova);
+    Guardado g = achar(livroId, lugar);
     apagar(g);
-    registrar(l, prova, g, null);
+    registrar(l, lugar, g, null);
   }
 
   private void apagar(Guardado g) {
-    pdfs.apagar(g.livroId(), g.prova());
+    pdfs.apagar(g.livroId(), g.prova(), g.gabarito());
     arquivos.apagar(g.chave());
   }
 
-  private Guardado achar(long livroId, String prova) {
-    return pdfs.achar(livroId, prova).orElseThrow(Falha::naoEncontrado);
+  private Guardado achar(long livroId, Lugar lugar) {
+    return pdfs.achar(livroId, lugar.prova(), lugar.gabarito()).orElseThrow(Falha::naoEncontrado);
   }
 
-  private void registrar(Livro l, String prova, Guardado de, Guardado para) {
+  private void registrar(Livro l, Lugar lugar, Guardado de, Guardado para) {
     auditoria.registrar(
-        Auditoria.Acao.ALTEROU, l.registro(), List.of(campo(prova, texto(de), texto(para))));
+        Auditoria.Acao.ALTEROU, l.registro(), List.of(campo(lugar, texto(de), texto(para))));
   }
 
-  private static CampoAuditado campo(String prova, String de, String para) {
-    return new CampoAuditado(prova == null ? "pdf" : "provasPdf", de, para, null);
+  private static CampoAuditado campo(Lugar lugar, String de, String para) {
+    String nome = lugar.gabarito() ? "gabaritosPdf" : "provasPdf";
+    return new CampoAuditado(lugar.prova() == null ? "pdf" : nome, de, para, null);
   }
 
   private static String texto(Guardado g) {

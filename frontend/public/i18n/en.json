@@ -430,15 +430,17 @@
     "pdf_numerado": "Numbering saved.",
     "pdf_removido": "PDF removed.",
     "imprimir_provas": "Print tests",
-    "provas_pdf": "Book tests",
-    "provas_pdf_ajuda": "One test for each report card column: {{n}} in total.",
+    "provas_pdf": "Tests and answer keys",
+    "provas_pdf_ajuda": "One test and one answer key for each report card column: {{n}} in total.",
     "sem_provas": "This book has no tests on the report card.",
     "unidades_n": "Units {{n}}",
     "unidade_n": "Unit {{n}}",
     "prova_antiga": "Not on the current report card",
     "prova_ver": "View and print",
     "prova_remover_titulo": "Remove test {{n}}?",
-    "prova_remover_texto": "Staff will no longer be able to print this test."
+    "prova_remover_texto": "Staff will no longer be able to print this test.",
+    "gabarito_remover_titulo": "Remove answer key {{n}}?",
+    "gabarito_remover_texto": "Staff will no longer be able to view or print this answer key."
   },
   "campos": {
     "required": "Fill in this field.",
@@ -1135,7 +1137,8 @@
     "divisao_faixa": "From 0 to {{n}}, up to 2 decimals.",
     "calculada": "From homework: {{n}}",
     "calculada_mudar": "Already on the report card. Type only to change it.",
-    "calculada_voltar": "From homework it would be {{n}}. Clear the grade to go back to it."
+    "calculada_voltar": "From homework it would be {{n}}. Clear the grade to go back to it.",
+    "sem_gabarito": "The answer key for this test has not been uploaded yet."
   },
   "boletim": {
     "titulo": "Report card",
@@ -1767,6 +1770,7 @@
     "planejamento:comentar": "Comment and request changes",
     "materiais:ver": "View teaching materials",
     "materiais:editar": "Edit books and grading criteria",
+    "materiais:pdf": "Upload and remove PDFs of books, tests and answer keys",
     "calendario:ver": "View the calendar",
     "calendario:editar": "Create and edit events",
     "comunicados:ver": "Read announcements",
@@ -2367,7 +2371,8 @@
     "c_provasPdf": "Test PDFs",
     "c_copias": "Copies",
     "c_urgente": "Urgent",
-    "c_assunto": "Subject"
+    "c_assunto": "Subject",
+    "c_gabaritosPdf": "Answer key PDFs"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2532,7 +2537,7 @@
     "frequencia_1": "Each student's attendance. Anyone below the minimum shows an alert. Excused absences do not count.",
     "frequencia_2": "Schedule here the make-up lesson for students with an excused absence.",
     "frequencia_3": "When a teacher asks to correct an attendance record, approve or refuse it here.",
-    "notas_1": "Tap the class, choose the test and type the grades. The total is automatic.",
+    "notas_1": "Tap the class, choose the test and type the grades. The total is automatic. When marking, the View answer key button opens the answers right there.",
     "notas_2": "Each student's report card is also inside the class, ready to print or save as PDF.",
     "notas_3": "Students below the minimum appear here. The retake can be repeated until they pass.",
     "planejamento_1": "Pending items appear here: lessons without a plan and requested changes.",
@@ -2556,7 +2561,7 @@
     "pessoas_7": "The school staff is here. Tap a person to see their record.",
     "materiais_1": "The order of the books in each language. It defines the next book of a class.",
     "materiais_2": "Open a book to see its units, tests and how much each grading criterion is worth.",
-    "materiais_3": "In the book profile you can also upload the PDF of the book and of each test, for the staff to print.",
+    "materiais_3": "In the book profile you can also upload the PDF of the book, of each test and of its answer key, for the staff to view and print.",
     "materiais_4": "This button adds a new book, with units and grading criteria.",
     "materiais": "Books and tests",
     "thematic_1": "Set the Thematic Class days. You can pick several dates and the classes for each one. The day shows in the class profile.",
@@ -2590,7 +2595,7 @@
     "documentos_1": "This button issues statements, certificates and transcripts, already numbered.",
     "documentos_2": "Choose a report, use the filters and save it as PDF or Excel.",
     "documentos_3": "Print attendance lists, diaries, grade sheets and the calendar here. Choose the class and the rest fills in.",
-    "documentos_4": "Here you also print book pages and tests. Choose the book and select the pages: even, odd, from one to another or by typing the numbers.",
+    "documentos_4": "Here you also print book pages, tests and answer keys. Choose the book and select the pages: even, odd, from one to another or by typing the numbers.",
     "documentos_5": "Check the sheet on screen and tap here to print or save as PDF.",
     "administracao_1": "This button gives a person access to the system.",
     "administracao_2": "Choose here what each role can see and do.",
@@ -3061,14 +3066,24 @@
     "baixar_pdf": "Download the pages as PDF",
     "montando_pdf": "Preparing the PDF…",
     "use_o_botao": "To print book pages, select them and use the \"Print selected pages\" button.",
-    "doc_provas": "Tests",
+    "doc_provas": "Tests and answer keys",
     "prova_das_unidades": "Test for units",
     "escolha_prova": "Choose which units the test covers.",
-    "prova_sem_pdf": "The test for units {{n}} of {{livro}} has no PDF yet.",
     "provas_enviadas": "{{n}} of {{total}} tests",
     "livro_sem_prova": "Book without tests",
     "ver_provas": "See tests",
-    "paginas": "Pages"
+    "paginas": "Pages",
+    "parte_provas": "Test",
+    "parte_gabaritos": "Answer key",
+    "prova_ou_gabarito": "Test or answer key",
+    "provas_sem_pdf": "The test for units {{n}} of {{livro}} has no PDF yet.",
+    "gabaritos_sem_pdf": "The answer key for units {{n}} of {{livro}} has no PDF yet.",
+    "gabaritos_enviados": "{{n}} of {{total}} answer keys",
+    "aumentar": "Zoom in",
+    "diminuir": "Zoom out",
+    "ir_imprimir": "Print",
+    "abrir_provas": "View test",
+    "abrir_gabaritos": "View answer key"
   },
   "clube": {
     "descricao": "Conversation classes with students from several classes. Attendance earns CCA Champions points.",

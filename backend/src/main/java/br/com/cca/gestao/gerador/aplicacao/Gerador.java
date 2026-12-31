@@ -54,7 +54,8 @@ public class Gerador {
       String idioma,
       Livros.AvaliacaoVista avaliacao,
       Pdf pdf,
-      Map<String, Pdf> provas) {}
+      Map<String, Pdf> provas,
+      Map<String, Pdf> gabaritos) {}
 
   public record AlunoDoGerador(long id, String nome, String codigo) {}
 
@@ -147,7 +148,14 @@ public class Gerador {
         todos.stream()
             .filter(l -> !aDefinir(l.nome()))
             .map(l ->
-                new LivroDoGerador(l.id(), l.nome(), l.idioma(), l.ativo(), l.pdf(), l.provasPdf()))
+                new LivroDoGerador(
+                    l.id(),
+                    l.nome(),
+                    l.idioma(),
+                    l.ativo(),
+                    l.pdf(),
+                    l.provasPdf(),
+                    l.gabaritosPdf()))
             .toList(),
         equipe.professoresAtivos().stream().map(Professor::nome).sorted(alfabetica).toList(),
         eventos.paraImprimir(),

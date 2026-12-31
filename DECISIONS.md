@@ -647,7 +647,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 
 ### D87 · Páginas do livro em PDF no gerador
 - Pedido da escola: um botão no perfil de cada livro leva ao gerador, que mostra o PDF e imprime só as páginas escolhidas: por intervalo (todas, pares ou ímpares), digitando ("1, 3, 5-8") ou tocando nelas.
-- Quem edita os materiais envia, troca ou remove o PDF no perfil do livro. Quem usa o gerador só vê e imprime. Só PDF, conferido pelo conteúdo, até 100 MB (limite nosso).
+- Quem edita os materiais envia, troca ou remove o PDF no perfil do livro (desde a D119, só a secretaria e a direção). Quem usa o gerador só vê e imprime. Só PDF, conferido pelo conteúdo, até 100 MB (limite nosso).
 - Em "Páginas do livro", cada livro cadastrado já tem o seu lugar, com a situação do PDF e o envio ali mesmo. Livro novo aparece sozinho.
 - Os números são os impressos no livro: o perfil guarda em que folha do PDF está a página 1. As folhas antes dela aparecem como "Início" e entram só pelo toque.
 - **Direitos autorais:** só entram arquivos que a escola tem autorização para copiar, e a tela de envio diz isso. Cópia sem autorização da editora não entra no sistema nem no repositório, que é público. Os testes usam um PDF fictício, só com números.
@@ -658,7 +658,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 ### D88 · Provas em PDF, uma por lacuna do boletim
 - Pedido da escola em 30/12/2026: um espaço no perfil de cada livro para anexar as provas e um seletor de unidades para imprimir, também no gerador.
 - A quantidade não é digitada: vem da mesma divisão do boletim (`provasDoLivro`). Interchange tem 8 (de 2 em 2), Passages 12, Espacio Joven 6. Pippa and Pop não tem prova e a tela diz isso. Se a divisão mudar, as lacunas mudam junto, e a prova enviada antes continua no perfil, marcada como fora do boletim atual, para ser removida.
-- Vale para a prova o que já valia para o livro (D87): quem edita os materiais envia, troca e remove; quem usa o gerador, professores inclusive, vê e imprime; só PDF, até 100 MB e só com autorização para copiar. A prova abre com todas as páginas marcadas, porque costuma sair inteira.
+- Vale para a prova o que já valia para o livro (D87): quem edita os materiais envia, troca e remove (desde a D119, só a secretaria e a direção); quem usa o gerador, professores inclusive, vê e imprime; só PDF, até 100 MB e só com autorização para copiar. A prova abre com todas as páginas marcadas, porque costuma sair inteira.
 - No servidor (Fase 7): `GET/PUT/DELETE /api/livros/{id}/provas/{lacuna}`, no mesmo bucket privado, com registro de quem enviou, removeu e abriu.
 
 ### D89 · Solicitações entre a equipe, com som
@@ -936,7 +936,7 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Falta ligar:** o aviso chegar sem esperar a próxima consulta, e a lista em partes quando houver anos de pedidos (Fase 7).
 
 ### D118 — Gerador de documentos e PDFs no servidor
-- Valem as regras das D71, D87 e D88, conferidas pelo servidor. Quem edita materiais envia, troca, numera e remove; quem usa o gerador, professores inclusive, só abre e imprime.
+- Valem as regras das D71, D87 e D88, conferidas pelo servidor. Quem edita materiais envia, troca, numera e remove (desde a D119, só a secretaria e a direção); quem usa o gerador, professores inclusive, só abre e imprime.
 - **Até 100 MB, em pedaços:** o PDF é lido direto da rede, cifrado em blocos e gravado aos poucos, sem ficar inteiro na memória nem em cópia temporária legível. Todos os arquivos guardados passaram a usar esse formato, o mesmo dos backups. Os outros envios continuam com o limite de 10 MB.
 - Só entra depois de conferidos o nome, o conteúdo, o tamanho e o antivírus. Recusado ou interrompido, não deixa pedaço no disco; se o servidor cair no meio, a sobra sai em um dia.
 - A prova só entra em lacuna que o boletim do livro tem hoje. Pippa and Pop não tem prova: não aceita PDF nem pedido de impressão de prova. Prova que saiu do boletim continua guardada até alguém remover.
@@ -945,3 +945,11 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **LGPD:** os pedidos de livro entram na cópia dos dados do aluno e são apagados na anonimização.
 - O calendário para imprimir leva só eventos da escola inteira, sem prazos nem reunião pedagógica.
 - **Fase 9:** o antivírus vem com limite próprio de tamanho. Precisa aceitar 100 MB (`StreamMaxLength`, `MaxScanSize` e `MaxFileSize`), senão o envio de livro grande é recusado.
+
+### D119 — Gabarito ao lado da prova, e quem mexe nos PDFs
+- Pedidos da escola em 31/12/2026. Cada lacuna do boletim guarda a prova e o gabarito, um independente do outro: remover ou trocar um não mexe no outro.
+- **Onde o professor acha:** no gerador, no perfil do livro e na tela de lançar notas, onde ele está quando corrige. Lá o gabarito abre em uma janela por cima, e as notas digitadas ficam como estavam. Se ainda não foi enviado, a tela avisa.
+- **Ver ou imprimir:** a janela é só para ler. "Imprimir" leva ao gerador com o gabarito já escolhido.
+- **Só a secretaria e a direção enviam, trocam e removem**, com confirmação antes de remover. É a permissão `materiais:pdf`, que não pode ser dada a outro cargo. Muda a D87, a D88 e a D118, em que a coordenação também podia. Editar os dados do livro continua como antes.
+- Quem usa o gerador vê e imprime, professores inclusive. A conta da TV não tem acesso. A auditoria separa gabarito de prova e registra quem abriu.
+- No servidor: `GET/PUT/DELETE /api/livros/{id}/gabaritos/{lacuna}`, com as mesmas conferências da D118, e o lançamento de notas diz se o gabarito existe (`temGabarito`).

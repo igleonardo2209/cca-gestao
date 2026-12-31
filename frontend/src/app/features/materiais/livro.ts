@@ -111,6 +111,7 @@ export class PaginaLivro {
   readonly id = input.required<string>();
 
   protected readonly podeEditar = inject(SessaoService).pode('materiais:editar');
+  protected readonly podeEnviarPdf = inject(SessaoService).pode('materiais:pdf');
   protected readonly podeGerar = inject(SessaoService).pode('gerador:ver');
   protected provasDe = (l: Livro): string[] => provasDoLivro(l.ativo);
   protected readonly iconeRemover = mdiDeleteOutline;

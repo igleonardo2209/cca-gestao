@@ -1,6 +1,7 @@
 package br.com.cca.gestao.catalogo.api;
 
 import br.com.cca.gestao.catalogo.aplicacao.PdfsDosLivros;
+import br.com.cca.gestao.catalogo.aplicacao.PdfsDosLivros.Lugar;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.Exige;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
@@ -34,8 +35,9 @@ import org.springframework.web.bind.annotation.RestController;
 class PdfsController {
   private static final String LIVRO = "/api/livros/{id}/pdf";
   private static final String PROVA = "/api/livros/{id}/provas/{prova}";
+  private static final String GABARITO = "/api/livros/{id}/gabaritos/{prova}";
   private static final String VER = "gerador:ver";
-  private static final String EDITAR = "materiais:editar";
+  private static final String EDITAR = "materiais:pdf";
 
   record Numeracao(@NotNull Integer primeira) {}
 
@@ -70,13 +72,19 @@ class PdfsController {
   @Exige(VER)
   @GetMapping(LIVRO)
   ResponseEntity<Resource> abrir(@PathVariable long id) {
-    return enviar(pdfs.abrir(id, null));
+    return enviar(pdfs.abrir(id, Lugar.LIVRO));
   }
 
   @Exige(VER)
   @GetMapping(PROVA)
   ResponseEntity<Resource> abrirProva(@PathVariable long id, @PathVariable String prova) {
-    return enviar(pdfs.abrir(id, prova));
+    return enviar(pdfs.abrir(id, new Lugar(prova, false)));
+  }
+
+  @Exige(VER)
+  @GetMapping(GABARITO)
+  ResponseEntity<Resource> abrirGabarito(@PathVariable long id, @PathVariable String prova) {
+    return enviar(pdfs.abrir(id, new Lugar(prova, true)));
   }
 
   @Exige(EDITAR)
@@ -84,7 +92,7 @@ class PdfsController {
   PdfsDosLivros.Pdf guardar(
       @AuthenticationPrincipal UsuarioAtual quem, @PathVariable long id, HttpServletRequest r)
       throws IOException {
-    return receber(r, id, null, quem);
+    return receber(r, id, Lugar.LIVRO, quem);
   }
 
   @Exige(EDITAR)
@@ -95,7 +103,18 @@ class PdfsController {
       @PathVariable String prova,
       HttpServletRequest r)
       throws IOException {
-    return receber(r, id, prova, quem);
+    return receber(r, id, new Lugar(prova, false), quem);
+  }
+
+  @Exige(EDITAR)
+  @PutMapping(GABARITO)
+  PdfsDosLivros.Pdf guardarGabarito(
+      @AuthenticationPrincipal UsuarioAtual quem,
+      @PathVariable long id,
+      @PathVariable String prova,
+      HttpServletRequest r)
+      throws IOException {
+    return receber(r, id, new Lugar(prova, true), quem);
   }
 
   @Exige(EDITAR)
@@ -107,20 +126,26 @@ class PdfsController {
   @Exige(EDITAR)
   @DeleteMapping(LIVRO)
   void remover(@PathVariable long id) {
-    pdfs.remover(id, null);
+    pdfs.remover(id, Lugar.LIVRO);
   }
 
   @Exige(EDITAR)
   @DeleteMapping(PROVA)
   void removerProva(@PathVariable long id, @PathVariable String prova) {
-    pdfs.remover(id, prova);
+    pdfs.remover(id, new Lugar(prova, false));
+  }
+
+  @Exige(EDITAR)
+  @DeleteMapping(GABARITO)
+  void removerGabarito(@PathVariable long id, @PathVariable String prova) {
+    pdfs.remover(id, new Lugar(prova, true));
   }
 
   /**
    * Lê o formulário direto da rede. Pelo caminho comum, o arquivo inteiro ficaria na memória ou,
    * sem cifra, em uma pasta temporária.
    */
-  private PdfsDosLivros.Pdf receber(HttpServletRequest r, long id, String prova, UsuarioAtual quem)
+  private PdfsDosLivros.Pdf receber(HttpServletRequest r, long id, Lugar lugar, UsuarioAtual quem)
       throws IOException {
     try {
       FileItemIterator partes = new FileUpload().getItemIterator(new Envio(r));
@@ -128,7 +153,7 @@ class PdfsController {
         FileItemStream parte = partes.next();
         if (parte.isFormField() || !parte.getFieldName().equals("arquivo")) continue;
         try (InputStream conteudo = parte.openStream()) {
-          return pdfs.guardar(id, prova, parte.getName(), conteudo, quem);
+          return pdfs.guardar(id, lugar, parte.getName(), conteudo, quem);
         }
       }
     } catch (FileUploadException e) {

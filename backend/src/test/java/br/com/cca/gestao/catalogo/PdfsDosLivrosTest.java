@@ -9,6 +9,7 @@ import br.com.cca.gestao.apoio.Cliente.Resposta;
 import br.com.cca.gestao.apoio.ComTurma;
 import br.com.cca.gestao.arquivos.infra.Armazem;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
+import br.com.cca.gestao.compartilhado.seguranca.Permissoes;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -169,6 +170,49 @@ class PdfsDosLivrosTest extends ComTurma {
     JsonNode l = ok(d.get(LIVRO));
     assertThat(l.path("provasPdf").propertyNames()).containsExactly("15-16");
     assertThat(l.path("pdf").path("nome").asString()).isEqualTo("livro.pdf");
+  }
+
+  @Test
+  void gabaritoFicaAoLadoDaProvaSemSeMisturar() {
+    ok(por(d, "/provas/1-2", "prova.pdf", pdf("prova")));
+    ok(por(d, "/gabaritos/1-2", "respostas.pdf", pdf("respostas")));
+    ok(por(d, "/gabaritos/3-4", "outras.pdf", pdf("outras")));
+    assertThat(por(d, "/gabaritos/2-3", "x.pdf", PDF).status()).isEqualTo(404);
+    assertThat(d.get(LIVRO + "/provas/3-4").status()).isEqualTo(404);
+    assertThat(d.pedir("DELETE", LIVRO + "/provas/1-2", null).status()).isEqualTo(200);
+    JsonNode l = ok(d.get(LIVRO));
+    assertThat(l.path("provasPdf").isEmpty()).isTrue();
+    assertThat(l.path("gabaritosPdf").propertyNames()).containsExactly("1-2", "3-4");
+    JsonNode g = ok(d.get("/api/gerador")).path("livros").path(0);
+    assertThat(g.path("gabaritos").propertyNames()).containsExactly("1-2", "3-4");
+
+    Cliente p = como(Cargo.PROFESSOR);
+    assertThat(p.baixar(LIVRO + "/gabaritos/1-2").body()).isEqualTo(pdf("respostas"));
+    assertThat(por(p, "/gabaritos/1-2", "x.pdf", PDF).status()).isEqualTo(403);
+    assertThat(p.pedir("DELETE", LIVRO + "/gabaritos/1-2", null).status()).isEqualTo(403);
+    assertThat(contar("auditoria WHERE acao = 'CONSULTOU' AND campos::text LIKE '%gabaritosPdf%'"))
+        .isEqualTo(1);
+    ok(por(d, "/gabaritos/1-2", "novas.pdf", pdf("novas")));
+    assertThat(d.baixar(LIVRO + "/gabaritos/1-2").body()).isEqualTo(pdf("novas"));
+    assertThat(d.pedir("DELETE", LIVRO + "/gabaritos/1-2", null).status()).isEqualTo(200);
+    assertThat(d.get(LIVRO + "/gabaritos/1-2").status()).isEqualTo(404);
+  }
+
+  @Test
+  void soASecretariaEADirecaoEnviamERemovem() {
+    Cliente s = como(Cargo.SECRETARIA);
+    ok(por(s, "/provas/1-2", "a.pdf", PDF));
+    ok(por(s, "/gabaritos/1-2", "b.pdf", PDF));
+    for (Cargo cargo : List.of(Cargo.COORDENACAO, Cargo.COORDENACAO_PROFESSOR, Cargo.PROFESSOR))
+      for (String lugar : List.of("/pdf", "/provas/1-2", "/gabaritos/1-2")) {
+        Cliente c = como(cargo);
+        assertThat(por(c, lugar, "x.pdf", PDF).status()).as(cargo + lugar).isEqualTo(403);
+        assertThat(c.pedir("DELETE", LIVRO + lugar, null).status()).isEqualTo(403);
+      }
+    assertThat(s.pedir("DELETE", LIVRO + "/gabaritos/1-2", null).status()).isEqualTo(200);
+    // A direção não consegue dar essa permissão a outro cargo.
+    assertThat(Permissoes.achar("materiais:pdf").orElseThrow().somente())
+        .containsExactly(Cargo.SECRETARIA);
   }
 
   @Test

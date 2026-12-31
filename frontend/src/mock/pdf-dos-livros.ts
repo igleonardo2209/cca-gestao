@@ -24,7 +24,7 @@ async function usar<T>(
   }
 }
 
-/** O número do livro ou, para uma prova dele, "1/3-4". */
+/** O número do livro; para uma prova dele, "1/3-4"; para o gabarito dela, "1/gabaritos/3-4". */
 export type Chave = number | string;
 
 // Bytes, e não Blob: o Safari em janela privada recusa guardar Blob.

@@ -63,12 +63,20 @@ export interface PdfDoLivro {
 }
 /** PDF de cada prova, pela lacuna do boletim: "1-2", "3-4"… */
 export type Provas = Record<string, PdfDoLivro>;
+/** O que cada lacuna guarda: a prova e as respostas dela. */
+export const PARTES_PDF = ['provas', 'gabaritos'] as const;
+export type PartePdf = (typeof PARTES_PDF)[number];
+/** Onde o PDF fica no livro. Nulo é o do próprio livro. */
+export type LugarDoPdf = `${PartePdf}/${string}` | null;
+/** Em que campo do livro está cada parte. */
+export const CAMPO_PDF = { provas: 'provasPdf', gabaritos: 'gabaritosPdf' } as const;
 export const MAX_PDF = 100 * 1024 * 1024;
 export const MAX_PRIMEIRA = 200;
 export interface Livro extends DadosLivro {
   id: number;
   pdf?: PdfDoLivro | null;
   provasPdf?: Provas;
+  gabaritosPdf?: Provas;
   ativo: Avaliacao | null;
   rascunho: Avaliacao | null;
 }

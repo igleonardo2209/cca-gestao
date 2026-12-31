@@ -177,7 +177,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 38;
+export const VERSAO_BANCO = 39;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -341,6 +341,7 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 36) comSolicitacoes(b);
   if (b.versao < 37) comCriteriosEspanhol(b, Object.keys(PROVAS_ESPACIO), espacio);
   if (b.versao < 38) b.tv.idade ??= true;
+  if (b.versao < 39) b.cargos.SECRETARIA.permissoes.push('materiais:pdf');
   b.versao = VERSAO_BANCO;
   return b;
 }
@@ -726,6 +727,7 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
       'thematic:ver',
       'thematic:marcar',
       'materiais:editar',
+      'materiais:pdf',
       ...GERADOR,
       PEDIR,
     ],

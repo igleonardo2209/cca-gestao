@@ -34,6 +34,8 @@ import { miniaturaDaPagina, Pdf } from './leitor-pdf';
 export class Miniatura {
   readonly pdf = input.required<Pdf>();
   readonly numero = input.required<number>();
+  /** Lado menor do desenho, em pixels. */
+  readonly lado = input(420);
   protected readonly endereco = signal('');
 
   constructor() {
@@ -50,7 +52,7 @@ export class Miniatura {
           if (!e.isIntersecting) return;
           olho.disconnect();
           try {
-            const url = await miniaturaDaPagina(this.pdf(), this.numero());
+            const url = await miniaturaDaPagina(this.pdf(), this.numero(), this.lado());
             if (vivo) this.endereco.set(url);
             else URL.revokeObjectURL(url);
           } catch {

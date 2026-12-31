@@ -42,7 +42,7 @@ import {
 import { semProva } from './folhas/notas';
 import { GeradorService } from './gerador.service';
 import { ListasDoGerador } from './listas-do-gerador';
-import { PainelGerador } from './modelos';
+import { LivroDoGerador, PainelGerador } from './modelos';
 import { PaginasDoLivro, PdfRecebido, TipoEnviado } from './paginas-do-livro';
 import {
   diasDaTurma,
@@ -100,6 +100,8 @@ export class PaginaGerador {
   readonly livro = input<string>();
   /** A lacuna da prova, como "1-2", ou "todas" para escolher na tela. */
   readonly prova = input<string>();
+  /** "gabaritos" abre as respostas no lugar da prova. */
+  readonly parte = input<string>();
   /** Páginas já escolhidas, como "1, 3, 5-8". */
   readonly paginas = input<string>();
   protected readonly livroDoEndereco = computed(() => Number(this.livro()) || null);
@@ -255,18 +257,13 @@ export class PaginaGerador {
     this.semTema.update((l) => [...l, d]);
   }
   protected receberPdf({ id, prova, pdf }: PdfRecebido): void {
+    const trocar = (l: LivroDoGerador): LivroDoGerador => {
+      if (!prova) return { ...l, pdf };
+      const { [prova.lacuna]: _, ...outras } = l[prova.parte];
+      return { ...l, [prova.parte]: pdf ? { ...outras, [prova.lacuna]: pdf } : outras };
+    };
     this.painel.update(
-      (p) =>
-        p && {
-          ...p,
-          livros: p.livros.map((l) =>
-            l.id !== id
-              ? l
-              : prova
-                ? { ...l, provas: { ...l.provas, [prova]: pdf } }
-                : { ...l, pdf },
-          ),
-        },
+      (p) => p && { ...p, livros: p.livros.map((l) => (l.id === id ? trocar(l) : l)) },
     );
   }
   protected guardar(p: PainelGerador): void {

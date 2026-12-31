@@ -22,6 +22,7 @@ import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { conferir, confirmarSaida } from '../../shared/formularios';
+import { VerPdf } from '../gerador/ver-pdf';
 import { AvaliacoesService } from './avaliacoes.service';
 import { DivisaoPontos } from './divisao-pontos';
 import { DadosJanelaAvaliacao, JanelaAvaliacao } from './janela-avaliacao';
@@ -52,6 +53,7 @@ const LARGURA = { width: '560px', maxWidth: '95vw' };
     ReactiveFormsModule,
     RouterLink,
     TranslocoDirective,
+    VerPdf,
   ],
   templateUrl: './lancamento.html',
   styleUrl: './lancamento.scss',

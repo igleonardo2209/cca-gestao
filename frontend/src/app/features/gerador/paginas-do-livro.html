@@ -5,7 +5,7 @@
       [tipo]="tipo()"
       [livros]="livros()"
       (escolheu)="livroId.set($event)"
-      (enviou)="enviou.emit($event)"
+      (enviou)="mudou.emit($event)"
     />
   } @else {
     <section class="cartao pilha nao-imprime" aria-labelledby="titulo-paginas">
@@ -44,6 +44,37 @@
           </fieldset>
         } @else {
           <p>{{ t('livros.sem_provas') }}</p>
+        }
+        @if (prova(); as p) {
+          <fieldset class="limpo">
+            <legend>{{ t('gerador.prova_ou_gabarito') }}</legend>
+            <div class="dupla">
+              @for (x of partes; track x) {
+                <label class="prova parte">
+                  <input
+                    type="radio"
+                    name="parte"
+                    class="so-leitor"
+                    [checked]="parte() === x"
+                    (change)="parte.set(x)"
+                  />
+                  <span>{{ t('gerador.parte_' + x) }}</span>
+                  <span class="suave">{{
+                    t(livro()![x][p] ? 'gerador.com_pdf' : 'gerador.falta_pdf')
+                  }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+          @if (ficha()) {
+            <cca-ver-pdf
+              [livroId]="livro()!.id"
+              [livro]="livro()!.nome"
+              [parte]="parte()"
+              [lacuna]="p"
+              [imprimir]="false"
+            />
+          }
         }
       }
       @if (pronto()) {
@@ -133,10 +164,25 @@
           }}</a>
         }
       }
-      @if (podePedir && (prova() || (tipo() === 'livro' && marcadas().size))) {
+      @if (
+        podePedir && (prova() ? parte() === 'provas' : tipo() === 'livro' && marcadas().size > 0)
+      ) {
         <a mat-stroked-button routerLink="/solicitacoes/nova" [queryParams]="pedido()">{{
           t('solicitacoes.pedir_impressao')
         }}</a>
+      }
+      @if (podeEnviar && ficha(); as f) {
+        <div class="arquivo">
+          <p class="suave">{{ f.nome }}</p>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="ocupado() || preparando() !== null"
+            (click)="remover()"
+          >
+            {{ t('livros.pdf_remover') }}
+          </button>
+        </div>
       }
     </section>
     <section class="paginas nao-imprime" [attr.aria-label]="t('gerador.paginas')">
@@ -149,7 +195,7 @@
           <p>
             {{
               prova()
-                ? t('gerador.prova_sem_pdf', { livro: livro()!.nome, n: prova() })
+                ? t('gerador.' + parte() + '_sem_pdf', { livro: livro()!.nome, n: prova() })
                 : t('gerador.sem_pdf', { livro: livro()!.nome })
             }}
           </p>
@@ -158,10 +204,10 @@
               <button
                 mat-stroked-button
                 type="button"
-                [disabled]="enviando()"
+                [disabled]="ocupado()"
                 (click)="campo.click()"
               >
-                {{ t(enviando() ? 'anexos.enviando' : 'livros.pdf_enviar') }}
+                {{ t(ocupado() ? 'anexos.enviando' : 'livros.pdf_enviar') }}
               </button>
               <input
                 #campo

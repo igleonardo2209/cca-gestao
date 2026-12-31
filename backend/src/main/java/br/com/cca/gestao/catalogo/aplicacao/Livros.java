@@ -59,7 +59,8 @@ public class Livros {
       AvaliacaoVista ativo,
       AvaliacaoVista rascunho,
       PdfsDosLivros.Pdf pdf,
-      Map<String, PdfsDosLivros.Pdf> provasPdf) {}
+      Map<String, PdfsDosLivros.Pdf> provasPdf,
+      Map<String, PdfsDosLivros.Pdf> gabaritosPdf) {}
 
   /** O que a tela envia. */
   public record Enviado(
@@ -277,7 +278,8 @@ public class Livros {
         vista(ativo),
         vista(rascunho),
         pdf.pdf(),
-        pdf.provas());
+        pdf.provas(),
+        pdf.gabaritos());
   }
 
   private static AvaliacaoVista vista(EsquemaAvaliacao e) {

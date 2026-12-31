@@ -152,7 +152,7 @@ const ASSUNTOS: Regra[] = [
       {
         rota: '/materiais',
         alvo: ['main cca-tabela tbody tr:first-child', 'main cca-tabela'],
-        permissao: 'materiais:editar',
+        permissao: 'materiais:pdf',
       },
       {
         rota: '/materiais',

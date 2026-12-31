@@ -106,6 +106,7 @@
     "avaliacoes:ver",
     "materiais:ver",
     "materiais:editar",
+    "materiais:pdf",
     "calendario:ver",
     "calendario:editar",
     "comunicados:ver",
@@ -340,6 +341,13 @@
   {
    "requer": "materiais:ver",
    "codigo": "materiais:editar"
+  },
+  {
+   "requer": "materiais:ver",
+   "codigo": "materiais:pdf",
+   "somente": [
+    "SECRETARIA"
+   ]
   },
   {
    "codigo": "calendario:ver"

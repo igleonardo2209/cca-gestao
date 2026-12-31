@@ -14,7 +14,12 @@ import {
   RecuperacaoEnviada,
   ResultadoProva,
 } from '../app/features/avaliacoes/modelos';
-import { Criterio, criteriosNaProva, semDivisao } from '../app/features/materiais/modelos';
+import {
+  Criterio,
+  criteriosNaProva,
+  semDivisao,
+  provasDoLivro,
+} from '../app/features/materiais/modelos';
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import {
   arredondar,
@@ -446,12 +451,15 @@ function dividir(
 function lancamento(b: Banco, t: TurmaGravada, n: number, u: UsuarioSimulado): Lancamento {
   const provas = provasDe(t);
   const prova = provas[n - 1];
+  const livro = livroDe(b, t);
   const { mediaMinima } = t.avaliacao!;
   const avaliacoes = avaliacoesDe(b, t, prova);
   return {
     turmaId: chaveDe(t),
     turma: t.nome,
-    livro: livroDe(b, t).nome,
+    livro: livro.nome,
+    livroId: livro.id,
+    temGabarito: provasDoLivro(livro.ativo).length ? !!livro.gabaritosPdf?.[prova] : null,
     prova: n,
     provas,
     mediaMinima,

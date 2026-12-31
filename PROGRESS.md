@@ -93,6 +93,7 @@ Avaliações e notas, também com dados simulados:
 - Total, situação e média calculados pela regra de cada livro. Nota que falta não vale zero.
 - Recuperação repetida até passar, valendo a maior nota, com opção de desfazer.
 - Painel com médias, notas faltando e quem está em recuperação.
+- Gabarito em PDF ao lado de cada prova, também na tela de lançar notas; só a secretaria e a direção enviam e removem PDFs (D119).
 - Boletim com logo, notas, recuperações, frequência e observações, impresso ou salvo em PDF pelo navegador.
 - Mudanças de notas registradas e visíveis para coordenação e direção.
 

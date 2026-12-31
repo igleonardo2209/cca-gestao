@@ -34,8 +34,8 @@ async function desenhar(pdf: Pdf, numero: number, lado: number, papel: boolean) 
 }
 
 /** Endereço da imagem para a tela. Quem recebe o libera depois. */
-export const miniaturaDaPagina = async (pdf: Pdf, numero: number): Promise<string> =>
-  URL.createObjectURL((await desenhar(pdf, numero, 420, false)).imagem);
+export const miniaturaDaPagina = async (pdf: Pdf, numero: number, lado: number): Promise<string> =>
+  URL.createObjectURL((await desenhar(pdf, numero, lado, false)).imagem);
 
 export async function folhaDaPagina(pdf: Pdf, numero: number, lado: number): Promise<FolhaPronta> {
   const { imagem, ...medidas } = await desenhar(pdf, numero, lado, true);

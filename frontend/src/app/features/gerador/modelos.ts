@@ -20,6 +20,7 @@ export interface LivroDoGerador {
   avaliacao: Avaliacao | null;
   pdf: PdfDoLivro | null;
   provas: Provas;
+  gabaritos: Provas;
 }
 export interface DadosMaterial {
   nome: string;

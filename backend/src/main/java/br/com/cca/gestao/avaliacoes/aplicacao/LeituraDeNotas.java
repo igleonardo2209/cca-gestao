@@ -9,7 +9,9 @@ import br.com.cca.gestao.avaliacoes.dominio.Calculo.ResultadoLivro;
 import br.com.cca.gestao.avaliacoes.dominio.Calculo.ResultadoProva;
 import br.com.cca.gestao.avaliacoes.dominio.Calculo.SituacaoProva;
 import br.com.cca.gestao.avaliacoes.infra.Notas.Nota;
+import br.com.cca.gestao.catalogo.aplicacao.Catalogo;
 import br.com.cca.gestao.catalogo.aplicacao.Catalogo.CriterioDaProva;
+import br.com.cca.gestao.catalogo.aplicacao.PdfsDosLivros;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
@@ -157,12 +159,15 @@ public class LeituraDeNotas {
 
   /**
    * @param prova a partir de 1
+   * @param temGabarito {@code null} quando o livro não tem prova
    * @param divisao {@code null} quando o livro fixa todos os pontos
    */
   public record Lancamento(
       String turmaId,
       String turma,
       String livro,
+      long livroId,
+      Boolean temGabarito,
       int prova,
       List<String> provas,
       BigDecimal mediaMinima,
@@ -178,6 +183,8 @@ public class LeituraDeNotas {
   private final Trava trava;
   private final CadastroDeAlunos alunos;
   private final Equipe equipe;
+  private final Catalogo catalogo;
+  private final PdfsDosLivros pdfs;
 
   LeituraDeNotas(
       LivrosDasTurmas livros,
@@ -185,13 +192,17 @@ public class LeituraDeNotas {
       Quadros quadros,
       Trava trava,
       CadastroDeAlunos alunos,
-      Equipe equipe) {
+      Equipe equipe,
+      Catalogo catalogo,
+      PdfsDosLivros pdfs) {
     this.livros = livros;
     this.turmas = turmas;
     this.quadros = quadros;
     this.trava = trava;
     this.alunos = alunos;
     this.equipe = equipe;
+    this.catalogo = catalogo;
+    this.pdfs = pdfs;
   }
 
   /** Em ordem alfabética, como na lista de chamada. */
@@ -200,6 +211,12 @@ public class LeituraDeNotas {
     return alunos.achar(ids).values().stream()
         .sorted(Comparator.comparing(AlunoResumo::nome, alfabetica).thenComparing(AlunoResumo::id))
         .toList();
+  }
+
+  private Boolean temGabarito(long livroId, String prova) {
+    return catalogo.provasEmUso().getOrDefault(livroId, List.of()).isEmpty()
+        ? null
+        : pdfs.temGabarito(livroId, prova);
   }
 
   private boolean podeLancar(TurmaNoLivro t, UsuarioAtual quem) {
@@ -342,6 +359,8 @@ public class LeituraDeNotas {
         t.chave(),
         t.turma(),
         t.livro(),
+        t.livroId(),
+        temGabarito(t.livroId(), prova),
         n,
         q.provas(t),
         q.regras(t).mediaMinima(),

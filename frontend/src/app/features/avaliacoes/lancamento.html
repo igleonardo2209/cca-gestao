@@ -9,6 +9,9 @@
       "
       [descricao]="d.turma + ' · ' + d.livro"
     >
+      @if (d.temGabarito) {
+        <cca-ver-pdf [livroId]="d.livroId" [livro]="d.livro" [lacuna]="d.provas[d.prova - 1]" />
+      }
       <a mat-stroked-button [routerLink]="['/avaliacoes', d.turmaId]">{{ t('notas.ver_turma') }}</a>
       @if (d.prova > 1) {
         <a mat-stroked-button [routerLink]="['/avaliacoes', d.turmaId, d.prova - 1]"
@@ -27,6 +30,9 @@
         @if (c.minimo) {
           {{ t('notas.regra_minimo', { criterio: c.nome, minimo: c.minimo | nota }) }}
         }
+      }
+      @if (d.temGabarito === false && d.podeLancar) {
+        {{ t('notas.sem_gabarito') }}
       }
     </p>
 

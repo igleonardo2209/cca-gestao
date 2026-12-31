@@ -68,6 +68,7 @@ Não é uma avaliação completa: não há servidor para testar.
 ## PDFs dos livros e das provas
 
 No servidor (D118), ficam cifrados em pasta que nenhum endereço alcança, passam pela conferência do conteúdo e pelo antivírus, e só saem para quem tem a permissão do gerador, sempre para baixar. Enviar, trocar, remover e abrir ficam na auditoria. O sistema não sabe se a escola tem a autorização da editora: isso é de quem envia.
+- **Gabaritos (D119):** mesma proteção. Enviar, trocar e remover qualquer PDF exige `materiais:pdf`, só da secretaria e da direção; o servidor recusa os outros cargos e não deixa dar a permissão a eles. A abertura de cada gabarito fica na auditoria.
 
 ## Solicitações
 

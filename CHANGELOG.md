@@ -2,6 +2,12 @@
 
 ## Não publicado
 
+### Gabaritos e PDFs
+- Cada prova tem ao lado um lugar para o PDF do gabarito, no perfil do livro e no gerador de documentos. O gabarito pode ser impresso ou só visto na tela, com botões para aumentar.
+- Na tela de lançar notas, "Ver gabarito" abre as respostas daquela prova sem sair da página nem perder o que foi digitado.
+- O gerador ganhou "Remover PDF", com confirmação, para livro, prova e gabarito.
+- Só a secretaria e a direção enviam, trocam e removem PDFs. A coordenação, que antes podia, continua vendo e imprimindo.
+
 ### Painéis da TV
 - Aniversariantes: a idade aparece junto da turma e no destaque de quem faz aniversário hoje. Em Painéis, "Mostrar a idade dos aniversariantes" vem marcada e pode ser desligada.
 

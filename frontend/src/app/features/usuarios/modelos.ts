@@ -144,7 +144,12 @@ export const CATALOGO: { modulo: string; permissoes: Permissao[] }[] = [
     { codigo: 'planejamento:editar', ...T },
     { codigo: 'planejamento:comentar', ...TODAS },
   ),
-  grupo('materiais', ver('materiais'), { codigo: 'materiais:editar' }),
+  grupo(
+    'materiais',
+    ver('materiais'),
+    { codigo: 'materiais:editar' },
+    { codigo: 'materiais:pdf', somente: ['SECRETARIA'] },
+  ),
   grupo('calendario', ver('calendario'), { codigo: 'calendario:editar' }),
   grupo(
     'comunicados',

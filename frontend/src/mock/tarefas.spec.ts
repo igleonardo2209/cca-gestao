@@ -468,6 +468,7 @@ describe('observações do professor sobre o aluno', () => {
       'clube:ver',
       'clube:marcar',
       'solicitacoes:ver',
+      'materiais:pdf',
     ]);
     for (const id of [7, 8]) {
       expect(infantil(b, id).ativo).toEqual(infantil(bancoDeExemplos(), id).ativo);

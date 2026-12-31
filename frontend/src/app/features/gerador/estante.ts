@@ -6,7 +6,7 @@ import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
 import { Etiqueta } from '../../shared/etiqueta';
 import { Icone } from '../../shared/icone';
-import { PdfDoLivro, provasDoLivro } from '../materiais/modelos';
+import { PartePdf, PdfDoLivro, provasDoLivro } from '../materiais/modelos';
 import { PdfDoLivroService } from '../materiais/pdf-do-livro.service';
 import { LivroDoGerador } from './modelos';
 
@@ -31,6 +31,12 @@ import { LivroDoGerador } from './modelos';
                       ? t('gerador.provas_enviadas', { n: enviadas(l), total })
                       : t('gerador.livro_sem_prova')
                   }}</cca-etiqueta>
+                  @if (total) {
+                    @let gabaritos = enviadas(l, 'gabaritos');
+                    <cca-etiqueta [tom]="gabaritos === total ? 'sucesso' : 'aviso'">{{
+                      t('gerador.gabaritos_enviados', { n: gabaritos, total })
+                    }}</cca-etiqueta>
+                  }
                 } @else {
                   <cca-etiqueta [tom]="l.pdf ? 'sucesso' : 'aviso'">{{
                     t(l.pdf ? 'gerador.com_pdf' : 'gerador.falta_pdf')
@@ -118,7 +124,7 @@ import { LivroDoGerador } from './modelos';
 export class Estante {
   private readonly servico = inject(PdfDoLivroService);
   private readonly avisos = inject(AvisosService);
-  protected readonly podeEnviar = inject(SessaoService).pode('materiais:editar');
+  protected readonly podeEnviar = inject(SessaoService).pode('materiais:pdf');
   protected readonly icones = { com: mdiBookOpenPageVariant, sem: mdiBookOutline };
   readonly tipo = input<'livro' | 'provas'>('livro');
   readonly livros = input.required<LivroDoGerador[]>();
@@ -128,8 +134,8 @@ export class Estante {
   private pedido = 0;
 
   protected quantas = (l: LivroDoGerador): number => provasDoLivro(l.avaliacao).length;
-  protected enviadas = (l: LivroDoGerador): number =>
-    provasDoLivro(l.avaliacao).filter((p) => l.provas[p]).length;
+  protected enviadas = (l: LivroDoGerador, parte: PartePdf = 'provas'): number =>
+    provasDoLivro(l.avaliacao).filter((p) => l[parte][p]).length;
   protected tem = (l: LivroDoGerador): boolean =>
     this.tipo() === 'provas' ? this.enviadas(l) > 0 : !!l.pdf;
 

@@ -39,6 +39,8 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| Gabarito em PDF ao lado de cada prova, para imprimir ou só ver, e em outro lugar fácil para o professor | No gerador, no perfil do livro e na tela de lançar notas | D119 |
+| Remover o PDF anexado com confirmação, só secretaria e direção | "Remover PDF" também no gerador; permissão própria, que não vai para outros cargos | D119 |
 | Opção para mostrar a idade dos aniversariantes nos painéis | Vem marcada; a direção ou a secretaria desligam em Painéis, para alunos e equipe; publicado em 31/12/2026 com a bateria completa aprovada | D116 |
 | Turma que termina o Guess What passar para o Interchange | No fechamento do último livro das coleções infantis, a direção escolhe continuar em outro livro ou encerrar o curso; publicado em 31/12/2026 | D113 |
 | Horários bagunçados para quem vê todas as turmas | Três visões sem aulas cobertas: semana, dia e professor | D84 |

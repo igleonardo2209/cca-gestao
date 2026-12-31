@@ -60,6 +60,7 @@ public final class Permissoes {
           new Permissao("planejamento:comentar", false, true, null, "planejamento:ver"),
           new Permissao("materiais:ver", false, false, null, null),
           new Permissao("materiais:editar", false, false, null, "materiais:ver"),
+          new Permissao("materiais:pdf", false, false, SO_SECRETARIA, "materiais:ver"),
           new Permissao("calendario:ver", false, false, null, null),
           new Permissao("calendario:editar", false, false, null, "calendario:ver"),
           new Permissao("comunicados:ver", false, false, null, null),

@@ -38,10 +38,10 @@
     }
 
     @if (livro(); as l) {
-      @if (podeEditar) {
+      @if (podeEnviarPdf) {
         <cca-pdf-do-livro [livro]="l" />
       }
-      @if (podeGerar || podeEditar) {
+      @if (podeGerar || podeEnviarPdf) {
         <cca-provas-do-livro [livro]="l" />
       }
     }

@@ -430,15 +430,17 @@
     "pdf_numerado": "Numeração salva.",
     "pdf_removido": "PDF removido.",
     "imprimir_provas": "Imprimir provas",
-    "provas_pdf": "Provas do livro",
-    "provas_pdf_ajuda": "Uma prova para cada coluna do boletim: {{n}} no total.",
+    "provas_pdf": "Provas e gabaritos",
+    "provas_pdf_ajuda": "Uma prova e um gabarito para cada coluna do boletim: {{n}} no total.",
     "sem_provas": "Este livro não tem prova no boletim.",
     "unidades_n": "Unidades {{n}}",
     "unidade_n": "Unidade {{n}}",
     "prova_antiga": "Fora do boletim atual",
     "prova_ver": "Ver e imprimir",
     "prova_remover_titulo": "Remover a prova {{n}}?",
-    "prova_remover_texto": "A equipe não poderá mais imprimir esta prova."
+    "prova_remover_texto": "A equipe não poderá mais imprimir esta prova.",
+    "gabarito_remover_titulo": "Remover o gabarito {{n}}?",
+    "gabarito_remover_texto": "A equipe não poderá mais ver nem imprimir este gabarito."
   },
   "campos": {
     "required": "Preencha este campo.",
@@ -1135,7 +1137,8 @@
     "divisao_faixa": "De 0 a {{n}}, até 2 casas.",
     "calculada": "Pelas tarefas de casa: {{n}}",
     "calculada_mudar": "Já vale no boletim. Digite só para mudar.",
-    "calculada_voltar": "Pelas tarefas de casa seria {{n}}. Apague a nota para voltar a ela."
+    "calculada_voltar": "Pelas tarefas de casa seria {{n}}. Apague a nota para voltar a ela.",
+    "sem_gabarito": "O gabarito desta prova ainda não foi enviado."
   },
   "boletim": {
     "titulo": "Boletim escolar",
@@ -1767,6 +1770,7 @@
     "planejamento:comentar": "Comentar e pedir ajuste",
     "materiais:ver": "Ver materiais didáticos",
     "materiais:editar": "Alterar livros e critérios de avaliação",
+    "materiais:pdf": "Enviar e remover os PDFs dos livros, provas e gabaritos",
     "calendario:ver": "Ver o calendário",
     "calendario:editar": "Criar e alterar eventos",
     "comunicados:ver": "Ler comunicados",
@@ -2367,7 +2371,8 @@
     "c_provasPdf": "Provas em PDF",
     "c_copias": "Cópias",
     "c_urgente": "Urgente",
-    "c_assunto": "Assunto"
+    "c_assunto": "Assunto",
+    "c_gabaritosPdf": "Gabaritos em PDF"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2532,7 +2537,7 @@
     "frequencia_1": "A presença de cada aluno. Quem fica abaixo do mínimo aparece em alerta. Falta justificada não conta.",
     "frequencia_2": "Marque aqui a reposição de aula de quem justificou a falta.",
     "frequencia_3": "Quando um professor pede para corrigir uma chamada, você aprova ou recusa aqui.",
-    "notas_1": "Toque na turma, escolha a prova e digite as notas. A soma é automática.",
+    "notas_1": "Toque na turma, escolha a prova e digite as notas. A soma é automática. Para corrigir, o botão Ver gabarito abre as respostas ali mesmo.",
     "notas_2": "É também dentro da turma que fica o boletim de cada aluno, pronto para imprimir ou salvar em PDF.",
     "notas_3": "Quem não atingiu o mínimo aparece aqui. A recuperação pode ser repetida até passar.",
     "planejamento_1": "O que está pendente aparece aqui: aulas sem plano e pedidos de ajuste.",
@@ -2556,7 +2561,7 @@
     "pessoas_7": "A equipe da escola fica aqui. Toque em uma pessoa para ver o cadastro.",
     "materiais_1": "A ordem dos livros de cada idioma. É ela que diz qual é o próximo livro da turma.",
     "materiais_2": "Abra um livro para ver as unidades, as provas e quanto vale cada critério de nota.",
-    "materiais_3": "No perfil do livro você também envia o PDF do livro e o de cada prova, para a equipe imprimir.",
+    "materiais_3": "No perfil do livro você também envia o PDF do livro, o de cada prova e o do gabarito dela, para a equipe ver e imprimir.",
     "materiais_4": "Este botão cadastra um livro novo, com unidades e critérios de nota.",
     "materiais": "Livros e provas",
     "thematic_1": "Defina os dias de Thematic Class. Pode escolher várias datas e as turmas de cada uma. O dia aparece no perfil da turma.",
@@ -2590,7 +2595,7 @@
     "documentos_1": "Este botão emite declarações, certificados e histórico escolar, já numerados.",
     "documentos_2": "Escolha um relatório, use os filtros e salve em PDF ou Excel.",
     "documentos_3": "Aqui você imprime lista de presença, diário, tabela de notas e calendário. Escolha a turma e o resto se preenche.",
-    "documentos_4": "Aqui você também imprime páginas do livro e provas. Escolha o livro e marque as páginas: pares, ímpares, de uma até outra ou digitando os números.",
+    "documentos_4": "Aqui você também imprime páginas do livro, provas e gabaritos. Escolha o livro e marque as páginas: pares, ímpares, de uma até outra ou digitando os números.",
     "documentos_5": "Confira a folha na tela e toque aqui para imprimir ou salvar em PDF.",
     "administracao_1": "Este botão cria o acesso de uma pessoa ao sistema.",
     "administracao_2": "Escolha aqui o que cada cargo pode ver e fazer.",
@@ -3061,14 +3066,24 @@
     "baixar_pdf": "Baixar o PDF das páginas",
     "montando_pdf": "Preparando o PDF…",
     "use_o_botao": "Para imprimir as páginas do livro, marque as páginas e use o botão \"Imprimir páginas marcadas\".",
-    "doc_provas": "Provas",
+    "doc_provas": "Provas e gabaritos",
     "prova_das_unidades": "Prova das unidades",
     "escolha_prova": "Escolha de quais unidades é a prova.",
-    "prova_sem_pdf": "A prova das unidades {{n}} de {{livro}} ainda não tem PDF.",
     "provas_enviadas": "{{n}} de {{total}} provas",
     "livro_sem_prova": "Livro sem prova",
     "ver_provas": "Ver provas",
-    "paginas": "Páginas"
+    "paginas": "Páginas",
+    "parte_provas": "Prova",
+    "parte_gabaritos": "Gabarito",
+    "prova_ou_gabarito": "Prova ou gabarito",
+    "provas_sem_pdf": "A prova das unidades {{n}} de {{livro}} ainda não tem PDF.",
+    "gabaritos_sem_pdf": "O gabarito das unidades {{n}} de {{livro}} ainda não tem PDF.",
+    "gabaritos_enviados": "{{n}} de {{total}} gabaritos",
+    "aumentar": "Aumentar",
+    "diminuir": "Diminuir",
+    "ir_imprimir": "Imprimir",
+    "abrir_provas": "Ver prova",
+    "abrir_gabaritos": "Ver gabarito"
   },
   "clube": {
     "descricao": "Aulas de conversação com alunos de várias turmas. A presença vira pontos no CCA Champions.",

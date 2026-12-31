@@ -6,13 +6,14 @@ import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
 import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Etiqueta } from '../../shared/etiqueta';
-import { Livro, provasDoLivro } from './modelos';
+import { VerPdf } from '../gerador/ver-pdf';
+import { LugarDoPdf, Livro, PartePdf, PARTES_PDF, Provas, provasDoLivro } from './modelos';
 import { PdfDoLivroService } from './pdf-do-livro.service';
 
-/** Um lugar para o PDF de cada prova, na mesma divisão do boletim deste livro. */
+/** Um lugar para o PDF de cada prova e outro para o gabarito dela, na mesma divisão do boletim deste livro. */
 @Component({
   selector: 'cca-provas-do-livro',
-  imports: [Etiqueta, MatButtonModule, RouterLink, TranslocoDirective],
+  imports: [Etiqueta, MatButtonModule, RouterLink, TranslocoDirective, VerPdf],
   template: `
     <section class="cartao pilha" aria-labelledby="titulo-provas" *transloco="let t">
       <div>
@@ -28,58 +29,71 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
       <ul>
         @for (p of todas(); track p) {
           @let nome = t(p.includes('-') ? 'livros.unidades_n' : 'livros.unidade_n', { n: p });
-          @let pdf = provas()[p];
           <li>
             <h3>{{ nome }}</h3>
-            @if (pdf) {
-              <p>{{ pdf.nome }}</p>
-            } @else {
-              <cca-etiqueta tom="aviso">{{ t('gerador.falta_pdf') }}</cca-etiqueta>
-            }
             @if (!previstas().includes(p)) {
               <cca-etiqueta tom="aviso">{{ t('livros.prova_antiga') }}</cca-etiqueta>
             }
-            <div class="acoes">
-              @if (pdf && podeGerar && previstas().includes(p)) {
-                <a
-                  mat-flat-button
-                  routerLink="/gerador"
-                  [queryParams]="{ livro: livro().id, prova: p }"
-                  [attr.aria-label]="t('livros.prova_ver') + ': ' + nome"
-                  >{{ t('livros.prova_ver') }}</a
-                >
-              }
-              @if (podeEditar && previstas().includes(p)) {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  [disabled]="ocupada() !== null"
-                  [attr.aria-label]="
-                    t(pdf ? 'livros.pdf_trocar' : 'livros.pdf_enviar') + ': ' + nome
-                  "
-                  (click)="pedir(p, arquivo)"
-                >
-                  {{
-                    t(
-                      ocupada() === p
-                        ? 'anexos.enviando'
-                        : pdf
-                          ? 'livros.pdf_trocar'
-                          : 'livros.pdf_enviar'
-                    )
-                  }}
-                </button>
-              }
-              @if (podeEditar && pdf) {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  [disabled]="ocupada() !== null"
-                  [attr.aria-label]="t('livros.pdf_remover') + ': ' + nome"
-                  (click)="remover(p)"
-                >
-                  {{ t('livros.pdf_remover') }}
-                </button>
+            <div class="partes">
+              @for (parte of partes; track parte) {
+                @let pdf = enviados()[parte][p];
+                @let qual =
+                  ': ' + (parte === 'gabaritos' ? t('gerador.parte_gabaritos') + ', ' : '') + nome;
+                <div class="parte">
+                  <h4>{{ t('gerador.parte_' + parte) }}</h4>
+                  @if (pdf) {
+                    <p>{{ pdf.nome }}</p>
+                  } @else {
+                    <cca-etiqueta tom="aviso">{{ t('gerador.falta_pdf') }}</cca-etiqueta>
+                  }
+                  <div class="acoes">
+                    @if (pdf && previstas().includes(p)) {
+                      @if (parte === 'gabaritos') {
+                        <cca-ver-pdf [livroId]="livro().id" [livro]="livro().nome" [lacuna]="p" />
+                      } @else if (podeGerar) {
+                        <a
+                          mat-flat-button
+                          routerLink="/gerador"
+                          [queryParams]="{ livro: livro().id, prova: p }"
+                          [attr.aria-label]="t('livros.prova_ver') + qual"
+                          >{{ t('livros.prova_ver') }}</a
+                        >
+                      }
+                    }
+                    @if (podeEditar && previstas().includes(p)) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="ocupada() !== null"
+                        [attr.aria-label]="
+                          t(pdf ? 'livros.pdf_trocar' : 'livros.pdf_enviar') + qual
+                        "
+                        (click)="pedir(parte, p, arquivo)"
+                      >
+                        {{
+                          t(
+                            ocupada() === parte + '/' + p
+                              ? 'anexos.enviando'
+                              : pdf
+                                ? 'livros.pdf_trocar'
+                                : 'livros.pdf_enviar'
+                          )
+                        }}
+                      </button>
+                    }
+                    @if (podeEditar && pdf) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="ocupada() !== null"
+                        [attr.aria-label]="t('livros.pdf_remover') + qual"
+                        (click)="remover(parte, p)"
+                      >
+                        {{ t('livros.pdf_remover') }}
+                      </button>
+                    }
+                  </div>
+                </div>
               }
             </div>
           </li>
@@ -100,7 +114,8 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
   `,
   styles: `
     p,
-    h3 {
+    h3,
+    h4 {
       margin: 0;
       overflow-wrap: anywhere;
     }
@@ -109,7 +124,7 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
     }
     ul {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
       gap: 12px;
       margin: 0;
       padding: 0;
@@ -128,6 +143,19 @@ import { PdfDoLivroService } from './pdf-do-livro.service';
       border: 1px solid var(--linha);
       border-radius: 12px;
     }
+    .partes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+    .parte {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
     .acoes {
       display: flex;
       flex-wrap: wrap;
@@ -141,49 +169,65 @@ export class ProvasDoLivro {
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly sessao = inject(SessaoService);
-  protected readonly podeEditar = this.sessao.pode('materiais:editar');
+  protected readonly podeEditar = this.sessao.pode('materiais:pdf');
   protected readonly podeGerar = this.sessao.pode('gerador:ver');
   readonly livro = input.required<Livro>();
-  protected readonly provas = linkedSignal(() => this.livro().provasPdf ?? {});
+  protected readonly partes = PARTES_PDF;
+  protected readonly enviados = linkedSignal<Record<PartePdf, Provas>>(() => ({
+    provas: this.livro().provasPdf ?? {},
+    gabaritos: this.livro().gabaritosPdf ?? {},
+  }));
   protected readonly previstas = computed(() => provasDoLivro(this.livro().ativo));
-  /** Se a divisão do boletim mudar, a prova enviada antes continua à vista para ser removida. */
+  /** Se a divisão do boletim mudar, o que foi enviado antes continua à vista para ser removido. */
   protected readonly todas = computed(() => [
-    ...new Set([...this.previstas(), ...Object.keys(this.provas())]),
+    ...new Set([
+      ...this.previstas(),
+      ...PARTES_PDF.flatMap((parte) => Object.keys(this.enviados()[parte])),
+    ]),
   ]);
-  protected readonly ocupada = signal<string | null>(null);
-  private pedida = '';
+  protected readonly ocupada = signal<LugarDoPdf>(null);
+  private pedida: [PartePdf, string] | null = null;
 
-  protected pedir(prova: string, campo: HTMLInputElement): void {
-    this.pedida = prova;
+  protected pedir(parte: PartePdf, lacuna: string, campo: HTMLInputElement): void {
+    this.pedida = [parte, lacuna];
     campo.click();
   }
   protected async enviar(campo: HTMLInputElement): Promise<void> {
-    const [arquivo, prova] = [campo.files?.[0], this.pedida];
+    const [arquivo, pedida] = [campo.files?.[0], this.pedida];
     campo.value = '';
-    if (!arquivo || !prova) return;
-    await this.executar(prova, 'livros.pdf_salvo', async () => {
-      const pdf = await this.servico.enviar(this.livro().id, arquivo, prova);
-      this.provas.update((x) => ({ ...x, [prova]: pdf }));
+    if (!arquivo || !pedida) return;
+    const [parte, lacuna] = pedida;
+    await this.executar(`${parte}/${lacuna}`, 'livros.pdf_salvo', async (lugar) => {
+      const pdf = await this.servico.enviar(this.livro().id, arquivo, lugar);
+      this.enviados.update((x) => ({ ...x, [parte]: { ...x[parte], [lacuna]: pdf } }));
     });
   }
-  protected async remover(prova: string): Promise<void> {
+  protected async remover(parte: PartePdf, lacuna: string): Promise<void> {
+    const texto = parte === 'provas' ? 'prova' : 'gabarito';
     if (
       await this.confirmacao.perguntar({
-        titulo: 'livros.prova_remover_titulo',
-        texto: 'livros.prova_remover_texto',
+        titulo: `livros.${texto}_remover_titulo`,
+        texto: `livros.${texto}_remover_texto`,
         confirmar: 'livros.pdf_remover',
-        dados: { n: prova },
+        dados: { n: lacuna },
       })
     )
-      await this.executar(prova, 'livros.pdf_removido', async () => {
-        await this.servico.remover(this.livro().id, prova);
-        this.provas.update(({ [prova]: _, ...outras }) => outras);
+      await this.executar(`${parte}/${lacuna}`, 'livros.pdf_removido', async (lugar) => {
+        await this.servico.remover(this.livro().id, lugar);
+        this.enviados.update((x) => {
+          const { [lacuna]: _, ...outras } = x[parte];
+          return { ...x, [parte]: outras };
+        });
       });
   }
-  private async executar(prova: string, feito: string, acao: () => Promise<void>): Promise<void> {
-    this.ocupada.set(prova);
+  private async executar(
+    lugar: LugarDoPdf,
+    feito: string,
+    acao: (lugar: LugarDoPdf) => Promise<void>,
+  ): Promise<void> {
+    this.ocupada.set(lugar);
     try {
-      await acao();
+      await acao(lugar);
       this.avisos.sucesso(feito);
     } catch (e) {
       this.avisos.erro(e);

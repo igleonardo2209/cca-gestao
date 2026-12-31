@@ -111,6 +111,7 @@ final class PermissoesPadrao {
               "avaliacoes:ver",
               "materiais:ver",
               "materiais:editar",
+              "materiais:pdf",
               "calendario:ver",
               "calendario:editar",
               "comunicados:ver",

@@ -100,6 +100,9 @@ export interface Lancamento {
   /** Turma e livro, como em `LivroDaTurma.chave`. */
   turmaId: string;
   turma: string;
+  livroId: number;
+  /** Se o gabarito desta prova já foi enviado; `null` quando o livro não tem prova. */
+  temGabarito: boolean | null;
   livro: string;
   /** Posição da prova, a partir de 1. */
   prova: number;

@@ -44,8 +44,9 @@
         [livros]="p.livros"
         [inicial]="livroDoEndereco()"
         [provaInicial]="prova() ?? null"
+        [parteInicial]="parte() === 'gabaritos' ? 'gabaritos' : 'provas'"
         [paginasIniciais]="paginas() ?? ''"
-        (enviou)="receberPdf($event)"
+        (mudou)="receberPdf($event)"
       />
     } @else {
       <div class="corpo">

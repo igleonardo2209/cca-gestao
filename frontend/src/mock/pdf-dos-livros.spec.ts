@@ -1,6 +1,7 @@
 import { HttpRequest, HttpResponse } from '@angular/common/http';
 import { filter, firstValueFrom, of } from 'rxjs';
 import { lacunas, Livro, LivroEnviado, provasDoLivro } from '../app/features/materiais/modelos';
+import { Lancamento } from '../app/features/avaliacoes/modelos';
 import { apiSimulada, lerBanco, responder } from './api-simulada';
 import { Banco, bancoDeExemplos } from './dados';
 
@@ -67,6 +68,42 @@ describe('PDF dos livros', () => {
     expect(prova('GET', '15-16')).toBe(1);
     expect(() => prova('PUT', '1-2', PDF)).toThrow();
     expect(() => prova('DELETE', '15-16')).toThrow();
+  });
+  it('o gabarito fica ao lado da prova, sem se misturar com ela', () => {
+    const rota = (parte: string, metodo: string, corpo: unknown = null, n = '1-2') =>
+      responder(b, metodo, `/api/livros/1/${parte}/${n}`, corpo);
+    const daTurma = () => {
+      const t = b.turmas.find((x) => x.livroId === 1 && x.situacao === 'ATIVA')!;
+      return responder(b, 'GET', `/api/turmas/${t.id}/notas/1`, null) as Lancamento;
+    };
+    expect(daTurma()).toMatchObject({ livroId: 1, temGabarito: false });
+    rota('gabaritos', 'PUT', { ...PDF, nome: 'respostas.pdf' });
+    expect(() => rota('provas', 'GET')).toThrow();
+    expect(() => rota('gabaritos', 'PUT', PDF, '2-3')).toThrow();
+    expect(() => rota('gabaritos', 'PATCH', { primeira: 2 })).toThrow();
+    rota('provas', 'PUT', PDF);
+    rota('provas', 'DELETE');
+    expect(b.livros.find((l) => l.id === 1)!.gabaritosPdf!['1-2'].nome).toBe('respostas.pdf');
+    expect(daTurma().temGabarito).toBe(true);
+    // Salvar o livro não perde o gabarito.
+    const { ativo, ...l } = responder(b, 'GET', '/api/livros/1', null) as Livro;
+    const envio = { ...l, avaliacao: ativo, ativar: false } as unknown as LivroEnviado;
+    const salvo = responder(b, 'PUT', '/api/livros/1', envio) as Livro;
+    expect(Object.keys(salvo.gabaritosPdf!)).toEqual(['1-2']);
+    entrar('professor');
+    expect(rota('gabaritos', 'GET')).toBe(1);
+    expect(() => rota('gabaritos', 'PUT', PDF)).toThrow();
+    expect(() => rota('gabaritos', 'DELETE')).toThrow();
+  });
+  it('a coordenação vê, mas só a secretaria e a direção enviam e removem', () => {
+    pdf('PUT', PDF);
+    entrar('coordenacao');
+    expect(pdf('GET')).toBe(1);
+    expect(() => pdf('PUT', PDF)).toThrow();
+    expect(() => pdf('DELETE')).toThrow();
+    entrar('secretaria');
+    pdf('PUT', PDF);
+    pdf('DELETE');
   });
   it('professor abre, mas não envia nem remove', () => {
     pdf('PUT', PDF);

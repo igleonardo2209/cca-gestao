@@ -29,7 +29,8 @@ import { rotasFrequencia } from './frequencia';
 import { rotasReposicoes } from './reposicoes';
 import { lerPlanilha, modeloPlanilha } from './planilha';
 import { contratosVisiveis, rotasMatriculas } from './matriculas';
-import { PdfEnviado, rotasLivros } from './livros';
+import { PdfEnviado, rotasLivros, ROTA_DO_PDF } from './livros';
+import { CAMPO_PDF, PartePdf } from '../app/features/materiais/modelos';
 import { apagarPdf, apagarPdfs, guardarPdf, lerPdf } from './pdf-dos-livros';
 import { rotasPainel } from './painel';
 import { rotasPlanejamento } from './planejamento';
@@ -246,20 +247,20 @@ function paraBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: /^data:([^;]*)/.exec(cabecalho)![1] });
 }
 
-const PDF_DO_LIVRO = /^\/api\/livros\/(\d+)\/(?:pdf|provas\/([\d-]+))$/;
 async function lerEnvio(url: string, arquivo: File): Promise<unknown> {
   if (url === '/api/arquivos') return lerArquivo(arquivo);
-  if (!PDF_DO_LIVRO.test(url)) return lerPlanilha(arquivo);
+  if (!ROTA_DO_PDF.test(url)) return lerPlanilha(arquivo);
   const inicio = await arquivo.slice(0, 1024).text();
   return { nome: arquivo.name, tamanho: arquivo.size, inicio } satisfies PdfEnviado;
 }
 /** Os PDFs ficam fora do banco simulado: depois da resposta, o arquivo acompanha a ficha. */
 async function moverPdf(metodo: string, url: string, corpo: unknown): Promise<Blob | undefined> {
   if (url === '/api/demo/restaurar') await apagarPdfs();
-  const rota = PDF_DO_LIVRO.exec(url);
+  const rota = ROTA_DO_PDF.exec(url);
   if (!rota) return undefined;
-  const [livroId, prova] = [Number(rota[1]), rota[2]];
-  const id = prova ? `${livroId}/${prova}` : livroId;
+  const [livroId, parte, lacuna] = [Number(rota[1]), rota[2] as PartePdf | undefined, rota[3]];
+  // As provas já guardadas nos navegadores da escola estão sem a parte no nome.
+  const id = !parte ? livroId : `${livroId}/${parte === 'provas' ? lacuna : `gabaritos/${lacuna}`}`;
   if (metodo === 'GET') {
     const bytes = await lerPdf(id);
     if (!bytes) throw new Falha(404, 'nao_encontrado');
@@ -271,7 +272,7 @@ async function moverPdf(metodo: string, url: string, corpo: unknown): Promise<Bl
     await guardarPdf(id, bytes).catch(() => {
       const atual = lerBanco();
       const livro = atual.livros.find((l) => l.id === livroId)!;
-      if (prova) delete livro.provasPdf?.[prova];
+      if (parte) delete livro[CAMPO_PDF[parte]]?.[lacuna];
       else livro.pdf = null;
       gravarBanco(atual);
       throw new Falha(507, 'armazenamento_cheio');
