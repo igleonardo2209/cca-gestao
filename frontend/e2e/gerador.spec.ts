@@ -16,6 +16,28 @@ test('todos os cargos geram documentos, e a turma preenche o resto', async ({ pa
   await expect(page.getByLabel('Turma', { exact: true })).not.toContainText('Itália');
 });
 
+test('a folha de notas segue a pontuação da turma, mesmo se o livro mudou depois', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!);
+    b.livros.find((l: { id: number }) => l.id === 1).ativo.criterios[0].pontos = 37;
+    localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));
+  });
+  await page.goto('/gerador');
+  await page.getByText('Tabela de notas gerais', { exact: true }).click();
+  const folha = page.getByRole('region', { name: 'Prévia do documento' });
+  const turma = page.getByLabel('Turma', { exact: true });
+  await turma.selectOption({ label: '🇨🇴 Colômbia' });
+  await expect(folha).toContainText('/25');
+  await expect(folha).not.toContainText('/37');
+  // Sem turma, vale a pontuação atual do livro.
+  await turma.selectOption({ index: 0 });
+  await page.getByLabel('Livro', { exact: true }).selectOption('1');
+  await expect(folha).toContainText('/37');
+});
+
 test('os dez documentos abrem nos dois idiomas, sem problema de acesso', async ({ page }) => {
   test.slow();
   await entrarComo(page, 'Secretaria');

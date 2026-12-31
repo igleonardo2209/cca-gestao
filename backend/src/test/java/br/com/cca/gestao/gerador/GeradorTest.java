@@ -68,6 +68,42 @@ class GeradorTest extends ComTurma {
   }
 
   @Test
+  void aTurmaLevaAPontuacaoComQueComecouOLivro() {
+    JsonNode antes = turma(ver(como(Cargo.DIRECAO)), "Canadá");
+    long livro = antes.path("livroId").asLong();
+    int versao = antes.path("avaliacao").path("versao").asInt();
+    assertThat(versao).isPositive();
+    dono.sql("UPDATE turma_ciclo SET esquema_id = NULL WHERE turma_id = " + noruega).update();
+    // Outra versão entra em uso no livro: a turma que já começou fica com a dela.
+    try {
+      dono.sql(
+              "UPDATE esquema_avaliacao SET situacao = 'SUBSTITUIDO' WHERE situacao = 'ATIVO'"
+                  + " AND livro_id = "
+                  + livro)
+          .update();
+      JsonNode p = ver(como(Cargo.DIRECAO));
+      assertThat(turma(p, "Canadá").path("avaliacao")).isEqualTo(antes.path("avaliacao"));
+      assertThat(turma(p, "Noruega").path("avaliacao").isNull()).isTrue();
+    } finally {
+      dono.sql(
+              "UPDATE esquema_avaliacao SET situacao = 'ATIVO' WHERE versao = "
+                  + versao
+                  + " AND livro_id = "
+                  + livro)
+          .update();
+    }
+  }
+
+  private static JsonNode turma(JsonNode painel, String nome) {
+    return painel
+        .path("turmas")
+        .valueStream()
+        .filter(t -> t.path("nome").asString().equals(nome))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  @Test
   void calendarioImpressoNaoLevaAssuntoInternoNemDeUmaTurma() {
     Cliente d = como(Cargo.DIRECAO);
     evento(d, "FERIADO", "Feriado de teste", List.of());

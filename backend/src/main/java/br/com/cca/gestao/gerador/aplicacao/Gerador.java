@@ -18,6 +18,8 @@ import br.com.cca.gestao.gerador.dominio.PedidoDeLivro;
 import br.com.cca.gestao.gerador.infra.MaterialRepository;
 import br.com.cca.gestao.gerador.infra.PedidoDeLivroRepository;
 import br.com.cca.gestao.turmas.aplicacao.LeituraDeTurmas;
+import br.com.cca.gestao.turmas.aplicacao.LivrosDasTurmas;
+import br.com.cca.gestao.turmas.aplicacao.TurmaNoLivro;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.text.Collator;
 import java.time.Instant;
@@ -27,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class Gerador {
   /**
    * @param livroId {@code null} enquanto a turma está com o livro a definir
+   * @param avaliacao a pontuação com que a turma começou o livro, a mesma do boletim
    */
   public record TurmaDoGerador(
       long id,
@@ -44,6 +48,7 @@ public class Gerador {
       String emoji,
       String idioma,
       Long livroId,
+      Livros.AvaliacaoVista avaliacao,
       String professor,
       List<Horario> horarios,
       List<String> alunos) {}
@@ -89,6 +94,7 @@ public class Gerador {
   private final MaterialRepository materiais;
   private final PedidoDeLivroRepository pedidos;
   private final LeituraDeTurmas turmas;
+  private final LivrosDasTurmas livrosDasTurmas;
   private final AlunosVisiveis alunos;
   private final Livros livros;
   private final Equipe equipe;
@@ -99,6 +105,7 @@ public class Gerador {
       MaterialRepository materiais,
       PedidoDeLivroRepository pedidos,
       LeituraDeTurmas turmas,
+      LivrosDasTurmas livrosDasTurmas,
       AlunosVisiveis alunos,
       Livros livros,
       Equipe equipe,
@@ -107,6 +114,7 @@ public class Gerador {
     this.materiais = materiais;
     this.pedidos = pedidos;
     this.turmas = turmas;
+    this.livrosDasTurmas = livrosDasTurmas;
     this.alunos = alunos;
     this.livros = livros;
     this.equipe = equipe;
@@ -121,14 +129,16 @@ public class Gerador {
 
   private Painel montar(UsuarioAtual quem) {
     Collator alfabetica = Collator.getInstance(Locale.of("pt", "BR"));
+    List<LeituraDeTurmas.Resumo> ativas =
+        turmas.listar(quem).stream().filter(LeituraDeTurmas.Resumo::ativa).toList();
+    Map<Long, Livros.AvaliacaoVista> avaliacoes = avaliacoes(ativas);
     List<Visto> visiveis = alunos.listar(quem);
     Map<Long, String> nomes = nomes(visiveis);
     List<Livros.Completo> todos = livros.listar();
     Map<Long, String> nomeDoLivro =
         todos.stream().collect(Collectors.toMap(Livros.Completo::id, Livros.Completo::nome));
     return new Painel(
-        turmas.listar(quem).stream()
-            .filter(LeituraDeTurmas.Resumo::ativa)
+        ativas.stream()
             .map(t ->
                 new TurmaDoGerador(
                     t.id(),
@@ -136,6 +146,7 @@ public class Gerador {
                     t.emoji(),
                     t.idioma(),
                     aDefinir(t.livro()) ? null : t.livroId(),
+                    avaliacoes.get(t.id()),
                     t.professor(),
                     t.horarios(),
                     t.alunoIds().stream()
@@ -186,6 +197,17 @@ public class Gerador {
                   podeMudar(p.autorId(), quem));
             })
             .toList());
+  }
+
+  /** Por turma. Não é a do livro: ela pode ter mudado depois que a turma começou. */
+  private Map<Long, Livros.AvaliacaoVista> avaliacoes(List<LeituraDeTurmas.Resumo> ativas) {
+    Map<Long, Long> esquemas =
+        livrosDasTurmas.das(ativas.stream().map(LeituraDeTurmas.Resumo::id).toList()).stream()
+            .filter(t -> !t.passado() && t.esquemaId() != null)
+            .collect(Collectors.toMap(TurmaNoLivro::turmaId, TurmaNoLivro::esquemaId));
+    Map<Long, Livros.AvaliacaoVista> vistas = livros.avaliacoes(Set.copyOf(esquemas.values()));
+    return esquemas.entrySet().stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, e -> vistas.get(e.getValue())));
   }
 
   public Painel pedirMaterial(Material.Dados d, UsuarioAtual quem) {

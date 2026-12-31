@@ -10865,6 +10865,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "avaliacao" : {
+            "$ref" : "#/components/schemas/br.com.cca.gestao.catalogo.aplicacao.Livros.AvaliacaoVista"
+          },
           "professor" : {
             "type" : "string"
           },

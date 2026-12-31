@@ -9,6 +9,8 @@ export interface TurmaDoGerador {
   idioma: string;
   /** Nulo enquanto a turma está com o livro a definir. */
   livroId: number | null;
+  /** A pontuação com que a turma começou o livro, a mesma do boletim (D123). */
+  avaliacao: Avaliacao | null;
   professor: string;
   horarios: { dia: number; inicio: string; fim: string }[];
   alunos: string[];

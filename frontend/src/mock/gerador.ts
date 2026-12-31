@@ -56,6 +56,7 @@ function painel(b: Banco, u: UsuarioSimulado): PainelGerador {
         emoji: t.emoji,
         idioma: t.idioma,
         livroId: livro(t.livroId).nome === LIVRO_A_DEFINIR ? null : t.livroId,
+        avaliacao: t.avaliacao,
         professor: b.equipe.find((c) => c.id === t.professorId)!.nome,
         horarios: t.horarios,
         alunos: t.vinculos

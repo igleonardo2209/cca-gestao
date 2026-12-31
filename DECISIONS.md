@@ -973,3 +973,9 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - A pessoa vê só o que o cargo permite. Quando o caminho muda com o cargo, há uma pergunta para cada um: o professor pede a correção da chamada, a coordenação corrige direto.
 - **Pesquisa:** aqui se escreve uma dúvida, não um nome, então não vale a regra das listas (D86). Conta qualquer palavra da pergunta, dos passos, da dica ou de uma lista de palavras parecidas, sem ligar para acento.
 - As perguntas ficam em `duvidas/perguntas.ts` e os textos em `public/ajuda`. Módulo novo no menu sem nenhuma dúvida faz o teste falhar.
+
+### D123 — A folha impressa segue a pontuação da turma
+- Pedido da escola em 31/12/2026. A turma guarda a pontuação de quando começou o livro, e o boletim já a usava. As folhas do gerador usavam a do livro, que pode ter mudado depois.
+- Com a turma escolhida, vale a regra dela. Sem turma, ou trocando o livro só para aquela impressão, vale a atual do livro.
+- No servidor, `GET /api/gerador` devolve `avaliacao` em cada turma.
+- A folha de avaliação da Thematic Class tem texto fixo ("Até 20 por aula"), como no modelo da escola, e não segue os critérios.

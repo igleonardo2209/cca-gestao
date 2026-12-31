@@ -14,9 +14,11 @@ import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -130,6 +132,13 @@ public class Livros {
                 rascunhos.get(l.id()),
                 pdf.getOrDefault(l.id(), PdfsDosLivros.DoLivro.NENHUM)))
         .toList();
+  }
+
+  /** Versões da avaliação, inclusive as que o livro já trocou: há turma que começou com elas. */
+  @Transactional(readOnly = true)
+  public Map<Long, AvaliacaoVista> avaliacoes(Collection<Long> esquemaIds) {
+    return esquemas.findAllById(esquemaIds).stream()
+        .collect(Collectors.toMap(EsquemaAvaliacao::id, Livros::vista));
   }
 
   @Transactional(readOnly = true)

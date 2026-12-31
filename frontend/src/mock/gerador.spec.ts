@@ -94,6 +94,16 @@ describe('gerador de documentos', () => {
     expect(nomes.some((n) => n.startsWith('Thematic Class'))).toBe(false);
   });
 
+  it('a turma leva a pontuação com que começou o livro, mesmo que o livro mude depois', () => {
+    entrar('direcao');
+    const livro = b.livros.find((l) => l.id === 1)!;
+    const antes = structuredClone(livro.ativo!);
+    livro.ativo = { ...antes, versao: antes.versao + 1, mediaMinima: 70 };
+    const p = chamar('GET', 'gerador');
+    expect(p.livros.find((l) => l.id === 1)!.avaliacao!.mediaMinima).toBe(70);
+    expect(p.turmas.find((t) => t.nome === 'Colômbia')!.avaliacao).toEqual(antes);
+  });
+
   it('materiais: a equipe vê, e o professor só apaga o que pediu', () => {
     entrar('secretaria');
     expect(falha(() => chamar('POST', 'gerador/materiais', { ...material, nome: ' ' }))).toBe(

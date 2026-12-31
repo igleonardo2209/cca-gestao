@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Gerador de documentos
+- As folhas de notas de uma turma usam a pontuação com que ela começou o livro, a mesma do boletim. Mudar um critério no livro não altera a folha das turmas em andamento.
+
 ### Dúvidas frequentes
 - Página nova no menu com o caminho de cada tarefa, passo a passo, como "Alunos › Selecione o aluno › Boletim escolar". São 100 dúvidas, de todos os módulos, em 12 assuntos.
 - Dá para escrever o que se quer fazer, como "como lançar notas". Cada dúvida tem um botão que leva à tela.

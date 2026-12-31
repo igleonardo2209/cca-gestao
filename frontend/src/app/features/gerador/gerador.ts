@@ -171,6 +171,9 @@ export class PaginaGerador {
   protected readonly pedido = computed<Pedido>(() => {
     const p = this.dados();
     const livro = this.livros().find((l) => l.id === this.livroId());
+    // A folha segue a regra da turma, como o boletim. Com outro livro ou sem turma, a do livro.
+    const turma = this.turma();
+    const daTurma = turma?.livroId === livro?.id ? turma?.avaliacao : null;
     const [inicio, fim] = this.periodoValido() ? [this.inicio(), this.fim()] : ['', ''];
     const semAula = this.pausas().filter((e) => !this.comAula().includes(this.chave(e)));
     return {
@@ -189,7 +192,7 @@ export class PaginaGerador {
       tema: this.tema().trim(),
       turma: this.turma()?.nome.toUpperCase() ?? '',
       livro: livro?.nome.toUpperCase() ?? '',
-      avaliacao: livro?.avaliacao ?? null,
+      avaliacao: daTurma ?? livro?.avaliacao ?? null,
       professor: this.professor().trim().toUpperCase(),
       horario: this.horario().trim(),
       nomes:

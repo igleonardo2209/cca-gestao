@@ -39,6 +39,7 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 
 | Pedido | O que foi feito | Decisão |
 | --- | --- | --- |
+| A General Sheet deve seguir a regra de nota de cada turma | A folha usa a pontuação com que a turma começou o livro, igual ao boletim | D123 |
 | Dúvidas frequentes no menu, com pesquisa e o caminho de cada tarefa | Página com 100 dúvidas de todos os módulos, os passos de cada uma e um botão para a tela | D122 |
 | Sugerir países ainda não usados no nome da turma | Lista ao tocar no campo e ao digitar; a bandeira entra junto; outro nome continua valendo | D120 |
 | Não criar turma com nome ou emoji de outra | O nome já era recusado; o emoji agora também, dizendo de que turma é | D120 |
