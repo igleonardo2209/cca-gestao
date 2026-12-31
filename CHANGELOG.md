@@ -6,6 +6,8 @@
 - Botão Cronômetro dentro da aula aberta, para o intervalo, uma atividade ou uma prova.
 - O tempo ocupa a tela inteira, dá para pausar ou somar 1 minuto, e um alarme toca no fim.
 
+## Publicado em 31/12/2026 (`bd09733`)
+
 ### Certificado
 - Modelo novo, o que a escola enviou, já preenchido: nome, nível, livro, horas do contrato e data.
 - A direção pode corrigir esses dados antes de emitir. A mudança vale só para aquele certificado e fica na auditoria.
