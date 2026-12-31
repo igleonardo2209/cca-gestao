@@ -153,6 +153,12 @@ public class Alunos {
     return alunos.findById(id).orElseThrow(Falha::naoEncontrado);
   }
 
+  /** Para os módulos que mostram algo do aluno em outra tela. */
+  @Transactional(readOnly = true)
+  public void conferirAlcance(long id, UsuarioAtual quem) {
+    visivel(id, quem);
+  }
+
   static boolean veTodos(UsuarioAtual quem) {
     return quem.permissoes().get(VER) == Alcance.TODOS;
   }

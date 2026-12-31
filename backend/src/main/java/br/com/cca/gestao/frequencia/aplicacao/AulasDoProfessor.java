@@ -42,7 +42,10 @@ public class AulasDoProfessor {
       boolean agora) {}
 
   public record Minhas(
-      Prevista proxima, List<Prevista> semRegistro, List<Reposicoes.Vista> reposicoes) {}
+      Prevista proxima,
+      List<Prevista> semRegistro,
+      List<Reposicoes.Vista> reposicoes,
+      List<? extends EncontrosDoProfessor.DoDia> clube) {}
 
   private record Periodo(
       Agenda agenda, Map<Long, Set<LocalDate>> dadas, Map<Long, Set<LocalDate>> planejadas) {}
@@ -52,13 +55,16 @@ public class AulasDoProfessor {
   private final Reposicoes reposicoes;
   private final Agendas agendas;
   private final PlanosDeAula planos;
+  private final EncontrosDoProfessor clube;
 
   AulasDoProfessor(
       TurmasEmAula turmas,
       LeituraDeAulas aulas,
       Reposicoes reposicoes,
       Agendas agendas,
-      PlanosDeAula planos) {
+      PlanosDeAula planos,
+      EncontrosDoProfessor clube) {
+    this.clube = clube;
     this.turmas = turmas;
     this.aulas = aulas;
     this.reposicoes = reposicoes;
@@ -97,7 +103,11 @@ public class AulasDoProfessor {
       proxima = previstas(suas, periodo, hoje.plusDays(i), quem).stream().findFirst().orElse(null);
     for (int i = 1; i <= DIAS_SEM_REGISTRO; i++)
       semRegistro.addAll(previstas(suas, periodo, hoje.minusDays(i), quem));
-    return new Minhas(proxima, semRegistro, reposicoes.comProfessor(quem));
+    return new Minhas(
+        proxima,
+        semRegistro,
+        reposicoes.comProfessor(quem),
+        clube.de(quem, hora, DIAS_SEM_REGISTRO));
   }
 
   private List<Prevista> previstas(

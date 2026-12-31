@@ -91,7 +91,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Fechamento e troca de livro | `ano-letivo` | `ano-letivo.ts` |
 | Planejamento de aulas | `planejamento` | `planejamento.ts` |
 | Livros e critérios | `materiais` | `livros.ts` |
-| Conversation Club | `clube` | `clube.ts` |
+| Conversation Club | `clube` | `clube.ts`. No servidor, `Encontros` marca encontro e presença, e `LeituraDoClube` monta as telas; o valor dos pontos vem de `champions/aplicacao/ValoresDosPontos` |
 | Thematic Class | `thematic` | `thematic.ts` |
 | CCA Champions | `champions` (`champions.ts`, página inicial; `lancar.ts`, pontos da semana; `historico.ts`, com filtros, e `lista-pontos.ts`, de onde veio cada ponto), `tv/champions.*` (painel) | `champions.ts` |
 | Painéis da TV | `tv` | `tv.ts` |

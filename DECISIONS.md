@@ -739,7 +739,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O substituto vê todas as aulas da turma durante o período, mas só registra os dias dele.
 - Reposição marcada ou feita só existe uma por falta, também garantido pelo banco.
 - Feriados, recessos, planejamento e meta de páginas foram ligados depois (D100).
-- **Falta ligar:** histórico de tarefas da turma e trava das notas finalizadas, com o de notas; encontros do Conversation Club; fotos.
+- **Falta ligar:** histórico de tarefas da turma e trava das notas finalizadas, com o de notas; fotos. Os encontros da Conversation Club entraram com o módulo dela (D111).
 
 ### D100 — Calendário, planejamento e andamento do livro no servidor
 - Um só lugar responde se há aula no dia (`Agenda.temAula`): turma ativa, com alunos, com horário naquele dia, em ano letivo cadastrado e fora de feriado e recesso. Usam essa resposta as aulas sem chamada, a próxima aula, o planejamento e a previsão do fim do livro. A reposição só consulta o feriado e o recesso.
@@ -834,7 +834,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
 - **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: o comando de restauração lista quem (D109).
-- Os contratos entraram com as matrículas (D110). **Falta ligar:** pedidos de livro, Champions, Conversation Club, Thematic Class e solicitações, cada um com o próprio módulo.
+- Os contratos entraram com as matrículas (D110). A Conversation Club também entrou (D111). **Falta ligar:** pedidos de livro, Champions, Thematic Class e solicitações, cada um com o próprio módulo.
 
 ### D109 — Backups no servidor
 - Cada cópia leva o **banco e os arquivos** (anexos e fotos) do mesmo instante, com o sistema em uso.
@@ -866,3 +866,14 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - LGPD: a cópia dos dados traz os contratos do aluno e os que o responsável assinou. A anonimização apaga a cópia assinada, o texto e os dados da pessoa; ficam número, datas e valores. O contrato que um responsável anonimizado assinou também é limpo.
 - **Número com vírgula em campo de número inteiro é recusado em todo o servidor.** Antes, 10,5 virava 10 sem aviso.
 - **Falta ligar:** pedidos de livro, com o módulo deles. A lista mostra os 500 contratos mais recentes; a paginação entra na Fase 7.
+
+### D111 — Conversation Club no servidor
+- Valem as regras do D74, conferidas pelo servidor.
+- A presença é gravada um aluno por vez, com a turma em que ele estava. Duas pessoas marcando o mesmo encontro juntas não apagam o trabalho uma da outra.
+- O valor dos pontos fica guardado no encontro na primeira presença. Mudar o valor depois não muda encontro antigo. Tirando todos, o próximo a ser marcado usa o valor do dia.
+- As formas de pontuar que o sistema lança sozinho já estão no banco (10, 5 e 5). A tela que as edita entra com o módulo do Champions.
+- Quem alcança só as próprias turmas vê e marca só os encontros que dá, e não consegue passá-los para outro professor. Encontro alheio responde como inexistente.
+- Cada presença marcada ou tirada fica na auditoria, com o aluno. Excluir o encontro tira as presenças junto e deixa um registro só.
+- LGPD: os encontros entram na cópia dos dados. Na anonimização a presença fica, ligada a um cadastro já sem nome, porque os pontos são da turma.
+- Idioma com encontro marcado não pode ser apagado das configurações.
+- **Falta ligar:** somar esses pontos na classificação, com o módulo do Champions.
