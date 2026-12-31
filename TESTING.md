@@ -399,3 +399,5 @@ Certificado novo (`bd09733`), em 31/12/2026: 704 testes de tela em computador, t
 Cronômetro da aula (`e63ca8e`), em 31/12/2026: 719 testes de tela em computador, tablet e celular (1 pulado de propósito), 81 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 608 de regras. O motor do iPhone tinha pego a contagem escondida atrás da aula em tela cheia; corrigido antes de publicar. Falta ouvir o alarme em aparelhos de verdade.
 
 Filtro de formandos e formados (`c9da0d2`), em 31/12/2026: 722 testes de tela em computador, tablet e celular (1 pulado de propósito), 82 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 612 de regras das telas e 449 do servidor. Nenhuma falha.
+
+Solicitações do professor (`4438df5`), em 31/12/2026: 722 testes de tela em computador, tablet e celular (1 pulado de propósito), 82 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 613 de regras das telas e 450 do servidor. Nenhuma falha.

@@ -2,6 +2,8 @@
 
 ## Não publicado
 
+## Publicado em 31/12/2026 (`4438df5`)
+
 ### Solicitações
 - O professor vê só os pedidos que fez, com a situação de cada um, sem os números de pendentes, em andamento e realizadas.
 - No dashboard do professor, a próxima aula, as aulas sem registro, as notificações e os comunicados vêm antes das solicitações.
