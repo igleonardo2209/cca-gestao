@@ -108,6 +108,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Usuários e permissões | `usuarios` | `usuarios.ts` |
 | Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts`. No servidor, `backups` copia, ensaia e limpa; módulo que guardar arquivo em tabela nova entra em `ArquivosGuardados.CHAVES`. `lgpd` cuida dos pedidos e chama cada módulo; módulo novo com dado de aluno implementa `DadosPessoais` (`compartilhado/privacidade`) |
 | Configurações | `configuracoes` | `configuracoes.ts`. No servidor, módulo `configuracao`: números e limites em `Numeros`, dados da escola em `Instituicao`, cabeçalho dos papéis em `Papel`. Idiomas ficam no `catalogo` |
+| Dúvidas frequentes | `duvidas` (`perguntas.ts` tem os caminhos; textos em `public/ajuda`) | não tem |
 | Tutorial guiado | `tutorial` (`passos.ts` tem as paradas) | não tem |
 
 Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e os demais arquivos são telas e janelas.

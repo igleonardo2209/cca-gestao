@@ -2,7 +2,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { mdiHelpCircleOutline } from '@mdi/js';
+import { mdiFrequentlyAskedQuestions, mdiHelpCircleOutline } from '@mdi/js';
 import { SessaoService } from '../core/sessao.service';
 import { TutorialService } from '../features/tutorial/tutorial';
 import { Icone } from '../shared/icone';
@@ -52,6 +52,19 @@ import { Icone } from '../shared/icone';
         }
         <div class="livre"></div>
       </nav>
+      <a
+        class="ajuda"
+        routerLink="/duvidas"
+        routerLinkActive="atual"
+        ariaCurrentWhenActive="page"
+        [matTooltip]="t('duvidas.titulo')"
+        [matTooltipDisabled]="!recolhido()"
+        matTooltipPosition="right"
+        (click)="navegou.emit()"
+      >
+        <cca-icone [desenho]="icones.duvidas" />
+        <span [class.so-leitor]="recolhido()">{{ t('duvidas.titulo') }}</span>
+      </a>
       <button
         type="button"
         class="ajuda"
@@ -60,7 +73,7 @@ import { Icone } from '../shared/icone';
         matTooltipPosition="right"
         (click)="navegou.emit(); tutorial.abrir()"
       >
-        <cca-icone [desenho]="icone" />
+        <cca-icone [desenho]="icones.tutorial" />
         <span [class.so-leitor]="recolhido()">{{ t('tutorial.ver') }}</span>
       </button>
       <svg class="onda" viewBox="0 0 268 34" preserveAspectRatio="none" aria-hidden="true">
@@ -77,7 +90,10 @@ import { Icone } from '../shared/icone';
 export class MenuLateral {
   protected readonly sessao = inject(SessaoService);
   protected readonly tutorial = inject(TutorialService);
-  protected readonly icone = mdiHelpCircleOutline;
+  protected readonly icones = {
+    duvidas: mdiFrequentlyAskedQuestions,
+    tutorial: mdiHelpCircleOutline,
+  };
   readonly recolhido = input(false);
   readonly navegou = output();
 

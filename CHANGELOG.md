@@ -2,6 +2,11 @@
 
 ## Não publicado
 
+### Dúvidas frequentes
+- Página nova no menu com o caminho de cada tarefa, passo a passo, como "Alunos › Selecione o aluno › Boletim escolar". São 100 dúvidas, de todos os módulos, em 12 assuntos.
+- Dá para escrever o que se quer fazer, como "como lançar notas". Cada dúvida tem um botão que leva à tela.
+- Cada pessoa vê só as dúvidas do que o cargo dela permite. Em português, inglês e espanhol.
+
 ### Turmas
 - Ao criar uma turma, o nome vem com sugestões de países que ainda não foram usados. Escolher um já põe a bandeira.
 - O emoji da turma não repete entre as turmas ativas, como já acontecia com o nome. O aviso diz qual turma já usa.

@@ -1,0 +1,502 @@
+{
+  "chamada": {
+    "pergunta": "How do I take attendance?",
+    "dica": "Mark everyone and change only those who were absent. Today's class also shows at the top of the dashboard.",
+    "palavras": "presence absence roll call"
+  },
+  "registrar_aula": {
+    "pergunta": "How do I record a class and what was taught?",
+    "dica": "Write the content, the activities and the pages covered. You can finish it later by opening the same class.",
+    "palavras": "content pages log lesson"
+  },
+  "tarefa": {
+    "pergunta": "How do I set homework?",
+    "dica": "Choose the unit and the pages.",
+    "palavras": "assignment workbook"
+  },
+  "conferir_tarefa": {
+    "pergunta": "How do I check homework?",
+    "dica": "Open the class after the one with the homework. In books that grade homework, the score is worked out for you.",
+    "palavras": "correct done"
+  },
+  "corrigir_chamada": {
+    "pergunta": "I took attendance wrong. How do I fix it?",
+    "dica": "The change counts once coordination approves it.",
+    "palavras": "change mistake absence"
+  },
+  "corrigir_direto": {
+    "pergunta": "Attendance was taken wrong. How do I fix it?",
+    "dica": "The change counts right away and is kept in the history.",
+    "palavras": "change mistake absence"
+  },
+  "aprovar_correcao": {
+    "pergunta": "How do I approve an attendance correction?",
+    "dica": "Check what changes first. You can also refuse, and the teacher is notified.",
+    "palavras": "request refuse"
+  },
+  "justificar": {
+    "pergunta": "How do I excuse an absence?",
+    "dica": "Open the class the student missed. An excused absence does not count in the percentage and can be made up.",
+    "palavras": "medical note justify"
+  },
+  "reposicao": {
+    "pergunta": "How do I schedule a make-up class?",
+    "dica": "The absence must be excused first. Once done, it counts as attended.",
+    "palavras": "replace missed reschedule"
+  },
+  "data_errada": {
+    "pergunta": "A class was recorded on the wrong date. What now?",
+    "dica": "That day's attendance and content are erased. Then record it on the right date.",
+    "palavras": "delete erase wrong day"
+  },
+  "pedir_exclusao": {
+    "pergunta": "I recorded the class on the wrong date. What now?",
+    "dica": "Ask coordination to delete the record, with the class and date. Then record it on the right day.",
+    "palavras": "delete erase wrong day"
+  },
+  "faltando_muito": {
+    "pergunta": "How do I see who is missing too many classes?",
+    "dica": "Excused absences do not count.",
+    "palavras": "low attendance alert percentage"
+  },
+  "planejar": {
+    "pergunta": "How do I plan a lesson?",
+    "dica": "Fill in the objectives, activities and material too.",
+    "palavras": "prepare objectives"
+  },
+  "pedir_ajuste": {
+    "pergunta": "How do I ask for changes in a lesson plan?",
+    "dica": "The teacher is notified, and the lesson shows when it was adjusted.",
+    "palavras": "comment coordination"
+  },
+  "lancar_notas": {
+    "pergunta": "How do I enter grades?",
+    "dica": "Type the score of each criterion: the total adds up by itself. A missing grade does not count as zero.",
+    "palavras": "test marks score"
+  },
+  "gabarito": {
+    "pergunta": "Where do I find the answer key?",
+    "dica": "It opens on top of the screen, and the grades you typed are kept. If it has not been uploaded, ask the front office.",
+    "palavras": "answers correct pdf"
+  },
+  "corrigir_nota": {
+    "pergunta": "I entered a wrong grade. How do I fix it?",
+    "dica": "Type the right grade over it and save. If grades were already finalized, coordination must reopen them.",
+    "palavras": "change edit mistake"
+  },
+  "recuperacao": {
+    "pergunta": "How do I enter a retake?",
+    "dica": "The button shows for students below the minimum. The highest grade counts, and it can be repeated until they pass.",
+    "palavras": "resit again average"
+  },
+  "ver_notas_aluno": {
+    "pergunta": "How do I see a student's grades?",
+    "dica": "The report card shows every test, the average, attendance and notes.",
+    "palavras": "marks average performance"
+  },
+  "imprimir_boletim": {
+    "pergunta": "How do I print a report card?",
+    "dica": "You can also open it from the class grades, by tapping the student's name.",
+    "palavras": "pdf"
+  },
+  "obs_boletim": {
+    "pergunta": "How do I write a note on the report card?",
+    "dica": "It appears on the printed report card.",
+    "palavras": "comment message parents"
+  },
+  "dividir_criterio": {
+    "pergunta": "How do I split a criterion into several assessments?",
+    "dica": "Choose the criterion, maximum grade and weight of each one.",
+    "palavras": "separate extra weight"
+  },
+  "finalizar_notas": {
+    "pergunta": "I finished the book. How do I finalize the class grades?",
+    "dica": "Every grade must be entered. Then coordination reviews and management confirms.",
+    "palavras": "close end book"
+  },
+  "revisar_notas": {
+    "pergunta": "How do I review the grades a teacher finalized?",
+    "dica": "After the review, management confirms the result.",
+    "palavras": "closing coordination check"
+  },
+  "passar_livro": {
+    "pergunta": "How do I move a class to the next book?",
+    "dica": "Students who passed go on with the class. Those who failed leave it and stay on the same book.",
+    "palavras": "advance pass fail"
+  },
+  "reabrir": {
+    "pergunta": "How do I reopen finalized grades?",
+    "dica": "Write the reason. The closing starts over afterwards.",
+    "palavras": "unlock change"
+  },
+  "procurar_aluno": {
+    "pergunta": "How do I find a student and see their page?",
+    "dica": "In the search at the top, from any screen, type the beginning of the name. The page shows book, class, grades and attendance.",
+    "palavras": "search data phone"
+  },
+  "novo_aluno": {
+    "pergunta": "How do I register a student?",
+    "dica": "Minors need a guardian. Then set the language on their page and add them to a class.",
+    "palavras": "new enroll add"
+  },
+  "importar": {
+    "pergunta": "How do I register many students at once?",
+    "dica": "Fill in the template and upload it. Nothing is saved before you check and confirm.",
+    "palavras": "spreadsheet excel import"
+  },
+  "editar_aluno": {
+    "pergunta": "How do I change a student's phone, address or other details?",
+    "dica": "Guardians are changed there too.",
+    "palavras": "edit update email"
+  },
+  "definir_idioma": {
+    "pergunta": "How do I set a student's language and book?",
+    "dica": "Record the placement test there too, if they took one.",
+    "palavras": "level placement spanish english"
+  },
+  "observacao_aluno": {
+    "pergunta": "How do I write a note about a student?",
+    "dica": "It stays on their page for the team to follow.",
+    "palavras": "remark behavior record"
+  },
+  "responsaveis": {
+    "pergunta": "How do I see or change a guardian's details?",
+    "dica": "Tap the name to change it. The change applies to all of their students.",
+    "palavras": "father mother phone contact"
+  },
+  "aluno_saiu": {
+    "pergunta": "A student left the school. What do I do?",
+    "dica": "The history is kept. If they return, their page has a button to reactivate.",
+    "palavras": "drop out inactive cancel return"
+  },
+  "em_risco": {
+    "pergunta": "How do I see students with low grades or many absences?",
+    "dica": "Filter by reason and tap the student to open their page.",
+    "palavras": "risk alert performance"
+  },
+  "imagem": {
+    "pergunta": "How do I record an image-use authorization?",
+    "dica": "Enter who authorizes it and the signing date.",
+    "palavras": "photo permission privacy minor"
+  },
+  "foto_aluno": {
+    "pergunta": "How do I add a student's photo?",
+    "dica": "The image-use authorization must be on record.",
+    "palavras": "picture profile"
+  },
+  "aniversarios": {
+    "pergunta": "How do I see this month's birthdays?",
+    "dica": "You can filter by class and print the list.",
+    "palavras": "birthday date"
+  },
+  "contrato": {
+    "pergunta": "How do I make an enrollment contract?",
+    "dica": "Details on file are already filled in. Type tuition, discount and book price.",
+    "palavras": "enroll re-enroll fee"
+  },
+  "assinatura": {
+    "pergunta": "The contract was signed. How do I record it?",
+    "dica": "Enter the date and attach a photo or PDF of the signed copy.",
+    "palavras": "signature copy attach scan"
+  },
+  "contrato_errado": {
+    "pergunta": "I issued a contract with a mistake. What now?",
+    "dica": "An issued contract cannot change: cancel it, with the reason, and make a new one. Canceling cannot be undone.",
+    "palavras": "fix wrong price"
+  },
+  "rematricula": {
+    "pergunta": "How do I open re-enrollment?",
+    "dica": "Enter the year, start and end. The screen shows who still has to renew.",
+    "palavras": "renew next year dates"
+  },
+  "nova_turma": {
+    "pergunta": "How do I create a class?",
+    "dica": "The name suggests countries not used yet. Name and emoji cannot repeat those of another active class.",
+    "palavras": "open new group"
+  },
+  "incluir_aluno": {
+    "pergunta": "How do I add a student to a class?",
+    "dica": "Only active students on the same book and without a class are listed. If one is missing, check the language and book on their page.",
+    "palavras": "insert seat"
+  },
+  "transferir": {
+    "pergunta": "How do I move a student to another class?",
+    "dica": "The button is next to the student's name. Only classes on the same book are listed.",
+    "palavras": "change transfer schedule"
+  },
+  "retirar": {
+    "pergunta": "How do I remove a student from a class?",
+    "dica": "The student stays on the book and can join another class. The history is kept.",
+    "palavras": "take out delete"
+  },
+  "entrou_depois": {
+    "pergunta": "A student joined mid-book. What about earlier tests?",
+    "dica": "Earlier units become optional: they do not show as missing nor count in the average.",
+    "palavras": "late middle old grades"
+  },
+  "mudar_professor": {
+    "pergunta": "How do I change a class's teacher or schedule?",
+    "dica": "The system warns you if the teacher already has a class then. Those affected are notified.",
+    "palavras": "switch day time"
+  },
+  "substituicao": {
+    "pergunta": "The teacher will be away. How do I set a substitute?",
+    "dica": "Choose the substitute and the dates. During them, they take attendance and enter grades for the class.",
+    "palavras": "cover absence replace"
+  },
+  "encerrar": {
+    "pergunta": "How do I close a class?",
+    "dica": "First remove or transfer the students. At the end of the course it closes by itself.",
+    "palavras": "end cancel"
+  },
+  "horarios": {
+    "pergunta": "How do I see the class schedule?",
+    "dica": "View by week, day or teacher, and filter by class or language.",
+    "palavras": "timetable agenda time"
+  },
+  "andamento": {
+    "pergunta": "How do I know which page a class is on?",
+    "dica": "Pages come from the record of each lesson.",
+    "palavras": "progress late goal book"
+  },
+  "pdf_livro": {
+    "pergunta": "How do I upload a book's PDF?",
+    "dica": "Only the front office and management upload, replace and remove PDFs.",
+    "palavras": "attach file"
+  },
+  "pdf_prova": {
+    "pergunta": "How do I upload a test or an answer key?",
+    "dica": "Each group of units has one place for the test and another for the key.",
+    "palavras": "attach pdf answers"
+  },
+  "imprimir_prova": {
+    "pergunta": "How do I print a test?",
+    "dica": "Choose the book, the units and whether it is the test or the key.",
+    "palavras": "printing answer key copy"
+  },
+  "imprimir_paginas": {
+    "pergunta": "How do I print only some pages of a book?",
+    "dica": "Mark even or odd pages, a range, or type the numbers.",
+    "palavras": "printing sheet pdf"
+  },
+  "criterios": {
+    "pergunta": "How do I change how much a grading criterion is worth?",
+    "dica": "Each test must add up to 100. It applies to classes that start the book afterwards; those already started keep the old rule.",
+    "palavras": "points value weight"
+  },
+  "novo_livro": {
+    "pergunta": "How do I register a new book?",
+    "dica": "Enter the next book in the sequence, the units and the grading criteria.",
+    "palavras": "add material"
+  },
+  "declaracao": {
+    "pergunta": "How do I issue a statement, certificate or transcript?",
+    "dica": "Choose the type and check it before issuing. Then print it or save it as a PDF.",
+    "palavras": "enrollment attendance completion"
+  },
+  "lista_presenca": {
+    "pergunta": "How do I print an attendance list, diary or grade table?",
+    "dica": "Choose the document and the class: the rest fills itself in.",
+    "palavras": "sheet paper general"
+  },
+  "relatorio": {
+    "pergunta": "How do I get a report?",
+    "dica": "Use the filters before downloading. You can also print or save it as a PDF.",
+    "palavras": "excel spreadsheet data averages"
+  },
+  "pedido_livro": {
+    "pergunta": "How do I note a student's book order?",
+    "dica": "Enter when it arrived and when it was handed over. The whole team shares the list.",
+    "palavras": "delivery arrival"
+  },
+  "thematic_dias": {
+    "pergunta": "How do I set Thematic Class days?",
+    "dica": "You can choose several dates and the classes for each one.",
+    "palavras": "theme presentation"
+  },
+  "thematic_notas": {
+    "pergunta": "How do I enter Thematic Class grades?",
+    "dica": "First edit it and choose the units the grade counts for. It goes to the report card and earns CCA Champions points by itself.",
+    "palavras": "speaking creativity"
+  },
+  "clube_encontro": {
+    "pergunta": "How do I schedule a Conversation Club?",
+    "dica": "Enter day, time, language and teacher. The theme is optional.",
+    "palavras": "meeting create"
+  },
+  "clube_presenca": {
+    "pergunta": "How do I mark attendance at the Conversation Club?",
+    "dica": "Type the beginning of the name and tap the student. Mark the activity winner too: points are added by themselves.",
+    "palavras": "winner points"
+  },
+  "champions_pontos": {
+    "pergunta": "How do I add CCA Champions points?",
+    "dica": "Check the day and tap who scored. Conversation Club and Thematic Class score by themselves.",
+    "palavras": "ranking score"
+  },
+  "champions_historico": {
+    "pergunta": "Where did a class's points come from?",
+    "dica": "The history shows the day, the reason and who added each point.",
+    "palavras": "origin ranking score"
+  },
+  "champions_formas": {
+    "pergunta": "How do I change what each action is worth in CCA Champions?",
+    "dica": "For an existing one, tap the edit button next to it.",
+    "palavras": "value rule create"
+  },
+  "tv": {
+    "pergunta": "How do I put a notice on the reception TV?",
+    "dica": "Choose until when it shows. Any visitor can see it, so do not write student data.",
+    "palavras": "panel screen message"
+  },
+  "evento": {
+    "pergunta": "How do I add an event, holiday or break?",
+    "dica": "Holidays and breaks suspend that day's classes. It can be for the whole school or some classes.",
+    "palavras": "calendar date meeting"
+  },
+  "comunicado": {
+    "pergunta": "How do I send an announcement to the team?",
+    "dica": "You can attach files, schedule the date and ask for a read confirmation.",
+    "palavras": "notice message"
+  },
+  "ler_comunicado": {
+    "pergunta": "How do I confirm I read an announcement?",
+    "dica": "The button only shows when a confirmation was requested.",
+    "palavras": "read notice"
+  },
+  "quem_leu": {
+    "pergunta": "How do I know who has read an announcement?",
+    "dica": "The list shows who confirmed and who is missing.",
+    "palavras": "seen read"
+  },
+  "solicitar": {
+    "pergunta": "How do I ask for a test to be printed, for material or for help?",
+    "dica": "Choose who gets the request. They are notified with a sound, and you can follow it until it is done.",
+    "palavras": "request help desk print"
+  },
+  "atender": {
+    "pergunta": "How do I handle a request?",
+    "dica": "The person who asked is notified at each step. If you cannot do it, refuse and write why.",
+    "palavras": "answer print"
+  },
+  "som": {
+    "pergunta": "How do I turn the request sound on or off?",
+    "dica": "The sound is back on every time you sign in.",
+    "palavras": "chime noise"
+  },
+  "novo_professor": {
+    "pergunta": "How do I register a teacher?",
+    "dica": "Enter languages and availability. For them to sign in, create an access afterwards.",
+    "palavras": "hire new"
+  },
+  "ausencia_professor": {
+    "pergunta": "How do I record a teacher's absence, delay or vacation?",
+    "dica": "Then set a substitute in the class, so someone teaches it.",
+    "palavras": "away late leave"
+  },
+  "novo_funcionario": {
+    "pergunta": "How do I register a staff member?",
+    "dica": "This does not create access to the system: that is done under users.",
+    "palavras": "hire team"
+  },
+  "novo_acesso": {
+    "pergunta": "How do I give someone access to the system?",
+    "dica": "The person must be registered in the team. Hand over the temporary password in private.",
+    "palavras": "login user password account"
+  },
+  "senha_esquecida": {
+    "pergunta": "Someone forgot their password. What do I do?",
+    "dica": "The new password shows only once, and the person changes it when they first sign in.",
+    "palavras": "reset recover login"
+  },
+  "desbloquear": {
+    "pergunta": "An account was locked. How do I unlock it?",
+    "dica": "It happens after 5 wrong passwords. First confirm with the person that it was them.",
+    "palavras": "blocked cannot sign in"
+  },
+  "desativar": {
+    "pergunta": "Someone left the team. How do I remove their access?",
+    "dica": "Everything the person recorded is kept.",
+    "palavras": "fired remove user"
+  },
+  "permissoes": {
+    "pergunta": "How do I change what each role can see and do?",
+    "dica": "It applies to everyone with that role.",
+    "palavras": "permission allow"
+  },
+  "acesso_tv": {
+    "pergunta": "How do I show the panels on a TV?",
+    "dica": "Open the system in the TV's browser and sign in with this access. It shows nothing but the panels.",
+    "palavras": "television reception screen"
+  },
+  "dados_escola": {
+    "pergunta": "How do I change the school's address, phone or logo?",
+    "dica": "They appear on report cards, contracts and documents.",
+    "palavras": "name institution"
+  },
+  "regras": {
+    "pergunta": "How do I change the minimum attendance and when alerts show?",
+    "dica": "Each number shows the limits it accepts.",
+    "palavras": "percentage rule average seats"
+  },
+  "modelo_contrato": {
+    "pergunta": "How do I change the contract text?",
+    "dica": "It applies to the next contracts. Those already issued do not change.",
+    "palavras": "clause template"
+  },
+  "ano_letivo": {
+    "pergunta": "How do I open a new school year?",
+    "dica": "Enter the first and last day of classes. The classes stay the same.",
+    "palavras": "next year dates"
+  },
+  "quem_mudou": {
+    "pergunta": "How do I know who changed something?",
+    "dica": "Filter by person, module and period. It shows before and after.",
+    "palavras": "history edited deleted log"
+  },
+  "lgpd": {
+    "pergunta": "Someone asked to see or erase their data. What do I do?",
+    "dica": "Open the recorded request to download the data, anonymize or reply. The screen shows the deadline.",
+    "palavras": "privacy delete copy"
+  },
+  "backup": {
+    "pergunta": "How do I make a backup?",
+    "dica": "The system already makes one a day. Use the button before a big change.",
+    "palavras": "restore copy data"
+  },
+  "trocar_senha": {
+    "pergunta": "How do I change my password?",
+    "dica": "If you forgot the current one, ask management for a new one.",
+    "palavras": "login forgot"
+  },
+  "minha_foto": {
+    "pergunta": "How do I add my photo?",
+    "dica": "It appears at the top and on the staff wall.",
+    "palavras": "picture profile"
+  },
+  "duas_etapas": {
+    "pergunta": "How do I make my account safer?",
+    "dica": "Besides the password, the system asks for a code from your phone. Keep the backup codes.",
+    "palavras": "two-step verification security"
+  },
+  "aparencia": {
+    "pergunta": "How do I change the language, dark theme or text size?",
+    "dica": "Theme and language can also be changed with the buttons at the top.",
+    "palavras": "font light appearance"
+  },
+  "notificacoes": {
+    "pergunta": "How do I choose which notifications I get?",
+    "dica": "School announcements always notify.",
+    "palavras": "bell alert turn off"
+  },
+  "personalizar": {
+    "pergunta": "How do I choose what shows on my dashboard?",
+    "dica": "You can add, remove, reorder and resize the cards.",
+    "palavras": "home panel shortcut"
+  },
+  "mural": {
+    "pergunta": "How do I see or print staff and student photos?",
+    "dica": "Filter by group or class. You can also see who still has no photo.",
+    "palavras": "wall faces who is"
+  }
+}

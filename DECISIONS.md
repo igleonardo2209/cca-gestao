@@ -966,3 +966,10 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O gerador do contrato existe só nos testes. O servidor de produção não publica a lista de rotas nem leva essa biblioteca.
 - `DadoAlheioTest` percorre o contrato como um professor de outra turma: nenhuma leitura traz o aluno alheio, e nenhuma rota de turma, aluno ou foto abre ou grava. Rota nova entra sozinha no teste.
 - As chamadas e respostas gravadas nos testes das regras das telas foram comparadas com o contrato em 31/12/2026. Nenhuma rota das telas falta no servidor, fora as da demonstração. Os poucos campos que só a simulação devolve não são lidos pelas telas, com uma exceção a conferir na Fase 7: a resposta de aprovar uma correção de chamada, que no servidor é a lista do que ainda está pendente.
+
+### D122 — Dúvidas frequentes com o caminho de cada tarefa
+- Pedido da escola em 31/12/2026: além da Central de ajuda (o tutorial), uma parte que mostre o caminho de cada coisa. Fica no pé do menu, para todos os que entram, menos a conta da TV.
+- Cada passo do caminho usa o mesmo texto do botão na tela. Se o botão mudar de nome, a dúvida muda junto. O que se escolhe, como o aluno ou a turma, aparece com contorno tracejado.
+- A pessoa vê só o que o cargo permite. Quando o caminho muda com o cargo, há uma pergunta para cada um: o professor pede a correção da chamada, a coordenação corrige direto.
+- **Pesquisa:** aqui se escreve uma dúvida, não um nome, então não vale a regra das listas (D86). Conta qualquer palavra da pergunta, dos passos, da dica ou de uma lista de palavras parecidas, sem ligar para acento.
+- As perguntas ficam em `duvidas/perguntas.ts` e os textos em `public/ajuda`. Módulo novo no menu sem nenhuma dúvida faz o teste falhar.

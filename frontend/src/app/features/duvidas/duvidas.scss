@@ -1,0 +1,80 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.busca {
+  max-width: 640px;
+}
+.busca cca-icone {
+  margin: 0 4px 0 12px;
+}
+h2 {
+  margin: 8px 0 0;
+}
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Pergunta e caminho à esquerda; o botão, no mesmo lugar em todas. */
+.cartao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 24px;
+  align-items: center;
+}
+.cartao > :not(a) {
+  grid-column: 1;
+  margin: 0;
+}
+.cartao > a {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+h3 {
+  font-size: 1.0625rem;
+}
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  padding: 0;
+  list-style: none;
+}
+ol li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+ol cca-icone {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--suave);
+}
+ol span {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--realce);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+/* O que se escolhe na tela, e não um botão com este nome. */
+ol .escolha {
+  border: 1px dashed var(--contorno);
+  background: none;
+  font-weight: 400;
+}
+@media (max-width: 700px) {
+  .cartao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cartao > a {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

@@ -66,6 +66,7 @@ const ASSUNTOS: Regra[] = [
       { alvo: ['cca-sino'] },
       { alvo: ['header .aparencia'] },
       { alvo: ['header .usuario'] },
+      { alvo: ['aside a.ajuda', 'header > button:first-child'] },
     ],
   },
   {

@@ -38,6 +38,8 @@ Tutorial guiado sobre as telas reais, por cargo, nos três idiomas (D47).
 TV da recepção com acesso próprio e pontos do CCA Champions (D70).
 Gerador de documentos da escola e cadastro das 46 turmas (D71).
 
+Dúvidas frequentes no menu, com o caminho de cada tarefa e pesquisa (D122).
+
 Horários da escola toda em três visões: semana, dia e professor (D84).
 A nota da Thematic Class dá os pontos da apresentação no Champions, e um histórico mostra de onde veio cada ponto, com todas as turmas para todos os cargos (D85). O CCA Champions abre com "Como pontuar" e o histórico de todas as turmas, e "Lançar pontos" tem página própria.
 

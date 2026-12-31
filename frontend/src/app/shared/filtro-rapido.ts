@@ -10,6 +10,7 @@ export interface OpcaoFiltro {
 /** Botões de filtro à vista, um escolhido por vez. */
 @Component({
   selector: 'cca-filtro-rapido',
+  host: { '[class.uma-linha]': 'umaLinha()' },
   template: `
     <div role="group" [attr.aria-label]="rotulo()">
       @for (o of opcoes(); track o.id) {
@@ -27,6 +28,18 @@ export interface OpcaoFiltro {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+    /* Muitas opções no celular: uma linha que desliza, em vez de empurrar a tela para baixo. */
+    @media (max-width: 700px) {
+      :host(.uma-linha) div {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 4px;
+        margin: -4px;
+      }
+      :host(.uma-linha) button {
+        flex: none;
+      }
     }
     button {
       display: inline-flex;
@@ -58,6 +71,7 @@ export interface OpcaoFiltro {
   `,
 })
 export class FiltroRapido {
+  readonly umaLinha = input(false);
   readonly rotulo = input.required<string>();
   readonly opcoes = input.required<OpcaoFiltro[]>();
   readonly ativo = input.required<string>();

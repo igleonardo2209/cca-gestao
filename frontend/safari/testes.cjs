@@ -1064,6 +1064,19 @@ T['privacidade: imagem, pedido, exportação e restauração'] = async (f) => {
   await f.foto('restaurar');
 };
 
+T['dúvidas frequentes: menu, assuntos e pesquisa'] = async (f) => {
+  await f.entrar('Professor');
+  await f.tocar('botao', 'Abrir menu');
+  await f.espera(400);
+  await f.tocar('link', 'Dúvidas frequentes');
+  await f.achar('titulo', 'Como fazer a chamada?');
+  await f.ok('dúvidas frequentes');
+  await f.foto('duvidas');
+  await f.tocar('botao', /^Notas e boletim/);
+  await f.achar('titulo', 'Como lançar a recuperação?');
+  await f.ok('dúvidas de notas');
+};
+
 T['tutorial: rever pelo menu'] = async (f) => {
   await f.entrar('Professor');
   await f.tocar('botao', 'Abrir menu');

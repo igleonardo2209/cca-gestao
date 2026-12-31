@@ -1,0 +1,75 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina [titulo]="t('duvidas.titulo')" [descricao]="t('duvidas.descricao')">
+    <button mat-stroked-button type="button" (click)="tutorial.abrir()">
+      {{ t('tutorial.ver') }}
+    </button>
+  </cca-cabecalho-pagina>
+
+  @if (textos.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="textos.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else if (!textos.hasValue()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    @let textosDaTela = textos.value();
+    <mat-form-field class="busca" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ t('duvidas.buscar') }}</mat-label>
+      <cca-icone matPrefix [desenho]="icones.lupa" />
+      <input
+        matInput
+        type="search"
+        autocomplete="off"
+        #b
+        [value]="busca()"
+        [placeholder]="t('duvidas.exemplo')"
+        (input)="busca.set(b.value)"
+      />
+    </mat-form-field>
+    <cca-filtro-rapido
+      [umaLinha]="true"
+      [rotulo]="t('duvidas.assuntos')"
+      [opcoes]="assuntos(t)"
+      [ativo]="grupo()"
+      (escolher)="escolher($event)"
+    />
+    <p class="so-leitor" role="status">
+      {{ t('tabela.resultados', { total: lista().length }) }}
+    </p>
+    <h2>{{ t(procurando() ? 'duvidas.achadas' : 'duvidas.g_' + grupo()) }}</h2>
+
+    <ul class="lista">
+      @for (p of lista(); track p.id) {
+        <li class="cartao">
+          <h3>{{ textosDaTela[p.id].pergunta }}</h3>
+          <ol [attr.aria-label]="t('duvidas.caminho')">
+            @for (c of p.caminho; track $index) {
+              <li>
+                @if (!$first) {
+                  <cca-icone [desenho]="icones.seta" />
+                }
+                <span [class.escolha]="c.startsWith('#')">{{ t(chave(c)) }}</span>
+              </li>
+            }
+          </ol>
+          <p class="suave">{{ textosDaTela[p.id].dica }}</p>
+          <a
+            mat-stroked-button
+            [routerLink]="p.rota"
+            [attr.aria-label]="t('duvidas.ir') + ': ' + textosDaTela[p.id].pergunta"
+            >{{ t('duvidas.ir') }}</a
+          >
+        </li>
+      }
+    </ul>
+    @if (!lista().length) {
+      <cca-estado tipo="vazio" [mensagem]="t('duvidas.nada')">
+        <button mat-stroked-button type="button" (click)="tutorial.abrir()">
+          {{ t('tutorial.ver') }}
+        </button>
+      </cca-estado>
+    }
+  }
+</ng-container>

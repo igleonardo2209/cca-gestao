@@ -85,6 +85,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/painel/aniversariantes').then((m) => m.Aniversariantes),
       },
+      {
+        path: 'duvidas',
+        loadComponent: () => import('./features/duvidas/duvidas').then((m) => m.Duvidas),
+      },
       { path: 'conta', loadComponent: () => import('./features/conta/conta').then((m) => m.Conta) },
       {
         path: 'materiais',
