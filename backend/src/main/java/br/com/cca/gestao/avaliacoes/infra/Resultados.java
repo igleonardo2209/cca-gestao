@@ -6,6 +6,9 @@ import br.com.cca.gestao.avaliacoes.dominio.Fechamento.Resultado;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Decimais;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,6 +119,24 @@ public class Resultados {
                 r.getLong("faltas"),
                 r.getString("resultado")))
         .list();
+  }
+
+  /** Quantos em cada resultado, dos confirmados a partir do dia. */
+  public Map<Resultado, Long> contar(Collection<Long> turmas, LocalDate desde) {
+    Map<Resultado, Long> m = new EnumMap<>(Resultado.class);
+    if (turmas.isEmpty()) return m;
+    banco
+        .sql(
+            """
+            SELECT resultado, count(*) AS n FROM resultado
+            WHERE turma_id IN (:turmas) AND em >= :desde GROUP BY resultado
+            """)
+        .param("turmas", turmas)
+        .param("desde", desde.atStartOfDay(Datas.ZONA).toOffsetDateTime())
+        .query(r -> {
+          m.put(Resultado.valueOf(r.getString("resultado")), r.getLong("n"));
+        });
+    return m;
   }
 
   public List<DoAluno> de(long alunoId) {

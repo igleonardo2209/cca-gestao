@@ -100,6 +100,28 @@ public class Equipe implements UsoDosIdiomas {
         .toList();
   }
 
+  /**
+   * @param tipo professores ou funcionarios
+   */
+  public record Aniversario(long id, String tipo, String nome, LocalDate nascimento, String setor) {
+    /** Sem dado pessoal em registro que imprima o objeto. */
+    @Override
+    public String toString() {
+      return "Aniversario[" + id + "]";
+    }
+  }
+
+  /** De quem está na escola e tem a data no cadastro. */
+  public List<Aniversario> aniversarios() {
+    return colaboradores.findByAtivoTrueAndTipoNotOrderByNome(Colaborador.Tipo.PAINEL).stream()
+        .filter(c -> c.dados().nascimento() != null)
+        .map(c -> {
+          Colaborador.Dados d = c.dados();
+          return new Aniversario(c.id(), c.tipo().rota(), d.nome(), d.nascimento(), d.setor());
+        })
+        .toList();
+  }
+
   /** Inclui as contas da TV, que têm nome e número, mas não são de ninguém. */
   public List<Pessoa> todas() {
     return colaboradores.findAll().stream().map(Equipe::pessoa).toList();

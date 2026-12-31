@@ -800,3 +800,12 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Nas recuperações contam as deste livro, inclusive as feitas na turma de onde o aluno veio no meio dele. As de uma vez anterior, em que ele foi reprovado, não contam. Nos dados simulados essas ainda entram na soma.
 - "Alunos em risco" passou a ter um cálculo só no servidor, usado pelo relatório e pelos avisos, e pronto para o dashboard. Nota que falta lançar aparece no relatório, mas não vira aviso sobre o aluno.
 - **Falta ligar:** o relatório de notas de um ano inteiro pode passar de 10 MB; compactar as respostas entra na configuração do servidor (Fase 9).
+
+### D106 — Dashboard e busca do topo no servidor
+- Cada parte do dashboard sai da mesma conta da tela de origem: riscos, médias, frequência, eventos e comunicados. Quem não tem a permissão da origem recebe a parte vazia, e não só escondida.
+- O professor vê números, gráficos, riscos, aniversariantes e atividades só das turmas dele. O histórico dos alunos na lista de atividades é só de quem vê a escola toda.
+- "Como estava no mês passado" e a evolução são refeitas pelo histórico de cada aluno e de cada turma; nada disso é guardado em separado.
+- Aniversariante sai com o dia, sem o ano: a idade não aparece. Quem nasceu em 29 de fevereiro é lembrado no dia 28 nos anos comuns.
+- As escolhas de cartões são de cada pessoa, ficam no banco e não vão para a auditoria, por serem gosto pessoal.
+- A busca do topo segue a regra única (D86) e procura no servidor, com até cinco resultados por grupo. O termo vai no corpo do pedido, porque costuma ser nome de aluno e endereços ficam em registros.
+- **Para a integração (Fase 7):** a busca das telas ainda baixa as listas inteiras; passa a usar `POST /api/busca`, esperando a pessoa parar de digitar.

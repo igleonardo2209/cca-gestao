@@ -1,5 +1,6 @@
 package br.com.cca.gestao.frequencia.infra;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
@@ -192,6 +193,26 @@ public class Contagens {
             """)
         .params(de, ate)
         .query(Falta.class)
+        .list();
+  }
+
+  public record Registrada(long turmaId, LocalDate data, Instant em, String por) {}
+
+  /** As chamadas salvas por último. */
+  public List<Registrada> ultimas(Collection<Long> turmas, int quantas) {
+    if (turmas.isEmpty()) return List.of();
+    return banco
+        .sql(
+            "SELECT turma_id, data, em, por FROM aula WHERE turma_id IN (:turmas)"
+                + " ORDER BY em DESC, id DESC LIMIT :quantas")
+        .param("turmas", turmas)
+        .param("quantas", quantas)
+        .query((r, n) ->
+            new Registrada(
+                r.getLong("turma_id"),
+                r.getObject("data", LocalDate.class),
+                r.getTimestamp("em").toInstant(),
+                r.getString("por")))
         .list();
   }
 

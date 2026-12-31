@@ -77,7 +77,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Módulo | Tela | Regras |
 | --- | --- | --- |
 | Entrada e minha conta | `login`, `conta` | `acessos.ts`, `usuarios.ts`, `totp.ts` |
-| Dashboard, aniversariantes, alunos em risco | `painel` | `painel.ts` |
+| Dashboard, aniversariantes, alunos em risco | `painel` | `painel.ts`. No servidor, o módulo `dashboard`: `Dashboard` monta a página, `Graficos` os gráficos e `Periodo` os intervalos |
 | Alunos, responsáveis, importação | `alunos` | `alunos.ts`, `planilha.ts` |
 | Observações do professor | `alunos/anotacoes.ts` | `anotacoes.ts` |
 | Matrículas e contratos | `matriculas` | `matriculas.ts` |
@@ -124,7 +124,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Conflito de professor, de aluno e de vaga | `turmas.ts` | |
 | Fechamento em três etapas; aprovado segue, reprovado sai | `ano-letivo.ts` | |
 | Modelo e valores do contrato | `matriculas.ts`, `configuracoes.ts` | D68 |
-| Busca pelo começo do nome, em todas as telas | `shared/buscar.ts` | D86 |
+| Busca pelo começo do nome, em todas as telas | `shared/buscar.ts`; no servidor, a do topo é `busca/aplicacao/Busca` | D86, D106 |
 | Pontos do Champions por semana e critério | `champions.ts` | D70 |
 | Pontos que vêm sozinhos: presença e nota da Thematic Class | `clube.ts` (`pontosDoClube`), `thematic.ts` (`pontosDaThematic`) | D74, D85 |
 | Pontos da Conversation Club, calculados da presença | `clube.ts`, `pontosDoClube` | D74 |

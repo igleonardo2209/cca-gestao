@@ -2,7 +2,9 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.configuracao.aplicacao.Configuracoes;
 import br.com.cca.gestao.frequencia.infra.Contagens;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Porta das aulas para os relatórios: a escola toda em um período. Quem chama confere o alcance.
+ * Porta das aulas para os relatórios e o dashboard: a escola toda em um período. Quem chama confere
+ * o alcance.
  */
 @Service
 @Transactional(readOnly = true)
@@ -28,6 +31,8 @@ public class AulasNosRelatorios {
       long alunoId,
       String situacao,
       String justificativa) {}
+
+  public record Registrada(long turmaId, LocalDate data, Instant em, String por) {}
 
   private final Contagens contagens;
   private final Configuracoes configuracoes;
@@ -54,6 +59,13 @@ public class AulasNosRelatorios {
         .map(a ->
             new AulaDada(
                 a.turmaId(), a.ciclo(), a.data(), a.presencas(), a.faltas(), a.justificadas()))
+        .toList();
+  }
+
+  /** As chamadas salvas por último nas turmas. */
+  public List<Registrada> ultimas(Collection<Long> turmas, int quantas) {
+    return contagens.ultimas(turmas, quantas).stream()
+        .map(a -> new Registrada(a.turmaId(), a.data(), a.em(), a.por()))
         .toList();
   }
 

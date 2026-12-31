@@ -1,5 +1,6 @@
 package br.com.cca.gestao.alunos.infra;
 
+import br.com.cca.gestao.alunos.aplicacao.AlunosVisiveis;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.ParaEscolha;
 import br.com.cca.gestao.alunos.dominio.Aluno;
@@ -57,6 +58,17 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
       "select new br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos$ParaEscolha(a.id, a.codigo,"
           + " a.nome, a.situacao = :ativo) from Aluno a order by a.nomeBusca, a.id")
   List<ParaEscolha> paraEscolha(Aluno.Situacao ativo);
+
+  @Query(
+      "select new br.com.cca.gestao.alunos.aplicacao.AlunosVisiveis$Visto(a.id, a.codigo, a.nome,"
+          + " a.nascimento, a.entrada, a.situacao) from Aluno a order by a.id")
+  List<AlunosVisiveis.Visto> vistos();
+
+  @Query(
+      "select new br.com.cca.gestao.alunos.aplicacao.AlunosVisiveis$NoIdioma(p.idiomaId,"
+          + " count(distinct a.id)) from Aluno a join a.percursos p where a.situacao = :situacao"
+          + " and p.situacao = :percurso group by p.idiomaId")
+  List<AlunosVisiveis.NoIdioma> porIdioma(Aluno.Situacao situacao, Aluno.SituacaoPercurso percurso);
 
   @Query(value = "select nextval('aluno_codigo_seq')", nativeQuery = true)
   long proximoNumero();

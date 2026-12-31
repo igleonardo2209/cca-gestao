@@ -70,7 +70,11 @@ public class LeituraDeTurmas {
       List<Long> alunoIds,
       int vagas,
       Lotacao lotacao,
-      boolean semAvaliacao) {}
+      boolean semAvaliacao) {
+    public boolean ativa() {
+      return situacao == Turma.Situacao.ATIVA;
+    }
+  }
 
   public record LivroDaTurma(String chave, String livro, boolean atual, boolean semAvaliacao) {}
 

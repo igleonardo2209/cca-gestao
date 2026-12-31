@@ -18,6 +18,7 @@ public class Configuracoes {
   /**
    * @param alertaOcupacao em %; a partir daqui a turma aparece como quase cheia
    * @param diasPlanejamento quantos dias à frente, contando hoje, uma aula sem plano vira aviso
+   * @param diasEventos até quantos dias à frente o dashboard mostra eventos
    * @param alertaFrequencia em %; abaixo disto o aluno aparece em alerta
    */
   public record Regras(
@@ -25,7 +26,8 @@ public class Configuracoes {
       int vagasPadrao,
       int alertaOcupacao,
       int alertaFrequencia,
-      int diasPlanejamento) {}
+      int diasPlanejamento,
+      int diasEventos) {}
 
   /** Cada papel mostra os dados que a escola escolheu para ele. */
   public enum Uso {
@@ -55,7 +57,8 @@ public class Configuracoes {
         v.get("vagasPadrao"),
         v.get("alertaOcupacao"),
         v.get("alertaFrequencia"),
-        v.get("diasPlanejamento"));
+        v.get("diasPlanejamento"),
+        v.get("diasEventos"));
   }
 
   Map<String, Integer> numeros(Numeros quais) {

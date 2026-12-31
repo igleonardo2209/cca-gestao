@@ -127,6 +127,7 @@ public class TurmasEmAula {
         livro.paginas(),
         a == null ? null : a.unidades(),
         a != null && a.contaTarefas(),
+        c.inicio(),
         c.fim());
   }
 }

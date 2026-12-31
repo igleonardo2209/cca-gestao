@@ -29,6 +29,7 @@ public record TurmaEmAula(
   /**
    * @param paginas total do livro; {@code null} sem cadastro
    * @param unidades {@code null} quando a turma não tem avaliação
+   * @param inicio quando a turma começou o livro
    * @param fim {@code null} no atual
    */
   public record LivroEmAula(
@@ -39,6 +40,7 @@ public record TurmaEmAula(
       Integer paginas,
       Integer unidades,
       boolean contaTarefas,
+      LocalDate inicio,
       LocalDate fim) {}
 
   public record Passagem(long alunoId, LocalDate inicio, LocalDate fim) {}
