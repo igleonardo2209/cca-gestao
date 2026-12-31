@@ -17,7 +17,9 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última versão publicada no link da equipe (31/12/2026, `9dc619a`), com a opção de mostrar a idade nos painéis da TV (D116): 541 testes das regras, 662 no Chrome (1 pulado), 77 no Safari e 377 no servidor, sem falhas.
+Gabarito em PDF ao lado de cada prova (D119), 31/12/2026: 543 testes das regras, 78 no Safari e 409 no servidor, sem falhas. No Chrome, a bateria completa deu 667 aprovados, 1 pulado e 4 falhas, de duas causas: o teste dos dez documentos não conhecia o nome novo do cartão "Provas e gabaritos" (nos três aparelhos) e, no celular, a porcentagem do aumento do gabarito tinha sumido também para o leitor de tela. Corrigidas as duas, os testes do gerador e do gabarito passaram de novo nos três aparelhos, e os do gabarito e das provas no Safari. A bateria inteira não foi repetida depois da correção.
+
+Versão publicada no link da equipe (31/12/2026, `9dc619a`), com a opção de mostrar a idade nos painéis da TV (D116): 541 testes das regras, 662 no Chrome (1 pulado), 77 no Safari e 377 no servidor, sem falhas.
 
 Versão anterior publicada no link da equipe (30/12/2026, `efa642a`), em que professor com substituição marcada não pode ser desativado (D98): 534 testes das regras, 656 no Chrome (1 pulado) e a bateria do Safari, sem falhas.
 
