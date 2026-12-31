@@ -70,8 +70,8 @@ class AoVivoController {
       try {
         emissor.send(evento);
       } catch (IOException | IllegalStateException e) {
-        // A pessoa fechou a aba: o próprio canal se retira.
-        emissor.completeWithError(e);
+        // A pessoa fechou a aba: o servidor encerra o canal, que se retira. Encerrar também daqui
+        // faria os dois ao mesmo tempo.
       }
     }
   }

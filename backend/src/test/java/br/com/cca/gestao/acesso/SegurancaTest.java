@@ -47,8 +47,8 @@ class SegurancaTest extends ComServidor {
 
   private List<Rota> todas() {
     List<Rota> l = new ArrayList<>();
-    // A direção tem todas: permissão fora daqui está escrita errado.
-    var daDirecao = Permissoes.expandir(Cargo.DIRECAO, Alcance.TODOS, List.of());
+    // O administrador tem todas: permissão fora daqui está escrita errado.
+    var existentes = Permissoes.expandir(Cargo.ADMINISTRADOR, Alcance.TODOS, List.of());
     rotas
         .getHandlerMethods()
         .forEach((info, alvo) -> {
@@ -59,7 +59,7 @@ class SegurancaTest extends ComServidor {
                   + (publica ? 1 : 0)
                   + (alvo.hasMethodAnnotation(Autenticado.class) ? 1 : 0);
           assertThat(marcas).as("uma marca de acesso em " + alvo).isEqualTo(1);
-          if (exige != null) assertThat(daDirecao).as(alvo.toString()).containsKey(exige.value());
+          if (exige != null) assertThat(existentes).as(alvo.toString()).containsKey(exige.value());
           for (String c : info.getPatternValues())
             for (var m : info.getMethodsCondition().getMethods())
               l.add(new Rota(m.name(), c, exige, publica));

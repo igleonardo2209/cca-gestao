@@ -63,8 +63,10 @@ class SegurancaWeb {
                     Problema.escrever(
                         r, 403, x instanceof CsrfException ? "pagina_antiga" : "sem_permissao")))
         .authorizeHttpRequests(a ->
-            // ASYNC é a volta de um pedido que já foi conferido: o canal de avisos ao fechar.
-            a.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC)
+            // Voltas internas de um pedido já conferido, como o canal de avisos ao fechar. Ninguém
+            // chega a elas de fora.
+            a.dispatcherTypeMatchers(
+                    DispatcherType.ERROR, DispatcherType.ASYNC, DispatcherType.INCLUDE)
                 .permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/sessao", "/api/sessao/codigo")
                 .permitAll()
