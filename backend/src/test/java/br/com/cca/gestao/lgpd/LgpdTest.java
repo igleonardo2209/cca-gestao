@@ -406,6 +406,7 @@ class LgpdTest extends ComNotas {
             "documento",
             "contrato",
             "presenca_no_clube",
+            "nota_thematic",
             "autorizacao_imagem");
   }
 

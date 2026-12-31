@@ -115,7 +115,8 @@ public class LeituraDeNotas {
       BigDecimal maximo,
       BigDecimal peso,
       String professor,
-      boolean comNotas) {}
+      boolean comNotas,
+      Long thematicId) {}
 
   public record Tentativa(BigDecimal valor, LocalDate data) {}
 
@@ -360,7 +361,8 @@ public class LeituraDeNotas {
                     Decimais.limpo(a.dados().maximo()),
                     Decimais.limpo(a.dados().peso()),
                     a.professorId() == null ? t.professor() : nomes.get(a.professorId()),
-                    q.temNotas(a)))
+                    q.temNotas(a),
+                    a.thematicId()))
             .toList(),
         pessoas(t.alunos()).stream().map(a -> linha(q, t, prova, avaliacoes, a)).toList());
   }

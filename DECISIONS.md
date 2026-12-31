@@ -749,7 +749,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Pedido de ajuste só é atendido por quem leu o último comentário: um pedido que chega enquanto o professor escreve continua em aberto.
 - Quem não tem permissão de planejamento recebe a aula sem o texto planejado. É o caso da Secretaria.
 - A meta de páginas é da turma, vai para o histórico dela e só entra quando muda.
-- Os anexos dos eventos entraram com o módulo de arquivos (D107). **Falta ligar:** dias de Thematic Class no calendário, com o módulo dela; próximos eventos no dashboard.
+- Os anexos dos eventos entraram com o módulo de arquivos (D107). Os dias de Thematic Class também entraram (D112). **Falta ligar:** próximos eventos no dashboard.
 
 ### D101 — Notas, boletins e fechamento no servidor
 - A conta é feita com números exatos e arredondada uma vez só, no resultado, para duas casas; a metade sobe. Critério, prova e livro têm um lugar único: `avaliacoes/dominio/Calculo`.
@@ -759,7 +759,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O resultado do aluno em cada livro é uma fotografia do dia da confirmação: livro, professor, média e faltas não mudam se o cadastro mudar.
 - Reabrir apaga os resultados e guarda os que valiam. Na nova confirmação, só quem mudou de resultado muda de livro. Quem já seguiu outro caminho (outra turma, notas no livro novo ou curso interrompido) fica na lista para conferir, e o sistema não mexe nele.
 - As perguntas de outros módulos (a tarefa ainda pode mudar? em que prova a turma está?) são respondidas por interfaces deles, para não haver dependência em círculo.
-- **Falta ligar:** nota da Thematic Class e pontos do Champions, com os módulos deles.
+- A nota da Thematic Class entrou com o módulo dela (D112). **Falta ligar:** pontos do Champions.
 
 ### D102 — Comunicados e notificações no servidor
 - O aviso é gravado junto com a ação que o causou: se a ação falha, o aviso não existe. Os módulos avisam por uma porta só (`compartilhado/avisos`), sem conhecer o módulo de notificações.
@@ -834,7 +834,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
 - **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: o comando de restauração lista quem (D109).
-- Os contratos entraram com as matrículas (D110). A Conversation Club também entrou (D111). **Falta ligar:** pedidos de livro, Champions, Thematic Class e solicitações, cada um com o próprio módulo.
+- Os contratos entraram com as matrículas (D110). A Conversation Club (D111) e a Thematic Class (D112) também entraram. **Falta ligar:** pedidos de livro, Champions e solicitações, cada um com o próprio módulo.
 
 ### D109 — Backups no servidor
 - Cada cópia leva o **banco e os arquivos** (anexos e fotos) do mesmo instante, com o sistema em uso.
@@ -877,3 +877,16 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - LGPD: os encontros entram na cópia dos dados. Na anonimização a presença fica, ligada a um cadastro já sem nome, porque os pontos são da turma.
 - Idioma com encontro marcado não pode ser apagado das configurações.
 - **Falta ligar:** somar esses pontos na classificação, com o módulo do Champions.
+
+### D112 — Thematic Class no servidor
+- Valem as regras do D80 e do D85, conferidas pelo servidor.
+- A soma dos quatro critérios vira uma avaliação comum em cada unidade escolhida, ligada à Thematic Class. A tela de notas recusa mudar, apagar ou excluir essa avaliação.
+- Mudar a unidade leva a nota junto. Se isso, ou apagar a nota, fosse perder uma recuperação já lançada, nada muda e a pessoa é avisada.
+- Duas pessoas lançando a mesma nota: a primeira vale, e a outra recebe o aviso de conflito.
+- Marcar várias turmas de uma vez vale por inteiro ou não vale: um feriado ou um dia repetido em uma delas não deixa as outras marcadas pela metade. O banco também impede duas no mesmo dia para a mesma turma.
+- Na primeira nota ficam fixados o livro da turma e o valor dos pontos no Champions. A turma que muda de livro depois não leva a nota para o livro novo.
+- Quem alcança só as próprias turmas marca, muda e lança só nelas. A secretaria marca dias, mas não lança nota, nem muda uma Thematic Class que já tem nota.
+- Cada nota criada, mudada ou apagada fica na auditoria e no histórico de alterações, por aluno.
+- Os dias marcados aparecem no calendário, só com as turmas que a pessoa pode ver.
+- LGPD: os quatro critérios entram na cópia dos dados. Na anonimização ficam sem dono, como as outras notas.
+- **Falta ligar:** com o módulo do Champions, somar os pontos na classificação e descontar o que já foi lançado à mão na mesma semana.

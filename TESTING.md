@@ -313,7 +313,7 @@ Cobre entrada, bloqueio com tentativas simultâneas, sessões, duas etapas (exem
 
 Roda em três processos, cada um com o próprio banco, em pouco mais de um minuto.
 
-Em 31/12/2026, 536 testes das regras das telas e 334 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
+Em 31/12/2026, 536 testes das regras das telas e 349 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
 
 Notas e fechamento: os pontos e o mínimo dos 20 livros contra a tabela da escola, unidade por unidade no Espacio Joven; limites de 59,99 e 60 e de 15,99 e 16; recuperação menor, maior e desfeita; critério sem nota; nota pelas tarefas; transferência no meio do livro; entrada atrasada; três pessoas na mesma nota ao mesmo tempo; acesso à turma de outro professor; etapas por cargo; reprovado, turma inteira reprovada, último livro e correção depois de confirmado.
 
@@ -330,6 +330,8 @@ Arquivos: programa disfarçado, macro, pacote que cresce demais, vírus, antiví
 Matrículas e contratos: texto e modelos iguais aos das telas; conta dos valores; mensalidade do modelo mesmo com outro valor na chamada; menor sem responsável e CPF inválido; três emissões ao mesmo tempo; número que não se repete depois de cancelar; contrato que a aplicação não consegue reescrever nem apagar; período de rematrícula; cópia assinada fechada para o professor; exportação e anonimização do aluno e do responsável.
 
 Conversation Club: um aluno por vez e quatro marcações ao mesmo tempo; valor dos pontos fixado na primeira presença; turma do idioma do encontro; horário repetido, data futura e mudança depois da presença; professor só com os encontros dele; dashboard, auditoria, cópia dos dados e idioma em uso.
+
+Thematic Class: soma em todas as unidades; um quarto dos pontos por critério, em Interchange e Guess What; média com outra nota; nota que só muda nela; troca de unidade; recuperação que não se perde; três pessoas na mesma nota ao mesmo tempo; valor fixado do Champions; feriado, dia repetido e várias turmas; calendário; alcance do professor e da secretaria; livro finalizado e turma que mudou de livro.
 
 LGPD: prazo e conclusão dos pedidos, só a direção, cópia sem dados de outra pessoa, senha errada contando para o bloqueio. Depois de anonimizar, o teste procura no banco inteiro o nome atual, o antigo, CPF, telefone e textos do aluno, e confere que notas e dados dos outros ficaram.
 

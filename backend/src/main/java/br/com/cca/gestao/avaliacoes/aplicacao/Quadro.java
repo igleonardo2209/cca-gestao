@@ -35,8 +35,9 @@ final class Quadro {
    * @param id {@code null} na avaliação padrão do critério, que passa a existir quando recebe a
    *     primeira nota
    * @param professorId {@code null} na padrão: quem lançar
+   * @param thematicId de onde veio; só muda lá
    */
-  record Avaliacao(Long id, AvaliacaoDaTurma.Dados dados, Long professorId) {
+  record Avaliacao(Long id, AvaliacaoDaTurma.Dados dados, Long professorId, Long thematicId) {
     String criterio() {
       return dados.criterio();
     }
@@ -77,7 +78,7 @@ final class Quadro {
                 Collectors.groupingBy(
                     a -> new Prova(a.turmaId(), a.ciclo(), a.prova()),
                     Collectors.mapping(
-                        a -> new Avaliacao(a.id(), a.dados(), a.professorId()),
+                        a -> new Avaliacao(a.id(), a.dados(), a.professorId(), a.thematicId()),
                         Collectors.toList())));
     this.notas =
         notas.stream()
@@ -154,6 +155,7 @@ final class Quadro {
     return new Avaliacao(
         null,
         new AvaliacaoDaTurma.Dados(c.nome(), c.nome(), "", null, c.pontos(), BigDecimal.ONE),
+        null,
         null);
   }
 

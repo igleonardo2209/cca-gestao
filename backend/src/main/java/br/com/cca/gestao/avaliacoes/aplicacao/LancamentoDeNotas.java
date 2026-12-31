@@ -124,7 +124,7 @@ public class LancamentoDeNotas {
                   k -> criar(x, comData(c.avaliacao.dados(), Datas.hoje()), quem));
       if (e.valor == null) notas.apagar(id, e.alunoId, 0);
       else notas.gravar(new Nota(id, e.alunoId, 0, e.valor, Datas.hoje()));
-      auditar(x.turma, id, c.avaliacao, e.alunoId, "nota", e.anterior, e.valor);
+      auditar(x.turma, id, c.avaliacao.dados().nome(), e.alunoId, "nota", e.anterior, e.valor);
       // Trocar a nota da conta pela do professor, ou voltar a ela, também é alteração.
       BigDecimal conta =
           x.quadro.doAluno(x.turma, e.alunoId, x.prova).stream()
@@ -160,6 +160,7 @@ public class LancamentoDeNotas {
               .findFirst()
               .orElseThrow(() -> new Falha(409, "conflito"));
       if (!alunos.contains(n.alunoId)) throw new Falha(409, "conflito");
+      if (a.thematicId() != null) throw daThematic();
       List<Nota> atual = x.quadro.nota(a, n.alunoId);
       BigDecimal gravada = atual.isEmpty() ? null : atual.getFirst().valor();
       if (!Decimais.iguais(gravada, n.anterior)) throw new Falha(409, "conflito");
@@ -170,6 +171,10 @@ public class LancamentoDeNotas {
       l.add(new Conferida(n, a, atual));
     }
     return l;
+  }
+
+  private static Falha daThematic() {
+    return new Falha(409, "nota_da_thematic");
   }
 
   private static Falha futura(String nome) {
@@ -206,7 +211,7 @@ public class LancamentoDeNotas {
     int tentativa = x.quadro.nota(a, alunoId).size();
     notas.gravar(new Nota(avaliacaoId, alunoId, tentativa, valor, data));
     notas.alterada(avaliacaoId, alunoId, tentativa, null, valor, quem.nome());
-    auditar(x.turma, avaliacaoId, a, alunoId, "recuperacao", null, valor);
+    auditar(x.turma, avaliacaoId, a.dados().nome(), alunoId, "recuperacao", null, valor);
     return leitura.lancamento(chave, n, quem);
   }
 
@@ -221,7 +226,7 @@ public class LancamentoDeNotas {
     Nota ultima = nota.getLast();
     notas.apagar(avaliacaoId, alunoId, ultima.tentativa());
     notas.alterada(avaliacaoId, alunoId, ultima.tentativa(), ultima.valor(), null, quem.nome());
-    auditar(x.turma, avaliacaoId, a, alunoId, "recuperacao", ultima.valor(), null);
+    auditar(x.turma, avaliacaoId, a.dados().nome(), alunoId, "recuperacao", ultima.valor(), null);
     return leitura.lancamento(chave, n, quem);
   }
 
@@ -264,6 +269,7 @@ public class LancamentoDeNotas {
       String chave, int n, long id, AvaliacaoDaTurma.Dados enviados, UsuarioAtual quem) {
     Aberta x = abrirDividida(chave, n, quem);
     AvaliacaoDaTurma a = daProva(x, id);
+    if (a.thematicId() != null) throw daThematic();
     AvaliacaoDaTurma.Dados d = conferir(x, enviados);
     List<Nota> dela =
         notas.das(List.of(a.turmaId())).stream().filter(y -> y.avaliacaoId() == id).toList();
@@ -282,6 +288,7 @@ public class LancamentoDeNotas {
   public Lancamento excluir(String chave, int n, long id, UsuarioAtual quem) {
     Aberta x = abrirDividida(chave, n, quem);
     AvaliacaoDaTurma a = daProva(x, id);
+    if (a.thematicId() != null) throw daThematic();
     if (x.quadro.gravadas(x.turma, x.prova).stream()
         .anyMatch(y -> y.id() == id && x.quadro.temNotas(y)))
       throw new Falha(409, "avaliacao_com_notas");
@@ -314,11 +321,15 @@ public class LancamentoDeNotas {
 
   private long criar(Aberta x, AvaliacaoDaTurma.Dados d, UsuarioAtual quem) {
     TurmaNoLivro t = x.turma;
-    long professor =
-        livros.daAula(t, quem.colaboradorId()) ? quem.colaboradorId() : t.professorId();
     return avaliacoes
-        .saveAndFlush(new AvaliacaoDaTurma(t.turmaId(), t.ciclo(), x.prova, d, professor))
+        .saveAndFlush(
+            new AvaliacaoDaTurma(t.turmaId(), t.ciclo(), x.prova, d, quemLanca(t, quem), null))
         .id();
+  }
+
+  /** Quem dá a aula; nos outros casos, o titular. */
+  long quemLanca(TurmaNoLivro t, UsuarioAtual quem) {
+    return livros.daAula(t, quem.colaboradorId()) ? quem.colaboradorId() : t.professorId();
   }
 
   private static AvaliacaoDaTurma.Dados comData(AvaliacaoDaTurma.Dados d, LocalDate data) {
@@ -365,10 +376,10 @@ public class LancamentoDeNotas {
     return leitura.lancamento(chave, n, quem);
   }
 
-  private void auditar(
+  void auditar(
       TurmaNoLivro t,
       long avaliacaoId,
-      Avaliacao a,
+      String avaliacao,
       long alunoId,
       String campo,
       BigDecimal de,
@@ -383,7 +394,7 @@ public class LancamentoDeNotas {
             avaliacaoId + "-" + alunoId,
             "alunos",
             alunoId,
-            a.dados().nome(),
+            avaliacao,
             "/avaliacoes/" + t.chave()),
         List.of(new CampoAuditado(campo, Decimais.limpo(de), Decimais.limpo(para), null)));
   }

@@ -37,7 +37,7 @@ public class Calendario implements DonoDeAnexos {
   public record TurmaDoEvento(long id, String nome, String emoji, String idioma) {}
 
   /**
-   * @param id {@code null} no início e no fim do ano letivo
+   * @param id {@code null} no que não é evento: início e fim do ano letivo e Thematic Class
    * @param geral da escola toda; senão, {@code turmas} traz as que a pessoa pode ver
    */
   public record Visto(
@@ -62,6 +62,7 @@ public class Calendario implements DonoDeAnexos {
   private final Auditoria auditoria;
   private final Avisos avisos;
   private final Anexos anexos;
+  private final DiasMarcados marcados;
 
   Calendario(
       EventoRepository eventos,
@@ -70,7 +71,9 @@ public class Calendario implements DonoDeAnexos {
       AnosLetivos anos,
       Auditoria auditoria,
       Avisos avisos,
-      Anexos anexos) {
+      Anexos anexos,
+      DiasMarcados marcados) {
+    this.marcados = marcados;
     this.anexos = anexos;
     this.avisos = avisos;
     this.eventos = eventos;
@@ -95,6 +98,22 @@ public class Calendario implements DonoDeAnexos {
     achados.stream()
         .map(e -> visto(e, visiveis, arquivos.getOrDefault(e.id(), List.of())))
         .forEach(l::add);
+    for (var m : marcados.entre(de, ate, visiveis.keySet()))
+      l.add(
+          new Visto(
+              null,
+              m.tipo(),
+              m.titulo(),
+              "",
+              m.data(),
+              m.data(),
+              "",
+              "",
+              false,
+              m.turmaIds().stream().map(visiveis::get).toList(),
+              List.of(),
+              m.por(),
+              m.em()));
     l.sort(
         Comparator.comparing(Visto::inicio)
             .thenComparing(Visto::horaInicio)

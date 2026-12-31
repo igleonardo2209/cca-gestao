@@ -47,13 +47,22 @@ public class AvaliacaoDaTurma implements Auditavel {
   private BigDecimal peso;
   private long professorId;
 
+  @ForaDaAuditoria("a Thematic Class tem o próprio registro")
+  private Long thematicId;
+
   @Version
   @ForaDaAuditoria("controle de gravação simultânea")
   private int versao;
 
   protected AvaliacaoDaTurma() {}
 
-  public AvaliacaoDaTurma(long turmaId, int ciclo, String prova, Dados d, long professorId) {
+  /**
+   * @param thematicId veio desta Thematic Class: nota, nome e data mudam lá; {@code null} nas
+   *     outras
+   */
+  public AvaliacaoDaTurma(
+      long turmaId, int ciclo, String prova, Dados d, long professorId, Long thematicId) {
+    this.thematicId = thematicId;
     this.turmaId = turmaId;
     this.ciclo = ciclo;
     this.prova = prova;
@@ -89,6 +98,10 @@ public class AvaliacaoDaTurma implements Auditavel {
 
   public String prova() {
     return prova;
+  }
+
+  public Long thematicId() {
+    return thematicId;
   }
 
   public long professorId() {
