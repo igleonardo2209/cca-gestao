@@ -1576,10 +1576,12 @@
     "professor": "Teacher",
     "todos": "All",
     "ordem": "Sort by",
-    "ordem_turma": "Class name",
     "ordem_mais": "Most pages done",
     "ordem_menos": "Fewest pages done",
-    "nenhuma_no_filtro": "No class with this book and teacher."
+    "nenhuma_no_filtro": "No class with this book and teacher.",
+    "ordem_todos": "All",
+    "ordem_az": "Alphabetical (A to Z)",
+    "ordem_za": "Alphabetical (Z to A)"
   },
   "comunicados": {
     "descricao": "School announcements for all staff.",

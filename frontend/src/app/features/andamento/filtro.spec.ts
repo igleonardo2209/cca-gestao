@@ -10,11 +10,15 @@ const LISTA = [
   turma('Itália', 10, 'Ana', 0),
 ];
 const ver = (f: Partial<Parameters<typeof filtrar>[1]>) =>
-  filtrar(LISTA, { livroId: 0, professor: '', ordem: 'turma', ...f }).map((a) => a.nome);
+  filtrar(LISTA, { livroId: 0, professor: '', ordem: 'az', ...f }).map((a) => a.nome);
 
 describe('filtro do andamento no livro', () => {
-  it('sem escolher nada, todas pelo nome', () => {
-    expect(ver({})).toEqual(['Brasil', 'Chile', 'Itália', 'Peru']);
+  it('o padrão mostra todas como vieram', () => {
+    expect(ver({ ordem: 'todos' })).toEqual(['Peru', 'Chile', 'Brasil', 'Itália']);
+  });
+  it('ordem alfabética, de A a Z e de Z a A', () => {
+    expect(ver({ ordem: 'az' })).toEqual(['Brasil', 'Chile', 'Itália', 'Peru']);
+    expect(ver({ ordem: 'za' })).toEqual(['Peru', 'Itália', 'Chile', 'Brasil']);
   });
   it('mais e menos páginas; empate pelo nome', () => {
     expect(ver({ ordem: 'mais' })).toEqual(['Chile', 'Brasil', 'Peru', 'Itália']);

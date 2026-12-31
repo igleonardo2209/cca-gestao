@@ -1576,10 +1576,12 @@
     "professor": "Professor",
     "todos": "Todos",
     "ordem": "Ordenar por",
-    "ordem_turma": "Nome da turma",
     "ordem_mais": "Mais páginas feitas",
     "ordem_menos": "Menos páginas feitas",
-    "nenhuma_no_filtro": "Nenhuma turma com este livro e professor."
+    "nenhuma_no_filtro": "Nenhuma turma com este livro e professor.",
+    "ordem_todos": "Todos",
+    "ordem_az": "Ordem alfabética (A a Z)",
+    "ordem_za": "Ordem alfabética (Z a A)"
   },
   "comunicados": {
     "descricao": "Avisos da escola para toda a equipe.",

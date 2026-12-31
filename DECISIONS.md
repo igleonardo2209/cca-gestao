@@ -1113,6 +1113,7 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 ### D139 — Filtros no andamento das turmas no livro
 
 - Pedido da escola em 31/12/2026, no cartão do dashboard: escolher o livro, o professor e a ordem.
-- A ordem é pelo nome da turma, por mais páginas feitas ou por menos páginas feitas. Conta o número de páginas, não a porcentagem, porque foi assim que a escola pediu. Para comparar turmas de livros diferentes, escolha o mesmo livro antes: cada livro tem um total.
+- A ordem pode ser alfabética pelo nome da turma (A a Z ou Z a A), por mais páginas feitas ou por menos páginas feitas. "Todos" é o padrão e desfaz tudo, inclusive o livro e o professor; ao escolher um deles, a ordem passa a A a Z, que é a mesma.
+- Nas páginas, conta o número de páginas, não a porcentagem, porque foi assim que a escola pediu. Para comparar turmas de livros diferentes, escolha o mesmo livro antes: cada livro tem um total.
 - As listas mostram só livros e professores de alguma turma ativa. Quem vê turmas de um professor só, como o próprio professor, não recebe o campo Professor.
 - A escolha vale enquanto o dashboard está aberto.

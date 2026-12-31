@@ -1513,9 +1513,15 @@ T['aula: cronômetro em tela cheia'] = async (f) => {
 T['dashboard: filtros do andamento no livro'] = async (f) => {
   await f.entrar('Direção');
   await f.achar('titulo', 'Andamento das turmas no livro');
-  await f.escolher('Ordenar por', 'Mais páginas feitas');
-  await f.escolher('Professor', 'Daniel Nunes');
-  await f.escolher('Livro', 'Interchange Intro');
+  for (const [campo, opcao] of [
+    ['Ordenar por', 'Mais páginas feitas'],
+    ['Professor', 'Daniel Nunes'],
+    ['Ordenar por', 'Todos'],
+    ['Ordenar por', 'Ordem alfabética (Z a A)'],
+  ]) {
+    await f.tocar('lista', campo);
+    await f.tocar('opcao', opcao);
+  }
   await f.ok('andamento');
 };
 

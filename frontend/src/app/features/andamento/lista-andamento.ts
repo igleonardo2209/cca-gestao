@@ -36,7 +36,7 @@ import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
             @if (o.livros.length > 1) {
               <mat-form-field appearance="outline" subscriptSizing="dynamic">
                 <mat-label>{{ t('andamento.livro') }}</mat-label>
-                <mat-select [(value)]="livroId">
+                <mat-select [value]="livroId()" (valueChange)="livroId.set($event); escolheu()">
                   <mat-option [value]="0">{{ t('andamento.todos') }}</mat-option>
                   @for (i of o.livros; track i.id) {
                     <mat-option [value]="i.id">{{ i.nome }}</mat-option>
@@ -47,7 +47,7 @@ import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
             @if (o.professores.length > 1) {
               <mat-form-field appearance="outline" subscriptSizing="dynamic">
                 <mat-label>{{ t('andamento.professor') }}</mat-label>
-                <mat-select [(value)]="professor">
+                <mat-select [value]="professor()" (valueChange)="professor.set($event); escolheu()">
                   <mat-option value="">{{ t('andamento.todos') }}</mat-option>
                   @for (p of o.professores; track p) {
                     <mat-option [value]="p">{{ p }}</mat-option>
@@ -57,7 +57,7 @@ import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
             }
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>{{ t('andamento.ordem') }}</mat-label>
-              <mat-select [(value)]="ordem">
+              <mat-select [value]="ordem()" (valueChange)="ordenar($event)">
                 @for (i of ordens; track i) {
                   <mat-option [value]="i">{{ t('andamento.ordem_' + i) }}</mat-option>
                 }
@@ -132,7 +132,7 @@ export class ListaAndamento {
   protected readonly pagina = resource({ loader: () => this.servico.listar() });
   protected readonly livroId = signal(0);
   protected readonly professor = signal('');
-  protected readonly ordem = signal<Ordem>('turma');
+  protected readonly ordem = signal<Ordem>('todos');
   protected readonly ordens = ORDENS;
   private readonly todas = computed(() =>
     this.pagina.hasValue() ? this.pagina.value() : undefined,
@@ -150,4 +150,16 @@ export class ListaAndamento {
       })
     );
   });
+
+  /** "Todos" desfaz tudo: volta a mostrar todas as turmas, como quando o dashboard abriu. */
+  protected ordenar(ordem: Ordem): void {
+    this.ordem.set(ordem);
+    if (ordem !== 'todos') return;
+    this.livroId.set(0);
+    this.professor.set('');
+  }
+  /** Com um livro ou professor escolhido, "Todos" já não é verdade, e precisa poder ser tocado. */
+  protected escolheu(): void {
+    if (this.ordem() === 'todos') this.ordem.set('az');
+  }
 }

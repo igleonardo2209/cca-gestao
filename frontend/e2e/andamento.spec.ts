@@ -112,9 +112,16 @@ test('no dashboard, filtra por livro e professor e ordena pelas páginas feitas'
   await escolher('Livro', 'Interchange Intro');
   for (const texto of await itens.allInnerTexts()) expect(texto).toContain('Interchange Intro');
   await semProblemas(page);
-  await escolher('Professor', 'Todos');
-  await escolher('Livro', 'Todos');
+  // Com um filtro, a ordem deixa de ser "Todos"; tocar em "Todos" desfaz tudo.
+  await escolher('Ordenar por', 'Todos');
   await expect(itens).toHaveCount(6);
+  await expect(lista.getByRole('combobox', { name: 'Livro' })).toHaveText('Todos');
+  await expect(lista.getByRole('combobox', { name: 'Professor' })).toHaveText('Todos');
+  const nomes = () => itens.locator('strong:first-child').first().innerText();
+  await escolher('Ordenar por', 'Ordem alfabética (Z a A)');
+  await expect.poll(nomes).toBe('Peru');
+  await escolher('Ordenar por', 'Ordem alfabética (A a Z)');
+  await expect.poll(nomes).toBe('Argentina');
 });
 
 test('secretaria acompanha, sem mudar a meta', async ({ page }) => {

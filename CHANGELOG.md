@@ -3,7 +3,7 @@
 ## Não publicado
 
 ### Andamento das turmas no livro
-- No dashboard, dá para escolher o livro e o professor e ordenar por quem fez mais ou menos páginas.
+- No dashboard, dá para escolher o livro e o professor e ordenar por quem fez mais ou menos páginas ou em ordem alfabética. "Todos" volta ao padrão.
 
 ### Voltar para a página anterior
 - Botão com seta acima do título de todas as páginas do sistema: leva à página de onde a pessoa veio. No tutorial e nas Dúvidas frequentes também.
