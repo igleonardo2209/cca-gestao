@@ -124,8 +124,13 @@ const [MENOR, MAIOR, PASSO, LADO] = [100, 200, 50, 1400];
         gap: 4px;
         padding-inline: 16px;
       }
+      /* Sai da vista por falta de espaço, mas o leitor de tela continua anunciando. */
       .porcento {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
     }
     .espaco {

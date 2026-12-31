@@ -24,7 +24,7 @@ test('os dez documentos abrem nos dois idiomas, sem problema de acesso', async (
   for (const idioma of ['Inglês', 'Espanhol']) {
     await page.locator('.marca', { hasText: idioma }).click();
     for (const tipo of await page
-      .locator('.tipo', { hasNotText: /Páginas do livro|^\s*Provas\s*$/ })
+      .locator('.tipo', { hasNotText: /Páginas do livro|^\s*Provas e gabaritos\s*$/ })
       .all()) {
       await tipo.click();
       await expect(folha.locator('.pg').first()).toBeVisible();
