@@ -459,7 +459,7 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       await r.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
       await r.waitForTimeout(400);
       await r.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await r.locator('#cursos').scrollIntoViewIfNeeded();
+      await r.locator('#cursos h2').scrollIntoViewIfNeeded();
       await r.waitForTimeout(1800);
       conferir(
         (await r.locator('#cursos h2').evaluate((e) => getComputedStyle(e).opacity)) === '1',

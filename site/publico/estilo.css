@@ -644,86 +644,82 @@ legend {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px;
 }
+/* A foto preenche o cartão e se dissolve na cor dele; o texto e os livros ficam sobre essa cor. */
 .curso {
+  --foco: #fff;
   position: relative;
   display: grid;
   /* Os dois cartões de baixo dividem as mesmas linhas, para texto e livros ficarem alinhados. */
-  grid-row: span 3;
+  grid-row: span 2;
   grid-template-rows: subgrid;
   row-gap: 0;
   overflow: hidden;
   border-radius: 28px;
+  color: #fff;
 }
-/* A foto ocupa o alto do cartão e o texto sobe sobre ela pela curva da marca. */
 .curso > img {
-  order: -1;
+  position: absolute;
+  top: 0;
+  right: 0;
   width: 100%;
-  aspect-ratio: 1.6;
+  aspect-ratio: 1.26;
   object-fit: cover;
   object-position: 50% 0;
+  mask-image: linear-gradient(#000 62%, transparent);
 }
 .curso .texto {
-  --subida: clamp(28px, 4vw, 54px);
   position: relative;
+  z-index: 1;
   display: grid;
   gap: 16px;
   align-content: start;
   justify-items: start;
-  margin-top: calc(-1 * var(--subida));
-  padding: calc(var(--subida) + 14px) 40px 36px;
-  background: var(--painel);
-  mask:
-    url(arte/curva.svg) 0 0 / 100% var(--subida) no-repeat,
-    linear-gradient(#000, #000) 0 calc(var(--subida) - 1px) / 100% 100% no-repeat;
+  margin-top: 66%;
+  padding: 20px 40px 12px;
 }
 .curso .texto h3 {
   font-size: clamp(1.75rem, 2.8vw, 2.375rem);
 }
 .criancas {
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-row: auto;
   grid-template-rows: 1fr auto;
-  background: var(--logo);
-  color: #fff;
+  background: linear-gradient(#1244bd, #0e3596 45%, #0a2566);
 }
 .criancas .texto {
   align-content: center;
+  width: 43%;
+  min-height: clamp(420px, 44vw, 580px);
   margin: 0;
-  padding: 40px 8px 40px 40px;
-  background: none;
+  padding: 40px 0 40px 40px;
   font-size: 1.1875rem;
-  mask: none;
 }
 .criancas .texto h3 {
   font-size: clamp(2rem, 3.8vw, 3.25rem);
 }
 .criancas > img {
-  order: 0;
-  /* Reserva o espaço antes de a foto carregar; sem isso o menu para no lugar errado. */
+  width: 61%;
   aspect-ratio: 941 / 868;
-  align-self: end;
+  mask-image: linear-gradient(#000 74%, transparent 98%);
 }
 .adultos {
-  --foco: #fff;
-  --painel: var(--azul);
-  color: #fff;
-  background: var(--azul);
+  background: linear-gradient(#0e3596, var(--noite) 60%);
+}
+/* A frase da camiseta não pode aparecer atrás do título. */
+.adultos > img {
+  mask-image: linear-gradient(#000 52%, transparent 83%);
 }
 .espanhol {
-  --painel: #dbe2f1;
-  background: #dbe2f1;
-  color: var(--tinta);
+  background: linear-gradient(#cb0a20, #8f0000);
 }
 .escadas {
   position: relative;
+  z-index: 1;
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 24px 32px;
-  padding: 26px 40px 32px;
-  background: var(--noite);
-  color: #fff;
+  padding: 26px 40px 40px;
 }
 .dica {
   flex: 1 0 100%;
@@ -794,10 +790,6 @@ legend {
   background: #fff;
 }
 .adultos .escada button {
-  background: var(--logo);
-  color: #fff;
-}
-.espanhol .escada button {
   background: var(--logo);
   color: #fff;
 }
@@ -1531,13 +1523,11 @@ h2.chegou::after {
     scale: 0 1;
   }
 }
+/* Sem recorte: o livro já aceita o toque enquanto aparece. */
 @keyframes degrau {
   from {
-    clip-path: inset(100% 0 0);
-    transform: translateY(20px);
-  }
-  to {
-    clip-path: inset(-12px);
+    opacity: 0;
+    transform: translateY(24px);
   }
 }
 @keyframes risca {
@@ -2399,14 +2389,16 @@ footer nav a {
     grid-template-columns: minmax(0, 1fr);
   }
   .curso .texto {
-    padding: calc(var(--subida) + 10px) 24px 30px;
-  }
-  .criancas {
-    grid-template-rows: auto auto auto;
+    padding: 16px 24px 6px;
   }
   .criancas .texto {
-    padding: 34px 24px 6px;
+    width: auto;
+    min-height: 0;
+    margin-top: 80%;
     font-size: 1.0625rem;
+  }
+  .criancas > img {
+    width: 100%;
   }
   .escadas {
     padding: 24px;
