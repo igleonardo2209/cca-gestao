@@ -83,7 +83,7 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 
 | Requisito | O que já há | O que falta |
 | --- | --- | --- |
-| 1 e 8. Autorização e privilégio mínimo | Rota sem permissão declarada é recusada; teste de todas as rotas com cada cargo; alcance por turma em alunos, anotações e turmas, inclusive para o substituto | O mesmo alcance nos módulos que ainda vão entrar |
+| 1 e 8. Autorização e privilégio mínimo | Rota sem permissão declarada é recusada; teste de todas as rotas com cada cargo; alcance por turma em alunos, anotações, turmas, aulas, eventos e planejamento, inclusive para o substituto | O mesmo alcance nos módulos que ainda vão entrar |
 | 2. Sessões | Cookie `HttpOnly`, `Secure`, `SameSite`; expira parada e após 12 horas; troca após código e senha nova | — |
 | 3. Força bruta | Bloqueio da conta, limite por aparelho e por rede, resposta igual para conta inexistente, bloqueada ou senha errada | — |
 | 4. Criptografia | Senhas com Argon2id; segredo das duas etapas cifrado; códigos de reserva só como resumo | HTTPS, disco e backups (Fase 9) |

@@ -1,6 +1,7 @@
 package br.com.cca.gestao.frequencia.aplicacao;
 
-import br.com.cca.gestao.anoletivo.aplicacao.AnosLetivos;
+import br.com.cca.gestao.calendario.aplicacao.Agenda;
+import br.com.cca.gestao.calendario.aplicacao.Agendas;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Horario;
@@ -36,23 +37,33 @@ public class AulasDoProfessor {
       String inicio,
       String fim,
       int alunos,
+      boolean planejada,
       boolean substituindo,
       boolean agora) {}
 
   public record Minhas(
       Prevista proxima, List<Prevista> semRegistro, List<Reposicoes.Vista> reposicoes) {}
 
+  private record Periodo(
+      Agenda agenda, Map<Long, Set<LocalDate>> dadas, Map<Long, Set<LocalDate>> planejadas) {}
+
   private final TurmasEmAula turmas;
   private final LeituraDeAulas aulas;
   private final Reposicoes reposicoes;
-  private final AnosLetivos anos;
+  private final Agendas agendas;
+  private final PlanosDeAula planos;
 
   AulasDoProfessor(
-      TurmasEmAula turmas, LeituraDeAulas aulas, Reposicoes reposicoes, AnosLetivos anos) {
+      TurmasEmAula turmas,
+      LeituraDeAulas aulas,
+      Reposicoes reposicoes,
+      Agendas agendas,
+      PlanosDeAula planos) {
     this.turmas = turmas;
     this.aulas = aulas;
     this.reposicoes = reposicoes;
-    this.anos = anos;
+    this.agendas = agendas;
+    this.planos = planos;
   }
 
   public Minhas ver(UsuarioAtual quem) {
@@ -60,10 +71,13 @@ public class AulasDoProfessor {
     String hora = LocalTime.now(Datas.ZONA).format(DateTimeFormatter.ofPattern("HH:mm"));
     List<TurmaEmAula> suas =
         turmas.visiveis("frequencia:ver", quem).stream().filter(TurmaEmAula::ativa).toList();
-    Map<Long, Set<LocalDate>> dadas = aulas.dadasDesde(hoje.minusDays(DIAS_SEM_REGISTRO));
+    LocalDate de = hoje.minusDays(DIAS_SEM_REGISTRO);
+    LocalDate ate = hoje.plusDays(DIAS_A_FRENTE);
+    Periodo periodo =
+        new Periodo(agendas.entre(de, ate), aulas.dadasDesde(de), planos.entre(de, ate));
     List<Prevista> semRegistro = new ArrayList<>();
     Prevista proxima = null;
-    for (Prevista p : previstas(suas, dadas, hoje, quem)) {
+    for (Prevista p : previstas(suas, periodo, hoje, quem)) {
       if (p.fim.compareTo(hora) <= 0) semRegistro.add(p);
       else if (proxima == null)
         proxima =
@@ -75,26 +89,26 @@ public class AulasDoProfessor {
                 p.inicio,
                 p.fim,
                 p.alunos,
+                p.planejada,
                 p.substituindo,
                 p.inicio.compareTo(hora) <= 0);
     }
     for (int i = 1; proxima == null && i <= DIAS_A_FRENTE; i++)
-      proxima = previstas(suas, dadas, hoje.plusDays(i), quem).stream().findFirst().orElse(null);
+      proxima = previstas(suas, periodo, hoje.plusDays(i), quem).stream().findFirst().orElse(null);
     for (int i = 1; i <= DIAS_SEM_REGISTRO; i++)
-      semRegistro.addAll(previstas(suas, dadas, hoje.minusDays(i), quem));
+      semRegistro.addAll(previstas(suas, periodo, hoje.minusDays(i), quem));
     return new Minhas(proxima, semRegistro, reposicoes.comProfessor(quem));
   }
 
   private List<Prevista> previstas(
-      List<TurmaEmAula> suas, Map<Long, Set<LocalDate>> dadas, LocalDate dia, UsuarioAtual quem) {
-    if (!anos.letivo(dia)) return List.of();
+      List<TurmaEmAula> suas, Periodo x, LocalDate dia, UsuarioAtual quem) {
     List<Prevista> l = new ArrayList<>();
     for (TurmaEmAula t : suas) {
       List<Horario> horarios =
           t.aulasEm(dia).stream().sorted(Comparator.comparing(Horario::inicio)).toList();
       int alunos = t.alunosEm(dia).size();
-      if (horarios.isEmpty() || alunos == 0) continue;
-      if (dadas.getOrDefault(t.id(), Set.of()).contains(dia)) continue;
+      if (!x.agenda.temAula(t, dia)) continue;
+      if (x.dadas.getOrDefault(t.id(), Set.of()).contains(dia)) continue;
       // Terminada a substituição, o substituto não vê mais a turma: a pendência volta ao titular.
       long quemDa =
           t.substitutoEm(dia)
@@ -112,6 +126,7 @@ public class AulasDoProfessor {
               horarios.getFirst().inicio(),
               horarios.getLast().fim(),
               alunos,
+              x.planejadas.getOrDefault(t.id(), Set.of()).contains(dia),
               t.professorId() != quem.colaboradorId(),
               false));
     }

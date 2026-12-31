@@ -70,6 +70,9 @@ public class Turma implements Auditavel {
   @JdbcTypeCode(SqlTypes.JSON)
   private List<Horario> horarios;
 
+  /** Páginas do livro por aula. */
+  private Integer metaPaginas;
+
   @Enumerated(EnumType.STRING)
   private Situacao situacao = Situacao.ATIVA;
 
@@ -123,6 +126,14 @@ public class Turma implements Auditavel {
     Ciclo c = atual();
     if (c.esquemaId == null)
       trocarAtual(new Ciclo(c.livroId, c.professorId, esquemaId, c.inicio, c.fim));
+  }
+
+  public void mudarMeta(Integer paginas) {
+    metaPaginas = paginas;
+  }
+
+  public Integer metaPaginas() {
+    return metaPaginas;
   }
 
   public void encerrar() {

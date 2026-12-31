@@ -5,9 +5,9 @@ import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.compartilhado.valor.Horario;
+import br.com.cca.gestao.compartilhado.valor.Paginas;
 import br.com.cca.gestao.frequencia.dominio.Aula;
 import br.com.cca.gestao.frequencia.dominio.Correcao;
-import br.com.cca.gestao.frequencia.dominio.Paginas;
 import br.com.cca.gestao.frequencia.dominio.Presenca;
 import br.com.cca.gestao.frequencia.dominio.Reposicao;
 import br.com.cca.gestao.frequencia.infra.AulaRepository;
@@ -71,7 +71,7 @@ public class LeituraDeAulas {
   /**
    * @param proxima {@code null} quando o livro acabou
    */
-  public record LivroPaginas(Integer total, Integer ultima, Integer proxima) {}
+  public record LivroPaginas(Integer total, Integer ultima, Integer proxima, Integer meta) {}
 
   public record MudancaVista(
       String aluno, Presenca.Situacao de, Presenca.Situacao para, String justificativa) {}
@@ -90,6 +90,7 @@ public class LeituraDeAulas {
 
   /**
    * @param registro preenchido quando a chamada foi salva: é o que marca a aula como dada
+   * @param planejado só para consulta: o conteúdo ministrado é registrado à parte
    * @param foraDoDia a data não é um dia normal de aula desta turma
    */
   public record AulaCompleta(
@@ -106,6 +107,7 @@ public class LeituraDeAulas {
       boolean podeAprovar,
       boolean podePlanejar,
       LivroPaginas livroPaginas,
+      PlanosDeAula.Planejado planejado,
       @JsonUnwrapped Aula.Conteudo escrito,
       Integer unidades,
       TarefaAnterior tarefaAnterior,
@@ -139,6 +141,7 @@ public class LeituraDeAulas {
   private final Alcances alcances;
   private final TurmasEmAula turmas;
   private final CadastroDeAlunos alunos;
+  private final PlanosDeAula planos;
 
   LeituraDeAulas(
       AulaRepository aulas,
@@ -147,7 +150,9 @@ public class LeituraDeAulas {
       Contagens contagens,
       Alcances alcances,
       TurmasEmAula turmas,
-      CadastroDeAlunos alunos) {
+      CadastroDeAlunos alunos,
+      PlanosDeAula planos) {
+    this.planos = planos;
     this.aulas = aulas;
     this.correcoes = correcoes;
     this.reposicoes = reposicoes;
@@ -316,7 +321,8 @@ public class LeituraDeAulas {
         alcances.justifica(t, quem),
         t.ativa() && alcances.aprova(quem),
         alcances.planeja(t, data, quem),
-        paginas(livro, doLivro),
+        paginas(livro, doLivro, t.metaPaginas()),
+        quem.pode("planejamento:ver") ? planos.de(t.id(), data).orElse(null) : null,
         escrito(aula, doLivro),
         livro.unidades(),
         anterior,
@@ -351,7 +357,7 @@ public class LeituraDeAulas {
         e.conteudo(), e.atividades(), e.observacao(), e.paginas(), "", null, unidade);
   }
 
-  private static LivroPaginas paginas(LivroEmAula livro, List<Aula> antes) {
+  private static LivroPaginas paginas(LivroEmAula livro, List<Aula> antes, Integer meta) {
     int ultima =
         antes.stream()
             .map(a -> a.escrito().paginas())
@@ -363,7 +369,8 @@ public class LeituraDeAulas {
     return new LivroPaginas(
         total,
         ultima == 0 ? null : ultima,
-        total != null && ultima >= total ? null : (Integer) (ultima + 1));
+        total != null && ultima >= total ? null : (Integer) (ultima + 1),
+        meta);
   }
 
   /** Dias com chamada salva, por turma, a partir de uma data. */

@@ -1,5 +1,7 @@
 package br.com.cca.gestao.turmas.aplicacao;
 
+import br.com.cca.gestao.compartilhado.seguranca.Alcance;
+import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Horario;
 import java.time.LocalDate;
 import java.util.List;
@@ -13,12 +15,14 @@ import java.util.Optional;
 public record TurmaEmAula(
     long id,
     String nome,
+    String emoji,
     long idiomaId,
     String idioma,
     int ano,
     boolean ativa,
     List<Horario> horarios,
     long professorId,
+    Integer metaPaginas,
     List<LivroEmAula> livros,
     List<Passagem> passagens,
     List<Substituto> substitutos) {
@@ -31,6 +35,7 @@ public record TurmaEmAula(
       int ciclo,
       long livroId,
       String nome,
+      long professorId,
       Integer paginas,
       Integer unidades,
       boolean contaTarefas,
@@ -62,6 +67,12 @@ public record TurmaEmAula(
         .map(Passagem::alunoId)
         .distinct()
         .toList();
+  }
+
+  /** Quem alcança todas as turmas, sempre; os outros, quando dão a aula do dia. */
+  public boolean alcanca(String permissao, LocalDate dia, UsuarioAtual quem) {
+    Alcance a = quem.permissoes().get(permissao);
+    return ativa && (a == Alcance.TODOS || (a != null && daAula(quem.colaboradorId(), dia)));
   }
 
   public boolean temAgora(long alunoId) {

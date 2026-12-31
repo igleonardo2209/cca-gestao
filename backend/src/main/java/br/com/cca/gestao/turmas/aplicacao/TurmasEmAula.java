@@ -86,12 +86,14 @@ public class TurmasEmAula {
             new TurmaEmAula(
                 t.id(),
                 t.nome(),
+                t.dados().emoji(),
                 t.idiomaId(),
                 livros.get(t.atual().livroId()).idioma(),
                 t.dados().ano(),
                 t.ativa(),
                 t.horarios(),
                 t.atual().professorId(),
+                t.metaPaginas(),
                 IntStream.rangeClosed(1, t.numeroDoCiclo())
                     .mapToObj(n -> livro(n, t.ciclo(n), livros, avaliacoes))
                     .toList(),
@@ -115,6 +117,7 @@ public class TurmasEmAula {
         numero,
         livro.id(),
         livro.nome(),
+        c.professorId(),
         livro.paginas(),
         a == null ? null : a.unidades(),
         a != null && a.contaTarefas(),

@@ -4,9 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.Cliente.Resposta;
-import br.com.cca.gestao.apoio.ComServidor;
+import br.com.cca.gestao.apoio.ComTurma;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
-import br.com.cca.gestao.compartilhado.valor.Datas;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,10 +16,8 @@ import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class FrequenciaTest extends ComServidor {
-  private static final LocalDate HOJE = Datas.hoje();
+class FrequenciaTest extends ComTurma {
   private static final LocalDate ONTEM = HOJE.minusDays(1);
-  private static final String TODO_DIA = "[1,2,3,4,5,6]";
 
   private long daniel;
   private long outra;
@@ -34,64 +31,11 @@ class FrequenciaTest extends ComServidor {
   void preparar() {
     daniel = ids.get(Cargo.PROFESSOR);
     outra = pessoa(Cargo.PROFESSOR, "outra");
-    dono.sql("UPDATE colaborador SET idiomas = '{Inglês}' WHERE tipo = 'PROFESSOR'").update();
-    // Três anos, para o teste passar também na virada do ano.
-    for (int a = HOJE.getYear() - 1; a <= HOJE.getYear() + 1; a++)
-      dono.sql("INSERT INTO ano_letivo (ano, inicio, fim) VALUES (?, ?, ?)")
-          .params(a, LocalDate.of(a, 1, 1), LocalDate.of(a, 12, 31))
-          .update();
     turma = turma("Um", daniel, "00:00", "23:59");
     ana = aluno("Ana", turma);
     beto = aluno("Beto", turma);
     p = como(Cargo.PROFESSOR);
     c = como(Cargo.COORDENACAO);
-  }
-
-  /** Aula de segunda a sábado, no livro Interchange 3. */
-  private long turma(String nome, long professor, String inicio, String fim) {
-    long id =
-        dono.sql(
-                """
-                INSERT INTO turma (codigo, nome, emoji, idioma_id, ano, capacidade, horarios, situacao)
-                SELECT 'T' || (SELECT count(*) FROM turma), ?, '', 1, ?, 10,
-                  jsonb_agg(jsonb_build_object('dia', d::int, 'inicio', ?::text, 'fim', ?::text)), 'ATIVA'
-                FROM jsonb_array_elements_text(?::jsonb) d RETURNING id
-                """)
-            .params(nome, HOJE.getYear() - 1, inicio, fim, TODO_DIA)
-            .query(Long.class)
-            .single();
-    dono.sql(
-            """
-            INSERT INTO turma_ciclo (turma_id, ciclo, livro_id, professor_id, esquema_id, inicio)
-            SELECT ?, 1, 4, ?, id, ? FROM esquema_avaliacao WHERE livro_id = 4 AND situacao = 'ATIVO'
-            """)
-        .params(id, professor, HOJE.minusDays(30))
-        .update();
-    return id;
-  }
-
-  private long aluno(String nome, long turma) {
-    long id =
-        dono.sql(
-                """
-                INSERT INTO aluno (codigo, nome, nome_busca, nascimento, endereco, entrada, situacao,
-                  exige_nivelamento)
-                VALUES ('A' || (SELECT count(*) FROM aluno), ?, lower(?), '1990-01-01',
-                  '{"cep":"","logradouro":"","numero":"","complemento":"","bairro":"","cidade":"","uf":""}',
-                  '2026-01-01', 'ATIVO', false) RETURNING id
-                """)
-            .params(nome, nome)
-            .query(Long.class)
-            .single();
-    entrar(id, turma);
-    return id;
-  }
-
-  private void entrar(long aluno, long turma) {
-    dono.sql("INSERT INTO vinculo (turma_id, aluno_id, idioma_id, inicio) VALUES (?, ?, 1, ?)")
-        .params(turma, aluno, HOJE.minusDays(30))
-        .update();
-    dono.sql("INSERT INTO vinculo_ciclo SELECT max(id), 1, 1 FROM vinculo").update();
   }
 
   private String rota(LocalDate dia) {
@@ -453,6 +397,27 @@ class FrequenciaTest extends ComServidor {
     resultado(c, nova, false);
     assertThat(falha(corrigir(c, beto, "PRESENTE"))).isEqualTo("aceitou");
     assertThat(contar("reposicao")).isZero();
+  }
+
+  @Test
+  void emRecessoAAulaDaTurmaNaoImpedeAReposicao() {
+    soDeManha();
+    dono.sql(
+            "UPDATE turma SET horarios = '[{\"dia\":%d,\"inicio\":\"08:00\",\"fim\":\"09:00\"}]'"
+                .formatted(HOJE.getDayOfWeek().getValue()))
+        .update();
+    chamada(HOJE, "JUSTIFICADO");
+    assertThat(falha(repor(c, beto, outra, HOJE, "08:30", "09:30")))
+        .isEqualTo("reposicao_aluno_ocupado");
+    dono.sql(
+            """
+            INSERT INTO evento (tipo, titulo, descricao, inicio, fim, hora_inicio, hora_fim, geral,
+              por, em)
+            VALUES ('RECESSO', 'x', '', ?, ?, '', '', true, 'x', now())
+            """)
+        .params(HOJE, HOJE)
+        .update();
+    assertThat(falha(repor(c, beto, outra, HOJE, "08:30", "09:30"))).isEqualTo("aceitou");
   }
 
   @Test

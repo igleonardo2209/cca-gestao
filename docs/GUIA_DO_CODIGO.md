@@ -9,7 +9,7 @@ o motivo de cada escolha, em [DECISIONS.md](../DECISIONS.md) (as referências D0
 | --- | --- |
 | Telas (`frontend/`) | Prontas, com dados simulados |
 | Regras da escola | Funcionam, mas dentro do navegador, em `frontend/src/mock/`. Na Fase 7 passam para o servidor |
-| Servidor (`backend/`) | Em construção na branch `claude/fase-6`: entrada, sessões, usuários, permissões, auditoria, livros, avaliações, professores, funcionários, alunos, responsáveis, ano letivo, turmas e frequência |
+| Servidor (`backend/`) | Em construção na branch `claude/fase-6`: entrada, sessões, usuários, permissões, auditoria, livros, avaliações, professores, funcionários, alunos, responsáveis, ano letivo, turmas, frequência, calendário, planejamento e andamento do livro |
 | Banco de dados | Projeto em `docs/modelo-inicial.sql`; só as tabelas de acesso e auditoria viraram migration |
 | Hospedagem oficial | Não existe. O link da equipe é uma demonstração: cada aparelho guarda os próprios dados |
 

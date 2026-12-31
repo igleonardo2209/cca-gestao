@@ -3,6 +3,7 @@ package br.com.cca.gestao.frequencia.dominio;
 import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
 import br.com.cca.gestao.compartilhado.auditoria.ForaDaAuditoria;
 import br.com.cca.gestao.compartilhado.auditoria.Sigiloso;
+import br.com.cca.gestao.compartilhado.valor.Paginas;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;

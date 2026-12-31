@@ -147,6 +147,17 @@ public class Turmas {
     return leitura.montar(t);
   }
 
+  /** Quem chama confere se a pessoa pode mudar a meta desta turma. */
+  public void mudarMeta(long id, Integer paginas, UsuarioAtual quem) {
+    fila.entrar();
+    Turma t = paraMudar(id, quem);
+    if (java.util.Objects.equals(paginas, t.metaPaginas())) return;
+    t.mudarMeta(paginas);
+    turmas.flush();
+    if (paginas == null) anotar(t, "META_REMOVIDA", Map.of(), quem);
+    else anotar(t, "META", Map.of("n", paginas.toString()), quem);
+  }
+
   /** Com alunos, a turma só termina pelo fechamento do último livro. */
   public LeituraDeTurmas.Completa encerrar(long id, UsuarioAtual quem) {
     fila.entrar();

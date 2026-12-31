@@ -738,4 +738,15 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada mudança de presença fica na auditoria por aluno, com o antes e o depois. O texto da justificativa, que pode ser de saúde, não vai para a auditoria.
 - O substituto vê todas as aulas da turma durante o período, mas só registra os dias dele.
 - Reposição marcada ou feita só existe uma por falta, também garantido pelo banco.
-- **Falta ligar:** feriados e recessos (até lá, uma aula em feriado aparece como sem chamada), planejamento e meta de páginas, com o próximo módulo; histórico de tarefas da turma e trava das notas finalizadas, com o de notas; avisos de correção e de reposição, com o de notificações; encontros do Conversation Club; fotos.
+- Feriados, recessos, planejamento e meta de páginas foram ligados depois (D100).
+- **Falta ligar:** histórico de tarefas da turma e trava das notas finalizadas, com o de notas; avisos de correção e de reposição, com o de notificações; encontros do Conversation Club; fotos.
+
+### D100 — Calendário, planejamento e andamento do livro no servidor
+- Um só lugar responde se há aula no dia (`Agenda.temAula`): turma ativa, com alunos, com horário naquele dia, em ano letivo cadastrado e fora de feriado e recesso. Usam essa resposta as aulas sem chamada, a próxima aula, o planejamento e a previsão do fim do livro. A reposição só consulta o feriado e o recesso.
+- Em feriado, a chamada ainda pode ser salva: a escola pode ter dado a aula. Ela só deixa de ser cobrada.
+- Evento excluído sai das telas e fica no banco, com quem excluiu e quando.
+- O planejamento é um por turma e por dia, garantido pelo banco. Cada edição guarda o texto anterior.
+- Pedido de ajuste só é atendido por quem leu o último comentário: um pedido que chega enquanto o professor escreve continua em aberto.
+- Quem não tem permissão de planejamento recebe a aula sem o texto planejado. É o caso da Secretaria.
+- A meta de páginas é da turma, vai para o histórico dela e só entra quando muda.
+- **Falta ligar:** anexos dos eventos, com o de arquivos (até lá, o servidor recusa o evento com anexo, para não perder o arquivo sem avisar); dias de Thematic Class no calendário, com o módulo dela; avisos de evento e de comentário no plano, com o de notificações; próximos eventos no dashboard.

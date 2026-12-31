@@ -2,6 +2,8 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos;
 import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.AlunoResumo;
+import br.com.cca.gestao.calendario.aplicacao.Agenda;
+import br.com.cca.gestao.calendario.aplicacao.Agendas;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
@@ -79,6 +81,7 @@ public class Reposicoes {
   private final TurmasEmAula turmas;
   private final CadastroDeAlunos alunos;
   private final Equipe equipe;
+  private final Agendas agendas;
   private final Fila fila;
 
   Reposicoes(
@@ -87,7 +90,9 @@ public class Reposicoes {
       TurmasEmAula turmas,
       CadastroDeAlunos alunos,
       Equipe equipe,
+      Agendas agendas,
       Fila fila) {
+    this.agendas = agendas;
     this.reposicoes = reposicoes;
     this.contagens = contagens;
     this.turmas = turmas;
@@ -303,9 +308,10 @@ public class Reposicoes {
         (atual != null && atual.encontro().professorId() == e.professorId())
             || professores(quem).stream()
                 .anyMatch(p -> p.id() == e.professorId() && p.idiomas().contains(idioma)));
+    Agenda agenda = agendas.entre(dia, dia);
     List<TurmaEmAula> noDia =
         todas.stream()
-            .filter(TurmaEmAula::ativa)
+            .filter(t -> t.ativa() && !agenda.semAula(t.id(), dia))
             .filter(t -> t.aulasEm(dia).stream().anyMatch(h -> cruza(e, h)))
             .toList();
     List<Reposicao> outras =

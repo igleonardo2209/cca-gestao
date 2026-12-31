@@ -2,7 +2,6 @@ package br.com.cca.gestao.frequencia.aplicacao;
 
 import br.com.cca.gestao.anoletivo.aplicacao.AnosLetivos;
 import br.com.cca.gestao.compartilhado.erro.Falha;
-import br.com.cca.gestao.compartilhado.seguranca.Alcance;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.compartilhado.valor.Datas;
 import br.com.cca.gestao.frequencia.dominio.Aula;
@@ -51,24 +50,18 @@ class Alcances {
 
   /** Titular, em qualquer data; substituto, só no período dele; quem alcança todas, sempre. */
   boolean registra(TurmaEmAula t, LocalDate data, UsuarioAtual quem) {
-    return alcanca("chamada:registrar", t, data, quem);
+    return t.alcanca("chamada:registrar", data, quem);
   }
 
   boolean planeja(TurmaEmAula t, LocalDate data, UsuarioAtual quem) {
-    return alcanca("planejamento:editar", t, data, quem);
+    return t.alcanca("planejamento:editar", data, quem);
   }
 
   boolean justifica(TurmaEmAula t, UsuarioAtual quem) {
-    return alcanca("faltas:justificar", t, Datas.hoje(), quem);
+    return t.alcanca("faltas:justificar", Datas.hoje(), quem);
   }
 
   boolean aprova(UsuarioAtual quem) {
     return quem.pode("chamada:aprovar");
-  }
-
-  private static boolean alcanca(
-      String permissao, TurmaEmAula t, LocalDate data, UsuarioAtual quem) {
-    Alcance a = quem.permissoes().get(permissao);
-    return t.ativa() && (a == Alcance.TODOS || (a != null && t.daAula(quem.colaboradorId(), data)));
   }
 }

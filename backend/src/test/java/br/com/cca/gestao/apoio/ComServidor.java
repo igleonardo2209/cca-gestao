@@ -39,6 +39,7 @@ public abstract class ComServidor {
             """
             SET session_replication_role = replica;
             TRUNCATE auditoria, acesso_log, senha_historico, alerta_seguranca, sessao, codigo_reserva,
+              evento_turma, evento, plano_edicao, plano_comentario, plano,
               reposicao, correcao, entrega, presenca, aula,
               substituicao, vinculo_ciclo, vinculo, turma_ciclo, turma, ano_letivo,
               movimento, ausencia, anotacao, nivelamento, percurso, aluno_responsavel, aluno,
@@ -55,6 +56,7 @@ public abstract class ComServidor {
             DELETE FROM criterio WHERE esquema_id > 20;
             DELETE FROM esquema_avaliacao WHERE id > 20;
             DELETE FROM livro WHERE id > 22;
+            UPDATE livro SET paginas = NULL WHERE paginas IS NOT NULL;
             RESET session_replication_role;
             """)
         .update();

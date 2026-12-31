@@ -17,10 +17,15 @@ public class Configuracoes {
 
   /**
    * @param alertaOcupacao em %; a partir daqui a turma aparece como quase cheia
+   * @param diasPlanejamento quantos dias à frente, contando hoje, uma aula sem plano vira aviso
    * @param alertaFrequencia em %; abaixo disto o aluno aparece em alerta
    */
   public record Regras(
-      int mediaPadrao, int vagasPadrao, int alertaOcupacao, int alertaFrequencia) {}
+      int mediaPadrao,
+      int vagasPadrao,
+      int alertaOcupacao,
+      int alertaFrequencia,
+      int diasPlanejamento) {}
 
   private final JdbcClient banco;
   private final JsonMapper json;
@@ -46,7 +51,8 @@ public class Configuracoes {
         numero(v, "mediaPadrao", 60, 0, 100),
         numero(v, "vagasPadrao", 0, 0, 1000),
         numero(v, "alertaOcupacao", 80, 1, 100),
-        numero(v, "alertaFrequencia", 70, 0, 100));
+        numero(v, "alertaFrequencia", 70, 0, 100),
+        numero(v, "diasPlanejamento", 7, 1, 14));
   }
 
   private JsonNode ler(String chave) {

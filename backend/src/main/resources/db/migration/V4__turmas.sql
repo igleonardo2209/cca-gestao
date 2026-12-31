@@ -17,6 +17,7 @@ CREATE TABLE turma ( -- permanente: muda de livro e só encerra no fim do curso
   capacidade int NOT NULL CHECK (capacidade BETWEEN 1 AND 100),
   horarios jsonb NOT NULL CHECK (jsonb_array_length(horarios) > 0),
   situacao text NOT NULL CHECK (situacao IN ('ATIVA','ENCERRADA')),
+  meta_paginas int CHECK (meta_paginas BETWEEN 1 AND 100), -- por aula
   versao int NOT NULL DEFAULT 0,
   UNIQUE (id, idioma_id)
 );
