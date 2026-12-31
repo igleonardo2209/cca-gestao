@@ -17,6 +17,8 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
+Última bateria completa (31/12/2026, ainda não publicada), com a escolha no fim das coleções infantis (D113): 540 testes das regras, 659 no Chrome (1 pulado), 77 no Safari e 352 no servidor, sem falhas.
+
 Última versão publicada no link da equipe (30/12/2026, `efa642a`), em que professor com substituição marcada não pode ser desativado (D98): 534 testes das regras, 656 no Chrome (1 pulado) e a bateria do Safari, sem falhas.
 
 Versão anterior publicada no link da equipe, com o som das solicitações também no botão que o liga e desliga (D89):
@@ -313,7 +315,7 @@ Cobre entrada, bloqueio com tentativas simultâneas, sessões, duas etapas (exem
 
 Roda em três processos, cada um com o próprio banco, em pouco mais de um minuto.
 
-Em 31/12/2026, 536 testes das regras das telas e 352 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
+Em 31/12/2026, 540 testes das regras das telas e 352 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
 
 Notas e fechamento: os pontos e o mínimo dos 20 livros contra a tabela da escola, unidade por unidade no Espacio Joven; limites de 59,99 e 60 e de 15,99 e 16; recuperação menor, maior e desfeita; critério sem nota; nota pelas tarefas; transferência no meio do livro; entrada atrasada; três pessoas na mesma nota ao mesmo tempo; acesso à turma de outro professor; etapas por cargo; reprovado, turma inteira reprovada, último livro e correção depois de confirmado.
 
