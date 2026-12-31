@@ -54,6 +54,8 @@ test.beforeEach(async ({ page }) => {
 test('conta em tela cheia, toca o alarme no fim e volta para a aula como estava', async ({
   page,
 }) => {
+  // O anel anda sem parar, e a conferência de acessibilidade espera as animações acabarem.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const janela = page.getByRole('dialog', { name: 'Cronômetro' });
   await semProblemas(page);
   await janela.getByRole('button', { name: 'Intervalo' }).click();
@@ -132,6 +134,8 @@ test('sem ninguém por perto, o alarme para sozinho', async ({ page }) => {
   await page.getByLabel('Segundos').fill('5');
   await page.getByRole('button', { name: 'Iniciar cronômetro' }).click();
   const parar = page.getByRole('button', { name: 'Parar o alarme' });
+  // Adiantar antes de a contagem começar não contaria.
+  await expect(page.getByRole('timer')).toHaveText(/^0:0[1-5]$/);
   await page.clock.fastForward(6_000);
   await expect(parar).toBeVisible();
   await page.clock.fastForward(30_000);
@@ -150,6 +154,7 @@ test('a sessão não vence no meio da contagem', async ({ page }) => {
   await page.getByRole('button', { name: 'Cronômetro' }).click();
   await page.getByRole('button', { name: '15 min', exact: true }).click();
   await page.getByRole('button', { name: 'Iniciar cronômetro' }).click();
+  await expect(page.getByRole('timer')).toHaveText(perto(900));
   // Em partes, para os pedidos que a página faz sozinha terem tempo de responder.
   for (let m = 0; m < 28; m++) {
     await page.clock.fastForward(30_000);
