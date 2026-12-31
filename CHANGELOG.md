@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Site: destinos do intercâmbio
+- Próximos intercâmbios com o ano: Canadá em 2027 e Chile em 2028. Londres e Santiago aparecem como viagens já feitas.
+
 As quatro partes "Site:" abaixo estão no ar em ccaidiomas.com.br desde 31/12/2026 (`7e2cbda`).
 
 ### Site: movimento e acabamento da página inteira (D137)

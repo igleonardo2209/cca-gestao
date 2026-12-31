@@ -1251,11 +1251,29 @@ legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  margin: 32px 0 36px;
+  margin: 18px 0 24px;
 }
 .destinos li {
   padding-left: 18px;
   border-left: 3px solid #ff4a5c;
+}
+.destinos strong {
+  display: block;
+  font:
+    400 clamp(2.25rem, 4vw, 3rem) / 1 'Alfa Slab One',
+    'Zilla Slab',
+    Rockwell,
+    serif;
+}
+.destinos h4 {
+  margin-top: 8px;
+  font-size: 1.375rem;
+}
+.abroad-texto > h3 {
+  margin-top: 32px;
+}
+.ja-fomos {
+  margin-bottom: 32px;
 }
 .abroad h3 {
   font-size: 1.375rem;
