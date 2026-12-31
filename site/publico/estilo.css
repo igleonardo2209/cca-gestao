@@ -674,7 +674,7 @@ legend {
   gap: 16px;
   align-content: start;
   justify-items: start;
-  margin-top: 57%;
+  margin-top: 66%;
   padding: 0 40px 12px;
 }
 /* O título fica na passagem da foto para a cor do cartão. */
@@ -713,12 +713,13 @@ legend {
 }
 /* A frase da camiseta não pode aparecer atrás do título. */
 .adultos > img {
-  mask-image: linear-gradient(#000 52%, transparent 83%);
+  aspect-ratio: 1.15;
+  mask-image: linear-gradient(#000 60%, transparent 87%);
 }
-/* O rosto fica inteiro e nítido: a foto só começa a se dissolver abaixo do queixo. */
+/* O degradê já vem na foto e termina logo acima da arte que havia embaixo. */
 .espanhol > img {
-  aspect-ratio: 956 / 652;
-  mask-image: linear-gradient(#000 80%, transparent);
+  aspect-ratio: 956 / 744;
+  mask-image: none;
 }
 .espanhol {
   background: linear-gradient(#cb0a20, #8f0000);

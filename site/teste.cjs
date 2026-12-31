@@ -458,6 +458,10 @@ const conferir = (ok, texto) => ok || erros.push(texto);
       await r.reload();
       await r.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
       await r.waitForTimeout(400);
+      const pulou = await r
+        .locator('.entra:not(.chegou)')
+        .evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().bottom < 0).length);
+      conferir(!pulou, t + 'peças escondidas acima depois de pular: ' + pulou);
       await r.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       await r.locator('#cursos h2').scrollIntoViewIfNeeded();
       await r.waitForTimeout(1800);

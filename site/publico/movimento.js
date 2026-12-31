@@ -16,8 +16,7 @@
   if (!parado) {
     const entrada = new IntersectionObserver(
       (l) => {
-        // O que já ficou para cima (a pessoa pulou pelo menu) também aparece.
-        const novas = l.filter((e) => e.isIntersecting || e.boundingClientRect.bottom < 0);
+        const novas = l.filter((e) => e.isIntersecting);
         // As peças que chegam juntas entram uma após a outra.
         novas.forEach(({ target }, i) => {
           target.style.setProperty('--i', Math.min(i, 6));
@@ -25,7 +24,9 @@
           entrada.unobserve(target);
         });
       },
-      { rootMargin: '0px 0px -10%' },
+      // Tudo o que ficou para cima conta como visto. Sem isso, a peça que passa entre dois quadros,
+      // numa rolagem rápida ou num pulo do menu, não gera aviso e fica escondida.
+      { rootMargin: '1000000px 0px -10%' },
     );
     for (const p of document.querySelectorAll(PECAS)) {
       p.classList.add('entra');
