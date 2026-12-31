@@ -1510,6 +1510,15 @@ T['aula: cronômetro em tela cheia'] = async (f) => {
   await f.tocar('botao', 'Fechar');
 };
 
+T['dashboard: filtros do andamento no livro'] = async (f) => {
+  await f.entrar('Direção');
+  await f.achar('titulo', 'Andamento das turmas no livro');
+  await f.escolher('Ordenar por', 'Mais páginas feitas');
+  await f.escolher('Professor', 'Daniel Nunes');
+  await f.escolher('Livro', 'Interchange Intro');
+  await f.ok('andamento');
+};
+
 T['voltar: página anterior em qualquer tela'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/calendario/novo');

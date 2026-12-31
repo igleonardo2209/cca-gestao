@@ -45,7 +45,7 @@ frontend/
     app.routes.ts     todas as páginas e a permissão de cada uma
     config/           menu; ambiente.ts (simulação) e ambiente.producao.ts (sem simulação)
     core/             sessão, permissões nas rotas, erros, tema e idioma
-    layouts/          menu lateral, topo, busca geral e botão Voltar (`voltar.ts`, D138)
+    layouts/          menu lateral, topo e busca geral
     shared/           peças usadas por várias telas
     features/         uma pasta por módulo
   src/mock/           API simulada, com as regras da escola e os testes delas
@@ -106,6 +106,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Solicitações | `solicitacoes` (`modelos.ts` tem as regras, `campainha.ts` quando toca, `som.ts` o som, `cartao-solicitacoes.ts` o cartão) | `solicitacoes.ts`. No servidor, `solicitacoes`: `Solicitacao` diz quem vê e quem atende, e `Solicitacoes` confere o pedido e avisa |
 | Páginas do livro em PDF | `gerador/paginas-do-livro.ts`, `gerador/paginas.ts` (regras), `gerador/montar-pdf.ts` (o PDF que se imprime), `materiais/provas-do-livro.ts` (as provas e os gabaritos no perfil), `gerador/ver-pdf.ts` e `gerador/janela-pdf.ts` (ver na tela) e `materiais/pdf-do-livro.ts` (envio) | `livros.ts` e `pdf-dos-livros.ts`. No servidor, `catalogo/PdfsDosLivros` guarda e abre, e `arquivos/Pdfs` recebe em pedaços |
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts`. No servidor: `arquivos` guarda, `alunos/ImagemDosAlunos` e `equipe/FotosDaEquipe` decidem quem pode, `mural` monta a página |
+| Botão Voltar, acima do título | `shared/voltar.ts`, usado por `shared/cabecalho-pagina.ts` | D138 |
 | Anexos | `shared/anexos.ts` | `arquivos.ts`. No servidor: `arquivos/aplicacao/Anexos`; módulo novo com anexos implementa `DonoDeAnexos` |
 | Usuários e permissões | `usuarios` (`identificacao.ts` tem a regra do e-mail ou nome de usuário; `acessoTotal`, em `modelos.ts`, diz quem alcança tudo) | `usuarios.ts`. No servidor, `Cargo.total()` |
 | Falhas do sistema | `falhas` (a página e o cartão do dashboard), `core/registro-de-erros.ts` (avisa e envia), `core/versao-nova.ts` (recarrega depois de uma atualização) | `falhas.ts`. No servidor, `monitoramento`: `Causa` diz o motivo provável; quem trata uma falha publica `FalhaInterna`. Causa nova pede texto `falhas.<CAUSA>_...` nos três idiomas |

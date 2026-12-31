@@ -1,5 +1,7 @@
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiChevronRight } from '@mdi/js';
@@ -8,6 +10,7 @@ import { Icone } from '../../shared/icone';
 import { SeloTurma } from '../planejamento/selo-turma';
 import { AndamentoService } from './andamento.service';
 import { BarraPaginas } from './barra-paginas';
+import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
 
 /** Cartão do dashboard: onde cada turma está no livro. */
 @Component({
@@ -17,6 +20,8 @@ import { BarraPaginas } from './barra-paginas';
     Estado,
     Icone,
     MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
     RouterLink,
     SeloTurma,
     TranslocoDirective,
@@ -25,6 +30,41 @@ import { BarraPaginas } from './barra-paginas';
     <section class="cartao pilha" *transloco="let t">
       <h2>{{ t('cartoes.andamento') }}</h2>
       @if (lista(); as l) {
+        @let o = opcoes();
+        @if (total() > 1) {
+          <div class="filtros">
+            @if (o.livros.length > 1) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('andamento.livro') }}</mat-label>
+                <mat-select [(value)]="livroId">
+                  <mat-option [value]="0">{{ t('andamento.todos') }}</mat-option>
+                  @for (i of o.livros; track i.id) {
+                    <mat-option [value]="i.id">{{ i.nome }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            @if (o.professores.length > 1) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('andamento.professor') }}</mat-label>
+                <mat-select [(value)]="professor">
+                  <mat-option value="">{{ t('andamento.todos') }}</mat-option>
+                  @for (p of o.professores; track p) {
+                    <mat-option [value]="p">{{ p }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('andamento.ordem') }}</mat-label>
+              <mat-select [(value)]="ordem">
+                @for (i of ordens; track i) {
+                  <mat-option [value]="i">{{ t('andamento.ordem_' + i) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
         <ul class="linhas quadros">
           @for (a of l; track a.turmaId) {
             <li>
@@ -39,7 +79,9 @@ import { BarraPaginas } from './barra-paginas';
               </a>
             </li>
           } @empty {
-            <li class="suave">{{ t('andamento.sem_turmas') }}</li>
+            <li class="suave">
+              {{ t(total() ? 'andamento.nenhuma_no_filtro' : 'andamento.sem_turmas') }}
+            </li>
           }
         </ul>
       } @else if (pagina.error()) {
@@ -57,6 +99,17 @@ import { BarraPaginas } from './barra-paginas';
     :host {
       container-type: inline-size;
       display: block;
+    }
+    .filtros {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+    /* Estreito: livro e professor lado a lado, e a ordem embaixo, na largura toda. */
+    @container (max-width: 599px) {
+      .filtros > :last-child {
+        grid-column: 1 / -1;
+      }
     }
     .texto {
       flex: 1;
@@ -77,7 +130,24 @@ export class ListaAndamento {
   private readonly servico = inject(AndamentoService);
   protected readonly seta = mdiChevronRight;
   protected readonly pagina = resource({ loader: () => this.servico.listar() });
-  protected readonly lista = computed(() =>
+  protected readonly livroId = signal(0);
+  protected readonly professor = signal('');
+  protected readonly ordem = signal<Ordem>('turma');
+  protected readonly ordens = ORDENS;
+  private readonly todas = computed(() =>
     this.pagina.hasValue() ? this.pagina.value() : undefined,
   );
+  protected readonly total = computed(() => this.todas()?.length ?? 0);
+  protected readonly opcoes = computed(() => opcoes(this.todas() ?? []));
+  protected readonly lista = computed(() => {
+    const todas = this.todas();
+    return (
+      todas &&
+      filtrar(todas, {
+        livroId: this.livroId(),
+        professor: this.professor(),
+        ordem: this.ordem(),
+      })
+    );
+  });
 }

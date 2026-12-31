@@ -196,7 +196,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       {
         rota: '/thematic-class',
-        alvo: ['main cca-cabecalho-pagina button'],
+        alvo: ['main cca-cabecalho-pagina .acoes button'],
         permissao: 'thematic:marcar',
       },
       { rota: '/thematic-class', alvo: ['main section[aria-labelledby="titulo-proximas"]'] },
@@ -213,7 +213,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       {
         rota: '/conversation-club',
-        alvo: ['main cca-cabecalho-pagina button'],
+        alvo: ['main cca-cabecalho-pagina .acoes button'],
         permissao: 'clube:marcar',
       },
       { rota: '/conversation-club', alvo: ['main section.cartao:first-of-type'] },
@@ -316,7 +316,7 @@ const ASSUNTOS: Regra[] = [
     paradas: [
       { rota: '/usuarios', alvo: ['main a[href$="/usuarios/novo"]'] },
       { rota: '/usuarios', alvo: ['main a[href$="/usuarios/permissoes"]'] },
-      { rota: '/usuarios', alvo: ['main cca-cabecalho-pagina button'] },
+      { rota: '/usuarios', alvo: ['main cca-cabecalho-pagina .acoes button'] },
       { rota: '/configuracoes', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/seguranca', alvo: ['main section.cartao:first-of-type'] },
       { rota: '/falhas', alvo: ['main section.cartao:first-of-type'] },

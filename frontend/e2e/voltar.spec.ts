@@ -39,6 +39,21 @@ test('quem abre um link direto sobe para a página do menu e depois para o iníc
   await expect(botao(page)).toHaveCount(0);
 });
 
+test('fica acima do título, e no alto quando a página não tem um', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/turmas');
+  const seta = (await botao(page).boundingBox())!;
+  const texto = (await titulo(page, 'Turmas').boundingBox())!;
+  expect(seta.y + seta.height).toBeLessThanOrEqual(texto.y);
+  expect([seta.width, seta.height]).toEqual([44, 44]);
+  // Um aluno que não existe: a página não abre, e mesmo assim dá para voltar.
+  await page.goto('/alunos/99999');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(botao(page)).toHaveCount(1);
+  await botao(page).click();
+  await expect(titulo(page, 'Alunos')).toBeVisible();
+});
+
 test('com algo digitado, pergunta antes de sair', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/alunos');

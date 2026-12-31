@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { MENU } from '../config/menu';
 import { Icone } from './icone';
+import { Voltar } from './voltar';
 
 const moduloDe = (url: string) =>
   MENU.flatMap((g) => g.itens).find((i) => i.rota === `/${url.split(/[/?#]/)[1]}`);
@@ -11,15 +12,18 @@ const moduloDe = (url: string) =>
 /** Módulo, título da página (também o da aba do navegador), explicação curta e ações. */
 @Component({
   selector: 'cca-cabecalho-pagina',
-  imports: [Icone, TranslocoDirective],
+  imports: [Icone, TranslocoDirective, Voltar],
   host: { '[class.ao-lado]': 'aoLado()' },
   template: `
     <div class="titulo">
-      @if (modulo; as m) {
-        <p class="modulo suave" *transloco="let t">
-          <cca-icone [desenho]="m.icone" />{{ t('modulos.' + m.id) }}
-        </p>
-      }
+      <div class="acima">
+        <cca-voltar />
+        @if (modulo; as m) {
+          <p class="modulo suave" *transloco="let t">
+            <cca-icone [desenho]="m.icone" />{{ t('modulos.' + m.id) }}
+          </p>
+        }
+      </div>
       <h1>{{ titulo() }}</h1>
       @if (descricao()) {
         <p class="descricao">{{ descricao() }}</p>
@@ -38,11 +42,23 @@ const moduloDe = (url: string) =>
     .titulo {
       flex: 1 1 100%;
     }
+    /* O botão Voltar e o nome da área, acima do título. */
+    .acima {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .acima:has(p) {
+      margin-bottom: 14px;
+    }
+    .acima:has(button) {
+      margin: -6px 0 10px;
+    }
     .modulo {
       display: flex;
       gap: 8px;
       align-items: center;
-      margin-bottom: 14px;
+      margin: 0;
       font-size: 0.9375rem;
     }
     .modulo cca-icone {
@@ -77,7 +93,7 @@ const moduloDe = (url: string) =>
       :host(.ao-lado) .titulo {
         display: contents;
       }
-      :host(.ao-lado) .modulo,
+      :host(.ao-lado) .acima,
       :host(.ao-lado) .descricao {
         grid-column: 1 / -1;
       }
@@ -95,7 +111,7 @@ const moduloDe = (url: string) =>
       }
     }
     @media print {
-      .modulo,
+      .acima,
       h1::after {
         display: none;
       }

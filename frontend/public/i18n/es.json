@@ -1571,7 +1571,15 @@
     "meta_salva": "Meta guardada.",
     "por_aula": "Páginas en cada clase",
     "quantidade": "páginas en la clase: {{n}}",
-    "sem_turmas": "Ningún grupo activo."
+    "sem_turmas": "Ningún grupo activo.",
+    "livro": "Libro",
+    "professor": "Profesor",
+    "todos": "Todos",
+    "ordem": "Ordenar por",
+    "ordem_turma": "Nombre del grupo",
+    "ordem_mais": "Más páginas hechas",
+    "ordem_menos": "Menos páginas hechas",
+    "nenhuma_no_filtro": "Ningún grupo con este libro y profesor."
   },
   "comunicados": {
     "descricao": "Avisos de la escuela para todo el equipo.",
@@ -2570,7 +2578,7 @@
     "completo": "Empezar el recorrido",
     "esta_tela": "Explicar esta pantalla",
     "escolha": "O ve directo a un tema",
-    "menu_1": "Este es el menú. Lleva a todas las pantallas. En el celular, toca aquí, en las tres rayas, para abrirlo. El botón Volver, encima del título de la página, lleva a la página anterior.",
+    "menu_1": "Este es el menú. Lleva a todas las pantallas. En el celular, toca aquí, en las tres rayas, para abrirlo. La flecha encima del título lleva a la página anterior.",
     "menu_2": "Busca un alumno, un grupo o un comunicado por su nombre, desde cualquier pantalla.",
     "menu_3": "La campana muestra los avisos que necesitan tu atención.",
     "menu_4": "Aquí cambias entre el tema claro y el oscuro y eliges el idioma.",

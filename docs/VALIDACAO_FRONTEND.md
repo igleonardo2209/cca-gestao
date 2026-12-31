@@ -107,7 +107,8 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | O visual de alunos também em Professores e Funcionários | O mesmo cartão e a mesma ficha | D57 |
 | Tela de alunos mais agradável de ver | Lista em cartões e ficha com dados no topo e um painel por idioma | D56 |
 | Certificado novo, preenchido sozinho, com campos para a direção corrigir; o de espanhol todo em espanhol e com "Language School" na logo; livros infantis com nível do CEFR | Modelo da escola redesenhado, horas do contrato e correção registrada na auditoria | D132 |
-| Botão para voltar à página anterior em todas as páginas | Um botão Voltar dentro da página, acima do título, igual em todo o sistema | D138 |
+| Filtrar o andamento das turmas no livro por livro, professor e quem fez mais ou menos páginas | Três campos no cartão do dashboard | D139 |
+| Botão para voltar à página anterior em todas as páginas | Um botão com seta acima do título, igual em todo o sistema | D138 |
 | Professor vê só as solicitações que fez, com a situação, e finaliza a realizada | Sem os números para o professor; botão Finalizar no cartão, na lista e no pedido | D135 |
 | Filtrar formandos e formados em Alunos e em Turmas | Opções novas no filtro Situação das duas telas | D134 |
 | Cronômetro em tela cheia, com alarme, dentro da aula aberta | Botão no topo da aula, para intervalo, atividade ou prova | D133 |

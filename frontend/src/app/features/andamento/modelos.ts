@@ -57,3 +57,36 @@ export function juntar(lista: Paginas[]): Paginas[] {
 }
 export const contar = (trechos: Paginas[]): number =>
   trechos.reduce((s, t) => s + t.ate - t.de + 1, 0);
+
+/** A ordem do cartão do dashboard: pelo nome da turma ou por quantas páginas ela fez. */
+export const ORDENS = ['turma', 'mais', 'menos'] as const;
+export type Ordem = (typeof ORDENS)[number];
+export interface FiltroAndamento {
+  /** 0 e vazio valem para todos. */
+  livroId: number;
+  professor: string;
+  ordem: Ordem;
+}
+
+const nomes = new Intl.Collator('pt-BR', { numeric: true });
+
+export function filtrar<T extends Andamento>(lista: T[], f: FiltroAndamento): T[] {
+  const sentido = { turma: 0, mais: -1, menos: 1 }[f.ordem];
+  return lista
+    .filter(
+      (a) =>
+        (!f.livroId || a.livroId === f.livroId) && (!f.professor || a.professor === f.professor),
+    )
+    .sort((a, b) => sentido * (a.feitas - b.feitas) || nomes.compare(a.nome, b.nome));
+}
+
+/** O que há para escolher: só livros e professores de alguma turma da lista. */
+export function opcoes(lista: Andamento[]) {
+  const livros = new Map(lista.map((a) => [a.livroId, a.livro]));
+  return {
+    livros: [...livros]
+      .map(([id, nome]) => ({ id, nome }))
+      .sort((a, b) => nomes.compare(a.nome, b.nome)),
+    professores: [...new Set(lista.map((a) => a.professor))].filter(Boolean).sort(nomes.compare),
+  };
+}

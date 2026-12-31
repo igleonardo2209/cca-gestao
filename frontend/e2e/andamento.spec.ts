@@ -80,6 +80,43 @@ test('dashboard mostra cada turma e leva até ela; falta de total é resolvida n
   await expect(andamento.getByText(/de 120 páginas/)).toBeVisible();
 });
 
+test('no dashboard, filtra por livro e professor e ordena pelas páginas feitas', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  const lista = cartao(page, 'Andamento das turmas no livro');
+  const itens = lista.getByRole('listitem');
+  await expect(itens).toHaveCount(6);
+  const escolher = async (campo: string, opcao: string | RegExp) => {
+    await lista.getByRole('combobox', { name: campo }).click();
+    await page.getByRole('option', { name: opcao }).first().click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+  };
+  const paginas = async () =>
+    (await itens.allInnerTexts()).map((t) =>
+      Number(/(\d+) de \d+ páginas/.exec(t)?.[1] ?? /Páginas feitas: (\d+)/.exec(t)![1]),
+    );
+
+  await escolher('Ordenar por', 'Mais páginas feitas');
+  const mais = await paginas();
+  expect(mais).toEqual([...mais].sort((a, b) => b - a));
+  expect(new Set(mais).size).toBeGreaterThan(2);
+  await escolher('Ordenar por', 'Menos páginas feitas');
+  expect(await paginas()).toEqual([...mais].reverse());
+
+  await escolher('Professor', 'Daniel Nunes');
+  const dele = await itens.count();
+  expect(dele).toBeGreaterThan(0);
+  expect(dele).toBeLessThan(6);
+  await expect(itens.filter({ hasText: 'Daniel Nunes' })).toHaveCount(dele);
+  await escolher('Livro', 'Interchange Intro');
+  for (const texto of await itens.allInnerTexts()) expect(texto).toContain('Interchange Intro');
+  await semProblemas(page);
+  await escolher('Professor', 'Todos');
+  await escolher('Livro', 'Todos');
+  await expect(itens).toHaveCount(6);
+});
+
 test('secretaria acompanha, sem mudar a meta', async ({ page }) => {
   await entrarComo(page, 'Secretaria');
   await page.goto('/turmas/1');

@@ -1,12 +1,13 @@
 import { Component, computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiArrowLeft } from '@mdi/js';
 import { filter } from 'rxjs';
 import { TutorialService } from '../features/tutorial/tutorial';
-import { Icone } from '../shared/icone';
+import { Icone } from './icone';
 
 const INICIO = '/dashboard';
 const LIMITE = 50;
@@ -71,40 +72,53 @@ export function registrar(lista: string[], url: string, trocou = false): string[
   return [...(i === undefined ? base : base.slice(0, i)), url].slice(-LIMITE);
 }
 
-/** Leva à página anterior, com o endereço que ela tinha. Some só no início, quando não há para onde voltar. */
+/**
+ * Leva à página anterior, com o endereço que ela tinha. Some só no início, quando não há para onde
+ * voltar, e fora da moldura da aplicação.
+ */
 @Component({
   selector: 'cca-voltar',
-  imports: [Icone, MatButtonModule, TranslocoDirective],
+  imports: [Icone, MatButtonModule, MatTooltipModule, TranslocoDirective],
   template: `
-    @if (paginas.destino()) {
+    @if (paginas?.destino()) {
       <button
         *transloco="let t"
-        mat-button
+        mat-icon-button
         type="button"
-        (click)="paginas.voltar()"
+        (click)="paginas?.voltar()"
+        [matTooltip]="t('menu.voltar')"
         [attr.aria-label]="t('menu.voltar_ajuda')"
       >
-        <span><cca-icone [desenho]="seta" />{{ t('menu.voltar') }}</span>
+        <cca-icone [desenho]="seta" />
       </button>
     }
   `,
   styles: `
     :host {
       display: block;
+      flex: none;
     }
-    span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    :host(:empty) {
+      display: none;
     }
     button {
-      min-height: 44px;
-      /* A seta fica na linha do título, e não a borda do botão. */
-      margin: -10px 0 6px -12px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--linha);
+      background: var(--superficie);
+      color: var(--primaria);
+    }
+    @media print {
+      :host {
+        display: none;
+      }
     }
   `,
 })
 export class Voltar {
-  protected readonly paginas = inject(PaginasVisitadas);
+  protected readonly paginas = inject(PaginasVisitadas, { optional: true });
   protected readonly seta = mdiArrowLeft;
 }

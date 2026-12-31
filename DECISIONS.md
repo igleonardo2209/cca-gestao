@@ -1102,10 +1102,17 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 
 ### D138 — Voltar para a página anterior
 
-- Pedido da escola em 31/12/2026. Um botão só, dentro da página, acima do título, sempre no mesmo lugar e igual no computador, no tablet e no celular. A escola preferiu fora do cabeçalho.
+- Pedido da escola em 31/12/2026. Um botão só, com uma seta, acima do título da página, na linha do nome da área, igual no computador, no tablet e no celular. A escola preferiu fora do cabeçalho do sistema. Na página sem título próprio, como o boletim ou uma página que não abriu, ele fica no alto.
 - Leva à página de onde a pessoa veio. Os botões "Voltar aos alunos", "Voltar às turmas" e parecidos continuam: eles levam à lista, venha a pessoa de onde vier.
 - Quem abriu por um link, ou recarregou a página, sobe para a página do menu e, dela, para o início.
 - Não aparece no dashboard logo depois de entrar, porque não há para onde voltar.
 - Salvar um cadastro tira o formulário do caminho: voltar não reabre o que já foi salvo. Mudar um filtro não conta como outra página. As telas abertas pelo passeio do tutorial também não contam.
 - Com algo digitado e não salvo, pergunta antes de sair, como qualquer outro link.
 - O caminho fica só na memória, enquanto a pessoa está na conta. Não vai para o navegador, porque o endereço pode ter o que foi pesquisado, e some quando ela sai.
+
+### D139 — Filtros no andamento das turmas no livro
+
+- Pedido da escola em 31/12/2026, no cartão do dashboard: escolher o livro, o professor e a ordem.
+- A ordem é pelo nome da turma, por mais páginas feitas ou por menos páginas feitas. Conta o número de páginas, não a porcentagem, porque foi assim que a escola pediu. Para comparar turmas de livros diferentes, escolha o mesmo livro antes: cada livro tem um total.
+- As listas mostram só livros e professores de alguma turma ativa. Quem vê turmas de um professor só, como o próprio professor, não recebe o campo Professor.
+- A escolha vale enquanto o dashboard está aberto.

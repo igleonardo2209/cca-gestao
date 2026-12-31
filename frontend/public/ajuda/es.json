@@ -531,7 +531,7 @@
   },
   "voltar": {
     "pergunta": "¿Cómo vuelvo a la página anterior?",
-    "dica": "El botón está encima del título, en todas las páginas.",
+    "dica": "Es la flecha encima del título, en todas las páginas.",
     "palavras": "volver regresar anterior flecha salir de la pantalla"
   }
 }

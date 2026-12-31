@@ -2,8 +2,11 @@
 
 ## Não publicado
 
+### Andamento das turmas no livro
+- No dashboard, dá para escolher o livro e o professor e ordenar por quem fez mais ou menos páginas.
+
 ### Voltar para a página anterior
-- Botão "Voltar" acima do título de todas as páginas do sistema: leva à página de onde a pessoa veio. No tutorial e nas Dúvidas frequentes também.
+- Botão com seta acima do título de todas as páginas do sistema: leva à página de onde a pessoa veio. No tutorial e nas Dúvidas frequentes também.
 
 ## Publicado em 31/12/2026 (`4438df5`)
 

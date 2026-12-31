@@ -1571,7 +1571,15 @@
     "meta_salva": "Target saved.",
     "por_aula": "Pages in each lesson",
     "quantidade": "pages in the lesson: {{n}}",
-    "sem_turmas": "No active classes."
+    "sem_turmas": "No active classes.",
+    "livro": "Book",
+    "professor": "Teacher",
+    "todos": "All",
+    "ordem": "Sort by",
+    "ordem_turma": "Class name",
+    "ordem_mais": "Most pages done",
+    "ordem_menos": "Fewest pages done",
+    "nenhuma_no_filtro": "No class with this book and teacher."
   },
   "comunicados": {
     "descricao": "School announcements for all staff.",
@@ -2570,7 +2578,7 @@
     "completo": "Start the tour",
     "esta_tela": "Explain this screen",
     "escolha": "Or go straight to a topic",
-    "menu_1": "This is the menu. It leads to every screen. On a phone, tap here, on the three lines, to open it. The Back button, above the page title, takes you to the previous page.",
+    "menu_1": "This is the menu. It leads to every screen. On a phone, tap here, on the three lines, to open it. The arrow above the title takes you to the previous page.",
     "menu_2": "Find a student, a class or an announcement by name, from any screen.",
     "menu_3": "The bell shows notices that need your attention.",
     "menu_4": "Switch between light and dark themes and change the language here.",

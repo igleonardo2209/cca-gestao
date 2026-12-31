@@ -1571,7 +1571,15 @@
     "meta_salva": "Meta salva.",
     "por_aula": "Páginas em cada aula",
     "quantidade": "páginas na aula: {{n}}",
-    "sem_turmas": "Nenhuma turma ativa."
+    "sem_turmas": "Nenhuma turma ativa.",
+    "livro": "Livro",
+    "professor": "Professor",
+    "todos": "Todos",
+    "ordem": "Ordenar por",
+    "ordem_turma": "Nome da turma",
+    "ordem_mais": "Mais páginas feitas",
+    "ordem_menos": "Menos páginas feitas",
+    "nenhuma_no_filtro": "Nenhuma turma com este livro e professor."
   },
   "comunicados": {
     "descricao": "Avisos da escola para toda a equipe.",
@@ -2570,7 +2578,7 @@
     "completo": "Começar o passeio",
     "esta_tela": "Explicar esta tela",
     "escolha": "Ou vá direto a um assunto",
-    "menu_1": "Este é o menu. Ele leva a todas as telas do sistema. No celular, toque aqui, nos três riscos, para abrir. O botão Voltar, acima do título da página, leva à página anterior.",
+    "menu_1": "Este é o menu. Ele leva a todas as telas do sistema. No celular, toque aqui, nos três riscos, para abrir. A seta acima do título leva à página anterior.",
     "menu_2": "Procure um aluno, uma turma ou um comunicado pelo nome, de qualquer tela.",
     "menu_3": "O sino mostra os avisos que precisam da sua atenção.",
     "menu_4": "Aqui você muda entre o tema claro e o escuro e troca o idioma do sistema.",

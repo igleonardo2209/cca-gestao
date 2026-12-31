@@ -93,6 +93,20 @@ main {
 main > :not(.londres) {
   position: relative;
 }
+/* O botão Voltar fica acima do título. Aqui, só na página que não tem um. */
+main:has(cca-cabecalho-pagina, mat-spinner) > cca-voltar {
+  display: none;
+}
+main > cca-voltar:not(:empty) {
+  margin-bottom: 12px;
+  /* Espera um pouco: na troca de tela, o título some e volta em um instante. */
+  animation: surgir 1ms 0.3s backwards;
+}
+@keyframes surgir {
+  from {
+    visibility: hidden;
+  }
+}
 /* Ilustração do topo. Some aos poucos para a esquerda, onde fica o título. */
 .londres {
   position: absolute;
@@ -199,8 +213,7 @@ main > :not(.londres) {
   aside,
   header,
   .londres,
-  .pular,
-  cca-voltar {
+  .pular {
     display: none;
   }
 }
