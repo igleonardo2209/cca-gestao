@@ -1074,4 +1074,5 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Sessão:** ninguém mexe no sistema durante a contagem, e a sessão parada venceria no meio dela, levando junto a chamada não salva. Enquanto conta, a tela avisa o servidor a cada 4 minutos. Pausado ou no fim, o prazo volta a correr.
 - Visual com a marca: logo, águia ao fundo e um relógio redondo cujo anel se esvazia. No centro ficam o nome, o tempo e a hora em que termina. Azul, laranja no último minuto e vermelho no fim, iguais nos temas claro e escuro.
 - Nada é gravado. Recarregar a página encerra a contagem.
+- Vai para a tela cheia a contagem, e não a página. No Safari, a página em tela cheia cobria a contagem, que corria escondida. O teste no motor do iPhone pegou isso antes de publicar.
 - No iPhone o navegador não abre em tela cheia: a contagem ocupa a página inteira. Falta ouvir o alarme em aparelhos de verdade.

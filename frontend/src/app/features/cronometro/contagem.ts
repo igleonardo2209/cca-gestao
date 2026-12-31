@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -42,92 +43,97 @@ const SINAL = 4 * 60_000;
     <dialog
       #janela
       *transloco="let t"
-      [class.final]="final()"
-      [class.acabou]="acabou()"
-      [class.tocando]="tocando()"
-      [class.longo]="total() >= 3600"
       aria-labelledby="nome-contagem"
       (cancel)="$event.preventDefault()"
     >
-      <img class="aguia" src="marca/aguia.webp" alt="" />
-      <img class="logo" src="marca/logo.webp" alt="CCA English School" />
-      <div class="palco">
-        <div class="relogio">
-          <!-- O anel se esvazia com o tempo, com um ponto na frente. -->
-          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-            <circle class="onda" cx="100" cy="100" r="92" />
-            <circle class="vidro" cx="100" cy="100" r="92" />
-            <circle class="marcas" cx="100" cy="100" r="82" pathLength="240" />
-            <circle class="trilho" cx="100" cy="100" r="92" />
-            <circle
-              class="resta"
-              cx="100"
-              cy="100"
-              r="92"
-              pathLength="100"
-              [style.stroke-dashoffset]="100 - porcento()"
-            />
-            <g class="ponto" [style.transform]="'rotate(' + porcento() * 3.6 + 'deg)'">
-              <circle cx="100" cy="8" r="5" />
-            </g>
-          </svg>
-          <div class="centro">
-            <h2 id="nome-contagem">{{ nome() || t('cronometro.titulo') }}</h2>
-            <p class="tempo" role="timer" [attr.aria-label]="texto()">
-              @for (sinal of texto(); track $index) {
-                <span [class.pontos]="sinal === ':'">{{ sinal }}</span>
+      <div
+        #tela
+        class="tela"
+        [class.final]="final()"
+        [class.acabou]="acabou()"
+        [class.tocando]="tocando()"
+        [class.longo]="total() >= 3600"
+      >
+        <img class="aguia" src="marca/aguia.webp" alt="" />
+        <img class="logo" src="marca/logo.webp" alt="CCA English School" />
+        <div class="palco">
+          <div class="relogio">
+            <!-- O anel se esvazia com o tempo, com um ponto na frente. -->
+            <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle class="onda" cx="100" cy="100" r="92" />
+              <circle class="vidro" cx="100" cy="100" r="92" />
+              <circle class="marcas" cx="100" cy="100" r="82" pathLength="240" />
+              <circle class="trilho" cx="100" cy="100" r="92" />
+              <circle
+                class="resta"
+                cx="100"
+                cy="100"
+                r="92"
+                pathLength="100"
+                [style.stroke-dashoffset]="100 - porcento()"
+              />
+              <g class="ponto" [style.transform]="'rotate(' + porcento() * 3.6 + 'deg)'">
+                <circle cx="100" cy="8" r="5" />
+              </g>
+            </svg>
+            <div class="centro">
+              <h2 id="nome-contagem">{{ nome() || t('cronometro.titulo') }}</h2>
+              <p class="tempo" role="timer" [attr.aria-label]="texto()">
+                @for (sinal of texto(); track $index) {
+                  <span [class.pontos]="sinal === ':'">{{ sinal }}</span>
+                }
+              </p>
+              <p class="aviso" role="alert">
+                @if (acabou()) {
+                  <cca-icone [desenho]="icones.sino" />{{ t('cronometro.acabou') }}
+                } @else if (pausado()) {
+                  <cca-icone [desenho]="icones.pausar" />{{ t('cronometro.pausado') }}
+                }
+              </p>
+              @if (correndo()) {
+                <p class="termina">{{ t('cronometro.termina', { hora: hora() }) }}</p>
               }
-            </p>
-            <p class="aviso" role="alert">
-              @if (acabou()) {
-                <cca-icone [desenho]="icones.sino" />{{ t('cronometro.acabou') }}
-              } @else if (pausado()) {
-                <cca-icone [desenho]="icones.pausar" />{{ t('cronometro.pausado') }}
-              }
-            </p>
-            @if (correndo()) {
-              <p class="termina">{{ t('cronometro.termina', { hora: hora() }) }}</p>
-            }
+            </div>
           </div>
         </div>
-      </div>
-      <div class="botoes">
-        <button type="button" (click)="mais()">
-          <span class="bola"><cca-icone [desenho]="icones.mais" /></span
-          >{{ t('cronometro.mais_um') }}
-        </button>
-        <button type="button" (click)="recomecar()">
-          <span class="bola"><cca-icone [desenho]="icones.recomecar" /></span
-          >{{ t('cronometro.recomecar') }}
-        </button>
-        @if (tocando()) {
-          <button type="button" class="forte" (click)="calar()">
-            <span class="bola"><cca-icone [desenho]="icones.calar" /></span
-            >{{ t('cronometro.parar_alarme') }}
+        <div class="botoes">
+          <button type="button" (click)="mais()">
+            <span class="bola"><cca-icone [desenho]="icones.mais" /></span
+            >{{ t('cronometro.mais_um') }}
           </button>
-        } @else if (!acabou()) {
-          <button type="button" class="forte" (click)="alternar()">
-            <span class="bola"
-              ><cca-icone [desenho]="pausado() ? icones.seguir : icones.pausar" /></span
-            >{{ t(pausado() ? 'cronometro.continuar' : 'cronometro.pausar') }}
+          <button type="button" (click)="recomecar()">
+            <span class="bola"><cca-icone [desenho]="icones.recomecar" /></span
+            >{{ t('cronometro.recomecar') }}
           </button>
-        }
-        @if (podeTelaCheia) {
-          <button type="button" (click)="telaCheia()">
-            <span class="bola"><cca-icone [desenho]="icones.cheia" /></span
-            >{{ t('cronometro.tela_cheia') }}
+          @if (tocando()) {
+            <button type="button" class="forte" (click)="calar()">
+              <span class="bola"><cca-icone [desenho]="icones.calar" /></span
+              >{{ t('cronometro.parar_alarme') }}
+            </button>
+          } @else if (!acabou()) {
+            <button type="button" class="forte" autofocus (click)="alternar()">
+              <span class="bola"
+                ><cca-icone [desenho]="pausado() ? icones.seguir : icones.pausar" /></span
+              >{{ t(pausado() ? 'cronometro.continuar' : 'cronometro.pausar') }}
+            </button>
+          }
+          @if (podeTelaCheia) {
+            <button type="button" (click)="telaCheia()">
+              <span class="bola"><cca-icone [desenho]="icones.cheia" /></span
+              >{{ t('cronometro.tela_cheia') }}
+            </button>
+          }
+          <button type="button" (click)="fechar.emit()">
+            <span class="bola"><cca-icone [desenho]="icones.fechar" /></span
+            >{{ t('cronometro.fechar') }}
           </button>
-        }
-        <button type="button" (click)="fechar.emit()">
-          <span class="bola"><cca-icone [desenho]="icones.fechar" /></span
-          >{{ t('cronometro.fechar') }}
-        </button>
+        </div>
       </div>
     </dialog>
   `,
   styleUrl: './contagem.scss',
 })
-export class Contagem {
+export class Contagem implements OnInit {
   readonly segundos = input.required<number>();
   readonly nome = input('');
   /** Já liberado pelo toque em "Iniciar": sem isso o navegador não deixa sair som. */
@@ -145,6 +151,8 @@ export class Contagem {
     sino: mdiBellRing,
   };
   protected readonly podeTelaCheia = document.fullscreenEnabled;
+  /** Vai para a tela cheia no lugar da página: no Safari, a página cobriria a contagem. */
+  private readonly tela = viewChild.required<ElementRef<HTMLElement>>('tela');
   private readonly janela = viewChild.required<ElementRef<HTMLDialogElement>>('janela');
 
   /** A hora em que acaba. Contar por ela, e não por batidas do relógio, não acumula atraso. */
@@ -184,7 +192,6 @@ export class Contagem {
     const batida = setInterval(() => this.agora.set(Date.now()), 200);
     afterNextRender(() => {
       this.janela().nativeElement.showModal();
-      this.recomecar();
       void this.telaCheia(true);
       void this.manterAcesa();
     });
@@ -206,6 +213,11 @@ export class Contagem {
       void this.luz?.release().catch(() => undefined);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     });
+  }
+
+  /** Antes de desenhar: senão a tela nasceria no "Tempo esgotado!". */
+  ngOnInit(): void {
+    this.recomecar();
   }
 
   private contar(segundos: number): void {
@@ -244,7 +256,7 @@ export class Contagem {
 
   protected async telaCheia(soEntrar = false): Promise<void> {
     try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      if (!document.fullscreenElement) await this.tela().nativeElement.requestFullscreen();
       else if (!soEntrar) await document.exitFullscreen();
       if (this.fechado && document.fullscreenElement) await document.exitFullscreen();
     } catch {

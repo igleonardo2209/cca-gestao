@@ -76,6 +76,7 @@ test('conta em tela cheia, toca o alarme no fim e volta para a aula como estava'
   await expect(tela.getByText('Termina às 14:15')).toBeVisible();
   await semProblemas(page);
 
+  await expect(tela.getByRole('button', { name: 'Pausar' })).toBeFocused();
   await page.clock.fastForward(60_000);
   await expect(tempo).toHaveText(perto(240));
   await tela.getByRole('button', { name: 'Pausar' }).click();
@@ -90,7 +91,7 @@ test('conta em tela cheia, toca o alarme no fim e volta para a aula como estava'
   await page.keyboard.press('Escape');
   await page.clock.fastForward(250_000);
   await expect(tempo).toHaveText(perto(50));
-  await expect(tela).toHaveClass(/final/);
+  await expect(tela.locator('.tela')).toHaveClass(/final/);
   await semProblemas(page);
 
   await page.clock.fastForward(50_000);

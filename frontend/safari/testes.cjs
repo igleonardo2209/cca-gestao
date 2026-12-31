@@ -1484,16 +1484,20 @@ T['solicitações: pedir, atender e concluir'] = async (f) => {
 
 T['aula: cronômetro em tela cheia'] = async (f) => {
   await f.entrar('Professor');
-  await f.ir('/frequencia/1');
-  await f.tocar('link', /^Abrir aula/);
+  await f.ir('/frequencia/1/2027-03-10');
   await f.tocar('botao', 'Cronômetro');
   await f.achar('titulo', 'Cronômetro');
   await f.ok('escolha do tempo');
   await f.foto('cronometro-janela');
   await f.escrever('Minutos', '0');
   await f.escrever('Segundos', '4');
+  // O relógio dos testes é parado; a contagem precisa dele andando.
+  await f.d.executeScript(
+    `const inicio=Date.now(),z=performance.now();Date.now=()=>inicio+performance.now()-z`,
+  );
   await f.tocar('botao', 'Iniciar cronômetro');
   await f.achar('texto', 'Tempo esgotado!');
+  // Toque de verdade: falha se a aula, em tela cheia, estiver por cima.
   await f.tocar('botao', 'Parar o alarme');
   await f.ok('contagem');
   await f.foto('cronometro-fim');
