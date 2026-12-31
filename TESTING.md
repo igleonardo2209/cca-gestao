@@ -17,9 +17,9 @@ Dentro de `frontend/`:
 
 ## Validação da escola, 30/12/2026
 
-Última bateria completa (31/12/2026, ainda não publicada), com a escolha no fim das coleções infantis (D113): 540 testes das regras, 659 no Chrome (1 pulado), 77 no Safari e 352 no servidor, sem falhas.
+Última versão publicada no link da equipe (31/12/2026, `4a30bb9`), com a escolha no fim das coleções infantis (D113): 540 testes das regras, 659 no Chrome (1 pulado), 77 no Safari e 352 no servidor, sem falhas.
 
-Última versão publicada no link da equipe (30/12/2026, `efa642a`), em que professor com substituição marcada não pode ser desativado (D98): 534 testes das regras, 656 no Chrome (1 pulado) e a bateria do Safari, sem falhas.
+Versão anterior publicada no link da equipe (30/12/2026, `efa642a`), em que professor com substituição marcada não pode ser desativado (D98): 534 testes das regras, 656 no Chrome (1 pulado) e a bateria do Safari, sem falhas.
 
 Versão anterior publicada no link da equipe, com o som das solicitações também no botão que o liga e desliga (D89):
 
