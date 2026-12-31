@@ -686,3 +686,4 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O repositório é público: enviar uma foto já é publicá-la. Foto de pessoa só é enviada depois que a escola confirma a autorização de quem aparece; de criança, a do responsável, por escrito.
 - As fotos vão sem os dados do aparelho e do local, e sem nome na página.
 - O texto do CCA Abroad só diz o que a escola informou: a parceria com a Egali Intercâmbio e os destinos das camisetas (Canadá e Santiago). Datas, duração, valores e exigências ficam para a conversa.
+- As fotos só têm o fundo recortado ou esmaecido; as pessoas não são alteradas. Foto nova precisa da largura e da altura certas na página: sem isso, o menu para no lugar errado no Safari.
