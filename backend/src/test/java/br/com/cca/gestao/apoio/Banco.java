@@ -58,6 +58,8 @@ public class Banco implements ApplicationContextInitializer<ConfigurableApplicat
             "CCA_ARQUIVOS=" + PASTA,
             "CCA_BACKUPS=" + BACKUPS,
             "CCA_ANTIVIRUS=localhost:" + AntivirusDeTeste.PORTA,
+            // O gerador do contrato só liga no teste dele: as rotas dele não são do sistema.
+            "springdoc.api-docs.enabled=${contrato:false}",
             "cca.limite-rede=100000",
             "cca.limite-pessoa=100000")
         .applyTo(contexto);
