@@ -24,8 +24,10 @@ export async function entrarCom(navegador: Browser, conta: string, senha: string
 }
 
 const recusados: string[] = [];
-export function semRecusas(): void {
-  expect(recusados.splice(0)).toEqual([]);
+/** @param esperada recusa que faz parte do caminho, como o aviso de conflito de horário */
+export function semRecusas(esperada?: string): void {
+  const todas = recusados.splice(0);
+  expect(todas.filter((r) => !esperada || !r.includes(esperada))).toEqual([]);
 }
 
 /** Hoje, no horário da escola, no formato do sistema. */

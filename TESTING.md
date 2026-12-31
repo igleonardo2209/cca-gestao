@@ -19,7 +19,17 @@ Dentro de `frontend/`:
 ## Integração, 31/12/2026
 
 Primeira parte da Fase 7 (D124): 20 testes das telas oficiais com o servidor de verdade, no Chromium em tamanho de computador, sem falhas. Cobrem ano letivo, aluno, turma, chamada, correção, notas, boletim, planejamento, comunicado com anexo, solicitação, Conversation Club, Thematic Class, foto, planilha, documento, contrato, PDFs, acesso novo, configurações, TV, relatório, busca, backup, LGPD, auditoria e sessões. Servidor: 415 testes, sem falhas. Regras das telas: 572.
-**Ainda não testado com o servidor:** celular, tablet, iPhone, reposição, fechamento do livro, calendário, permissões mudadas pela direção, duas etapas e antivírus de verdade (o ensaio usa um de teste).
+
+Segunda parte (D125), com o servidor de verdade:
+- 32 testes no Chromium, em tamanho de computador, sem falhas. Entraram calendário, permissões mudadas na hora, duas etapas, ficha de professor, ausência, substituição, livro novo, reposição, recuperação, fechamento do livro pelos três cargos, pontos do CCA Champions, aviso na TV, rematrícula, contrato cancelado, autorização de imagem, desistência e anonimização, e o aviso que chega na hora.
+- Motor do Safari, em https, com o cookie seguro: 3 percursos em tamanho de iPhone e de iPad, com acessibilidade e o aviso na hora. `bash integrado/rodar.sh --iphone`.
+- Formulários: 523 envios gravados durante os 229 testes de demonstração, em 126 das 149 rotas que gravam, comparados com o contrato do servidor por um script temporário. Nenhum campo recusado depois da correção da anonimização. As outras rotas foram conferidas no ensaio ou no código.
+- Listas inteiras, com 5 anos de uso (5.000 contratos, 10.000 documentos e 10.000 solicitações): até 0,4 s e 114 KB, compactadas.
+- Servidor: 418 testes, sem falhas. Regras das telas: 574, sem falhas.
+
+O teste "aluno de outra pessoa não aparece" da busca procurava um nome que não existia nos exemplos e não provava nada. Agora procura um aluno que existe.
+
+**Ainda não testado com o servidor:** aparelho Android, iPhone de verdade e antivírus de verdade (o ensaio usa um de teste).
 
 ## Validação da escola, 30/12/2026
 

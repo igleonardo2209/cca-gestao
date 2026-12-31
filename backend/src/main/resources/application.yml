@@ -42,7 +42,14 @@ server:
   # "native" só quando houver um proxy próprio na frente; senão qualquer um inventaria o endereço de rede.
   forward-headers-strategy: ${CCA_PROXY:none}
   tomcat.max-swallow-size: 12MB
+  # As listas vão inteiras para a tela, compactadas (D125).
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 2KB
 management:
+  # O sistema tem mais rotas do que o limite de fábrica.
+  metrics.web.server.max-uri-tags: 1000
   endpoints.web.exposure.include: health
   endpoint.health:
     show-details: never

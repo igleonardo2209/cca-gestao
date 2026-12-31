@@ -3,6 +3,10 @@
 ## Não publicado
 
 ### Ligação com o servidor
+- Avisos, comunicados e solicitações aparecem na hora para quem está com o sistema aberto.
+- Busca do topo mais leve.
+- Contratos e documentos antigos não somem mais da lista.
+- Apagar os dados de uma pessoa (LGPD) volta a funcionar.
 - Turma nova avisa quando ainda não há ano letivo cadastrado, com o caminho para cadastrar.
 - Auditoria com o nome de todos os campos do contrato e do livro.
 

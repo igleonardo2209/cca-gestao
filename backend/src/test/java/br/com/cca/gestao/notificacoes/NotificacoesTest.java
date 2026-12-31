@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.cca.gestao.apoio.Cliente;
 import br.com.cca.gestao.apoio.Cliente.Resposta;
 import br.com.cca.gestao.apoio.ComTurma;
+import br.com.cca.gestao.compartilhado.avisos.Aviso;
+import br.com.cca.gestao.compartilhado.avisos.Avisos;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -12,14 +14,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 class NotificacoesTest extends ComTurma {
   private static final String ROTA = "/api/notificacoes";
   private static final String AMANHA = HOJE.plusDays(1).toString();
 
+  @Autowired private Avisos aviso;
   private long daniel;
   private long outra;
   private long turma;
@@ -77,6 +84,71 @@ class NotificacoesTest extends ComTurma {
   private static Map<String, Object> plano() {
     return Map.of(
         "conteudo", "Unit 3", "objetivos", "", "atividades", "", "material", "", "vistos", 0);
+  }
+
+  // ── Na hora ──
+
+  private static void esperar(BooleanSupplier vale) throws InterruptedException {
+    for (int i = 0; i < 100 && !vale.getAsBoolean(); i++) Thread.sleep(50);
+    assertThat(vale.getAsBoolean()).isTrue();
+  }
+
+  private static List<String> ligar(Cliente x) throws InterruptedException {
+    List<String> linhas = new CopyOnWriteArrayList<>();
+    x.ouvir(ROTA + "/ao-vivo", linhas);
+    esperar(() -> linhas.contains(":ligado"));
+    return linhas;
+  }
+
+  private static long mudancas(List<String> linhas) {
+    return linhas.stream().filter("event:mudou"::equals).count();
+  }
+
+  private static Map<String, Object> comunicado() {
+    return Map.of(
+        "titulo",
+        "Reunião",
+        "conteudo",
+        "x",
+        "publicacao",
+        HOJE.toString(),
+        "prioridade",
+        "NORMAL");
+  }
+
+  @Test
+  void avisaNaHoraQuemRecebeESoDizQueMudou() throws Exception {
+    List<String> professor = ligar(p);
+    List<String> outraAba = ligar(p);
+    List<String> autora = ligar(d);
+    assertThat(d.pedir("POST", "/api/comunicados", comunicado()).status()).isLessThan(300);
+    esperar(() -> mudancas(professor) == 1 && mudancas(outraAba) == 1);
+    // O canal não leva o conteúdo.
+    assertThat(String.join("", professor)).doesNotContain("Reunião");
+    // O que foi recusado não grava nem avisa.
+    assertThat(d.pedir("POST", "/api/comunicados", Map.of("titulo", "x")).status()).isEqualTo(400);
+    Thread.sleep(300);
+    assertThat(mudancas(professor)).isEqualTo(1);
+    // O aviso com destinatário certo só mexe na tela de quem recebe.
+    long antes = mudancas(autora);
+    aviso.aEquipe(List.of(daniel), new Aviso(Aviso.Tipo.REGISTRO, "x", Map.of(), "/turmas"), null);
+    esperar(() -> mudancas(professor) == 2);
+    assertThat(mudancas(autora)).isEqualTo(antes);
+  }
+
+  @Test
+  void canalExigeSessaoENaoServeATv() {
+    assertThat(navegador().get(ROTA + "/ao-vivo").status()).isEqualTo(401);
+    assertThat(como(Cargo.PAINEL).get(ROTA + "/ao-vivo").status()).isEqualTo(403);
+  }
+
+  @Test
+  void muitasAbasDesligamAMaisAntiga() throws Exception {
+    List<String> linhas = new CopyOnWriteArrayList<>();
+    var primeira = p.ouvir(ROTA + "/ao-vivo", linhas);
+    esperar(() -> linhas.contains(":ligado"));
+    for (int i = 0; i < 8; i++) ligar(p);
+    primeira.get(5, TimeUnit.SECONDS);
   }
 
   // ── A central ──

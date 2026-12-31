@@ -11,6 +11,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
@@ -43,6 +44,10 @@ class TratadorDeErros {
     LOG.warn("Conflito ao gravar: {}", Rastro.de(e));
     return responder(Problema.de(409, "conflito", null));
   }
+
+  /** A pessoa fechou a aba antes da resposta: não há a quem responder nem o que registrar. */
+  @ExceptionHandler
+  void saiu(AsyncRequestNotUsableException e) {}
 
   @ExceptionHandler
   ResponseEntity<Problema> outra(Exception e) {

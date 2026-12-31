@@ -44,7 +44,7 @@ class SessaoFiltro extends OncePerRequestFilter {
     }
     String token = cookies.ler(pedido);
     if (token != null) {
-      boolean uso = !("GET".equals(pedido.getMethod()) && SINO.equals(pedido.getRequestURI()));
+      boolean uso = !("GET".equals(pedido.getMethod()) && pedido.getRequestURI().startsWith(SINO));
       Optional<UsuarioAtual> quem = sessoes.reconhecer(token, Aparelho.de(pedido), uso);
       if (quem.isPresent() && !porPessoa.aceita(String.valueOf(quem.get().id()))) {
         Problema.escrever(resposta, 429, "muitas_tentativas");

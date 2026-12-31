@@ -72,7 +72,8 @@ class DadoAlheioTest extends ComTurma {
   private List<String> mostram(Cliente c) throws IOException {
     var l = new ArrayList<String>();
     for (Rota r : rotas()) {
-      if (!r.metodo().equals("GET")) continue;
+      // O canal fica aberto e só diz "mudou": NotificacoesTest confere que não leva conteúdo.
+      if (!r.metodo().equals("GET") || r.modelo().endsWith("/ao-vivo")) continue;
       var resposta = c.get(endereco(r));
       assertThat(resposta.status()).as(r.modelo()).isLessThan(500);
       if (resposta.http().body().contains(NOME)) l.add(r.modelo());

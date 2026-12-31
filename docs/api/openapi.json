@@ -6349,6 +6349,25 @@
         }
       }
     },
+    "/api/notificacoes/ao-vivo" : {
+      "get" : {
+        "tags" : [ "notificacoes" ],
+        "description" : "Só a sessão",
+        "operationId" : "AoVivoController.ligar",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/org.springframework.web.servlet.mvc.method.annotation.SseEmitter"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/notas" : {
       "get" : {
         "tags" : [ "avaliacoes" ],
@@ -15365,6 +15384,15 @@
             "items" : {
               "$ref" : "#/components/schemas/br.com.cca.gestao.dashboard.aplicacao.Graficos.Ponto"
             }
+          }
+        }
+      },
+      "org.springframework.web.servlet.mvc.method.annotation.SseEmitter" : {
+        "type" : "object",
+        "properties" : {
+          "timeout" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

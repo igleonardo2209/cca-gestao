@@ -33,8 +33,12 @@ export class PrivacidadeService {
     this.uma(this.http.put<PedidoLgpd>(`/api/lgpd/pedidos/${id}`, { situacao, resposta }));
   exportar = (tipo: TipoTitular, id: number) =>
     this.uma(this.http.post<SecaoExportada[]>('/api/lgpd/exportacao', { tipo, id }));
-  anonimizar = (tipo: TipoTitular, id: number, e: { senha: string; palavra: string }) =>
-    this.uma(this.http.post<Titular>('/api/lgpd/anonimizacao', { tipo, id, ...e }));
+  /** Só o que o servidor conhece: ele recusa campo a mais, como o motivo da mesma janela. */
+  anonimizar = (
+    tipo: TipoTitular,
+    id: number,
+    { senha, palavra }: { senha: string; palavra: string },
+  ) => this.uma(this.http.post<Titular>('/api/lgpd/anonimizacao', { tipo, id, senha, palavra }));
 
   autorizarImagem = (alunoId: number, e: NovaAutorizacao) =>
     this.uma(this.http.post<{ imagem: AutorizacaoImagem }>(`/api/alunos/${alunoId}/imagem`, e));

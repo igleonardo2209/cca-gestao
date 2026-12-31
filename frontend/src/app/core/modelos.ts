@@ -56,3 +56,14 @@ export interface Problema {
   dados?: Record<string, unknown>;
   correlacao?: string;
 }
+
+/** Um resultado da busca do topo. `rota` são as partes do endereço da tela. */
+export interface Achado {
+  texto: string;
+  detalhe: string;
+  rota: (string | number)[];
+}
+export interface GrupoAchado {
+  id: 'alunos' | 'turmas' | 'comunicados';
+  itens: Achado[];
+}

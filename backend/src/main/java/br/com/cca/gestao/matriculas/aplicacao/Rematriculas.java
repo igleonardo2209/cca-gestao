@@ -48,7 +48,7 @@ public class Rematriculas {
             .findFirst()
             .orElse(l.isEmpty() ? null : l.getFirst());
     return new Painel(
-        contratos.recentes(),
+        contratos.todos(),
         p == null
             ? null
             : new DoAno(p.ano(), p.inicio(), p.fim(), aberto(p, hoje), cursos.renovacoes(p.ano())));

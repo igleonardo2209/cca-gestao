@@ -7,6 +7,7 @@ import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.notificacoes.infra.Caixas;
 import br.com.cca.gestao.notificacoes.infra.Caixas.Pessoa;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.springframework.stereotype.Service;
@@ -16,9 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class Entrega implements Avisos {
   private final Caixas caixas;
+  private final AoVivo aoVivo;
 
-  Entrega(Caixas caixas) {
+  Entrega(Caixas caixas, AoVivo aoVivo) {
     this.caixas = caixas;
+    this.aoVivo = aoVivo;
   }
 
   @Override
@@ -38,14 +41,20 @@ class Entrega implements Avisos {
   }
 
   private void entregar(Predicate<Pessoa> para, Aviso aviso, UsuarioAtual autor) {
-    caixas.entregar(
+    List<Long> quem =
         caixas.pessoas().stream()
             .filter(p -> autor == null || p.usuarioId() != autor.id())
             .filter(p -> !p.desligados().contains(aviso.tipo()))
             .filter(para)
             .map(Pessoa::usuarioId)
-            .toList(),
-        aviso);
+            .toList();
+    caixas.entregar(quem, aviso);
+    aoVivo.aoGravar(quem);
+  }
+
+  @Override
+  public void haNovidade() {
+    aoVivo.aoGravar();
   }
 
   @Override

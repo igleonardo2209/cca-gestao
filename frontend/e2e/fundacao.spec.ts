@@ -178,7 +178,7 @@ test('busca do topo respeita o cargo e abre o registro', async ({ page, isMobile
   await expect(page.getByRole('option', { name: /Colômbia/ })).toBeVisible();
   await semProblemas(page);
   // Aluno de turma de outra pessoa não aparece.
-  await busca.fill('Daniela Freitas');
+  await busca.fill('Diego Farias');
   await expect(page.getByRole('option')).toHaveText(/Nada encontrado/);
   await busca.fill('gabriela');
   await page.getByRole('option', { name: /Gabriela Souto/ }).click();

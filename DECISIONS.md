@@ -990,3 +990,12 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
   - A página de backups dizia "Demonstração" também no sistema oficial.
   - A auditoria mostrava códigos no lugar do nome de 14 campos, e não dizia qual seção das configurações mudou. `TextosDaAuditoriaTest` passa a cobrar o nome de todo campo e módulo auditado.
   - Faltavam as mensagens de backup em andamento e de backup que falhou.
+
+### D125 — Aviso na hora, busca e listas pelo servidor (Fase 7)
+- **Aviso na hora (D16):** cada tela aberta mantém um canal com o servidor (`GET /api/notificacoes/ao-vivo`). O canal só diz "mudou"; a tela busca o conteúdo pelo caminho de sempre, que confere sessão e permissão. O aviso sai depois de gravado.
+- O canal dura 5 minutos e o navegador liga de novo, conferindo a sessão. Cada pessoa tem até 8 abas ligadas. A consulta a cada 30 segundos continua, como reserva e para o que muda sozinho com o dia.
+- O que tem destinatário certo avisa só ele. Comunicado e evento chamam todas as telas, porque cada central confere o que lhe cabe.
+- Na Fase 9 o proxy precisa atender em HTTP/2 e não guardar este caminho: em HTTP/1.1 o navegador só abre 6 conexões por endereço, e cada aba usa uma.
+- **Busca do topo:** quem procura é o servidor, 200 ms depois da última letra. Antes a tela baixava as três listas inteiras a cada uso. O termo vai no corpo, fora do endereço.
+- **Listas:** contratos, documentos e mudanças das configurações vinham cortados nos 500 mais novos, sem dizer. Agora vêm inteiros e compactados, para a busca da tela achar também os anos anteriores. Dividir em partes no servidor não foi necessário: ver a medição em `TESTING.md`.
+- **Anonimização (LGPD):** a tela mandava um campo que o servidor recusa, e apagar os dados de alguém falhava sempre. Corrigido.

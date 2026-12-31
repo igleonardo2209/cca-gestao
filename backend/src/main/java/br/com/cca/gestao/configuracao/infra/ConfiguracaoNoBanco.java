@@ -58,7 +58,7 @@ public class ConfiguracaoNoBanco {
         .sql(
             """
             SELECT secao, em, por, mudancas::text FROM mudanca_configuracao
-            ORDER BY id DESC LIMIT 500
+            ORDER BY id DESC
             """)
         .query((r, n) ->
             new Registro(

@@ -32,6 +32,8 @@ exports.abrir = async function (n, w = 900, h = 1040) {
   await espera(500);
   const c = new Capabilities();
   c.set('browserName', 'MiniBrowser');
+  // O certificado do ensaio é feito na hora.
+  c.set('acceptInsecureCerts', true);
   c.set('webkitgtk:browserOptions', {
     binary: '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser',
     args: ['--automation', `--user-agent=${UA}`],

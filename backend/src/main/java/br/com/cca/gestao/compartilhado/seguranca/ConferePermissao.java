@@ -1,6 +1,7 @@
 package br.com.cca.gestao.compartilhado.seguranca;
 
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -22,6 +23,8 @@ class ConferePermissao implements HandlerInterceptor {
 
   @Override
   public boolean preHandle(HttpServletRequest pedido, HttpServletResponse resposta, Object alvo) {
+    // A volta de um pedido que já passou por aqui.
+    if (pedido.getDispatcherType() == DispatcherType.ASYNC) return true;
     if (!(alvo instanceof HandlerMethod rota)) return true;
     if (rota.hasMethodAnnotation(Publico.class)) return true;
     UsuarioAtual u = UsuarioAtual.buscar().orElseThrow(() -> new Falha(401, "sessao_expirada"));

@@ -21,6 +21,9 @@ public interface Avisos {
 
   void aEquipe(Collection<Long> colaboradores, Aviso aviso, UsuarioAtual autor);
 
+  /** Mudou algo que cada central confere sozinha: as telas abertas conferem agora. */
+  void haNovidade();
+
   /** O motivo acabou: sai das não lidas de todos e pode ser avisado de novo se voltar. */
   void darBaixa(String chave);
 

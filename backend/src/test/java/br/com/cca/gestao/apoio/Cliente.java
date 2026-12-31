@@ -9,6 +9,8 @@ import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Flow;
 import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -117,6 +119,37 @@ public class Cliente {
     } catch (IOException | InterruptedException e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  /** Um canal que fica aberto: cada linha recebida entra na lista. */
+  public CompletableFuture<HttpResponse<Void>> ouvir(String rota, List<String> linhas) {
+    return HTTP.sendAsync(
+        HttpRequest.newBuilder(URI.create(base + rota))
+            .header("User-Agent", agente)
+            .header(
+                "Cookie",
+                cookies.entrySet().stream()
+                    .map(c -> c.getKey() + "=" + c.getValue())
+                    .collect(Collectors.joining("; ")))
+            .build(),
+        HttpResponse.BodyHandlers.fromLineSubscriber(
+            new Flow.Subscriber<String>() {
+              @Override
+              public void onSubscribe(Flow.Subscription s) {
+                s.request(Long.MAX_VALUE);
+              }
+
+              @Override
+              public void onNext(String linha) {
+                linhas.add(linha);
+              }
+
+              @Override
+              public void onError(Throwable e) {}
+
+              @Override
+              public void onComplete() {}
+            }));
   }
 
   public Resposta get(String rota) {

@@ -47,6 +47,7 @@ import {
 } from './acessos';
 import { auditar, auditarConsulta, fotografar } from './auditoria';
 import { rotasAnotacoes } from './anotacoes';
+import { rotasBusca } from './busca';
 import { rotasBackups } from './backups';
 import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
@@ -198,6 +199,7 @@ function atenderPessoa(
     ]);
 
   const resposta =
+    rotasBusca(b, metodo, url, corpo, exigir, u) ??
     rotasLivros(b, metodo, url, corpo, exigir) ??
     rotasAnotacoes(b, metodo, url, corpo, exigir, u) ??
     rotasAlunos(b, metodo, url, corpo, exigir, u) ??

@@ -50,7 +50,8 @@ class SegurancaWeb {
             e.authenticationEntryPoint((p, r, x) -> Problema.escrever(r, 401, "sessao_expirada"))
                 .accessDeniedHandler((p, r, x) -> Problema.escrever(r, 403, "sem_permissao")))
         .authorizeHttpRequests(a ->
-            a.dispatcherTypeMatchers(DispatcherType.ERROR)
+            // ASYNC é a volta de um pedido que já foi conferido: o canal de avisos ao fechar.
+            a.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC)
                 .permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/sessao", "/api/sessao/codigo")
                 .permitAll()

@@ -119,6 +119,7 @@ export class JanelaAusencia {
       this.ref.close(
         await this.servico.registrarAusencia(this.professor.id, {
           ...v,
+          minutos: v.minutos === null ? null : Number(v.minutos),
           fim: v.tipo === 'ATRASO' ? v.inicio : v.fim,
         }),
       );

@@ -108,10 +108,10 @@ public class Emitidos {
         .optional();
   }
 
-  /** Os mais recentes. A paginação entra com a ligação das telas (Fase 7). */
+  /** Todos, do mais novo para o mais antigo: a busca da tela alcança os anos anteriores (D125). */
   public List<DocumentoResumo> listar() {
     return banco
-        .sql(LEITURA + "ORDER BY d.id DESC LIMIT 500")
+        .sql(LEITURA + "ORDER BY d.id DESC")
         .query((r, n) -> {
           JsonNode aluno = json.readTree(r.getString("aluno"));
           return new DocumentoResumo(

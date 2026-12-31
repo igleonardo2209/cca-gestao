@@ -72,9 +72,9 @@ public class ContratosNoBanco {
     this.json = json;
   }
 
-  /** Os mais recentes. A paginação entra com a ligação das telas (Fase 7). */
-  public List<ContratoResumo> recentes() {
-    return banco.sql(RESUMO + "ORDER BY c.id DESC LIMIT 500").query(ContratoResumo.class).list();
+  /** Todos, do mais novo para o mais antigo: a busca da tela alcança os anos anteriores (D125). */
+  public List<ContratoResumo> todos() {
+    return banco.sql(RESUMO + "ORDER BY c.id DESC").query(ContratoResumo.class).list();
   }
 
   public List<ContratoResumo> doAluno(long alunoId) {

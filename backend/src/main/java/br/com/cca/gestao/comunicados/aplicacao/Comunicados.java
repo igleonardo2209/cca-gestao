@@ -134,6 +134,7 @@ public class Comunicados implements AvisosDoDia, DonoDeAnexos {
     Falha.exigir(!d.publicacao().isBefore(Datas.hoje()));
     Comunicado c = comunicados.saveAndFlush(new Comunicado(limpo, quem.id(), quem.nome()));
     anexos.ligar(c.registro(), anexoIds, quem);
+    avisos.haNovidade();
     return montar(c, quem);
   }
 
@@ -148,6 +149,7 @@ public class Comunicados implements AvisosDoDia, DonoDeAnexos {
     c.mudar(limpo, quem.nome(), Datas.hoje());
     comunicados.flush();
     anexos.ligar(c.registro(), anexoIds, quem);
+    avisos.haNovidade();
     return montar(c, quem);
   }
 
@@ -156,6 +158,7 @@ public class Comunicados implements AvisosDoDia, DonoDeAnexos {
     c.excluir(quem.nome());
     comunicados.flush();
     avisos.retirar(chave(c));
+    avisos.haNovidade();
     auditoria.registrar(Auditoria.Acao.EXCLUIU, c.registro(), List.of());
   }
 

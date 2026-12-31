@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Telas oficiais com o servidor de verdade e um banco descartável (Fase 7).
-# Uso, dentro de frontend/: bash integrado/rodar.sh [opções do Playwright]
+# Uso, dentro de frontend/: bash integrado/rodar.sh [--iphone] [opções do Playwright]
+# --iphone: só os cadastros e, depois, o motor do Safari (precisa de webkit2gtk-driver e xvfb)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 temp=$(mktemp -d)
@@ -11,7 +12,10 @@ npx ng build --output-path "$temp/telas"
   -Dmdep.outputFile="$temp/cp" -Dmdep.includeScope=test)
 (cd ../backend && PORT=8090 exec java -cp "target/test-classes:target/classes:$(cat "$temp/cp")" \
   br.com.cca.gestao.apoio.ServidorDeEnsaio) >"$temp/servidor.log" 2>&1 &
-node integrado/site.mjs "$temp/telas/browser" 4400 8090 &
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
+  -keyout "$temp/chave" -out "$temp/cert" 2>/dev/null
+cat "$temp/chave" "$temp/cert" >"$temp/pem"
+node integrado/site.mjs "$temp/telas/browser" 4400 8090 "$temp/pem" &
 
 for _ in $(seq 90); do
   grep -q 'ENSAIO PRONTO' "$temp/servidor.log" && break
@@ -19,8 +23,15 @@ for _ in $(seq 90); do
 done
 grep -q 'ENSAIO PRONTO' "$temp/servidor.log" || { tail -40 "$temp/servidor.log"; exit 1; }
 
+iphone=
+if [ "${1:-}" = --iphone ]; then
+  iphone=1
+  shift
+  set -- aula.spec.ts "$@"
+fi
 r=0
 npx playwright test -c integrado/playwright.config.ts --reporter=line --trace off "$@" || r=$?
+[ -z "$iphone" ] || [ $r != 0 ] || BASE=https://127.0.0.1:4401 node integrado/iphone.cjs || r=$?
 if grep -E ' ERROR | WARN ' "$temp/servidor.log"; then
   echo 'O servidor registrou erro.'
   r=1

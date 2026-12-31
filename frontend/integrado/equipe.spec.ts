@@ -145,3 +145,21 @@ test('som das solicitações, tema e idioma ficam guardados na conta', async ({ 
   await page.getByRole('button', { name: 'Usar tema claro' }).click();
   await page.waitForLoadState('networkidle');
 });
+
+test('o aviso chega na hora para quem está com o sistema aberto', async ({ browser }) => {
+  const secretaria = await entrar(browser, 'secretaria');
+  const lidas = secretaria.waitForResponse((r) => r.url().endsWith('/api/notificacoes'));
+  await secretaria.goto('/dashboard');
+  const { naoLidas } = await (await lidas).json();
+  const direcao = await entrar(browser, 'direcao');
+  await direcao.goto('/comunicados/novo');
+  await direcao.getByLabel('Título').fill('Aviso ao vivo');
+  await direcao.getByLabel('Data de publicação').fill(hoje());
+  await direcao.getByLabel('Conteúdo').fill('Chega sem esperar.');
+  await direcao.getByRole('button', { name: 'Salvar comunicado' }).click();
+  // Bem antes dos 30 segundos da consulta de reserva.
+  await expect(
+    secretaria.getByRole('button', { name: `Notificações, não lidas: ${naoLidas + 1}` }),
+  ).toBeVisible({ timeout: 5000 });
+  semRecusas();
+});

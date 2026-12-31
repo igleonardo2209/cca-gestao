@@ -1,5 +1,13 @@
-import { buscar, palavras } from '../shared/buscar';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   MatAutocompleteModule,
   MatAutocompleteSelectedEvent,
@@ -9,27 +17,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiClose, mdiMagnify } from '@mdi/js';
+import { firstValueFrom } from 'rxjs';
 import { AvisosService } from '../core/avisos.service';
-import { SessaoService } from '../core/sessao.service';
-import { AlunosService } from '../features/alunos/alunos.service';
-import { ComunicadosService } from '../features/comunicados/comunicados.service';
-import { TurmasService } from '../features/turmas/turmas.service';
+import { Achado, GrupoAchado } from '../core/modelos';
 import { simplificar } from '../shared/formatos';
 import { Icone } from '../shared/icone';
 
-interface Achado {
-  texto: string;
-  detalhe: string;
-  palavras?: string[];
-  rota: (string | number)[];
-}
-interface Grupo {
-  id: 'alunos' | 'turmas' | 'comunicados';
-  itens: Achado[];
-}
-const POR_GRUPO = 5;
+/** Tempo sem digitar antes de perguntar ao servidor. */
+const ESPERA = 200;
 
-/** Busca do topo. Só procura no que o cargo pode ver: as listas são as mesmas das telas. */
+/** Busca do topo. Quem procura é o servidor, só no que a pessoa pode ver. */
 @Component({
   selector: 'cca-busca-geral',
   imports: [Icone, MatAutocompleteModule, MatButtonModule, TranslocoDirective],
@@ -58,15 +55,14 @@ const POR_GRUPO = 5;
           [value]="termo()"
           [matAutocomplete]="lista"
           [matAutocompleteConnectedTo]="origem"
-          (focus)="carregar()"
-          (input)="termo.set(campo.value)"
+          (input)="digitar(campo.value)"
         />
         <button
           mat-icon-button
           type="button"
           class="fechar"
           [attr.aria-label]="t('busca_geral.fechar')"
-          (click)="aberta.set(false); termo.set('')"
+          (click)="aberta.set(false); digitar('')"
         >
           <cca-icone [desenho]="icones.fechar" />
         </button>
@@ -87,7 +83,7 @@ const POR_GRUPO = 5;
             }
           </mat-optgroup>
         }
-        @if (dados() && procura() && !achados().length) {
+        @if (nada()) {
           <mat-option disabled>{{ t('busca_geral.nada', { termo: termo() }) }}</mat-option>
         }
       </mat-autocomplete>
@@ -167,39 +163,26 @@ const POR_GRUPO = 5;
   `,
 })
 export class BuscaGeral {
-  private readonly sessao = inject(SessaoService);
+  private readonly http = inject(HttpClient);
   private readonly avisos = inject(AvisosService);
   private readonly router = inject(Router);
-  private readonly alunos = inject(AlunosService);
-  private readonly turmas = inject(TurmasService);
-  private readonly comunicados = inject(ComunicadosService);
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
   private readonly painel = viewChild.required(MatAutocompleteTrigger);
 
   protected readonly icones = { lupa: mdiMagnify, fechar: mdiClose };
   protected readonly aberta = signal(false);
   protected readonly termo = signal('');
-  protected readonly dados = signal<Grupo[] | null>(null);
-  protected readonly procura = computed(() => {
-    const t = simplificar(this.termo()).trim();
-    return t.length > 1 ? t : '';
-  });
-  protected readonly achados = computed(() => {
-    const termo = this.procura();
-    if (!termo) return [];
-    const grupos = this.dados() ?? [];
-    // Todos os grupos juntos: um nome achado em um deles dispensa os outros campos nos demais.
-    const achados = buscar(
-      grupos.flatMap((g) => g.itens),
-      termo,
-      (a) => a.texto,
-      (a) => [a.detalhe, ...(a.palavras ?? [])],
-    );
-    return grupos
-      .map((g) => ({ ...g, itens: achados.filter((a) => g.itens.includes(a)).slice(0, POR_GRUPO) }))
-      .filter((g) => g.itens.length);
-  });
+  /** O que o servidor respondeu ao último termo; nulo enquanto não houver resposta. */
+  private readonly resposta = signal<GrupoAchado[] | null>(null);
+  protected readonly achados = computed(() => this.resposta() ?? []);
+  protected readonly nada = computed(() => this.resposta()?.length === 0);
+  private espera?: ReturnType<typeof setTimeout>;
+  private pedido = 0;
   protected readonly vazio = () => '';
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.espera));
+  }
 
   protected abrir(): void {
     this.aberta.set(true);
@@ -207,43 +190,31 @@ export class BuscaGeral {
     setTimeout(() => this.campo().nativeElement.focus());
   }
 
-  /** Lê de novo a cada uso, para achar o que acabou de ser cadastrado. */
-  protected async carregar(): Promise<void> {
-    const se = <T>(p: string, ler: () => Promise<T[]>) =>
-      this.sessao.pode(p) ? ler() : Promise.resolve([]);
+  /** Espera a pessoa parar de digitar. Só a resposta do último termo aparece. */
+  protected digitar(termo: string): void {
+    this.termo.set(termo);
+    clearTimeout(this.espera);
+    const este = ++this.pedido;
+    if (simplificar(termo).trim().length < 2) {
+      this.resposta.set(null);
+      return;
+    }
+    this.espera = setTimeout(() => void this.procurar(termo, este), ESPERA);
+  }
+
+  /** O termo vai no corpo: costuma ser nome de aluno, e endereços ficam em registros. */
+  private async procurar(termo: string, este: number): Promise<void> {
     try {
-      const [alunos, turmas, comunicados] = await Promise.all([
-        se('alunos:ver', this.alunos.listar),
-        se('turmas:ver', this.turmas.listar),
-        se('comunicados:ver', this.comunicados.listar),
-      ]);
-      this.dados.set([
-        {
-          id: 'alunos',
-          itens: alunos.map((a) => ({ texto: a.nome, detalhe: a.codigo, rota: ['/alunos', a.id] })),
-        },
-        {
-          id: 'turmas',
-          itens: turmas.map((x) => ({ texto: x.nome, detalhe: x.livro, rota: ['/turmas', x.id] })),
-        },
-        {
-          id: 'comunicados',
-          itens: comunicados.map((c) => ({
-            texto: c.titulo,
-            detalhe: c.por,
-            palavras: palavras(c.titulo),
-            rota: ['/comunicados', c.id],
-          })),
-        },
-      ]);
+      const r = await firstValueFrom(this.http.post<GrupoAchado[]>('/api/busca', { termo }));
+      if (este === this.pedido) this.resposta.set(r);
     } catch (e) {
-      this.avisos.erro(e);
+      if (este === this.pedido) this.avisos.erro(e);
     }
   }
 
   protected ir({ option }: MatAutocompleteSelectedEvent): void {
     const { rota } = option.value as Achado;
-    this.termo.set('');
+    this.digitar('');
     this.aberta.set(false);
     this.painel().closePanel();
     void this.router.navigate(rota);

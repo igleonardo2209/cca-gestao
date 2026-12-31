@@ -133,6 +133,7 @@ public class Calendario implements DonoDeAnexos {
   public Visto criar(Evento.Dados d, List<Long> anexoIds, UsuarioAtual quem) {
     Evento e = eventos.saveAndFlush(new Evento(conferir(d, Set.of()), quem.nome()));
     anexos.ligar(e.registro(), anexoIds, quem);
+    avisos.haNovidade();
     return visto(e, visiveis(quem));
   }
 
@@ -148,6 +149,7 @@ public class Calendario implements DonoDeAnexos {
           Auditoria.Acao.ALTEROU,
           e.registro(),
           List.of(new CampoAuditado("turmaIds", nomes(antes), nomes(d.turmaIds()), null)));
+    avisos.haNovidade();
     return visto(e, visiveis);
   }
 
@@ -156,6 +158,7 @@ public class Calendario implements DonoDeAnexos {
     e.excluir(quem.nome());
     eventos.flush();
     avisos.retirar(EventosProximos.chave(id));
+    avisos.haNovidade();
     auditoria.registrar(Auditoria.Acao.EXCLUIU, e.registro(), List.of());
   }
 

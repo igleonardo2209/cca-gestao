@@ -1,7 +1,7 @@
 const { abrir, espera, Key, By } = require('./base.cjs');
 const fs = require('fs');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const U = 'http://127.0.0.1:4400';
+const U = process.env.BASE ?? 'http://127.0.0.1:4400';
 // Procura pelo nome acessível, como um leitor de tela faria. Só o que está visível.
 const ACHAR = `const [tipo,nome,raiz,n]=arguments;const S={botao:'button,[role=button]',link:'a[href]',titulo:'h1,h2,h3',campo:'input,select,textarea',grupo:'fieldset,[role=group]',texto:'*',linha:'tbody tr',item:'li',opcao:'[role=option]'};
 const re=nome instanceof Object?new RegExp(nome.re):null;const bate=t=>{t=(t||'').replace(/\\s+/g,' ').trim();return re?re.test(t):t.replace(/\\s*\\*$/,'')===nome};
