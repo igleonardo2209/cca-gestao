@@ -52,11 +52,43 @@ class ConfiguracoesTest extends ComTurma {
     for (Cargo c : List.of(Cargo.SECRETARIA, Cargo.COORDENACAO, Cargo.PROFESSOR, Cargo.PAINEL)) {
       Cliente x = como(c);
       assertThat(x.get(ROTA).status()).isEqualTo(403);
-      for (String s : List.of("instituicao", "documentos", "regras", "seguranca"))
+      for (String s : List.of("instituicao", "documentos", "regras", "seguranca", "contrato"))
         assertThat(x.pedir("PUT", ROTA + "/" + s, pagina().path(s)).status()).isEqualTo(403);
     }
     assertThat(contar("configuracao")).isZero();
     assertThat(d.pedir("PUT", ROTA + "/inventada", Map.of()).status()).isEqualTo(404);
+  }
+
+  /** O texto inicial é o mesmo arquivo que contrato.spec.ts confere com a tela. */
+  @Test
+  void aDirecaoMudaOTextoEAMensalidadeDoContrato() {
+    ObjectNode c = (ObjectNode) pagina().path("contrato");
+    assertThat(c.path("modelos").valueStream().map(m -> m.at("/condicoes/parcela").asInt()))
+        .containsExactly(19990, 17990);
+    assertThat(codigo(gravar("contrato", "texto", "Oi [Alunno] e [Outro]")))
+        .isEqualTo("campo_desconhecido");
+    assertThat(codigo(gravar("contrato", "quadro", " "))).isEqualTo("dados_invalidos");
+    assertThat(codigo(gravar("contrato", "modelos", List.of()))).isEqualTo("dados_invalidos");
+    assertThat(pagina().path("historico").path("contrato")).isEmpty();
+
+    ((ObjectNode) c.at("/modelos/1/condicoes")).put("parcela", 18990);
+    c.put("texto", "Olá, [Aluno]!");
+    Resposta r = d.pedir("PUT", ROTA + "/contrato", c);
+    assertThat(codigo(r)).isEqualTo("aceitou");
+    assertThat(r.corpo().path("contrato")).isEqualTo(c);
+    JsonNode h = r.corpo().path("historico").path("contrato").get(0).path("mudancas");
+    assertThat(h).hasSize(2);
+    assertThat(h.at("/0/campo").asString()).isEqualTo("contrato.texto");
+    assertThat(h.at("/0/trocado").asBoolean()).isTrue();
+    assertThat(h.at("/1/campo").asString()).isEqualTo("contrato.parcela");
+    assertThat(h.at("/1/nome").asString()).startsWith("Contrato 2");
+    assertThat(h.at("/1/de").asString()).isEqualTo("R$ 179,90");
+    assertThat(h.at("/1/para").asString()).isEqualTo("R$ 189,90");
+    // Uma coleção em dois modelos teria duas mensalidades.
+    ((tools.jackson.databind.node.ArrayNode) c.at("/modelos/1/colecoes")).add(" interchange ");
+    assertThat(codigo(d.pedir("PUT", ROTA + "/contrato", c))).isEqualTo("dados_invalidos");
+    ((ObjectNode) c.at("/modelos/1/condicoes")).put("parcela", 0);
+    assertThat(codigo(d.pedir("PUT", ROTA + "/contrato", c))).isEqualTo("dados_invalidos");
   }
 
   @Test

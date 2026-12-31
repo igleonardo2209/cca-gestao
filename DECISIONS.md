@@ -788,7 +788,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - O certificado aponta para o resultado do livro. Se o livro for reaberto ou o resultado mudar, aparece como sem validade; confirmado de novo com aprovação, volta a valer.
 - Quem emite documentos vê, no histórico, todos os livros e boletins do aluno, mesmo sem outra permissão de notas. As alterações de nota não saem no papel.
 - Emitir fica na auditoria e no histórico do aluno. A prévia conta como consulta ao aluno, porque mostra o CPF; abrir um documento emitido por outra pessoa também fica registrado.
-- **Falta ligar:** texto e valores do contrato, com o módulo de matrículas; dias de eventos do dashboard, com o dele. O prazo de guarda e a limpeza dos documentos do aluno anonimizado entraram com a LGPD (D108).
+- O texto e os valores do contrato entraram com as matrículas (D110). **Falta ligar:** dias de eventos do dashboard, com o dele. O prazo de guarda e a limpeza dos documentos do aluno anonimizado entraram com a LGPD (D108).
 
 ### D105 — Relatórios no servidor
 - Os 16 relatórios usam as mesmas contas das telas de notas, frequência, planejamento e turmas. Nenhuma regra foi escrita de novo no módulo de relatórios.
@@ -821,7 +821,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - A autorização de uso de imagem entrou junto: retirar apaga a foto na hora e impede outra até nova autorização (D41 e LGPD).
 - O mural mostra só quem está ativo, sem dado de contato. O professor vê a equipe e os alunos dele.
 - As imagens anexadas em eventos e comunicados são guardadas como vieram, sem regravar: podem trazer o local da foto. Só as de perfil são limpas.
-- **Falta ligar:** PDFs de livros e provas (com o gerador), anexos dos contratos (com as matrículas), fotos na TV (com os painéis) e a cópia de segurança da pasta (Fase 9). A anonimização já apaga a foto (D108).
+- **Falta ligar:** PDFs de livros e provas (com o gerador), fotos na TV (com os painéis) e a cópia de segurança da pasta (Fase 9). A anonimização já apaga a foto (D108).
 
 ### D108 — LGPD no servidor
 - Valem as regras de D46: só a direção, prazo de 15 dias, resposta obrigatória, pedido concluído uma vez só.
@@ -834,7 +834,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Cada módulo entrega e limpa a própria parte (`DadosPessoais`). Um teste para quando aparece tabela nova ligada a aluno, até alguém tratar dela.
 - **Não é varrido:** texto livre em comunicados, eventos, planos, observações de aula, motivo de correção e resposta de pedido, e nome de arquivo anexado. Precisa de conferência.
 - **Backups** antigos ainda têm os dados até vencerem (90 dias). Se um deles for restaurado, a anonimização feita depois dele precisa ser refeita: o comando de restauração lista quem (D109).
-- **Falta ligar:** contratos, pedidos de livro, Champions, Conversation Club, Thematic Class e solicitações, cada um com o próprio módulo.
+- Os contratos entraram com as matrículas (D110). **Falta ligar:** pedidos de livro, Champions, Conversation Club, Thematic Class e solicitações, cada um com o próprio módulo.
 
 ### D109 — Backups no servidor
 - Cada cópia leva o **banco e os arquivos** (anexos e fotos) do mesmo instante, com o sistema em uso.
@@ -854,3 +854,15 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - **Limpeza:** cópia de mais de 90 dias sai, e com ela os anexos que só ela usava. Só acontece depois de uma cópia nova dar certo. A que tem restauração pedida fica.
 - **Pedido de restauração** na tela: motivo, senha e a palavra RESTAURAR, um por vez, e pode ser cancelado (D46).
 - **Falta (Fase 9):** levar a cópia para outra conta, fora do servidor. Até lá ela fica na mesma máquina, e perder a máquina é perder as duas.
+- O nome da cópia leva data, hora e milésimos. Só com os segundos, duas cópias seguidas empatavam e a "mais nova" saía por sorteio; apareceu em um teste, em 31/12/2026.
+
+### D110 — Matrículas e contratos no servidor
+- Valem as regras do D68, conferidas pelo servidor. O texto inicial e os dois modelos são um arquivo só (`contrato-inicial.json`), que os testes das telas comparam com o delas.
+- **O contrato emitido não muda nem pelo banco:** a aplicação só tem permissão para gravar a situação, a data da assinatura e o motivo do cancelamento. Não pode apagar.
+- A mensalidade é sempre a do modelo do livro. Outro valor na chamada é ignorado.
+- Duas pessoas emitindo ao mesmo tempo: uma consegue e a outra recebe o aviso de contrato repetido. O banco também impede dois válidos para o mesmo aluno, idioma e ano.
+- Abrir o formulário, a prévia, o contrato ou a cópia assinada fica na auditoria, porque mostram CPF e endereço. A lista de contratos não os mostra.
+- A cópia assinada só abre para quem vê contratos.
+- LGPD: a cópia dos dados traz os contratos do aluno e os que o responsável assinou. A anonimização apaga a cópia assinada, o texto e os dados da pessoa; ficam número, datas e valores. O contrato que um responsável anonimizado assinou também é limpo.
+- **Número com vírgula em campo de número inteiro é recusado em todo o servidor.** Antes, 10,5 virava 10 sem aviso.
+- **Falta ligar:** pedidos de livro, com o módulo deles. A lista mostra os 500 contratos mais recentes; a paginação entra na Fase 7.

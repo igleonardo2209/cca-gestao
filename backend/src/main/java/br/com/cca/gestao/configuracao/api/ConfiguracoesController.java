@@ -2,6 +2,7 @@ package br.com.cca.gestao.configuracao.api;
 
 import br.com.cca.gestao.compartilhado.seguranca.Exige;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
+import br.com.cca.gestao.configuracao.aplicacao.ContratoDaEscola;
 import br.com.cca.gestao.configuracao.aplicacao.EdicaoDeConfiguracoes;
 import br.com.cca.gestao.configuracao.aplicacao.EdicaoDeConfiguracoes.Pagina;
 import br.com.cca.gestao.configuracao.aplicacao.IdiomasDaEscola;
@@ -74,5 +75,12 @@ class ConfiguracoesController {
     return edicao.gravar(
         l.stream().map(i -> new IdiomasDaEscola.Ensinado(i.nome, i.niveis, i.ativo)).toList(),
         quem);
+  }
+
+  @Exige(VER)
+  @PutMapping("/contrato")
+  Pagina contrato(
+      @AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody ContratoDaEscola d) {
+    return edicao.gravar(d, quem);
   }
 }

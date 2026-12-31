@@ -313,7 +313,7 @@ Cobre entrada, bloqueio com tentativas simultâneas, sessões, duas etapas (exem
 
 Roda em três processos, cada um com o próprio banco, em pouco mais de um minuto.
 
-Em 31/12/2026, 535 testes das regras das telas e 309 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
+Em 31/12/2026, 536 testes das regras das telas e 325 do servidor passaram, sem falha. Inclui livros e avaliações iguais aos das telas, equipe, ausências, conta da TV, alerta de muitas fichas abertas, alunos, cadastros simultâneos, responsáveis, anotações e planilhas. Também turmas, conflitos, última vaga disputada ao mesmo tempo, substituto que só vê a turma no período, ficha reduzida do professor e importação de mil alunos (cerca de 6 segundos para gravar no ambiente de testes), chamada, correções, tarefa e reposições; eventos, feriados e recessos, planos de aula (inclusive gravados ao mesmo tempo), páginas e meta do livro.
 
 Notas e fechamento: os pontos e o mínimo dos 20 livros contra a tabela da escola, unidade por unidade no Espacio Joven; limites de 59,99 e 60 e de 15,99 e 16; recuperação menor, maior e desfeita; critério sem nota; nota pelas tarefas; transferência no meio do livro; entrada atrasada; três pessoas na mesma nota ao mesmo tempo; acesso à turma de outro professor; etapas por cargo; reprovado, turma inteira reprovada, último livro e correção depois de confirmado.
 
@@ -326,6 +326,8 @@ Relatórios: colunas, tipos e permissões dos 16 iguais aos das telas, conferido
 Dashboard e busca: riscos iguais aos do relatório; mês passado refeito pelo histórico; médias, frequência e aprovação por período e filtro; professor só com as turmas dele; aniversário sem o ano; partes vazias sem permissão; escolhas de cada pessoa; busca pelo começo do nome.
 
 Arquivos: programa disfarçado, macro, pacote que cresce demais, vírus, antivírus fora do ar, arquivo mexido no disco, limite de envios, anexo só para quem vê o registro, foto sem dados escondidos, autorização de imagem e mural.
+
+Matrículas e contratos: texto e modelos iguais aos das telas; conta dos valores; mensalidade do modelo mesmo com outro valor na chamada; menor sem responsável e CPF inválido; três emissões ao mesmo tempo; número que não se repete depois de cancelar; contrato que a aplicação não consegue reescrever nem apagar; período de rematrícula; cópia assinada fechada para o professor; exportação e anonimização do aluno e do responsável.
 
 LGPD: prazo e conclusão dos pedidos, só a direção, cópia sem dados de outra pessoa, senha errada contando para o bloqueio. Depois de anonimizar, o teste procura no banco inteiro o nome atual, o antigo, CPF, telefone e textos do aluno, e confere que notas e dados dos outros ficaram.
 

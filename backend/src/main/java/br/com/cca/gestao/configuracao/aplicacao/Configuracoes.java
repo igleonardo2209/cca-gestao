@@ -1,8 +1,11 @@
 package br.com.cca.gestao.configuracao.aplicacao;
 
 import br.com.cca.gestao.configuracao.infra.ConfiguracaoNoBanco;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 /** Valores que a escola altera nas telas. Sem registro no banco, vale o padrão. */
@@ -42,8 +45,14 @@ public class Configuracoes {
 
   private final ConfiguracaoNoBanco banco;
 
-  Configuracoes(ConfiguracaoNoBanco banco) {
+  /** O contrato que a escola enviou, sem mudar as cláusulas. A tela confere o mesmo arquivo. */
+  private final ContratoDaEscola contratoInicial;
+
+  Configuracoes(ConfiguracaoNoBanco banco, JsonMapper json) throws IOException {
     this.banco = banco;
+    try (InputStream i = getClass().getResourceAsStream("/contrato-inicial.json")) {
+      this.contratoInicial = json.readValue(i, ContratoDaEscola.class);
+    }
   }
 
   public Seguranca seguranca() {
@@ -73,6 +82,10 @@ public class Configuracoes {
 
   public Instituicao instituicao() {
     return banco.ler("instituicao", Instituicao.class).orElse(Instituicao.INICIAL);
+  }
+
+  public ContratoDaEscola contrato() {
+    return banco.ler("contrato", ContratoDaEscola.class).orElse(contratoInicial);
   }
 
   Impressos impressos() {

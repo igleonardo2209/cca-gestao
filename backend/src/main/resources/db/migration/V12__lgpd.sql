@@ -43,6 +43,16 @@ BEGIN
       FROM jsonb_array_elements(campos) WITH ORDINALITY AS x (c, n))
     WHERE pessoa_tipo = tipo AND pessoa_id = pessoa AND campos <> '[]';
   PERFORM set_config('cca.esquecendo', '', true);
+  -- Do contrato (V14) ficam o número, as datas e os valores.
+  UPDATE contrato c SET motivo = '', quadro = '', texto = '',
+      pessoa = c.pessoa || jsonb_build_object('nome', 'Anonimizado', 'genero', '', 'cpf', '', 'rg', '',
+        'orgao', '', 'estadoCivil', 'OUTRO', 'profissao', '', 'endereco', '', 'bairro', '',
+        'cep', '', 'cidade', '', 'residencial', '', 'celular', '', 'referencia1', '',
+        'referencia2', '', 'nascimento', left(c.pessoa->>'nascimento', 4) || '-01-01',
+        'responsavel', CASE WHEN c.pessoa->>'responsavel' = '' THEN '' ELSE 'Anonimizado' END,
+        'responsavelCpf', '', 'responsavelRg', '')
+    WHERE CASE esquecer_pessoa.tipo WHEN 'alunos' THEN c.aluno_id ELSE c.responsavel_id END
+      = esquecer_pessoa.pessoa;
   IF tipo = 'alunos' THEN
     UPDATE documento SET
       aluno = aluno || jsonb_build_object('nome', 'Anonimizado', 'cpf', '',

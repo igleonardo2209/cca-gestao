@@ -140,13 +140,13 @@ class RotinaTest extends ComServidor {
     String some = anexo();
     d.pedir("POST", "/api/backups", null);
     long velha = ultimo();
-    String nomeVelha = envelhecer(velha, "cca-20250105-030000-aaaa.bkp");
+    String nomeVelha = envelhecer(velha, "cca-20250105-030000000-aaaa.bkp");
     d.pedir("POST", "/api/backups", null);
     long pedida = ultimo();
-    String nomePedida = envelhecer(pedida, "cca-20250106-030000-aaaa.bkp");
+    String nomePedida = envelhecer(pedida, "cca-20250106-030000000-aaaa.bkp");
     // Sem registro no banco: acontece depois de uma restauração.
     Path pasta = Banco.BACKUPS.resolve("banco");
-    Files.copy(pasta.resolve(nomeVelha), pasta.resolve("cca-20250107-030000-aaaa.bkp"));
+    Files.copy(pasta.resolve(nomeVelha), pasta.resolve("cca-20250107-030000000-aaaa.bkp"));
     Files.write(pasta.resolve(nomeVelha + ".parcial"), new byte[1]);
 
     var r = d.pedir("POST", "/api/backups/" + pedida + "/restauracao", pedido("Erro", "RESTAURAR"));

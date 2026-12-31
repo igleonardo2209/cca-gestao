@@ -103,15 +103,18 @@ public class Anexos {
   }
 
   /** Fora do alcance da pessoa é o mesmo que não existir. */
-  @Transactional(readOnly = true)
+  @Transactional
   public Aberto abrir(long id, UsuarioAtual quem) {
     Guardado a = arquivos.achar(id).orElseThrow(Falha::naoEncontrado);
-    boolean pode =
-        a.solto()
-            ? a.usuarioId() == quem.id()
-            : donos.stream()
-                .anyMatch(d -> d.tipo().equals(a.donoTipo()) && d.abre(a.donoId(), quem));
-    if (!pode) throw Falha.naoEncontrado();
+    if (a.solto()) {
+      if (a.usuarioId() != quem.id()) throw Falha.naoEncontrado();
+    } else {
+      donos.stream()
+          .filter(d -> d.tipo().equals(a.donoTipo()) && d.abre(a.donoId(), quem))
+          .findFirst()
+          .orElseThrow(Falha::naoEncontrado)
+          .aberto(a.donoId());
+    }
     return new Aberto(a.nome(), armazem.ler(a.chave()).orElseThrow(Falha::naoEncontrado));
   }
 
@@ -154,6 +157,12 @@ public class Anexos {
         Auditoria.Acao.ALTEROU,
         registro,
         List.of(new CampoAuditado("anexoIds", nomes(antes), nomes(depois), null)));
+  }
+
+  /** Sai na hora, sem o dia de espera: é para dado pessoal que precisa sumir. */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void apagarDe(String tipo, Collection<Long> registros) {
+    arquivos.apagarDe(tipo, registros).forEach(armazem::apagar);
   }
 
   /** O que foi enviado e não ficou em nenhum registro sai depois de um dia. */

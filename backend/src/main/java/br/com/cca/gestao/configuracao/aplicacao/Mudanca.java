@@ -19,6 +19,7 @@ public record Mudanca(
     Object de,
     Object para) {
   private static final String PARTE = "configuracoes.";
+  private static final String CONTRATO = "contrato.";
 
   public static Mudanca de(String campo, Object de, Object para) {
     return new Mudanca(PARTE + campo, null, null, null, de, para);
@@ -30,6 +31,17 @@ public record Mudanca(
 
   public static Mudanca chamada(String campo, String nome, Object de, Object para) {
     return new Mudanca(PARTE + campo, null, nome, null, de, para);
+  }
+
+  /**
+   * @param modelo {@code null} no que vale para todos
+   */
+  static Mudanca doContrato(String campo, String modelo, Object de, Object para) {
+    return new Mudanca(CONTRATO + campo, null, modelo, null, de, para);
+  }
+
+  static Mudanca trocadoNoContrato(String campo) {
+    return new Mudanca(CONTRATO + campo, null, null, true, null, "");
   }
 
   static Mudanca trocado(String campo) {
@@ -45,6 +57,6 @@ public record Mudanca(
   }
 
   String chave() {
-    return campo.substring(PARTE.length());
+    return campo.substring(campo.indexOf('.') + 1);
   }
 }

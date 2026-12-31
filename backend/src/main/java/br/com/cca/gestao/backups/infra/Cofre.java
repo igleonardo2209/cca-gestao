@@ -41,7 +41,7 @@ public class Cofre {
    */
   public record Copia(long tamanho, String hash) {}
 
-  private static final Pattern NOME = Pattern.compile("cca-[0-9]{8}-[0-9]{6}-[a-z2-9]{4}\\.bkp");
+  private static final Pattern NOME = Pattern.compile("cca-[0-9]{8}-[0-9]{9}-[a-z2-9]{4}\\.bkp");
   private static final Pattern CHAVE = Pattern.compile("[a-z2-9]{32}");
 
   private final Path pasta;

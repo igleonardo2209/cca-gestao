@@ -2,11 +2,14 @@ package br.com.cca.gestao.alunos.aplicacao;
 
 import br.com.cca.gestao.alunos.dominio.Aluno;
 import br.com.cca.gestao.alunos.infra.AlunoRepository;
+import br.com.cca.gestao.alunos.infra.ResponsavelRepository;
 import br.com.cca.gestao.catalogo.aplicacao.UsoDosIdiomas;
 import br.com.cca.gestao.catalogo.aplicacao.UsoDosLivros;
 import br.com.cca.gestao.compartilhado.valor.Datas;
+import br.com.cca.gestao.compartilhado.valor.Endereco;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,6 +40,33 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
    */
   public record ParaDocumento(Identidade identidade, boolean ativo, List<Long> livros) {}
 
+  public record Contato(long id, String nome, String telefone, Endereco endereco) {
+    @Override
+    public String toString() {
+      return "Contato[…]";
+    }
+  }
+
+  /**
+   * @param responsaveis o principal primeiro
+   */
+  public record ParaContrato(
+      long id,
+      String codigo,
+      String nome,
+      LocalDate nascimento,
+      String genero,
+      String cpf,
+      String telefone,
+      Endereco endereco,
+      boolean ativo,
+      List<Contato> responsaveis) {
+    @Override
+    public String toString() {
+      return "ParaContrato[…]";
+    }
+  }
+
   public record LivroDoAluno(long idiomaId, long livroId) {}
 
   /**
@@ -47,9 +77,11 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
       AlunoResumo aluno, String situacao, LocalDate entrada, List<LivroDoAluno> livros) {}
 
   private final AlunoRepository alunos;
+  private final ResponsavelRepository responsaveis;
 
-  CadastroDeAlunos(AlunoRepository alunos) {
+  CadastroDeAlunos(AlunoRepository alunos, ResponsavelRepository responsaveis) {
     this.alunos = alunos;
+    this.responsaveis = responsaveis;
   }
 
   public Map<Long, AlunoResumo> achar(Collection<Long> ids) {
@@ -79,6 +111,32 @@ public class CadastroDeAlunos implements UsoDosLivros, UsoDosIdiomas {
                   .filter(p -> p.situacao() == Aluno.SituacaoPercurso.EM_CURSO)
                   .map(Aluno.Percurso::livroId)
                   .toList());
+        });
+  }
+
+  /** Quem chama confere a permissão de ver os dados da família. */
+  public Optional<ParaContrato> paraContrato(long id) {
+    return alunos
+        .findById(id)
+        .map(a -> {
+          Aluno.Dados d = a.dados();
+          List<Contato> contatos =
+              d.responsaveis().stream()
+                  .sorted(Comparator.comparing(Aluno.Vinculo::principal).reversed())
+                  .map(v -> responsaveis.findById(v.responsavelId()).orElseThrow())
+                  .map(r -> new Contato(r.id(), r.nome(), r.telefone(), r.endereco()))
+                  .toList();
+          return new ParaContrato(
+              a.id(),
+              a.codigo(),
+              a.nome(),
+              d.nascimento(),
+              d.genero(),
+              d.cpf(),
+              d.telefone(),
+              d.endereco(),
+              a.situacao() == Aluno.Situacao.ATIVO,
+              contatos);
         });
   }
 

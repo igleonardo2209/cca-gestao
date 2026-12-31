@@ -404,6 +404,7 @@ class LgpdTest extends ComNotas {
             "observacao_boletim",
             "resultado",
             "documento",
+            "contrato",
             "autorizacao_imagem");
   }
 

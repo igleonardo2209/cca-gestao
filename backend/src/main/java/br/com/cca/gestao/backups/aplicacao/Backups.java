@@ -26,7 +26,7 @@ public class Backups {
   private static final Logger LOG = LoggerFactory.getLogger(Backups.class);
   private static final String CONCLUIDO = "CONCLUIDO";
   private static final DateTimeFormatter NOME =
-      DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(Datas.ZONA);
+      DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS").withZone(Datas.ZONA);
 
   public enum Tipo {
     DIARIO,
@@ -98,7 +98,7 @@ public class Backups {
 
   /** O dia da cópia, pelo nome: vale mesmo para a que o banco não conhece. */
   static Instant quando(String nome) {
-    return NOME.parse(nome.substring(4, 19), Instant::from);
+    return NOME.parse(nome.substring(4, 22), Instant::from);
   }
 
   /** Devolve se deu certo. */

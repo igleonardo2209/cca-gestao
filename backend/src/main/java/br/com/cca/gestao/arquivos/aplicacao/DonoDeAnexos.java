@@ -8,4 +8,7 @@ public interface DonoDeAnexos {
   String tipo();
 
   boolean abre(long registroId, UsuarioAtual quem);
+
+  /** Alguém abriu um anexo deste registro. Quem guarda dado sensível deixa rastro. */
+  default void aberto(long registroId) {}
 }

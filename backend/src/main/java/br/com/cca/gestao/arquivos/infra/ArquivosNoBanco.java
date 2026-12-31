@@ -102,6 +102,16 @@ public class ArquivosNoBanco {
         .update();
   }
 
+  public List<String> apagarDe(String tipo, Collection<Long> donos) {
+    if (donos.isEmpty()) return List.of();
+    return banco
+        .sql("DELETE FROM arquivo WHERE dono_tipo = :tipo AND dono_id IN (:donos) RETURNING chave")
+        .param("tipo", tipo)
+        .param("donos", donos)
+        .query(String.class)
+        .list();
+  }
+
   /** Devolve as chaves, para o conteúdo sair do disco. */
   public List<String> apagarSoltos() {
     return banco

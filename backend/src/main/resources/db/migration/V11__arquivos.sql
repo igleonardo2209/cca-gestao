@@ -4,7 +4,7 @@ CREATE TABLE arquivo (
   chave text NOT NULL UNIQUE,            -- nome sorteado do arquivo em disco
   nome text NOT NULL CHECK (nome <> ''), tamanho int NOT NULL CHECK (tamanho > 0),
   usuario_id bigint NOT NULL REFERENCES usuario, -- quem enviou
-  dono_tipo text CHECK (dono_tipo IN ('evento','comunicado')), dono_id bigint,
+  dono_tipo text CHECK (dono_tipo IN ('evento','comunicado','contrato')), dono_id bigint,
   solto_em timestamptz,                  -- desde quando nenhum registro usa; some depois de um dia
   CHECK ((dono_tipo IS NULL) = (dono_id IS NULL)),
   CHECK ((dono_id IS NULL) = (solto_em IS NOT NULL))

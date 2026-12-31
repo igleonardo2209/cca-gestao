@@ -80,7 +80,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Dashboard, aniversariantes, alunos em risco | `painel` | `painel.ts`. No servidor, o módulo `dashboard`: `Dashboard` monta a página, `Graficos` os gráficos e `Periodo` os intervalos |
 | Alunos, responsáveis, importação | `alunos` | `alunos.ts`, `planilha.ts` |
 | Observações do professor | `alunos/anotacoes.ts` | `anotacoes.ts` |
-| Matrículas e contratos | `matriculas` | `matriculas.ts` |
+| Matrículas e contratos | `matriculas` | `matriculas.ts`. No servidor, `RedatorDeContratos` confere e escreve, `Contratos` numera, assina e cancela, `Rematriculas` cuida do período. Texto e modelos: `configuracao/aplicacao/ContratoDaEscola` |
 | Professores e funcionários | `equipe` | `equipe.ts` |
 | Turmas e emojis | `turmas` | `turmas.ts`, `regras-turma.ts` |
 | Horários | `horarios` (`organizar.ts` monta semana, dia e professor) | `turmas.ts` |

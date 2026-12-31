@@ -1,6 +1,8 @@
 import contrato from '../../../backend/src/test/resources/permissoes-das-telas.json';
+import contratoDaEscola from '../../../backend/src/main/resources/contrato-inicial.json';
 import livros from '../../../backend/src/test/resources/livros-das-telas.json';
 import relatorios from '../../../backend/src/test/resources/relatorios-das-telas.json';
+import { contratoInicial } from '../app/features/matriculas/texto-contrato';
 import { Relatorio, RELATORIOS } from '../app/features/relatorios/modelos';
 import { PERMISSOES } from '../app/features/usuarios/modelos';
 import { responder } from './api-simulada';
@@ -28,6 +30,11 @@ describe('permissões iguais às do servidor', () => {
 it('livros e avaliações iguais aos do servidor', () => {
   const b = bancoDaEscola();
   expect(JSON.parse(JSON.stringify({ idiomas: b.idiomas, livros: b.livros }))).toEqual(livros);
+});
+
+/** O servidor começa com este arquivo: a cláusula não pode ficar diferente em um dos lados. */
+it('texto e modelos do contrato iguais aos do servidor', () => {
+  expect(contratoInicial()).toEqual(contratoDaEscola);
 });
 
 /** RelatoriosTest confere o mesmo arquivo com o que o servidor responde. */
