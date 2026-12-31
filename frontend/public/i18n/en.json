@@ -286,7 +286,8 @@
     "backup_em_andamento": "A backup is already running. Wait for it to finish.",
     "backup_falhou": "The backup was not completed. Try again; if it keeps failing, tell the technical owner.",
     "tela": "Something went wrong on this screen. Reload the page and try again. If it continues, tell the administrator.",
-    "falha_resolvida": "This failure was already marked as solved."
+    "falha_resolvida": "This failure was already marked as solved.",
+    "documento_sem_horas": "Course hours are missing: the student has no contract and the book collection is not in any contract template. The director can enter them when issuing."
   },
   "tabela": {
     "buscar": "Search",
@@ -1817,7 +1818,8 @@
     "so_proprias": "Only in classes the person teaches",
     "thematic:ver": "View Thematic Class",
     "thematic:marcar": "Set Thematic Class days, theme and units",
-    "solicitacoes:ver": "Make and follow requests"
+    "solicitacoes:ver": "Make and follow requests",
+    "documentos:corrigir": "Correct certificate details when issuing"
   },
   "historico": {
     "titulo": "Change history",
@@ -1963,7 +1965,16 @@
     "emitir_numerar": "Issue and number",
     "emitir_ajuda": "Check the preview below. Once issued, the document gets a number and no longer changes. The document text is always in Portuguese.",
     "periodo_invalido": "Check the dates: the start comes before the end, and the end is not after today.",
-    "pronto": "Document issued. Ready to print."
+    "pronto": "Document issued. Ready to print.",
+    "corrigir": "Certificate details",
+    "corrigir_ajuda": "Already filled in by the system. Change only what you need: it applies to this certificate and does not change the student record.",
+    "c_aluno": "Student name on the certificate",
+    "c_livro": "Book name",
+    "c_nivel": "Level (CEFR)",
+    "c_nivel_nome": "Level name on the certificate",
+    "c_horas": "Course hours",
+    "c_data": "Date",
+    "voltar_automatico": "Go back to the automatic details"
   },
   "fotos": {
     "titulo": "Profile photo",
@@ -2406,7 +2417,8 @@
     "c_primeiroDia": "Day of 1st payment",
     "c_removido": "Removed",
     "c_substitutoId": "Substitute",
-    "c_titularId": "Lead teacher"
+    "c_titularId": "Lead teacher",
+    "c_nivelNome": "Level name"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",

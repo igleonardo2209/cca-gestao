@@ -46,11 +46,17 @@ test('certificado em uma página; histórico com os boletins, uma página por an
   await page.goto('/alunos/2');
   await page.getByRole('link', { name: 'Emitir documento' }).click();
   await page.getByRole('radio', { name: /Certificado/ }).check();
-  await expect(folha(page).getByText(/has successfully completed the book/)).toBeVisible();
+  await expect(folha(page).getByText(/has successfully completed the/)).toBeVisible();
+  // Preenchido sozinho: nível do CEFR, horas do contrato, livro e data.
+  await expect(folha(page).getByText('Beginner Level', { exact: true })).toBeVisible();
+  await expect(folha(page).getByText('A1 (Interchange Intro)')).toBeVisible();
+  await expect(folha(page).getByText('Beginner Level - A1 English Course')).toBeVisible();
+  await expect(folha(page).locator('.horas')).toHaveText('100');
+  await expect(folha(page).getByText('10/12/2026')).toBeVisible();
+  await semProblemas(page);
   await page.getByRole('button', { name: 'Emitir e numerar' }).click();
   // O número só existe depois de emitir; o resto do texto já está na prévia.
   await expect(folha(page).getByText('No. 0001/2027')).toBeVisible();
-  await expect(folha(page).getByText(/on December 10, 2026/)).toBeVisible();
   await semProblemas(page);
   // O texto do documento continua em português com a tela em inglês.
   await page.getByRole('button', { name: 'Idioma', exact: true }).click();
@@ -142,5 +148,68 @@ test('certificado de resultado que mudou não pode ser impresso', async ({ page 
   await expect(page.getByRole('button', { name: /Imprimir/ })).toHaveCount(0);
   await page.goto('/documentos');
   await expect(page.getByText('Sem validade', { exact: true })).toBeVisible();
+  await semProblemas(page);
+});
+
+test('a direção corrige o certificado antes de emitir', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/documentos/novo?aluno=2');
+  await page.getByRole('radio', { name: /Certificado/ }).check();
+  await page.getByLabel('Nome do aluno no certificado').fill('Maria das Dores Exemplo de Souza');
+  await page.getByLabel('Nome do livro', { exact: true }).fill('Passages 1A');
+  // O nome do nível acompanha o nível.
+  await page.getByLabel('Nível (CEFR)').fill('B2.1');
+  await expect(page.getByLabel('Nome do nível no certificado')).toHaveValue('Upper Intermediate');
+  await page.getByLabel('Horas do curso').fill('');
+  const emitir = page.getByRole('button', { name: 'Emitir e numerar' });
+  await expect(emitir).toBeDisabled();
+  await page.getByLabel('Horas do curso').fill('60');
+  await page.getByLabel('Data', { exact: true }).fill('2027-03-11');
+  await expect(emitir).toBeDisabled();
+  await page.getByLabel('Data', { exact: true }).fill('2027-02-01');
+  await expect(folha(page).getByText('B2.1 (Passages 1A)')).toBeVisible();
+  await semProblemas(page);
+  await emitir.click();
+  await expect(folha(page).getByText('No. 0001/2027')).toBeVisible();
+  for (const x of ['Maria das Dores Exemplo de Souza', 'B2.1 (Passages 1A)', '60', '01/02/2027'])
+    await expect(folha(page).getByText(x, { exact: true })).toBeVisible();
+
+  // Voltar ao automático desfaz tudo de uma vez.
+  await page.goto('/documentos/novo?aluno=2');
+  await page.getByRole('radio', { name: /Certificado/ }).check();
+  await page.getByLabel('Horas do curso').fill('60');
+  await expect(folha(page).locator('.horas')).toHaveText('60');
+  await page.getByRole('button', { name: 'Voltar ao preenchimento automático' }).click();
+  await expect(folha(page).locator('.horas')).toHaveText('100');
+});
+
+test('a secretaria emite o certificado como o sistema preencheu', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/documentos/novo?aluno=2');
+  await page.getByRole('radio', { name: /Certificado/ }).check();
+  await expect(folha(page).getByText('A1 (Interchange Intro)')).toBeVisible();
+  await expect(page.getByLabel('Horas do curso')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Emitir e numerar' })).toBeEnabled();
+});
+
+test('o certificado de espanhol sai todo em espanhol', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    const r = b.resultados.find((x: { alunoId: number }) => x.alunoId === 2);
+    Object.assign(r, { idioma: 'Espanhol', livro: 'Espacio Joven A2.1', nivel: 'A2' });
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
+  await page.goto('/documentos/novo?aluno=2');
+  await page.getByRole('radio', { name: /Certificado/ }).check();
+  const f = folha(page);
+  await expect(f.getByRole('heading', { name: 'Certificado de aprovechamiento' })).toBeVisible();
+  await expect(f.getByText('Nivel Elemental', { exact: true })).toBeVisible();
+  await expect(f.getByText('Curso de Español, Nivel Elemental - A2')).toBeVisible();
+  await expect(f.getByText(/con un total de 100 horas lectivas/)).toBeVisible();
+  await expect(f.getByText('Dirección de la escuela')).toBeVisible();
+  expect(await f.innerText()).not.toMatch(/course|level|certify|hours|date\b/i);
+  await page.getByLabel('Nível (CEFR)').fill('B1.1');
+  await expect(page.getByLabel('Nome do nível no certificado')).toHaveValue('Intermedio');
   await semProblemas(page);
 });

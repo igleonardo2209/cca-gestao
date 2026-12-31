@@ -250,6 +250,7 @@ Pedido da escola em 28/12/2026. Substitui, na D29, o encerramento da turma no fe
 - Certificado cujo resultado foi reaberto ou mudou aparece como sem validade e não se imprime. O registro fica.
 - O texto é fixo em português, qualquer que seja o idioma da tela. O certificado é em inglês e segue o modelo impresso que a escola já entrega: papel deitado, cantos azul e vermelho, faixa com o livro.
 - Em 29/12/2026 a escola viu duas versões mais decoradas do certificado, uma em dourado e outra em azul e vermelho, e preferiu manter a atual. As duas não foram publicadas e ficam na branch `claude/certificado-decorado`.
+- O modelo do certificado mudou em 31/12/2026: vale o D132.
 - Assinatura sempre à mão, em espaço próprio. Nada de assinatura digitalizada.
 - Na demonstração, todo documento sai marcado como sem validade.
 - Até existir o servidor, o PDF sai pela impressão do navegador (D17).
@@ -595,7 +596,7 @@ Pedido da escola em 28/12/2026. As observações pedagógicas, antes adiadas, en
 - Paleta e elementos da tela de login, a pedido da escola: azul-marinho com brilho, águia ao fundo, faixas vermelha e branca, vermelho da logo com contorno branco e títulos em letra pesada, parecida com a da logo (Alfa Slab One, licença livre).
 - Endereço e horários enviados pela escola em 30/12/2026; a cidade vem do contrato. "Aberto agora" usa o horário de Brasília e não conhece feriados.
 - Cabeçalho escolhido depois de duas versões recusadas (cápsula transparente e barra branca): azul-marinho da página, logo grande no centro sobre o brilho da tela de login, faixas vermelha e branca em curva por baixo e o menu dividido dos dois lados. Ao rolar, logo e curva diminuem. Até 1300 px vira o botão Menu.
-- Nível de cada livro no site (`niveis.js`): Pippa and Pop Pre-A1; Guess What I Pre-A1 a A1, II e III A1; Global Changer Starter Pre-A1 a A1, I A1, II A2; Interchange Intro A1, 1 A2, 2 e 3 B1; Passages 1 B2, 2 C1; Espacio Joven pelo nome. Vem do catálogo da editora, que às vezes diverge entre páginas; Interchange 2 e 3 são sugestão. A escola precisa confirmar, e só depois os níveis entram no cadastro do sistema.
+- Nível de cada livro no site (`niveis.js`): Pippa and Pop Pre-A1; Guess What I Pre-A1 a A1, II e III A1; Global Changer Starter Pre-A1 a A1, I A1, II A2; Interchange Intro A1, 1 A2, 2 e 3 B1; Passages 1 B2, 2 C1; Espacio Joven pelo nome. Vem do catálogo da editora, que às vezes diverge entre páginas; Interchange 2 e 3 são sugestão. Entraram no cadastro do sistema em 31/12/2026, a pedido da escola (D132).
 - Seis frases do dia a dia: "How are you?", "Nice to meet you!", "See you tomorrow!", "¿Cómo estás?", "¡Mucho gusto!" e "¡Hasta mañana!". A própria escola vai gravar os áudios, em ritmo natural e lento; até lá ficam só escritas. A voz artificial do aparelho saiu porque soava robótica, e as gravações livres encontradas tinham som ruim ou frases pouco úteis.
 - Cada frase com gravação tem `som/nome.mp3` e `som/nome-lento.mp3`, e `data-som="nome"` faz aparecer os botões Natural e Lento. O lento é gravado devagar: esticar o som deixa a voz metálica. Quem gravar precisa autorizar o uso da voz no site.
 - WhatsApp e telefone já estão em `contato.js`. E-mail e Instagram foram informados em 30/12/2026 e entram junto com o domínio, porque revelam o nome dele (D81).
@@ -1053,3 +1054,14 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Ataque com envios de verdade (`frontend/ataque/adulterar.mjs`):** o ZAP inventa os dados e quase tudo é recusado na entrada. Este pega as gravações que as telas fazem no ensaio e adultera um campo por vez, com 27 valores. Reprova se der erro interno, se demorar como se o banco tivesse obedecido ou se a resposta mostrar detalhe interno.
 - **Achados, corrigidos na entrada para todas as rotas:** caractere impossível em texto (até na senha, sem ter entrado), parâmetro sem nome no endereço e envio de arquivo malformado viravam falha interna. Ninguém via dado de ninguém, mas dava para encher o administrador de avisos.
 - **Proteções do navegador (`frontend/integrado/cabecalhos.json`):** o que o servidor da Fase 9 vai mandar junto com as telas. O ensaio já roda com elas, e qualquer bloqueio reprova o teste. `style-src` aceita estilo embutido porque o Angular Material e os gráficos precisam; código embutido não é aceito em lugar nenhum.
+
+### D132 — Certificado no modelo da escola, preenchido sozinho
+
+- **Modelo:** o que a escola enviou em 31/12/2026. A arte foi redesenhada em vetor, porque a original é uma imagem pequena e sairia borrada no papel. O arquivo recebido tem nome de aluno e não entra no repositório.
+- **Nome, livro e data** vêm do resultado do livro concluído. **Nível** vem do CEFR do livro, com o nome dele por extenso (B2, Upper Intermediate).
+- **Horas:** do contrato do aluno no mesmo idioma: primeiro o do mesmo livro, depois o do mesmo ano. Contrato cancelado não conta. Sem contrato, valem as horas do modelo de contrato da coleção. Se nem isso houver, o certificado não é emitido até alguém informar.
+- **Correção:** permissão `documentos:corrigir`. Direção e Administrador sempre têm; a direção pode dar à secretaria. A correção vale só para aquele certificado, não muda a ficha do aluno, e a auditoria guarda o que era e o que ficou.
+- **Idioma:** o do curso. O de espanhol sai todo em espanhol, inclusive o nome do nível.
+- **Livros infantis com CEFR**, iguais aos do site: Pippa and Pop, Pre-A1; Guess What I, Pre-A1, II e III, A1; Global Changer Starter, Pre-A1, I, A1, II, A2. Onde a editora dá uma faixa (Pre-A1 a A1), vale o começo dela, para o certificado não atestar mais do que o livro garante. A direção muda o nível em Materiais didáticos.
+- Apagar os dados de uma pessoa (LGPD) apaga também o nome guardado no certificado.
+- **A confirmar com a escola:** o modelo recebido cita meio livro ("Passages 1A"). O sistema conclui o Passages 1 inteiro; para meio livro, a direção digita.

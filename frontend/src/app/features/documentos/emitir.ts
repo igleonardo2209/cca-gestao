@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { SessaoService } from '../../core/sessao.service';
 import { AvisosService } from '../../core/avisos.service';
 import { paraErroApi } from '../../core/erros';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
@@ -14,10 +15,13 @@ import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe, dataValida, hojeIso } from '../../shared/formatos';
 import { Celula, Coluna, Tabela } from '../../shared/tabela';
+import { CorrecaoCertificado } from './correcao-certificado';
 import { DocumentosService } from './documentos.service';
 import { FolhaDocumento } from './folha';
 import {
   AlunoParaDocumento,
+  Correcao,
+  Documento,
   OpcoesDocumento,
   PedidoDocumento,
   TipoDocumento,
@@ -30,6 +34,7 @@ import {
     CabecalhoPagina,
     Campo,
     Celula,
+    CorrecaoCertificado,
     DataLocalPipe,
     Estado,
     Etiqueta,
@@ -107,11 +112,18 @@ import {
               </select>
             </mat-form-field>
           }
+          @if (certificado(); as c) {
+            @if (podeCorrigir) {
+              <cca-correcao-certificado [certificado]="c" (correcao)="correcao.set($event)" />
+            } @else if (!c.horas) {
+              <p class="erro" role="status">{{ t('erros.documento_sem_horas') }}</p>
+            }
+          }
           <div class="acoes">
             <button
               mat-flat-button
               type="button"
-              [disabled]="emitindo() || !previa.hasValue()"
+              [disabled]="emitindo() || !folha() || !completo()"
               (click)="emitir()"
             >
               {{ t('documentos.emitir_numerar') }}
@@ -121,8 +133,8 @@ import {
         </section>
         @if (previa.error()) {
           <p class="cartao erro" role="alert">{{ erro() }}</p>
-        } @else if (previa.hasValue()) {
-          <cca-folha-documento [documento]="previa.value()" />
+        } @else if (folha(); as d) {
+          <cca-folha-documento [documento]="d" />
         } @else if (previa.isLoading()) {
           <cca-estado tipo="carregando" />
         } @else if (tipo() === 'FREQUENCIA') {
@@ -203,6 +215,32 @@ export class EmitirDocumento {
     params: () => this.pedido(),
     loader: ({ params }) => this.servico.previa(params),
   });
+  /** O certificado como o sistema preencheu. */
+  protected readonly certificado = computed(() => {
+    const c = this.previa.hasValue() ? this.previa.value().conteudo : null;
+    return c?.tipo === 'CONCLUSAO' ? c : null;
+  });
+  protected readonly podeCorrigir = inject(SessaoService).pode('documentos:corrigir');
+  /** O que a direção mudou. `undefined` com algum campo por acertar. */
+  protected readonly correcao = signal<Correcao | null | undefined>(null);
+  protected readonly completo = computed(() => {
+    const c = this.certificado();
+    if (!c) return true;
+    return this.podeCorrigir ? this.correcao() !== undefined : !!c.horas;
+  });
+  /** A prévia já com as correções. */
+  protected readonly folha = computed((): Documento | null => {
+    if (!this.previa.hasValue()) return null;
+    const d = this.previa.value();
+    const c = this.certificado();
+    const e = this.correcao();
+    if (!c || !e) return d;
+    const { nivel, nivelNome } = e;
+    return {
+      ...d,
+      conteudo: { ...c, ...e, nivel: nivel.trim() || null, nivelNome: nivelNome.trim() || null },
+    };
+  });
   protected readonly erro = computed(() => {
     const e = this.previa.error();
     const { codigo, dados } = paraErroApi(e).problema;
@@ -229,10 +267,14 @@ export class EmitirDocumento {
   }
   protected async emitir(): Promise<void> {
     const pedido = this.pedido();
-    if (!pedido || this.emitindo()) return;
+    if (!pedido || this.emitindo() || !this.completo()) return;
+    const correcao = this.certificado() && this.correcao();
     this.emitindo.set(true);
     try {
-      const d = await this.servico.emitir(pedido);
+      const d = await this.servico.emitir({
+        ...pedido,
+        ...(correcao && { certificado: correcao }),
+      });
       this.avisos.sucesso('documentos.pronto');
       await this.router.navigate(['/documentos', d.id], { replaceUrl: true });
     } catch (e) {

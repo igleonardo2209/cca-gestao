@@ -28,13 +28,19 @@ class Redator {
   private final AulasNosLivros aulas;
   private final HistoricoDoAluno historico;
   private final Catalogo catalogo;
+  private final Certificados certificados;
 
   Redator(
-      LivrosDasTurmas turmas, AulasNosLivros aulas, HistoricoDoAluno historico, Catalogo catalogo) {
+      LivrosDasTurmas turmas,
+      AulasNosLivros aulas,
+      HistoricoDoAluno historico,
+      Catalogo catalogo,
+      Certificados certificados) {
     this.turmas = turmas;
     this.aulas = aulas;
     this.historico = historico;
     this.catalogo = catalogo;
+    this.certificados = certificados;
   }
 
   Conteudo escrever(ParaDocumento a, Pedido p) {
@@ -47,11 +53,17 @@ class Redator {
       }
       case FREQUENCIA -> frequencia(id, p);
       case CONCLUSAO -> {
-        LivroTerminado r = concluido(id, p.livro());
-        yield new Conteudo.Conclusao(p.tipo(), r.idioma(), r.livro(), r.nivel(), r.em());
+        Conteudo.Conclusao c = certificado(a, p);
+        yield p.certificado() == null ? c : Certificados.corrigir(c, p.certificado());
       }
       case HISTORICO -> historico(a, p);
     };
+  }
+
+  /** Como o sistema preenche, sem as correções. */
+  Conteudo.Conclusao certificado(ParaDocumento a, Pedido p) {
+    long id = a.identidade().id();
+    return certificados.preencher(id, a.identidade().nome(), concluido(id, p.livro()));
   }
 
   List<NaTurma> matriculas(ParaDocumento a) {

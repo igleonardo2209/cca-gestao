@@ -294,6 +294,11 @@
     "dica": "Escolha o tipo e confira antes de emitir. Depois é só imprimir ou salvar em PDF.",
     "palavras": "matrícula frequência conclusão diploma"
   },
+  "corrigir_certificado": {
+    "pergunta": "Como corrigir o nome, o nível ou as horas de um certificado?",
+    "dica": "Os campos já vêm preenchidos: mude só o que precisar antes de emitir. Só a direção vê os campos, ou a secretaria, se a direção permitir.",
+    "palavras": "alterar editar data livro carga horária diploma errado"
+  },
   "lista_presenca": {
     "pergunta": "Como imprimir lista de presença, diário ou tabela de notas?",
     "dica": "Escolha o documento e a turma: o resto se preenche.",

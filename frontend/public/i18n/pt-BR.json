@@ -286,7 +286,8 @@
     "backup_em_andamento": "Já há um backup em andamento. Espere terminar.",
     "backup_falhou": "O backup não foi concluído. Tente de novo; se continuar, avise o responsável técnico.",
     "tela": "Algo deu errado nesta tela. Recarregue a página e tente de novo. Se continuar, avise o administrador.",
-    "falha_resolvida": "Esta falha já foi marcada como resolvida."
+    "falha_resolvida": "Esta falha já foi marcada como resolvida.",
+    "documento_sem_horas": "Faltam as horas do curso: o aluno não tem contrato e a coleção do livro não está em nenhum modelo de contrato. A direção pode informar ao emitir."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1817,7 +1818,8 @@
     "so_proprias": "Só nas turmas em que a pessoa dá aula",
     "thematic:ver": "Ver a Thematic Class",
     "thematic:marcar": "Definir os dias, o tema e as unidades da Thematic Class",
-    "solicitacoes:ver": "Fazer e acompanhar solicitações"
+    "solicitacoes:ver": "Fazer e acompanhar solicitações",
+    "documentos:corrigir": "Corrigir os dados do certificado ao emitir"
   },
   "historico": {
     "titulo": "Histórico de mudanças",
@@ -1963,7 +1965,16 @@
     "emitir_numerar": "Emitir e numerar",
     "emitir_ajuda": "Confira a prévia abaixo. Depois de emitido, o documento recebe um número e não muda mais.",
     "periodo_invalido": "Confira as datas: o início vem antes do fim, e o fim não passa de hoje.",
-    "pronto": "Documento emitido. Já pode imprimir."
+    "pronto": "Documento emitido. Já pode imprimir.",
+    "corrigir": "Dados do certificado",
+    "corrigir_ajuda": "Já vêm preenchidos pelo sistema. Mude só o que precisar: vale para este certificado e não altera a ficha do aluno.",
+    "c_aluno": "Nome do aluno no certificado",
+    "c_livro": "Nome do livro",
+    "c_nivel": "Nível (CEFR)",
+    "c_nivel_nome": "Nome do nível no certificado",
+    "c_horas": "Horas do curso",
+    "c_data": "Data",
+    "voltar_automatico": "Voltar ao preenchimento automático"
   },
   "fotos": {
     "titulo": "Foto de perfil",
@@ -2406,7 +2417,8 @@
     "c_primeiroDia": "Dia da 1ª mensalidade",
     "c_removido": "Removido",
     "c_substitutoId": "Substituto",
-    "c_titularId": "Titular"
+    "c_titularId": "Titular",
+    "c_nivelNome": "Nome do nível"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",

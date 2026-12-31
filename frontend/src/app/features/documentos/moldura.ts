@@ -4,26 +4,20 @@ import { paginaSemMargem } from '../../shared/pagina-sem-margem';
 import { Canto } from './canto';
 import { Documento } from './modelos';
 
-const TEXTOS = {
-  'pt-BR': { direcao: 'Direção', numero: 'Nº', previa: 'Prévia, sem número' },
-  'en-US': { direcao: 'Director', numero: 'No.', previa: 'Preview, not numbered' },
-};
-export type IdiomaFolha = keyof typeof TEXTOS;
-export const porExtenso = (d: string, idioma: IdiomaFolha) =>
-  new Date(`${d}T12:00:00`).toLocaleDateString(idioma, { dateStyle: 'long' });
+const porExtenso = (d: string) =>
+  new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { dateStyle: 'long' });
 
 /**
- * A folha de todos os documentos, no modelo impresso da escola: cantos azul e vermelho,
+ * A folha das declarações e do histórico, no modelo impresso da escola: cantos azul e vermelho,
  * logo no centro, título grande e faixa. O miolo de cada documento entra por dentro.
  * As medidas acompanham a largura da folha, então a prévia tem as proporções do papel.
  */
 @Component({
   selector: 'cca-moldura',
   imports: [Canto],
-  host: { '[class.deitada]': 'deitada()' },
   template: `
     @let d = documento();
-    <article class="folha" [lang]="idioma()" [class.compacto]="compacto()">
+    <article class="folha" lang="pt-BR" [class.compacto]="compacto()">
       <cca-canto class="canto cima" />
       <cca-canto class="canto baixo" />
       <div class="miolo">
@@ -46,21 +40,18 @@ export const porExtenso = (d: string, idioma: IdiomaFolha) =>
         <div class="bloco">
           <div class="fim">
             <div class="assinatura">
-              <strong>{{ d.assinatura.nome || textos().direcao }}</strong>
+              <strong>{{ d.assinatura.nome || 'Direção' }}</strong>
               @if (d.assinatura.nome && d.assinatura.cargo) {
-                <span lang="pt-BR">{{ d.assinatura.cargo }}</span>
+                <span>{{ d.assinatura.cargo }}</span>
               }
               <span>{{ d.escola.nome }}</span>
             </div>
             <div class="registro">
               <span>{{ d.cidade ? d.cidade + ', ' : '' }}{{ data() }}</span>
-              <span>{{ d.numero ? textos().numero + ' ' + d.numero : textos().previa }}</span>
-              @if (registro()) {
-                <span>{{ registro() }}</span>
-              }
+              <span>{{ d.numero ? 'Nº ' + d.numero : 'Prévia, sem número' }}</span>
             </div>
           </div>
-          <p class="escola" lang="pt-BR">
+          <p class="escola">
             @if (demonstracao) {
               <strong class="demo">Demonstração com dados fictícios. Sem validade.</strong>
             }
@@ -77,16 +68,11 @@ export class Moldura {
   readonly titulo = input.required<string>();
   readonly complemento = input.required<string>();
   readonly faixa = input.required<string>();
-  readonly idioma = input<IdiomaFolha>('pt-BR');
-  readonly deitada = input(false);
   /** O miolo é grande: o topo dá lugar a ele. */
   readonly apertada = input(false);
-  /** Linha a mais junto do número. */
-  readonly registro = input('');
 
   protected readonly demonstracao = ambiente.demonstracao;
-  protected readonly textos = computed(() => TEXTOS[this.idioma()]);
-  protected readonly data = computed(() => porExtenso(this.documento().data, this.idioma()));
+  protected readonly data = computed(() => porExtenso(this.documento().data));
   /** Só o que a escola marcou em Configurações > Documentos. O responsável já está na assinatura. */
   protected readonly escola = computed(() => {
     const { cabecalho, rodape, linhas } = this.documento().escola;
@@ -101,6 +87,6 @@ export class Moldura {
   );
 
   constructor() {
-    paginaSemMargem(() => this.deitada());
+    paginaSemMargem(() => false);
   }
 }

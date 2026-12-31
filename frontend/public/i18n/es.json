@@ -286,7 +286,8 @@
     "backup_em_andamento": "Ya hay una copia de seguridad en curso. Espera a que termine.",
     "backup_falhou": "La copia de seguridad no se completó. Inténtalo de nuevo; si continúa, avisa al responsable técnico.",
     "tela": "Algo salió mal en esta pantalla. Recargue la página e intente de nuevo. Si continúa, avise al administrador.",
-    "falha_resolvida": "Esta falla ya fue marcada como resuelta."
+    "falha_resolvida": "Esta falla ya fue marcada como resuelta.",
+    "documento_sem_horas": "Faltan las horas del curso: el alumno no tiene contrato y la colección del libro no está en ningún modelo de contrato. La dirección puede indicarlas al emitir."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1817,7 +1818,8 @@
     "so_proprias": "Solo en los grupos donde la persona da clases",
     "thematic:ver": "Ver la Thematic Class",
     "thematic:marcar": "Definir los días, el tema y las unidades de la Thematic Class",
-    "solicitacoes:ver": "Hacer y seguir solicitudes"
+    "solicitacoes:ver": "Hacer y seguir solicitudes",
+    "documentos:corrigir": "Corregir los datos del certificado al emitirlo"
   },
   "historico": {
     "titulo": "Historial de cambios",
@@ -1963,7 +1965,16 @@
     "emitir_numerar": "Emitir y numerar",
     "emitir_ajuda": "Revisa la vista previa abajo. Una vez emitido, el documento recibe un número y ya no cambia. El texto del documento va siempre en portugués.",
     "periodo_invalido": "Revisa las fechas: el inicio va antes del fin, y el fin no pasa de hoy.",
-    "pronto": "Documento emitido. Ya se puede imprimir."
+    "pronto": "Documento emitido. Ya se puede imprimir.",
+    "corrigir": "Datos del certificado",
+    "corrigir_ajuda": "Ya vienen completados por el sistema. Cambie solo lo necesario: vale para este certificado y no altera la ficha del alumno.",
+    "c_aluno": "Nombre del alumno en el certificado",
+    "c_livro": "Nombre del libro",
+    "c_nivel": "Nivel (CEFR)",
+    "c_nivel_nome": "Nombre del nivel en el certificado",
+    "c_horas": "Horas del curso",
+    "c_data": "Fecha",
+    "voltar_automatico": "Volver a los datos automáticos"
   },
   "fotos": {
     "titulo": "Foto de perfil",
@@ -2406,7 +2417,8 @@
     "c_primeiroDia": "Día de la 1.ª mensualidad",
     "c_removido": "Eliminado",
     "c_substitutoId": "Sustituto",
-    "c_titularId": "Titular"
+    "c_titularId": "Titular",
+    "c_nivelNome": "Nombre del nivel"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",

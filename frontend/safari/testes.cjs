@@ -979,6 +979,8 @@ T['documentos: declaração, certificado e histórico'] = async (f) => {
   await f.foto('documento-previa');
   await f.tocar('campo', /^Certificado/);
   await f.achar('texto', /has successfully completed/);
+  await f.achar('texto', 'A1 (Interchange Intro)');
+  await f.ok('correção do certificado');
   await f.tocar('botao', 'Emitir e numerar');
   await f.achar('texto', 'No. 0001/2027');
   await f.ok('certificado');

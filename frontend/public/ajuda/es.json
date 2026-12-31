@@ -294,6 +294,11 @@
     "dica": "Elija el tipo y revíselo antes de emitir. Después imprímalo o guárdelo en PDF.",
     "palavras": "declaración matrícula conclusión diploma"
   },
+  "corrigir_certificado": {
+    "pergunta": "¿Cómo corrijo el nombre, el nivel o las horas de un certificado?",
+    "dica": "Los datos ya vienen completados: cambie solo lo necesario antes de emitir. Solo la dirección ve esos campos, o la secretaría si la dirección lo permite.",
+    "palavras": "cambiar editar fecha libro carga horaria diploma"
+  },
   "lista_presenca": {
     "pergunta": "¿Cómo imprimo la lista de asistencia, el diario o la tabla de notas?",
     "dica": "Elija el documento y el grupo: el resto se completa solo.",

@@ -1,9 +1,12 @@
 import {
   AlunoParaDocumento,
+  Certificado,
   Conteudo,
+  Correcao,
   Documento,
   DocumentoResumo,
   LivroCursado,
+  nomeDoNivel,
   OpcoesDocumento,
   PedidoDocumento,
   TIPOS_DOCUMENTO,
@@ -14,6 +17,7 @@ import { papelDe } from './configuracoes';
 import type { AlunoGravado, Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { frequenciaNoPeriodo } from './frequencia';
+import { horasDoCurso } from './matriculas';
 import { boletinsDoAluno } from './notas';
 import { anotar } from './turmas';
 
@@ -65,6 +69,27 @@ const emCursoDe = (b: Banco, a: AlunoGravado): LivroCursado[] =>
       return { idioma: p.idioma, livro: nome, nivel };
     });
 
+function corrigir(c: Certificado, e: Correcao): Certificado {
+  const { horas, em } = e;
+  const [aluno, livro, nivel, nivelNome] = [e.aluno, e.livro, e.nivel, e.nivelNome].map((x) =>
+    x.trim(),
+  );
+  exigirValido(
+    aluno &&
+      aluno.length <= 120 &&
+      livro &&
+      livro.length <= 80 &&
+      nivel.length <= 10 &&
+      nivelNome.length <= 40 &&
+      Number.isInteger(horas) &&
+      horas >= 1 &&
+      horas <= 2000 &&
+      dataValida(em) &&
+      em <= hojeIso(),
+  );
+  return { ...c, aluno, livro, nivel: nivel || null, nivelNome: nivelNome || null, horas, em };
+}
+
 function montarConteudo(
   b: Banco,
   a: AlunoGravado,
@@ -91,7 +116,12 @@ function montarConteudo(
       const r = concluidosDe(b, a.id).find((x) => chaveDoResultado(x) === p.livro);
       if (!r) throw new Falha(409, 'documento_sem_conclusao');
       const { idioma, livro, nivel, em } = r;
-      return { tipo: p.tipo, idioma, livro, nivel, em: hojeIso(new Date(em)) };
+      const c: Certificado = {
+        ...{ tipo: p.tipo, aluno: a.nome, idioma, livro, nivel },
+        nivelNome: nomeDoNivel(nivel, idioma),
+        ...{ horas: horasDoCurso(b, a.id, r), em: hojeIso(new Date(em)) },
+      };
+      return p.certificado ? corrigir(c, p.certificado) : c;
     }
     case 'HISTORICO': {
       const boletins = boletinsDoAluno(b, a.id, u);
@@ -151,6 +181,8 @@ const abrir = (b: Banco, { resultado: _, ...d }: DocumentoGravado, valido: boole
 
 function emitir(b: Banco, p: PedidoDocumento, u: UsuarioSimulado): Documento {
   const d = montar(b, p, u);
+  if (d.conteudo.tipo === 'CONCLUSAO' && !d.conteudo.horas)
+    throw new Falha(409, 'documento_sem_horas');
   // A numeração recomeça a cada ano e nunca se repete.
   const ano = d.data.slice(0, 4);
   const ordem = b.documentos.filter((x) => x.data.startsWith(ano)).length + 1;
@@ -203,7 +235,8 @@ const resumir = (b: Banco, d: DocumentoGravado): DocumentoResumo => ({
   tipo: d.conteudo.tipo,
   aluno: d.aluno.nome,
   codigo: d.aluno.codigo,
-  livro: d.conteudo.tipo === 'CONCLUSAO' ? d.conteudo.livro : null,
+  // O livro cursado, mesmo que o certificado tenha saído com o nome corrigido.
+  livro: d.resultado?.split('-').slice(2).join('-') ?? null,
   data: d.data,
   por: d.por,
   valido: vale(b, d),
@@ -221,6 +254,7 @@ export function rotasDocumentos(
   const rota = /^\/api\/documentos(?:\/(previa|alunos|opcoes|\d+))?(?:\/(\d+))?$/.exec(url);
   if (!rota) return undefined;
   exigir('documentos:ver');
+  if ((corpo as PedidoDocumento | null)?.certificado) exigir('documentos:corrigir');
   const [, parte, id] = rota;
   switch (`${metodo} ${parte && /^\d/.test(parte) ? ':id' : (parte ?? '')}`) {
     case 'GET ':

@@ -80,6 +80,7 @@ public final class Permissoes {
           new Permissao("tv:editar", false, false, null, "tv:ver"),
           new Permissao("mural:ver", false, false, null, null),
           new Permissao("documentos:ver", false, true, null, null),
+          new Permissao("documentos:corrigir", false, true, SO_SECRETARIA, "documentos:ver"),
           new Permissao("gerador:ver", false, false, null, null),
           new Permissao("gerador:editar", false, false, null, "gerador:ver"),
           new Permissao("relatorios:ver", false, true, null, null),

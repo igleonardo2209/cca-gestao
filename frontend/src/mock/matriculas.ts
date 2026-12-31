@@ -59,6 +59,20 @@ const igual = (x: string, y: string) => x.trim().toLowerCase() === y.trim().toLo
 /** O modelo da coleção do livro. Coleção nova, sem modelo: vale o que a pessoa escolher. */
 const modeloDe = (b: Banco, colecao: string): ModeloContrato | undefined =>
   b.configuracao.contrato.modelos.find((m) => m.colecoes.some((x) => igual(x, colecao)));
+/** A carga horária que o certificado atesta: do contrato do aluno; sem ele, do modelo (D132). */
+export function horasDoCurso(
+  b: Banco,
+  alunoId: number,
+  r: { idioma: string; livro: string; ano: number },
+): number | null {
+  const l = b.contratos
+    .filter((c) => c.alunoId === alunoId && c.idioma === r.idioma && vale(c))
+    .reverse();
+  const c = l.find((x) => x.livro === r.livro) ?? l.find((x) => x.ano === r.ano);
+  const livro = b.livros.find((x) => x.idioma === r.idioma && x.nome === r.livro);
+  const modelo = livro && modeloDe(b, livro.colecao);
+  return (c ?? modelo)?.condicoes.cargaHoraria ?? null;
+}
 const contratoDoAno = (b: Banco, alunoId: number, idioma: string, ano: number) =>
   b.contratos.find((c) => c.alunoId === alunoId && c.idioma === idioma && c.ano === ano && vale(c));
 

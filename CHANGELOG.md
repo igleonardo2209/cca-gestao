@@ -2,6 +2,14 @@
 
 ## Não publicado
 
+### Certificado
+- Modelo novo, o que a escola enviou, já preenchido: nome, nível, livro, horas do contrato e data.
+- A direção pode corrigir esses dados antes de emitir. A mudança vale só para aquele certificado e fica na auditoria.
+- O certificado do curso de espanhol sai todo em espanhol.
+- Guess What, Global Changer e Pippa and Pop com o nível do CEFR.
+
+## Publicado em 31/12/2026 (`981ae61`)
+
 ### Falhas do sistema
 - Cartão no dashboard do Administrador, com os incidentes, os em andamento, os resolvidos e um gráfico de resolvidos por mês.
 - Um incidente pode ser colocado em andamento, e os outros administradores veem quem está cuidando.

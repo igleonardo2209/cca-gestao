@@ -7,6 +7,7 @@ import br.com.cca.gestao.alunos.aplicacao.CadastroDeAlunos.ParaEscolha;
 import br.com.cca.gestao.avaliacoes.aplicacao.HistoricoDoAluno.LivroTerminado;
 import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
 import br.com.cca.gestao.compartilhado.auditoria.Auditoria;
+import br.com.cca.gestao.compartilhado.auditoria.CampoAuditado;
 import br.com.cca.gestao.compartilhado.auditoria.Consultas;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.historico.Fila;
@@ -122,6 +123,7 @@ public class Documentos {
 
   /** Não numera nem guarda. Mostra o CPF, e por isso conta como consulta ao aluno. */
   public Documento previa(Pedido p, UsuarioAtual quem) {
+    conferirCorrecao(p, quem);
     ParaDocumento a = achar(p.alunoId());
     Conteudo c = redator.escrever(a, p);
     DaEscola e = daEscola(configuracoes.papel(Configuracoes.Uso.CERTIFICADOS));
@@ -148,12 +150,19 @@ public class Documentos {
   }
 
   public Documento emitir(Pedido p, UsuarioAtual quem) {
+    conferirCorrecao(p, quem);
     // A fila evita o mesmo número duas vezes e um resultado reaberto no meio da emissão.
     fila.entrar();
     ParaDocumento a = achar(p.alunoId());
     LivroTerminado r =
         p.tipo() == Pedido.Tipo.CONCLUSAO ? redator.concluido(p.alunoId(), p.livro()) : null;
-    ObjectNode conteudo = json.valueToTree(redator.escrever(a, p));
+    Conteudo escrito = redator.escrever(a, p);
+    List<CampoAuditado> corrigido = List.of();
+    if (escrito instanceof Conteudo.Conclusao c) {
+      if (c.horas() == null) throw new Falha(409, "documento_sem_horas");
+      corrigido = Certificados.mudancas(redator.certificado(a, p), c);
+    }
+    ObjectNode conteudo = json.valueToTree(escrito);
     trocarLogo(conteudo, null);
     long id =
         emitidos.gravar(
@@ -176,7 +185,7 @@ public class Documentos {
         "DOCUMENTO_" + p.tipo(),
         Map.of("numero", d.numero()),
         quem.nome());
-    auditoria.registrar(Auditoria.Acao.CRIOU, registro(d), List.of());
+    auditoria.registrar(Auditoria.Acao.CRIOU, registro(d), corrigido);
     return abrir(d);
   }
 
@@ -185,6 +194,11 @@ public class Documentos {
     // Quem emitiu já deixou o rastro na emissão.
     if (d.emitidoPor() != quem.id()) consultas.registrar(registro(d));
     return abrir(d);
+  }
+
+  private static void conferirCorrecao(Pedido p, UsuarioAtual quem) {
+    if (p.certificado() != null && !quem.pode("documentos:corrigir"))
+      throw new Falha(403, "sem_permissao");
   }
 
   private ParaDocumento achar(long alunoId) {

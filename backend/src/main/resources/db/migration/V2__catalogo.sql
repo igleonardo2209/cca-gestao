@@ -107,7 +107,7 @@ CREATE CONSTRAINT TRIGGER criterio_prova_total_100 AFTER INSERT OR UPDATE OR DEL
 
 -- ───────────── O que a escola usa hoje ─────────────
 INSERT INTO idioma (id, nome, niveis, ordem) OVERRIDING SYSTEM VALUE VALUES
-  (1, 'Inglês', '{A1,A2,B1,B2,C1,C2}', 0),
+  (1, 'Inglês', '{Pre-A1,A1,A2,B1,B2,C1,C2}', 0),
   (2, 'Espanhol', '{A1,A2,B1,B2,C1,C2}', 1);
 
 INSERT INTO livro (id, nome, colecao, idioma_id, nivel, publico, proximo_id, disponivel) OVERRIDING SYSTEM VALUE VALUES
@@ -117,20 +117,20 @@ INSERT INTO livro (id, nome, colecao, idioma_id, nivel, publico, proximo_id, dis
   (4, 'Interchange 3', 'Interchange', 1, 'B1', 'GERAL', 5, true),
   (5, 'Passages 1', 'Passages', 1, 'B2', 'GERAL', 6, true),
   (6, 'Passages 2', 'Passages', 1, 'C1', 'GERAL', NULL, true),
-  (7, 'Guess What I', 'Guess What', 1, NULL, 'INFANTIL', 10, true),
-  (10, 'Guess What II', 'Guess What', 1, NULL, 'INFANTIL', 11, true),
-  (11, 'Guess What III', 'Guess What', 1, NULL, 'INFANTIL', NULL, true),
-  (8, 'Global Changer Starter', 'Global Changer', 1, NULL, 'INFANTIL', 12, true),
-  (12, 'Global Changer I', 'Global Changer', 1, NULL, 'INFANTIL', 13, true),
-  (13, 'Global Changer II', 'Global Changer', 1, NULL, 'INFANTIL', NULL, true),
+  (7, 'Guess What I', 'Guess What', 1, 'Pre-A1', 'INFANTIL', 10, true),
+  (10, 'Guess What II', 'Guess What', 1, 'A1', 'INFANTIL', 11, true),
+  (11, 'Guess What III', 'Guess What', 1, 'A1', 'INFANTIL', NULL, true),
+  (8, 'Global Changer Starter', 'Global Changer', 1, 'Pre-A1', 'INFANTIL', 12, true),
+  (12, 'Global Changer I', 'Global Changer', 1, 'A1', 'INFANTIL', 13, true),
+  (13, 'Global Changer II', 'Global Changer', 1, 'A2', 'INFANTIL', NULL, true),
   (9, 'Espacio Joven A1', 'Espacio Joven', 2, 'A1', 'GERAL', 14, true),
   (14, 'Espacio Joven A2.1', 'Espacio Joven', 2, 'A2', 'GERAL', 15, true),
   (15, 'Espacio Joven A2.2', 'Espacio Joven', 2, 'A2', 'GERAL', 16, true),
   (16, 'Espacio Joven B1.1', 'Espacio Joven', 2, 'B1', 'GERAL', 17, true),
   (17, 'Espacio Joven B1.2', 'Espacio Joven', 2, 'B1', 'GERAL', NULL, true),
-  (18, 'Pippa and Pop I', 'Pippa and Pop', 1, NULL, 'INFANTIL', 19, true),
-  (19, 'Pippa and Pop II', 'Pippa and Pop', 1, NULL, 'INFANTIL', 20, true),
-  (20, 'Pippa and Pop III', 'Pippa and Pop', 1, NULL, 'INFANTIL', NULL, true),
+  (18, 'Pippa and Pop I', 'Pippa and Pop', 1, 'Pre-A1', 'INFANTIL', 19, true),
+  (19, 'Pippa and Pop II', 'Pippa and Pop', 1, 'Pre-A1', 'INFANTIL', 20, true),
+  (20, 'Pippa and Pop III', 'Pippa and Pop', 1, 'Pre-A1', 'INFANTIL', NULL, true),
   (21, 'Livro a definir', 'Livro a definir', 1, NULL, 'GERAL', NULL, false),
   (22, 'Livro a definir', 'Livro a definir', 2, NULL, 'GERAL', NULL, false);
 

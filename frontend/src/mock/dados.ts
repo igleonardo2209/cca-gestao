@@ -183,7 +183,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 41;
+export const VERSAO_BANCO = 42;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -214,7 +214,26 @@ export const usuario = (
 
 const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const idiomasIniciais = (): IdiomaEnsino[] =>
-  ['Inglês', 'Espanhol'].map((nome) => ({ nome, niveis: [...CEFR], ativo: true }));
+  ['Inglês', 'Espanhol'].map((nome) => ({
+    nome,
+    niveis: nome === 'Inglês' ? ['Pre-A1', ...CEFR] : [...CEFR],
+    ativo: true,
+  }));
+/**
+ * O CEFR dos livros infantis (D132), igual ao do site. Onde a editora dá uma faixa, fica o começo
+ * dela: o certificado não atesta mais do que o livro garante.
+ */
+const NIVEL_INFANTIL: Record<string, string> = {
+  'Pippa and Pop I': 'Pre-A1',
+  'Pippa and Pop II': 'Pre-A1',
+  'Pippa and Pop III': 'Pre-A1',
+  'Guess What I': 'Pre-A1',
+  'Guess What II': 'A1',
+  'Guess What III': 'A1',
+  'Global Changer Starter': 'Pre-A1',
+  'Global Changer I': 'A1',
+  'Global Changer II': 'A2',
+};
 
 const criterio = (nome: string, pontos: number, minimo: number | null = null): Criterio => ({
   nome,
@@ -314,7 +333,7 @@ const livrosPippa = (id: number): Livro[] =>
     nome: `Pippa and Pop ${v}`,
     colecao: 'Pippa and Pop',
     idioma: 'Inglês',
-    nivel: null,
+    nivel: NIVEL_INFANTIL[`Pippa and Pop ${v}`],
     publico: 'INFANTIL',
     editora: '',
     descricao: '',
@@ -355,8 +374,20 @@ export function migrar(b: Banco): Banco | null {
   }
   if (b.versao < 41)
     b.resolucoes ??= b.falhas.flatMap((f) => (f.resolvida ? [f.resolvida.em] : []));
+  if (b.versao < 42) comNivelInfantil(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+/** Só preenche o que estava em branco: nível já escolhido pela pessoa fica como está. */
+function comNivelInfantil(b: Banco): void {
+  const ingles = b.idiomas.find((i) => i.nome === 'Inglês');
+  if (!ingles) return;
+  if (!ingles.niveis.includes('Pre-A1')) ingles.niveis.unshift('Pre-A1');
+  const dosNiveis = (n: string | undefined) => (n && ingles.niveis.includes(n) ? n : null);
+  for (const l of b.livros)
+    if (l.idioma === 'Inglês') l.nivel ??= dosNiveis(NIVEL_INFANTIL[l.nome]);
+  for (const r of b.resultados)
+    if (r.idioma === 'Inglês') r.nivel ??= dosNiveis(NIVEL_INFANTIL[r.livro]);
 }
 /** Antes, o nome de usuário da TV ficava no lugar do e-mail. */
 function comNomeDeUsuario(b: Banco): void {
@@ -553,7 +584,7 @@ function livrosIniciais(): Livro[] {
     nome,
     colecao,
     idioma: 'Inglês',
-    nivel: null,
+    nivel: NIVEL_INFANTIL[nome] ?? null,
     publico: 'GERAL',
     editora: '',
     descricao: '',

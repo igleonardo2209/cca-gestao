@@ -14099,9 +14099,49 @@
             "type" : "string",
             "maxLength" : 40,
             "minLength" : 0
+          },
+          "certificado" : {
+            "$ref" : "#/components/schemas/br.com.cca.gestao.documentos.aplicacao.Pedido.Certificado"
           }
         },
         "required" : [ "alunoId", "tipo" ]
+      },
+      "br.com.cca.gestao.documentos.aplicacao.Pedido.Certificado" : {
+        "type" : "object",
+        "properties" : {
+          "aluno" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "livro" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "nivel" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          },
+          "nivelNome" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "horas" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2000,
+            "minimum" : 1
+          },
+          "em" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "aluno", "em", "horas", "livro", "nivel", "nivelNome" ]
       },
       "br.com.cca.gestao.documentos.aplicacao.Documentos.Documento" : {
         "type" : "object",

@@ -294,6 +294,11 @@
     "dica": "Choose the type and check it before issuing. Then print it or save it as a PDF.",
     "palavras": "enrollment attendance completion"
   },
+  "corrigir_certificado": {
+    "pergunta": "How do I correct the name, level or hours on a certificate?",
+    "dica": "The details are already filled in: change only what you need before issuing. Only the director sees these fields, or the office if the director allows it.",
+    "palavras": "change edit date book course hours diploma wrong"
+  },
   "lista_presenca": {
     "pergunta": "How do I print an attendance list, diary or grade table?",
     "dica": "Choose the document and the class: the rest fills itself in.",

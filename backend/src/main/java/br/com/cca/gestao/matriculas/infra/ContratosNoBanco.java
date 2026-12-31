@@ -93,6 +93,33 @@ public class ContratosNoBanco {
     return validos("ORDER BY c.id DESC LIMIT 1", alunoId);
   }
 
+  /** O contrato feito para o livro; se não houver, o do ano em que ele terminou. */
+  public Optional<Integer> horas(long alunoId, String idioma, String livro, int ano) {
+    return banco
+        .sql(
+            """
+            SELECT (condicoes->>'cargaHoraria')::int FROM contrato
+            WHERE aluno_id = ? AND idioma = ? AND situacao <> 'CANCELADO'
+              AND (livro = ? OR ano = ?)
+            ORDER BY livro = ? DESC, id DESC LIMIT 1
+            """)
+        .params(alunoId, idioma, livro, ano, livro)
+        .query(Integer.class)
+        .optional();
+  }
+
+  public Optional<String> colecao(String idioma, String livro) {
+    return banco
+        .sql(
+            """
+            SELECT l.colecao FROM livro l JOIN idioma i ON i.id = l.idioma_id
+            WHERE i.nome = ? AND l.nome = ?
+            """)
+        .params(idioma, livro)
+        .query(String.class)
+        .optional();
+  }
+
   private Optional<Valido> validos(String resto, Object... valores) {
     return banco
         .sql(

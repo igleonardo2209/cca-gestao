@@ -21,7 +21,20 @@ sealed interface Conteudo {
   record Frequencia(Tipo tipo, LocalDate de, LocalDate ate, List<NoIdioma> idiomas)
       implements Conteudo {}
 
-  record Conclusao(Tipo tipo, String idioma, String livro, String nivel, LocalDate em)
+  /**
+   * @param aluno o nome como sai no certificado
+   * @param nivel do CEFR, como {@code nivelNome}; {@code null} nos livros infantis
+   * @param horas {@code null} enquanto ninguém informar
+   */
+  record Conclusao(
+      Tipo tipo,
+      String aluno,
+      String idioma,
+      String livro,
+      String nivel,
+      String nivelNome,
+      Integer horas,
+      LocalDate em)
       implements Conteudo {}
 
   /**

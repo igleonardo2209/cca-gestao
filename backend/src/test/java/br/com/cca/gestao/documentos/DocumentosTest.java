@@ -212,6 +212,115 @@ class DocumentosTest extends ComNotas {
     assertThat(s.get(ROTA + "/" + id).corpo().path("valido").asBoolean()).isTrue();
   }
 
+  private void contrato(String livro, int ano, int horas, String situacao) {
+    dono.sql(
+            """
+            INSERT INTO contrato (ano_emissao, ordem, data, aluno_id, tipo, ano, idioma, livro,
+              campanha, modelo, empresa, pessoa, condicoes, quadro, texto, situacao, assinado_em,
+              emitido_por, por)
+            VALUES (2000, (SELECT count(*) + 1 FROM contrato), ?, ?, 'MATRICULA', ?, 'Inglês', ?,
+              '', 'x', '{}', '{}', jsonb_build_object('cargaHoraria', ?::int), '', '', ?, NULL,
+              (SELECT min(id) FROM usuario), 'x')
+            """)
+        .params(HOJE, ana, ano, livro, horas, situacao)
+        .update();
+  }
+
+  private JsonNode previa(String chave) {
+    var r = s.pedir("POST", ROTA + "/previa", pedido(ana, "CONCLUSAO", "livro", chave));
+    assertThat(r.status()).as(r.corpo().toString()).isEqualTo(200);
+    return r.corpo().path("conteudo");
+  }
+
+  @Test
+  void certificadoSaiPreenchidoComONivelEAsHorasDoContrato() {
+    terminarOLivro();
+    String chave = opcoes(ana).path("concluidos").get(0).path("chave").asString();
+    var c1 = previa(chave);
+    assertThat(c1.path("aluno").asString()).isEqualTo("Ana");
+    assertThat(c1.path("nivel").asString()).isEqualTo("B1");
+    assertThat(c1.path("nivelNome").asString()).isEqualTo("Intermediate");
+    // Sem contrato no sistema, vale o modelo da coleção.
+    assertThat(c1.path("horas").asInt()).isEqualTo(100);
+    contrato("Interchange 3", HOJE.getYear(), 77, "CANCELADO");
+    assertThat(previa(chave).path("horas").asInt()).isEqualTo(100);
+    contrato("Outro livro", HOJE.getYear(), 90, "EMITIDO");
+    assertThat(previa(chave).path("horas").asInt()).isEqualTo(90);
+    contrato("Interchange 3", HOJE.getYear() - 1, 80, "EMITIDO");
+    assertThat(previa(chave).path("horas").asInt()).isEqualTo(80);
+    // Coleção sem modelo e aluno sem contrato: alguém precisa informar.
+    dono.sql("UPDATE contrato SET situacao = 'CANCELADO'").update();
+    dono.sql("UPDATE livro SET colecao = 'Nova' WHERE nome = 'Interchange 3'").update();
+    assertThat(previa(chave).path("horas").isNull()).isTrue();
+    assertThat(emitir(ana, "CONCLUSAO", "livro", chave).codigo()).isEqualTo("documento_sem_horas");
+    assertThat(contar("documento")).isZero();
+    dono.sql("UPDATE livro SET colecao = 'Interchange' WHERE nome = 'Interchange 3'").update();
+  }
+
+  @Test
+  void soADirecaoCorrigeOCertificadoEFicaNaAuditoria() {
+    terminarOLivro();
+    String chave = opcoes(ana).path("concluidos").get(0).path("chave").asString();
+    Map<String, Object> novo =
+        new HashMap<>(
+            Map.of(
+                "aluno", " Ana Maria ",
+                "livro", "Interchange 3B",
+                "nivel", "B1.2",
+                "nivelNome", "Intermediate",
+                "horas", 50,
+                "em", HOJE.minusDays(2).toString()));
+    var pedido = pedido(ana, "CONCLUSAO", "livro", chave, "certificado", novo);
+    for (String rota : List.of(ROTA, ROTA + "/previa"))
+      assertThat(s.pedir("POST", rota, pedido).status()).isEqualTo(403);
+    assertThat(contar("documento")).isZero();
+    var e = d.pedir("POST", ROTA, pedido).corpo();
+    var x = e.path("conteudo");
+    assertThat(x.path("aluno").asString()).isEqualTo("Ana Maria");
+    assertThat(x.path("livro").asString()).isEqualTo("Interchange 3B");
+    assertThat(x.path("nivel").asString()).isEqualTo("B1.2");
+    assertThat(x.path("horas").asInt()).isEqualTo(50);
+    assertThat(x.path("em").asString()).isEqualTo(HOJE.minusDays(2).toString());
+    // O livro cursado e a ficha do aluno não mudam, e o certificado continua ligado ao resultado.
+    assertThat(e.path("aluno").path("nome").asString()).isEqualTo("Ana");
+    assertThat(e.path("valido").asBoolean()).isTrue();
+    assertThat(s.get(ROTA).corpo().get(0).path("livro").asString()).isEqualTo("Interchange 3");
+    String campos =
+        dono.sql("SELECT campos::text FROM auditoria WHERE registro_tipo = 'documento'")
+            .query(String.class)
+            .single();
+    assertThat(campos).contains("cargaHoraria", "Interchange 3B").doesNotContain("nivelNome");
+    novo.put("nivel", "");
+    novo.put("nivelNome", " ");
+    var sem = d.pedir("POST", ROTA + "/previa", pedido).corpo().path("conteudo");
+    assertThat(sem.path("nivel").isNull()).isTrue();
+    assertThat(sem.path("nivelNome").isNull()).isTrue();
+    for (Object[] ruim :
+        new Object[][] {
+          {"aluno", " "},
+          {"livro", ""},
+          {"horas", 0},
+          {"horas", 2001},
+          {"horas", null},
+          {"nivel", null},
+          {"em", HOJE.plusDays(1).toString()},
+          {"em", "ontem"}
+        }) {
+      Map<String, Object> errado = new HashMap<>(novo);
+      errado.put((String) ruim[0], ruim[1]);
+      assertThat(
+              d.pedir("POST", ROTA, pedido(ana, "CONCLUSAO", "livro", chave, "certificado", errado))
+                  .codigo())
+          .as(ruim[0] + " " + ruim[1])
+          .isEqualTo("dados_invalidos");
+    }
+    // Quem pede para apagar os dados some também do nome corrigido.
+    dono.sql("UPDATE aluno SET anonimizado = true WHERE id = ?").param(ana).update();
+    dono.sql("SELECT esquecer_pessoa('alunos', ?)").param(ana).query((r, n) -> 1).list();
+    assertThat(contar("documento WHERE conteudo::text LIKE '%Ana Maria%'")).isZero();
+    assertThat(contar("auditoria WHERE campos::text LIKE '%Ana Maria%'")).isZero();
+  }
+
   @Test
   void historicoTrazTodosOsLivrosComOsBoletins() {
     terminarOLivro();

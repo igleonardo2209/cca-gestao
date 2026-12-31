@@ -14,12 +14,47 @@ export interface PedidoDocumento {
   ate?: string;
   /** Só no certificado: o livro concluído. */
   livro?: string;
+  /** Só no certificado, quando a direção corrige o que veio preenchido. */
+  certificado?: Correcao;
 }
+
+/** Tudo o que se pode corrigir no certificado. Nível vazio sai sem nível. */
+export interface Correcao {
+  aluno: string;
+  livro: string;
+  nivel: string;
+  nivelNome: string;
+  horas: number;
+  em: string;
+}
+/** Pelo CEFR. O que vem depois do ponto, como em B2.1, é divisão do curso. */
+const NIVEIS: Record<string, { en: string; es: string }> = {
+  'PRE-A1': { en: 'Starter', es: 'Inicial' },
+  A1: { en: 'Beginner', es: 'Principiante' },
+  A2: { en: 'Elementary', es: 'Elemental' },
+  B1: { en: 'Intermediate', es: 'Intermedio' },
+  B2: { en: 'Upper Intermediate', es: 'Intermedio Alto' },
+  C1: { en: 'Advanced', es: 'Avanzado' },
+  C2: { en: 'Proficiency', es: 'Maestría' },
+};
+/** O certificado de espanhol sai em espanhol; os outros, em inglês. */
+export const linguaDoCertificado = (idioma: string) => (idioma === 'Espanhol' ? 'es' : 'en');
+export const nomeDoNivel = (nivel: string | null, idioma: string): string | null =>
+  NIVEIS[nivel?.split('.')[0].trim().toUpperCase() ?? '']?.[linguaDoCertificado(idioma)] ?? null;
 
 export interface LivroCursado {
   idioma: string;
   livro: string;
   nivel: string | null;
+}
+export interface Certificado extends LivroCursado {
+  tipo: 'CONCLUSAO';
+  /** O nome como sai no certificado. */
+  aluno: string;
+  nivelNome: string | null;
+  /** Do contrato. `null` enquanto ninguém informar. */
+  horas: number | null;
+  em: string;
 }
 export type Conteudo =
   | {
@@ -38,7 +73,7 @@ export type Conteudo =
         percentual: number | null;
       }[];
     }
-  | ({ tipo: 'CONCLUSAO'; em: string } & LivroCursado)
+  | Certificado
   | {
       tipo: 'HISTORICO';
       livros: (LivroCursado & {

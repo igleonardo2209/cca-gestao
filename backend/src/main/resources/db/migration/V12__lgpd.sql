@@ -61,6 +61,7 @@ BEGIN
           SELECT jsonb_agg(b || jsonb_build_object('observacoes', '[]'::jsonb,
             'aluno', (b->'aluno') || '{"nome": "Anonimizado"}') ORDER BY n)
           FROM jsonb_array_elements(conteudo->'boletins') WITH ORDINALITY AS x (b, n)), '[]'))
+        WHEN conteudo ? 'aluno' THEN conteudo || '{"aluno": "Anonimizado"}' -- o nome no certificado
         ELSE conteudo END
       WHERE aluno_id = pessoa;
   END IF;

@@ -486,6 +486,7 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
     for (const d of b.documentos)
       if (d.aluno.id === id) {
         d.aluno = { ...d.aluno, nome: ANONIMO, cpf: '', nascimento: a.nascimento };
+        if (d.conteudo.tipo === 'CONCLUSAO') d.conteudo.aluno = ANONIMO;
         if (d.conteudo.tipo === 'HISTORICO')
           for (const x of d.conteudo.boletins) {
             x.aluno.nome = ANONIMO;

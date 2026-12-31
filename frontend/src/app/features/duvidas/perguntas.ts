@@ -539,6 +539,20 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.documentos', 'documentos.emitir', '#aluno', 'documentos.emitir_numerar'],
   },
   {
+    id: 'corrigir_certificado',
+    grupo: 'documentos',
+    rota: '/documentos/novo',
+    permissao: 'documentos:corrigir',
+    caminho: [
+      'modulos.documentos',
+      'documentos.emitir',
+      '#aluno',
+      'documentos.CONCLUSAO',
+      'documentos.corrigir',
+      'documentos.emitir_numerar',
+    ],
+  },
+  {
     id: 'lista_presenca',
     grupo: 'documentos',
     rota: '/gerador',

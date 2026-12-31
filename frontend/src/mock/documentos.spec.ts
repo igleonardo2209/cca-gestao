@@ -121,6 +121,84 @@ describe('documentos', () => {
     expect(opcoes(alunoId).concluidos).toEqual([]);
   });
 
+  it('o certificado sai preenchido, com o nível e as horas do contrato', () => {
+    const r = b.resultados[0];
+    const [c] = opcoes(r.alunoId).concluidos;
+    const pedido = { alunoId: r.alunoId, tipo: 'CONCLUSAO', livro: c.chave };
+    const previa = () => conteudo(chamar('POST', 'documentos/previa', pedido), 'CONCLUSAO');
+    b.contratos = [];
+    expect(previa()).toMatchObject({ nivel: 'A1', nivelNome: 'Beginner', horas: 100 });
+    const outro = bancoDeExemplos().contratos[0];
+    const contrato = (livro: string, ano: number, cargaHoraria: number) =>
+      b.contratos.push({
+        ...outro,
+        ...{ alunoId: r.alunoId, idioma: r.idioma, livro, ano, situacao: 'EMITIDO' },
+        condicoes: { ...outro.condicoes, cargaHoraria },
+      });
+    contrato('Outro livro', r.ano, 90);
+    expect(previa().horas).toBe(90);
+    contrato(r.livro, r.ano - 1, 80);
+    expect(previa().horas).toBe(80);
+    b.contratos.forEach((x) => (x.situacao = 'CANCELADO'));
+    b.livros.find((l) => l.nome === r.livro)!.colecao = 'Nova';
+    expect(previa().horas).toBeNull();
+    expect(falha(() => emitir(pedido))).toBe('documento_sem_horas');
+  });
+
+  it('os livros infantis também têm nível, inclusive em quem já usava a demonstração', () => {
+    const niveis = (x: Banco) =>
+      x.livros
+        .filter((l) => l.publico === 'INFANTIL')
+        .map((l) => `${l.nome}: ${l.nivel}`)
+        .sort();
+    expect(niveis(b)).toEqual([
+      'Global Changer I: A1',
+      'Global Changer II: A2',
+      'Global Changer Starter: Pre-A1',
+      'Guess What I: Pre-A1',
+      'Guess What II: A1',
+      'Guess What III: A1',
+      'Pippa and Pop I: Pre-A1',
+      'Pippa and Pop II: Pre-A1',
+      'Pippa and Pop III: Pre-A1',
+    ]);
+    const antes = bancoDeExemplos();
+    antes.versao = 41;
+    antes.idiomas[0].niveis.shift();
+    for (const l of antes.livros) if (l.publico === 'INFANTIL') l.nivel = null;
+    antes.livros.find((l) => l.nome === 'Guess What I')!.nivel = 'A2';
+    antes.resultados[0] = { ...antes.resultados[0], livro: 'Guess What III', nivel: null };
+    const depois = migrar(antes)!;
+    expect(depois.idiomas[0].niveis[0]).toBe('Pre-A1');
+    expect(niveis(depois)).toContain('Guess What I: A2');
+    expect(niveis(depois)).toContain('Global Changer II: A2');
+    expect(depois.resultados[0].nivel).toBe('A1');
+  });
+
+  it('a direção corrige o certificado; a secretaria não', () => {
+    const { alunoId, livro } = b.resultados[0];
+    const certificado = {
+      ...{ aluno: ' Maria ', livro: 'Passages 1A', nivel: 'B2.1', nivelNome: '' },
+      ...{ horas: 60, em: '2026-12-01' },
+    };
+    const pedido = {
+      ...{ alunoId, tipo: 'CONCLUSAO', livro: opcoes(alunoId).concluidos[0].chave },
+      certificado,
+    };
+    entrar('direcao');
+    const d = emitir(pedido);
+    expect(d.conteudo).toMatchObject({ aluno: 'Maria', livro: 'Passages 1A', nivelNome: null });
+    expect(d.aluno.nome).not.toBe('Maria');
+    expect(d.valido).toBe(true);
+    expect(chamar<DocumentoResumo[]>('GET', 'documentos')[0].livro).toBe(livro);
+    for (const ruim of [{ aluno: ' ' }, { horas: 0 }, { em: '2999-01-01' }])
+      expect(falha(() => emitir({ ...pedido, certificado: { ...certificado, ...ruim } }))).toBe(
+        'dados_invalidos',
+      );
+    entrar('secretaria');
+    expect(falha(() => emitir(pedido))).toBe('sem_permissao');
+  });
+
   it('histórico traz aprovações e reprovações, e o que está em andamento', () => {
     const alunoId = comLivro();
     b.resultados.push({
