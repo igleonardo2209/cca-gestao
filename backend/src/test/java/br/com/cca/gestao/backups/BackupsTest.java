@@ -157,7 +157,7 @@ class BackupsTest extends ComTurma {
     }
     assertThat(contar("backup")).isZero();
     for (Cargo cargo : Cargo.values()) {
-      if (cargo == Cargo.DIRECAO) continue;
+      if (cargo.total()) continue;
       Cliente c = como(cargo);
       assertThat(c.get(ROTA).status()).as("" + cargo).isEqualTo(403);
       assertThat(c.pedir("POST", ROTA, null).status()).as("" + cargo).isEqualTo(403);

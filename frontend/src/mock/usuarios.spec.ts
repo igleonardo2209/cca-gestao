@@ -48,6 +48,7 @@ describe('usuários', () => {
     return chamar<ComSenha>('POST', 'usuarios', {
       colaboradorId: p.id,
       email: ' Nova@Demo.example ',
+      usuario: '',
       cargo: 'PROFESSOR',
     });
   };
@@ -91,6 +92,7 @@ describe('usuários', () => {
         chamar('POST', 'usuarios', {
           colaboradorId: 2,
           email: 'x@demo.example',
+          usuario: '',
           cargo: 'PROFESSOR',
           ...d,
         }),
@@ -103,6 +105,7 @@ describe('usuários', () => {
       falha(() =>
         chamar('PUT', `usuarios/${SECRETARIA}`, {
           email: 'secretaria@demo.example',
+          usuario: '',
           cargo: 'PROFESSOR',
         }),
       ),
@@ -141,7 +144,7 @@ describe('usuários', () => {
   });
 
   it('ninguém mexe no próprio acesso, e sempre resta uma direção', () => {
-    const eu = { email: 'direcao@demo.example' };
+    const eu = { email: 'direcao@demo.example', usuario: '' };
     expect(falha(() => chamar('PUT', `usuarios/${DIRECAO}`, { ...eu, cargo: 'SECRETARIA' }))).toBe(
       'proprio_acesso',
     );
@@ -158,7 +161,11 @@ describe('usuários', () => {
     );
     // Com uma segunda direção, a primeira pode sair.
     entrar('direcao');
-    chamar('PUT', 'usuarios/5', { email: 'coordenacao@demo.example', cargo: 'DIRECAO' });
+    chamar('PUT', 'usuarios/5', {
+      email: 'coordenacao@demo.example',
+      usuario: '',
+      cargo: 'DIRECAO',
+    });
     entrar('coordenacao');
     expect(chamar('PUT', `usuarios/${DIRECAO}/situacao`, { ativo: false }).situacao).toBe(
       'DESATIVADO',
@@ -166,9 +173,98 @@ describe('usuários', () => {
   });
 
   it('trocar o próprio e-mail mantém a sessão', () => {
-    chamar('PUT', `usuarios/${DIRECAO}`, { email: 'nova@demo.example', cargo: 'DIRECAO' });
+    chamar('PUT', `usuarios/${DIRECAO}`, {
+      email: 'nova@demo.example',
+      usuario: '',
+      cargo: 'DIRECAO',
+    });
     expect(chamar<Sessao>('GET', 'sessao').email).toBe('nova@demo.example');
     expect(chamar('GET', `usuarios/${DIRECAO}`).movimentos.at(-1)!.tipo).toBe('ACESSO_EMAIL');
+  });
+});
+
+describe('nome de usuário', () => {
+  const mudar = (email: string, usuario: string, id = SECRETARIA) =>
+    chamar('PUT', `usuarios/${id}`, { email, usuario, cargo: 'SECRETARIA' });
+  const login = (email: string) => () =>
+    chamar<Sessao>('POST', 'sessao', { email, senha: 'demo-cca-2027' });
+
+  it('entra com ele ou com o e-mail; sem e-mail, só com ele', () => {
+    expect(mudar('secretaria@demo.example', ' Livia.Rocha ').usuario).toBe('livia.rocha');
+    for (const conta of ['LIVIA.ROCHA ', 'secretaria@demo.example'])
+      expect(falha(login(conta)), conta).toBe('aceitou');
+    entrar('direcao');
+    const u = mudar('', 'livia.rocha');
+    expect(u.movimentos.map((m) => m.tipo)).toEqual(['ACESSO_USUARIO', 'ACESSO_EMAIL']);
+    expect(u.movimentos[1].dados).toMatchObject({ para: '–' });
+    expect(falha(login('secretaria@demo.example'))).toBe('credenciais');
+    expect(falha(login(''))).toBe('credenciais');
+    expect(login('livia.rocha')().usuario).toBe('livia.rocha');
+    // A sessão de quem não tem e-mail é a da própria pessoa.
+    expect(chamar<Sessao>('GET', 'sessao').colaboradorId).toBe(SECRETARIA);
+  });
+
+  it('não se repete, não aceita formato estranho e um dos dois é obrigatório', () => {
+    expect(falha(() => mudar('', 'ccapainelrecep'))).toBe('usuario_em_uso');
+    for (const ruim of ['', 'abc', 'com espaço', 'joão.silva', 'a@b.co'])
+      expect(
+        falha(() => mudar('', ruim)),
+        ruim,
+      ).toBe('dados_invalidos');
+  });
+});
+
+describe('administrador', () => {
+  beforeEach(() => {
+    chamar('PUT', 'usuarios/5', { email: '', usuario: 'adm.cca', cargo: 'ADMINISTRADOR' });
+    chamar('DELETE', 'sessao');
+    chamar('POST', 'sessao', { email: 'adm.cca', senha: 'demo-cca-2027' });
+  });
+
+  it('tem as mesmas permissões da direção', () => {
+    const dele = chamar<Sessao>('GET', 'sessao').permissoes;
+    entrar('direcao');
+    expect(dele).toEqual(chamar<Sessao>('GET', 'sessao').permissoes);
+  });
+
+  it('pode mudar o acesso da direção, mas o último com acesso total não sai', () => {
+    const d = { email: 'direcao@demo.example', usuario: '', cargo: 'SECRETARIA' };
+    expect(chamar('PUT', `usuarios/${DIRECAO}`, d).cargo).toBe('SECRETARIA');
+    entrar('direcao');
+    const f = chamar<Record<string, unknown>>('GET', 'funcionarios/5');
+    expect(falha(() => chamar('PUT', 'funcionarios/5', { ...f, ativo: false }))).toBe(
+      'ultima_direcao',
+    );
+  });
+
+  it('altera a observação e cancela a solicitação de outra pessoa; a direção não', () => {
+    entrar('professor');
+    const lista = chamar<{ lista: { id: number }[] }>('POST', 'alunos/1/anotacoes', {
+      texto: 'Do professor',
+    }).lista;
+    const nota = `alunos/1/anotacoes/${lista[0].id}`;
+    const pedido = chamar<{ id: number }>('POST', 'solicitacoes', {
+      ...{ tipo: 'OUTRO', setor: 'SECRETARIA', livroId: null, prova: null, paginas: '' },
+      ...{ copias: null, turmaId: null, assunto: 'Teste', detalhe: '', prazo: null },
+      urgente: false,
+    });
+    const cancelar = () =>
+      chamar<{ situacao: string }>('PUT', `solicitacoes/${pedido.id}/situacao`, {
+        situacao: 'CANCELADA',
+        texto: '',
+      });
+    entrar('direcao');
+    expect(falha(() => chamar('PUT', nota, { texto: 'x' }))).toBe('sem_permissao');
+    expect(falha(cancelar)).toBe('sem_permissao');
+    chamar('DELETE', 'sessao');
+    chamar('POST', 'sessao', { email: 'adm.cca', senha: 'demo-cca-2027' });
+    expect(falha(() => chamar('PUT', nota, { texto: 'Corrigida' }))).toBe('aceitou');
+    expect(cancelar().situacao).toBe('CANCELADA');
+    // Quem pediu fica sabendo.
+    entrar('professor');
+    expect(
+      chamar<Central>('GET', 'notificacoes').itens.some((n) => n.texto === 'SOLICITACAO_CANCELADA'),
+    ).toBe(true);
   });
 });
 

@@ -27,7 +27,7 @@ test('novo acesso: senha provisória, troca obrigatória e entrada', async ({ pa
   await page.getByLabel('Pessoa').selectOption({ index: 1 });
   await page.getByLabel('E-mail').fill('direcao@demo.example');
   await page.getByLabel('Cargo').selectOption('Direção');
-  await expect(page.getByText(/A direção vê e altera tudo/)).toBeVisible();
+  await expect(page.getByText(/O cargo Direção vê e altera tudo/)).toBeVisible();
   await page.getByLabel('Cargo').selectOption('Secretaria');
   await semProblemas(page);
   await page.getByRole('button', { name: 'Criar acesso' }).click();
@@ -149,12 +149,12 @@ test('coordenação que dá aula: a direção dá o cargo, e ela vê a escola e 
   // Quem não tem ficha de professor não recebe este cargo.
   await page.goto('/usuarios/5');
   await page.getByLabel('Cargo').selectOption('Coordenador/Professor');
-  await page.getByRole('button', { name: 'Salvar e-mail e cargo' }).click();
+  await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
   await expect(page.getByText('Este cargo exige cadastro em Professores.')).toBeVisible();
   await page.goto('/usuarios/1');
   await page.getByLabel('Cargo').selectOption('Coordenador/Professor');
   await semProblemas(page);
-  await page.getByRole('button', { name: 'Salvar e-mail e cargo' }).click();
+  await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
   await expect(page.getByText('Cargo de acesso mudou para Coordenador/Professor')).toBeVisible();
   await page.goto('/usuarios/permissoes/COORDENACAO_PROFESSOR');
   await expect(page.getByText('Só nas turmas em que a pessoa dá aula').first()).toBeVisible();
@@ -170,4 +170,62 @@ test('coordenação que dá aula: a direção dá o cargo, e ela vê a escola e 
   await expect(page.getByRole('button', { name: 'Salvar aula' })).toBeVisible();
   await page.goto('/turmas');
   await expect(page.getByRole('link', { name: /Itália/ }).first()).toBeVisible();
+});
+
+test('nome de usuário: a pessoa entra com ele, com ou sem e-mail', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/usuarios/5');
+  const usuario = page.getByLabel('Nome de usuário');
+  const salvar = page.getByRole('button', { name: 'Salvar dados de acesso' });
+  await usuario.fill('com espaço');
+  await salvar.click();
+  await expect(page.getByText(/Use de 4 a 30 letras/)).toBeVisible();
+  await usuario.fill('');
+  await page.getByLabel('E-mail').fill('');
+  await salvar.click();
+  await expect(page.getByText('Preencha o e-mail ou o nome de usuário.')).toBeVisible();
+  await semProblemas(page);
+  await usuario.fill('ccapainelrecep');
+  await salvar.click();
+  await expect(page.getByText(/nome de usuário já é usado/)).toBeVisible();
+  await usuario.fill('coordena.cca');
+  await salvar.click();
+  await expect(page.getByText('Nome de usuário: de – para coordena.cca')).toBeVisible();
+  await semProblemas(page);
+  await page.goto('/usuarios');
+  await expect(page.getByText('coordena.cca').first()).toBeVisible();
+
+  await sair(page);
+  await entrar(page, 'Coordena.CCA', 'demo-cca-2027');
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
+  await page.goto('/conta');
+  await expect(page.getByText('coordena.cca').first()).toBeVisible();
+});
+
+test('administrador: a direção dá o cargo, e ele abre tudo', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/usuarios/5');
+  await page.getByLabel('Nome de usuário').fill('adm.cca');
+  await page.getByLabel('Cargo').selectOption('Administrador');
+  await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
+  await expect(page.getByText(/O cargo Administrador vê e altera tudo/)).toBeVisible();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Dar acesso total' }).click();
+  await expect(page.getByText('Cargo de acesso mudou para Administrador')).toBeVisible();
+  await semProblemas(page);
+  await sair(page);
+  await entrar(page, 'adm.cca', 'demo-cca-2027');
+  await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
+  await semProblemas(page);
+  for (const tela of [
+    'usuarios',
+    'seguranca',
+    'seguranca/backups',
+    'configuracoes',
+    'frequencia/1',
+    'gerador',
+  ]) {
+    await page.goto('/' + tela);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(tela));
+  }
 });

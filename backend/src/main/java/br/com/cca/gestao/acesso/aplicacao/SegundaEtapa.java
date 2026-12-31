@@ -37,7 +37,7 @@ class SegundaEtapa {
     return new Chave(
         texto,
         "otpauth://totp/%s?secret=%s&issuer=%s"
-            .formatted(codificar(EMISSOR + ":" + u.email()), texto, codificar(EMISSOR)));
+            .formatted(codificar(EMISSOR + ":" + u.identificacao()), texto, codificar(EMISSOR)));
   }
 
   boolean conferirCodigo(Usuario u, String codigo) {

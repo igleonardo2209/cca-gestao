@@ -999,3 +999,25 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Busca do topo:** quem procura é o servidor, 200 ms depois da última letra. Antes a tela baixava as três listas inteiras a cada uso. O termo vai no corpo, fora do endereço.
 - **Listas:** contratos, documentos e mudanças das configurações vinham cortados nos 500 mais novos, sem dizer. Agora vêm inteiros e compactados, para a busca da tela achar também os anos anteriores. Dividir em partes no servidor não foi necessário: ver a medição em `TESTING.md`.
 - **Anonimização (LGPD):** a tela mandava um campo que o servidor recusa, e apagar os dados de alguém falhava sempre. Corrigido.
+
+### D126 — Falhas das telas chegam ao servidor, e atualização com a página aberta (Fase 7)
+- Erro inesperado em uma tela vai para o registro do servidor (`POST /api/erros`, linha `ERRO_NA_TELA`): tipo do erro, tela sem números, código do pedido e cargo. A mensagem fica de fora, porque pode citar nome ou CPF. Cada falha vai uma vez, até dez por abertura do sistema.
+- Quem está com o sistema aberto durante uma atualização tem telas que não existem mais no servidor. A página recarrega sozinha já na tela pedida.
+- **Código contra pedidos forjados (CSRF):** ele mudava a cada pedido. Com pedidos ao mesmo tempo, um "Salvar" podia ser recusado ao acaso, como falta de permissão. Agora muda só na entrada. Página parada por muito tempo tem mensagem própria.
+- **Gerador:** trocar de aba logo depois de confirmar "Apagar" um material apagava o pedido de livro de mesmo número. O que apagar passa a ser guardado antes da pergunta.
+- `integrado/voltas.spec.ts` abre, muda, desfaz e exclui o que já existe, com o servidor de verdade. Foi o que mostrou os dois defeitos.
+
+### D127 — Nome de usuário em todos os acessos
+- Pedido da escola em 31/12/2026. Cada acesso tem e-mail, nome de usuário ou os dois; um deles é obrigatório. A pessoa entra com qualquer um, no mesmo campo e com a mesma senha.
+- Mesmo formato que a TV já usava (D71): 4 a 30 letras sem acento, números, ponto ou traço, sem `@`. Assim nunca se confunde com um e-mail. Não se repete.
+- A conta da TV deixa de guardar o nome de usuário no lugar do e-mail. Na demonstração, a mudança é feita ao abrir, sem perder o que já foi cadastrado.
+- Quem não tem e-mail na ficha recebe uma sugestão com o primeiro e o último nome.
+- As mudanças ficam no histórico do acesso e na auditoria.
+
+### D128 — Administrador
+- Pedido da escola em 31/12/2026: um cargo com acesso a tudo, como a direção e sem restrição.
+- `ADMINISTRADOR` tem todas as permissões, em todas as turmas, e não aparece em "Permissões dos cargos": ninguém as retira. Recebe também o que é pedido à direção.
+- Faz duas coisas que a direção não faz: alterar a observação que outra pessoa escreveu sobre um aluno e cancelar a solicitação de outra pessoa, que é avisada.
+- O que continua valendo para ele não é falta de permissão, é proteção de todos: ninguém vê a senha de outra pessoa, ninguém altera a auditoria, ninguém desativa o próprio acesso, e sempre resta alguém com acesso total (direção ou administrador).
+- É um cargo de acesso. Na ficha da equipe, a pessoa continua com o cargo que tem na escola.
+- O link de teste tem um acesso próprio, "Administrador CCA". Não existe na versão oficial.

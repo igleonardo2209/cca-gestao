@@ -12,10 +12,13 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 /**
@@ -30,13 +33,19 @@ class SegurancaWeb {
       HttpSecurity http,
       Sessoes sessoes,
       Cookies cookies,
+      CsrfTokenRepository codigos,
       @Value("${cca.limite-rede}") int limiteRede,
       @Value("${cca.limite-pessoa}") int limitePessoa) {
     var filtro =
         new SessaoFiltro(
             sessoes, cookies, new LimiteDePedidos(limiteRede), new LimiteDePedidos(limitePessoa));
     return http.addFilterBefore(filtro, CsrfFilter.class)
-        .csrf(CsrfConfigurer::spa)
+        // O padrão trocaria o código a cada pedido: com dois ao mesmo tempo, o seguinte seria
+        // recusado.
+        .csrf(c ->
+            c.spa()
+                .csrfTokenRepository(codigos)
+                .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .formLogin(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
@@ -48,7 +57,11 @@ class SegurancaWeb {
                 .referrerPolicy(r -> r.policy(ReferrerPolicy.NO_REFERRER)))
         .exceptionHandling(e ->
             e.authenticationEntryPoint((p, r, x) -> Problema.escrever(r, 401, "sessao_expirada"))
-                .accessDeniedHandler((p, r, x) -> Problema.escrever(r, 403, "sem_permissao")))
+                // A resposta já leva um código novo contra pedidos forjados: tentar de novo
+                // funciona.
+                .accessDeniedHandler((p, r, x) ->
+                    Problema.escrever(
+                        r, 403, x instanceof CsrfException ? "pagina_antiga" : "sem_permissao")))
         .authorizeHttpRequests(a ->
             // ASYNC é a volta de um pedido que já foi conferido: o canal de avisos ao fechar.
             a.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC)
@@ -60,6 +73,15 @@ class SegurancaWeb {
                 .anyRequest()
                 .authenticated())
         .build();
+  }
+
+  /** O código contra pedidos forjados: a página lê o cookie e devolve no cabeçalho. */
+  @Bean
+  CsrfTokenRepository codigos(@Value("${cca.cookie-seguro}") boolean seguro) {
+    var c = CookieCsrfTokenRepository.withHttpOnlyFalse();
+    c.setCookiePath("/");
+    c.setCookieCustomizer(x -> x.secure(seguro).sameSite("Lax"));
+    return c;
   }
 
   /** Impede o Spring de criar um usuário padrão com senha no registro. */

@@ -1,3 +1,4 @@
+import { identificacao } from '../app/features/usuarios/modelos';
 import { resumoTarefas } from './tarefas';
 import {
   AlunoLancamento,
@@ -278,7 +279,7 @@ const resultadoFinal = (b: Banco, t: TurmaGravada, alunoId: number) =>
 
 /** Um resumo por livro que o aluno fez em cada turma; o transferido segue na turma nova. */
 export function notasDoAluno(b: Banco, alunoId: number): NotasDoAluno[] {
-  const u = b.usuarios.find((x) => x.email === b.sessao)!;
+  const u = b.usuarios.find((x) => identificacao(x) === b.sessao)!;
   return turmasVisiveis(b, u)
     .flatMap(ciclosDe)
     .filter(

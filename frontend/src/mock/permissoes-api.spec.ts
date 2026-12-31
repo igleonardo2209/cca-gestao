@@ -303,10 +303,19 @@ function tentar(op: string, conta?: string): string {
     .replace('{dia}', () => b.aulas.find((a) => a.turmaId === turma!.id)!.data)
     .replace('{aluno}', () => String(turma!.vinculos[0].alunoId))
     .replace('{ano}', String(new Date().getFullYear()));
+  // O acesso da direção com o cargo de administrador: a pessoa é a mesma, o cargo não.
+  if (conta === 'administrador')
+    Object.assign(
+      b.usuarios.find((x) => x.cargo === 'DIRECAO')!,
+      {
+        cargo: 'ADMINISTRADOR',
+        usuario: conta,
+      },
+    );
   try {
     if (conta)
       responder(b, 'POST', '/api/sessao', {
-        email: conta === CARGOS.T ? conta : `${conta}@demo.example`,
+        email: [CARGOS.T, 'administrador'].includes(conta) ? conta : `${conta}@demo.example`,
         senha: 'demo-cca-2027',
       });
     responder(b, metodo, `/api${url}`, metodo === 'GET' ? null : { acao });
@@ -324,6 +333,9 @@ function tentar(op: string, conta?: string): string {
 describe('matriz de permissões da API', () => {
   it('sem entrar, nada responde', () => {
     for (const [op] of linhas) expect(tentar(op), op).toBe('401');
+  });
+  it('o administrador passa em todas as operações, sem nenhuma recusa', () => {
+    expect(linhas.filter(([op]) => tentar(op, 'administrador') !== 'passou')).toEqual([]);
   });
   for (const letra of Object.keys(CARGOS) as Letra[])
     it(`${CARGOS[letra]} alcança só o que é do cargo`, () => {

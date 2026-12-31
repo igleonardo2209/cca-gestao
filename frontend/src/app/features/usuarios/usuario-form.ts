@@ -13,8 +13,9 @@ import { Campo } from '../../shared/campo';
 import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { conferir, confirmarSaida } from '../../shared/formularios';
+import { camposDeIdentificacao, sugerirUsuario } from './identificacao';
 import { SenhaProvisoria } from './janela-senha';
-import { CARGOS_DE_ACESSO } from './modelos';
+import { acessoTotal, CARGOS_DE_ACESSO } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
 /** Dá acesso a quem já está cadastrado na equipe. */
@@ -76,6 +77,12 @@ import { UsuariosService } from './usuarios.service';
                 tipo="email"
                 [controle]="form.controls.email"
               />
+              <cca-campo
+                rotulo="usuarios.tv_usuario"
+                ajuda="usuarios.usuario_ajuda"
+                [maximo]="30"
+                [controle]="form.controls.usuario"
+              />
               <mat-form-field appearance="outline">
                 <mat-label>{{ t('equipe.cargo') }}</mat-label>
                 <select matNativeControl formControlName="cargo">
@@ -87,8 +94,10 @@ import { UsuariosService } from './usuarios.service';
               </mat-form-field>
             </div>
             <p class="suave">{{ t('usuarios.cargo_ajuda') }}</p>
-            @if (direcao()) {
-              <p role="status">{{ t('usuarios.aviso_direcao') }}</p>
+            @if (total(); as cargo) {
+              <p role="status">
+                {{ t('usuarios.aviso_direcao', { cargo: t('cargos.' + cargo) }) }}
+              </p>
             }
           </section>
           <div class="acoes">
@@ -112,24 +121,29 @@ export class UsuarioForm {
   protected readonly pessoas = resource({ loader: () => this.servico.semAcesso() });
   protected readonly form = this.fb.group({
     colaboradorId: this.fb.control<number | null>(null, Validators.required),
-    email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
+    ...camposDeIdentificacao(),
     cargo: this.fb.control<Cargo | null>(null, Validators.required),
   });
   private readonly valores = toSignal(this.form.valueChanges);
-  protected readonly direcao = computed(() => this.valores()?.cargo === 'DIRECAO');
+  protected readonly total = computed(() => {
+    const cargo = this.valores()?.cargo;
+    return cargo && acessoTotal(cargo) ? cargo : null;
+  });
 
-  /** Traz o e-mail e o cargo do cadastro; os dois podem ser mudados. */
+  /** Traz o que o cadastro já tem; tudo pode ser mudado. */
   protected sugerir(): void {
     const p = this.pessoas.value()?.find((x) => x.id === this.form.value.colaboradorId);
-    if (p) this.form.patchValue({ email: p.email, cargo: p.cargo });
+    if (!p) return;
+    const usuario = p.email ? '' : sugerirUsuario(p.nome);
+    this.form.patchValue({ email: p.email, usuario, cargo: p.cargo });
   }
 
   protected async salvar(): Promise<void> {
     if (this.salvando() || !conferir(this.form)) return;
-    const { colaboradorId, email, cargo } = this.form.getRawValue();
+    const { colaboradorId, email, usuario, cargo } = this.form.getRawValue();
     this.salvando.set(true);
     try {
-      const r = await this.servico.criar(colaboradorId!, { email, cargo: cargo! });
+      const r = await this.servico.criar(colaboradorId!, { email, usuario, cargo: cargo! });
       this.form.markAsPristine();
       await this.senha.mostrar(r);
       await this.router.navigate(['/usuarios', r.usuario.id], { replaceUrl: true });

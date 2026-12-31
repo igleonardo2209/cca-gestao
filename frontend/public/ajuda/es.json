@@ -404,6 +404,11 @@
     "dica": "La persona debe estar registrada en el equipo. Entregue la contraseña provisoria en privado.",
     "palavras": "login usuario cuenta"
   },
+  "nome_de_usuario": {
+    "pergunta": "¿Cómo entrar con nombre de usuario en vez del correo?",
+    "dica": "La dirección completa el nombre de usuario en el acceso de la persona. En la pantalla de entrada vale el nombre de usuario o el correo, con la misma contraseña.",
+    "palavras": "username login cuenta"
+  },
   "senha_esquecida": {
     "pergunta": "Alguien olvidó la contraseña. ¿Qué hago?",
     "dica": "La nueva aparece una sola vez, y la persona la cambia en la primera entrada.",

@@ -46,13 +46,13 @@ public class AcessoDoServidor {
 
   /** Só enquanto não há ninguém da direção. Devolve a senha provisória. */
   public String criarDirecao(String nome, String email) {
-    if (!usuarios.findByCargo(Cargo.DIRECAO).isEmpty())
+    if (!usuarios.findByCargoIn(Usuarios.COM_ACESSO_TOTAL).isEmpty())
       throw new IllegalArgumentException("Já existe acesso da direção. Use liberar-direcao.");
     String limpo = email.trim().toLowerCase(Locale.ROOT);
     Pessoa p = equipe.cadastrarFuncionario(nome.trim(), limpo, "DIRECAO");
     String senha = Senhas.provisoria();
     Usuario u =
-        usuarios.saveAndFlush(new Usuario(p.id(), Cargo.DIRECAO, limpo, senhas.resumir(senha)));
+        usuarios.saveAndFlush(new Usuario(p.id(), Cargo.DIRECAO, limpo, "", senhas.resumir(senha)));
     movimentos.anotar(
         Movimentos.Ficha.USUARIO,
         u.id(),
@@ -66,8 +66,8 @@ public class AcessoDoServidor {
   public String liberarDirecao(String email) {
     Usuario u =
         usuarios
-            .travarPorEmail(email.trim().toLowerCase(Locale.ROOT))
-            .filter(x -> x.cargo() == Cargo.DIRECAO)
+            .travarPorLogin(email.trim().toLowerCase(Locale.ROOT))
+            .filter(x -> x.cargo().total())
             .orElseThrow(
                 () -> new IllegalArgumentException("Não há acesso da direção com esse e-mail."));
     String senha = Senhas.provisoria();

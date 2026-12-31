@@ -1249,7 +1249,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           }
         } ],
         "responses" : {
@@ -1275,7 +1275,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           }
         } ],
         "requestBody" : {
@@ -4815,6 +4815,28 @@
         }
       }
     },
+    "/api/erros" : {
+      "post" : {
+        "tags" : [ "monitoramento" ],
+        "description" : "Só a sessão",
+        "operationId" : "ErrosDasTelasController.receber",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.monitoramento.api.ErrosDasTelasController.ErroDaTela"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/documentos" : {
       "get" : {
         "tags" : [ "documentos" ],
@@ -7376,12 +7398,17 @@
             "maxLength" : 254,
             "minLength" : 0
           },
+          "usuario" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           }
         },
-        "required" : [ "cargo", "email" ]
+        "required" : [ "cargo", "email", "usuario" ]
       },
       "br.com.cca.gestao.acesso.aplicacao.Usuarios.Completo" : {
         "type" : "object",
@@ -7400,9 +7427,12 @@
           "email" : {
             "type" : "string"
           },
+          "usuario" : {
+            "type" : "string"
+          },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           },
           "situacao" : {
             "type" : "string",
@@ -9289,6 +9319,9 @@
           "podeAtender" : {
             "type" : "boolean"
           },
+          "podeCancelar" : {
+            "type" : "boolean"
+          },
           "historico" : {
             "type" : "array",
             "items" : {
@@ -9871,7 +9904,7 @@
         "properties" : {
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           },
           "alcance" : {
             "type" : "string",
@@ -11511,7 +11544,7 @@
           },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           },
           "em" : {
             "type" : "string",
@@ -12501,12 +12534,17 @@
             "maxLength" : 254,
             "minLength" : 0
           },
+          "usuario" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           }
         },
-        "required" : [ "cargo", "colaboradorId", "email" ]
+        "required" : [ "cargo", "colaboradorId", "email", "usuario" ]
       },
       "br.com.cca.gestao.acesso.aplicacao.Usuarios.ComSenha" : {
         "type" : "object",
@@ -12527,13 +12565,13 @@
             "maxLength" : 60,
             "minLength" : 0
           },
-          "email" : {
+          "usuario" : {
             "type" : "string",
-            "maxLength" : 254,
+            "maxLength" : 40,
             "minLength" : 0
           }
         },
-        "required" : [ "email", "nome" ]
+        "required" : [ "nome", "usuario" ]
       },
       "br.com.cca.gestao.turmas.api.TurmasController.Transferencia" : {
         "type" : "object",
@@ -13259,9 +13297,12 @@
           "email" : {
             "type" : "string"
           },
+          "usuario" : {
+            "type" : "string"
+          },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           },
           "permissoes" : {
             "type" : "object",
@@ -13792,6 +13833,37 @@
         },
         "required" : [ "nome", "professor", "quantidade" ]
       },
+      "br.com.cca.gestao.monitoramento.api.ErrosDasTelasController.ErroDaTela" : {
+        "type" : "object",
+        "properties" : {
+          "tipo" : {
+            "type" : "string",
+            "pattern" : "[A-Za-z]{1,40}"
+          },
+          "tela" : {
+            "type" : "string",
+            "pattern" : "/[a-z/-]{0,80}"
+          },
+          "codigo" : {
+            "type" : "string",
+            "pattern" : "[a-z0-9_]{1,40}"
+          },
+          "correlacao" : {
+            "type" : "string",
+            "pattern" : "[0-9a-f-]{36}"
+          },
+          "onde" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "pattern" : "[\\w-]{1,60}\\.js:\\d{1,7}:\\d{1,7}"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "onde", "tela", "tipo" ]
+      },
       "br.com.cca.gestao.documentos.aplicacao.Pedido" : {
         "type" : "object",
         "properties" : {
@@ -13923,7 +13995,7 @@
           },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           },
           "aparelho" : {
             "type" : "string"
@@ -14254,9 +14326,12 @@
           "email" : {
             "type" : "string"
           },
+          "usuario" : {
+            "type" : "string"
+          },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           },
           "situacao" : {
             "type" : "string",
@@ -14289,7 +14364,7 @@
           },
           "cargo" : {
             "type" : "string",
-            "enum" : [ "DIRECAO", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+            "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
           }
         }
       },

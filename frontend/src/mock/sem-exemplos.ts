@@ -16,6 +16,7 @@ export function soDaEscola(b: Banco, exemplos: Banco): Banco {
   turmasDaEscola(b);
   contas(b, saiu);
   contaCoordenadorProfessor(b);
+  contaAdministrador(b);
   return trocarNomes(b);
 }
 
@@ -175,6 +176,26 @@ export function contaCoordenadorProfessor(b: Banco): void {
   pessoa.idiomas.push('Espanhol');
   b.equipe.push(pessoa);
   b.usuarios.push(usuario(pessoa.id, nome, conta, 'COORDENACAO_PROFESSOR'));
+}
+
+/** Acesso de teste do Administrador, também com nome de função. Inclui uma vez só. */
+export function contaAdministrador(b: Banco): void {
+  const nome = 'Administrador CCA';
+  const conta = 'administrador';
+  if (b.usuarios.some((u) => u.email === `${conta}@demo.example`)) return;
+  const pessoa = novoProfessor(b.equipe, nome, '', [
+    { tipo: 'CADASTRO', dados: {}, em: new Date().toISOString(), por: 'Sistema' },
+  ]);
+  const n = b.equipe.filter((c) => c.tipo === 'funcionarios').length + 1;
+  Object.assign(pessoa, {
+    tipo: 'funcionarios',
+    codigo: `FUN${String(n).padStart(3, '0')}`,
+    idiomas: [],
+    cargo: 'OUTRO',
+    setor: 'Administração do sistema',
+  });
+  b.equipe.push(pessoa);
+  b.usuarios.push({ ...usuario(pessoa.id, nome, conta, 'ADMINISTRADOR'), usuario: conta });
 }
 
 /** Troca só o texto que é exatamente o nome, onde quer que esteja guardado. */

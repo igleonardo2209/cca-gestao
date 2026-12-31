@@ -68,25 +68,25 @@ describe('conta da TV', () => {
 
   it('é criada pela direção, com senha que não precisa ser trocada na TV', () => {
     entrar('direcao');
-    const dados = { nome: 'TV do corredor', email: 'PainelCorredor' };
+    const dados = { nome: 'TV do corredor', usuario: 'PainelCorredor' };
     const { usuario, senha } = chamar<ComSenha>('POST', 'usuarios/tv', dados);
     expect(usuario).toMatchObject({ cargo: 'PAINEL', tipo: null, provisoria: false });
     expect(falha(() => chamar('POST', 'usuarios/tv', dados))).toBe('usuario_em_uso');
-    expect(usuario.email).toBe('painelcorredor');
-    for (const email of ['abc', 'com espaço', 'painel@demo.example', 'coração'])
+    expect(usuario.usuario).toBe('painelcorredor');
+    for (const ruim of ['abc', 'com espaço', 'painel@demo.example', 'coração'])
       expect(
-        falha(() => chamar('POST', 'usuarios/tv', { ...dados, email })),
-        email,
+        falha(() => chamar('POST', 'usuarios/tv', { ...dados, usuario: ruim })),
+        ruim,
       ).toBe('dados_invalidos');
     // Não vira conta de pessoa, e pessoa não vira TV.
     const mudar = (id: number, email: string, cargo: string) =>
-      falha(() => chamar('PUT', `usuarios/${id}`, { email, cargo }));
+      falha(() => chamar('PUT', `usuarios/${id}`, { email, usuario: '', cargo }));
     expect(mudar(usuario.id, 'tv2@demo.example', 'DIRECAO')).toBe('dados_invalidos');
     expect(mudar(1, 'professor@demo.example', 'PAINEL')).toBe('dados_invalidos');
     b.configuracao.seguranca.senhaValidade = 1;
     b.usuarios.at(-1)!.senhaDesde = '2020-01-01T00:00:00.000Z';
     chamar('DELETE', 'sessao');
-    chamar('POST', 'sessao', { email: dados.email, senha });
+    chamar('POST', 'sessao', { email: dados.usuario, senha });
     expect(tela().hoje).toBe(HOJE);
   });
 

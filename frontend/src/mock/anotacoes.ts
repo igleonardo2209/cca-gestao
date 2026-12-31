@@ -14,7 +14,7 @@ export interface AnotacaoGravada {
   editadaEm: string | null;
 }
 
-/** Só quem escreveu altera o texto; excluir, também quem escreve sobre todos os alunos. */
+/** Só quem escreveu e o administrador alteram o texto; excluir, também quem escreve sobre todos os alunos. */
 function listar(b: Banco, alunoId: number, u: UsuarioSimulado): Anotacoes {
   const alcance = permissoesDe(b, u)['anotacoes:escrever'];
   const podeEscrever = !!alcance && !b.alunos.find((a) => a.id === alunoId)!.anonimizado;
@@ -25,7 +25,7 @@ function listar(b: Banco, alunoId: number, u: UsuarioSimulado): Anotacoes {
       .map(({ alunoId: _a, autorId, ...x }) => ({
         ...x,
         por: b.equipe.find((c) => c.id === autorId)!.nome,
-        podeEditar: podeEscrever && autorId === u.colaboradorId,
+        podeEditar: podeEscrever && (autorId === u.colaboradorId || u.cargo === 'ADMINISTRADOR'),
         podeExcluir: podeEscrever && (autorId === u.colaboradorId || alcance === 'TODOS'),
       }))
       .sort((x, y) => y.em.localeCompare(x.em) || y.id - x.id),

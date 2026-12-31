@@ -211,7 +211,11 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
     );
     const conta = b.usuarios.find((x) => x.colaboradorId === id);
     if (conta)
-      incluir('acesso', ['email', 'cargo', 'ativo'], [[conta.email, conta.cargo, conta.ativo]]);
+      incluir(
+        'acesso',
+        ['email', 'usuario', 'cargo', 'ativo'],
+        [[conta.email, conta.usuario, conta.cargo, conta.ativo]],
+      );
     incluir(
       'solicitacoes',
       ['data', 'conteudo'],

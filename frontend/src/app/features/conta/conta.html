@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <cca-cabecalho-pagina
     [titulo]="t('conta.titulo')"
-    [descricao]="sessao.atual()?.nome + ' · ' + sessao.atual()?.email"
+    [descricao]="sessao.atual()?.nome + ' · ' + (sessao.atual()?.email || sessao.atual()?.usuario)"
   />
 
   @if (sessao.atual(); as s) {

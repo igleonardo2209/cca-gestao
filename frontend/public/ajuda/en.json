@@ -404,6 +404,11 @@
     "dica": "The person must be registered in the team. Hand over the temporary password in private.",
     "palavras": "login user password account"
   },
+  "nome_de_usuario": {
+    "pergunta": "How do I sign in with a username instead of an email?",
+    "dica": "The director fills in the username in the person's access. On the sign-in screen, the username or the email works, with the same password.",
+    "palavras": "login account user"
+  },
   "senha_esquecida": {
     "pergunta": "Someone forgot their password. What do I do?",
     "dica": "The new password shows only once, and the person changes it when they first sign in.",

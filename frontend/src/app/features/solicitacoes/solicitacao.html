@@ -114,7 +114,7 @@
                 {{ t('solicitacoes.recusar') }}
               </button>
             }
-            @if (s.minha) {
+            @if (s.podeCancelar) {
               <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="cancelar()">
                 {{ t('solicitacoes.cancelar') }}
               </button>

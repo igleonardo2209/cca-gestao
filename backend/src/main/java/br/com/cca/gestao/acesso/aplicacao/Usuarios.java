@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -44,6 +45,7 @@ public class Usuarios {
       String nome,
       long foto,
       String email,
+      String usuario,
       Cargo cargo,
       Situacao situacao,
       boolean provisoria,
@@ -54,6 +56,7 @@ public class Usuarios {
       String nome,
       long foto,
       String email,
+      String usuario,
       Cargo cargo,
       Situacao situacao,
       boolean provisoria,
@@ -73,6 +76,7 @@ public class Usuarios {
     }
   }
 
+  static final Set<Cargo> COM_ACESSO_TOTAL = Set.of(Cargo.DIRECAO, Cargo.ADMINISTRADOR);
   private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
   private static final Pattern USUARIO = Pattern.compile("[a-z0-9][a-z0-9._-]{3,29}");
 
@@ -136,33 +140,43 @@ public class Usuarios {
         .toList();
   }
 
-  public ComSenha criar(long colaboradorId, String email, Cargo cargo, UsuarioAtual quem) {
+  /** Como a pessoa entra: e-mail, nome de usuário ou os dois. O que não tem vem vazio. */
+  public record Login(String email, String usuario) {
+    Login limpo() {
+      return new Login(
+          email.trim().toLowerCase(Locale.ROOT), usuario.trim().toLowerCase(Locale.ROOT));
+    }
+  }
+
+  public ComSenha criar(long colaboradorId, Login login, Cargo cargo, UsuarioAtual quem) {
     Falha.exigir(cargo != Cargo.PAINEL);
     Pessoa p = equipe.achar(colaboradorId).filter(Pessoa::ativo).orElseThrow(Falha::invalido);
     Falha.exigir(usuarios.findByColaboradorId(colaboradorId).isEmpty());
-    String limpo = conferirEmail(email, cargo, null);
+    Login limpo = conferirLogin(login, cargo, null);
     conferirCargo(p, cargo);
     return criarConta(p, limpo, cargo, quem);
   }
 
   /** Conta da TV da recepção: entra com um nome de usuário e não é de nenhuma pessoa (D71). */
   public ComSenha criarPainel(String nome, String usuario, UsuarioAtual quem) {
-    String limpo = conferirEmail(usuario, Cargo.PAINEL, null);
+    Login limpo = conferirLogin(new Login("", usuario), Cargo.PAINEL, null);
     return criarConta(equipe.cadastrarPainel(nome.trim()), limpo, Cargo.PAINEL, quem);
   }
 
-  private ComSenha criarConta(Pessoa p, String email, Cargo cargo, UsuarioAtual quem) {
+  private ComSenha criarConta(Pessoa p, Login login, Cargo cargo, UsuarioAtual quem) {
     String senha = Senhas.provisoria();
-    Usuario u = usuarios.saveAndFlush(new Usuario(p.id(), cargo, email, senhas.resumir(senha)));
+    Usuario u =
+        usuarios.saveAndFlush(
+            new Usuario(p.id(), cargo, login.email(), login.usuario(), senhas.resumir(senha)));
     anotar(u, quem, "ACESSO_CRIADO", Map.of("cargo", cargo.name()));
     return new ComSenha(completo(u, quem), senha);
   }
 
-  public Completo alterar(long id, String email, Cargo cargo, UsuarioAtual quem) {
+  public Completo alterar(long id, Login login, Cargo cargo, UsuarioAtual quem) {
     Usuario u = travar(id);
     // A conta da TV não vira conta de pessoa, nem o contrário.
     Falha.exigir((cargo == Cargo.PAINEL) == (u.cargo() == Cargo.PAINEL));
-    String limpo = conferirEmail(email, cargo, u);
+    Login limpo = conferirLogin(login, cargo, u);
     if (cargo != u.cargo()) {
       impedirProprio(u, quem);
       conferirCargo(pessoa(u), cargo);
@@ -171,9 +185,13 @@ public class Usuarios {
       u.mudarCargo(cargo);
       sessoes.encerrarTodas(u.id(), 0);
     }
-    if (!limpo.equals(u.email())) {
-      anotar(u, quem, "ACESSO_EMAIL", Map.of("de", u.email(), "para", limpo));
-      u.mudarEmail(limpo);
+    if (!limpo.email().equals(u.email())) {
+      anotar(u, quem, "ACESSO_EMAIL", mudanca(u.email(), limpo.email()));
+      u.mudarEmail(limpo.email());
+    }
+    if (!limpo.usuario().equals(u.usuario())) {
+      anotar(u, quem, "ACESSO_USUARIO", mudanca(u.usuario(), limpo.usuario()));
+      u.mudarUsuario(limpo.usuario());
     }
     return completo(u, quem);
   }
@@ -242,17 +260,24 @@ public class Usuarios {
     return equipe.achar(u.colaboradorId()).orElseThrow();
   }
 
-  private String conferirEmail(String email, Cargo cargo, Usuario atual) {
-    boolean tv = cargo == Cargo.PAINEL;
-    String limpo = email.trim().toLowerCase(Locale.ROOT);
-    Falha.exigir((tv ? USUARIO : EMAIL).matcher(limpo).matches());
-    boolean usado =
-        usuarios
-            .findByEmail(limpo)
-            .filter(x -> atual == null || !x.id().equals(atual.id()))
-            .isPresent();
-    if (usado) throw new Falha(409, tv ? "usuario_em_uso" : "email_em_uso");
-    return limpo;
+  private static Map<String, String> mudanca(String de, String para) {
+    return Map.of("de", de.isEmpty() ? "–" : de, "para", para.isEmpty() ? "–" : para);
+  }
+
+  /** A TV entra só com nome de usuário. As pessoas, com um dos dois ou com ambos. */
+  private Login conferirLogin(Login enviado, Cargo cargo, Usuario atual) {
+    Login l = enviado.limpo();
+    Falha.exigir(!l.email().isEmpty() || !l.usuario().isEmpty());
+    Falha.exigir(
+        l.email().isEmpty() || cargo != Cargo.PAINEL && EMAIL.matcher(l.email()).matches());
+    Falha.exigir(l.usuario().isEmpty() || USUARIO.matcher(l.usuario()).matches());
+    if (deOutro(usuarios.findByEmail(l.email()), atual)) throw new Falha(409, "email_em_uso");
+    if (deOutro(usuarios.findByUsuario(l.usuario()), atual)) throw new Falha(409, "usuario_em_uso");
+    return l;
+  }
+
+  private static boolean deOutro(Optional<Usuario> achado, Usuario atual) {
+    return achado.filter(x -> atual == null || !x.id().equals(atual.id())).isPresent();
   }
 
   /** Quem dá aula chega às turmas dele pela ficha: o cargo depende do cadastro de professor. */
@@ -264,18 +289,18 @@ public class Usuarios {
     if (u.id() == quem.id()) throw new Falha(409, "proprio_acesso");
   }
 
-  /** Alguém precisa sempre poder entrar como direção. */
+  /** Alguém com acesso total precisa sempre poder entrar: direção ou administrador. */
   private void exigirOutraDirecao(Usuario u) {
-    if (u.cargo() != Cargo.DIRECAO) return;
-    // Uma decisão por vez: duas pessoas da direção não se retiram ao mesmo tempo.
+    if (!u.cargo().total()) return;
+    // Uma decisão por vez: duas pessoas com acesso total não se retiram ao mesmo tempo.
     perfis.travar(Cargo.DIRECAO);
     boolean outra =
-        usuarios.findByCargo(Cargo.DIRECAO).stream()
+        usuarios.findByCargoIn(COM_ACESSO_TOTAL).stream()
             .anyMatch(x -> !x.id().equals(u.id()) && x.ativo() && pessoa(x).ativo());
     if (!outra) throw new Falha(409, "ultima_direcao");
   }
 
-  /** Direção nunca é sugerida: quem cria o acesso escolhe de propósito. */
+  /** Acesso total nunca é sugerido: quem cria o acesso escolhe de propósito. */
   private static Cargo sugerir(Pessoa p) {
     if (p.professor()) return Cargo.PROFESSOR;
     return switch (p.cargo()) {
@@ -296,7 +321,15 @@ public class Usuarios {
             ? Situacao.DESATIVADO
             : u.bloqueado() ? Situacao.BLOQUEADO : Situacao.ATIVO;
     return new Resumo(
-        p.id(), p.nome(), foto, u.email(), u.cargo(), s, u.provisoria(), u.ultimoAcesso());
+        p.id(),
+        p.nome(),
+        foto,
+        u.email(),
+        u.usuario(),
+        u.cargo(),
+        s,
+        u.provisoria(),
+        u.ultimoAcesso());
   }
 
   private Completo completo(Usuario u, UsuarioAtual quem) {
@@ -307,6 +340,7 @@ public class Usuarios {
         r.nome,
         r.foto,
         r.email,
+        r.usuario,
         r.cargo,
         r.situacao,
         r.provisoria,

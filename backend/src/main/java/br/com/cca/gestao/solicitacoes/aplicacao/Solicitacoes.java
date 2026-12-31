@@ -56,6 +56,7 @@ public class Solicitacoes {
       boolean minha,
       boolean paraMim,
       boolean podeAtender,
+      boolean podeCancelar,
       List<Passo> historico) {}
 
   public record LivroParaPedir(
@@ -96,7 +97,7 @@ public class Solicitacoes {
   @Transactional(readOnly = true)
   public List<Vista> listar(UsuarioAtual quem) {
     return montar(
-        quem.cargo() == Cargo.DIRECAO
+        quem.cargo().total()
             ? solicitacoes.findAllByOrderById()
             : solicitacoes.findByAutorIdOrSetorInOrderById(
                 quem.colaboradorId(),
@@ -153,7 +154,7 @@ public class Solicitacoes {
   public Vista mudar(long id, Situacao nova, String texto, UsuarioAtual quem) {
     fila.entrar();
     Solicitacao s = achar(id, quem);
-    if (nova == Situacao.CANCELADA ? !minha(s, quem) : !s.atendidaPor(quem.cargo()))
+    if (nova == Situacao.CANCELADA ? !cancela(s, quem) : !s.atendidaPor(quem.cargo()))
       throw new Falha(403, "sem_permissao");
     Falha.exigir(nova != Situacao.ABERTA);
     s.mudar(nova);
@@ -165,7 +166,7 @@ public class Solicitacoes {
     avisos.darBaixa(chave(s), s.dados().setor().cargos());
     String aviso = "SOLICITACAO_" + nova;
     if (nova == Situacao.CANCELADA) avisarSetor(s, aviso, quem);
-    else avisarAutor(s, aviso, quem);
+    if (!minha(s, quem)) avisarAutor(s, aviso, quem);
     return montar(s, quem);
   }
 
@@ -249,6 +250,11 @@ public class Solicitacoes {
     return s.autorId() == quem.colaboradorId();
   }
 
+  /** Desistir é de quem pediu. O administrador cancela a de qualquer pessoa (D128). */
+  private static boolean cancela(Solicitacao s, UsuarioAtual quem) {
+    return minha(s, quem) || quem.cargo() == Cargo.ADMINISTRADOR;
+  }
+
   private static Instant agora() {
     return Instant.now().truncatedTo(ChronoUnit.MICROS);
   }
@@ -288,6 +294,7 @@ public class Solicitacoes {
               minha(s, quem),
               d.setor().cargos().contains(quem.cargo()),
               s.atendidaPor(quem.cargo()),
+              cancela(s, quem),
               historico.getOrDefault(s.id(), List.of()));
         })
         .toList();

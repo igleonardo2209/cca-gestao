@@ -20,6 +20,7 @@ import {
 import { dataValida, hojeIso } from '../app/shared/formatos';
 import { proximoId } from './acessos';
 import { avisar, Aviso, darBaixa, pessoas } from './avisar';
+import { acessoTotal } from '../app/features/usuarios/modelos';
 import type { Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { turmasVisiveis } from './turmas';
@@ -36,7 +37,9 @@ export interface SolicitacaoGravada extends DadosSolicitacao {
 const chave = (s: SolicitacaoGravada) => `solicitacao:${s.id}`;
 const doSetor = (setor: Setor) => (u: UsuarioSimulado) => setorDe(u.cargo) === setor;
 const atende = (s: SolicitacaoGravada, u: UsuarioSimulado): boolean =>
-  u.cargo === 'DIRECAO' || doSetor(s.setor)(u);
+  acessoTotal(u.cargo) || doSetor(s.setor)(u);
+const cancela = (s: SolicitacaoGravada, u: UsuarioSimulado): boolean =>
+  s.autorId === u.colaboradorId || u.cargo === 'ADMINISTRADOR';
 
 function completa(b: Banco, s: SolicitacaoGravada, u: UsuarioSimulado): Solicitacao {
   const { autorId, ...resto } = s;
@@ -49,6 +52,7 @@ function completa(b: Banco, s: SolicitacaoGravada, u: UsuarioSimulado): Solicita
     minha: autorId === u.colaboradorId,
     paraMim: doSetor(s.setor)(u),
     podeAtender: atende(s, u),
+    podeCancelar: cancela(s, u),
   };
 }
 
@@ -129,8 +133,8 @@ function mudar(
   texto: string,
   u: UsuarioSimulado,
 ): void {
-  const minha = s.autorId === u.colaboradorId;
-  if (situacao === 'CANCELADA' ? !minha : !atende(s, u)) throw new Falha(403, 'sem_permissao');
+  if (situacao === 'CANCELADA' ? !cancela(s, u) : !atende(s, u))
+    throw new Falha(403, 'sem_permissao');
   exigirValido(['ANDAMENTO', 'CONCLUIDA', 'RECUSADA', 'CANCELADA'].includes(situacao));
   if (!emAberto(s.situacao) || s.situacao === situacao) throw new Falha(409, 'solicitacao_mudou');
   // Quem pediu precisa saber por que não foi atendido.
@@ -139,13 +143,9 @@ function mudar(
   s.historico.push({ em: new Date().toISOString(), por: u.nome, acao: situacao, texto });
   // Alguém já cuidou: o aviso sai da lista dos colegas do setor.
   darBaixa(b, chave(s), doSetor(s.setor));
-  avisarSobre(
-    b,
-    s,
-    `SOLICITACAO_${situacao}`,
-    situacao === 'CANCELADA' ? doSetor(s.setor) : pessoas(s.autorId),
-    u,
-  );
+  const aviso = `SOLICITACAO_${situacao}`;
+  if (situacao === 'CANCELADA') avisarSobre(b, s, aviso, doSetor(s.setor), u);
+  if (s.autorId !== u.colaboradorId) avisarSobre(b, s, aviso, pessoas(s.autorId), u);
 }
 
 /** Devolve `undefined` quando a chamada não é deste módulo. */

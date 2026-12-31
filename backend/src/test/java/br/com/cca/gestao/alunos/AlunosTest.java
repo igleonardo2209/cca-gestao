@@ -282,7 +282,7 @@ class AlunosTest extends ComServidor {
     String uma = rota + "/" + r.corpo().path("lista").get(0).path("id").asLong();
     assertThat(s.get(rota).corpo().path("podeEscrever").asBoolean()).isFalse();
     assertThat(s.pedir("PUT", uma, Map.of("texto", "x")).status()).isEqualTo(403);
-    // A direção exclui, mas não reescreve o que outra pessoa disse.
+    // A direção exclui, mas não reescreve o que outra pessoa disse. Só o administrador (D128).
     Cliente d = como(Cargo.DIRECAO);
     assertThat(d.pedir("PUT", uma, Map.of("texto", "x")).status()).isEqualTo(403);
     assertThat(c.pedir("PUT", uma, Map.of("texto", " ")).status()).isEqualTo(400);
@@ -294,6 +294,8 @@ class AlunosTest extends ComServidor {
                 .path("editadaEm")
                 .isNull())
         .isFalse();
+    assertThat(como(Cargo.ADMINISTRADOR).pedir("PUT", uma, Map.of("texto", "Corrigida")).status())
+        .isEqualTo(200);
     assertThat(d.pedir("DELETE", uma, null).corpo().path("lista")).isEmpty();
     assertThat(contar("auditoria WHERE campos::text LIKE '%família%'")).isZero();
   }

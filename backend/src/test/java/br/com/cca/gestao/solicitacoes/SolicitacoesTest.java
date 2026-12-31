@@ -179,6 +179,20 @@ class SolicitacoesTest extends ComTurma {
   }
 
   @Test
+  void oAdministradorCancelaADeQualquerPessoaEElaFicaSabendo() {
+    long id = id(pedir(p));
+    Cliente adm = como(Cargo.ADMINISTRADOR);
+    assertThat(d.get(ROTA + "/" + id).corpo().path("podeCancelar").asBoolean()).isFalse();
+    assertThat(adm.get(ROTA + "/" + id).corpo().path("podeCancelar").asBoolean()).isTrue();
+    assertThat(mudar(adm, id, "CANCELADA", "").status()).isEqualTo(200);
+    assertThat(textos(p)).containsExactly("SOLICITACAO_CANCELADA");
+    assertThat(textos(s)).containsExactly("SOLICITACAO_CANCELADA", "SOLICITACAO_NOVA");
+    // O que é pedido à direção chega também a ele.
+    pedir(p, "setor", "DIRECAO");
+    assertThat(textos(adm)).contains("SOLICITACAO_NOVA");
+  }
+
+  @Test
   void recusaOIncompletoEOQueNaoExiste() {
     List<Map<String, Object>> errados = new ArrayList<>();
     for (String paginas : List.of("", "0", "8-5", "2001", "1-2-3", "a", "1,x"))

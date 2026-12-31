@@ -26,13 +26,18 @@ class UsuariosController {
   private static final String VER = "usuarios:ver";
 
   record Novo(
-      @NotNull Long colaboradorId, @NotNull @Size(max = 254) String email, @NotNull Cargo cargo) {}
+      @NotNull Long colaboradorId,
+      @NotNull @Size(max = 254) String email,
+      @NotNull @Size(max = 40) String usuario,
+      @NotNull Cargo cargo) {}
 
-  /** Na conta da TV, {@code email} é o nome de usuário. */
   record NovoPainel(
-      @NotBlank @Size(max = 60) String nome, @NotNull @Size(max = 254) String email) {}
+      @NotBlank @Size(max = 60) String nome, @NotNull @Size(max = 40) String usuario) {}
 
-  record Dados(@NotNull @Size(max = 254) String email, @NotNull Cargo cargo) {}
+  record Dados(
+      @NotNull @Size(max = 254) String email,
+      @NotNull @Size(max = 40) String usuario,
+      @NotNull Cargo cargo) {}
 
   record Situacao(@NotNull Boolean ativo) {}
 
@@ -62,14 +67,15 @@ class UsuariosController {
   @Exige(VER)
   @PostMapping("/api/usuarios")
   Usuarios.ComSenha criar(@AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody Novo n) {
-    return usuarios.criar(n.colaboradorId(), n.email(), n.cargo(), quem);
+    return usuarios.criar(
+        n.colaboradorId(), new Usuarios.Login(n.email(), n.usuario()), n.cargo(), quem);
   }
 
   @Exige(VER)
   @PostMapping("/api/usuarios/tv")
   Usuarios.ComSenha criarPainel(
       @AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody NovoPainel n) {
-    return usuarios.criarPainel(n.nome(), n.email(), quem);
+    return usuarios.criarPainel(n.nome(), n.usuario(), quem);
   }
 
   @Exige(VER)
@@ -84,7 +90,7 @@ class UsuariosController {
       @AuthenticationPrincipal UsuarioAtual quem,
       @PathVariable long id,
       @Valid @RequestBody Dados d) {
-    return usuarios.alterar(id, d.email(), d.cargo(), quem);
+    return usuarios.alterar(id, new Usuarios.Login(d.email(), d.usuario()), d.cargo(), quem);
   }
 
   @Exige(VER)

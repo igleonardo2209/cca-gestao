@@ -90,7 +90,10 @@ public final class Permissoes {
     return CATALOGO.stream().filter(p -> p.codigo().equals(codigo)).findFirst();
   }
 
-  /** Do cadastro do cargo para o que a sessão usa: permissão → alcance. A direção tem tudo. */
+  /**
+   * Do cadastro do cargo para o que a sessão usa: permissão → alcance. A direção e o administrador
+   * têm tudo.
+   */
   public static Map<String, Alcance> expandir(
       Cargo cargo, Alcance alcance, Collection<String> dadas) {
     if (cargo == Cargo.PAINEL) return Map.of(TELA_DA_TV, Alcance.TODOS);
@@ -98,7 +101,7 @@ public final class Permissoes {
     // O dashboard é a página inicial: todo mundo tem.
     todas.put("dashboard:ver", Alcance.TODOS);
     for (Permissao p : CATALOGO)
-      if (cargo == Cargo.DIRECAO || dadas.contains(p.codigo()))
+      if (cargo.total() || dadas.contains(p.codigo()))
         todas.put(p.codigo(), alcanceDe(p, cargo, alcance));
     return todas;
   }
@@ -106,6 +109,6 @@ public final class Permissoes {
   private static Alcance alcanceDe(Permissao p, Cargo cargo, Alcance alcance) {
     if (cargo == Cargo.COORDENACAO_PROFESSOR && DE_QUEM_DA_AULA.contains(p.codigo()))
       return Alcance.PROPRIAS_TURMAS;
-    return p.porTurma() && cargo != Cargo.DIRECAO ? alcance : Alcance.TODOS;
+    return p.porTurma() && !cargo.total() ? alcance : Alcance.TODOS;
   }
 }

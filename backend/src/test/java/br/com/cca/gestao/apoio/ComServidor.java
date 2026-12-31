@@ -67,7 +67,9 @@ public abstract class ComServidor {
             RESET session_replication_role;
             """)
         .update();
-    for (Cargo c : Cargo.values()) ids.put(c, pessoa(c, c.name().toLowerCase()));
+    // O administrador só existe no teste que o chama: os outros contam uma pessoa de acesso total.
+    for (Cargo c : Cargo.values())
+      if (c != Cargo.ADMINISTRADOR) ids.put(c, pessoa(c, c.name().toLowerCase()));
   }
 
   /** Cria a pessoa e o acesso, já com senha definitiva. Devolve o número do cadastro. */
@@ -79,12 +81,17 @@ public abstract class ComServidor {
             cargo.name());
     dono.sql(
             """
-            INSERT INTO usuario (colaborador_id, cargo, email, senha_hash, senha_desde, provisoria,
+            INSERT INTO usuario (colaborador_id, cargo, email, usuario, senha_hash, senha_desde, provisoria,
               preferencias)
-            VALUES (?, ?, ?, ?, now(), false,
+            VALUES (?, ?, ?, ?, ?, now(), false,
               '{"idioma":"pt-BR","tema":"claro","tamanhoTexto":100,"menuRecolhido":false,"tutorialVisto":true}')
             """)
-        .params(id, cargo.name(), conta(nome, cargo), HASH)
+        .params(
+            id,
+            cargo.name(),
+            cargo == Cargo.PAINEL ? null : conta(nome, cargo),
+            cargo == Cargo.PAINEL ? nome : null,
+            HASH)
         .update();
     return id;
   }
@@ -114,6 +121,7 @@ public abstract class ComServidor {
   }
 
   protected Cliente como(Cargo cargo) {
+    ids.computeIfAbsent(cargo, c -> pessoa(c, c.name().toLowerCase()));
     return entrarComo(conta(cargo.name().toLowerCase(), cargo));
   }
 

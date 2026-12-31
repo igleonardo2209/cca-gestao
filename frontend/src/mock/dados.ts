@@ -20,6 +20,7 @@ import {
   expandir,
   RegistroMudanca,
   RegraCargo,
+  acessoTotal,
 } from '../app/features/usuarios/modelos';
 import {
   Configuracao,
@@ -92,6 +93,7 @@ export interface UsuarioSimulado {
   colaboradorId: number;
   nome: string;
   email: string;
+  usuario: string;
   senha: string;
   cargo: Cargo;
   tentativas: number;
@@ -177,7 +179,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 39;
+export const VERSAO_BANCO = 40;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -188,6 +190,7 @@ export const usuario = (
   colaboradorId,
   nome,
   email: `${conta}@demo.example`,
+  usuario: '',
   senha: SENHA,
   cargo,
   tentativas: 0,
@@ -342,8 +345,17 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 37) comCriteriosEspanhol(b, Object.keys(PROVAS_ESPACIO), espacio);
   if (b.versao < 38) b.tv.idade ??= true;
   if (b.versao < 39) b.cargos.SECRETARIA.permissoes.push('materiais:pdf');
+  if (b.versao < 40) comNomeDeUsuario(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+/** Antes, o nome de usuário da TV ficava no lugar do e-mail. */
+function comNomeDeUsuario(b: Banco): void {
+  for (const u of b.usuarios) {
+    const tv = u.cargo === 'PAINEL';
+    u.usuario = tv ? u.usuario || u.email : '';
+    if (tv) u.email = '';
+  }
 }
 /** Nomes que as turmas de exemplo tinham quando eram iguais aos das turmas da escola. */
 const NOMES_ANTIGOS = ['🇨🇦 Canadá', '🇯🇵 Japão', '🇦🇺 Austrália', '', '🇲🇽 México', '', '🇮🇪 Irlanda'];
@@ -363,7 +375,8 @@ const GERADOR = ['gerador:ver', 'gerador:editar'];
 const PEDIR = 'solicitacoes:ver';
 const usuarioTv = (): UsuarioSimulado => ({
   ...usuario(PRIMEIRA_TV, 'Painel da recepção', '', 'PAINEL'),
-  email: 'ccapainelrecep',
+  email: '',
+  usuario: 'ccapainelrecep',
 });
 const DA_TV = ['tv:ver', 'champions:ver', 'champions:lancar'];
 /** Quem já escolheu as permissões dos cargos mantém as suas e ganha só as novas. */
@@ -758,4 +771,4 @@ export const CARGOS_PADRAO: Record<CargoEditavel, RegraCargo> = {
 
 /** O que a pessoa pode fazer agora, pelo cargo dela. */
 export const permissoesDe = (b: Banco, { cargo }: { cargo: Cargo }): Record<string, Escopo> =>
-  expandir(cargo, cargo === 'DIRECAO' || cargo === 'PAINEL' ? undefined : b.cargos[cargo]);
+  expandir(cargo, acessoTotal(cargo) || cargo === 'PAINEL' ? undefined : b.cargos[cargo]);

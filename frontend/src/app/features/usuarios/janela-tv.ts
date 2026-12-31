@@ -22,7 +22,7 @@ import { UsuariosService } from './usuarios.service';
           rotulo="usuarios.tv_usuario"
           ajuda="usuarios.tv_usuario_ajuda"
           [maximo]="30"
-          [controle]="form.controls.email"
+          [controle]="form.controls.usuario"
         />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
@@ -40,7 +40,7 @@ export class JanelaTv {
   protected readonly ocupado = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nome: ['', TEXTO],
-    email: ['', [Validators.required, validaUsuario]],
+    usuario: ['', [Validators.required, validaUsuario]],
   });
 
   protected async salvar(): Promise<void> {

@@ -37,14 +37,15 @@ CREATE TABLE ausencia (                -- do professor
 CREATE INDEX ausencia_ix ON ausencia (colaborador_id, inicio);
 
 CREATE TABLE perfil (
-  cargo text PRIMARY KEY CHECK (cargo IN ('DIRECAO','COORDENACAO','COORDENACAO_PROFESSOR','SECRETARIA','PROFESSOR','PAINEL')),
+  cargo text PRIMARY KEY CHECK (cargo IN ('DIRECAO','ADMINISTRADOR','COORDENACAO','COORDENACAO_PROFESSOR','SECRETARIA','PROFESSOR','PAINEL')),
   alcance text NOT NULL CHECK (alcance IN ('TODOS','PROPRIAS_TURMAS')),
-  permissoes text[] NOT NULL,          -- o catálogo fica no código; a direção tem todas e não se edita
+  permissoes text[] NOT NULL,          -- o catálogo fica no código; direção e administrador têm todas e não se editam
   versao integer NOT NULL DEFAULT 0,
-  CHECK (cargo <> 'DIRECAO' OR alcance = 'TODOS')
+  CHECK (cargo NOT IN ('DIRECAO','ADMINISTRADOR') OR alcance = 'TODOS')
 );
 INSERT INTO perfil (cargo, alcance, permissoes) VALUES
   ('DIRECAO', 'TODOS', '{}'),
+  ('ADMINISTRADOR', 'TODOS', '{}'),
   ('PAINEL', 'TODOS', '{}'),
   ('COORDENACAO', 'TODOS', '{solicitacoes:ver,alunos:ver,anotacoes:ver,anotacoes:escrever,professores:ver,ausencias:registrar,turmas:ver,meta:editar,horarios:ver,frequencia:ver,reposicoes:marcar,chamada:aprovar,avaliacoes:ver,notas:lancar,boletim:observar,notas:reabrir,fechamento:revisar,planejamento:ver,planejamento:comentar,materiais:ver,materiais:editar,calendario:ver,calendario:editar,comunicados:ver,champions:ver,champions:lancar,thematic:ver,thematic:marcar,clube:ver,clube:marcar,tv:ver,mural:ver,gerador:ver,gerador:editar,relatorios:ver}'),
   ('COORDENACAO_PROFESSOR', 'TODOS', '{solicitacoes:ver,alunos:ver,anotacoes:ver,anotacoes:escrever,professores:ver,ausencias:registrar,turmas:ver,meta:editar,horarios:ver,frequencia:ver,chamada:registrar,faltas:justificar,reposicoes:marcar,chamada:aprovar,avaliacoes:ver,notas:lancar,boletim:observar,notas:reabrir,fechamento:revisar,planejamento:ver,planejamento:editar,planejamento:comentar,materiais:ver,materiais:editar,calendario:ver,calendario:editar,comunicados:ver,champions:ver,champions:lancar,thematic:ver,thematic:marcar,clube:ver,clube:marcar,tv:ver,mural:ver,gerador:ver,gerador:editar,relatorios:ver}'),
@@ -55,7 +56,8 @@ CREATE TABLE usuario (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   colaborador_id bigint NOT NULL UNIQUE REFERENCES colaborador,
   cargo text NOT NULL REFERENCES perfil,
-  email text NOT NULL CHECK (email = lower(email)), -- na conta da TV, um nome de usuário
+  email text CHECK (email = lower(email) AND email LIKE '%@%'),
+  usuario text CHECK (usuario ~ '^[a-z0-9][a-z0-9._-]{3,29}$'), -- sem @: nunca se confunde com e-mail
   senha_hash text NOT NULL,
   senha_desde timestamptz NOT NULL,
   provisoria boolean NOT NULL DEFAULT true,
@@ -66,9 +68,12 @@ CREATE TABLE usuario (
   ativo boolean NOT NULL DEFAULT true, ultimo_acesso timestamptz,
   preferencias jsonb NOT NULL DEFAULT '{}',
   versao integer NOT NULL DEFAULT 0,
-  CHECK (NOT dois_fatores OR totp_segredo IS NOT NULL)
+  CHECK (NOT dois_fatores OR totp_segredo IS NOT NULL),
+  CHECK (email IS NOT NULL OR usuario IS NOT NULL),
+  CHECK (cargo <> 'PAINEL' OR email IS NULL)
 );
 CREATE UNIQUE INDEX usuario_email_uk ON usuario (email);
+CREATE UNIQUE INDEX usuario_usuario_uk ON usuario (usuario);
 
 CREATE TABLE movimento (               -- linha do tempo que aparece nas fichas
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

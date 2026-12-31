@@ -5,13 +5,18 @@ import { TipoEquipe } from '../equipe/modelos';
 /** Cargos das pessoas. `PAINEL` é a conta da TV da recepção, que não é de ninguém. */
 export const CARGOS_DE_ACESSO: Cargo[] = [
   'DIRECAO',
+  'ADMINISTRADOR',
   'COORDENACAO',
   'COORDENACAO_PROFESSOR',
   'SECRETARIA',
   'PROFESSOR',
 ];
-/** A direção tem tudo e não se edita: ninguém consegue trancar a escola do lado de fora. */
-export type CargoEditavel = Exclude<Cargo, 'DIRECAO' | 'PAINEL'>;
+/** Têm tudo e não se editam: ninguém consegue trancar a escola do lado de fora. */
+const COM_ACESSO_TOTAL = ['DIRECAO', 'ADMINISTRADOR'] as const;
+type ComAcessoTotal = (typeof COM_ACESSO_TOTAL)[number];
+export const acessoTotal = (cargo: Cargo): cargo is ComAcessoTotal =>
+  (COM_ACESSO_TOTAL as readonly Cargo[]).includes(cargo);
+export type CargoEditavel = Exclude<Cargo, ComAcessoTotal | 'PAINEL'>;
 export const CARGOS_EDITAVEIS: CargoEditavel[] = [
   'COORDENACAO',
   'COORDENACAO_PROFESSOR',
@@ -35,7 +40,10 @@ export interface UsuarioResumo {
   id: number;
   nome: string;
   foto: number;
+  /** Vazio quando a pessoa entra só com o nome de usuário, como a TV. */
   email: string;
+  /** Vazio quando a pessoa entra só com o e-mail. */
+  usuario: string;
   cargo: Cargo;
   situacao: SituacaoAcesso;
   /** Ainda não trocou a senha provisória. */
@@ -50,6 +58,10 @@ export interface Usuario extends UsuarioResumo {
   doisFatores: boolean;
   movimentos: Movimento[];
 }
+/** O que identifica a conta: o e-mail ou, sem ele, o nome de usuário. */
+export const identificacao = (u: Pick<UsuarioResumo, 'email' | 'usuario'>): string =>
+  u.email || u.usuario;
+
 export interface PessoaSemAcesso {
   id: number;
   nome: string;
@@ -59,6 +71,7 @@ export interface PessoaSemAcesso {
 }
 export interface DadosAcesso {
   email: string;
+  usuario: string;
   cargo: Cargo;
 }
 /** A senha provisória aparece uma única vez, para ser entregue à pessoa. */
@@ -190,8 +203,8 @@ export const cabe = (p: Permissao, cargo: CargoEditavel, r: RegraCargo): boolean
 export function expandir(cargo: Cargo, regra?: RegraCargo): Record<string, Escopo> {
   // A TV fica ligada na recepção, sem ninguém por perto: só mostra a tela dela.
   if (cargo === 'PAINEL') return { 'tv:exibir': 'TODOS' };
-  const dadas = cargo === 'DIRECAO' ? PERMISSOES.map((p) => p.codigo) : regra!.permissoes;
-  const alcance = cargo === 'DIRECAO' ? 'TODOS' : regra!.alcance;
+  const dadas = acessoTotal(cargo) ? PERMISSOES.map((p) => p.codigo) : regra!.permissoes;
+  const alcance = acessoTotal(cargo) ? 'TODOS' : regra!.alcance;
   return Object.fromEntries([
     // O dashboard é a página inicial: todo mundo tem.
     ['dashboard:ver', 'TODOS'],

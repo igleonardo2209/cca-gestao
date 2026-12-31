@@ -26,7 +26,11 @@ export type SituacaoContada = (typeof CONTADAS)[number];
 export const emAberto = (s: SituacaoSolicitacao): boolean => s === 'ABERTA' || s === 'ANDAMENTO';
 /** Professor não recebe: não tem setor. */
 export const setorDe = (cargo: Cargo): Setor | null =>
-  cargo === 'COORDENACAO_PROFESSOR' ? 'COORDENACAO' : (SETORES.find((s) => s === cargo) ?? null);
+  cargo === 'COORDENACAO_PROFESSOR'
+    ? 'COORDENACAO'
+    : cargo === 'ADMINISTRADOR'
+      ? 'DIRECAO'
+      : (SETORES.find((s) => s === cargo) ?? null);
 
 export interface DadosSolicitacao {
   tipo: TipoSolicitacao;
@@ -63,6 +67,8 @@ export interface Solicitacao extends DadosSolicitacao {
   /** É do setor da pessoa: aparece na fila dela. */
   paraMim: boolean;
   podeAtender: boolean;
+  /** Quem pediu e o administrador. */
+  podeCancelar: boolean;
   historico: PassoSolicitacao[];
 }
 export interface OpcoesSolicitacao {

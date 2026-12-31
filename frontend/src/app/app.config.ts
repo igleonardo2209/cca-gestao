@@ -6,19 +6,28 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
 import { ambiente } from './config/ambiente';
 import { errosInterceptor, RegistroDeErros } from './core/erros';
 import { IdiomaLoader } from './core/idioma.loader';
 import { PreferenciasService } from './core/preferencias.service';
+import { abrirVersaoNova } from './core/versao-nova';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: ErrorHandler, useClass: RegistroDeErros },
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withNavigationErrorHandler((e) => void abrirVersaoNova(e)),
+    ),
     provideHttpClient(withInterceptors([errosInterceptor, ...ambiente.interceptors])),
     provideTransloco({
       config: {

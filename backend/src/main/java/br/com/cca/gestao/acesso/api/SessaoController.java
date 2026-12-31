@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Size;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,8 +39,10 @@ class SessaoController {
 
   private final Entrada entrada;
   private final Cookies cookies;
+  private final CsrfTokenRepository codigos;
 
-  SessaoController(Entrada entrada, Cookies cookies) {
+  SessaoController(Entrada entrada, Cookies cookies, CsrfTokenRepository codigos) {
+    this.codigos = codigos;
     this.entrada = entrada;
     this.cookies = cookies;
   }
@@ -49,7 +52,7 @@ class SessaoController {
   Object entrar(
       @Valid @RequestBody Credenciais c, HttpServletRequest pedido, HttpServletResponse resposta) {
     var r = entrada.entrar(c.email(), c.senha(), cookies.ler(pedido), Aparelho.de(pedido));
-    cookies.gravar(resposta, r.token(), r.naTv());
+    gravar(r, pedido, resposta);
     return r.sessao() == null ? Map.of("etapa", "CODIGO") : r.sessao();
   }
 
@@ -58,8 +61,15 @@ class SessaoController {
   SessaoDaPessoa codigo(
       @Valid @RequestBody Codigo c, HttpServletRequest pedido, HttpServletResponse resposta) {
     var r = entrada.entrarComCodigo(cookies.ler(pedido), c.codigo(), Aparelho.de(pedido));
-    cookies.gravar(resposta, r.token(), r.naTv());
+    gravar(r, pedido, resposta);
     return r.sessao();
+  }
+
+  /** Quem entra recebe também um código novo contra pedidos forjados. */
+  private void gravar(
+      Entrada.Resultado r, HttpServletRequest pedido, HttpServletResponse resposta) {
+    cookies.gravar(resposta, r.token(), r.naTv());
+    codigos.saveToken(codigos.generateToken(pedido), pedido, resposta);
   }
 
   @Autenticado(comSenhaPendente = true, naTv = true)

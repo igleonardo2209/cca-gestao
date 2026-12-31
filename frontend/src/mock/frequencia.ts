@@ -1,3 +1,4 @@
+import { identificacao } from '../app/features/usuarios/modelos';
 import { fotoDe } from './fotos';
 import {
   Aula,
@@ -132,7 +133,7 @@ export const frequenciaNoAno = (b: Banco, alunoId: number, idioma: string): Tota
 
 /** Totais do ano corrente. O professor só recebe os idiomas em que dá aula ao aluno. */
 export function frequenciaDoAluno(b: Banco, alunoId: number): FrequenciaIdioma[] {
-  const u = b.usuarios.find((x) => x.email === b.sessao)!;
+  const u = b.usuarios.find((x) => identificacao(x) === b.sessao)!;
   const [de] = doPeriodo(new Date().getFullYear());
   const idiomas = new Set(
     turmasVisiveis(b, u)

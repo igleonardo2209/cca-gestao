@@ -1,10 +1,10 @@
 import { Component, effect, inject, input, resource, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AvisosService } from '../../core/avisos.service';
 import { Cargo } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
@@ -14,10 +14,11 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
-import { conferir, validaUsuario, confirmarSaida } from '../../shared/formularios';
+import { conferir, confirmarSaida } from '../../shared/formularios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
+import { camposDeIdentificacao } from './identificacao';
 import { SenhaProvisoria } from './janela-senha';
-import { CARGOS_DE_ACESSO, TOM_ACESSO, Usuario } from './modelos';
+import { acessoTotal, CARGOS_DE_ACESSO, TOM_ACESSO, Usuario } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
 @Component({
@@ -129,11 +130,19 @@ import { UsuariosService } from './usuarios.service';
         <form class="cartao pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
           <h2>{{ t(x.tipo ? 'usuarios.dados' : 'usuarios.tv_dados') }}</h2>
           <div class="grade">
+            @if (x.tipo) {
+              <cca-campo
+                rotulo="login.email"
+                ajuda="usuarios.email_ajuda"
+                tipo="email"
+                [controle]="form.controls.email"
+              />
+            }
             <cca-campo
-              [rotulo]="x.tipo ? 'login.email' : 'usuarios.tv_usuario'"
-              [ajuda]="x.tipo ? 'usuarios.email_ajuda' : 'usuarios.tv_usuario_ajuda'"
-              [tipo]="x.tipo ? 'email' : 'text'"
-              [controle]="form.controls.email"
+              rotulo="usuarios.tv_usuario"
+              [ajuda]="x.tipo ? 'usuarios.usuario_ajuda' : 'usuarios.tv_usuario_ajuda'"
+              [maximo]="30"
+              [controle]="form.controls.usuario"
             />
             <mat-form-field appearance="outline">
               <mat-label>{{ t('equipe.cargo') }}</mat-label>
@@ -173,6 +182,7 @@ export class PaginaUsuario {
   private readonly servico = inject(UsuariosService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly t = inject(TranslocoService);
   private readonly sessao = inject(SessaoService);
   private readonly senha = inject(SenhaProvisoria);
   readonly id = input.required<string>();
@@ -184,7 +194,7 @@ export class PaginaUsuario {
     loader: ({ params }) => this.servico.obter(params),
   });
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', Validators.required],
+    ...camposDeIdentificacao(),
     cargo: ['PROFESSOR' as Cargo],
   });
 
@@ -192,29 +202,27 @@ export class PaginaUsuario {
     effect(() => {
       if (!this.pagina.hasValue()) return;
       const x = this.pagina.value();
-      this.form.controls.email.setValidators([
-        Validators.required,
-        x.tipo ? Validators.email : validaUsuario,
-      ]);
-      this.form.reset({ email: x.email, cargo: x.cargo });
+      this.form.reset({ email: x.email, usuario: x.usuario, cargo: x.cargo });
       this.form.controls.cargo[x.proprio ? 'disable' : 'enable']();
     });
   }
 
   protected async salvar(): Promise<void> {
     if (!conferir(this.form)) return;
-    const { email, cargo } = this.form.getRawValue();
+    const { email, usuario, cargo } = this.form.getRawValue();
     const x = this.pagina.value()!;
-    if (cargo === 'DIRECAO' && x.cargo !== 'DIRECAO') {
+    if (acessoTotal(cargo) && !acessoTotal(x.cargo)) {
       const ok = await this.confirmacao.perguntar({
         titulo: 'usuarios.direcao_titulo',
         texto: 'usuarios.aviso_direcao',
         confirmar: 'usuarios.direcao_confirmar',
-        dados: { nome: x.nome },
+        dados: { nome: x.nome, cargo: this.t.translate(`cargos.${cargo}`) },
       });
       if (!ok) return;
     }
-    await this.executar('usuarios.salvo', () => this.servico.gravar(x.id, { email, cargo }));
+    await this.executar('usuarios.salvo', () =>
+      this.servico.gravar(x.id, { email, usuario, cargo }),
+    );
     if (x.proprio) await this.sessao.atualizar();
   }
   protected desbloquear(): Promise<void> {

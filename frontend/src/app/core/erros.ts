@@ -1,9 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { ErrorHandler, inject, Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { ErrorHandler, inject, Injectable, Injector } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ambiente } from '../config/ambiente';
 import { Problema } from './modelos';
 import { SessaoService } from './sessao.service';
+import { versaoNovaACaminho } from './versao-nova';
 
 const POR_STATUS: Record<number, string> = {
   0: 'rede',
@@ -46,23 +47,62 @@ export const errosInterceptor: HttpInterceptorFn = (req, next) => {
   );
 };
 
-/** Só o que serve para achar a falha. A mensagem fica de fora: pode citar nome, CPF ou endereço. */
-export function resumoDoErro(erro: unknown): Record<string, unknown> {
-  const causa = (erro as { rejection?: unknown } | null)?.rejection ?? erro;
-  if (causa instanceof ErroApi || causa instanceof HttpErrorResponse) {
-    const { status, codigo, correlacao } = paraErroApi(causa).problema;
-    return { tipo: 'api', status, codigo, correlacao };
-  }
-  if (!(causa instanceof Error)) return { tipo: typeof causa };
-  const linhas = (causa.stack ?? '').replace(causa.message, '').split('\n');
-  const onde = linhas.filter((l) => /^\s*at |@/.test(l)).slice(0, 5);
-  return { tipo: causa.name, onde };
+export interface ResumoDoErro {
+  tipo: string;
+  codigo?: string;
+  correlacao?: string;
+  onde: string[];
 }
 
-/** Último recurso: registra o que ninguém tratou. Na Etapa 2 envia o registro à API. */
+/** Só o que serve para achar a falha. A mensagem fica de fora: pode citar nome, CPF ou endereço. */
+export function resumoDoErro(erro: unknown): ResumoDoErro {
+  const causa = (erro as { rejection?: unknown } | null)?.rejection ?? erro;
+  if (causa instanceof ErroApi || causa instanceof HttpErrorResponse) {
+    const { codigo, correlacao } = paraErroApi(causa).problema;
+    return { tipo: 'api', codigo, correlacao, onde: [] };
+  }
+  if (!(causa instanceof Error)) return { tipo: typeof causa, onde: [] };
+  const onde = causa.stack?.match(/[\w-]{1,60}\.js:\d{1,7}:\d{1,7}/g) ?? [];
+  return {
+    tipo: /^[A-Za-z]{1,40}$/.test(causa.name) ? causa.name : 'Error',
+    onde: onde.slice(0, 5),
+  };
+}
+
+/** O endereço sem o que identifica alguém: /alunos/12/editar vira /alunos/n/editar. */
+export const telaSemNumeros = (caminho: string): string =>
+  caminho
+    .split('/')
+    .map((p) => (/^[a-z-]{0,30}$/.test(p) ? p : 'n'))
+    .join('/')
+    .slice(0, 80);
+
+/** Último recurso: registra o que ninguém tratou e avisa o servidor. */
 @Injectable()
 export class RegistroDeErros implements ErrorHandler {
+  private readonly injetor = inject(Injector);
+  private readonly enviados = new Set<string>();
+
   handleError(erro: unknown): void {
     console.error('[cca]', ambiente.demonstracao ? erro : resumoDoErro(erro));
+    if (!ambiente.demonstracao && !versaoNovaACaminho()) this.enviar(resumoDoErro(erro));
+  }
+
+  /** Cada falha vai uma vez, e no máximo dez por abertura do sistema: uma que se repete não inunda. */
+  private enviar(resumo: ResumoDoErro): void {
+    const corpo = { ...resumo, tela: telaSemNumeros(location.pathname) };
+    const chave = JSON.stringify({ ...corpo, correlacao: null });
+    if (this.enviados.size >= 10 || this.enviados.has(chave)) return;
+    // Os serviços são pedidos só agora: eles também podem falhar ao nascer.
+    try {
+      if (!this.injetor.get(SessaoService).atual()) return;
+      this.enviados.add(chave);
+      this.injetor
+        .get(HttpClient)
+        .post('/api/erros', corpo)
+        .subscribe({ error: () => undefined });
+    } catch {
+      // Sem o servidor, fica o registro do navegador.
+    }
   }
 }

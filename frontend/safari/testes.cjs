@@ -862,13 +862,14 @@ T['usuários: novo acesso, senha provisória e troca obrigatória'] = async (f) 
     pessoa,
   );
   await f.escrever('E-mail', 'nova@demo.example');
+  await f.escrever('Nome de usuário', 'nova.pessoa');
   await f.escolher('Cargo', 'Secretaria');
   await f.ok('novo acesso');
   await f.tocar('botao', 'Criar acesso');
   const senha = await (await f.achar('code')).getText();
   await f.foto('senha-provisoria');
   await f.tocar('botao', 'Já anotei');
-  await f.achar('titulo', 'E-mail e cargo');
+  await f.achar('titulo', 'Dados de acesso');
   await f.ok('acesso');
   await f.d.executeScript(
     `const b=JSON.parse(localStorage.CCA_API_SIMULADA);b.sessao=null;localStorage.CCA_API_SIMULADA=JSON.stringify(b)`,
@@ -1236,7 +1237,7 @@ T['coordenação que dá aula'] = async (f) => {
   await f.entrar('Direção');
   await f.ir('/usuarios/1');
   await f.escolher('Cargo', 'Coordenador/Professor');
-  await f.tocar('botao', 'Salvar e-mail e cargo');
+  await f.tocar('botao', 'Salvar dados de acesso');
   await f.achar('texto', /Cargo de acesso mudou para Coordenador\/Professor/);
   await f.trocar('Coordenador/Professor');
   await f.achar('titulo', 'Sua próxima aula');

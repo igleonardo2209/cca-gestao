@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ErroApi, resumoDoErro } from './erros';
+import { ErroApi, resumoDoErro, telaSemNumeros } from './erros';
 
 describe('registro de erros em produção', () => {
   const pessoal = 'Bruno Sales, CPF 529.982.247-25, (11) 98888-7777';
@@ -20,9 +20,15 @@ describe('registro de erros em produção', () => {
   });
   it('mantém o que ajuda a investigar', () => {
     expect(resumoDoErro(new ErroApi({ status: 409, codigo: 'conflito' }))).toMatchObject({
-      status: 409,
       codigo: 'conflito',
     });
     expect(resumoDoErro(new TypeError('x'))).toMatchObject({ tipo: 'TypeError' });
+    const e = new Error(pessoal);
+    e.stack = `Error: ${pessoal}\n at x (https://portal.exemplo/chunk-AB_1.js:2:345)`;
+    expect(resumoDoErro(e).onde).toEqual(['chunk-AB_1.js:2:345']);
+  });
+  it('a tela vai sem números nem datas', () => {
+    expect(telaSemNumeros('/frequencia/1/2027-03-10')).toBe('/frequencia/n/n');
+    expect(telaSemNumeros('/alunos/12/editar')).toBe('/alunos/n/editar');
   });
 });

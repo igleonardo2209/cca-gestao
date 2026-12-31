@@ -43,6 +43,7 @@ describe('primeira vez', () => {
       'Melissa',
       'Deusene',
       'Coordenador/Professor CCA',
+      'Administrador CCA',
     ]);
     expect(b.equipe[3].codigo).toBe('PROF001');
     for (const lista of [
@@ -68,9 +69,9 @@ describe('primeira vez', () => {
     expect(b.eventos.length).toBeGreaterThan(20);
   });
 
-  it('os seis acessos prontos continuam, e o de professor mostra as turmas de Amanda', () => {
+  it('os sete acessos prontos continuam, e o de professor mostra as turmas de Amanda', () => {
     const b = bancoDaEscola();
-    expect(chamar<unknown[]>(b, 'GET', 'demo/contas')).toHaveLength(6);
+    expect(chamar<unknown[]>(b, 'GET', 'demo/contas')).toHaveLength(7);
     for (const conta of ['direcao', 'coordenacao', 'secretaria'])
       expect(entrar(b, conta).nome).toMatch(/ CCA$/);
     expect(entrar(b, 'professor').nome).toBe('Amanda');

@@ -17,6 +17,7 @@ public record SessaoDaPessoa(
     long foto,
     String nome,
     String email,
+    String usuario,
     Cargo cargo,
     Map<String, Alcance> permissoes,
     Preferencias preferencias,

@@ -83,7 +83,9 @@ describe('coordenação que dá aula', () => {
   it('exige ficha em Professores', () => {
     entrar('direcao');
     const mudar = (id: number, c: string) =>
-      falha(() => chamar('PUT', `usuarios/${id}`, { email: `x${id}@demo.example`, cargo: c }));
+      falha(() =>
+        chamar('PUT', `usuarios/${id}`, { email: `x${id}@demo.example`, usuario: '', cargo: c }),
+      );
     expect(mudar(5, 'COORDENACAO_PROFESSOR')).toBe('cargo_exige_professor');
     expect(mudar(1, 'COORDENACAO')).toBe('aceitou');
     expect(mudar(1, 'COORDENACAO_PROFESSOR')).toBe('aceitou');

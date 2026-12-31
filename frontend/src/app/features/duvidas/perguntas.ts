@@ -700,6 +700,13 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.usuarios', 'usuarios.novo', 'usuarios.criar'],
   },
   {
+    id: 'nome_de_usuario',
+    grupo: 'adm',
+    rota: '/usuarios',
+    permissao: 'usuarios:ver',
+    caminho: ['modulos.usuarios', '#pessoa', 'usuarios.salvar'],
+  },
+  {
     id: 'senha_esquecida',
     grupo: 'adm',
     rota: '/usuarios',

@@ -69,10 +69,13 @@ public class Entrada {
     this.configuracoes = configuracoes;
   }
 
-  /** Conta inexistente, bloqueada ou senha errada têm a mesma resposta, no mesmo tempo. */
-  public Resultado entrar(String email, String senha, String tokenAnterior, Aparelho de) {
+  /**
+   * Entra com o e-mail ou com o nome de usuário. Conta inexistente, bloqueada ou senha errada têm a
+   * mesma resposta, no mesmo tempo.
+   */
+  public Resultado entrar(String login, String senha, String tokenAnterior, Aparelho de) {
     tentativas.conferirRitmo(de);
-    Usuario u = usuarios.travarPorEmail(email.trim().toLowerCase(Locale.ROOT)).orElse(null);
+    Usuario u = usuarios.travarPorLogin(login.trim().toLowerCase(Locale.ROOT)).orElse(null);
     if (u == null || u.bloqueado()) {
       senhas.gastarTempo(senha);
       acessos.anotar(
@@ -135,6 +138,7 @@ public class Entrada {
         fotos.versao(Fotos.Dono.EQUIPE, p.id()),
         p.nome(),
         u.email(),
+        u.usuario(),
         u.cargo(),
         Permissoes.expandir(u.cargo(), perfil.alcance(), perfil.permissoes()),
         u.preferencias(),

@@ -40,6 +40,8 @@ public class Usuario implements Auditavel {
   @Mascarado(Mascarado.Tipo.EMAIL)
   private String email;
 
+  private String usuario;
+
   @Sigiloso("senha")
   private String senhaHash;
 
@@ -76,10 +78,11 @@ public class Usuario implements Auditavel {
 
   protected Usuario() {}
 
-  public Usuario(long colaboradorId, Cargo cargo, String email, String senhaHash) {
+  public Usuario(long colaboradorId, Cargo cargo, String email, String usuario, String senhaHash) {
     this.colaboradorId = colaboradorId;
     this.cargo = cargo;
-    this.email = email;
+    mudarEmail(email);
+    mudarUsuario(usuario);
     // A da TV já é definitiva: ninguém a trocaria na recepção (D71).
     definirSenha(senhaHash, cargo != Cargo.PAINEL);
   }
@@ -150,8 +153,12 @@ public class Usuario implements Auditavel {
     cargo = novo;
   }
 
-  public void mudarEmail(String novo) {
-    email = novo;
+  public final void mudarEmail(String novo) {
+    email = novo.isEmpty() ? null : novo;
+  }
+
+  public final void mudarUsuario(String novo) {
+    usuario = novo.isEmpty() ? null : novo;
   }
 
   public void ativar(boolean sim) {
@@ -174,8 +181,19 @@ public class Usuario implements Auditavel {
     return cargo;
   }
 
+  /** Vazio quando a pessoa entra só com o nome de usuário. */
   public String email() {
-    return email;
+    return email == null ? "" : email;
+  }
+
+  /** Vazio quando a pessoa entra só com o e-mail. */
+  public String usuario() {
+    return usuario == null ? "" : usuario;
+  }
+
+  /** O que identifica a conta: o e-mail ou, sem ele, o nome de usuário. */
+  public String identificacao() {
+    return email == null ? usuario : email;
   }
 
   public String senhaHash() {

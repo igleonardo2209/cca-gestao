@@ -106,3 +106,10 @@ Existe e está testado com PostgreSQL de verdade (`backend/`), mas ainda não es
 | 13. Privacidade | Teste confere que e-mail, nome e senha não saem no registro do sistema. Pedidos dos titulares, cópia dos dados e anonimização, com teste que procura sobras no banco inteiro | Os mesmos cuidados nos módulos que ainda vão entrar; refazer a anonimização depois de restaurar um backup, com a lista que o comando dá |
 
 A anonimização é a única limpeza aceita na auditoria e nos documentos emitidos. Quem faz é uma função do banco, só sobre cadastro já anonimizado; a aplicação não tem permissão de mudar essas tabelas (D108).
+
+## Integração, 31/12/2026
+
+- O código contra pedidos forjados mudava a cada pedido e recusava envios legítimos feitos ao mesmo tempo. Agora muda na entrada, junto com a sessão (D126).
+- O registro das falhas das telas não leva mensagem, nome, número de cadastro nem endereço completo, e tem formato fechado: o que foge dele é recusado. Um teste confere.
+- O nome de usuário recebe a mesma resposta do e-mail quando está errado, bloqueado ou não existe (D127).
+- **Acesso total:** direção e administrador (D128). Convém dar a poucas pessoas e ligar a verificação em duas etapas em cada um desses acessos.

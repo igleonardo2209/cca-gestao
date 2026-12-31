@@ -1,3 +1,4 @@
+import { identificacao } from '../app/features/usuarios/modelos';
 import {
   Acesso,
   AlertaSeguranca,
@@ -147,15 +148,17 @@ function abrirSessao(b: Banco, u: UsuarioSimulado): void {
     ultimo: agora(),
   });
   b.sessaoId = id;
-  b.sessao = u.email;
+  b.sessao = identificacao(u);
   b.codigoPendente = null;
   anotarAcesso(b, 'ENTROU', u.colaboradorId);
 }
 
 /** Primeira etapa. Devolve a pessoa, ou `null` quando ainda falta o código. */
-export function entrar(b: Banco, email: string, senha: string): UsuarioSimulado | null {
+export function entrar(b: Banco, login: string, senha: string): UsuarioSimulado | null {
   conferirRitmo(b);
-  const u = b.usuarios.find((x) => x.email === email.trim().toLowerCase());
+  const u = b.usuarios.find(
+    (x) => !!login.trim() && [x.email, x.usuario].includes(login.trim().toLowerCase()),
+  );
   if (!u) {
     // O que foi digitado não é guardado: às vezes é a senha, no campo errado.
     anotarAcesso(b, 'CONTA_INEXISTENTE', null);
@@ -165,7 +168,7 @@ export function entrar(b: Banco, email: string, senha: string): UsuarioSimulado 
   if (u.senha !== senha) throw recusar(errar(b, u, 'SENHA_ERRADA', 'credenciais'));
   if (!liberado(b, u)) throw new Falha(401, 'conta_desativada');
   if (u.doisFatores?.ativo) {
-    b.codigoPendente = { email: u.email, em: agora() };
+    b.codigoPendente = { email: identificacao(u), em: agora() };
     return null;
   }
   abrirSessao(b, u);
@@ -190,7 +193,7 @@ function codigoCerto(u: UsuarioSimulado, codigo: string): boolean {
 export function entrarComCodigo(b: Banco, codigo: string): UsuarioSimulado {
   conferirRitmo(b);
   const p = b.codigoPendente;
-  const u = b.usuarios.find((x) => x.email === p?.email);
+  const u = b.usuarios.find((x) => identificacao(x) === p?.email);
   if (!p || !u || !u.doisFatores?.ativo || !recente(p.em, VALIDADE_CODIGO)) {
     b.codigoPendente = null;
     throw new Falha(401, 'codigo_vencido');
@@ -242,7 +245,9 @@ export function conferirSessoes(b: Banco, uso: boolean): void {
 }
 export function usuarioDaSessao(b: Banco): UsuarioSimulado {
   const s = b.sessoes.find((x) => x.id === b.sessaoId);
-  const u = b.usuarios.find((x) => x.email === b.sessao && x.colaboradorId === s?.colaboradorId);
+  const u = b.usuarios.find(
+    (x) => identificacao(x) === b.sessao && x.colaboradorId === s?.colaboradorId,
+  );
   if (!u || !liberado(b, u)) throw new Falha(401, 'sessao_expirada');
   return u;
 }
@@ -320,7 +325,7 @@ export function rotasConta(
       comSenha();
       const segredo = novoSegredo();
       u.doisFatores = { segredo, ativo: false, ultimo: 0, reservas: [] };
-      const nome = encodeURIComponent(`CCA Gestão:${u.email}`);
+      const nome = encodeURIComponent(`CCA Gestão:${identificacao(u)}`);
       return {
         segredo,
         uri: `otpauth://totp/${nome}?secret=${segredo}&issuer=${encodeURIComponent('CCA Gestão')}`,

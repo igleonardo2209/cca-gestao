@@ -15,6 +15,7 @@ import {
   RegraCargo,
   Usuario,
   UsuarioResumo,
+  identificacao,
 } from '../app/features/usuarios/modelos';
 import { desligarDoisFatores, encerrarSessoes } from './acessos';
 import { avisar, comPermissao, darBaixa, liberado } from './avisar';
@@ -70,6 +71,7 @@ const resumo = (b: Banco, x: UsuarioSimulado): UsuarioResumo => ({
   nome: x.nome,
   foto: fotoDe(b, 'equipe', x.colaboradorId),
   email: x.email,
+  usuario: x.usuario,
   cargo: x.cargo,
   situacao: !liberado(b, x) ? 'DESATIVADO' : x.bloqueado ? 'BLOQUEADO' : 'ATIVO',
   provisoria: x.provisoria,
@@ -88,16 +90,19 @@ function conferirAcesso(
   d: DadosAcesso,
   atual: UsuarioSimulado | null,
   cargos: Cargo[] = CARGOS_DE_ACESSO,
-): string {
+): Pick<DadosAcesso, 'email' | 'usuario'> {
   const email = d.email.trim().toLowerCase();
+  const usuario = d.usuario.trim().toLowerCase();
   exigirValido(
-    email &&
-      (d.cargo === 'PAINEL' ? usuarioValido(email) : emailValido(email)) &&
+    (email || usuario) &&
+      (!email || (d.cargo !== 'PAINEL' && emailValido(email))) &&
+      (!usuario || usuarioValido(usuario)) &&
       cargos.includes(d.cargo),
   );
-  if (b.usuarios.some((x) => x !== atual && x.email === email))
-    throw new Falha(409, d.cargo === 'PAINEL' ? 'usuario_em_uso' : 'email_em_uso');
-  return email;
+  const outros = b.usuarios.filter((x) => x !== atual);
+  if (email && outros.some((x) => x.email === email)) throw new Falha(409, 'email_em_uso');
+  if (usuario && outros.some((x) => x.usuario === usuario)) throw new Falha(409, 'usuario_em_uso');
+  return { email, usuario };
 }
 /** Quem dá aula chega às turmas dele pela ficha: o cargo depende do cadastro de professor. */
 function conferirCargo(b: Banco, colaboradorId: number, cargo: DadosAcesso['cargo']): void {
@@ -204,7 +209,9 @@ export function rotasUsuarios(
 
   if (id === 'disponiveis') return metodo === 'GET' ? semAcesso(b) : undefined;
   /** Acesso novo, no molde do primeiro, com a senha que aparece uma vez só. */
-  const criar = (d: Pick<UsuarioSimulado, 'colaboradorId' | 'nome' | 'email' | 'cargo'>) => {
+  const criar = (
+    d: Pick<UsuarioSimulado, 'colaboradorId' | 'nome' | 'email' | 'usuario' | 'cargo'>,
+  ) => {
     const senha = gerarSenha();
     const novo: UsuarioSimulado = {
       ...structuredClone(b.usuarios[0]),
@@ -229,12 +236,14 @@ export function rotasUsuarios(
   };
   if (id === 'tv') {
     if (metodo !== 'POST' || acao) return undefined;
-    const d = corpo as { nome: string; email: string };
+    const d = corpo as { nome: string; usuario: string };
     const nome = d.nome.trim();
     exigirValido(nome && nome.length <= 60);
-    const email = conferirAcesso(b, { email: d.email, cargo: 'PAINEL' }, null, ['PAINEL']);
+    const login = conferirAcesso(b, { email: '', usuario: d.usuario, cargo: 'PAINEL' }, null, [
+      'PAINEL',
+    ]);
     const colaboradorId = Math.max(PRIMEIRA_TV - 1, ...b.usuarios.map((x) => x.colaboradorId)) + 1;
-    return criar({ colaboradorId, nome, email, cargo: 'PAINEL' });
+    return criar({ colaboradorId, nome, ...login, cargo: 'PAINEL' });
   }
   if (!id) {
     if (metodo === 'GET') return b.usuarios.map((x) => resumo(b, x));
@@ -242,9 +251,9 @@ export function rotasUsuarios(
     const d = corpo as DadosAcesso & { colaboradorId: number };
     const pessoa = semAcesso(b).find((p) => p.id === d.colaboradorId);
     exigirValido(pessoa);
-    const email = conferirAcesso(b, d, null);
+    const login = conferirAcesso(b, d, null);
     conferirCargo(b, pessoa.id, d.cargo);
-    return criar({ colaboradorId: pessoa.id, nome: pessoa.nome, email, cargo: d.cargo });
+    return criar({ colaboradorId: pessoa.id, nome: pessoa.nome, ...login, cargo: d.cargo });
   }
 
   const x = b.usuarios.find((y) => y.colaboradorId === Number(id));
@@ -257,7 +266,7 @@ export function rotasUsuarios(
   if (chamada === 'PUT') {
     const d = corpo as DadosAcesso;
     // A conta da TV não vira conta de pessoa, nem o contrário.
-    const email = conferirAcesso(b, d, x, x.cargo === 'PAINEL' ? ['PAINEL'] : undefined);
+    const login = conferirAcesso(b, d, x, x.cargo === 'PAINEL' ? ['PAINEL'] : undefined);
     if (d.cargo !== x.cargo) {
       proprio();
       conferirCargo(b, x.colaboradorId, d.cargo);
@@ -268,11 +277,16 @@ export function rotasUsuarios(
       x.painel = undefined;
       encerrarSessoes(b, x);
     }
-    if (email !== x.email) {
-      anotar(x, 'ACESSO_EMAIL', { de: x.email, para: email });
-      if (b.sessao === x.email) b.sessao = email;
-      x.email = email;
+    const daSessao = b.sessao === identificacao(x);
+    for (const [campo, tipo] of [
+      ['email', 'ACESSO_EMAIL'],
+      ['usuario', 'ACESSO_USUARIO'],
+    ] as const) {
+      if (login[campo] === x[campo]) continue;
+      anotar(x, tipo, { de: x[campo] || '–', para: login[campo] || '–' });
+      x[campo] = login[campo];
     }
+    if (daSessao) b.sessao = identificacao(x);
     return completo(b, x, u);
   }
   if (chamada === 'POST desbloqueio') {

@@ -5,6 +5,7 @@ import br.com.cca.gestao.alunos.dominio.Anotacao;
 import br.com.cca.gestao.alunos.infra.AnotacaoRepository;
 import br.com.cca.gestao.compartilhado.erro.Falha;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
+import br.com.cca.gestao.compartilhado.seguranca.Cargo;
 import br.com.cca.gestao.compartilhado.seguranca.UsuarioAtual;
 import br.com.cca.gestao.equipe.aplicacao.Equipe;
 import br.com.cca.gestao.equipe.aplicacao.Pessoa;
@@ -54,7 +55,7 @@ public class Anotacoes {
   public Lista alterar(long alunoId, long id, String texto, UsuarioAtual quem) {
     Aluno a = paraEscrever(alunoId, quem);
     Anotacao x = achar(alunoId, id);
-    if (!daPessoa(x, quem)) throw new Falha(403, "sem_permissao");
+    if (!altera(x, quem)) throw new Falha(403, "sem_permissao");
     x.mudar(conferir(texto));
     anotacoes.flush();
     return montar(a, quem);
@@ -89,6 +90,11 @@ public class Anotacoes {
     return x.autorId() == quem.colaboradorId();
   }
 
+  /** O texto é de quem escreveu. Só o administrador altera o dos outros (D128). */
+  private static boolean altera(Anotacao x, UsuarioAtual quem) {
+    return daPessoa(x, quem) || quem.cargo() == Cargo.ADMINISTRADOR;
+  }
+
   private static Alcance alcance(UsuarioAtual quem) {
     return quem.permissoes().get("anotacoes:escrever");
   }
@@ -105,7 +111,7 @@ public class Anotacoes {
                     equipe.achar(x.autorId()).map(Pessoa::nome).orElse(""),
                     x.em(),
                     x.editadaEm(),
-                    escreve && daPessoa(x, quem),
+                    escreve && altera(x, quem),
                     escreve && (daPessoa(x, quem) || alcance(quem) == Alcance.TODOS)))
             .toList());
   }

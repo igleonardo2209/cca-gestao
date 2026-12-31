@@ -25,6 +25,7 @@ class EntradaTest extends ComServidor {
             "foto",
             "nome",
             "email",
+            "usuario",
             "cargo",
             "permissoes",
             "preferencias",
@@ -132,10 +133,34 @@ class EntradaTest extends ComServidor {
     Cliente c = como(Cargo.DIRECAO);
     c.mandarCsrf = false;
     assertThat(c.pedir("DELETE", "/api/sessao", null).status()).isEqualTo(403);
-    assertThat(c.entrar(DIRECAO, SENHA).status()).isEqualTo(403);
+    assertThat(c.entrar(DIRECAO, SENHA).codigo()).isEqualTo("pagina_antiga");
     c.mandarCsrf = true;
     assertThat(c.pedir("DELETE", "/api/sessao", null).status()).isEqualTo(204);
     assertThat(c.get("/api/sessao").status()).isEqualTo(401);
+  }
+
+  /** Trocar a cada pedido faria uma gravação falhar ao acaso, com outra consulta em andamento. */
+  @Test
+  void oCodigoContraPedidosForjadosSoMudaNaEntrada() {
+    Cliente c = navegador();
+    String antes = c.cookies.get("XSRF-TOKEN");
+    assertThat(c.entrar(DIRECAO, SENHA).status()).isEqualTo(200);
+    String dentro = c.cookies.get("XSRF-TOKEN");
+    assertThat(dentro).isNotNull().isNotEqualTo(antes);
+    for (String rota : new String[] {"/api/sessao", "/api/notificacoes", "/api/painel"}) {
+      var r = c.get(rota);
+      assertThat(r.status()).as(rota).isEqualTo(200);
+      assertThat(r.http().headers().allValues("Set-Cookie")).as(rota).isEmpty();
+    }
+    assertThat(c.cookies).containsEntry("XSRF-TOKEN", dentro);
+  }
+
+  @Test
+  void quemPerdeuOsCookiesEntraNaSegundaTentativa() {
+    Cliente c = navegador();
+    c.cookies.clear();
+    assertThat(c.entrar(DIRECAO, SENHA).codigo()).isEqualTo("pagina_antiga");
+    assertThat(c.entrar(DIRECAO, SENHA).status()).isEqualTo(200);
   }
 
   @Test

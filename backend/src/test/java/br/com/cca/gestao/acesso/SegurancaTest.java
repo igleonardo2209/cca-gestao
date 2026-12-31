@@ -125,7 +125,7 @@ class SegurancaTest extends ComServidor {
     c.pedir(
         "PUT",
         "/api/usuarios/" + id,
-        Map.of("email", "recepcao@teste.local", "cargo", "SECRETARIA"));
+        Map.of("email", "recepcao@teste.local", "usuario", "", "cargo", "SECRETARIA"));
     c.pedir("POST", "/api/usuarios/" + id + "/senha", "{}");
     var l = c.get("/api/seguranca/auditoria").corpo();
     assertThat(l).hasSize(2);
@@ -147,7 +147,7 @@ class SegurancaTest extends ComServidor {
     c.pedir(
         "PUT",
         "/api/usuarios/" + ids.get(Cargo.SECRETARIA),
-        Map.of("email", "direcao@teste.local", "cargo", "COORDENACAO"));
+        Map.of("email", "direcao@teste.local", "usuario", "", "cargo", "COORDENACAO"));
     assertThat(contar("auditoria")).isEqualTo(antes);
     assertThat(contar("usuario WHERE cargo = 'COORDENACAO'")).isEqualTo(1);
   }
@@ -243,6 +243,8 @@ class SegurancaTest extends ComServidor {
                 id,
                 "email",
                 "fulana.sigilosa@teste.local",
+                "usuario",
+                "fulana.sigilosa",
                 "cargo",
                 "SECRETARIA"));
     String senha = r.corpo().path("senha").asString();
@@ -258,7 +260,7 @@ class SegurancaTest extends ComServidor {
           c.pedir(
               "PUT",
               "/api/usuarios/" + ids.get(Cargo.PROFESSOR),
-              Map.of("email", "segredo.vazado@teste.local", "cargo", "PROFESSOR"));
+              Map.of("email", "segredo.vazado@teste.local", "usuario", "", "cargo", "PROFESSOR"));
       assertThat(falha.status()).isEqualTo(409);
       assertThat(falha.http().body()).doesNotContain("quebra", "usuario", "SQL");
       assertThat(saida.getAll())

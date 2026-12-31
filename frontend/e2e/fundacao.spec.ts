@@ -225,7 +225,7 @@ const PAGINAS = [
   ['/documentos/novo?aluno=2', 'Prévia, sem número'],
   ['/usuarios', 'Helena Prado'],
   ['/usuarios/novo', 'Pessoa'],
-  ['/usuarios/1', 'E-mail e cargo'],
+  ['/usuarios/1', 'Dados de acesso'],
   ['/usuarios/permissoes/PROFESSOR', 'Fazer a chamada'],
   ['/configuracoes', 'Regras e alertas'],
   ['/configuracoes/instituicao', 'Responsável legal'],

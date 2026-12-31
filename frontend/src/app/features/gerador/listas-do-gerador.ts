@@ -221,6 +221,8 @@ export class ListasDoGerador {
     this.pedido.reset();
   }
   protected async apagar(id: number, nome: string): Promise<void> {
+    // Guardado antes da pergunta: a aba pode mudar enquanto a janela fecha.
+    const material = this.tipo() === 'm';
     const sim = await this.confirmacao.perguntar({
       titulo: 'gerador.apagar_titulo',
       texto: 'gerador.apagar_texto',
@@ -229,9 +231,9 @@ export class ListasDoGerador {
     });
     if (!sim) return;
     const foi = await this.enviar(
-      this.tipo() === 'm' ? this.servico.apagarMaterial(id) : this.servico.apagarPedido(id),
+      material ? this.servico.apagarMaterial(id) : this.servico.apagarPedido(id),
     );
-    if (foi && this.editando() === id) this.limparPedido();
+    if (foi && !material && this.editando() === id) this.limparPedido();
   }
   private async enviar(resposta: Promise<PainelGerador>): Promise<boolean> {
     this.ocupado.set(true);

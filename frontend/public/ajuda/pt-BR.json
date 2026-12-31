@@ -404,6 +404,11 @@
     "dica": "A pessoa precisa estar cadastrada na equipe. Entregue a senha provisória em particular.",
     "palavras": "login usuário senha conta"
   },
+  "nome_de_usuario": {
+    "pergunta": "Como entrar com nome de usuário em vez do e-mail?",
+    "dica": "A direção preenche o nome de usuário no acesso da pessoa. Na tela de entrada, vale o nome de usuário ou o e-mail, com a mesma senha.",
+    "palavras": "username login entrar conta"
+  },
   "senha_esquecida": {
     "pergunta": "Alguém esqueceu a senha. O que fazer?",
     "dica": "A senha nova aparece uma vez só, e a pessoa troca na primeira entrada.",

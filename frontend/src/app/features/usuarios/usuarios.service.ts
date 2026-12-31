@@ -21,7 +21,7 @@ export class UsuariosService {
   criar = (colaboradorId: number, d: DadosAcesso) =>
     firstValueFrom(this.http.post<ComSenha>('/api/usuarios', { colaboradorId, ...d }));
   /** Conta da TV da recepção. */
-  criarTv = (d: { nome: string; email: string }) =>
+  criarTv = (d: { nome: string; usuario: string }) =>
     firstValueFrom(this.http.post<ComSenha>('/api/usuarios/tv', d));
   gravar = (id: number, d: DadosAcesso) =>
     firstValueFrom(this.http.put<Usuario>(`/api/usuarios/${id}`, d));

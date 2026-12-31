@@ -1,3 +1,4 @@
+import { identificacao } from '../app/features/usuarios/modelos';
 import { Anexo, EXTENSOES, MAX_BYTES } from '../app/shared/anexos.service';
 import type { Banco, UsuarioSimulado } from './dados';
 import { conteudoConfere } from './conteudo-arquivo';
@@ -24,7 +25,7 @@ export const anexosDe = (b: Banco, ids: number[]): Anexo[] =>
 
 /** Só vale anexar o que a própria pessoa enviou ou o que o registro já tinha. */
 export const podeAnexar = (b: Banco, id: number, antes: number[], u: UsuarioSimulado): boolean =>
-  antes.includes(id) || b.arquivos.some((a) => a.id === id && a.por === u.email);
+  antes.includes(id) || b.arquivos.some((a) => a.id === id && a.por === identificacao(u));
 
 export async function lerArquivo(
   arquivo: File,
@@ -50,7 +51,7 @@ export function enviarArquivo(b: Banco, corpo: unknown, u: UsuarioSimulado): Ane
   const limite = new Date(Date.now() - DIA).toISOString();
   b.arquivos = b.arquivos.filter((x) => emUso.has(x.id) || x.em > limite);
   const id = Math.max(0, ...b.arquivos.map((x) => x.id), ...emUso) + 1;
-  b.arquivos.push({ ...a, id, por: u.email, em: new Date().toISOString() });
+  b.arquivos.push({ ...a, id, por: identificacao(u), em: new Date().toISOString() });
   return { id, nome: a.nome, tamanho: a.tamanho };
 }
 
@@ -63,7 +64,9 @@ export function abrirArquivo(
 ): string {
   const arquivo = b.arquivos.find((a) => a.id === id);
   const salvo = registros(b).some((r) => r.anexoIds.includes(id));
-  const pode = salvo ? visiveis.some((r) => r.anexoIds.includes(id)) : arquivo?.por === u.email;
+  const pode = salvo
+    ? visiveis.some((r) => r.anexoIds.includes(id))
+    : arquivo?.por === identificacao(u);
   if (!arquivo || !pode) throw new Falha(404, 'nao_encontrado');
   return arquivo.conteudo;
 }

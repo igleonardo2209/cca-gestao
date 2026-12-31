@@ -106,7 +106,8 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Páginas do livro em PDF | `gerador/paginas-do-livro.ts`, `gerador/paginas.ts` (regras), `gerador/montar-pdf.ts` (o PDF que se imprime), `materiais/provas-do-livro.ts` (as provas e os gabaritos no perfil), `gerador/ver-pdf.ts` e `gerador/janela-pdf.ts` (ver na tela) e `materiais/pdf-do-livro.ts` (envio) | `livros.ts` e `pdf-dos-livros.ts`. No servidor, `catalogo/PdfsDosLivros` guarda e abre, e `arquivos/Pdfs` recebe em pedaços |
 | Mural e fotos | `mural`, `shared/foto-perfil.ts` | `fotos.ts`. No servidor: `arquivos` guarda, `alunos/ImagemDosAlunos` e `equipe/FotosDaEquipe` decidem quem pode, `mural` monta a página |
 | Anexos | `shared/anexos.ts` | `arquivos.ts`. No servidor: `arquivos/aplicacao/Anexos`; módulo novo com anexos implementa `DonoDeAnexos` |
-| Usuários e permissões | `usuarios` | `usuarios.ts` |
+| Usuários e permissões | `usuarios` (`identificacao.ts` tem a regra do e-mail ou nome de usuário; `acessoTotal`, em `modelos.ts`, diz quem alcança tudo) | `usuarios.ts`. No servidor, `Cargo.total()` |
+| Falhas das telas | `core/erros.ts` resume e envia, `core/versao-nova.ts` recarrega depois de uma atualização | não tem. No servidor, `monitoramento` |
 | Segurança, auditoria, cópias, LGPD | `seguranca` | `acessos.ts`, `auditoria.ts`, `backups.ts`, `lgpd.ts`. No servidor, `backups` copia, ensaia e limpa; módulo que guardar arquivo em tabela nova entra em `ArquivosGuardados.CHAVES`. `lgpd` cuida dos pedidos e chama cada módulo; módulo novo com dado de aluno implementa `DadosPessoais` (`compartilhado/privacidade`) |
 | Configurações | `configuracoes` | `configuracoes.ts`. No servidor, módulo `configuracao`: números e limites em `Numeros`, dados da escola em `Instituicao`, cabeçalho dos papéis em `Papel`. Idiomas ficam no `catalogo` |
 | Dúvidas frequentes | `duvidas` (`perguntas.ts` tem os caminhos; textos em `public/ajuda`) | não tem |

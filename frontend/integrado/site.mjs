@@ -1,5 +1,5 @@
 /** As telas oficiais e o servidor no mesmo endereço, como na produção. Só para os testes. */
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { createServer as createServerSeguro } from 'node:https';
 import { extname, join, normalize } from 'node:path';
@@ -34,6 +34,9 @@ const atender = (req, res) => {
         headers: req.headers,
       },
       (volta) => {
+        // Com ROTAS=arquivo, anota o que foi gravado: serve para ver o que o ensaio ainda não toca.
+        if (process.env.ROTAS && req.method !== 'GET' && volta.statusCode < 300)
+          appendFileSync(process.env.ROTAS, `${req.method} ${req.url.split('?')[0]}\n`);
         res.writeHead(volta.statusCode, volta.headers);
         volta.pipe(res);
       },

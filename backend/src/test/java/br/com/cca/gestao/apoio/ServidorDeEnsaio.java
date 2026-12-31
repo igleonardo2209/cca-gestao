@@ -30,18 +30,23 @@ public final class ServidorDeEnsaio {
                   "T" + c.ordinal(),
                   c.daAula() ? "PROFESSOR" : c == Cargo.PAINEL ? "PAINEL" : "FUNCIONARIO",
                   "Teste " + nome,
-                  c.name(),
+                  c == Cargo.ADMINISTRADOR ? "OUTRO" : c.name(),
                   c.daAula() ? "Inglês,Espanhol" : "")
               .query(Long.class)
               .single();
       dono.sql(
               """
-              INSERT INTO usuario (colaborador_id, cargo, email, senha_hash, senha_desde, provisoria,
+              INSERT INTO usuario (colaborador_id, cargo, email, usuario, senha_hash, senha_desde, provisoria,
                 preferencias)
-              VALUES (?, ?, ?, ?, now(), false,
+              VALUES (?, ?, ?, ?, ?, now(), false,
                 '{"idioma":"pt-BR","tema":"claro","tamanhoTexto":100,"menuRecolhido":false,"tutorialVisto":true}')
               """)
-          .params(id, c.name(), c == Cargo.PAINEL ? nome : nome + "@teste.local", hash)
+          .params(
+              id,
+              c.name(),
+              c == Cargo.PAINEL ? null : nome + "@teste.local",
+              c == Cargo.PAINEL ? nome : null,
+              hash)
           .update();
     }
     System.out.println("ENSAIO PRONTO");

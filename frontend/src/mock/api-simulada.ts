@@ -1,3 +1,4 @@
+import { identificacao } from '../app/features/usuarios/modelos';
 import { rotasNotas } from './notas';
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { catchError, delay, dematerialize, from, materialize, throwError } from 'rxjs';
@@ -53,7 +54,7 @@ import { rotasLgpd } from './lgpd';
 import { rotasChampions } from './champions';
 import { rotasClube } from './clube';
 import { rotasGerador } from './gerador';
-import { contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
+import { contaAdministrador, contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
 import { rotasSolicitacoes } from './solicitacoes';
 import { rotasThematic } from './thematic';
 import { comTurmasDeTeste, thematicsDeTeste } from './turmas-de-teste';
@@ -65,9 +66,14 @@ import { definirSenha, rotasUsuarios, trocaPendente } from './usuarios';
 
 const CHAVE = MARCADOR;
 const CONTAS_DEMO = [
-  ...['direcao', 'coordenacao', 'coordenador.professor', 'secretaria', 'professor'].map(
-    (c) => `${c}@demo.example`,
-  ),
+  ...[
+    'direcao',
+    'administrador',
+    'coordenacao',
+    'coordenador.professor',
+    'secretaria',
+    'professor',
+  ].map((c) => `${c}@demo.example`),
   'ccapainelrecep',
 ];
 /** O que a conta da TV alcança. Qualquer outra chamada é recusada, mesmo as que só pedem sessão. */
@@ -90,6 +96,7 @@ export function lerBanco(): Banco {
     if (inicio() === '1') return migrado;
     const daEscola = comFicticios ? soDaEscola(migrado, bancoDeExemplos()) : migrado;
     contaCoordenadorProfessor(daEscola);
+    contaAdministrador(daEscola);
     // As turmas de teste chegaram na versão 33. Quem apagar as suas não as recebe de novo.
     if (inicio() === 'escola') return daEscola;
     return thematicsDeTeste(semTeste ? comTurmasDeTeste(daEscola) : daEscola);
@@ -104,6 +111,7 @@ const paraSessao = (b: Banco, u: UsuarioSimulado): Sessao => ({
   foto: fotoDe(b, 'equipe', u.colaboradorId),
   nome: u.nome,
   email: u.email,
+  usuario: u.usuario,
   cargo: u.cargo,
   permissoes: permissoesDe(b, u),
   preferencias: u.preferencias,
@@ -122,9 +130,9 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
   if (chamada === 'GET /api/demo/contas')
     // Só as contas de exemplo: as que a direção criar ficam com a senha entregue à pessoa.
     return b.usuarios
-      .filter((u) => CONTAS_DEMO.includes(u.email))
-      .sort((x, y) => CONTAS_DEMO.indexOf(x.email) - CONTAS_DEMO.indexOf(y.email))
-      .map(({ email, senha, cargo }) => ({ email, senha, cargo }));
+      .filter((u) => CONTAS_DEMO.includes(identificacao(u)))
+      .sort((x, y) => CONTAS_DEMO.indexOf(identificacao(x)) - CONTAS_DEMO.indexOf(identificacao(y)))
+      .map((u) => ({ email: identificacao(u), senha: u.senha, cargo: u.cargo }));
   if (chamada === 'POST /api/demo/restaurar') return void Object.assign(b, novoBanco());
 
   if (chamada === 'POST /api/sessao') {

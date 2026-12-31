@@ -2,7 +2,15 @@
 
 ## Não publicado
 
+### Usuários e permissões
+- Cargo novo, Administrador, com acesso a tudo.
+- Cada acesso pode ter um nome de usuário. A pessoa entra com ele ou com o e-mail, na mesma tela e com a mesma senha.
+- Só um dos dois é obrigatório: quem não tem e-mail entra só com o nome de usuário.
+
 ### Ligação com o servidor
+- Salvar não é mais recusado ao acaso quando a tela faz vários pedidos ao mesmo tempo.
+- Falhas inesperadas nas telas ficam registradas no servidor, sem dados pessoais.
+- Quem está com o sistema aberto durante uma atualização cai na versão nova sozinho.
 - Avisos, comunicados e solicitações aparecem na hora para quem está com o sistema aberto.
 - Busca do topo mais leve.
 - Contratos e documentos antigos não somem mais da lista.
@@ -11,10 +19,11 @@
 - Auditoria com o nome de todos os campos do contrato e do livro.
 
 ### Gerador de documentos
+- Apagar um material e trocar de aba rápido não apaga mais o pedido de livro de mesmo número.
 - As folhas de notas de uma turma usam a pontuação com que ela começou o livro, a mesma do boletim. Mudar um critério no livro não altera a folha das turmas em andamento.
 
 ### Dúvidas frequentes
-- Página nova no menu com o caminho de cada tarefa, passo a passo, como "Alunos › Selecione o aluno › Boletim escolar". São 100 dúvidas, de todos os módulos, em 12 assuntos.
+- Página nova no menu com o caminho de cada tarefa, passo a passo, como "Alunos › Selecione o aluno › Boletim escolar". São 101 dúvidas, de todos os módulos, em 12 assuntos.
 - Dá para escrever o que se quer fazer, como "como lançar notas". Cada dúvida tem um botão que leva à tela.
 - Cada pessoa vê só as dúvidas do que o cargo dela permite. Em português, inglês e espanhol.
 

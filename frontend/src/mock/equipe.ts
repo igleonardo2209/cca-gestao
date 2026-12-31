@@ -1,3 +1,4 @@
+import { acessoTotal, identificacao } from '../app/features/usuarios/modelos';
 import { fotoDe } from './fotos';
 import {
   Ausencia,
@@ -100,7 +101,7 @@ function gravar(
   }
   const conta = b.usuarios.find((x) => x.colaboradorId === atual.id);
   if (conta && !d.ativo && atual.ativo) {
-    if (conta.email === b.sessao) throw new Falha(409, 'proprio_acesso');
+    if (identificacao(conta) === b.sessao) throw new Falha(409, 'proprio_acesso');
     exigirOutraDirecao(b, conta);
   }
   if (conta) conta.nome = d.nome;
@@ -115,12 +116,12 @@ function gravar(
   return atual;
 }
 
-/** Sempre resta alguém da direção que consiga entrar. */
+/** Sempre resta alguém com acesso total que consiga entrar. */
 export function exigirOutraDirecao(b: Banco, conta: UsuarioSimulado): void {
   const outra = b.usuarios.some(
-    (x) => x !== conta && x.cargo === 'DIRECAO' && !x.bloqueado && liberado(b, x),
+    (x) => x !== conta && acessoTotal(x.cargo) && !x.bloqueado && liberado(b, x),
   );
-  if (conta.cargo === 'DIRECAO' && !outra) throw new Falha(409, 'ultima_direcao');
+  if (acessoTotal(conta.cargo) && !outra) throw new Falha(409, 'ultima_direcao');
 }
 
 function registrarAusencia(

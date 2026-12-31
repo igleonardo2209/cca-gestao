@@ -32,7 +32,9 @@ fi
 r=0
 npx playwright test -c integrado/playwright.config.ts --reporter=line --trace off "$@" || r=$?
 [ -z "$iphone" ] || [ $r != 0 ] || BASE=https://127.0.0.1:4401 node integrado/iphone.cjs || r=$?
-if grep -E ' ERROR | WARN ' "$temp/servidor.log"; then
+# Os testes causam estes dois de propósito: uma tela com erro e uma conta bloqueada.
+de_proposito='ERRO_NA_TELA tipo=TypeError tela=/dashboard |tipo=CONTA_BLOQUEADA'
+if grep -E ' ERROR | WARN ' "$temp/servidor.log" | grep -vE "$de_proposito"; then
   echo 'O servidor registrou erro.'
   r=1
 fi

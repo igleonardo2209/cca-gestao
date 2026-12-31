@@ -22,9 +22,9 @@ class ContaDoTitular implements DadosPessoais {
     return List.of(
         secoes.ler(
             "acesso",
-            "email cargo ativo",
+            "email usuario cargo ativo",
             """
-            SELECT email, cargo, ativo FROM usuario WHERE colaborador_id = :id
+            SELECT email, usuario, cargo, ativo FROM usuario WHERE colaborador_id = :id
             """,
             id));
   }

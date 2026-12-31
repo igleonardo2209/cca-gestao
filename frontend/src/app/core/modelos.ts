@@ -1,5 +1,7 @@
 export type Cargo =
   | 'DIRECAO'
+  /** Quem cuida do sistema. Alcança tudo, como a direção. */
+  | 'ADMINISTRADOR'
   | 'COORDENACAO'
   /** Coordena a escola toda e dá aula nas próprias turmas. */
   | 'COORDENACAO_PROFESSOR'
@@ -40,6 +42,7 @@ export interface Sessao {
   foto: number;
   nome: string;
   email: string;
+  usuario: string;
   cargo: Cargo;
   permissoes: Record<string, Escopo>;
   preferencias: Preferencias;

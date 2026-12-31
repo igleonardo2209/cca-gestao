@@ -2,6 +2,8 @@ package br.com.cca.gestao.compartilhado.seguranca;
 
 public enum Cargo {
   DIRECAO,
+  /** Quem cuida do sistema. Alcança tudo, como a direção (D128). */
+  ADMINISTRADOR,
   COORDENACAO,
   /** Coordenação que também dá aula (D75). */
   COORDENACAO_PROFESSOR,
@@ -15,8 +17,13 @@ public enum Cargo {
     return this == PROFESSOR || this == COORDENACAO_PROFESSOR;
   }
 
-  /** O que a direção pode mudar. A direção tem tudo, e a TV só tem a tela dela. */
+  /** Vê e altera tudo, sem depender das permissões gravadas. */
+  public boolean total() {
+    return this == DIRECAO || this == ADMINISTRADOR;
+  }
+
+  /** Os cargos que se ajustam. Os de acesso total têm tudo, e a TV só tem a tela dela. */
   public boolean editavel() {
-    return this != DIRECAO && this != PAINEL;
+    return !total() && this != PAINEL;
   }
 }

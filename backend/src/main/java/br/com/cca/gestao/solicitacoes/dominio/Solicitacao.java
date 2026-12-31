@@ -34,7 +34,7 @@ public class Solicitacao implements Auditavel {
   public enum Setor {
     SECRETARIA(Cargo.SECRETARIA),
     COORDENACAO(Cargo.COORDENACAO, Cargo.COORDENACAO_PROFESSOR),
-    DIRECAO(Cargo.DIRECAO);
+    DIRECAO(Cargo.DIRECAO, Cargo.ADMINISTRADOR);
 
     private final Set<Cargo> cargos;
 
@@ -152,7 +152,7 @@ public class Solicitacao implements Auditavel {
   }
 
   public boolean atendidaPor(Cargo cargo) {
-    return cargo == Cargo.DIRECAO || setor.cargos().contains(cargo);
+    return cargo.total() || setor.cargos().contains(cargo);
   }
 
   public Long id() {
