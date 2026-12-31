@@ -23,7 +23,6 @@
 
   const lista = window.CCA_DEPOIMENTOS ?? [];
   const palco = document.getElementById('depoimentos');
-  const FOTO = { Londres: 'londres-certificado', Santiago: 'santiago-certificado' };
   const novo = (nome, classe, texto) => {
     const e = document.createElement(nome);
     if (classe) e.className = classe;
@@ -43,7 +42,9 @@
         if (i === n) b.setAttribute('aria-current', 'true');
         else b.removeAttribute('aria-current');
       });
-      const arquivo = FOTO[lista[n].viagem] ?? FOTO.Londres;
+      const arquivo = /Chile|Santiago/.test(lista[n].viagem)
+        ? 'santiago-certificado'
+        : 'londres-certificado';
       for (const f of fotos) f.classList.toggle('vez', f.dataset.foto === arquivo);
     };
     const pausar = (sim) => {
@@ -53,11 +54,17 @@
     lista.forEach(({ nome, viagem, texto }, n) => {
       const fala = novo('li');
       const frase = novo('blockquote');
-      texto.split(/\s+/).forEach((palavra, i) => {
+      // A primeira frase vem em destaque, palavra por palavra; o resto surge em seguida.
+      const [abre] = /^.*?[.!?](?=\s|$)|^.*/s.exec(texto);
+      const destaque = novo('strong');
+      abre.split(/\s+/).forEach((palavra, i) => {
         const p = novo('span', '', palavra);
         p.style.setProperty('--i', i);
-        frase.append(p, ' ');
+        destaque.append(p, ' ');
       });
+      frase.append(destaque);
+      const resto = texto.slice(abre.length).trim();
+      if (resto) frase.append(novo('em', '', resto));
       const quem = novo('p');
       quem.append(novo('strong', '', nome), ` ${viagem}`);
       fala.append(frase, quem);
