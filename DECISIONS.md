@@ -1032,4 +1032,4 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - A falha espera na memória e é gravada em até cinco segundos. Se o banco estiver fora do ar, é gravada quando ele voltar; se o servidor for reiniciado antes, fica só no registro dele.
 - Some sozinha 180 dias depois da última vez.
 - O botão "Simular uma falha" existe só na demonstração.
-- **Canal de avisos ao vivo:** quando a pessoa fechava a aba no instante de um aviso, o servidor e o código encerravam o canal ao mesmo tempo, e isso ia para o registro como erro. Agora só o servidor encerra.
+- **Canal de avisos ao vivo:** quando a pessoa fechava a aba no instante de um aviso, o servidor e o código encerravam o canal ao mesmo tempo, e isso ia para o registro como erro. Agora o canal sai da lista na hora em que o envio falha, e só o servidor encerra o pedido. Sem a primeira parte, um teste repetido mostrou que o canal de quem saiu podia ficar preso até vencer.
