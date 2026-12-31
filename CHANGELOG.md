@@ -3,6 +3,7 @@
 ## Não publicado
 
 ### Site: Portal do aluno
+No ar em ccaidiomas.com.br desde 31/12/2026 (`9e82bbd`).
 - "Painel do aluno" passou a se chamar "Portal do aluno" no menu e na parte dele.
 
 ### Site: destinos do intercâmbio
