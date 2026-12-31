@@ -581,7 +581,7 @@ T['ano letivo: do Guess What para o Interchange'] = async (f) => {
   await f.ok('escolha do livro');
   await f.foto('ultimo-livro');
   await f.tocar('botao', 'Confirmar resultado', D);
-  await f.achar('texto', /Resultado confirmado/);
+  await f.achar('texto', 'Resultado confirmado.');
   await f.ir('/turmas/1');
   await f.achar('texto', 'Mudou de livro: de Guess What III para Interchange Intro');
 };
