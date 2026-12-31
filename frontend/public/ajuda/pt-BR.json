@@ -531,7 +531,7 @@
   },
   "voltar": {
     "pergunta": "Como volto para a página anterior?",
-    "dica": "O botão fica no alto, em todas as páginas.",
+    "dica": "O botão fica acima do título, em todas as páginas.",
     "palavras": "voltar retornar anterior seta sair da tela"
   }
 }

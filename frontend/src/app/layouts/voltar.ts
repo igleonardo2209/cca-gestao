@@ -90,7 +90,7 @@ export function registrar(lista: string[], url: string, trocou = false): string[
   `,
   styles: `
     :host {
-      flex: none;
+      display: block;
     }
     span {
       display: flex;
@@ -99,6 +99,8 @@ export function registrar(lista: string[], url: string, trocou = false): string[
     }
     button {
       min-height: 44px;
+      /* A seta fica na linha do título, e não a borda do botão. */
+      margin: -10px 0 6px -12px;
     }
   `,
 })

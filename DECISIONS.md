@@ -1102,7 +1102,7 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 
 ### D138 — Voltar para a página anterior
 
-- Pedido da escola em 31/12/2026. Um botão só, no alto de todas as páginas do sistema, sempre no mesmo lugar. No celular e no tablet, em uma faixa logo abaixo do topo.
+- Pedido da escola em 31/12/2026. Um botão só, dentro da página, acima do título, sempre no mesmo lugar e igual no computador, no tablet e no celular. A escola preferiu fora do cabeçalho.
 - Leva à página de onde a pessoa veio. Os botões "Voltar aos alunos", "Voltar às turmas" e parecidos continuam: eles levam à lista, venha a pessoa de onde vier.
 - Quem abriu por um link, ou recarregou a página, sobe para a página do menu e, dela, para o início.
 - Não aparece no dashboard logo depois de entrar, porque não há para onde voltar.
