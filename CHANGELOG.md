@@ -3,7 +3,7 @@
 ## Não publicado
 
 ### Manual dos funcionários
-- Um PDF por cargo, com as telas numeradas e o caminho de cada tarefa, gerado a partir do próprio sistema. Não muda nada no sistema.
+- Um PDF por cargo, com as telas numeradas e o caminho de cada tarefa, gerado a partir do próprio sistema. A capa mostra o sistema no computador e no celular, com as telas do cargo. Não muda nada no sistema.
 
 ### Servidor oficial
 - Instalador para o servidor contratado, com HTTPS, antivírus, proteção de rede e atualizações sozinhas (`docs/SERVIDOR.md`).

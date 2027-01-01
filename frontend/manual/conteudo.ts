@@ -25,6 +25,8 @@ export interface Manual {
   /** Botão da demonstração usado para as fotos. */
   conta: string;
   resumo: string;
+  /** A tela do celular na capa. */
+  celular: string;
   telas: Tela[];
   /** Perguntas do sistema, na ordem de quem começa do zero. */
   comeco?: { titulo: string; texto: string; perguntas: string[] };
@@ -220,6 +222,7 @@ export const MANUAIS: Manual[] = [
     cargo: 'Professor',
     conta: 'Professor',
     resumo: 'Chamada, tarefas, notas, planejamento e pedidos à escola.',
+    celular: '/planejamento',
     telas: [
       {
         titulo: 'O dia começa no Dashboard',
@@ -257,6 +260,7 @@ export const MANUAIS: Manual[] = [
     cargo: 'Coordenação',
     conta: 'Coordenação',
     resumo: 'Turmas, correções de chamada, planejamentos e revisão das notas.',
+    celular: '/turmas',
     telas: [
       INICIO_GERAL,
       CORRECOES,
@@ -270,6 +274,7 @@ export const MANUAIS: Manual[] = [
     cargo: 'Coordenador/Professor',
     conta: 'Coordenação',
     resumo: 'O trabalho da coordenação e o das próprias turmas.',
+    celular: '/horarios',
     telas: [
       INICIO_GERAL,
       { ...CHAMADA, conta: 'Professor' },
@@ -285,6 +290,7 @@ export const MANUAIS: Manual[] = [
     cargo: 'Secretaria',
     conta: 'Secretaria',
     resumo: 'Solicitações, alunos, matrículas e documentos.',
+    celular: '/alunos',
     telas: [
       INICIO_GERAL,
       {
@@ -365,6 +371,7 @@ export const MANUAIS: Manual[] = [
     cargo: 'Direção',
     conta: 'Direção',
     resumo: 'Acessos da equipe, confirmação de resultados, relatórios e segurança.',
+    celular: '/relatorios',
     comeco: {
       titulo: 'Os primeiros cadastros',
       texto:

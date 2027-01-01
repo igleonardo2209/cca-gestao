@@ -130,7 +130,7 @@ const numerada = (src: string, marcas: { x: number; y: number }[], textosDasMarc
   <figure><div class="foto"><img src="${src}" alt="">${marcas.map((m, i) => `<b style="left:${m.x}%;top:${m.y}%">${i + 1}</b>`).join('')}</div>
   <ol class="legenda">${textosDasMarcas.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></figure>`;
 
-async function geral(page: Page): Promise<string> {
+async function geral(page: Page, noCelular: string) {
   await page.setViewportSize({ width: 1240, height: 700 });
   await page.goto('/dashboard');
   await arrumar(page);
@@ -150,15 +150,22 @@ async function geral(page: Page): Promise<string> {
       y: ((c.y + (noMenu ? c.height / 2 : 4)) / 700) * 100,
     });
   }
-  const foto = await page.screenshot({ type: 'jpeg', quality: 82 });
+  const fotografia = async () =>
+    `data:image/jpeg;base64,${(await page.screenshot({ type: 'jpeg', quality: 85 })).toString('base64')}`;
+  const computador = await fotografia();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(noCelular);
+  await arrumar(page);
+  const celular = await fotografia();
   await page.setViewportSize({ width: 1240, height: 2400 });
-  return numerada(`data:image/jpeg;base64,${foto.toString('base64')}`, marcas, [
+  const tela = numerada(computador, marcas, [
     'Menu: todas as partes do sistema que o seu cargo usa.',
     'Busca: digite o começo do nome de um aluno, turma ou comunicado, de qualquer página.',
     'Sino: os avisos que chegaram para você.',
     'Seu nome: senha, foto, duas etapas e o botão Sair.',
     'Dúvidas frequentes: o caminho de cada tarefa, com pesquisa.',
   ]);
+  return { tela, computador, celular };
 }
 
 async function telaDeEntrada(browser: Browser, baseURL: string): Promise<string> {
@@ -180,6 +187,7 @@ async function telaDeEntrada(browser: Browser, baseURL: string): Promise<string>
 function montar(
   m: Manual,
   p: {
+    capa: { computador: string; celular: string };
     entrada: string;
     geral: string;
     fotos: Foto[];
@@ -197,9 +205,14 @@ function montar(
   @font-face{font-family:Alfa;src:url(${dados('node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2', 'font/woff2')})}
   @font-face{font-family:Publica;font-weight:100 900;src:url(${dados('node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2', 'font/woff2')})}
   ${readFileSync(join(__dirname, 'estilo.css'), 'utf8').replace('CARGO', m.cargo)}</style></head><body>
-  <section class="capa"><img src="${dados('public/marca/logo.webp', 'image/webp')}" alt="CCA English School">
-    <div><p>Manual do sistema</p><h1>${m.cargo}</h1><p class="resumo">${m.resumo}</p></div>
-    <svg viewBox="0 0 800 260" preserveAspectRatio="none"><path d="M0 150C230 300 520 240 800 20V90C540 270 240 320 0 185Z" fill="#e3101e"/><path d="M0 185C240 320 540 270 800 90V145C540 300 240 335 0 208Z" fill="#fff"/></svg>
+  <section class="capa">
+    <svg class="fundo" viewBox="0 0 210 297" aria-hidden="true"><defs><radialGradient id="azul" cx=".25" cy=".12" r="1"><stop offset="0" stop-color="#1c50c9"/><stop offset=".5" stop-color="#0b2570"/><stop offset="1" stop-color="#051740"/></radialGradient></defs>
+      <path d="M0 0H210V147C160 207 70 218 0 184Z" fill="#cb0a20"/><path d="M0 0H210V139C160 200 70 212 0 179Z" fill="#fff"/><path d="M0 0H210V135C160 196 70 208 0 175Z" fill="url(#azul)"/></svg>
+    <img class="aguia" src="${dados('public/marca/aguia-menu.svg', 'image/svg+xml')}" alt="">
+    <img class="logo" src="${dados('public/marca/logo.webp', 'image/webp')}" alt="CCA English School">
+    <div class="nome"><p>Manual do sistema</p><h1>${m.cargo}</h1><p class="resumo">${m.resumo}</p></div>
+    <div class="computador"><img src="${p.capa.computador}" alt=""></div><div class="celular"><img src="${p.capa.celular}" alt=""></div>
+    <p class="pe">Sistema de Gestão Escolar</p>
   </section>
   <section><h2>Entrar no sistema</h2>
     <p>Use o endereço, o e-mail ou usuário e a senha provisória que a direção entregar a você. Serve no computador, no tablet e no celular.</p>
@@ -258,7 +271,7 @@ for (const m of MANUAIS)
     const contexto = await abrir('1');
     const page = await contexto.newPage();
     await entrar(page, m.conta);
-    const inicio = await geral(page);
+    const inicio = await geral(page, m.celular);
     const fotos: Foto[] = [];
     let conta = m.conta;
     for (const t of m.telas) {
@@ -270,7 +283,7 @@ for (const m of MANUAIS)
       fotos.push(await fotografar(page, t));
     }
     const entrada = await telaDeEntrada(browser, baseURL!);
-    await page.setContent(montar(m, { entrada, geral: inicio, fotos, grupos }));
+    await page.setContent(montar(m, { entrada, geral: inicio.tela, capa: inicio, fotos, grupos }));
     await page.evaluate(() => document.fonts.ready);
     mkdirSync(join(__dirname, 'pdf'), { recursive: true });
     await page.pdf({

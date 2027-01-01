@@ -43,40 +43,94 @@ section {
   break-before: auto;
   position: relative;
   height: 297mm;
-  padding: 26mm 20mm;
   overflow: hidden;
   color: #fff;
-  background: radial-gradient(circle at 30% 20%, #1746b8, #0a2266 45%, #051740);
+  background: #eef3fc;
 }
-.capa img {
-  width: 92mm;
+.capa > * {
+  position: absolute;
 }
-.capa > div {
-  margin-top: 48mm;
+.capa .fundo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.capa .aguia {
+  top: 6mm;
+  right: -34mm;
+  width: 150mm;
+  opacity: 0.16;
+}
+.capa .logo {
+  top: 20mm;
+  left: 20mm;
+  width: 70mm;
+}
+.capa .nome {
+  top: 66mm;
+  left: 20mm;
+  right: 16mm;
 }
 .capa p {
   margin: 0;
-  font-size: 17pt;
+  max-width: none;
+  font-size: 15pt;
   font-weight: 600;
 }
 .capa h1 {
-  margin: 3mm 0 8mm;
+  margin: 2mm 0 5mm;
   font:
-    400 40pt/1.08 Alfa,
+    400 41pt/1.08 Alfa,
     serif;
-  text-wrap: balance;
 }
 .capa .resumo {
-  max-width: 120mm;
-  font-size: 14pt;
+  max-width: 125mm;
+  font-size: 13pt;
   font-weight: 400;
+  line-height: 1.45;
 }
-.capa svg {
+.capa .computador {
+  left: 20mm;
+  top: 149mm;
+  width: 158mm;
+  padding: 2.6mm 2.6mm 3.4mm;
+  border-radius: 3.5mm 3.5mm 0 0;
+  background: #0a1230;
+}
+.capa .computador::after {
+  content: '';
   position: absolute;
-  left: 0;
-  bottom: 0;
+  left: -9mm;
+  right: -9mm;
+  top: 100%;
+  height: 4mm;
+  border-radius: 0 0 4mm 4mm;
+  background: linear-gradient(#dfe5f1, #a9b4cb);
+}
+.capa .computador img {
+  display: block;
   width: 100%;
-  height: 72mm;
+  border-radius: 1mm;
+}
+.capa .celular {
+  right: 13mm;
+  top: 182mm;
+  width: 38mm;
+  padding: 1.5mm;
+  border-radius: 5.5mm;
+  background: #0a1230;
+  box-shadow: 0 0 0 0.7mm #fff;
+}
+.capa .celular img {
+  display: block;
+  width: 100%;
+  border-radius: 4.2mm;
+}
+.capa .pe {
+  left: 20mm;
+  bottom: 15mm;
+  color: #0e3596;
+  font-size: 11pt;
 }
 h2 {
   margin: 0 0 3mm;
