@@ -96,3 +96,88 @@ test('com dezenas de turmas, os gráficos param em cinco barras e abrem no "Ver 
   });
   await expect(page).toHaveURL(new RegExp(`${decima}$`));
 });
+
+test('com dezenas de turmas, o andamento no livro mostra quatro e abre no "Ver mais"', async ({
+  page,
+}) => {
+  await entrarComo(page, 'Direção');
+  const cartao = page.locator('cca-lista-andamento');
+  const itens = cartao.getByRole('listitem');
+  const mais = cartao.getByRole('button', { name: /^Ver mais/ });
+  const menos = cartao.getByRole('button', { name: /^Ver menos/ });
+  const escolher = async (campo: string, opcao: string | RegExp) => {
+    await cartao.getByRole('combobox', { name: campo }).click();
+    await page.getByRole('option', { name: opcao }).first().click();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+  };
+  await expect(itens).toHaveCount(4);
+  const escondidas = Number(/\((\d+)\)/.exec(await mais.innerText())![1]);
+  expect(escondidas).toBeGreaterThan(20);
+  await mais.click();
+  await expect(itens).toHaveCount(4 + escondidas);
+  await expect(menos).toHaveAttribute('aria-expanded', 'true');
+  await menos.click();
+  await expect(itens).toHaveCount(4);
+  // A página encolheu, mas a lista continua à vista.
+  await expect(itens.last()).toBeInViewport();
+
+  // A ordem vale para todas as turmas, não só para as quatro à vista.
+  await escolher('Ordenar por', 'Mais páginas feitas');
+  const paginas = async () =>
+    (await itens.allInnerTexts()).map((t) =>
+      Number(/(\d+) de \d+ páginas/.exec(t)?.[1] ?? /Páginas feitas: (\d+)/.exec(t)![1]),
+    );
+  const primeiras = await paginas();
+  await mais.click();
+  await expect(itens).toHaveCount(4 + escondidas);
+  const todas = await paginas();
+  expect(primeiras).toEqual([...todas].sort((a, b) => b - a).slice(0, 4));
+  await semProblemas(page);
+
+  // O número acompanha o filtro, e o botão some quando tudo cabe.
+  await menos.click();
+  await escolher('Livro', /Passages 2/);
+  const doLivro = (await cartao.getByRole('button', { name: /^Ver mais/ }).count())
+    ? 4 + Number(/\((\d+)\)/.exec(await mais.innerText())![1])
+    : await itens.count();
+  expect(doLivro).toBeLessThan(4 + escondidas);
+  if (await mais.count()) await mais.click();
+  await expect(itens).toHaveCount(doLivro);
+  for (const texto of await itens.allInnerTexts()) expect(texto).toContain('Passages 2');
+});
+
+test('no dashboard, todo cartão comprido mostra o começo e abre no "Ver mais"', async ({
+  page,
+}) => {
+  // Quarta-feira de março, com alertas, atividades e planejamentos pendentes.
+  await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
+  await entrarComo(page, 'Direção');
+  await expect(page.locator('cca-lista-andamento li').first()).toBeVisible();
+  for (const [nome, limite] of [
+    ['Notificações e alertas', 3],
+    ['Alertas de frequência', 3],
+    ['Alertas de desempenho', 3],
+    ['Planejamentos pendentes', 4],
+    ['Atividades recentes', 4],
+  ] as const) {
+    const cartao = page.locator('section.cartao', {
+      has: page.getByRole('heading', { name: nome, exact: true }),
+    });
+    const itens = cartao.getByRole('listitem');
+    await expect(itens, nome).toHaveCount(limite);
+    const mais = cartao.getByRole('button', { name: /^Ver mais/ });
+    const resto = Number(/\((\d+)\)/.exec(await mais.innerText())![1]);
+    await mais.click();
+    await expect(itens, nome).toHaveCount(limite + resto);
+    await cartao.getByRole('button', { name: /^Ver menos/ }).click();
+    await expect(itens, nome).toHaveCount(limite);
+  }
+  await semProblemas(page);
+});
+
+test('no primeiro dia do mês, a variação grande não sai do cartão', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T10:00:00'));
+  await entrarComo(page, 'Direção');
+  await expect(page.locator('cca-numero .variacao').first()).toBeVisible();
+  await semProblemas(page);
+});

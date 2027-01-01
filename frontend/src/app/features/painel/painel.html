@@ -169,14 +169,14 @@
                 <cca-lista-risco
                   titulo="cartoes.desempenho_baixo"
                   [motivos]="motivosDeNota"
-                  [limite]="5"
+                  [limite]="3"
                 />
               }
               @case ('frequencia_baixa') {
                 <cca-lista-risco
                   titulo="cartoes.frequencia_baixa"
                   [motivos]="motivosDeFrequencia"
-                  [limite]="5"
+                  [limite]="3"
                 />
               }
               @case ('planejamento') {
@@ -188,8 +188,8 @@
               @case ('lotacao') {
                 <section class="cartao pilha">
                   <h2>{{ t('cartoes.lotacao') }}</h2>
-                  <ul class="linhas">
-                    @for (x of d.lotacao; track x.id) {
+                  <ul #lotadas class="linhas">
+                    @for (x of lotacao.visiveis(); track x.id) {
                       <li>
                         <a [routerLink]="['/turmas', x.id]">
                           <cca-selo-turma [emoji]="x.emoji" [nome]="x.nome" />
@@ -209,6 +209,7 @@
                       <li class="suave">{{ t('painel.sem_lotacao') }}</li>
                     }
                   </ul>
+                  <cca-ver-mais [de]="lotacao" [titulo]="t('cartoes.lotacao')" [alvo]="lotadas" />
                 </section>
               }
               @case ('aniversariantes') {
@@ -220,7 +221,14 @@
                     }}</a>
                   </div>
                   @if (deHoje().length) {
-                    <cca-lista-aniversariantes [pessoas]="deHoje()" />
+                    <div #hoje>
+                      <cca-lista-aniversariantes [pessoas]="aniversarios.visiveis()" />
+                    </div>
+                    <cca-ver-mais
+                      [de]="aniversarios"
+                      [titulo]="t('cartoes.aniversariantes')"
+                      [alvo]="hoje"
+                    />
                   } @else {
                     <p class="suave">{{ t('painel.ninguem_hoje') }}</p>
                   }
@@ -238,7 +246,14 @@
                     }}</a>
                   </div>
                   @if (notificacoes.recentes().length) {
-                    <cca-lista-notificacoes [itens]="notificacoes.recentes()" [resumida]="true" />
+                    <div #avisos>
+                      <cca-lista-notificacoes [itens]="avisosNovos.visiveis()" [resumida]="true" />
+                    </div>
+                    <cca-ver-mais
+                      [de]="avisosNovos"
+                      [titulo]="t('cartoes.notificacoes')"
+                      [alvo]="avisos"
+                    />
                   } @else if (notificacoes.central()) {
                     <p class="suave">{{ t('notificacoes.em_dia') }}</p>
                   }
@@ -279,8 +294,8 @@
               @case ('atividades') {
                 <section class="cartao pilha">
                   <h2>{{ t('cartoes.atividades') }}</h2>
-                  <ul class="linhas">
-                    @for (a of d.atividades; track $index) {
+                  <ul #ultimas class="linhas">
+                    @for (a of atividades.visiveis(); track $index) {
                       <li>
                         <a [routerLink]="a.rota">
                           <span class="texto">
@@ -295,6 +310,11 @@
                       <li class="suave">{{ t('painel.sem_atividades') }}</li>
                     }
                   </ul>
+                  <cca-ver-mais
+                    [de]="atividades"
+                    [titulo]="t('cartoes.atividades')"
+                    [alvo]="ultimas"
+                  />
                 </section>
               }
               @case ('atalhos') {

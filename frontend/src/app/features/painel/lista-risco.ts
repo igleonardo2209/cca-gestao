@@ -7,6 +7,7 @@ import { PreferenciasService } from '../../core/preferencias.service';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { Icone } from '../../shared/icone';
+import { Recorte, VerMais } from '../../shared/ver-mais';
 import { PercentualPipe } from '../frequencia/percentual';
 import { AlunoEmRisco, Motivo, MOTIVOS, TOM_MOTIVO } from './modelos';
 import { PainelService } from './painel.service';
@@ -22,6 +23,7 @@ import { PainelService } from './painel.service';
     PercentualPipe,
     RouterLink,
     TranslocoDirective,
+    VerMais,
   ],
   template: `
     <ng-container *transloco="let t">
@@ -48,8 +50,8 @@ import { PainelService } from './painel.service';
               </button></cca-estado
             >
           } @else {
-            <ul class="linhas quadros">
-              @for (a of visiveis(); track a.alunoId + '-' + a.turmaId) {
+            <ul #alunos class="linhas quadros">
+              @for (a of recorte.visiveis(); track a.alunoId + '-' + a.turmaId) {
                 <li>
                   <a [routerLink]="destino(a)">
                     <span class="selo"><cca-icone [desenho]="pessoa" /></span>
@@ -76,6 +78,7 @@ import { PainelService } from './painel.service';
                 <li class="suave">{{ t('riscos.nenhum') }}</li>
               }
             </ul>
+            <cca-ver-mais [de]="recorte" [titulo]="t(titulo())" [alvo]="alunos" />
           }
         </section>
       }
@@ -106,7 +109,7 @@ export class ListaRisco {
   readonly alunoId = input<number>();
   readonly turmaId = input<number>();
   readonly motivos = input<readonly Motivo[]>(MOTIVOS);
-  /** Quantos aparecem; sem limite, todos, e a seção some quando não há nenhum. */
+  /** Quantos aparecem antes do "Ver mais"; sem limite, todos, e a seção some quando não há nenhum. */
   readonly limite = input(0);
 
   protected readonly idioma = computed(() => this.preferencias().idioma);
@@ -125,9 +128,7 @@ export class ListaRisco {
       .map((a) => ({ ...a, motivos: a.motivos.filter((m) => this.motivos().includes(m)) }))
       .filter((a) => a.motivos.length),
   );
-  protected readonly visiveis = computed(() =>
-    this.limite() ? this.lista().slice(0, this.limite()) : this.lista(),
-  );
+  protected readonly recorte = new Recorte(this.lista, () => this.limite() || Infinity);
   protected readonly some = computed(
     () => !this.limite() && !this.dados.error() && !this.lista().length,
   );

@@ -728,7 +728,7 @@ T['dashboard: gráficos, personalizar e restaurar'] = async (f) => {
   await f.entrar('Direção');
   await f.achar('titulo', 'Alunos por turma');
   await f.ok('dashboard');
-  await f.conta('cca-grafico svg', null, 7);
+  await f.conta('cca-grafico .tela svg', null, 7);
   await f.foto('dashboard');
   await f.tocar('botao', 'Personalizar');
   await f.tocar('botao', 'Remover: Alunos inativos');
@@ -1525,7 +1525,11 @@ T['dashboard: filtros do andamento no livro'] = async (f) => {
     await f.tocar('lista', campo);
     await f.tocar('opcao', opcao);
   }
+  await f.tocar('botao', /^Ver mais.*Andamento das turmas/);
+  await f.achar('botao', /^Ver menos.*Andamento das turmas/);
   await f.ok('andamento');
+  await f.tocar('botao', /^Ver menos.*Andamento das turmas/);
+  await f.achar('botao', /^Ver mais.*Andamento das turmas/);
 };
 
 T['voltar: página anterior em qualquer tela'] = async (f) => {

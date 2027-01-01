@@ -763,7 +763,7 @@ fieldset.limpo {
   display: block;
 }
 
-/* Com um gráfico aberto no "Ver mais", o cartão ao lado não estica junto. */
-.painel-grade:has(cca-grafico .mais[aria-expanded='true']) {
+/* Com um cartão aberto no "Ver mais", o cartão ao lado não estica junto. */
+.painel-grade:has(cca-ver-mais [aria-expanded='true']) {
   align-items: start;
 }

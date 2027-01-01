@@ -28,6 +28,7 @@ import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
+import { Recorte, VerMais } from '../../shared/ver-mais';
 import { Icone } from '../../shared/icone';
 import { MovimentoPipe } from '../../shared/linha-do-tempo';
 import { ListaAndamento } from '../andamento/lista-andamento';
@@ -88,6 +89,7 @@ import { saudacao } from './saudacao';
     RouterLink,
     SeloTurma,
     TranslocoDirective,
+    VerMais,
   ],
   templateUrl: './painel.html',
   styleUrl: './painel.scss',
@@ -188,6 +190,17 @@ export class PaginaPainel {
   protected readonly deHoje = computed(
     () => this.dados()?.aniversariantes.filter((a) => a.hoje) ?? [],
   );
+  /** Os cartões compridos mostram o começo e abrem o resto no "Ver mais" (D140). */
+  protected readonly aniversarios = new Recorte(this.deHoje, () => 4);
+  protected readonly lotacao = new Recorte(
+    () => this.dados()?.lotacao ?? [],
+    () => 4,
+  );
+  protected readonly atividades = new Recorte(
+    () => this.dados()?.atividades ?? [],
+    () => 4,
+  );
+  protected readonly avisosNovos = new Recorte(this.notificacoes.recentes, () => 3);
 
   protected filtrar(
     mudanca: Partial<Record<keyof FiltrosGraficos, Periodo | string | null>>,

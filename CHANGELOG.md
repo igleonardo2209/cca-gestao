@@ -5,8 +5,10 @@
 ### Andamento das turmas no livro
 - No dashboard, dá para escolher o livro e o professor e ordenar por quem fez mais ou menos páginas ou em ordem alfabética. "Todos" volta ao padrão.
 
-### Gráficos do dashboard
+### Dashboard
 - Os gráficos com muitas turmas ou critérios mostram cinco barras, com "Ver mais" para abrir o resto.
+- O mesmo nos cartões compridos: andamento das turmas, alertas de frequência e de desempenho, notificações, planejamentos pendentes, turmas lotadas, atividades, aniversariantes e livros sem avaliação.
+- Corrigido: no começo do mês, a variação de um número grande saía do cartão.
 
 ### Equipe e acesso
 - Depois de cadastrar um professor ou funcionário, um aviso oferece criar o acesso, com a pessoa já escolhida.

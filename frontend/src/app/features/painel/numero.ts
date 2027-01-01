@@ -90,15 +90,15 @@ export type TomNumero = 'vermelho' | 'azul' | 'roxo' | 'laranja';
     }
     .corpo {
       flex: 1;
-      display: grid;
-      grid-template-columns: auto 1fr;
+      display: flex;
+      flex-wrap: wrap;
       gap: 0 12px;
       align-items: end;
       min-width: 0;
     }
     .rotulo,
     .detalhe {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
     }
     .rotulo {
       font-weight: 600;
@@ -112,11 +112,11 @@ export type TomNumero = 'vermelho' | 'azul' | 'roxo' | 'laranja';
       font-size: 0.875rem;
     }
     .variacao {
-      grid-area: 2 / 2;
+      /* Um número comprido passa para a linha de baixo, em vez de sair do cartão. */
       display: inline-flex;
       gap: 4px;
       align-items: center;
-      justify-self: end;
+      margin-left: auto;
       padding-bottom: 6px;
       color: var(--sucesso);
       font-weight: 600;
@@ -139,8 +139,8 @@ export type TomNumero = 'vermelho' | 'azul' | 'roxo' | 'laranja';
         flex-basis: 100%;
       }
       .variacao {
-        grid-area: auto / 1 / auto / -1;
-        justify-self: start;
+        flex-basis: 100%;
+        margin: 0;
         padding: 0;
       }
     }

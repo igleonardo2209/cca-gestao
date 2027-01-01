@@ -7,6 +7,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { mdiChevronRight } from '@mdi/js';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
+import { Recorte, VerMais } from '../../shared/ver-mais';
 import { SeloTurma } from '../planejamento/selo-turma';
 import { AndamentoService } from './andamento.service';
 import { BarraPaginas } from './barra-paginas';
@@ -25,11 +26,12 @@ import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
     RouterLink,
     SeloTurma,
     TranslocoDirective,
+    VerMais,
   ],
   template: `
     <section class="cartao pilha" *transloco="let t">
       <h2>{{ t('cartoes.andamento') }}</h2>
-      @if (lista(); as l) {
+      @if (lista()) {
         @let o = opcoes();
         @if (total() > 1) {
           <div class="filtros">
@@ -65,8 +67,8 @@ import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
             </mat-form-field>
           </div>
         }
-        <ul class="linhas quadros">
-          @for (a of l; track a.turmaId) {
+        <ul #turmas class="linhas quadros">
+          @for (a of recorte.visiveis(); track a.turmaId) {
             <li>
               <a [routerLink]="['/turmas', a.turmaId]">
                 <cca-selo-turma [emoji]="a.emoji" [nome]="a.nome" />
@@ -84,6 +86,7 @@ import { filtrar, Ordem, opcoes, ORDENS } from './modelos';
             </li>
           }
         </ul>
+        <cca-ver-mais [de]="recorte" [titulo]="t('cartoes.andamento')" [alvo]="turmas" />
       } @else if (pagina.error()) {
         <cca-estado tipo="erro"
           ><button mat-stroked-button type="button" (click)="pagina.reload()">
@@ -150,6 +153,11 @@ export class ListaAndamento {
       })
     );
   });
+
+  protected readonly recorte = new Recorte(
+    () => this.lista() ?? [],
+    () => 4,
+  );
 
   /** "Todos" desfaz tudo: volta a mostrar todas as turmas, como quando o dashboard abriu. */
   protected ordenar(ordem: Ordem): void {

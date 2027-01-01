@@ -1117,13 +1117,18 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Nas páginas, conta o número de páginas, não a porcentagem, porque foi assim que a escola pediu. Para comparar turmas de livros diferentes, escolha o mesmo livro antes: cada livro tem um total.
 - As listas mostram só livros e professores de alguma turma ativa. Quem vê turmas de um professor só, como o próprio professor, não recebe o campo Professor.
 - A escolha vale enquanto o dashboard está aberto.
+- O cartão mostra quatro turmas; "Ver mais" abre o resto (D140). O filtro e a ordem valem para todas, também as escondidas.
 
-### D140 — Gráficos de barras do dashboard com "Ver mais"
+### D140 — Cartões compridos do dashboard com "Ver mais"
 
 - Pedido da escola em 31/12/2026: com dezenas de turmas, Alunos por turma, Médias por turma, Desempenho por critério e Ocupação das turmas tomavam a página inteira.
 - Cada um mostra as cinco primeiras barras. "Ver mais", com o número que falta, abre o resto no mesmo cartão, e "Ver menos" fecha. Vale também para um critério ou uma turma a mais que cinco.
 - O eixo é o mesmo aberto e fechado: as barras não mudam de tamanho.
 - "Ver em tabela" continua com todas as linhas.
+- Em 01/01/2027 a escola pediu o mesmo para todo cartão que fica comprido. Mostram três itens: Notificações e alertas, Alertas de frequência e Alertas de desempenho. Mostram quatro: Andamento das turmas no livro, Planejamentos pendentes (também na página Planejamento de aulas), Turmas lotadas ou quase, Atividades recentes, Aniversariantes de hoje e Livros sem avaliação definida.
+- Os links "Ver todos" continuam: levam à página completa, com filtros.
+- Solicitações, comunicados, eventos e atalhos não mudam: já mostram poucos ou são escolhidos pela pessoa.
+- A regra é uma só, `Recorte`, em `shared/ver-mais.ts`.
 
 ### D141 — Aviso para criar o acesso depois de cadastrar alguém da equipe
 

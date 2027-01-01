@@ -65,6 +65,8 @@ test('dashboard mostra cada turma e leva até ela; falta de total é resolvida n
 }) => {
   await entrarComo(page, 'Direção');
   const lista = cartao(page, 'Andamento das turmas no livro');
+  await expect(lista.getByRole('listitem')).toHaveCount(4);
+  await lista.getByRole('button', { name: 'Ver mais (2)' }).click();
   await expect(lista.getByRole('listitem')).toHaveCount(6);
   await expect(lista.getByText(/de 150 páginas/).first()).toBeVisible();
   await semProblemas(page);
@@ -86,6 +88,7 @@ test('no dashboard, filtra por livro e professor e ordena pelas páginas feitas'
   await entrarComo(page, 'Direção');
   const lista = cartao(page, 'Andamento das turmas no livro');
   const itens = lista.getByRole('listitem');
+  await lista.getByRole('button', { name: 'Ver mais (2)' }).click();
   await expect(itens).toHaveCount(6);
   const escolher = async (campo: string, opcao: string | RegExp) => {
     await lista.getByRole('combobox', { name: campo }).click();

@@ -3,17 +3,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Estado } from '../../shared/estado';
+import { Recorte, VerMais } from '../../shared/ver-mais';
 import { LivrosService } from '../materiais/livros.service';
 
 /** Livros que ainda não têm avaliação em uso e, por isso, não recebem notas. */
 @Component({
   selector: 'cca-livros-pendentes',
-  imports: [Estado, MatButtonModule, RouterLink, TranslocoDirective],
+  imports: [Estado, MatButtonModule, RouterLink, TranslocoDirective, VerMais],
   template: `
     <section class="cartao pilha" *transloco="let t">
       <div class="topo">
         <h2>{{ t('inicio.pendentes') }}</h2>
-        @if (semAvaliacao().length > maximo) {
+        @if (recorte.sobra()) {
           <a mat-stroked-button routerLink="/materiais"
             >{{ t('painel.ver_todos', { n: semAvaliacao().length })
             }}<span class="so-leitor">: {{ t('inicio.pendentes') }}</span></a
@@ -29,8 +30,8 @@ import { LivrosService } from '../materiais/livros.service';
           </button></cca-estado
         >
       } @else {
-        <ul class="itens">
-          @for (m of semAvaliacao().slice(0, maximo); track m.id) {
+        <ul #pendentes class="itens">
+          @for (m of recorte.visiveis(); track m.id) {
             <li>
               <span
                 ><strong>{{ m.nome }}</strong> <span class="suave">{{ m.idioma }}</span></span
@@ -46,15 +47,16 @@ import { LivrosService } from '../materiais/livros.service';
             <li>{{ t('inicio.sem_pendentes') }}</li>
           }
         </ul>
+        <cca-ver-mais [de]="recorte" [titulo]="t('inicio.pendentes')" [alvo]="pendentes" />
       }
     </section>
   `,
 })
 export class LivrosPendentes {
   private readonly servico = inject(LivrosService);
-  protected readonly maximo = 5;
   protected readonly livros = resource({ loader: () => this.servico.listar() });
   protected readonly semAvaliacao = computed(() =>
     this.livros.hasValue() ? this.livros.value().filter((m) => !m.ativo) : [],
   );
+  protected readonly recorte = new Recorte(this.semAvaliacao, () => 4);
 }

@@ -1,4 +1,4 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, computed, inject, resource } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { mdiChevronRight } from '@mdi/js';
@@ -6,6 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { SessaoService } from '../../core/sessao.service';
 import { Estado } from '../../shared/estado';
 import { Icone } from '../../shared/icone';
+import { Recorte, VerMais } from '../../shared/ver-mais';
 import { Dia } from './dia';
 import { PlanejamentoService } from './planejamento.service';
 import { SeloTurma } from './selo-turma';
@@ -13,7 +14,16 @@ import { SeloTurma } from './selo-turma';
 /** Aulas próximas sem planejamento e ajustes pedidos. Fica na página inicial e no módulo. */
 @Component({
   selector: 'cca-pendencias-plano',
-  imports: [Dia, Estado, Icone, MatButtonModule, RouterLink, SeloTurma, TranslocoDirective],
+  imports: [
+    Dia,
+    Estado,
+    Icone,
+    MatButtonModule,
+    RouterLink,
+    SeloTurma,
+    TranslocoDirective,
+    VerMais,
+  ],
   template: `
     <section class="cartao pilha" *transloco="let t" aria-labelledby="pendencias-plano">
       <h2 id="pendencias-plano">{{ t('planejamento.pendencias') }}</h2>
@@ -22,8 +32,8 @@ import { SeloTurma } from './selo-turma';
         @if (d.ajustes.length) {
           <div class="bloco">
             <h3>{{ t('planejamento.ajustes') }}</h3>
-            <ul class="blocos">
-              @for (a of d.ajustes; track a.turmaId + a.data) {
+            <ul #pedidos class="blocos">
+              @for (a of ajustes.visiveis(); track a.turmaId + a.data) {
                 <li>
                   <a class="quadro ajuste" [routerLink]="['/planejamento', a.turmaId, a.data]">
                     <cca-dia [data]="a.data" />
@@ -36,6 +46,7 @@ import { SeloTurma } from './selo-turma';
                 </li>
               }
             </ul>
+            <cca-ver-mais [de]="ajustes" [titulo]="t('planejamento.ajustes')" [alvo]="pedidos" />
           </div>
         }
         @if (d.faltam.length) {
@@ -44,8 +55,8 @@ import { SeloTurma } from './selo-turma';
               <h3>{{ t('planejamento.sem_plano') }}</h3>
               <p class="suave">{{ t('planejamento.sem_plano_ajuda', { n: d.dias }) }}</p>
             </div>
-            <ul class="blocos">
-              @for (f of d.faltam; track $index) {
+            <ul #semPlano class="blocos">
+              @for (f of faltam.visiveis(); track $index) {
                 <li class="quadro turma">
                   <div class="quem">
                     <cca-selo-turma [emoji]="f.emoji" [nome]="f.turma" />
@@ -72,6 +83,7 @@ import { SeloTurma } from './selo-turma';
                 </li>
               }
             </ul>
+            <cca-ver-mais [de]="faltam" [titulo]="t('planejamento.sem_plano')" [alvo]="semPlano" />
           </div>
         }
         @if (!d.ajustes.length && !d.faltam.length) {
@@ -95,6 +107,9 @@ import { SeloTurma } from './selo-turma';
     }
     .bloco p {
       margin: 0;
+    }
+    cca-ver-mais {
+      margin-top: 2px;
     }
     .blocos {
       display: grid;
@@ -172,4 +187,15 @@ export class PendenciasDePlano {
   protected readonly seta = mdiChevronRight;
   protected readonly todas = this.sessao.alcancaTodos('planejamento:ver');
   protected readonly pagina = resource({ loader: () => this.servico.pendencias() });
+  private readonly dados = computed(() =>
+    this.pagina.hasValue() ? this.pagina.value() : undefined,
+  );
+  protected readonly ajustes = new Recorte(
+    () => this.dados()?.ajustes ?? [],
+    () => 4,
+  );
+  protected readonly faltam = new Recorte(
+    () => this.dados()?.faltam ?? [],
+    () => 4,
+  );
 }
