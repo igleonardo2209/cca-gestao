@@ -13,7 +13,7 @@
 | 7. Integração | Concluída. As telas oficiais funcionam com o servidor de verdade no ensaio (D124 a D129). O link da equipe continua na API simulada |
 | 8. Testes | Concluída: carga (D130), ataque e revisão de segurança (D131), e todas as baterias na mesma versão. Resultados em `TESTING.md` |
 | 9. Infraestrutura | Iniciada em 01/01/2027. Pronto e ensaiado em máquinas descartáveis: instalação, atualização com volta, cópias fora do servidor e recuperação em outra máquina (D146, `docs/SERVIDOR.md`). Falta contratar o servidor e o que está em "Falta" naquele documento |
-| 10. Homologação | Não iniciada. Falta tudo o que depende de aparelho, impressora e TV de verdade, e o piloto com cerca de 80 alunos |
+| 10. Homologação | Não iniciada. Falta tudo o que depende de aparelho, impressora e TV de verdade, e o piloto com cerca de 80 alunos. Manual dos funcionários pronto para a equipe testar (D147) |
 
 ## Fase 4
 

@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Manual dos funcionários
+- Um PDF por cargo, com as telas numeradas e o caminho de cada tarefa, gerado a partir do próprio sistema. Não muda nada no sistema.
+
 ### Servidor oficial
 - Instalador para o servidor contratado, com HTTPS, antivírus, proteção de rede e atualizações sozinhas (`docs/SERVIDOR.md`).
 - Atualização que faz cópia antes e volta à versão anterior se a nova não ligar.

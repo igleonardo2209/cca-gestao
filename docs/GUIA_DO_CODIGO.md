@@ -240,3 +240,4 @@ A publicação no link da equipe está em [DEMONSTRACAO_ONLINE.md](DEMONSTRACAO_
 - `frontend/ataque/adulterar.mjs`: adultera os envios guardados no ensaio com `ENVIOS=arquivo` em `integrado/site.mjs` (D131). Só contra o servidor de testes: ele apaga e estraga dados.
 - `compartilhado/memoria/Memoria.java`: guarda as contas da escola toda. Quem criar uma conta nova ali precisa que toda gravação que a muda esteja em uma transação.
 - `shared/numeros-situacao.ts`: os três números de Solicitações e de Falhas do sistema. `shared/grafico.ts` tem barras, colunas e linha.
+- `frontend/manual/`: gera o manual de cada cargo (D147). `conteudo.ts` tem os textos e os números sobre as telas; `gerar.spec.ts` tira as fotos, lê as dúvidas e monta o PDF.

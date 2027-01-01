@@ -53,3 +53,7 @@ Thumbs.db
 
 # Cloudflare
 /.wrangler
+
+# Manual dos funcionários, gerado por manual/gerar.spec.ts
+/manual/pdf
+/manual/sobras

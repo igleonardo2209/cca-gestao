@@ -41,4 +41,8 @@ Abra http://localhost:4200. A tela de entrada tem um botão para cada cargo.
 | Como instalar, atualizar e recuperar o servidor oficial | [docs/SERVIDOR.md](docs/SERVIDOR.md) |
 | Como atualizar o link da equipe | [docs/DEMONSTRACAO_ONLINE.md](docs/DEMONSTRACAO_ONLINE.md) |
 
-Ainda não existe o manual para os funcionários (Fase 10).
+O manual dos funcionários, um PDF por cargo, é gerado em `frontend/manual/pdf` (D147). Em `frontend`:
+
+```bash
+npx playwright test -c manual/playwright.config.ts
+```

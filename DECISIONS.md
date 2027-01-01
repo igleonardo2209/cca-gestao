@@ -1155,9 +1155,8 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - A escola perguntou em 01/01/2027 e respondeu que a equipe usa Google. A Microsoft fica de fora por enquanto.
 - Proposta: só entra quem já tem acesso criado em Usuários e permissões, com o mesmo e-mail da conta Google, e esse e-mail precisa vir confirmado pelo Google. Cargo, permissões e desativação continuam no sistema. A entrada com senha permanece, e a conta da TV não muda.
 - Depende do servidor e do endereço oficial. A chave do Google fica fora do código.
-- Os e-mails são da escola. Se forem do domínio próprio (Google Workspace), a entrada pode aceitar só esse domínio.
-- Cada pessoa da equipe tem o próprio e-mail.
-- A confirmar antes de fazer: o final dos e-mails (domínio próprio ou gmail.com), o custo e como fica a verificação em duas etapas do sistema para quem entra pelo Google.
+- Cada pessoa da equipe tem o próprio e-mail, e todos terminam em `@gmail.com`. Por isso não dá para aceitar só um domínio da escola: quem decide é o e-mail cadastrado em Usuários e permissões.
+- A confirmar antes de fazer: o custo e como fica a verificação em duas etapas do sistema para quem entra pelo Google.
 
 ### D144 — O sistema oficial começa sem nenhum cadastro
 
@@ -1178,3 +1177,11 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Cópia fora do servidor:** sai cifrada, todo dia. Lá fora só é apagado o que venceu aqui há mais de 95 dias, e pouco por vez, para um estrago no servidor não se espalhar.
 - **O que o ensaio achou antes da instalação de verdade:** o comando do primeiro acesso não ligava, o antivírus não atendia e o nginx não ligava em máquina sem IPv6. Os três foram corrigidos.
 - D145 é do site (slogan).
+
+### D147 — Manual dos funcionários, um por cargo
+
+- Pedido da escola em 01/01/2027. São cinco PDFs: Professor, Coordenação, Coordenador/Professor, Secretaria e Direção. Cada um tem como entrar, as telas principais com números e o caminho de cada tarefa que o cargo faz.
+- **Gerado a partir do próprio sistema** (`frontend/manual/`): as fotos são tiradas na hora, e os caminhos vêm das Dúvidas frequentes (D122) abertas com aquele cargo. Se um botão citado some ou muda de nome, a geração falha em vez de sair um manual errado.
+- As fotos usam só pessoas inventadas. O Coordenador/Professor usa as contas de exemplo de Coordenação e de Professor, porque não há uma com os dois papéis e turmas de exemplo.
+- Os PDFs não ficam no repositório. Mudou uma tela, gere de novo e mande à equipe.
+- Falta pôr o endereço oficial, quando existir, e ouvir quem testar.
