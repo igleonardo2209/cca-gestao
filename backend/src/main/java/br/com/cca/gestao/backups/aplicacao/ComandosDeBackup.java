@@ -12,11 +12,26 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * {@code ensaiar-backup} e {@code abrir-backup --banco= --pasta= [--backup=]}: este último monta a
- * cópia ao lado, em um banco e uma pasta vazios. A troca é feita por quem opera o servidor.
+ * {@code fazer-backup}, {@code ensaiar-backup} e {@code abrir-backup --banco= --pasta=
+ * [--backup=]}: este último monta a cópia ao lado, em um banco e uma pasta vazios. A troca é feita
+ * por quem opera o servidor.
  */
 @Configuration
 class ComandosDeBackup {
+  private record Fazer(Backups backups) implements Comando {
+    @Override
+    public String nome() {
+      return "fazer-backup";
+    }
+
+    @Override
+    public String executar(ApplicationArguments args) {
+      if (!backups.fazer(Backups.Tipo.MANUAL))
+        throw new IllegalStateException("A cópia falhou. O motivo está no registro do servidor.");
+      return "Cópia de segurança feita e conferida.";
+    }
+  }
+
   private record Ensaiar(Ensaios ensaios) implements Comando {
     @Override
     public String nome() {
@@ -62,6 +77,11 @@ class ComandosDeBackup {
           + ", responsáveis: "
           + restaurador.aRefazer("responsavel", banco);
     }
+  }
+
+  @Bean
+  Comando fazerBackup(Backups backups) {
+    return new Fazer(backups);
   }
 
   @Bean

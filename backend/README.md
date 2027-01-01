@@ -59,7 +59,15 @@ java -jar target/gestao-*.jar
 java -jar target/gestao-*.jar liberar-direcao --email=pessoa@escola.com
 ```
 
+No servidor oficial, tudo isto é feito por `servidor/instalar.sh` e pelo comando `cca` (`docs/SERVIDOR.md`).
+
 ## Backups
+
+Fazer uma cópia agora:
+
+```bash
+java -jar target/gestao-*.jar fazer-backup
+```
 
 Provar que a última cópia volta. Restaura no banco `cca_ensaio`, compara e apaga:
 

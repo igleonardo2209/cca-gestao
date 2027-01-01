@@ -1,0 +1,10 @@
+[Unit]
+Description=Cópias do CCA Gestão (%i) para fora do servidor, todo dia
+
+[Timer]
+# A cópia do dia começa às 3h; a máquina pode religar às 4h30 para se atualizar.
+OnCalendar=*-*-* 05:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

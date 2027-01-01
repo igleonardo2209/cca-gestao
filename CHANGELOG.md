@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## Não publicado
+
+### Servidor oficial
+- Instalador para o servidor contratado, com HTTPS, antivírus, proteção de rede e atualizações sozinhas (`docs/SERVIDOR.md`).
+- Atualização que faz cópia antes e volta à versão anterior se a nova não ligar.
+- Cópias enviadas para fora do servidor todo dia e recuperação em outra máquina.
+- Comando `fazer-backup`.
+- Corrigido: os comandos do terminal, como o que cria o primeiro acesso, não ligavam no programa final. Um teste agora liga todos.
+
 ## Publicado em 01/01/2027 (`a557906`)
 
 ### Painéis

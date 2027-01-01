@@ -7,7 +7,7 @@ Atualizada em 29/12/2026. Como mexer no código: [docs/GUIA_DO_CODIGO.md](docs/G
 | Frontend | Pronto, com a API simulada |
 | Backend | Em andamento na branch `claude/fase-6`; os módulos prontos estão no [PROGRESS.md](PROGRESS.md) |
 | Banco | Projeto; só acesso e auditoria têm migration |
-| Implantação | Só projeto. No ar existe apenas a demonstração |
+| Implantação | Instalador pronto e ensaiado (`servidor/`). No ar existe apenas a demonstração |
 
 ## Hoje: a demonstração
 
@@ -172,7 +172,7 @@ Envio pela API, que valida tamanho, extensão e conteúdo real e passa o ClamAV 
 
 ## Implantação
 
-Uma imagem por versão, promovida de homologação para produção sem recompilar. As cinco últimas ficam disponíveis para reversão.
+Um pacote por versão, com servidor e telas, levado do ambiente de teste para o oficial sem recompilar. Roda em um VPS com Ubuntu, sem contêiner (D146). As cinco últimas ficam disponíveis para reversão.
 Mudanças de banco são sempre compatíveis com a versão anterior (primeiro adiciona, só depois remove), para que reverter a aplicação não exija restaurar o banco.
 
 ## Expansões

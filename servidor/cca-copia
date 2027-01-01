@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Manda as cópias de segurança para fora do servidor, na conta de /etc/cca/copia.conf.
+# Roda todo dia. Com CCA_VIGIA no copia-<ambiente>.env, avisa um vigia de fora que deu certo: se o
+# aviso não chega, quem escreve para o responsável é ele, mesmo com este servidor desligado.
+set -euo pipefail
+amb=$1
+pasta=$(sed -n 's/^CCA_BACKUPS=//p' "/etc/cca/$amb.env")
+destino=${CCA_DESTINO:?}
+fora=(rclone --config /etc/cca/copia.conf --retries 5 --s3-no-check-bucket)
+# A cópia do dia precisa existir: mandar só as antigas esconderia uma rotina parada.
+[ -n "$(find "$pasta/banco" -name 'cca-*.bkp' -mmin -1560 -print -quit)" ] ||
+  { echo 'Não há cópia das últimas 26 horas.' >&2; exit 1; }
+"${fora[@]}" copy --immutable "$pasta" "$destino"
+"${fora[@]}" check --one-way --size-only "$pasta" "$destino" 2>/dev/null
+# Lá fora só sai o que já venceu aqui há tempo (90 dias, D109), e nunca muita coisa de uma vez.
+"${fora[@]}" sync --min-age 95d --max-delete 200 "$pasta" "$destino"
+[ -z "${CCA_VIGIA:-}" ] || curl -fsS -m 20 --retry 5 -o /dev/null "$CCA_VIGIA"

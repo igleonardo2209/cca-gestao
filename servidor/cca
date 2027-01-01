@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Comandos do sistema no servidor: cca <ambiente> <comando>
+set -euo pipefail
+ajuda() {
+  cat <<'F'
+Uso: cca <ambiente> <comando>
+  situacao                          se está no ar e qual a versão
+  registros [quantas linhas]        o que o sistema anotou
+  reiniciar
+  versoes                           as que dá para usar em "voltar"
+  voltar <versão>                   volta a uma versão anterior, sem mexer no banco
+  criar-direcao --nome= --email=    primeiro acesso
+  liberar-direcao --email=          direção trancada do lado de fora
+  fazer-backup
+  ensaiar-backup                    prova que a última cópia volta
+  recuperar [--backup=]             volta uma cópia inteira; o que está em uso fica guardado
+  copiar-fora                       manda as cópias para fora do servidor, agora
+  buscar-fora                       traz de volta as cópias de fora, em uma máquina nova
+F
+}
+[ "$(id -u)" = 0 ] || { echo 'Rode como root.' >&2; exit 1; }
+if [ $# -lt 2 ]; then ajuda; exit 1; fi
+amb=$1 comando=$2
+shift 2
+[[ $amb =~ ^[a-z]+$ && -f /etc/cca/$amb.env ]] || { echo "Ambiente desconhecido: $amb" >&2; exit 1; }
+casa=/opt/cca/$amb
+
+no_ar() {
+  local porta
+  porta=$(sed -n 's/^PORT=//p' "/etc/cca/$amb.env")
+  for _ in $(seq "${1:-1}"); do
+    curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$porta/actuator/health" 2>/dev/null && return 0
+    sleep 1
+  done
+  return 1
+}
+
+# As senhas vão pelo arquivo do ambiente, nunca pela linha de comando.
+no_terminal() {
+  systemd-run --quiet --wait --pipe --collect \
+    -p User=cca -p Group=cca -p UMask=0077 -p NoNewPrivileges=yes -p PrivateTmp=yes \
+    -p EnvironmentFile="/etc/cca/$amb.env" -p Environment=LC_ALL=C.UTF-8 \
+    -p WorkingDirectory="$casa/atual" \
+    /usr/bin/java -Xmx512m -Dspring.main.banner-mode=off -Dlogging.level.root=WARN \
+    -jar gestao.jar "$@"
+}
+
+recuperar() {
+  local env=/etc/cca/$amb.env dono nome pasta b
+  dono=$(sed -n 's/^CCA_MIGRACAO_USUARIO=//p' "$env")
+  nome=cca_${amb}_$(date +%Y%m%d%H%M%S)
+  pasta=/var/lib/cca/$amb/arquivos-${nome##*_}
+  for b in "$nome" "${nome}_ensaio"; do
+    runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q \
+      -c "CREATE DATABASE $b OWNER $dono TEMPLATE template0 ENCODING 'UTF8' LOCALE 'C.UTF-8'" \
+      -c "REVOKE ALL ON DATABASE $b FROM PUBLIC"
+  done
+  if ! no_terminal abrir-backup "--banco=$nome" "--pasta=$pasta" "$@"; then
+    # Só o que este comando acabou de criar.
+    for b in "$nome" "${nome}_ensaio"; do runuser -u postgres -- dropdb "$b"; done
+    echo 'A cópia não abriu. Nada mudou.' >&2
+    return 1
+  fi
+  echo
+  echo 'A cópia abriu. O que foi lançado depois dela não vai aparecer.'
+  read -rp 'Para usar a cópia no lugar do que está no ar, escreva TROCAR: ' b
+  [ "$b" = TROCAR ] || { echo "Nada mudou. A cópia ficou em $nome."; return; }
+  runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q \
+    -c "GRANT CONNECT ON DATABASE $nome TO ${dono%_dono}_app"
+  cp -p "$env" "$env.antes-${nome##*_}"
+  sed -i -e "s#^\(CCA_BANCO_URL=.*/\).*#\1$nome#" -e "s#^CCA_ARQUIVOS=.*#CCA_ARQUIVOS=$pasta#" "$env"
+  systemctl restart "cca@$amb"
+  if no_ar 90; then
+    echo "No ar com a cópia. O que estava antes continua guardado; a volta é por $env.antes-${nome##*_}."
+    no_terminal fazer-backup
+  else
+    cp -p "$env.antes-${nome##*_}" "$env"
+    systemctl restart "cca@$amb"
+    no_ar 90 || true
+    echo 'A cópia não ligou. Voltou ao que estava.' >&2
+    return 1
+  fi
+}
+
+case $comando in
+  situacao)
+    echo "Versão: $(cat "$casa/atual/VERSAO")"
+    if no_ar; then echo 'No ar.'; else echo 'FORA DO AR.'; exit 1; fi
+    ;;
+  registros) journalctl -u "cca@$amb" -n "${1:-100}" --no-pager ;;
+  reiniciar)
+    systemctl restart "cca@$amb"
+    no_ar 90 && echo 'No ar.'
+    ;;
+  versoes) ls -1t "$casa/versoes" ;;
+  voltar)
+    destino=$casa/versoes/${1:?Diga a versão}
+    [[ $1 =~ ^[A-Za-z0-9._-]+$ && -f $destino/gestao.jar ]] || { echo 'Versão desconhecida.' >&2; exit 1; }
+    ln -sfn "$destino" "$casa/atual.novo"
+    mv -T "$casa/atual.novo" "$casa/atual"
+    systemctl restart "cca@$amb"
+    no_ar 90 && echo "No ar com a versão $1."
+    ;;
+  criar-direcao | liberar-direcao | fazer-backup | ensaiar-backup) no_terminal "$comando" "$@" ;;
+  recuperar) recuperar "$@" ;;
+  buscar-fora)
+    destino=$(sed -n 's/^CCA_DESTINO=//p' "/etc/cca/copia-$amb.env")
+    rclone --config /etc/cca/copia.conf --s3-no-check-bucket copy "$destino" "/var/lib/cca/$amb/backups"
+    chown -R cca:cca "/var/lib/cca/$amb/backups"
+    chmod -R u=rwX,go= "/var/lib/cca/$amb/backups"
+    echo 'Cópias trazidas.'
+    ;;
+  copiar-fora) systemctl start "cca-copia@$amb" && echo 'Cópias fora do servidor em dia.' ;;
+  *) ajuda; exit 1 ;;
+esac

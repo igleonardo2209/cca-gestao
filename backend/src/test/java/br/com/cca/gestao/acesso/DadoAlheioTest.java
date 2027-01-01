@@ -36,6 +36,10 @@ class DadoAlheioTest extends ComTurma {
   void preparar() {
     turma = turma("Alheia", pessoa(Cargo.PROFESSOR, "titular"), "14:00", "15:30");
     aluno = aluno(NOME, turma);
+    // Aniversariante do mês aparece na TV para todos, de propósito (D115): este não pode ser um.
+    dono.sql("UPDATE aluno SET nascimento = ? WHERE id = ?")
+        .params(HOJE.plusMonths(6).minusYears(30), aluno)
+        .update();
   }
 
   private static List<Rota> rotas() throws IOException {

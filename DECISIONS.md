@@ -92,6 +92,7 @@ PDF por HTML → PDF (openhtmltopdf) e XLSX por Apache POI, o que garante permis
 `unidade` existe desde já, ligada a turmas e colaboradores, com um único registro. Não há telas de filial nesta versão.
 
 ### D19 — Nuvem
+**Substituída pela D146.**
 Requisitos: região no Brasil, container gerenciado, PostgreSQL gerenciado com recuperação pontual e armazenamento de objetos. **Situação: proposta.**
 Recomendo Google Cloud em São Paulo (Cloud Run, Cloud SQL, Cloud Storage), pela operação simples e reversão por revisão. O armazenamento fica atrás de uma interface, então AWS segue possível.
 Decisão e custos na Fase 9.
@@ -1164,3 +1165,16 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O banco oficial já nasce assim. As migrações só gravam idiomas, livros, formas de avaliação, cargos com suas permissões, formas de pontuar do Champions e os ajustes dos painéis.
 - A única pessoa do começo é a do primeiro acesso, criada por comando no servidor, com senha provisória.
 - Conferir na Fase 10, antes de entregar: listas de alunos, turmas, professores e funcionários vazias, a não ser por esse primeiro acesso.
+
+### D146 — Servidor oficial: um VPS com Ubuntu, sem contêiner
+
+- **Escolha:** um VPS de 8 GB no Brasil, no lugar da nuvem gerenciada da D19. O custo é fixo e menor, e o sistema foi feito para um servidor só (D130). Em troca, quem cuida da máquina somos nós; por isso tudo é automático e ensaiado.
+- **Programas do próprio Ubuntu** (PostgreSQL, Java, nginx, ClamAV): as correções de segurança chegam sozinhas, sem montar imagem nova a cada uma.
+- **Um comando só instala e atualiza.** Pode repetir sem medo: só faz o que falta. Confere o pacote antes, faz uma cópia, troca e volta sozinho se a versão nova não ligar.
+- **A chave nunca é trocada sem querer:** se o banco existe e a chave sumiu, o instalador para. Chave nova deixaria anexos e cópias fechados para sempre.
+- **Ambientes `oficial` e `teste`** na mesma máquina, com banco, pasta, chave e senha separados.
+- **Cloudflare só no DNS,** sem passar o tráfego por ela: no plano gratuito ela limita o tamanho do envio.
+- **O nginx não guarda endereços visitados,** que podem citar o número de um aluno, nem deixa envio ou resposta em disco.
+- **Cópia fora do servidor:** sai cifrada, todo dia. Lá fora só é apagado o que venceu aqui há mais de 95 dias, e pouco por vez, para um estrago no servidor não se espalhar.
+- **O que o ensaio achou antes da instalação de verdade:** o comando do primeiro acesso não ligava, o antivírus não atendia e o nginx não ligava em máquina sem IPv6. Os três foram corrigidos.
+- D145 é do site (slogan).

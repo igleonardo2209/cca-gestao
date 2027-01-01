@@ -38,6 +38,7 @@ Abra http://localhost:4200. A tela de entrada tem um botão para cada cargo.
 | Requisitos | [docs/ANALISE_REQUISITOS.md](docs/ANALISE_REQUISITOS.md) |
 | Cores, letras e componentes | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
 | Segurança e incidentes | [docs/SEGURANCA.md](docs/SEGURANCA.md) e [docs/PLANO_DE_INCIDENTES.md](docs/PLANO_DE_INCIDENTES.md) |
+| Como instalar, atualizar e recuperar o servidor oficial | [docs/SERVIDOR.md](docs/SERVIDOR.md) |
 | Como atualizar o link da equipe | [docs/DEMONSTRACAO_ONLINE.md](docs/DEMONSTRACAO_ONLINE.md) |
 
-Ainda não existem o manual para os funcionários (Fase 10) nem o da hospedagem oficial (Fase 9).
+Ainda não existe o manual para os funcionários (Fase 10).
