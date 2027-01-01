@@ -1,6 +1,6 @@
 # Histórico de alterações
 
-## Não publicado
+## Publicado em 01/01/2027 (`a3dae33`)
 
 ### Andamento das turmas no livro
 - No dashboard, dá para escolher o livro e o professor e ordenar por quem fez mais ou menos páginas ou em ordem alfabética. "Todos" volta ao padrão.
