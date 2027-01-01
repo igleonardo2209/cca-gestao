@@ -125,12 +125,6 @@ header {
       font-size: u(3);
     }
   }
-  p {
-    margin: u(0.6) 0 0;
-    color: #c3caf5;
-    font-size: u(1.2);
-    font-weight: 600;
-  }
 }
 .relogio {
   padding-right: u(1.8);
@@ -147,6 +141,77 @@ header {
   @include em-pe {
     padding: 0;
     text-align: center;
+  }
+}
+// Na TV, o cabeçalho ocupa a largura toda, com o corte inclinado da marca.
+.faixa {
+  @include deitada {
+    grid-template-rows: u(12.4) minmax(0, 1fr) u(0.5);
+    padding-top: 0;
+    header {
+      grid-template-columns: u(33.2) minmax(0, 1fr) u(33);
+      margin: 0 u(-1.6);
+      border: 0;
+      border-radius: 0;
+      // A águia fica por baixo de um véu azul, para não competir com o título.
+      background:
+        linear-gradient(rgb(24 42 148 / 60%), rgb(24 42 148 / 60%)),
+        url('/marca/aguia-boletim.webp') 62% 35% / u(30) auto no-repeat,
+        linear-gradient(90deg, #0b1863, #1b2f9f 55%, #0b1863);
+      background-blend-mode: normal, soft-light, normal;
+      box-shadow: 0 u(0.6) u(2) rgb(0 0 0 / 35%);
+      &::before {
+        width: u(36);
+        background: linear-gradient(#fff, #fff), var(--vermelho);
+        clip-path: polygon(0 0, u(31.7) 0, u(28.9) 100%, 0 100%);
+      }
+      // O risco ao lado do logo e o bloco do relógio.
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: linear-gradient(90deg, var(--vermelho) 50%, #b5060f);
+        clip-path: polygon(
+          u(32.7) 0,
+          u(34.3) 0,
+          u(31.5) 100%,
+          calc(100% - #{u(31)}) 100%,
+          calc(100% - #{u(28.2)}) 0,
+          100% 0,
+          100% 100%,
+          u(29.9) 100%
+        );
+      }
+      img {
+        max-width: u(24);
+        height: u(10);
+        margin-left: u(3);
+      }
+    }
+    .titulo {
+      padding-left: u(1.6);
+      text-align: left;
+      h1 {
+        color: #fff;
+        text-shadow: none;
+        @include titulo(6.6);
+      }
+    }
+    // Título comprido: duas linhas.
+    &:is(.aniversariantes, .eventos) .titulo h1 {
+      font-size: u(3.5);
+    }
+    .relogio {
+      padding-right: u(2.6);
+      strong {
+        font-size: u(5.8);
+      }
+      span {
+        color: #fff;
+        font-size: u(1.5);
+      }
+    }
   }
 }
 .tempo {

@@ -4,14 +4,11 @@
       @if (q.painel === 'champions') {
         <cca-champions [dados]="d" [parado]="parado()" (telaCheia)="telaCheia()" />
       } @else {
-        <div class="tela">
+        <div [class]="'tela faixa ' + q.painel">
           <header>
             <img src="marca/logo-papel.webp" alt="CCA English School" />
             <div class="titulo">
               <h1>{{ t('tv.' + q.painel) }}</h1>
-              @if (q.paginas > 1) {
-                <p>{{ t('tv.pagina', { n: q.pagina, total: q.paginas }) }}</p>
-              }
             </div>
             <div class="relogio">
               <strong>{{ hora() }}</strong>
@@ -27,7 +24,7 @@
               />
             }
             @case ('avisos') {
-              <cca-avisos-tv [avisos]="q.avisos" />
+              <cca-avisos-tv [avisos]="q.avisos" [hoje]="d.hoje" />
             }
             @case ('eventos') {
               <cca-eventos-tv [eventos]="q.eventos" [hoje]="d.hoje" />

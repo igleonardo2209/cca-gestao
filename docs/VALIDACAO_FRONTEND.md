@@ -108,6 +108,8 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Tela de alunos mais agradável de ver | Lista em cartões e ficha com dados no topo e um painel por idioma | D56 |
 | Certificado novo, preenchido sozinho, com campos para a direção corrigir; o de espanhol todo em espanhol e com "Language School" na logo; livros infantis com nível do CEFR | Modelo da escola redesenhado, horas do contrato e correção registrada na auditoria | D132 |
 | Aviso e botão para criar o acesso ao terminar um cadastro de professor ou funcionário | Janela com Criar acesso, que já traz a pessoa | D141 |
+| Melhorar o painel de avisos da TV | Uma tela só, com a marca, letra grande e etiqueta Novo | D142 |
+| Melhorar o cabeçalho dos avisos, aniversariantes e eventos; águia mais transparente; tirar "Tela 1 de 2" | Cabeçalho de largura toda nos três painéis, cartões de eventos redesenhados, etiqueta retirada | D142 |
 | Ver mais também no andamento das turmas, nos alertas de frequência e em todo cartão comprido | Três ou quatro itens e o botão para abrir o resto | D140 |
 | Limite de tamanho nos gráficos por turma e por critério | Cinco barras e um botão Ver mais | D140 |
 | Filtrar o andamento das turmas no livro por livro, professor e quem fez mais ou menos páginas | Três campos no cartão do dashboard | D139 |

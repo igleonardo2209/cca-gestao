@@ -131,6 +131,115 @@ test('secretaria escolhe o que aparece e escreve um aviso', async ({ page }) => 
   await expect(page).toHaveURL(/\/paineis$/);
 });
 
+test('o título de cada painel não encosta no relógio nem no logo', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
+  await entrarComo(page, 'Direção');
+  for (const idioma of ['pt-BR', 'en', 'es']) {
+    await page.evaluate((i) => {
+      const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!);
+      for (const u of b.usuarios) u.preferencias = { ...u.preferencias, idioma: i };
+      localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));
+    }, idioma);
+    for (const qual of ['aniversariantes', 'avisos', 'eventos']) {
+      await page.goto('/paineis/tela?painel=' + qual);
+      await expect(page.locator(`.tela.${qual} h1`)).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', idioma);
+      const batem = await page.locator('.tela header').evaluate(async (h) => {
+        await document.fonts.ready;
+        const r = document.createRange();
+        // O contorno do texto, não o da caixa em volta dele.
+        const contorno = (s: string) => {
+          const e = h.querySelector(s)!;
+          if (s === 'img') return e.getBoundingClientRect();
+          r.selectNodeContents(e);
+          return r.getBoundingClientRect();
+        };
+        const t = contorno('h1');
+        return ['img', '.relogio strong', '.relogio span'].filter((s) => {
+          const b = contorno(s);
+          return t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top;
+        });
+      });
+      expect(batem, `${qual} em ${idioma}`).toEqual([]);
+    }
+  }
+});
+
+test('eventos de nome comprido aparecem inteiros, de um a seis na tela', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
+  await entrarComo(page, 'Direção');
+  for (const quantos of [6, 5, 2, 1]) {
+    await page.evaluate((n) => {
+      const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!);
+      const modelo = b.eventos.find((e: { tipo: string }) => e.tipo === 'FERIADO');
+      b.eventos = Array.from({ length: n }, (_, i) => ({
+        ...modelo,
+        ...{ id: 9000 + i, inicio: `2027-03-2${i}`, fim: `2027-04-0${i + 1}` },
+        titulo:
+          'Apresentação de encerramento do semestre com as famílias dos alunos de todas as turmas',
+      }));
+      localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));
+    }, quantos);
+    await painel(page, 'eventos', 'Eventos e feriados');
+    const cartoes = page.locator('cca-eventos-tv article');
+    await expect(cartoes).toHaveCount(quantos);
+    const cortados = await cartoes.evaluateAll(
+      (l) =>
+        l.filter((a) => {
+          const c = a.getBoundingClientRect();
+          const s = a.querySelector('.sobre')!.getBoundingClientRect();
+          return s.top < c.top || s.bottom > c.bottom || s.right > c.right;
+        }).length,
+    );
+    expect(cortados, `${quantos} eventos`).toBe(0);
+    await semProblemas(page);
+  }
+});
+
+test('os avisos cabem na tela, com a letra maior possível, e o recente aparece como novo', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
+  await entrarComo(page, 'Direção');
+  // Em pé, a página rola e a letra é fixa.
+  const { width, height } = page.viewportSize()!;
+  const emPe = width < height;
+  const curto = 'Feira de livros no sábado.';
+  // O maior texto que a janela aceita.
+  const longo = 'Atenção, responsáveis: a entrada é pelo portão lateral. '.repeat(4).slice(0, 200);
+  const lista = page.locator('cca-avisos-tv .lista');
+  const mostrar = async (textos: string[]) => {
+    await page.evaluate((lista) => {
+      const b = JSON.parse(localStorage.getItem('CCA_API_SIMULADA')!);
+      const dias = ['2027-03-09', '2027-03-08', '2027-03-01'];
+      b.avisosTv = lista.map((texto, i) => ({
+        ...{ id: i + 1, texto, inicio: dias[i], fim: '', por: 'Teste' },
+      }));
+      localStorage.setItem('CCA_API_SIMULADA', JSON.stringify(b));
+    }, textos);
+    await painel(page, 'avisos', 'Avisos');
+    await expect(lista.locator('article')).toHaveCount(textos.length);
+    await semProblemas(page);
+    // Tudo à vista: na TV ninguém rola a tela.
+    if (!emPe)
+      expect(
+        await lista.evaluate((e) => ({
+          sobra: e.scrollHeight - e.clientHeight,
+        })),
+      ).toEqual({ sobra: 0 });
+    return lista
+      .locator('p')
+      .first()
+      .evaluate((e) => parseFloat(getComputedStyle(e).fontSize) / innerWidth);
+  };
+  const grande = await mostrar([curto]);
+  const pequena = await mostrar([longo, longo, longo]);
+  await expect(lista.getByText('Novo', { exact: true })).toHaveCount(1);
+  if (emPe) return;
+  expect(grande).toBeGreaterThan(pequena * 2);
+  expect(pequena).toBeGreaterThan(0.012);
+});
+
 test('direção cria e remove uma forma de pontuar', async ({ page }) => {
   await entrarComo(page, 'Direção');
   await page.goto('/champions');

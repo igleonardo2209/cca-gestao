@@ -12,6 +12,12 @@
     @content;
   }
 }
+/* TV ou computador: o contrário de em-pe. */
+@mixin deitada {
+  @media (min-width: 761px) and (min-aspect-ratio: 1001/1000) {
+    @content;
+  }
+}
 @mixin sem-movimento {
   @media (prefers-reduced-motion: reduce) {
     @content;

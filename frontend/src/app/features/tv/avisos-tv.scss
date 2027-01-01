@@ -1,0 +1,169 @@
+@use 'tv' as *;
+
+:host {
+  position: relative;
+  display: grid;
+  grid-template-columns: u(30) minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: u(1.4);
+  background: linear-gradient(120deg, #fff 55%, #e6eafb);
+  color: var(--marinho);
+  box-shadow: 0 u(1) u(2.5) rgb(0 0 0 / 35%);
+  @include em-pe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.marca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: u(2);
+  padding: u(2) u(9.5) u(2) u(2);
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  text-align: center;
+  // O mesmo corte inclinado do cabeçalho: a faixa vermelha e, ao lado, um risco azul.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+  &::before {
+    background:
+      linear-gradient(rgb(181 6 15 / 92%), rgb(232 16 26 / 92%)),
+      url('/marca/aguia-boletim.webp') u(-9) 105% / u(36) auto no-repeat,
+      var(--vermelho);
+    clip-path: polygon(0 0, u(27) 0, u(18) 100%, 0 100%);
+  }
+  &::after {
+    background: var(--marinho);
+    clip-path: polygon(u(28) 0, u(29.6) 0, u(20.6) 100%, u(19) 100%);
+  }
+  strong {
+    @include titulo(2.9, 1.1);
+  }
+  @include em-pe {
+    flex-direction: row;
+    gap: 14px;
+    padding: 14px 16px;
+    strong {
+      font-size: 20px;
+    }
+    &::before {
+      background: linear-gradient(105deg, #b5060f, var(--vermelho));
+      clip-path: none;
+    }
+    &::after {
+      display: none;
+    }
+  }
+}
+.disco {
+  display: grid;
+  place-items: center;
+  width: u(12.5);
+  height: u(12.5);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--vermelho);
+  box-shadow: 0 0 0 u(0.8) rgb(255 255 255 / 22%);
+  animation: pulsa 3.2s ease-out infinite;
+  animation-play-state: var(--letreiro, running);
+  cca-icone {
+    width: u(7.4);
+    height: u(7.4);
+    transform: rotate(-12deg);
+  }
+  @include em-pe {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    box-shadow: none;
+    animation: none;
+    cca-icone {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  @include sem-movimento {
+    animation: none;
+  }
+}
+@keyframes pulsa {
+  from {
+    box-shadow: 0 0 0 u(0.4) rgb(255 255 255 / 40%);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 u(3) rgb(255 255 255 / 0%);
+  }
+}
+.lista {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: u(1) u(3.4) u(1) u(1.6);
+  overflow: hidden;
+  @include em-pe {
+    padding: 4px 18px;
+    overflow: visible;
+  }
+}
+article {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: u(0.7);
+  padding: u(1) 0;
+  animation: entra 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  & + article {
+    border-top: u(0.15) solid rgb(15 31 122 / 16%);
+  }
+  @include em-pe {
+    gap: 8px;
+    padding: 16px 0;
+  }
+  @include sem-movimento {
+    animation: none;
+  }
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateX(u(4));
+  }
+}
+p {
+  margin: 0;
+  font-size: calc(var(--letra, 3) * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: pretty;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  @include em-pe {
+    font-size: max(20px, #{u(2.2)});
+  }
+}
+.novo {
+  padding: u(0.35) u(1.2);
+  border-radius: u(2);
+  background: var(--ouro);
+  color: #4a3300;
+  letter-spacing: u(0.06);
+  @include titulo(1.5);
+  @include em-pe {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+}

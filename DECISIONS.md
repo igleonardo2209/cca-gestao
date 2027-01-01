@@ -1136,3 +1136,15 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - O botão abre Novo acesso com a pessoa escolhida e o e-mail, ou um nome de usuário sugerido, e o cargo preenchidos. Tudo pode ser mudado antes de criar.
 - Só a direção e o administrador criam acessos (D06). Para os outros, como a secretaria, a janela diz a quem pedir, sem o botão.
 - Não aparece ao mudar um cadastro que já existia, nem para quem foi cadastrado como fora da escola, porque essa pessoa não recebe acesso.
+
+### D142 — Painel de avisos da TV redesenhado
+
+- Pedido da escola em 01/01/2027. Os avisos dividem uma tela só, com a faixa vermelha e o megafone de um lado e os textos do outro, no lugar das caixas brancas separadas.
+- A letra é a maior que couber: um aviso curto ocupa a tela; três no tamanho máximo (200 letras) ainda aparecem inteiros.
+- O aviso leva a etiqueta "Novo" no dia em que começa e no seguinte.
+- Continuam até três avisos por tela, com o mesmo tempo dos outros painéis. Nada mudou no que se cadastra nem no servidor.
+- O nome comprido de um evento também diminui até caber no cartão. O ajuste é um só (`letra-que-cabe.ts`) e desliga as transições do texto: com "reduzir movimento" ligado no aparelho, elas faziam a medida sair errada e o aviso longo aparecer cortado.
+- O movimento é só de entrada e um pulso leve no megafone; quem pede menos movimento no aparelho não o vê.
+- Cabeçalho novo nos painéis de avisos, aniversariantes e eventos: ocupa a largura toda, com o logo maior, a águia bem suave ao fundo e o relógio em vermelho. O Champions ficou como estava.
+- Eventos e feriados: data com o corte inclinado da marca. Com número ímpar de eventos, o mais próximo ocupa a linha inteira, em letra maior.
+- Saiu o "Tela 1 de 2" de todos os painéis. As telas continuam se alternando.

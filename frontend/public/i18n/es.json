@@ -2932,7 +2932,6 @@
     "acesso": "Cómo conectarlos a una TV",
     "acesso_texto": "En Usuarios y permisos, cree un acceso de panel. Abra el sistema en el navegador de la TV y entre con él: los paneles se abren solos y no dan acceso a nada más.",
     "ir_usuarios": "Abrir usuarios",
-    "pagina": "Pantalla {{n}} de {{total}}",
     "parabens": "¡Feliz cumpleaños!",
     "faz_hoje": "Cumple años hoy",
     "equipe": "Equipo CCA",
@@ -2947,7 +2946,9 @@
     "seguir": "Continuar",
     "tela_cheia": "Pantalla completa",
     "sair": "Salir",
-    "voltar": "Volver"
+    "voltar": "Volver",
+    "novo": "Nuevo",
+    "fique_por_dentro": "Entérate de todo"
   },
   "champions": {
     "top3": "Top 3",

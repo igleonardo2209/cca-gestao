@@ -176,6 +176,16 @@ ul.poucos {
     padding: u(1) u(2);
     gap: u(1.8);
   }
+  // No celular, a idade desce para a turma aparecer inteira.
+  .de {
+    @include em-pe {
+      flex-direction: column;
+      gap: 0;
+      em::before {
+        content: none;
+      }
+    }
+  }
   strong {
     font-size: u(2.8);
     white-space: normal;

@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## Não publicado
+
+### Painéis
+- Painel de avisos com visual novo, letra do maior tamanho que couber e etiqueta "Novo" nos recentes.
+- Cabeçalho novo nos avisos, aniversariantes e eventos; cartões novos em eventos e feriados; saiu o "Tela 1 de 2".
+- Corrigido: no celular, a turma do aniversariante aparecia cortada.
+
 ## Publicado em 01/01/2027 (`a3dae33`)
 
 ### Andamento das turmas no livro

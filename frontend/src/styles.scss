@@ -613,6 +613,10 @@ td .mat-mdc-outlined-button {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  /* Aqui o tamanho é medido logo depois de mudar: nem uma transição tão curta pode existir. */
+  .letra-que-cabe * {
+    transition-property: none !important;
+  }
 }
 
 /* Impressão: só o conteúdo, claro e sem a moldura do sistema, que tem altura fixa e rolagem própria. */

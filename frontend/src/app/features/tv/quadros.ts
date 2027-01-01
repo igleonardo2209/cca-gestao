@@ -1,7 +1,7 @@
 import { AniversarianteTv, EventoTv, PainelTv, TelaTv } from './modelos';
 
 /** Uma tela inteira. Lista longa vira mais de um quadro do mesmo painel. */
-export type Quadro = { chave: string; pagina: number; paginas: number } & (
+export type Quadro = { chave: string } & (
   | { painel: 'aniversariantes'; pessoas: AniversarianteTv[] }
   | { painel: 'avisos'; avisos: TelaTv['avisos'] }
   | { painel: 'champions' }
@@ -17,10 +17,8 @@ export function quadrosDe(d: TelaTv | null): Quadro[] {
   if (!d) return [];
   const paginar = <T, Q>(painel: PainelTv, lista: T[], n: number, monta: (p: T[]) => Q) =>
     d.ajustes[painel]
-      ? partes(lista, n).map((p, i, todas) => ({
+      ? partes(lista, n).map((p, i) => ({
           chave: `${painel}-${i}`,
-          pagina: i + 1,
-          paginas: todas.length,
           ...monta(p),
         }))
       : [];
