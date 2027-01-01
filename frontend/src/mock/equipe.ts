@@ -1,4 +1,5 @@
 import { acessoTotal, identificacao } from '../app/features/usuarios/modelos';
+import { bloqueada } from './acessos';
 import { fotoDe } from './fotos';
 import {
   Ausencia,
@@ -119,7 +120,7 @@ function gravar(
 /** Sempre resta alguém com acesso total que consiga entrar. */
 export function exigirOutraDirecao(b: Banco, conta: UsuarioSimulado): void {
   const outra = b.usuarios.some(
-    (x) => x !== conta && acessoTotal(x.cargo) && !x.bloqueado && liberado(b, x),
+    (x) => x !== conta && acessoTotal(x.cargo) && !bloqueada(x) && liberado(b, x),
   );
   if (acessoTotal(conta.cargo) && !outra) throw new Falha(409, 'ultima_direcao');
 }

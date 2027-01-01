@@ -411,3 +411,5 @@ Servidor oficial (D146), em 01/01/2027, em máquinas descartáveis com Ubuntu 24
 Nessa rodada `DadoAlheioTest` falhou uma vez, sem vazamento: o aluno do teste nascia em 1º de janeiro e, com a virada do mês, passou a aparecer entre os aniversariantes da TV, que todos veem. O teste agora usa outro mês.
 
 Manual dos funcionários (D147), em 01/01/2027: os cinco PDFs gerados sem falha, com 15 a 22 páginas. A geração confere se cada botão citado existe na tela. As páginas com fotos foram vistas uma a uma; nenhum texto sobrando de código. Não conferido: impressão em papel e leitura por alguém da equipe.
+
+Auditoria de segurança (D148), em 01/01/2027: 467 testes do servidor e 629 das telas passaram. Cada correção foi retirada em uma cópia, e o teste dela falhou, como deve. A instalação foi refeita em máquina descartável: a conferência pelo lado de fora não teve falha, e a entrada por senha no ssh só foi desligada depois de alguém entrar com a chave.

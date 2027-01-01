@@ -4,6 +4,9 @@ import br.com.cca.gestao.acesso.infra.Sessoes;
 import br.com.cca.gestao.compartilhado.erro.Problema;
 import br.com.cca.gestao.compartilhado.seguranca.LimiteDePedidos;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
@@ -18,7 +21,9 @@ import org.springframework.security.web.authentication.session.NullAuthenticated
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 /**
@@ -45,6 +50,7 @@ class SegurancaWeb {
         .csrf(c ->
             c.spa()
                 .csrfTokenRepository(codigos)
+                .csrfTokenRequestHandler(new CodigoNoCabecalho())
                 .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .formLogin(AbstractHttpConfigurer::disable)
@@ -75,6 +81,25 @@ class SegurancaWeb {
                 .anyRequest()
                 .authenticated())
         .build();
+  }
+
+  /**
+   * O código só vale no cabeçalho. Aceito também no corpo, como é de fábrica, o servidor leria
+   * inteiro para a memória o envio de quem nem entrou (D148).
+   */
+  private static final class CodigoNoCabecalho extends CsrfTokenRequestAttributeHandler {
+    @Override
+    public void handle(
+        HttpServletRequest pedido, HttpServletResponse resposta, Supplier<CsrfToken> codigo) {
+      super.handle(pedido, resposta, codigo);
+      // Lido agora, o cookie com o código vai na primeira resposta.
+      codigo.get();
+    }
+
+    @Override
+    public String resolveCsrfTokenValue(HttpServletRequest pedido, CsrfToken codigo) {
+      return pedido.getHeader(codigo.getHeaderName());
+    }
   }
 
   /** O código contra pedidos forjados: a página lê o cookie e devolve no cabeçalho. */

@@ -10,12 +10,15 @@ import {
   TipoAlerta,
 } from '../app/features/seguranca/modelos';
 import { listarAuditoria } from './auditoria';
-import { avisar, comPermissao, liberado } from './avisar';
+import { avisar, comPermissao, darBaixa, liberado } from './avisar';
 import type { Banco, UsuarioSimulado } from './dados';
 import { exigirValido, Falha } from './falha';
 import { conferirCodigo, novoSegredo } from './totp';
 
-export type AcessoGravado = Omit<Acesso, 'quem'> & { colaboradorId: number | null };
+export type AcessoGravado = Omit<Acesso, 'quem' | 'rota'> & {
+  colaboradorId: number | null;
+  rota?: string;
+};
 export interface SessaoGravada {
   id: number;
   colaboradorId: number;
@@ -34,6 +37,7 @@ export interface DoisFatores {
 const MINUTO = 60_000;
 const JANELA = 15 * MINUTO;
 const MAX_TENTATIVAS = 5;
+const BLOQUEIO = 15 * MINUTO;
 /** Vale para o aparelho, somando todas as contas: barra quem testa uma senha em muitas pessoas. */
 const MAX_POR_APARELHO = 10;
 const MAX_NEGADOS = 5;
@@ -72,8 +76,9 @@ export function anotarAcesso(
   evento: EventoAcesso,
   colaboradorId: number | null,
   aparelho = aparelhoAtual(),
+  rota?: string,
 ): void {
-  b.acessos.push({ id: proximoId(b.acessos), em: agora(), evento, colaboradorId, aparelho });
+  b.acessos.push({ id: proximoId(b.acessos), em: agora(), evento, colaboradorId, aparelho, rota });
   b.acessos = b.acessos.slice(-MAX_REGISTROS);
 }
 
@@ -100,12 +105,20 @@ export function alertar(
 
 // ───────────── Entrada ─────────────
 
+export const bloqueada = (u: UsuarioSimulado): boolean =>
+  u.bloqueado && (!u.bloqueadoAte || Date.now() < Date.parse(u.bloqueadoAte));
+export function desbloquear(b: Banco, u: UsuarioSimulado): void {
+  if (u.bloqueado) darBaixa(b, `conta-${u.colaboradorId}`);
+  Object.assign(u, { bloqueado: false, bloqueadoAte: undefined, tentativas: 0 });
+}
+
 /** Soma um erro à conta e, na quinta vez, bloqueia. Devolve o código de erro a mostrar. */
 export function errar(b: Banco, u: UsuarioSimulado, evento: EventoAcesso, codigo: string): Falha {
   anotarAcesso(b, evento, u.colaboradorId);
   u.tentativas += 1;
   if (u.tentativas < MAX_TENTATIVAS) return new Falha(400, codigo);
   u.bloqueado = true;
+  u.bloqueadoAte = new Date(Date.now() + BLOQUEIO).toISOString();
   b.codigoPendente = null;
   encerrarSessoes(b, u);
   anotarAcesso(b, 'CONTA_BLOQUEADA', u.colaboradorId);
@@ -164,7 +177,8 @@ export function entrar(b: Banco, login: string, senha: string): UsuarioSimulado 
     anotarAcesso(b, 'CONTA_INEXISTENTE', null);
     throw new Falha(401, 'credenciais');
   }
-  if (u.bloqueado) throw new Falha(401, 'conta_bloqueada');
+  if (bloqueada(u)) throw new Falha(401, 'conta_bloqueada');
+  if (u.bloqueado) desbloquear(b, u);
   if (u.senha !== senha) throw recusar(errar(b, u, 'SENHA_ERRADA', 'credenciais'));
   if (!liberado(b, u)) throw new Falha(401, 'conta_desativada');
   if (u.doisFatores?.ativo) {
@@ -198,7 +212,7 @@ export function entrarComCodigo(b: Banco, codigo: string): UsuarioSimulado {
     b.codigoPendente = null;
     throw new Falha(401, 'codigo_vencido');
   }
-  if (u.bloqueado) throw new Falha(401, 'conta_bloqueada');
+  if (bloqueada(u)) throw new Falha(401, 'conta_bloqueada');
   if (!codigoCerto(u, String(codigo))) {
     const f = errar(b, u, 'CODIGO_ERRADO', 'codigo_incorreto');
     throw recusar(f);
@@ -270,8 +284,8 @@ function encerrarUma(b: Banco, id: number, quem?: UsuarioSimulado): void {
 }
 
 /** Toda recusa por falta de permissão conta. A tela não oferece o que o cargo não pode: insistir é estranho. */
-export function anotarNegado(b: Banco, u: UsuarioSimulado): void {
-  anotarAcesso(b, 'NEGADO', u.colaboradorId);
+export function anotarNegado(b: Banco, u: UsuarioSimulado, rota: string): void {
+  anotarAcesso(b, 'NEGADO', u.colaboradorId, aparelhoAtual(), rota.replace(/\/\d+/g, '/{id}'));
   const n = b.acessos.filter(
     (a) => a.evento === 'NEGADO' && a.colaboradorId === u.colaboradorId && recente(a.em, JANELA),
   ).length;
@@ -298,6 +312,11 @@ export function desligarDoisFatores(b: Banco, u: UsuarioSimulado): void {
   anotarAcesso(b, 'DOIS_FATORES_DESLIGADO', u.colaboradorId);
 }
 
+/** Confirma que é mesmo a pessoa: cada erro conta para o bloqueio. */
+export function conferirSenha(b: Banco, u: UsuarioSimulado, senha: unknown): void {
+  if (senha !== u.senha) throw errar(b, u, 'SENHA_ERRADA', 'senha_atual_incorreta');
+}
+
 export function rotasConta(
   b: Banco,
   metodo: string,
@@ -306,9 +325,7 @@ export function rotasConta(
   u: UsuarioSimulado,
 ): unknown {
   const c = (corpo ?? {}) as { senha?: string; codigo?: string };
-  const comSenha = () => {
-    if (c.senha !== u.senha) throw errar(b, u, 'SENHA_ERRADA', 'senha_atual_incorreta');
-  };
+  const comSenha = () => conferirSenha(b, u, c.senha);
   const sessao = /^DELETE \/api\/conta\/sessoes\/(\d+)$/.exec(`${metodo} ${url}`);
   if (sessao) {
     encerrarUma(b, Number(sessao[1]), u);
@@ -370,7 +387,7 @@ export function rotasSeguranca(
       alertas: [...b.alertas].reverse(),
       usuarios: ativos.length,
       comDoisFatores: ativos.filter((x) => x.doisFatores?.ativo).length,
-      bloqueadas: ativos.filter((x) => x.bloqueado).length,
+      bloqueadas: ativos.filter(bloqueada).length,
       sessoes: b.sessoes.length,
     } satisfies PainelSeguranca;
   }
@@ -385,8 +402,9 @@ export function rotasSeguranca(
   }
   if (parte === 'acessos' && !id && metodo === 'GET')
     return b.acessos
-      .map(({ colaboradorId, ...a }): Acesso => ({
+      .map(({ colaboradorId, rota = null, ...a }): Acesso => ({
         ...a,
+        rota,
         quem: b.usuarios.find((x) => x.colaboradorId === colaboradorId)?.nome ?? '',
       }))
       .reverse();

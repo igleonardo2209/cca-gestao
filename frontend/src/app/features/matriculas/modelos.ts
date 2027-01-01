@@ -192,6 +192,8 @@ export interface ConfiguracaoContrato {
   quadro: string;
   texto: string;
   modelos: ModeloContrato[];
+  /** Por mês, em centavos. Acima dele só a direção emite; nulo é sem limite. */
+  descontoMaximo: number | null;
 }
 
 export const total = (c: Condicoes): number => c.parcelas * c.parcela;

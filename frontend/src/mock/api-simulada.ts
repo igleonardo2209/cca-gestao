@@ -153,7 +153,8 @@ export function responder(b: Banco, metodo: string, url: string, corpo: unknown)
     auditarConsulta(b, chamada, u);
     return resposta;
   } catch (e) {
-    if (e instanceof Falha && e.status === 403 && e.codigo === 'sem_permissao') anotarNegado(b, u);
+    if (e instanceof Falha && e.status === 403 && e.codigo === 'sem_permissao')
+      anotarNegado(b, u, chamada);
     throw e;
   }
 }

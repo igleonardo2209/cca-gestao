@@ -228,7 +228,7 @@ POST /usuarios                                   D
 GET /usuarios/1                                  D
 PUT /usuarios/1                                  D
 POST /usuarios/1/desbloqueio                     D
-DELETE /usuarios/1/dois-fatores                  D
+POST /usuarios/1/dois-fatores/desligar           D
 POST /usuarios/1/senha                           D
 PUT /usuarios/1/situacao                         D
 GET /usuarios/disponiveis                        D

@@ -68,7 +68,7 @@
     "ocultar": "Hide",
     "entrar": "Sign in",
     "entrando": "Signing in…",
-    "ajuda": "Forgot your password or got locked out? Ask management to reset or unlock your account.",
+    "ajuda": "Forgot your password? Ask management for a new one. A locked account comes back by itself in 15 minutes, or sooner if management unlocks it.",
     "codigo_titulo": "Enter the code",
     "codigo_texto": "Open the authenticator app on your phone. Without it, use a backup code.",
     "codigo": "Code",
@@ -148,8 +148,8 @@
     "titulo_nao_encontrado": "Page not found"
   },
   "erros": {
-    "credenciais": "Incorrect email, username or password. After 5 failed attempts in a row, the account is locked.",
-    "conta_bloqueada": "Account locked after 5 attempts. Only management can unlock it.",
+    "credenciais": "Incorrect email, username or password. After 5 failed attempts in a row, the account is locked for 15 minutes.",
+    "conta_bloqueada": "Account locked for 15 minutes after 5 errors in a row. Management can unlock it sooner.",
     "sessao_expirada": "Your session has ended. Sign in again.",
     "sem_permissao": "Your role does not allow this action.",
     "pagina_antiga": "This page was open for too long. Try again.",
@@ -237,7 +237,7 @@
     "documento_sem_conclusao": "This book is not recorded as completed with a pass.",
     "documento_sem_historico": "This student has no academic record yet.",
     "foto_invalida": "Use a JPG, PNG or WebP photo.",
-    "codigo_incorreto": "Wrong code. After 5 errors in a row, the account is locked.",
+    "codigo_incorreto": "Wrong code. After 5 errors in a row, the account is locked for 15 minutes.",
     "codigo_vencido": "Time ran out. Sign in with your password again.",
     "sessao_atual": "To end this session, use Sign out.",
     "dois_fatores_ligado": "Two-step verification is already on.",
@@ -289,7 +289,10 @@
     "backup_falhou": "The backup was not completed. Try again; if it keeps failing, tell the technical owner.",
     "tela": "Something went wrong on this screen. Reload the page and try again. If it continues, tell the administrator.",
     "falha_resolvida": "This failure was already marked as solved.",
-    "documento_sem_horas": "Course hours are missing: the student has no contract and the book collection is not in any contract template. The director can enter them when issuing."
+    "documento_sem_horas": "Course hours are missing: the student has no contract and the book collection is not in any contract template. The director can enter them when issuing.",
+    "confirme_senha": "To change the role, confirm your password.",
+    "so_administrador": "Only another administrator can change an administrator's access.",
+    "desconto_acima": "The discount is above the limit of R$ {{limite}} per month. Above it, only management can issue the contract."
   },
   "tabela": {
     "buscar": "Search",
@@ -1728,7 +1731,7 @@
     "salvar": "Save sign-in details",
     "salvo": "Access updated.",
     "ver_cadastro": "View staff record",
-    "bloqueado_texto": "The account was locked after 5 wrong passwords. Check with the person that it was them before unlocking.",
+    "bloqueado_texto": "The account was locked after 5 wrong passwords and comes back by itself in 15 minutes. Before unlocking, check with the person that it was them.",
     "desbloquear": "Unlock",
     "desbloqueado": "Account unlocked.",
     "nova_senha": "Generate new password",
@@ -1763,7 +1766,13 @@
     "tv_usuario": "Username",
     "tv_usuario_ajuda": "The panel signs in with it. E.g. ccapainelrecep.",
     "tv_dados": "Username and role",
-    "cargo_ajuda": "\"Coordinator/Teacher\" sees the whole school and, in their own classes, takes attendance and plans lessons. It requires a record under Teachers."
+    "cargo_ajuda": "\"Coordinator/Teacher\" sees the whole school and, in their own classes, takes attendance and plans lessons. It requires a record under Teachers.",
+    "so_administrador": "Only another administrator can change the details, password or two-step verification of this account.",
+    "cargo_titulo": "Change {{nome}}'s role?",
+    "cargo_texto": "The new role will be {{cargo}}. The person is signed out now and signs in again with the new permissions.",
+    "cargo_confirmar": "Change role",
+    "criar_titulo": "Create access for {{nome}}?",
+    "criar_texto": "Confirm it is you. The temporary password is then shown only once."
   },
   "permissoes": {
     "titulo": "Role permissions",
@@ -1936,7 +1945,7 @@
     "senhasLembradas_ajuda": "How many old passwords the system refuses. The current one can never be reused.",
     "senhasLembradas_unidade": "passwords",
     "faixa": "From {{min}} to {{max}}",
-    "bloqueio": "After 5 wrong passwords in a row, the account is locked until management unlocks it. This rule is fixed.",
+    "bloqueio": "After 5 wrong passwords in a row, the account is locked for 15 minutes. Management can unlock it sooner. This rule is fixed.",
     "idioma": "Language",
     "novo_idioma": "Add language",
     "tirar_idioma": "Remove from list",
@@ -2439,7 +2448,8 @@
     "c_substitutoId": "Substitute",
     "c_titularId": "Lead teacher",
     "c_nivelNome": "Level name",
-    "c_finalizada": "Closed by requester"
+    "c_finalizada": "Closed by requester",
+    "c_descontoMaximo": "Discount limit"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2890,7 +2900,11 @@
     "colecoes_ajuda": "The system picks the template from the student’s book.",
     "na_hora": "Choose in each contract",
     "mensalidade_fixa": "Monthly fee before discount: R$ {{valor}} (fixed)",
-    "material_ajuda": "Type the price of this student's book. If none, type 0."
+    "material_ajuda": "Type the price of this student's book. If none, type 0.",
+    "limite": "Discount limit",
+    "limite_ajuda": "Protects the school's prices: above the limit, only management can issue the contract.",
+    "descontoMaximo": "Highest discount per month (R$)",
+    "descontoMaximo_ajuda": "Leave it empty for no limit."
   },
   "tv": {
     "descricao": "Choose what the TV panels show and write the notices.",

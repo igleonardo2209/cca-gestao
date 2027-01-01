@@ -39,6 +39,10 @@ RestrictRealtime=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes
 SystemCallArchitectures=native
+# Só as chamadas que um serviço comum usa; as demais falham, sem derrubar o sistema.
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
 MemoryMax=2G
 TasksMax=512
 

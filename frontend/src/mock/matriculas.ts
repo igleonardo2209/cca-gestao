@@ -1,3 +1,5 @@
+import { reais } from '../app/shared/dinheiro';
+import { acessoTotal } from '../app/features/usuarios/modelos';
 import {
   AlunoParaContrato,
   AlunoRenovacao,
@@ -423,6 +425,14 @@ export const contratosVisiveis = (b: Banco, permissoes: object): { anexoIds: num
   'matriculas:ver' in permissoes ? b.contratos : [];
 
 /** Devolve `undefined` quando a chamada não é deste módulo. */
+/** Acima do limite que a escola definiu, só quem tem acesso total emite. */
+function dentroDoLimite(b: Banco, e: PedidoContrato, u: UsuarioSimulado): PedidoContrato {
+  const limite = b.configuracao.contrato.descontoMaximo ?? null;
+  if (limite !== null && e.condicoes.desconto > limite && !acessoTotal(u.cargo))
+    throw new Falha(403, 'desconto_acima', { limite: reais(limite) });
+  return e;
+}
+
 export function rotasMatriculas(
   b: Banco,
   metodo: string,
@@ -465,12 +475,12 @@ export function rotasMatriculas(
   if (metodo !== 'GET') exigir('matriculas:editar');
   if (metodo === 'POST' && parte === '/previa')
     return {
-      ...montar(b, corpo as PedidoContrato, u.nome),
+      ...montar(b, dentroDoLimite(b, corpo as PedidoContrato, u), u.nome),
       logo: b.configuracao.instituicao.logo,
       anexos: [],
     } satisfies ContratoAberto;
   if (metodo === 'POST' && !parte)
-    return abrir(b, emitirContrato(b, corpo as PedidoContrato, u.nome));
+    return abrir(b, emitirContrato(b, dentroDoLimite(b, corpo as PedidoContrato, u), u.nome));
 
   const rota = /^\/(\d+)(\/\w+)?$/.exec(parte);
   if (!rota) return undefined;

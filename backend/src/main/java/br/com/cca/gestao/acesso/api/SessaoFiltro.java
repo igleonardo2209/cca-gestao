@@ -38,7 +38,7 @@ class SessaoFiltro extends OncePerRequestFilter {
   protected void doFilterInternal(
       HttpServletRequest pedido, HttpServletResponse resposta, FilterChain cadeia)
       throws ServletException, IOException {
-    if (!porRede.aceita(pedido.getRemoteAddr())) {
+    if (!porRede.aceita(Aparelho.rede(pedido.getRemoteAddr()))) {
       Problema.escrever(resposta, 429, "muitas_tentativas");
       return;
     }

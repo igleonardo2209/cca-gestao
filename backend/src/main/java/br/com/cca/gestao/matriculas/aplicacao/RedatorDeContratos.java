@@ -104,6 +104,9 @@ class RedatorDeContratos {
             .orElse("");
     Condicoes condicoes = p.condicoes().com(modelo.condicoes().parcela());
     Falha.exigir(condicoes.desconto() < condicoes.parcela());
+    Integer limite = daEscola.descontoMaximo();
+    if (limite != null && condicoes.desconto() > limite && !quem.cargo().total())
+      throw new Falha(403, "desconto_acima", Map.of("limite", Reais.texto(limite)));
     Empresa empresa = empresa(daEscola.empresa(), configuracoes.instituicao());
 
     Map<String, String> campos = valores(condicoes);

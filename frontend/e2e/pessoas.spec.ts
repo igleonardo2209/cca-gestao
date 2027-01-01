@@ -1,7 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import writeXlsxFile from 'write-excel-file/node';
-import { entrarComo, semProblemas } from './apoio';
+import { comSenha, entrarComo, semProblemas } from './apoio';
 
 const anos = (n: number) => `${new Date().getFullYear() - n}-01-15`;
 const confirmar = (page: Page, nome: string) =>
@@ -207,6 +207,7 @@ test('depois de cadastrar alguém, o aviso leva a criar o acesso', async ({ page
   await expect(page.getByLabel('Nome de usuário')).not.toHaveValue('');
   await expect(page.getByLabel('Cargo').locator('option:checked')).toHaveText('Professor');
   await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await comSenha(page, 'Criar acesso');
   await expect(page.getByRole('dialog').locator('code')).toBeVisible();
   await page.getByRole('button', { name: 'Já anotei' }).click();
 

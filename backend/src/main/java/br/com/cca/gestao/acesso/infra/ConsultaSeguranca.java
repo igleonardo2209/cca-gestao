@@ -38,7 +38,11 @@ public class ConsultaSeguranca {
   public record Alerta(
       long id, String tipo, Instant em, Map<String, String> dados, String rota, Tratado tratado) {}
 
-  public record Acesso(long id, Instant em, String quem, String evento, String aparelho) {}
+  /**
+   * @param rota o que foi tentado, quando o acesso foi negado
+   */
+  public record Acesso(
+      long id, Instant em, String quem, String evento, String aparelho, String rota) {}
 
   public record Auditado(
       long id,
@@ -67,7 +71,8 @@ public class ConsultaSeguranca {
         .sql(
             """
             SELECT count(*) AS todos, count(*) FILTER (WHERE u.dois_fatores) AS dois,
-              count(*) FILTER (WHERE u.bloqueado) AS bloqueadas
+              count(*) FILTER (WHERE u.bloqueado AND coalesce(u.bloqueado_ate > now(), true))
+                AS bloqueadas
             FROM usuario u JOIN colaborador c ON c.id = u.colaborador_id WHERE u.ativo AND c.ativo
             """)
         .query((r, n) -> new Numeros(r.getLong(1), r.getLong(2), r.getLong(3)))
@@ -99,7 +104,8 @@ public class ConsultaSeguranca {
     return banco
         .sql(
             """
-            SELECT l.id, l.em, coalesce(c.nome, '') AS quem, l.evento, l.aparelho FROM acesso_log l
+            SELECT l.id, l.em, coalesce(c.nome, '') AS quem, l.evento, l.aparelho, l.rota
+            FROM acesso_log l
             LEFT JOIN usuario u ON u.id = l.usuario_id LEFT JOIN colaborador c ON c.id = u.colaborador_id
             ORDER BY l.id DESC LIMIT
             """
@@ -110,7 +116,8 @@ public class ConsultaSeguranca {
                 r.getTimestamp("em").toInstant(),
                 r.getString("quem"),
                 r.getString("evento"),
-                r.getString("aparelho")))
+                r.getString("aparelho"),
+                r.getString("rota")))
         .list();
   }
 

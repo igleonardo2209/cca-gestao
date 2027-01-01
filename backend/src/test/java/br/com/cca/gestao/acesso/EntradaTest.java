@@ -240,4 +240,25 @@ class EntradaTest extends ComServidor {
             true);
     assertThat(c.pedir("PUT", "/api/conta/preferencias", ruins).status()).isEqualTo(400);
   }
+
+  @Test
+  void oBloqueioTerminaSozinhoDepoisDoTempo() {
+    String conta = "secretaria@teste.local";
+    Cliente c = navegador();
+    for (int i = 0; i < 5; i++) c.entrar(conta, "errada-errada");
+    Cliente dona = navegador("Chrome Windows");
+    assertThat(dona.entrar(conta, SENHA).codigo()).isEqualTo("credenciais");
+    assertThat(
+            contar(
+                "usuario WHERE bloqueado AND bloqueado_ate BETWEEN now() + interval '14 minutes'"
+                    + " AND now() + interval '15 minutes'"))
+        .isEqualTo(1);
+    dono.sql("UPDATE usuario SET bloqueado_ate = now() - interval '1 second' WHERE bloqueado")
+        .update();
+    // Um erro depois do tempo é o primeiro de novo, e não um bloqueio na hora.
+    assertThat(dona.entrar(conta, "errada-errada").codigo()).isEqualTo("credenciais");
+    assertThat(contar("usuario WHERE NOT bloqueado AND tentativas = 1")).isEqualTo(1);
+    assertThat(dona.entrar(conta, SENHA).status()).isEqualTo(200);
+    assertThat(contar("usuario WHERE bloqueado OR bloqueado_ate IS NOT NULL")).isZero();
+  }
 }

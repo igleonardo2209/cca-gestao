@@ -431,7 +431,7 @@
   },
   "desbloquear": {
     "pergunta": "An account was locked. How do I unlock it?",
-    "dica": "It happens after 5 wrong passwords. First confirm with the person that it was them.",
+    "dica": "It happens after 5 errors in a row. The account comes back by itself in 15 minutes; to release it sooner, first confirm with the person that it was them.",
     "palavras": "blocked cannot sign in"
   },
   "desativar": {

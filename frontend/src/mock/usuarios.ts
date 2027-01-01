@@ -17,7 +17,13 @@ import {
   UsuarioResumo,
   identificacao,
 } from '../app/features/usuarios/modelos';
-import { desligarDoisFatores, encerrarSessoes } from './acessos';
+import {
+  bloqueada,
+  conferirSenha,
+  desbloquear,
+  desligarDoisFatores,
+  encerrarSessoes,
+} from './acessos';
 import { avisar, comPermissao, darBaixa, liberado } from './avisar';
 import { Banco, CARGOS_PADRAO, UsuarioSimulado } from './dados';
 import { exigirOutraDirecao } from './equipe';
@@ -73,7 +79,7 @@ const resumo = (b: Banco, x: UsuarioSimulado): UsuarioResumo => ({
   email: x.email,
   usuario: x.usuario,
   cargo: x.cargo,
-  situacao: !liberado(b, x) ? 'DESATIVADO' : x.bloqueado ? 'BLOQUEADO' : 'ATIVO',
+  situacao: !liberado(b, x) ? 'DESATIVADO' : bloqueada(x) ? 'BLOQUEADO' : 'ATIVO',
   provisoria: x.provisoria,
   ultimoAcesso: x.ultimoAcesso,
 });
@@ -189,7 +195,7 @@ export function rotasUsuarios(
 ): unknown {
   const permissoes = /^\/api\/permissoes\/(\w+)$/.exec(url);
   const rota =
-    /^\/api\/usuarios(?:\/(\d+|disponiveis|tv)(?:\/(desbloqueio|senha|situacao|dois-fatores))?)?$/.exec(
+    /^\/api\/usuarios(?:\/(\d+|disponiveis|tv)(?:\/(desbloqueio|senha|situacao|dois-fatores\/desligar))?)?$/.exec(
       url,
     );
   if (!permissoes && !rota) return undefined;
@@ -219,6 +225,7 @@ export function rotasUsuarios(
       senha: '',
       ativo: true,
       bloqueado: false,
+      bloqueadoAte: undefined,
       tentativas: 0,
       senhasAnteriores: [],
       ultimoAcesso: null,
@@ -234,8 +241,18 @@ export function rotasUsuarios(
     b.usuarios.push(novo);
     return { usuario: completo(b, novo, u), senha } satisfies ComSenha;
   };
+  const confirmar = () => conferirSenha(b, u, (corpo as { senha?: string } | null)?.senha);
+  const soAdministrador = () => {
+    if (u.cargo !== 'ADMINISTRADOR') throw new Falha(403, 'so_administrador');
+  };
+  /** Enquanto não há nenhum em uso, a direção escolhe o primeiro. */
+  const nomear = (cargo: Cargo) => {
+    const em = b.usuarios.some((y) => y.cargo === 'ADMINISTRADOR' && liberado(b, y));
+    if (cargo === 'ADMINISTRADOR' && em) soAdministrador();
+  };
   if (id === 'tv') {
     if (metodo !== 'POST' || acao) return undefined;
+    confirmar();
     const d = corpo as { nome: string; usuario: string };
     const nome = d.nome.trim();
     exigirValido(nome && nome.length <= 60);
@@ -248,7 +265,9 @@ export function rotasUsuarios(
   if (!id) {
     if (metodo === 'GET') return b.usuarios.map((x) => resumo(b, x));
     if (metodo !== 'POST') return undefined;
+    confirmar();
     const d = corpo as DadosAcesso & { colaboradorId: number };
+    nomear(d.cargo);
     const pessoa = semAcesso(b).find((p) => p.id === d.colaboradorId);
     exigirValido(pessoa);
     const login = conferirAcesso(b, d, null);
@@ -261,14 +280,21 @@ export function rotasUsuarios(
   const proprio = () => {
     if (x === u) throw new Falha(409, 'proprio_acesso');
   };
+  const proteger = () => {
+    if (x.cargo === 'ADMINISTRADOR') soAdministrador();
+  };
   const chamada = `${metodo} ${acao ?? ''}`.trim();
   if (chamada === 'GET') return completo(b, x, u);
   if (chamada === 'PUT') {
-    const d = corpo as DadosAcesso;
+    const d = corpo as DadosAcesso & { senha?: string };
+    if (d.senha !== undefined) confirmar();
+    proteger();
     // A conta da TV não vira conta de pessoa, nem o contrário.
     const login = conferirAcesso(b, d, x, x.cargo === 'PAINEL' ? ['PAINEL'] : undefined);
     if (d.cargo !== x.cargo) {
       proprio();
+      if (d.senha === undefined) throw new Falha(400, 'confirme_senha');
+      nomear(d.cargo);
       conferirCargo(b, x.colaboradorId, d.cargo);
       exigirOutraDirecao(b, x);
       anotar(x, 'ACESSO_CARGO', { cargo: d.cargo });
@@ -290,27 +316,29 @@ export function rotasUsuarios(
     return completo(b, x, u);
   }
   if (chamada === 'POST desbloqueio') {
-    if (!x.bloqueado) throw new Falha(409, 'conta_nao_bloqueada');
-    Object.assign(x, { bloqueado: false, tentativas: 0 });
+    if (!bloqueada(x)) throw new Falha(409, 'conta_nao_bloqueada');
+    desbloquear(b, x);
     anotar(x, 'ACESSO_DESBLOQUEIO');
-    darBaixa(b, `conta-${x.colaboradorId}`);
     return completo(b, x, u);
   }
-  if (chamada === 'DELETE dois-fatores') {
-    // A própria pessoa desliga em Minha conta, com a senha.
+  if (chamada === 'POST dois-fatores/desligar') {
+    confirmar();
+    // A própria pessoa desliga em Minha conta.
     proprio();
+    proteger();
     desligarDoisFatores(b, x);
     encerrarSessoes(b, x);
     anotar(x, 'ACESSO_DOIS_FATORES');
     return completo(b, x, u);
   }
   if (chamada === 'POST senha') {
+    confirmar();
     proprio();
+    proteger();
     const senha = gerarSenha();
     definirSenha(x, senha, x.cargo !== 'PAINEL');
     encerrarSessoes(b, x);
-    if (x.bloqueado) darBaixa(b, `conta-${x.colaboradorId}`);
-    Object.assign(x, { bloqueado: false, tentativas: 0 });
+    desbloquear(b, x);
     anotar(x, 'ACESSO_SENHA');
     return { usuario: completo(b, x, u), senha } satisfies ComSenha;
   }

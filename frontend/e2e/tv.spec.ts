@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { entrarComo, semProblemas } from './apoio';
+import { comSenha, entrarComo, semProblemas } from './apoio';
 
 // Os letreiros não param nunca, e a conferência de acessibilidade espera as animações.
 test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
@@ -342,6 +342,7 @@ test('direção cria o acesso da TV, com senha que vale de vez', async ({ page }
   await janela.getByLabel('Nome de usuário').fill('painelcorredor');
   await semProblemas(page);
   await janela.getByRole('button', { name: 'Criar acesso' }).click();
+  await comSenha(page, 'Criar acesso');
   await expect(page.getByText('Senha de TV do corredor')).toBeVisible();
   const senha = (await page.getByRole('dialog').textContent())!.match(/\w{4}-\w{4}-\w{4}/)![0];
   await page.getByRole('dialog').getByRole('button').last().click();

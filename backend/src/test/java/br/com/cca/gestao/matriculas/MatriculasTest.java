@@ -168,6 +168,32 @@ class MatriculasTest extends ComTurma {
   }
 
   @Test
+  void acimaDoLimiteDeDescontoSoADirecaoEmite() {
+    Cliente d = como(Cargo.DIRECAO);
+    ObjectNode regra = d.get("/api/configuracoes").corpo().path("contrato").asObject();
+    assertThat(regra.path("descontoMaximo").isNull()).isTrue();
+    assertThat(
+            d.pedir("PUT", "/api/configuracoes/contrato", regra.put("descontoMaximo", -1)).status())
+        .isEqualTo(400);
+    var r = d.pedir("PUT", "/api/configuracoes/contrato", regra.put("descontoMaximo", 3000));
+    assertThat(r.corpo().at("/historico/contrato/0/mudancas/0/para").asString())
+        .isEqualTo("R$ 30,00");
+    try {
+      assertThat(comCondicao("desconto", 3001)).isEqualTo("desconto_acima");
+      assertThat(s.pedir("PUT", "/api/configuracoes/contrato", regra).codigo())
+          .isEqualTo("sem_permissao");
+      assertThat(contar("contrato")).isZero();
+      ObjectNode p = pedido();
+      p.path("condicoes").asObject().put("desconto", 3001);
+      assertThat(s.pedir("POST", ROTA + "/previa", p).codigo()).isEqualTo("desconto_acima");
+      assertThat(d.pedir("POST", ROTA, p).status()).isEqualTo(200);
+      assertThat(comCondicao("desconto", 3000)).isEqualTo("contrato_repetido");
+    } finally {
+      d.pedir("PUT", "/api/configuracoes/contrato", regra.putNull("descontoMaximo"));
+    }
+  }
+
+  @Test
   void aPreviaNaoNumeraNemGuarda() {
     JsonNode c = s.pedir("POST", ROTA + "/previa", pedido()).corpo();
     assertThat(c.path("id").isNull() && c.path("numero").isNull()).isTrue();

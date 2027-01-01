@@ -44,6 +44,13 @@ for p in 8081 8082 3310 5432; do
   ver "porta $p" "$r" fechada
 done
 
+ver 'endereço que não é nosso não recebe resposta (80)' "$(curl -s --noproxy '*' -m 10 -o /dev/null -w '%{http_code}' -H 'Host: outro.exemplo' "http://$ip/")" 000
+ver 'endereço que não é nosso não recebe resposta (443)' "$(curl -sk --noproxy '*' -m 10 -o /dev/null -w '%{http_code}' "https://$ip/")" 000
+head -c 20000 /dev/zero | tr '\0' a >"$t/longo"
+ver 'entrada grande demais é recusada na porta' "$(json -o /dev/null -w '%{http_code}' --data-binary "@$t/longo" "$base/api/sessao")" 413
+head -c 13000000 /dev/zero >"$t/treze"
+ver 'envio comum acima do limite é recusado na porta' "$(c -o /dev/null -w '%{http_code}' -F "arquivo=@$t/treze" "$base/api/arquivos")" 413
+
 ver 'sem entrar não lê nada' "$(codigo "$base/api/alunos")" 401
 c -o /dev/null "$base/api/sessao"
 ver 'pedido forjado' "$(curl -sk --noproxy '*' --resolve "$dominio:443:$ip" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' "$base/api/sessao")" 403

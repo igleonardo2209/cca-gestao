@@ -92,7 +92,8 @@ class Copiador {
 
   private static List<String> lista(Statement s, String sql) throws SQLException {
     List<String> l = new ArrayList<>();
-    try (ResultSet r = s.executeQuery(sql)) {
+    // Só recebe as consultas escritas aqui, com o nome da tabela vindo do próprio banco.
+    try (ResultSet r = s.executeQuery(sql)) { // nosemgrep: jdbc-sqli
       while (r.next()) l.add(r.getString(1));
     }
     return l;

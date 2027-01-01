@@ -119,4 +119,5 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Cronômetro em tela cheia, com alarme, dentro da aula aberta | Botão no topo da aula, para intervalo, atividade ou prova | D133 |
 | Turmas em cartões também em Avaliações e notas e em Frequência | O mesmo cartão, com a média da turma ou a frequência no rodapé | D55 |
 | No cartão da turma, mostrar onde ela está no livro, não a quantidade de alunos | Barra com as páginas feitas do livro | D53 |
+| Auditoria de segurança, com três mudanças de uso | Bloqueio de 15 minutos, confirmação com a própria senha e limite de desconto | D148 |
 | Manual para os funcionários | Um PDF por cargo, com telas numeradas e o caminho de cada tarefa | D147 |

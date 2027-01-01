@@ -152,9 +152,16 @@ public class EdicaoDeConfiguracoes {
     l.add(Mudanca.doContrato("empresa", null, a.empresa(), d.empresa()));
     if (!a.quadro().equals(d.quadro())) l.add(Mudanca.trocadoNoContrato("quadro"));
     if (!a.texto().equals(d.texto())) l.add(Mudanca.trocadoNoContrato("texto"));
+    l.add(
+        Mudanca.doContrato(
+            "descontoMaximo", null, limite(a.descontoMaximo()), limite(d.descontoMaximo())));
     for (int i = 0; i < a.modelos().size(); i++)
       doModelo(l, a.modelos().get(i), d.modelos().get(i));
     return concluir("contrato", d, l, quem);
+  }
+
+  private static String limite(Integer centavos) {
+    return centavos == null ? "" : Reais.comCifrao(centavos);
   }
 
   private static void doModelo(List<Mudanca> l, Modelo a, Modelo d) {

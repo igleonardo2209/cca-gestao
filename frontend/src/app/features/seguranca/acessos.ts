@@ -41,8 +41,11 @@ import { SegurancaService } from './seguranca.service';
           <ng-template ccaCelula="evento" let-x
             ><cca-etiqueta [tom]="ruim(x) ? 'erro' : 'neutro'">{{
               t('seguranca.E_' + x.evento)
-            }}</cca-etiqueta></ng-template
-          >
+            }}</cca-etiqueta>
+            @if (x.rota) {
+              <code>{{ x.rota }}</code>
+            }
+          </ng-template>
         </cca-tabela>
       } @else if (lista.error()) {
         <cca-estado tipo="erro"
@@ -56,6 +59,12 @@ import { SegurancaService } from './seguranca.service';
     </ng-container>
   `,
   styles: `
+    code {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
     label {
       display: inline-flex;
       gap: 10px;
@@ -92,7 +101,7 @@ export class Acessos {
     {
       id: 'evento',
       rotulo: 'seguranca.evento',
-      valor: (x) => this.t.translate(`seguranca.E_${x.evento}`),
+      valor: (x) => `${this.t.translate(`seguranca.E_${x.evento}`)} ${x.rota ?? ''}`.trim(),
     },
     { id: 'aparelho', rotulo: 'seguranca.aparelho', valor: (x) => x.aparelho },
   ];

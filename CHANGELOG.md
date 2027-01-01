@@ -2,6 +2,15 @@
 
 ## Não publicado
 
+### Auditoria de segurança (D148)
+- Conta bloqueada por 5 erros volta sozinha em 15 minutos. A direção ainda pode liberar antes.
+- Criar acesso, mudar cargo, gerar outra senha e desligar as duas etapas de alguém pedem a senha de quem está fazendo.
+- Só outro administrador mexe na conta de um administrador.
+- Limite de desconto em Configurações › Contrato: acima dele, só a direção emite. Vazio é sem limite, como antes.
+- Os acessos negados mostram qual operação foi tentada.
+- Servidor: envio grande de quem não entrou é recusado antes de ser lido; limite de pedidos por rede também em IPv6; domínio desconhecido não é atendido; entrada por senha no ssh desligada quando já há chave.
+- Verificações de segurança que rodam sozinhas a cada mudança enviada.
+
 ### Manual dos funcionários
 - Um PDF por cargo, com as telas numeradas e o caminho de cada tarefa, gerado a partir do próprio sistema. A capa mostra o sistema no computador e no celular, com as telas do cargo. Não muda nada no sistema.
 

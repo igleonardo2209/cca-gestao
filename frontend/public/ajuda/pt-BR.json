@@ -431,7 +431,7 @@
   },
   "desbloquear": {
     "pergunta": "Uma conta foi bloqueada. Como desbloquear?",
-    "dica": "Acontece após 5 senhas erradas. Confirme antes com a pessoa que foi ela.",
+    "dica": "Acontece após 5 erros seguidos. A conta volta sozinha em 15 minutos; para liberar antes, confirme com a pessoa que foi ela.",
     "palavras": "bloqueio não entra tentativas"
   },
   "desativar": {

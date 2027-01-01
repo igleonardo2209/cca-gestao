@@ -126,6 +126,16 @@ test('direção muda o período e os valores que já vêm preenchidos', async ({
   await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar', exact: false }).first().click();
   await expect(page.getByText('de R$ 199,90 para R$ 300,00')).toBeVisible();
+  // Limite de desconto: vazio é sem limite, e valor torto não passa.
+  const limite = page.getByLabel('Maior desconto por mês (R$)');
+  await expect(limite).toHaveValue('');
+  await limite.fill('abc');
+  await page.getByRole('button', { name: 'Salvar', exact: false }).first().click();
+  await expect(limite).toHaveAttribute('aria-invalid', 'true');
+  await limite.fill('30');
+  await semProblemas(page);
+  await page.getByRole('button', { name: 'Salvar', exact: false }).first().click();
+  await expect(page.getByText('de vazio para R$ 30,00')).toBeVisible();
   await page.goto('/matriculas/novo?aluno=2');
   await expect(page.getByText('Mensalidade sem desconto: R$ 300,00')).toBeVisible();
 });

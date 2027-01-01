@@ -1185,3 +1185,16 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - As fotos usam só pessoas inventadas. O Coordenador/Professor usa as contas de exemplo de Coordenação e de Professor, porque não há uma com os dois papéis e turmas de exemplo.
 - Os PDFs não ficam no repositório. Mudou uma tela, gere de novo e mande à equipe.
 - Falta pôr o endereço oficial, quando existir, e ouvir quem testar.
+
+### D148 — Auditoria de segurança: três mudanças de uso e reforços no servidor
+
+- Pedido da escola em 01/01/2027, com aprovação das três mudanças abaixo. Nada do que já existia foi retirado.
+- **Bloqueio de 15 minutos.** Antes, só a direção liberava: quem soubesse o nome de usuário de outra pessoa podia deixá-la para fora errando cinco vezes. Agora a conta volta sozinha e recomeça do zero. As proteções por aparelho e por rede continuam. Muda a C13 e a D05.
+- **A própria senha confirma** criar acesso, mudar cargo, gerar outra senha e desligar as duas etapas de alguém. Um computador esquecido aberto não basta para tomar a conta de outra pessoa. Cinco erros ali também bloqueiam.
+- **Administrador só é mexido por administrador.** Sem nenhum em uso, a direção escolhe o primeiro, para a escola não ficar sem saída.
+- **Limite de desconto por mês**, escolhido pela escola. Quem decide é o servidor; a tela só mostra. Vazio é sem limite.
+- **Banco:** dois campos novos (V22). Nenhum dado existente muda.
+- **Envios:** o tamanho é conferido antes de ler, conforme o endereço e se a pessoa entrou. O código contra pedido forjado vale só pelo cabeçalho.
+- **Uma rede IPv6 conta como uma só.** Cada casa recebe bilhões de endereços, e trocar de um para outro driblaria o limite.
+- **ssh:** o instalador só desliga a senha depois que alguém entrou com chave. Assim ninguém se tranca para fora.
+- **Verificações automáticas** (`.github/workflows/seguranca.yml`): segredos em todo o histórico, análise do código, bibliotecas e testes de segurança. As regras deixadas de fora estão em `seguranca/analisar.sh`, com o motivo de cada uma.

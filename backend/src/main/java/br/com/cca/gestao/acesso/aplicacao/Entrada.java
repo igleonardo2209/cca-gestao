@@ -76,6 +76,7 @@ public class Entrada {
   public Resultado entrar(String login, String senha, String tokenAnterior, Aparelho de) {
     tentativas.conferirRitmo(de);
     Usuario u = usuarios.travarPorLogin(login.trim().toLowerCase(Locale.ROOT)).orElse(null);
+    if (u != null) tentativas.retomar(u);
     if (u == null || u.bloqueado()) {
       senhas.gastarTempo(senha);
       acessos.anotar(

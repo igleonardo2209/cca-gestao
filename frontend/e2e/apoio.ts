@@ -39,3 +39,10 @@ export async function semProblemas(page: Page) {
   );
   expect(sobra, 'rolagem horizontal').toBeLessThanOrEqual(0);
 }
+
+/** A janela que pede a senha de quem está fazendo. */
+export async function comSenha(page: Page, botao: string, senha = 'demo-cca-2027') {
+  const janela = page.getByRole('dialog').filter({ has: page.getByLabel('Confirme sua senha') });
+  await janela.getByLabel('Confirme sua senha').fill(senha);
+  await janela.getByRole('button', { name: botao }).click();
+}

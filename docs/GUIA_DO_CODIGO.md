@@ -140,6 +140,8 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | O que a coordenação que dá aula só faz nas próprias turmas | `features/usuarios/modelos.ts`, `DE_QUEM_DA_AULA` | D75 |
 | Encontros no dashboard de quem os dá | `clube.ts`, `encontrosDoProfessor` | D74 |
 | Critérios da Thematic Class e a soma no boletim | `features/thematic/modelos.ts`; `thematic.ts`, `levarAoBoletim` | D80 |
+| Maior desconto que a secretaria pode dar | `matriculas.ts`, `dentroDoLimite`; no servidor, `RedatorDeContratos` | D148 |
+| Quem mexe na conta de um administrador e o que pede a senha | `usuarios.ts`; no servidor, `acesso/aplicacao/Usuarios` | D148 |
 | Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
 | As 46 turmas e seus professores | `turmas-escola.ts` | D71 |
 
@@ -238,6 +240,8 @@ A publicação no link da equipe está em [DEMONSTRACAO_ONLINE.md](DEMONSTRACAO_
 
 - `frontend/carga/`: `gravar.mjs` anota os pedidos que cada tela faz, e `rodar.mjs` repete com 50 pessoas (D130). `ServidorDeEnsaio` com `-Dcarga=true` monta a escola fictícia de 1.000 alunos.
 - `frontend/ataque/adulterar.mjs`: adultera os envios guardados no ensaio com `ENVIOS=arquivo` em `integrado/site.mjs` (D131). Só contra o servidor de testes: ele apaga e estraga dados.
+- `seguranca/analisar.sh`: procura falhas conhecidas no código; `.github/workflows/seguranca.yml` roda isso, as bibliotecas e os testes de segurança a cada envio (D148).
+- Rota nova entra sozinha em `DadoAlheioTest`, que tenta cada uma com cada cargo e com a turma de outra pessoa.
 - `compartilhado/memoria/Memoria.java`: guarda as contas da escola toda. Quem criar uma conta nova ali precisa que toda gravação que a muda esteja em uma transação.
 - `shared/numeros-situacao.ts`: os três números de Solicitações e de Falhas do sistema. `shared/grafico.ts` tem barras, colunas e linha.
 - `frontend/manual/`: gera o manual de cada cargo (D147). `conteudo.ts` tem os textos e os números sobre as telas; `gerar.spec.ts` tira as fotos, lê as dúvidas e monta o PDF.

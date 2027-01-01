@@ -236,11 +236,14 @@ function gravarContrato(b: Banco, e: ConfiguracaoContrato): Mudanca[] {
     empresa: e.empresa.trim(),
     quadro: e.quadro.trim(),
     texto: e.texto.trim(),
+    descontoMaximo: e.descontoMaximo ?? null,
     // Os modelos são sempre os mesmos dois: muda o que está dentro deles.
     modelos: b.configuracao.contrato.modelos.map((m) => conferirModelo(m, e.modelos)),
   };
   // Uma coleção em dois modelos teria duas mensalidades.
   const colecoes = d.modelos.flatMap((m) => m.colecoes.map((c) => c.toLowerCase()));
+  const limite = d.descontoMaximo;
+  exigirValido(limite === null || (Number.isInteger(limite) && limite >= 0));
   exigirValido(
     d.empresa &&
       d.empresa.length <= 150 &&
@@ -262,6 +265,11 @@ function gravarContrato(b: Banco, e: ConfiguracaoContrato): Mudanca[] {
     { campo: 'contrato.empresa', de: a.empresa, para: d.empresa },
     ...trocou('quadro'),
     ...trocou('texto'),
+    {
+      campo: 'contrato.descontoMaximo',
+      de: a.descontoMaximo == null ? '' : `R$ ${reais(a.descontoMaximo)}`,
+      para: limite === null ? '' : `R$ ${reais(limite)}`,
+    },
     ...a.modelos.flatMap((m, i) => mudancasDoModelo(m, d.modelos[i])),
   ];
 }

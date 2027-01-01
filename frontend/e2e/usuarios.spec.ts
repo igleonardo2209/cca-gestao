@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { entrarComo, semProblemas, SAUDACAO } from './apoio';
+import { comSenha, entrarComo, semProblemas, SAUDACAO } from './apoio';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
@@ -31,9 +31,16 @@ test('novo acesso: senha provisória, troca obrigatória e entrada', async ({ pa
   await page.getByLabel('Cargo').selectOption('Secretaria');
   await semProblemas(page);
   await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await comSenha(page, 'Criar acesso', 'errada');
+  await expect(page.getByText('A senha atual está incorreta.')).toBeVisible();
+  await semProblemas(page);
+  await comSenha(page, 'Criar acesso');
   await expect(page.getByText('Este e-mail já é usado em outro acesso.')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByLabel('E-mail').fill('nova@demo.example');
   await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await comSenha(page, 'Criar acesso');
 
   const senha = await page.getByRole('dialog').locator('code').innerText();
   await semProblemas(page);
@@ -70,7 +77,7 @@ test('conta bloqueada é desbloqueada, e o acesso pode ser desativado', async ({
     await expect(page.getByText(/E-mail, usuário ou senha incorretos/)).toBeVisible();
   }
   await entrar(page, 'professor@demo.example', 'errada');
-  await expect(page.getByText(/Conta bloqueada após 5/)).toBeVisible();
+  await expect(page.getByText(/Conta bloqueada por 15 minutos/)).toBeVisible();
 
   await entrarComoSemLimpar(page, 'Direção');
   await page.goto('/usuarios/1');
@@ -150,11 +157,17 @@ test('coordenação que dá aula: a direção dá o cargo, e ela vê a escola e 
   await page.goto('/usuarios/5');
   await page.getByLabel('Cargo').selectOption('Coordenador/Professor');
   await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
+  await comSenha(page, 'Mudar o cargo');
   await expect(page.getByText('Este cargo exige cadastro em Professores.')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // A tela pergunta antes de sair com o cargo sem salvar.
+  await page.getByLabel('Cargo').selectOption('Coordenação');
   await page.goto('/usuarios/1');
   await page.getByLabel('Cargo').selectOption('Coordenador/Professor');
   await semProblemas(page);
   await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
+  await comSenha(page, 'Mudar o cargo');
   await expect(page.getByText('Cargo de acesso mudou para Coordenador/Professor')).toBeVisible();
   await page.goto('/usuarios/permissoes/COORDENACAO_PROFESSOR');
   await expect(page.getByText('Só nas turmas em que a pessoa dá aula').first()).toBeVisible();
@@ -210,8 +223,12 @@ test('administrador: a direção dá o cargo, e ele abre tudo', async ({ page })
   await page.getByLabel('Cargo').selectOption('Administrador');
   await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
   await expect(page.getByText(/O cargo Administrador vê e altera tudo/)).toBeVisible();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Dar acesso total' }).click();
+  await comSenha(page, 'Dar acesso total');
   await expect(page.getByText('Cargo de acesso mudou para Administrador')).toBeVisible();
+  // Dali em diante, só outro administrador mexe nesta conta.
+  await expect(page.getByText(/Só outro administrador muda os dados/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Gerar nova senha' })).toHaveCount(0);
+  await expect(page.getByLabel('Nome de usuário')).toBeDisabled();
   await semProblemas(page);
   await sair(page);
   await entrar(page, 'adm.cca', 'demo-cca-2027');

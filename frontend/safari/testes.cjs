@@ -869,6 +869,11 @@ T['usuários: novo acesso, senha provisória e troca obrigatória'] = async (f) 
   await f.escolher('Cargo', 'Secretaria');
   await f.ok('novo acesso');
   await f.tocar('botao', 'Criar acesso');
+  await f.escrever('Confirme sua senha', 'demo-cca-2027');
+  await f.ok('confirmar com a senha');
+  await f.d.executeScript(
+    `document.querySelector('mat-dialog-container button[type=submit]').click()`,
+  );
   const senha = await (await f.achar('code')).getText();
   await f.foto('senha-provisoria');
   await f.tocar('botao', 'Já anotei');

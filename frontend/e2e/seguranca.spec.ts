@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { codigoDe, passoDe } from '../src/mock/totp';
-import { entrarComo, semProblemas, SAUDACAO } from './apoio';
+import { comSenha, entrarComo, semProblemas, SAUDACAO } from './apoio';
 
 const AGORA = Date.parse('2027-03-10T14:10:00');
 test.beforeEach(async ({ page }) => {
@@ -84,7 +84,7 @@ test('a direção desliga as duas etapas de quem perdeu o celular', async ({ pag
   });
   await page.goto('/usuarios/5');
   await page.getByRole('button', { name: 'Desligar duas etapas' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Desligar duas etapas' }).click();
+  await comSenha(page, 'Desligar duas etapas');
   await expect(page.getByText('Duas etapas desligadas.').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Desligar duas etapas' })).toHaveCount(0);
 });

@@ -68,7 +68,7 @@
     "ocultar": "Ocultar",
     "entrar": "Entrar",
     "entrando": "Entrando…",
-    "ajuda": "¿Olvidaste la contraseña o tu cuenta está bloqueada? Pide a la dirección que la restablezca o desbloquee.",
+    "ajuda": "¿Olvidaste la contraseña? Pide otra a la dirección. Una cuenta bloqueada vuelve sola en 15 minutos, o antes, si la dirección la desbloquea.",
     "codigo_titulo": "Escriba el código",
     "codigo_texto": "Abra la aplicación de códigos de su celular. Sin ella, use un código de reserva.",
     "codigo": "Código",
@@ -148,8 +148,8 @@
     "titulo_nao_encontrado": "Página no encontrada"
   },
   "erros": {
-    "credenciais": "Correo, usuario o contraseña incorrectos. Tras 5 errores seguidos, la cuenta se bloquea.",
-    "conta_bloqueada": "Cuenta bloqueada tras 5 intentos. Solo la dirección puede desbloquearla.",
+    "credenciais": "Correo, usuario o contraseña incorrectos. Tras 5 errores seguidos, la cuenta se bloquea durante 15 minutos.",
+    "conta_bloqueada": "Cuenta bloqueada durante 15 minutos tras 5 errores seguidos. La dirección puede desbloquearla antes.",
     "sessao_expirada": "Tu sesión terminó. Entra de nuevo.",
     "sem_permissao": "Tu cargo no permite esta acción.",
     "pagina_antiga": "Esta página estuvo abierta demasiado tiempo. Inténtalo de nuevo.",
@@ -237,7 +237,7 @@
     "documento_sem_conclusao": "Este libro no consta como terminado con aprobación.",
     "documento_sem_historico": "Este alumno todavía no tiene historial.",
     "foto_invalida": "Use una foto JPG, PNG o WebP.",
-    "codigo_incorreto": "Código incorrecto. Tras 5 errores seguidos, la cuenta se bloquea.",
+    "codigo_incorreto": "Código incorrecto. Tras 5 errores seguidos, la cuenta se bloquea durante 15 minutos.",
     "codigo_vencido": "Se acabó el tiempo. Entre con la contraseña de nuevo.",
     "sessao_atual": "Para cerrar esta sesión, use Salir.",
     "dois_fatores_ligado": "La verificación en dos pasos ya está activada.",
@@ -289,7 +289,10 @@
     "backup_falhou": "La copia de seguridad no se completó. Inténtalo de nuevo; si continúa, avisa al responsable técnico.",
     "tela": "Algo salió mal en esta pantalla. Recargue la página e intente de nuevo. Si continúa, avise al administrador.",
     "falha_resolvida": "Esta falla ya fue marcada como resuelta.",
-    "documento_sem_horas": "Faltan las horas del curso: el alumno no tiene contrato y la colección del libro no está en ningún modelo de contrato. La dirección puede indicarlas al emitir."
+    "documento_sem_horas": "Faltan las horas del curso: el alumno no tiene contrato y la colección del libro no está en ningún modelo de contrato. La dirección puede indicarlas al emitir.",
+    "confirme_senha": "Para cambiar el cargo, confirme su contraseña.",
+    "so_administrador": "Solo otro administrador puede cambiar el acceso de un administrador.",
+    "desconto_acima": "El descuento supera el límite de R$ {{limite}} por mes. Por encima de él, solo la dirección emite el contrato."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1728,7 +1731,7 @@
     "salvar": "Guardar datos de acceso",
     "salvo": "Acceso actualizado.",
     "ver_cadastro": "Ver ficha en el equipo",
-    "bloqueado_texto": "La cuenta se bloqueó tras 5 contraseñas incorrectas. Confirme con la persona que fue ella antes de desbloquear.",
+    "bloqueado_texto": "La cuenta se bloqueó tras 5 contraseñas incorrectas y vuelve sola en 15 minutos. Antes de desbloquear, confirme con la persona que fue ella.",
     "desbloquear": "Desbloquear",
     "desbloqueado": "Cuenta desbloqueada.",
     "nova_senha": "Generar nueva contraseña",
@@ -1763,7 +1766,13 @@
     "tv_usuario": "Nombre de usuario",
     "tv_usuario_ajuda": "Con él entra el panel. Ej.: ccapainelrecep.",
     "tv_dados": "Usuario y cargo",
-    "cargo_ajuda": "\"Coordinador/Profesor\" ve toda la escuela y, en sus propios grupos, pasa lista y planifica. Exige ficha en Profesores."
+    "cargo_ajuda": "\"Coordinador/Profesor\" ve toda la escuela y, en sus propios grupos, pasa lista y planifica. Exige ficha en Profesores.",
+    "so_administrador": "Solo otro administrador cambia los datos, la contraseña o los dos pasos de esta cuenta.",
+    "cargo_titulo": "¿Cambiar el cargo de {{nome}}?",
+    "cargo_texto": "El nuevo cargo será {{cargo}}. La persona sale del sistema ahora y vuelve a entrar con los permisos nuevos.",
+    "cargo_confirmar": "Cambiar el cargo",
+    "criar_titulo": "¿Crear el acceso de {{nome}}?",
+    "criar_texto": "Confirme que es usted. Después, la contraseña provisional aparece una sola vez."
   },
   "permissoes": {
     "titulo": "Permisos de los cargos",
@@ -1936,7 +1945,7 @@
     "senhasLembradas_ajuda": "Cuántas contraseñas antiguas rechaza el sistema. La actual nunca se puede repetir.",
     "senhasLembradas_unidade": "contraseñas",
     "faixa": "De {{min}} a {{max}}",
-    "bloqueio": "Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea hasta que la dirección la desbloquee. Esta regla es fija.",
+    "bloqueio": "Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea durante 15 minutos. La dirección puede desbloquearla antes. Esta regla es fija.",
     "idioma": "Idioma",
     "novo_idioma": "Agregar idioma",
     "tirar_idioma": "Quitar de la lista",
@@ -2439,7 +2448,8 @@
     "c_substitutoId": "Sustituto",
     "c_titularId": "Titular",
     "c_nivelNome": "Nombre del nivel",
-    "c_finalizada": "Finalizada por quien pidió"
+    "c_finalizada": "Finalizada por quien pidió",
+    "c_descontoMaximo": "Límite de descuento"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2890,7 +2900,11 @@
     "colecoes_ajuda": "El sistema elige el modelo por el libro del alumno.",
     "na_hora": "Elegir en cada contrato",
     "mensalidade_fixa": "Mensualidad sin descuento: R$ {{valor}} (valor fijo)",
-    "material_ajuda": "Escriba el valor del libro de este alumno. Si no hay, escriba 0."
+    "material_ajuda": "Escriba el valor del libro de este alumno. Si no hay, escriba 0.",
+    "limite": "Límite de descuento",
+    "limite_ajuda": "Protege los valores de la escuela: por encima del límite, solo la dirección emite el contrato.",
+    "descontoMaximo": "Mayor descuento por mes (R$)",
+    "descontoMaximo_ajuda": "Déjelo vacío para no tener límite."
   },
   "tv": {
     "descricao": "Elija lo que muestran los paneles de la TV y escriba los avisos.",

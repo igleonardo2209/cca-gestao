@@ -116,6 +116,6 @@ Por último, apontar o endereço na Cloudflare para a máquina nova e refazer as
 - Contratar, instalar e conferir no servidor de verdade: certificado, lista de vírus completa e IPv6 não puderam ser ensaiados.
 - Conta para as cópias de fora e o vigia.
 - Disco cifrado: anexos e cópias já são; o banco no disco do servidor, não. Decidir antes de qualquer dado real.
-- Entrar no servidor só com chave, sem senha.
+- Entrar no servidor só com chave, sem senha. Cadastre a chave no painel da hospedagem, entre com ela uma vez e rode o instalador de novo: ele desliga a senha. Enquanto isso não acontece, ele termina com um aviso FALTA.
 - Entrar com a conta Google (D143).
 - Ligar o botão do site (D81) e preencher o plano de incidentes.

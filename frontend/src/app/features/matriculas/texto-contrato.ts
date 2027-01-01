@@ -28,13 +28,15 @@ export const MAX_TEXTO = 30_000;
 const ENTRE_COLCHETES = /\[([^\][\n]{1,40})\]/g;
 /** Nomes entre colchetes que o sistema não sabe preencher. */
 export const desconhecidos = (texto: string): string[] => [
-  ...new Set([...texto.matchAll(ENTRE_COLCHETES)].map((m) => m[1]).filter((n) => !(n in CAMPOS))),
+  ...new Set(
+    [...texto.matchAll(ENTRE_COLCHETES)].map((m) => m[1]).filter((n) => !Object.hasOwn(CAMPOS, n)),
+  ),
 ];
 /** Campo vazio vira um espaço para completar à mão. */
 export const preencher = (texto: string, c: Omit<Contrato, 'quadro' | 'texto'>): string =>
   texto.replace(ENTRE_COLCHETES, (tudo, nome: string) =>
     // Asterisco no dado não pode virar negrito.
-    nome in CAMPOS ? CAMPOS[nome](c).replaceAll('*', '') || '____________' : tudo,
+    Object.hasOwn(CAMPOS, nome) ? CAMPOS[nome](c).replaceAll('*', '') || '____________' : tudo,
   );
 
 export interface Linha {
@@ -135,6 +137,7 @@ export const contratoInicial = (): ConfiguracaoContrato => ({
   empresa: 'CCA IDIOMAS EIRELI – CASA DE CULTURA AMERICANA',
   quadro: QUADRO,
   texto: TEXTO,
+  descontoMaximo: null,
   modelos: [
     {
       id: 1,

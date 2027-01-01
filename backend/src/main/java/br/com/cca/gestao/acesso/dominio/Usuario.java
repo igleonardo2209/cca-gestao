@@ -22,6 +22,9 @@ import org.hibernate.type.SqlTypes;
 public class Usuario implements Auditavel {
   private static final int MAX_TENTATIVAS = 5;
 
+  /** Para sempre, qualquer um que soubesse o login trancaria a pessoa do lado de fora (D148). */
+  public static final Duration BLOQUEIO = Duration.ofMinutes(15);
+
   public enum Troca {
     PROVISORIA,
     VENCIDA
@@ -54,6 +57,9 @@ public class Usuario implements Auditavel {
   private short tentativas;
 
   private boolean bloqueado;
+
+  @ForaDaAuditoria("acompanha o bloqueio")
+  private Instant bloqueadoAte;
 
   @ForaDaAuditoria("segredo; ligar e desligar aparece em doisFatores")
   private byte[] totpSegredo;
@@ -89,9 +95,11 @@ public class Usuario implements Auditavel {
 
   /** Na quinta vez seguida, bloqueia. Devolve se bloqueou agora. */
   public boolean errou() {
+    if (bloqueioVencido()) desbloquear();
     if (bloqueado) return false;
     tentativas++;
     bloqueado = tentativas >= MAX_TENTATIVAS;
+    if (bloqueado) bloqueadoAte = Instant.now().plus(BLOQUEIO);
     return bloqueado;
   }
 
@@ -106,6 +114,7 @@ public class Usuario implements Auditavel {
 
   public void desbloquear() {
     bloqueado = false;
+    bloqueadoAte = null;
     tentativas = 0;
   }
 
@@ -205,7 +214,12 @@ public class Usuario implements Auditavel {
   }
 
   public boolean bloqueado() {
-    return bloqueado;
+    return bloqueado && (bloqueadoAte == null || Instant.now().isBefore(bloqueadoAte));
+  }
+
+  /** O tempo do bloqueio passou, e ninguém voltou desde então. */
+  public boolean bloqueioVencido() {
+    return bloqueado && !bloqueado();
   }
 
   public byte[] totpSegredo() {

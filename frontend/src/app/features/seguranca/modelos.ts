@@ -27,6 +27,8 @@ export interface Acesso {
   quem: string;
   evento: EventoAcesso;
   aparelho: string;
+  /** O que foi tentado, quando o acesso foi negado. */
+  rota: string | null;
 }
 export interface SessaoAberta {
   id: number;

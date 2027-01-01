@@ -70,6 +70,13 @@ class Tentativas {
     return true;
   }
 
+  /** Passado o tempo do bloqueio, a conta volta sozinha. */
+  void retomar(Usuario u) {
+    if (!u.bloqueioVencido()) return;
+    u.desbloquear();
+    avisos.darBaixa(chaveDaConta(u.colaboradorId()));
+  }
+
   static String chaveDaConta(long colaboradorId) {
     return "conta:" + colaboradorId;
   }
@@ -78,7 +85,7 @@ class Tentativas {
   @EventListener
   @Transactional
   public void negado(AcessoNegado e) {
-    acessos.anotar(Evento.NEGADO, e.quem().id(), e.quem().aparelho());
+    acessos.anotar(Evento.NEGADO, e.quem().id(), e.quem().aparelho(), e.rota());
     if (acessos.negadosRecentes(e.quem().id()) >= MAX_NEGADOS)
       acessos.alertar(TipoAlerta.ACESSOS_NEGADOS, e.quem().id(), null);
   }

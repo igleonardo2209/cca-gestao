@@ -25,7 +25,8 @@ interface Pedido {
   texto: string;
   confirmar: string;
   dados?: Record<string, unknown>;
-  palavra: string;
+  /** Só para o que não tem volta. */
+  palavra?: string;
   comMotivo?: boolean;
   /** Roda com a janela aberta: senha errada aparece aqui, sem perder o que foi digitado. */
   enviar: (d: Digitado) => Promise<void>;
@@ -68,16 +69,18 @@ interface Pedido {
             />
             <mat-error>{{ t('conta.informe_atual') }}</mat-error>
           </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>{{ t('privacidade.digite', { palavra: p.palavra }) }}</mat-label>
-            <input
-              matInput
-              autocomplete="off"
-              autocapitalize="characters"
-              formControlName="palavra"
-            />
-            <mat-error>{{ t('privacidade.digite', { palavra: p.palavra }) }}</mat-error>
-          </mat-form-field>
+          @if (p.palavra) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ t('privacidade.digite', { palavra: p.palavra }) }}</mat-label>
+              <input
+                matInput
+                autocomplete="off"
+                autocapitalize="characters"
+                formControlName="palavra"
+              />
+              <mat-error>{{ t('privacidade.digite', { palavra: p.palavra }) }}</mat-error>
+            </mat-form-field>
+          }
         </mat-dialog-content>
         <mat-dialog-actions align="end">
           <button mat-stroked-button type="button" mat-dialog-close>
@@ -110,7 +113,7 @@ class JanelaForte {
   protected readonly form = inject(FormBuilder).nonNullable.group({
     motivo: ['', this.p.comMotivo ? TEXTO : []],
     senha: ['', Validators.required],
-    palavra: ['', [Validators.required, Validators.pattern(this.p.palavra)]],
+    palavra: ['', this.p.palavra ? [Validators.required, Validators.pattern(this.p.palavra)] : []],
   });
 
   protected async enviar(): Promise<void> {
@@ -128,7 +131,7 @@ class JanelaForte {
   }
 }
 
-/** Para o que não tem volta: pede a senha de novo e uma palavra digitada. */
+/** Pede a senha de quem está fazendo e, no que não tem volta, também uma palavra digitada. */
 @Injectable({ providedIn: 'root' })
 export class ConfirmacaoForte {
   private readonly janela = inject(MatDialog);

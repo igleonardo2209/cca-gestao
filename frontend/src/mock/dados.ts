@@ -99,6 +99,8 @@ export interface UsuarioSimulado {
   cargo: Cargo;
   tentativas: number;
   bloqueado: boolean;
+  /** O bloqueio termina sozinho. Sem data, só a direção desbloqueia. */
+  bloqueadoAte?: string;
   ativo: boolean;
   /** Senha entregue pela direção: precisa ser trocada na primeira entrada. */
   provisoria: boolean;

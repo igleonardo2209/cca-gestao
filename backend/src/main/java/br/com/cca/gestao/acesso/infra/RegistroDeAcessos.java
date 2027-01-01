@@ -35,9 +35,20 @@ public class RegistroDeAcessos {
   }
 
   public void anotar(Evento evento, Long usuarioId, Aparelho de) {
+    anotar(evento, usuarioId, de, null);
+  }
+
+  /**
+   * @param rota o modelo do endereço que foi recusado, sem número de cadastro
+   */
+  public void anotar(Evento evento, Long usuarioId, Aparelho de, String rota) {
     banco
-        .sql("INSERT INTO acesso_log (usuario_id, evento, aparelho, ip) VALUES (?, ?, ?, ?::inet)")
-        .params(usuarioId, evento.name(), de.nome(), de.ip())
+        .sql(
+            """
+            INSERT INTO acesso_log (usuario_id, evento, aparelho, ip, rota)
+            VALUES (?, ?, ?, ?::inet, ?)
+            """)
+        .params(usuarioId, evento.name(), de.nome(), de.ip(), rota)
         .update();
   }
 
@@ -45,7 +56,7 @@ public class RegistroDeAcessos {
   public void enfileirar(Aparelho de) {
     banco
         .sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")
-        .param("entrada:" + de.ip())
+        .param("entrada:" + de.rede())
         .query((r, n) -> 0)
         .list();
   }

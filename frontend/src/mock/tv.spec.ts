@@ -68,7 +68,7 @@ describe('conta da TV', () => {
 
   it('é criada pela direção, com senha que não precisa ser trocada na TV', () => {
     entrar('direcao');
-    const dados = { nome: 'TV do corredor', usuario: 'PainelCorredor' };
+    const dados = { nome: 'TV do corredor', usuario: 'PainelCorredor', senha: 'demo-cca-2027' };
     const { usuario, senha } = chamar<ComSenha>('POST', 'usuarios/tv', dados);
     expect(usuario).toMatchObject({ cargo: 'PAINEL', tipo: null, provisoria: false });
     expect(falha(() => chamar('POST', 'usuarios/tv', dados))).toBe('usuario_em_uso');

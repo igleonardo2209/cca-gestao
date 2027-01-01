@@ -125,6 +125,8 @@ test('acesso novo: senha provisória, troca obrigatória e entrada', async ({ br
   await page.getByLabel('E-mail').fill('nina@teste.local');
   await page.getByLabel('Cargo').selectOption('Secretaria');
   await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await page.getByLabel('Confirme sua senha').fill('uma-senha-de-teste');
+  await page.getByRole('dialog').getByRole('button', { name: 'Criar acesso' }).click();
   const senha = await page.getByRole('dialog').locator('code').innerText();
   await page.getByRole('button', { name: 'Já anotei' }).click();
 

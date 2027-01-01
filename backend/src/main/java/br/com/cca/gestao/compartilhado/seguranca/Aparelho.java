@@ -1,6 +1,9 @@
 package br.com.cca.gestao.compartilhado.seguranca;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,6 +27,23 @@ public record Aparelho(String nome, String ip) {
 
   public static Aparelho de(HttpServletRequest pedido) {
     return new Aparelho(nomear(pedido.getHeader("User-Agent")), pedido.getRemoteAddr());
+  }
+
+  /** O que conta como um lugar só: no IPv6, quem tem um endereço tem o bloco /64 inteiro. */
+  public String rede() {
+    return rede(ip);
+  }
+
+  public static String rede(String ip) {
+    if (!ip.contains(":")) return ip;
+    try {
+      byte[] b = InetAddress.getByName(ip).getAddress();
+      return b.length == 4
+          ? InetAddress.getByAddress(b).getHostAddress()
+          : HexFormat.of().formatHex(b, 0, 8) + "/64";
+    } catch (UnknownHostException e) {
+      return ip;
+    }
   }
 
   /** Só nomes conhecidos: o texto que o navegador envia nunca é guardado. */

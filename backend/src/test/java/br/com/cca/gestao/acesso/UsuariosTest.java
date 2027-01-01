@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.node.ObjectNode;
 
 class UsuariosTest extends ComServidor {
+  private static final Map<String, String> EU = Map.of("senha", SENHA);
   @Autowired private AcessoDoServidor servidor;
 
   private String de(Cargo c, String resto) {
@@ -37,7 +38,9 @@ class UsuariosTest extends ComServidor {
             "usuario",
             "",
             "cargo",
-            "SECRETARIA");
+            "SECRETARIA",
+            "senha",
+            SENHA);
     var r = c.pedir("POST", "/api/usuarios", novo);
     assertThat(r.status()).isEqualTo(200);
     String senha = r.corpo().path("senha").asString();
@@ -53,15 +56,19 @@ class UsuariosTest extends ComServidor {
   @Test
   void conferencias() {
     Cliente c = como(Cargo.DIRECAO);
-    var repetido = Map.of("email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA");
+    var repetido =
+        Map.of(
+            "email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), repetido).codigo())
         .isEqualTo("email_em_uso");
-    var professor = Map.of("email", "secretaria@teste.local", "usuario", "", "cargo", "PROFESSOR");
+    var professor =
+        Map.of(
+            "email", "secretaria@teste.local", "usuario", "", "cargo", "PROFESSOR", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), professor).codigo())
         .isEqualTo("cargo_exige_professor");
-    var ruim = Map.of("email", "sem-arroba", "usuario", "", "cargo", "SECRETARIA");
+    var ruim = Map.of("email", "sem-arroba", "usuario", "", "cargo", "SECRETARIA", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), ruim).status()).isEqualTo(400);
-    var inventado = Map.of("email", "a@b.co", "usuario", "", "cargo", "DONO");
+    var inventado = Map.of("email", "a@b.co", "usuario", "", "cargo", "DONO", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), inventado).status()).isEqualTo(400);
     assertThat(c.get("/api/usuarios/99999").status()).isEqualTo(404);
     assertThat(c.get("/api/usuarios/abc").status()).isEqualTo(400);
@@ -77,7 +84,9 @@ class UsuariosTest extends ComServidor {
     assertThat(minhas.remove("falhas:ver").asString()).isEqualTo("TODOS");
     assertThat(minhas).isEqualTo(como(Cargo.DIRECAO).get("/api/sessao").corpo().path("permissoes"));
     // Vale também para mexer no acesso da direção, desde que reste alguém com acesso total.
-    var cargo = Map.of("email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA");
+    var cargo =
+        Map.of(
+            "email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA", "senha", SENHA);
     assertThat(adm.pedir("PUT", de(Cargo.DIRECAO, ""), cargo).status()).isEqualTo(200);
     assertThat(
             adm.pedir("PUT", de(Cargo.ADMINISTRADOR, "/situacao"), Map.of("ativo", false)).codigo())
@@ -129,20 +138,22 @@ class UsuariosTest extends ComServidor {
       assertThat(c.pedir("PUT", rota, login("", ruim)).status()).as(ruim).isEqualTo(400);
     // Duas contas sem e-mail convivem.
     assertThat(c.pedir("PUT", rota, login("", "livia.rocha")).status()).isEqualTo(200);
-    var p = Map.of("email", "", "usuario", "daniel.nunes", "cargo", "PROFESSOR");
+    var p = Map.of("email", "", "usuario", "daniel.nunes", "cargo", "PROFESSOR", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.PROFESSOR, ""), p).status()).isEqualTo(200);
   }
 
   @Test
   void aDirecaoNaoMexeNoProprioAcesso() {
     Cliente c = como(Cargo.DIRECAO);
-    var cargo = Map.of("email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA");
+    var cargo =
+        Map.of(
+            "email", "direcao@teste.local", "usuario", "", "cargo", "SECRETARIA", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.DIRECAO, ""), cargo).codigo()).isEqualTo("proprio_acesso");
-    assertThat(c.pedir("POST", de(Cargo.DIRECAO, "/senha"), "{}").codigo())
+    assertThat(c.pedir("POST", de(Cargo.DIRECAO, "/senha"), EU).codigo())
         .isEqualTo("proprio_acesso");
     assertThat(c.pedir("PUT", de(Cargo.DIRECAO, "/situacao"), Map.of("ativo", false)).codigo())
         .isEqualTo("proprio_acesso");
-    assertThat(c.pedir("DELETE", de(Cargo.DIRECAO, "/dois-fatores"), null).codigo())
+    assertThat(c.pedir("POST", de(Cargo.DIRECAO, "/dois-fatores/desligar"), EU).codigo())
         .isEqualTo("proprio_acesso");
     var email = Map.of("email", "nova@teste.local", "usuario", "", "cargo", "DIRECAO");
     assertThat(c.pedir("PUT", de(Cargo.DIRECAO, ""), email).status()).isEqualTo(200);
@@ -172,7 +183,15 @@ class UsuariosTest extends ComServidor {
     c.pedir(
         "PUT",
         de(Cargo.SECRETARIA, ""),
-        Map.of("email", "secretaria@teste.local", "usuario", "", "cargo", "COORDENACAO"));
+        Map.of(
+            "email",
+            "secretaria@teste.local",
+            "usuario",
+            "",
+            "cargo",
+            "COORDENACAO",
+            "senha",
+            SENHA));
     assertThat(s.get("/api/sessao").status()).isEqualTo(401);
     Cliente p = como(Cargo.PROFESSOR);
     c.pedir("PUT", de(Cargo.PROFESSOR, "/situacao"), Map.of("ativo", false));
@@ -191,7 +210,7 @@ class UsuariosTest extends ComServidor {
     Cliente c = como(Cargo.DIRECAO);
     assertThat(c.get(de(Cargo.SECRETARIA, "")).corpo().path("situacao").asString())
         .isEqualTo("BLOQUEADO");
-    var r = c.pedir("POST", de(Cargo.SECRETARIA, "/senha"), "{}").corpo();
+    var r = c.pedir("POST", de(Cargo.SECRETARIA, "/senha"), EU).corpo();
     assertThat(r.path("usuario").path("situacao").asString()).isEqualTo("ATIVO");
     assertThat(navegador().entrar("secretaria@teste.local", r.path("senha").asString()).status())
         .isEqualTo(200);
@@ -275,7 +294,7 @@ class UsuariosTest extends ComServidor {
   @Test
   void aTvSoAlcancaATelaDelaENaoVence() {
     Cliente c = como(Cargo.DIRECAO);
-    var novo = Map.of("nome", " TV da recepção ", "usuario", " RecepcaoCCA ");
+    var novo = Map.of("nome", " TV da recepção ", "usuario", " RecepcaoCCA ", "senha", SENHA);
     var r = c.pedir("POST", "/api/usuarios/tv", novo);
     assertThat(r.status()).isEqualTo(200);
     var u = r.corpo().path("usuario");
@@ -285,7 +304,11 @@ class UsuariosTest extends ComServidor {
     assertThat(u.path("provisoria").asBoolean()).isFalse();
     assertThat(c.pedir("POST", "/api/usuarios/tv", novo).codigo()).isEqualTo("usuario_em_uso");
     assertThat(
-            c.pedir("POST", "/api/usuarios/tv", Map.of("nome", "TV", "usuario", "a@b.co")).status())
+            c.pedir(
+                    "POST",
+                    "/api/usuarios/tv",
+                    Map.of("nome", "TV", "usuario", "a@b.co", "senha", SENHA))
+                .status())
         .isEqualTo(400);
 
     Cliente tv = navegador();
@@ -310,16 +333,29 @@ class UsuariosTest extends ComServidor {
   @Test
   void aTvNaoViraPessoaNemOContrario() {
     Cliente c = como(Cargo.DIRECAO);
-    var pessoa = Map.of("email", "secretaria@teste.local", "usuario", "", "cargo", "PAINEL");
+    var pessoa =
+        Map.of("email", "secretaria@teste.local", "usuario", "", "cargo", "PAINEL", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), pessoa).status()).isEqualTo(400);
-    var comEmail = Map.of("email", "tv@teste.local", "usuario", "", "cargo", "PAINEL");
+    var comEmail =
+        Map.of("email", "tv@teste.local", "usuario", "", "cargo", "PAINEL", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.PAINEL, ""), comEmail).status()).isEqualTo(400);
-    var tv = Map.of("email", "", "usuario", "painel", "cargo", "SECRETARIA");
+    var tv = Map.of("email", "", "usuario", "painel", "cargo", "SECRETARIA", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.PAINEL, ""), tv).status()).isEqualTo(400);
-    var usuario = Map.of("email", "", "usuario", "painel-novo", "cargo", "PAINEL");
+    var usuario = Map.of("email", "", "usuario", "painel-novo", "cargo", "PAINEL", "senha", SENHA);
     assertThat(c.pedir("PUT", de(Cargo.PAINEL, ""), usuario).status()).isEqualTo(200);
     long id = semAcesso("Sem Conta", "FUNCIONARIO", "SECRETARIA");
-    var criar = Map.of("colaboradorId", id, "email", "", "usuario", "outra-tv", "cargo", "PAINEL");
+    var criar =
+        Map.of(
+            "colaboradorId",
+            id,
+            "email",
+            "",
+            "usuario",
+            "outra-tv",
+            "cargo",
+            "PAINEL",
+            "senha",
+            SENHA);
     assertThat(c.pedir("POST", "/api/usuarios", criar).status()).isEqualTo(400);
     assertThat(c.get("/api/usuarios/disponiveis").corpo()).hasSize(1);
   }
@@ -328,11 +364,124 @@ class UsuariosTest extends ComServidor {
   void quemCoordenaEDaAulaPrecisaDaFichaDeProfessor() {
     Cliente c = como(Cargo.DIRECAO);
     var d =
-        Map.of("email", "secretaria@teste.local", "usuario", "", "cargo", "COORDENACAO_PROFESSOR");
+        Map.of(
+            "email",
+            "secretaria@teste.local",
+            "usuario",
+            "",
+            "cargo",
+            "COORDENACAO_PROFESSOR",
+            "senha",
+            SENHA);
     assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), d).codigo())
         .isEqualTo("cargo_exige_professor");
     var p =
-        Map.of("email", "professor@teste.local", "usuario", "", "cargo", "COORDENACAO_PROFESSOR");
+        Map.of(
+            "email",
+            "professor@teste.local",
+            "usuario",
+            "",
+            "cargo",
+            "COORDENACAO_PROFESSOR",
+            "senha",
+            SENHA);
     assertThat(c.pedir("PUT", de(Cargo.PROFESSOR, ""), p).status()).isEqualTo(200);
+  }
+
+  @Test
+  void mexerNoAcessoDeAlguemPedeASenhaDeQuemEstaMexendo() {
+    Cliente c = como(Cargo.DIRECAO);
+    dono.sql(
+            "UPDATE usuario SET dois_fatores = true, totp_segredo = 'x' WHERE cargo = 'SECRETARIA'")
+        .update();
+    String antes = retrato();
+    long id = semAcesso("Ana Teste", "FUNCIONARIO", "SECRETARIA");
+    Map<String, Object> criar =
+        Map.of("colaboradorId", id, "email", "ana@teste.local", "usuario", "", "cargo", "DIRECAO");
+    Map<String, Object> tv = Map.of("nome", "TV", "usuario", "outra-tv");
+    Map<String, Object> cargo =
+        Map.of("email", "secretaria@teste.local", "usuario", "", "cargo", "DIRECAO");
+    assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), cargo).codigo())
+        .isEqualTo("confirme_senha");
+    // Quatro erros: o quinto bloquearia a própria direção.
+    assertThat(comSenha(c, "POST", "/api/usuarios", criar, "errada")).isEqualTo(ERRADA);
+    assertThat(comSenha(c, "POST", "/api/usuarios/tv", tv, "errada")).isEqualTo(ERRADA);
+    assertThat(comSenha(c, "PUT", de(Cargo.SECRETARIA, ""), cargo, "errada")).isEqualTo(ERRADA);
+    assertThat(comSenha(c, "POST", de(Cargo.SECRETARIA, "/senha"), Map.of(), "errada"))
+        .isEqualTo(ERRADA);
+    for (String rota : new String[] {"/senha", "/dois-fatores/desligar"})
+      assertThat(c.pedir("POST", de(Cargo.SECRETARIA, rota), "{}").status())
+          .as(rota)
+          .isEqualTo(400);
+    assertThat(c.pedir("POST", "/api/usuarios", criar).status()).isEqualTo(400);
+    assertThat(c.pedir("POST", "/api/usuarios/tv", tv).status()).isEqualTo(400);
+    assertThat(retrato()).isEqualTo(antes);
+
+    assertThat(c.pedir("POST", de(Cargo.SECRETARIA, "/dois-fatores/desligar"), EU).status())
+        .isEqualTo(200);
+    assertThat(contar("usuario WHERE dois_fatores")).isZero();
+  }
+
+  private static final String ERRADA = "senha_atual_incorreta";
+
+  private static String comSenha(
+      Cliente c, String metodo, String rota, Map<String, Object> corpo, String senha) {
+    var m = new java.util.HashMap<>(corpo);
+    m.put("senha", senha);
+    return c.pedir(metodo, rota, m).codigo();
+  }
+
+  private String retrato() {
+    return dono.sql(
+            "SELECT string_agg(id || cargo || senha_hash || dois_fatores, ',' ORDER BY id) FROM"
+                + " usuario")
+        .query(String.class)
+        .single();
+  }
+
+  @Test
+  void aDirecaoNaoAssumeAContaDoAdministrador() {
+    como(Cargo.ADMINISTRADOR);
+    Cliente c = como(Cargo.DIRECAO);
+    String antes = retrato();
+    var email = Map.of("email", "meu@teste.local", "usuario", "", "cargo", "ADMINISTRADOR");
+    var promover =
+        Map.of(
+            "email",
+            "secretaria@teste.local",
+            "usuario",
+            "",
+            "cargo",
+            "ADMINISTRADOR",
+            "senha",
+            SENHA);
+    long id = semAcesso("Ana Teste", "FUNCIONARIO", "SECRETARIA");
+    var criar =
+        Map.of(
+            "colaboradorId",
+            id,
+            "email",
+            "ana@teste.local",
+            "usuario",
+            "",
+            "cargo",
+            "ADMINISTRADOR",
+            "senha",
+            SENHA);
+    assertThat(c.pedir("PUT", de(Cargo.ADMINISTRADOR, ""), email).codigo())
+        .isEqualTo("so_administrador");
+    for (String rota : new String[] {"/senha", "/dois-fatores/desligar"})
+      assertThat(c.pedir("POST", de(Cargo.ADMINISTRADOR, rota), EU).codigo())
+          .as(rota)
+          .isEqualTo("so_administrador");
+    assertThat(c.pedir("PUT", de(Cargo.SECRETARIA, ""), promover).codigo())
+        .isEqualTo("so_administrador");
+    assertThat(c.pedir("POST", "/api/usuarios", criar).codigo()).isEqualTo("so_administrador");
+    assertThat(retrato()).isEqualTo(antes);
+    // Sem nenhum administrador em uso, a direção escolhe o primeiro.
+    assertThat(
+            c.pedir("PUT", de(Cargo.ADMINISTRADOR, "/situacao"), Map.of("ativo", false)).status())
+        .isEqualTo(200);
+    assertThat(c.pedir("POST", "/api/usuarios", criar).status()).isEqualTo(200);
   }
 }

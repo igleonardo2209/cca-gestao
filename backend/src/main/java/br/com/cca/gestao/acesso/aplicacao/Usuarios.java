@@ -150,6 +150,7 @@ public class Usuarios {
 
   public ComSenha criar(long colaboradorId, Login login, Cargo cargo, UsuarioAtual quem) {
     Falha.exigir(cargo != Cargo.PAINEL);
+    if (cargo == Cargo.ADMINISTRADOR) exigirAdministrador(quem);
     Pessoa p = equipe.achar(colaboradorId).filter(Pessoa::ativo).orElseThrow(Falha::invalido);
     Falha.exigir(usuarios.findByColaboradorId(colaboradorId).isEmpty());
     Login limpo = conferirLogin(login, cargo, null);
@@ -172,13 +173,19 @@ public class Usuarios {
     return new ComSenha(completo(u, quem), senha);
   }
 
-  public Completo alterar(long id, Login login, Cargo cargo, UsuarioAtual quem) {
+  /**
+   * @param confirmou quem pede acabou de digitar a própria senha; o cargo só muda assim
+   */
+  public Completo alterar(long id, Login login, Cargo cargo, boolean confirmou, UsuarioAtual quem) {
     Usuario u = travar(id);
+    protegerAdministrador(u, quem);
     // A conta da TV não vira conta de pessoa, nem o contrário.
     Falha.exigir((cargo == Cargo.PAINEL) == (u.cargo() == Cargo.PAINEL));
     Login limpo = conferirLogin(login, cargo, u);
     if (cargo != u.cargo()) {
       impedirProprio(u, quem);
+      if (!confirmou) throw new Falha(400, "confirme_senha");
+      if (cargo == Cargo.ADMINISTRADOR) exigirAdministrador(quem);
       conferirCargo(pessoa(u), cargo);
       exigirOutraDirecao(u);
       anotar(u, quem, "ACESSO_CARGO", Map.of("cargo", cargo.name()));
@@ -209,6 +216,7 @@ public class Usuarios {
   public Completo desligarDoisFatores(long id, UsuarioAtual quem) {
     Usuario u = travar(id);
     impedirProprio(u, quem);
+    protegerAdministrador(u, quem);
     if (!u.doisFatores()) throw new Falha(409, "dois_fatores_desligado");
     segundaEtapa.desligar(u);
     acessos.anotar(Evento.DOIS_FATORES_DESLIGADO, u.id(), quem.aparelho());
@@ -220,6 +228,7 @@ public class Usuarios {
   public ComSenha novaSenha(long id, UsuarioAtual quem) {
     Usuario u = travar(id);
     impedirProprio(u, quem);
+    protegerAdministrador(u, quem);
     String senha = Senhas.provisoria();
     u.definirSenha(senhas.resumir(senha), u.cargo() != Cargo.PAINEL);
     u.desbloquear();
@@ -287,6 +296,21 @@ public class Usuarios {
 
   private static void impedirProprio(Usuario u, UsuarioAtual quem) {
     if (u.id() == quem.id()) throw new Falha(409, "proprio_acesso");
+  }
+
+  /** Com a senha ou o login de um administrador na mão, a direção entraria no lugar dele (D148). */
+  private static void protegerAdministrador(Usuario u, UsuarioAtual quem) {
+    if (u.cargo() == Cargo.ADMINISTRADOR && quem.cargo() != Cargo.ADMINISTRADOR)
+      throw new Falha(403, "so_administrador");
+  }
+
+  /** Enquanto não há nenhum em uso, a direção escolhe o primeiro. */
+  private void exigirAdministrador(UsuarioAtual quem) {
+    if (quem.cargo() == Cargo.ADMINISTRADOR) return;
+    boolean existe =
+        usuarios.findByCargoIn(Set.of(Cargo.ADMINISTRADOR)).stream()
+            .anyMatch(x -> x.ativo() && pessoa(x).ativo());
+    if (existe) throw new Falha(403, "so_administrador");
   }
 
   /** Alguém com acesso total precisa sempre poder entrar: direção ou administrador. */

@@ -64,6 +64,21 @@ F
 systemctl enable -q fail2ban
 systemctl restart fail2ban
 
+# A senha do acesso à máquina só é desligada depois que alguém já entrou com chave: assim ninguém fica
+# do lado de fora.
+entrou_com_chave() { [ -s /root/.ssh/authorized_keys ] && journalctl -q -u ssh --grep='Accepted publickey for root' -n 1 2>/dev/null | grep -q .; }
+so_chave=
+if entrou_com_chave; then
+  # O nome começa com 01 porque, no ssh, vale o primeiro valor lido.
+  printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' >/etc/ssh/sshd_config.d/01-cca.conf
+  if sshd -t; then
+    systemctl reload ssh
+    so_chave=1
+  else
+    rm -f /etc/ssh/sshd_config.d/01-cca.conf
+  fi
+fi
+
 etapa 'Antivírus'
 # O PDF de um livro tem até 100 MB (D119).
 python3 - <<'F'
@@ -223,6 +238,8 @@ if [ ! -f "$certificado/fullchain.pem" ]; then
     parar "sem certificado. Confira se $dominio já aponta para este servidor e rode de novo."
 fi
 escrever
+sem_ipv6 <"$aqui/nginx-padrao.conf" >/etc/nginx/sites-available/cca-padrao
+ln -sfn /etc/nginx/sites-available/cca-padrao /etc/nginx/sites-enabled/cca-padrao
 nginx -t -q
 systemctl enable -q nginx
 systemctl reload-or-restart nginx
@@ -231,6 +248,11 @@ curl -fsS -m 10 ${SEM_CERTIFICADO:+-k} --resolve "$dominio:443:127.0.0.1" "https
 
 echo
 echo "PRONTO: versão $versao no ar em https://$dominio"
+[ -n "$so_chave" ] || {
+  echo
+  echo 'FALTA: esta máquina ainda aceita senha no ssh. Entre com uma chave e rode o instalador de novo:'
+  echo 'ele desliga a senha sozinho.'
+}
 if [ -n "$nova_chave" ]; then
   echo
   echo 'IMPORTANTE: guarde a chave abaixo fora deste servidor, no gerenciador de senhas da escola.'

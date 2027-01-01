@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,9 +16,10 @@ import { Etiqueta } from '../../shared/etiqueta';
 import { DataLocalPipe } from '../../shared/formatos';
 import { conferir, confirmarSaida } from '../../shared/formularios';
 import { LinhaDoTempo } from '../../shared/linha-do-tempo';
+import { ConfirmacaoForte } from '../seguranca/confirmacao-forte';
 import { camposDeIdentificacao } from './identificacao';
 import { SenhaProvisoria } from './janela-senha';
-import { acessoTotal, CARGOS_DE_ACESSO, TOM_ACESSO, Usuario } from './modelos';
+import { acessoTotal, CARGOS_DE_ACESSO, ComSenha, TOM_ACESSO, Usuario } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
 @Component({
@@ -101,10 +102,17 @@ import { UsuariosService } from './usuarios.service';
                   {{ t('usuarios.reativar') }}
                 </button>
               } @else {
-                <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="gerar(x)">
-                  {{ t('usuarios.nova_senha') }}
-                </button>
-                @if (x.doisFatores) {
+                @if (!protegido()) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="ocupado()"
+                    (click)="gerar(x)"
+                  >
+                    {{ t('usuarios.nova_senha') }}
+                  </button>
+                }
+                @if (x.doisFatores && !protegido()) {
                   <button
                     mat-stroked-button
                     type="button"
@@ -159,9 +167,13 @@ import { UsuariosService } from './usuarios.service';
           @if (x.tipo && !x.proprio) {
             <p class="suave">{{ t('usuarios.cargo_ajuda') }}</p>
           }
-          <div class="acoes">
-            <button mat-flat-button [disabled]="ocupado()">{{ t('usuarios.salvar') }}</button>
-          </div>
+          @if (protegido()) {
+            <p class="suave">{{ t('usuarios.so_administrador') }}</p>
+          } @else {
+            <div class="acoes">
+              <button mat-flat-button [disabled]="ocupado()">{{ t('usuarios.salvar') }}</button>
+            </div>
+          }
         </form>
         @if (x.movimentos.length) {
           <cca-linha-do-tempo [movimentos]="x.movimentos" />
@@ -185,6 +197,7 @@ export class PaginaUsuario {
   private readonly t = inject(TranslocoService);
   private readonly sessao = inject(SessaoService);
   private readonly senha = inject(SenhaProvisoria);
+  private readonly forte = inject(ConfirmacaoForte);
   readonly id = input.required<string>();
   protected readonly cargos = CARGOS_DE_ACESSO;
   protected readonly tons = TOM_ACESSO;
@@ -193,6 +206,13 @@ export class PaginaUsuario {
     params: () => Number(this.id()),
     loader: ({ params }) => this.servico.obter(params),
   });
+  /** Quem cuida da conta de um administrador é outro administrador. */
+  protected readonly protegido = computed(
+    () =>
+      this.pagina.hasValue() &&
+      this.pagina.value().cargo === 'ADMINISTRADOR' &&
+      this.sessao.atual()?.cargo !== 'ADMINISTRADOR',
+  );
   protected readonly form = inject(FormBuilder).nonNullable.group({
     ...camposDeIdentificacao(),
     cargo: ['PROFESSOR' as Cargo],
@@ -203,7 +223,8 @@ export class PaginaUsuario {
       if (!this.pagina.hasValue()) return;
       const x = this.pagina.value();
       this.form.reset({ email: x.email, usuario: x.usuario, cargo: x.cargo });
-      this.form.controls.cargo[x.proprio ? 'disable' : 'enable']();
+      this.form[this.protegido() ? 'disable' : 'enable']();
+      if (x.proprio) this.form.controls.cargo.disable();
     });
   }
 
@@ -211,18 +232,22 @@ export class PaginaUsuario {
     if (!conferir(this.form)) return;
     const { email, usuario, cargo } = this.form.getRawValue();
     const x = this.pagina.value()!;
-    if (acessoTotal(cargo) && !acessoTotal(x.cargo)) {
-      const ok = await this.confirmacao.perguntar({
-        titulo: 'usuarios.direcao_titulo',
-        texto: 'usuarios.aviso_direcao',
-        confirmar: 'usuarios.direcao_confirmar',
-        dados: { nome: x.nome, cargo: this.t.translate(`cargos.${cargo}`) },
-      });
-      if (!ok) return;
+    const dados = { email, usuario, cargo };
+    if (cargo === x.cargo)
+      await this.executar('usuarios.salvo', () => this.servico.gravar(x.id, dados));
+    else {
+      const total = acessoTotal(cargo) && !acessoTotal(x.cargo);
+      await this.comSenha(
+        {
+          titulo: total ? 'usuarios.direcao_titulo' : 'usuarios.cargo_titulo',
+          texto: total ? 'usuarios.aviso_direcao' : 'usuarios.cargo_texto',
+          confirmar: total ? 'usuarios.direcao_confirmar' : 'usuarios.cargo_confirmar',
+          dados: { nome: x.nome, cargo: this.t.translate(`cargos.${cargo}`) },
+        },
+        (senha) => this.servico.gravar(x.id, { ...dados, senha }),
+        'usuarios.salvo',
+      );
     }
-    await this.executar('usuarios.salvo', () =>
-      this.servico.gravar(x.id, { email, usuario, cargo }),
-    );
     if (x.proprio) await this.sessao.atualizar();
   }
   protected desbloquear(): Promise<void> {
@@ -239,15 +264,17 @@ export class PaginaUsuario {
     });
     if (ok) await this.ativar(false);
   }
-  protected async desligarDois(x: Usuario): Promise<void> {
-    const ok = await this.confirmacao.perguntar({
-      titulo: 'usuarios.desligar_dois_titulo',
-      texto: 'usuarios.desligar_dois_texto',
-      confirmar: 'usuarios.desligar_dois',
-      dados: { nome: x.nome },
-    });
-    if (ok)
-      await this.executar('usuarios.dois_desligado', () => this.servico.desligarDoisFatores(x.id));
+  protected desligarDois(x: Usuario): Promise<void> {
+    return this.comSenha(
+      {
+        titulo: 'usuarios.desligar_dois_titulo',
+        texto: 'usuarios.desligar_dois_texto',
+        confirmar: 'usuarios.desligar_dois',
+        dados: { nome: x.nome },
+      },
+      (senha) => this.servico.desligarDoisFatores(x.id, senha),
+      'usuarios.dois_desligado',
+    );
   }
   protected ativar(ativo: boolean): Promise<void> {
     return this.executar(ativo ? 'usuarios.reativado' : 'usuarios.desativado', () =>
@@ -255,26 +282,38 @@ export class PaginaUsuario {
     );
   }
   protected async gerar(x: Usuario): Promise<void> {
-    const ok = await this.confirmacao.perguntar({
-      titulo: 'usuarios.gerar_titulo',
-      texto: x.tipo ? 'usuarios.gerar_texto' : 'usuarios.tv_gerar_texto',
-      confirmar: 'usuarios.nova_senha',
-      dados: { nome: x.nome },
-    });
-    if (!ok) return;
-    await this.executar(null, async () => {
-      const r = await this.servico.novaSenha(x.id);
-      await this.senha.mostrar(r);
-      return r.usuario;
-    });
+    let nova: ComSenha | undefined;
+    await this.comSenha(
+      {
+        titulo: 'usuarios.gerar_titulo',
+        texto: x.tipo ? 'usuarios.gerar_texto' : 'usuarios.tv_gerar_texto',
+        confirmar: 'usuarios.nova_senha',
+        dados: { nome: x.nome },
+      },
+      async (senha) => (nova = await this.servico.novaSenha(x.id, senha)).usuario,
+    );
+    if (nova) await this.senha.mostrar(nova);
   }
 
-  private async executar(aviso: string | null, acao: () => Promise<Usuario>): Promise<void> {
+  /** O que dá poder sobre outra conta pede a senha de quem está fazendo (D148). */
+  private async comSenha(
+    janela: { titulo: string; texto: string; confirmar: string; dados: Record<string, unknown> },
+    acao: (senha: string) => Promise<Usuario>,
+    aviso?: string,
+  ): Promise<void> {
+    const ok = await this.forte.pedir({
+      ...janela,
+      enviar: async ({ senha }) => this.pagina.set(await acao(senha)),
+    });
+    if (ok && aviso) this.avisos.sucesso(aviso);
+  }
+
+  private async executar(aviso: string, acao: () => Promise<Usuario>): Promise<void> {
     if (this.ocupado()) return;
     this.ocupado.set(true);
     try {
       this.pagina.set(await acao());
-      if (aviso) this.avisos.sucesso(aviso);
+      this.avisos.sucesso(aviso);
     } catch (e) {
       this.avisos.erro(e);
     } finally {

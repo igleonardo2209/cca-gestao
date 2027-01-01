@@ -48,6 +48,7 @@ describe('usuários', () => {
     return chamar<ComSenha>('POST', 'usuarios', {
       colaboradorId: p.id,
       email: ' Nova@Demo.example ',
+      senha: SENHA,
       usuario: '',
       cargo: 'PROFESSOR',
     });
@@ -91,6 +92,7 @@ describe('usuários', () => {
       falha(() =>
         chamar('POST', 'usuarios', {
           colaboradorId: 2,
+          senha: SENHA,
           email: 'x@demo.example',
           usuario: '',
           cargo: 'PROFESSOR',
@@ -107,6 +109,7 @@ describe('usuários', () => {
           email: 'secretaria@demo.example',
           usuario: '',
           cargo: 'PROFESSOR',
+          senha: SENHA,
         }),
       ),
     ).toBe('cargo_exige_professor');
@@ -123,6 +126,40 @@ describe('usuários', () => {
     expect(aviso().lida).toBe(true);
     expect(falha(() => chamar('POST', 'usuarios/1/desbloqueio'))).toBe('conta_nao_bloqueada');
     expect(falha(() => entrar('professor'))).toBe('aceitou');
+  });
+
+  it('o bloqueio termina sozinho em 15 minutos, e a conta recomeça do zero', () => {
+    for (let i = 0; i < 5; i++) falha(() => entrar('professor', 'errada'));
+    vi.setSystemTime(new Date('2027-03-10T14:24:59'));
+    expect(falha(() => entrar('professor'))).toBe('conta_bloqueada');
+    vi.setSystemTime(new Date('2027-03-10T14:25:00'));
+    expect(falha(() => entrar('professor', 'errada'))).toBe('credenciais');
+    expect(falha(() => entrar('professor'))).toBe('aceitou');
+    entrar('direcao');
+    expect(chamar('GET', 'usuarios/1').situacao).toBe('ATIVO');
+  });
+
+  it('mexer no acesso de alguém pede a senha de quem está mexendo', () => {
+    const livre = chamar<PessoaSemAcesso[]>('GET', 'usuarios/disponiveis')[0].id;
+    const nova = { colaboradorId: livre, email: 'x@demo.example', usuario: '', cargo: 'PROFESSOR' };
+    const cargo = { email: 'coordenacao@demo.example', usuario: '', cargo: 'SECRETARIA' };
+    const pedidos: [string, string, object][] = [
+      ['POST', 'usuarios', nova],
+      ['POST', 'usuarios/tv', { nome: 'TV', usuario: 'outra-tv' }],
+      ['POST', 'usuarios/5/senha', {}],
+      ['POST', 'usuarios/5/dois-fatores/desligar', {}],
+    ];
+    const antes = JSON.stringify(b.usuarios.map((x) => [x.senha, x.cargo, x.doisFatores]));
+    for (const [metodo, url, corpo] of pedidos)
+      expect(
+        falha(() => chamar(metodo, url, { ...corpo, senha: 'x' })),
+        url,
+      ).toBe('senha_atual_incorreta');
+    expect(falha(() => chamar('PUT', 'usuarios/5', cargo))).toBe('confirme_senha');
+    expect(falha(() => chamar('PUT', 'usuarios/5', { ...cargo, senha: 'x' }))).toBe(
+      'conta_bloqueada',
+    );
+    expect(JSON.stringify(b.usuarios.map((x) => [x.senha, x.cargo, x.doisFatores]))).toBe(antes);
   });
 
   it('desativar corta a entrada, sem revelar a situação a quem erra a senha', () => {
@@ -165,6 +202,7 @@ describe('usuários', () => {
       email: 'coordenacao@demo.example',
       usuario: '',
       cargo: 'DIRECAO',
+      senha: SENHA,
     });
     entrar('coordenacao');
     expect(chamar('PUT', `usuarios/${DIRECAO}/situacao`, { ativo: false }).situacao).toBe(
@@ -216,7 +254,12 @@ describe('nome de usuário', () => {
 
 describe('administrador', () => {
   beforeEach(() => {
-    chamar('PUT', 'usuarios/5', { email: '', usuario: 'adm.cca', cargo: 'ADMINISTRADOR' });
+    chamar('PUT', 'usuarios/5', {
+      email: '',
+      usuario: 'adm.cca',
+      cargo: 'ADMINISTRADOR',
+      senha: SENHA,
+    });
     chamar('DELETE', 'sessao');
     chamar('POST', 'sessao', { email: 'adm.cca', senha: 'demo-cca-2027' });
   });
@@ -230,12 +273,33 @@ describe('administrador', () => {
   });
 
   it('pode mudar o acesso da direção, mas o último com acesso total não sai', () => {
-    const d = { email: 'direcao@demo.example', usuario: '', cargo: 'SECRETARIA' };
+    const d = { email: 'direcao@demo.example', usuario: '', cargo: 'SECRETARIA', senha: SENHA };
     expect(chamar('PUT', `usuarios/${DIRECAO}`, d).cargo).toBe('SECRETARIA');
     entrar('direcao');
     const f = chamar<Record<string, unknown>>('GET', 'funcionarios/5');
     expect(falha(() => chamar('PUT', 'funcionarios/5', { ...f, ativo: false }))).toBe(
       'ultima_direcao',
+    );
+  });
+
+  it('só outro administrador mexe na conta dele ou nomeia mais um', () => {
+    entrar('direcao');
+    const dele = { email: '', usuario: 'meu.adm', cargo: 'ADMINISTRADOR' };
+    const outro = { email: 'secretaria@demo.example', usuario: '', cargo: 'ADMINISTRADOR' };
+    for (const [metodo, url, corpo] of [
+      ['PUT', 'usuarios/5', dele],
+      ['POST', 'usuarios/5/senha', { senha: SENHA }],
+      ['POST', 'usuarios/5/dois-fatores/desligar', { senha: SENHA }],
+      ['PUT', `usuarios/${SECRETARIA}`, { ...outro, senha: SENHA }],
+    ] as const)
+      expect(
+        falha(() => chamar(metodo, url, corpo)),
+        url,
+      ).toBe('so_administrador');
+    // Sem nenhum em uso, a direção escolhe o primeiro.
+    chamar('PUT', 'usuarios/5/situacao', { ativo: false });
+    expect(chamar('PUT', `usuarios/${SECRETARIA}`, { ...outro, senha: SENHA }).cargo).toBe(
+      'ADMINISTRADOR',
     );
   });
 

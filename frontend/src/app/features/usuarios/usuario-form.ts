@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,16 +6,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AvisosService } from '../../core/avisos.service';
 import { Cargo } from '../../core/modelos';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
 import { ConfirmacaoService } from '../../shared/confirmacao';
 import { Estado } from '../../shared/estado';
 import { conferir, confirmarSaida } from '../../shared/formularios';
+import { ConfirmacaoForte } from '../seguranca/confirmacao-forte';
 import { camposDeIdentificacao, sugerirUsuario } from './identificacao';
 import { SenhaProvisoria } from './janela-senha';
-import { acessoTotal, CARGOS_DE_ACESSO } from './modelos';
+import { acessoTotal, CARGOS_DE_ACESSO, ComSenha } from './modelos';
 import { UsuariosService } from './usuarios.service';
 
 /** Dá acesso a quem já está cadastrado na equipe. */
@@ -101,7 +101,7 @@ import { UsuariosService } from './usuarios.service';
             }
           </section>
           <div class="acoes">
-            <button mat-flat-button [disabled]="salvando()">{{ t('usuarios.criar') }}</button>
+            <button mat-flat-button>{{ t('usuarios.criar') }}</button>
             <a mat-stroked-button routerLink="/usuarios">{{ t('acoes.cancelar') }}</a>
           </div>
         </form>
@@ -111,7 +111,7 @@ import { UsuariosService } from './usuarios.service';
 })
 export class UsuarioForm {
   private readonly servico = inject(UsuariosService);
-  private readonly avisos = inject(AvisosService);
+  private readonly forte = inject(ConfirmacaoForte);
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly senha = inject(SenhaProvisoria);
   private readonly router = inject(Router);
@@ -119,7 +119,6 @@ export class UsuarioForm {
   /** Quem acabou de ser cadastrado na equipe já vem escolhido. */
   readonly pessoa = input<string>();
   protected readonly cargos = CARGOS_DE_ACESSO;
-  protected readonly salvando = signal(false);
   protected readonly pessoas = resource({ loader: () => this.servico.semAcesso() });
   protected readonly form = this.fb.group({
     colaboradorId: this.fb.control<number | null>(null, Validators.required),
@@ -150,19 +149,22 @@ export class UsuarioForm {
   }
 
   protected async salvar(): Promise<void> {
-    if (this.salvando() || !conferir(this.form)) return;
+    if (!conferir(this.form)) return;
     const { colaboradorId, email, usuario, cargo } = this.form.getRawValue();
-    this.salvando.set(true);
-    try {
-      const r = await this.servico.criar(colaboradorId!, { email, usuario, cargo: cargo! });
-      this.form.markAsPristine();
-      await this.senha.mostrar(r);
-      await this.router.navigate(['/usuarios', r.usuario.id], { replaceUrl: true });
-    } catch (e) {
-      this.avisos.erro(e);
-    } finally {
-      this.salvando.set(false);
-    }
+    let r: ComSenha | undefined;
+    await this.forte.pedir({
+      titulo: 'usuarios.criar_titulo',
+      texto: 'usuarios.criar_texto',
+      confirmar: 'usuarios.criar',
+      dados: { nome: this.pessoas.value()?.find((p) => p.id === colaboradorId)?.nome },
+      enviar: async ({ senha }) => {
+        r = await this.servico.criar(colaboradorId!, { email, usuario, cargo: cargo!, senha });
+      },
+    });
+    if (!r) return;
+    this.form.markAsPristine();
+    await this.senha.mostrar(r);
+    await this.router.navigate(['/usuarios', r.usuario.id], { replaceUrl: true });
   }
 
   podeSair = () => confirmarSaida(this.form, this.confirmacao);

@@ -3306,6 +3306,16 @@
             "format" : "int64"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.acesso.api.UsuariosController.Confirmacao"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -3313,6 +3323,44 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/br.com.cca.gestao.acesso.aplicacao.Usuarios.ComSenha"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}/dois-fatores/desligar" : {
+      "post" : {
+        "tags" : [ "acesso" ],
+        "description" : "Permissão usuarios:ver",
+        "operationId" : "UsuariosController.desligarDoisFatores",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.acesso.api.UsuariosController.Confirmacao"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.acesso.aplicacao.Usuarios.Completo"
                 }
               }
             }
@@ -7178,34 +7226,6 @@
         }
       }
     },
-    "/api/usuarios/{id}/dois-fatores" : {
-      "delete" : {
-        "tags" : [ "acesso" ],
-        "description" : "Permissão usuarios:ver",
-        "operationId" : "UsuariosController.desligarDoisFatores",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/br.com.cca.gestao.acesso.aplicacao.Usuarios.Completo"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/turmas/{id}/substituicoes/{substituicao}" : {
       "delete" : {
         "tags" : [ "turmas" ],
@@ -7551,6 +7571,11 @@
           "cargo" : {
             "type" : "string",
             "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+          },
+          "senha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
           }
         },
         "required" : [ "cargo", "email", "usuario" ]
@@ -11434,6 +11459,12 @@
             },
             "maxItems" : 20,
             "minItems" : 0
+          },
+          "descontoMaximo" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000000,
+            "minimum" : 0
           }
         },
         "required" : [ "empresa", "modelos", "quadro", "texto" ]
@@ -12794,9 +12825,14 @@
           "cargo" : {
             "type" : "string",
             "enum" : [ "DIRECAO", "ADMINISTRADOR", "COORDENACAO", "COORDENACAO_PROFESSOR", "SECRETARIA", "PROFESSOR", "PAINEL" ]
+          },
+          "senha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
           }
         },
-        "required" : [ "cargo", "colaboradorId", "email", "usuario" ]
+        "required" : [ "cargo", "colaboradorId", "email", "senha", "usuario" ]
       },
       "br.com.cca.gestao.acesso.aplicacao.Usuarios.ComSenha" : {
         "type" : "object",
@@ -12808,6 +12844,17 @@
             "type" : "string"
           }
         }
+      },
+      "br.com.cca.gestao.acesso.api.UsuariosController.Confirmacao" : {
+        "type" : "object",
+        "properties" : {
+          "senha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "senha" ]
       },
       "br.com.cca.gestao.acesso.api.UsuariosController.NovoPainel" : {
         "type" : "object",
@@ -12821,9 +12868,14 @@
             "type" : "string",
             "maxLength" : 40,
             "minLength" : 0
+          },
+          "senha" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
           }
         },
-        "required" : [ "nome", "usuario" ]
+        "required" : [ "nome", "senha", "usuario" ]
       },
       "br.com.cca.gestao.turmas.api.TurmasController.Transferencia" : {
         "type" : "object",

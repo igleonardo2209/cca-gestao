@@ -1,3 +1,4 @@
+import { PaginaConfiguracao } from '../app/features/configuracoes/modelos';
 import {
   Condicoes,
   ContratoAberto,
@@ -239,6 +240,26 @@ describe('matrícula e rematrícula com contrato', () => {
     c.modelos[1].colecoes.push('Interchange');
     expect(falha(() => chamar('PUT', 'configuracoes/contrato', c))).toBe('dados_invalidos');
   });
+  it('acima do limite de desconto, só a direção emite', () => {
+    entrar('direcao');
+    const regra = chamar<PaginaConfiguracao>('GET', 'configuracoes').contrato;
+    expect(regra.descontoMaximo).toBeNull();
+    const limitar = (descontoMaximo: number | null) =>
+      chamar<PaginaConfiguracao>('PUT', 'configuracoes/contrato', { ...regra, descontoMaximo });
+    expect(falha(() => limitar(-1))).toBe('dados_invalidos');
+    expect(limitar(3000).historico.contrato[0].mudancas).toEqual([
+      { campo: 'contrato.descontoMaximo', de: '', para: 'R$ 30,00' },
+    ]);
+    entrar('secretaria');
+    const p = pedido();
+    const com = (desconto: number) => ({ ...p, condicoes: { ...p.condicoes, desconto } });
+    for (const rota of ['matriculas', 'matriculas/previa'])
+      expect(falha(() => chamar('POST', rota, com(3001)))).toBe('desconto_acima');
+    expect(falha(() => chamar('POST', 'matriculas/previa', com(3000)))).toBe('aceitou');
+    entrar('direcao');
+    expect(falha(() => chamar('POST', 'matriculas', com(3001)))).toBe('aceitou');
+  });
+
   it('a direção muda o texto, sem campo que o sistema não conhece', () => {
     const atual = b.configuracao.contrato;
     const gravar = (x: object) =>
@@ -273,6 +294,9 @@ describe('texto do contrato', () => {
     expect(numeros).toHaveLength(32);
     expect(numeros[0]).toBe('1.1');
     expect(numeros.at(-1)).toBe('13.3');
+  });
+  it('nome interno do JavaScript entre colchetes é só um campo desconhecido', () => {
+    expect(desconhecidos('[constructor] [toString] [Aluno]')).toEqual(['constructor', 'toString']);
   });
   it('o que a pessoa digita não vira outro campo', () => {
     b = bancoDeExemplos();

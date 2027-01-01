@@ -15,12 +15,15 @@ import java.util.Map;
  * O texto do contrato e os modelos com os valores.
  *
  * @param empresa como ela aparece no topo do contrato
+ * @param descontoMaximo por mês, em centavos; acima dele só quem tem acesso total emite. Vazio é
+ *     sem limite (D148)
  */
 public record ContratoDaEscola(
     @NotNull @Size(max = 200) String empresa,
     @NotNull @Size(max = 4000) String quadro,
     @NotNull @Size(max = 31_000) String texto,
-    @NotNull @Size(max = 20) List<@NotNull @Valid Modelo> modelos) {
+    @NotNull @Size(max = 20) List<@NotNull @Valid Modelo> modelos,
+    @Min(0) @Max(ContratoDaEscola.MAX_VALOR) Integer descontoMaximo) {
   /** Um milhão de reais, em centavos: acima disso é erro de digitação. */
   public static final int MAX_VALOR = 100_000_000;
 
@@ -68,7 +71,7 @@ public record ContratoDaEscola(
               .findFirst()
               .orElseThrow(Falha::invalido)
               .limpo());
-    return new ContratoDaEscola(empresa.strip(), quadro.strip(), texto.strip(), l);
+    return new ContratoDaEscola(empresa.strip(), quadro.strip(), texto.strip(), l, descontoMaximo);
   }
 
   void conferir() {

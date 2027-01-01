@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CabecalhoPagina } from '../../shared/cabecalho-pagina';
 import { Campo } from '../../shared/campo';
+import { lerReais, reais, validaReais } from '../../shared/dinheiro';
 import { Estado } from '../../shared/estado';
 import { TEXTO } from '../../shared/formularios';
 import { Mudancas } from '../../shared/mudancas';
@@ -51,6 +52,18 @@ import { SecaoConfiguracao } from './secao';
               <cca-campos-condicoes [grupo]="m.controls.condicoes" [modelo]="true" />
             </section>
           }
+          <section class="cartao pilha">
+            <h2>{{ t('contrato.limite') }}</h2>
+            <p class="suave">{{ t('contrato.limite_ajuda') }}</p>
+            <div class="grade">
+              <cca-campo
+                rotulo="contrato.descontoMaximo"
+                ajuda="contrato.descontoMaximo_ajuda"
+                [maximo]="12"
+                [controle]="form.controls.descontoMaximo"
+              />
+            </div>
+          </section>
           <section class="cartao pilha">
             <h2>{{ t('contrato.colecoes') }}</h2>
             <p class="suave">{{ t('contrato.colecoes_ajuda') }}</p>
@@ -181,6 +194,10 @@ export class PaginaTextoContrato extends SecaoConfiguracao {
     empresa: ['', TEXTO],
     quadro: ['', TEXTO],
     texto: ['', TEXTO],
+    descontoMaximo: [
+      '',
+      (c: AbstractControl<string>) => (c.value.trim() ? validaReais()(c) : null),
+    ],
     modelos: this.fb.array([this.novoModelo(), this.novoModelo()]),
     /** De cada coleção para o modelo dela; 0 é nenhum. */
     colecoes: this.fb.nonNullable.record<number>({}),
@@ -196,7 +213,7 @@ export class PaginaTextoContrato extends SecaoConfiguracao {
     super();
     effect(() => {
       if (!this.pagina.hasValue() || !this.livros.hasValue()) return;
-      const { modelos, ...textos } = this.pagina.value().contrato;
+      const { modelos, descontoMaximo, ...textos } = this.pagina.value().contrato;
       const de = new Map(modelos.flatMap((m) => m.colecoes.map((c) => [c, m.id] as const)));
       const todas = [
         ...new Set([...de.keys(), ...this.livros.value().map((l) => l.colecao)]),
@@ -206,6 +223,7 @@ export class PaginaTextoContrato extends SecaoConfiguracao {
       this.colecoes.set(todas);
       this.form.reset({
         ...textos,
+        descontoMaximo: descontoMaximo == null ? '' : reais(descontoMaximo),
         modelos: modelos.map(({ id, nome, condicoes }) => ({
           id,
           nome,
@@ -226,13 +244,13 @@ export class PaginaTextoContrato extends SecaoConfiguracao {
 
   protected salvar(): Promise<void> {
     return this.gravar('contrato', () => {
-      const { empresa, quadro, texto, colecoes } = this.form.getRawValue();
+      const { empresa, quadro, texto, colecoes, descontoMaximo } = this.form.getRawValue();
       const modelos = this.form.controls.modelos.controls.map((g) => {
         const { id, nome } = g.getRawValue();
         const { desconto: _d, material: _m, ...condicoes } = lerCondicoes(g.controls.condicoes);
         return { id, nome, colecoes: this.colecoes().filter((c) => colecoes[c] === id), condicoes };
       });
-      return { empresa, quadro, texto, modelos };
+      return { empresa, quadro, texto, modelos, descontoMaximo: lerReais(descontoMaximo) };
     });
   }
 }

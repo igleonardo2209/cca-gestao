@@ -68,7 +68,7 @@
     "ocultar": "Ocultar",
     "entrar": "Entrar",
     "entrando": "Entrando…",
-    "ajuda": "Esqueceu a senha ou teve a conta bloqueada? Peça à direção para redefinir ou desbloquear.",
+    "ajuda": "Esqueceu a senha? Peça outra à direção. Conta bloqueada volta sozinha em 15 minutos, ou antes, se a direção desbloquear.",
     "codigo_titulo": "Digite o código",
     "codigo_texto": "Abra o aplicativo de códigos do seu celular. Sem ele, use um código de reserva.",
     "codigo": "Código",
@@ -148,8 +148,8 @@
     "titulo_nao_encontrado": "Página não encontrada"
   },
   "erros": {
-    "credenciais": "E-mail, usuário ou senha incorretos. Após 5 erros seguidos, a conta é bloqueada.",
-    "conta_bloqueada": "Conta bloqueada após 5 tentativas. Só a direção pode desbloquear.",
+    "credenciais": "E-mail, usuário ou senha incorretos. Após 5 erros seguidos, a conta fica bloqueada por 15 minutos.",
+    "conta_bloqueada": "Conta bloqueada por 15 minutos, após 5 erros seguidos. A direção pode desbloquear antes.",
     "sessao_expirada": "Sua sessão terminou. Entre de novo.",
     "sem_permissao": "Seu cargo não permite esta ação.",
     "pagina_antiga": "Esta página ficou aberta por muito tempo. Tente de novo.",
@@ -237,7 +237,7 @@
     "documento_sem_conclusao": "Este livro não consta como concluído com aprovação.",
     "documento_sem_historico": "Este aluno ainda não tem histórico.",
     "foto_invalida": "Use uma foto JPG, PNG ou WebP.",
-    "codigo_incorreto": "Código incorreto. Após 5 erros seguidos, a conta é bloqueada.",
+    "codigo_incorreto": "Código incorreto. Após 5 erros seguidos, a conta fica bloqueada por 15 minutos.",
     "codigo_vencido": "O tempo acabou. Entre com a senha de novo.",
     "sessao_atual": "Para encerrar esta sessão, use Sair.",
     "dois_fatores_ligado": "A verificação em duas etapas já está ligada.",
@@ -289,7 +289,10 @@
     "backup_falhou": "O backup não foi concluído. Tente de novo; se continuar, avise o responsável técnico.",
     "tela": "Algo deu errado nesta tela. Recarregue a página e tente de novo. Se continuar, avise o administrador.",
     "falha_resolvida": "Esta falha já foi marcada como resolvida.",
-    "documento_sem_horas": "Faltam as horas do curso: o aluno não tem contrato e a coleção do livro não está em nenhum modelo de contrato. A direção pode informar ao emitir."
+    "documento_sem_horas": "Faltam as horas do curso: o aluno não tem contrato e a coleção do livro não está em nenhum modelo de contrato. A direção pode informar ao emitir.",
+    "confirme_senha": "Para mudar o cargo, confirme a sua senha.",
+    "so_administrador": "Só outro administrador mexe no acesso de um administrador.",
+    "desconto_acima": "O desconto passa do limite de R$ {{limite}} por mês. Acima dele, só a direção emite o contrato."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1728,7 +1731,7 @@
     "salvar": "Salvar dados de acesso",
     "salvo": "Acesso atualizado.",
     "ver_cadastro": "Ver cadastro na equipe",
-    "bloqueado_texto": "A conta foi bloqueada após 5 senhas erradas. Confirme com a pessoa que foi ela antes de desbloquear.",
+    "bloqueado_texto": "A conta foi bloqueada após 5 senhas erradas e volta sozinha em 15 minutos. Antes de desbloquear, confirme com a pessoa que foi ela.",
     "desbloquear": "Desbloquear",
     "desbloqueado": "Conta desbloqueada.",
     "nova_senha": "Gerar nova senha",
@@ -1763,7 +1766,13 @@
     "tv_usuario": "Nome de usuário",
     "tv_usuario_ajuda": "É com ele que o painel entra. Ex.: ccapainelrecep.",
     "tv_dados": "Usuário e cargo",
-    "cargo_ajuda": "\"Coordenador/Professor\" vê a escola toda e, nas próprias turmas, faz a chamada e o planejamento. Exige cadastro em Professores."
+    "cargo_ajuda": "\"Coordenador/Professor\" vê a escola toda e, nas próprias turmas, faz a chamada e o planejamento. Exige cadastro em Professores.",
+    "so_administrador": "Só outro administrador muda os dados, a senha ou as duas etapas desta conta.",
+    "cargo_titulo": "Mudar o cargo de {{nome}}?",
+    "cargo_texto": "O novo cargo será {{cargo}}. A pessoa sai do sistema agora e entra de novo com as permissões novas.",
+    "cargo_confirmar": "Mudar o cargo",
+    "criar_titulo": "Criar o acesso de {{nome}}?",
+    "criar_texto": "Confirme que é você. Depois, a senha provisória aparece uma única vez."
   },
   "permissoes": {
     "titulo": "Permissões dos cargos",
@@ -1936,7 +1945,7 @@
     "senhasLembradas_ajuda": "Quantas senhas antigas o sistema recusa. A atual nunca pode ser repetida.",
     "senhasLembradas_unidade": "senhas",
     "faixa": "De {{min}} a {{max}}",
-    "bloqueio": "Após 5 senhas erradas seguidas, a conta é bloqueada até a direção desbloquear. Essa regra é fixa.",
+    "bloqueio": "Após 5 senhas erradas seguidas, a conta fica bloqueada por 15 minutos. A direção pode desbloquear antes. Essa regra é fixa.",
     "idioma": "Idioma",
     "novo_idioma": "Adicionar idioma",
     "tirar_idioma": "Tirar da lista",
@@ -2439,7 +2448,8 @@
     "c_substitutoId": "Substituto",
     "c_titularId": "Titular",
     "c_nivelNome": "Nome do nível",
-    "c_finalizada": "Finalizada por quem pediu"
+    "c_finalizada": "Finalizada por quem pediu",
+    "c_descontoMaximo": "Limite de desconto"
   },
   "privacidade": {
     "backups_descricao": "Diário e semanal, guardados por 90 dias.",
@@ -2890,7 +2900,11 @@
     "colecoes_ajuda": "O sistema escolhe o modelo pelo livro do aluno.",
     "na_hora": "Escolher em cada contrato",
     "mensalidade_fixa": "Mensalidade sem desconto: R$ {{valor}} (valor fixo)",
-    "material_ajuda": "Digite o valor do livro deste aluno. Se não houver, digite 0."
+    "material_ajuda": "Digite o valor do livro deste aluno. Se não houver, digite 0.",
+    "limite": "Limite de desconto",
+    "limite_ajuda": "Protege os valores da escola: acima do limite, só a direção emite o contrato.",
+    "descontoMaximo": "Maior desconto por mês (R$)",
+    "descontoMaximo_ajuda": "Deixe vazio para não ter limite."
   },
   "tv": {
     "descricao": "Escolha o que passa nos painéis da TV e escreva os avisos.",

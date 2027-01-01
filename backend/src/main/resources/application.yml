@@ -29,6 +29,8 @@ spring:
     factory.constraints.read:
       max-document-length: 2000000 # mil alunos importados de uma vez
       max-nesting-depth: 20
+  # O sistema não usa formulário comum. Ligado, este leitor guardava na memória o corpo de quem nem entrou.
+  mvc.formcontent.filter.enabled: false
   servlet.multipart:
     # A planilha de alunos tem um limite próprio, menor.
     max-file-size: 10MB

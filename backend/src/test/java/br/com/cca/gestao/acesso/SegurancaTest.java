@@ -126,7 +126,7 @@ class SegurancaTest extends ComServidor {
         "PUT",
         "/api/usuarios/" + id,
         Map.of("email", "recepcao@teste.local", "usuario", "", "cargo", "SECRETARIA"));
-    c.pedir("POST", "/api/usuarios/" + id + "/senha", "{}");
+    c.pedir("POST", "/api/usuarios/" + id + "/senha", Map.of("senha", SENHA));
     var l = c.get("/api/seguranca/auditoria").corpo();
     assertThat(l).hasSize(2);
     var senha = l.get(0);
@@ -147,7 +147,8 @@ class SegurancaTest extends ComServidor {
     c.pedir(
         "PUT",
         "/api/usuarios/" + ids.get(Cargo.SECRETARIA),
-        Map.of("email", "direcao@teste.local", "usuario", "", "cargo", "COORDENACAO"));
+        Map.of(
+            "email", "direcao@teste.local", "usuario", "", "cargo", "COORDENACAO", "senha", SENHA));
     assertThat(contar("auditoria")).isEqualTo(antes);
     assertThat(contar("usuario WHERE cargo = 'COORDENACAO'")).isEqualTo(1);
   }
@@ -246,7 +247,9 @@ class SegurancaTest extends ComServidor {
                 "usuario",
                 "fulana.sigilosa",
                 "cargo",
-                "SECRETARIA"));
+                "SECRETARIA",
+                "senha",
+                SENHA));
     String senha = r.corpo().path("senha").asString();
     for (int i = 0; i < 5; i++)
       navegador().entrar("fulana.sigilosa@teste.local", "senha-digitada-errada");
@@ -306,5 +309,16 @@ class SegurancaTest extends ComServidor {
       assertThatThrownBy(() -> comandos.run(new DefaultApplicationArguments(args)))
           .isInstanceOf(IllegalArgumentException.class);
     assertThat(contar("usuario")).isEqualTo(6);
+  }
+
+  @Test
+  void oAcessoNegadoDizOQueFoiTentadoSemDizerDeQuem() {
+    Cliente s = como(Cargo.SECRETARIA);
+    s.get("/api/usuarios/" + ids.get(Cargo.DIRECAO));
+    var l = como(Cargo.DIRECAO).get("/api/seguranca/acessos").corpo();
+    var negado = l.valueStream().filter(x -> x.path("evento").asString().equals("NEGADO")).toList();
+    assertThat(negado).hasSize(1);
+    assertThat(negado.getFirst().path("rota").asString()).isEqualTo("GET /api/usuarios/{id}");
+    assertThat(contar("acesso_log WHERE evento <> 'NEGADO' AND rota IS NOT NULL")).isZero();
   }
 }

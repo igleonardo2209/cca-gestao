@@ -129,10 +129,16 @@ describe('verificação em duas etapas', () => {
       'senha_atual_incorreta',
     );
     entrar('secretaria');
-    expect(falha(() => chamar('DELETE', 'usuarios/5/dois-fatores'))).toBe('sem_permissao');
+    expect(
+      falha(() => chamar('POST', 'usuarios/5/dois-fatores/desligar', { senha: 'demo-cca-2027' })),
+    ).toBe('sem_permissao');
     entrar('direcao');
-    expect(chamar('DELETE', 'usuarios/5/dois-fatores')).toMatchObject({ doisFatores: false });
-    expect(falha(() => chamar('DELETE', 'usuarios/4/dois-fatores'))).toBe('proprio_acesso');
+    expect(
+      chamar('POST', 'usuarios/5/dois-fatores/desligar', { senha: 'demo-cca-2027' }),
+    ).toMatchObject({ doisFatores: false });
+    expect(
+      falha(() => chamar('POST', 'usuarios/4/dois-fatores/desligar', { senha: 'demo-cca-2027' })),
+    ).toBe('proprio_acesso');
     expect(entrar('coordenacao')).not.toHaveProperty('etapa');
   });
 });
@@ -159,7 +165,7 @@ describe('sessões', () => {
     chamar('PUT', 'conta/senha', { atual: SENHA, nova: 'outra senha comprida' });
     expect(minhas()).toHaveLength(1);
     entrar('direcao');
-    chamar('POST', 'usuarios/1/senha');
+    chamar('POST', 'usuarios/1/senha', { senha: 'demo-cca-2027' });
     expect(b.sessoes.some((s) => s.colaboradorId === 1)).toBe(false);
   });
   it('vence sem uso e, mesmo em uso, depois de 12 horas', () => {

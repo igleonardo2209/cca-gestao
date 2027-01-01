@@ -1,6 +1,7 @@
 package br.com.cca.gestao.acesso.api;
 
 import br.com.cca.gestao.acesso.aplicacao.Cargos;
+import br.com.cca.gestao.acesso.aplicacao.Reautenticacao;
 import br.com.cca.gestao.acesso.aplicacao.Usuarios;
 import br.com.cca.gestao.compartilhado.seguranca.Alcance;
 import br.com.cca.gestao.compartilhado.seguranca.Cargo;
@@ -12,7 +13,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,15 +29,45 @@ class UsuariosController {
       @NotNull Long colaboradorId,
       @NotNull @Size(max = 254) String email,
       @NotNull @Size(max = 40) String usuario,
-      @NotNull Cargo cargo) {}
+      @NotNull Cargo cargo,
+      @NotNull @Size(max = 128) String senha) {
+    @Override
+    public String toString() {
+      return "Novo[…]";
+    }
+  }
 
   record NovoPainel(
-      @NotBlank @Size(max = 60) String nome, @NotNull @Size(max = 40) String usuario) {}
+      @NotBlank @Size(max = 60) String nome,
+      @NotNull @Size(max = 40) String usuario,
+      @NotNull @Size(max = 128) String senha) {
+    @Override
+    public String toString() {
+      return "NovoPainel[…]";
+    }
+  }
 
+  /**
+   * @param senha a de quem está mudando; só é pedida quando o cargo muda
+   */
   record Dados(
       @NotNull @Size(max = 254) String email,
       @NotNull @Size(max = 40) String usuario,
-      @NotNull Cargo cargo) {}
+      @NotNull Cargo cargo,
+      @Size(max = 128) String senha) {
+    @Override
+    public String toString() {
+      return "Dados[…]";
+    }
+  }
+
+  /** A de quem está fazendo, e não a da conta que muda. */
+  record Confirmacao(@NotNull @Size(max = 128) String senha) {
+    @Override
+    public String toString() {
+      return "Confirmacao[…]";
+    }
+  }
 
   record Situacao(@NotNull Boolean ativo) {}
 
@@ -46,8 +76,10 @@ class UsuariosController {
 
   private final Usuarios usuarios;
   private final Cargos cargos;
+  private final Reautenticacao senhaDeNovo;
 
-  UsuariosController(Usuarios usuarios, Cargos cargos) {
+  UsuariosController(Usuarios usuarios, Cargos cargos, Reautenticacao senhaDeNovo) {
+    this.senhaDeNovo = senhaDeNovo;
     this.usuarios = usuarios;
     this.cargos = cargos;
   }
@@ -67,6 +99,7 @@ class UsuariosController {
   @Exige(VER)
   @PostMapping("/api/usuarios")
   Usuarios.ComSenha criar(@AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody Novo n) {
+    senhaDeNovo.conferir(quem, n.senha());
     return usuarios.criar(
         n.colaboradorId(), new Usuarios.Login(n.email(), n.usuario()), n.cargo(), quem);
   }
@@ -75,6 +108,7 @@ class UsuariosController {
   @PostMapping("/api/usuarios/tv")
   Usuarios.ComSenha criarPainel(
       @AuthenticationPrincipal UsuarioAtual quem, @Valid @RequestBody NovoPainel n) {
+    senhaDeNovo.conferir(quem, n.senha());
     return usuarios.criarPainel(n.nome(), n.usuario(), quem);
   }
 
@@ -90,7 +124,9 @@ class UsuariosController {
       @AuthenticationPrincipal UsuarioAtual quem,
       @PathVariable long id,
       @Valid @RequestBody Dados d) {
-    return usuarios.alterar(id, new Usuarios.Login(d.email(), d.usuario()), d.cargo(), quem);
+    if (d.senha() != null) senhaDeNovo.conferir(quem, d.senha());
+    return usuarios.alterar(
+        id, new Usuarios.Login(d.email(), d.usuario()), d.cargo(), d.senha() != null, quem);
   }
 
   @Exige(VER)
@@ -101,14 +137,21 @@ class UsuariosController {
 
   @Exige(VER)
   @PostMapping("/api/usuarios/{id}/senha")
-  Usuarios.ComSenha novaSenha(@AuthenticationPrincipal UsuarioAtual quem, @PathVariable long id) {
+  Usuarios.ComSenha novaSenha(
+      @AuthenticationPrincipal UsuarioAtual quem,
+      @PathVariable long id,
+      @Valid @RequestBody Confirmacao c) {
+    senhaDeNovo.conferir(quem, c.senha());
     return usuarios.novaSenha(id, quem);
   }
 
   @Exige(VER)
-  @DeleteMapping("/api/usuarios/{id}/dois-fatores")
+  @PostMapping("/api/usuarios/{id}/dois-fatores/desligar")
   Usuarios.Completo desligarDoisFatores(
-      @AuthenticationPrincipal UsuarioAtual quem, @PathVariable long id) {
+      @AuthenticationPrincipal UsuarioAtual quem,
+      @PathVariable long id,
+      @Valid @RequestBody Confirmacao c) {
+    senhaDeNovo.conferir(quem, c.senha());
     return usuarios.desligarDoisFatores(id, quem);
   }
 
