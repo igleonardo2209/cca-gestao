@@ -5,6 +5,7 @@
     ':is(.titulo, .escola-chamada, .abroad-grupos, .diploma, .duas, .perguntas, .convite) :is(h2, h3)',
     '.titulo p, .escola-chamada .botao, .diploma img, .diploma p',
     '#escolha fieldset, .resultado, .curso, .escada',
+    '.slogan-texto > *, .globo',
     '.frases li, .jeitos article, .passeio, .equipe-cca > img',
     '.abroad-topo, .etapas li, .foto',
     '.duas p, .lista li, .duas > figure, .barras',

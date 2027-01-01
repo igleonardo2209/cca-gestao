@@ -704,3 +704,8 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 - Entre uma parte e outra vale a classe `curvada`. Todo título de parte tem a linha vermelha.
 - O nível escrito em cada livro repete `niveis.js`; o teste compara os dois. Mudou o nível, mude nos dois lugares.
 - Fotos dos cursos com o fundo real, sem a arte colada nos cantos. As pessoas não foram alteradas.
+
+### D145 — Slogan em destaque no site
+- Pedido da escola em 01/01/2027. O texto é o da escola, sem mudança: "Do you want to conquer the world? Come to CCA".
+- Fica em inglês, com a tradução pequena embaixo, porque quem procura o curso pode ainda não ler inglês. "Come to CCA" é o botão que leva ao contato.
+- O avião dá a volta no globo uma vez, quando a parte aparece. Com menos movimento pedido no aparelho, fica parado.

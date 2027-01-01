@@ -2,7 +2,11 @@
 
 ## Não publicado
 
+### Site: slogan
+- "Do you want to conquer the world? Come to CCA" em uma faixa própria depois de "Qual é o seu curso?", com a tradução, o globo com a águia e o avião. "Come to CCA" leva ao contato.
+
 ### Site: frase de abertura
+No ar em ccaidiomas.com.br desde 01/01/2027 (`7241656`).
 - "Seu futuro começa com um novo idioma" no lugar de "Comece a falar inglês e espanhol na CCA". O texto de baixo passou a começar por "Inglês e espanhol".
 
 ### Site: Portal do aluno

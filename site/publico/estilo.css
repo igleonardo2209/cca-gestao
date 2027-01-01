@@ -1423,6 +1423,85 @@ legend {
   padding-top: calc(clamp(64px, 8vw, 120px) + var(--subida) * 0.7);
 }
 
+/* A curva de cima recorta esta parte, e o que aparece por trás é o slogan. */
+.slogan + .curvada {
+  background: #fff;
+}
+/* O slogan da escola: a maior letra da página, com o mundo ao lado. */
+.slogan {
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(circle at 78% 45%, #f0121f, #c00512 48%, #8f0009);
+  color: #fff;
+}
+.slogan-texto {
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+}
+.slogan-frase {
+  max-width: 8.2em;
+  margin: 0;
+  font:
+    400 clamp(2.75rem, 6.6vw, 6rem) / 1.02 'Alfa Slab One',
+    Rockwell,
+    Georgia,
+    serif;
+  text-wrap: balance;
+}
+.slogan .botao {
+  font-size: 1.375rem;
+}
+.slogan-traducao {
+  margin: 0;
+  font-weight: 600;
+}
+.globo {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: max(-4vw, calc((100vw - 1500px) / 2));
+  width: min(50vw, 720px);
+  translate: 0 -46%;
+  overflow: visible;
+}
+.globo .mar {
+  fill: url(#mar-do-mundo) #0e3596;
+}
+.linhas {
+  fill: none;
+  stroke: rgb(255 255 255 / 30%);
+  stroke-width: 2.5;
+}
+.rota-do-mundo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 2 14;
+  stroke-linecap: round;
+}
+.volta {
+  /* Contorno branco: a cauda é vermelha como o fundo. */
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);
+  rotate: -38deg;
+  transform-origin: 320px 320px;
+}
+@media (max-width: 720px) {
+  .slogan {
+    padding-bottom: min(74vw, 420px);
+  }
+  .globo {
+    top: auto;
+    right: 50%;
+    bottom: max(-46vw, -260px);
+    width: min(112vw, 640px);
+    translate: 50% 0;
+  }
+  .volta {
+    rotate: 18deg;
+  }
+}
+
 /* Movimento (D137). Um só jeito de entrar: títulos se revelam, o resto sobe. --i é a vez de cada peça. */
 :root {
   --suave-saida: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1494,6 +1573,14 @@ h2.chegou::after {
 }
 .aviao-rota.chegou {
   animation: pousa 2s 0.1s var(--suave-saida) backwards;
+}
+.globo.chegou .volta {
+  animation: da-a-volta 2.6s 0.2s var(--suave-saida) backwards;
+}
+@keyframes da-a-volta {
+  from {
+    rotate: -260deg;
+  }
 }
 .frase > * {
   animation: sobe 0.8s calc(var(--n, 0) * 0.12s + 0.1s) var(--suave-saida) backwards;
