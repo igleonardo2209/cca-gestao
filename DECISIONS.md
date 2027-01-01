@@ -1124,3 +1124,10 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Cada um mostra as cinco primeiras barras. "Ver mais", com o número que falta, abre o resto no mesmo cartão, e "Ver menos" fecha. Vale também para um critério ou uma turma a mais que cinco.
 - O eixo é o mesmo aberto e fechado: as barras não mudam de tamanho.
 - "Ver em tabela" continua com todas as linhas.
+
+### D141 — Aviso para criar o acesso depois de cadastrar alguém da equipe
+
+- Pedido da escola em 31/12/2026. Ao salvar um professor ou funcionário novo, uma janela avisa que a pessoa ainda não entra no sistema e oferece "Criar acesso".
+- O botão abre Novo acesso com a pessoa escolhida e o e-mail, ou um nome de usuário sugerido, e o cargo preenchidos. Tudo pode ser mudado antes de criar.
+- Só a direção e o administrador criam acessos (D06). Para os outros, como a secretaria, a janela diz a quem pedir, sem o botão.
+- Não aparece ao mudar um cadastro que já existia, nem para quem foi cadastrado como fora da escola, porque essa pessoa não recebe acesso.

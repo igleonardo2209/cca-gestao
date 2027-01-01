@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
@@ -22,6 +23,7 @@ import {
 import { grupoHorario, ListaHorarios } from '../../shared/horarios';
 import { LivrosService } from '../materiais/livros.service';
 import { EquipeService } from './equipe.service';
+import { JanelaAcesso } from './janela-acesso';
 import { CARGOS, Colaborador, TipoEquipe } from './modelos';
 
 @Component({
@@ -65,6 +67,7 @@ export class ColaboradorForm {
   private readonly livros = inject(LivrosService);
   private readonly avisos = inject(AvisosService);
   private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly janela = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   readonly tipo = input.required<TipoEquipe>();
@@ -126,8 +129,11 @@ export class ColaboradorForm {
         ? this.servico.gravar(this.tipo(), atual.id, envio)
         : this.servico.criar(this.tipo(), envio));
       this.form.markAsPristine();
-      this.avisos.sucesso('equipe.salvo', { codigo: c.codigo });
+      // Só quem trabalha na escola recebe acesso.
+      const novo = !atual && c.ativo;
+      if (!novo) this.avisos.sucesso('equipe.salvo', { codigo: c.codigo });
       await this.router.navigate(['/' + this.tipo(), c.id], { replaceUrl: true });
+      if (novo) this.janela.open(JanelaAcesso, { data: c, maxWidth: 480 });
     } catch (e) {
       this.avisos.erro(e);
     } finally {

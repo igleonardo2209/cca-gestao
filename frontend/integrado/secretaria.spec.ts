@@ -120,9 +120,8 @@ test('acesso novo: senha provisória, troca obrigatória e entrada', async ({ br
   await page.getByLabel('Nome completo').fill('Nina Exemplo');
   await page.getByLabel('Cargo').selectOption({ index: 1 });
   await page.getByRole('button', { name: 'Salvar cadastro' }).click();
-  await expect(page.getByRole('heading', { name: 'Nina Exemplo' })).toBeVisible();
-  await page.goto('/usuarios/novo');
-  await page.getByLabel('Pessoa').selectOption({ index: 0 });
+  await page.getByRole('dialog').getByRole('link', { name: 'Criar acesso' }).click();
+  await expect(page.getByLabel('Pessoa').locator('option:checked')).toHaveText(/Nina Exemplo/);
   await page.getByLabel('E-mail').fill('nina@teste.local');
   await page.getByLabel('Cargo').selectOption('Secretaria');
   await page.getByRole('button', { name: 'Criar acesso' }).click();

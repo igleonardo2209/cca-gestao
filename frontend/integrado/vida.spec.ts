@@ -103,6 +103,7 @@ test('ficha de professor, ausência e substituição', async ({ browser }) => {
   await horario.getByLabel('Início').fill('10:00');
   await horario.getByLabel('Fim').fill('12:00');
   await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await page.getByRole('button', { name: 'Agora não' }).click();
   await expect(page.getByText('10:00–12:00')).toBeVisible();
   await page.getByRole('link', { name: 'Editar dados' }).click();
   await page.getByLabel('Nome completo').fill('Nina Exemplo Dias');

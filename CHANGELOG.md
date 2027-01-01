@@ -8,6 +8,9 @@
 ### Gráficos do dashboard
 - Os gráficos com muitas turmas ou critérios mostram cinco barras, com "Ver mais" para abrir o resto.
 
+### Equipe e acesso
+- Depois de cadastrar um professor ou funcionário, um aviso oferece criar o acesso, com a pessoa já escolhida.
+
 ### Voltar para a página anterior
 - Botão com seta acima do título de todas as páginas do sistema: leva à página de onde a pessoa veio. No tutorial e nas Dúvidas frequentes também.
 

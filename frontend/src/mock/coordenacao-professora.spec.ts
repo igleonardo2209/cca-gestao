@@ -19,10 +19,15 @@ const falha = (acao: () => unknown): string => {
 const cargo = () => b.usuarios.find((u) => u.colaboradorId === 1)!;
 
 beforeEach(() => {
+  // Em janeiro ainda não há aula dada: a data não pode ser a de quando o teste roda.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2027-03-10T14:10:00'));
   b = bancoDeExemplos();
   // A turma 1 é desta pessoa; a 4, não.
   cargo().cargo = 'COORDENACAO_PROFESSOR';
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe('coordenação que dá aula', () => {
   it('tem tudo da coordenação na escola toda e, a mais, o que é de quem dá aula', () => {

@@ -670,7 +670,13 @@
     "incluir_horario": "Agregar horario",
     "remover_horario": "Quitar horario {{numero}}",
     "salvar": "Guardar registro",
-    "salvo": "Registro {{codigo}} guardado."
+    "salvo": "Registro {{codigo}} guardado.",
+    "acesso_titulo": "Registro guardado",
+    "acesso_texto": "{{nome}} ({{codigo}}) ya está en el equipo, pero todavía no entra al sistema.",
+    "acesso_criar": "Cree el acceso para generar la contraseña provisional y entregarla a la persona.",
+    "acesso_pedir": "Para que la persona pueda entrar, pida a la dirección que cree el acceso en Usuarios y permisos.",
+    "acesso_depois": "Ahora no",
+    "acesso_entendi": "Entendido"
   },
   "ausencias": {
     "titulo": "Faltas, retrasos y licencias",

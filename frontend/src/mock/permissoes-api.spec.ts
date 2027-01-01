@@ -346,6 +346,13 @@ function tentar(op: string, conta?: string): string {
   return 'passou';
 }
 
+beforeEach(() => {
+  // Em janeiro ainda não há aula dada: a data não pode ser a de quando o teste roda.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2027-03-10T14:10:00'));
+});
+afterEach(() => vi.useRealTimers());
+
 describe('matriz de permissões da API', () => {
   it('sem entrar, nada responde', () => {
     for (const [op] of linhas) expect(tentar(op), op).toBe('401');

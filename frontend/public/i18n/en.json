@@ -670,7 +670,13 @@
     "incluir_horario": "Add time slot",
     "remover_horario": "Remove time slot {{numero}}",
     "salvar": "Save record",
-    "salvo": "Record {{codigo}} saved."
+    "salvo": "Record {{codigo}} saved.",
+    "acesso_titulo": "Record saved",
+    "acesso_texto": "{{nome}} ({{codigo}}) is now on the team but cannot sign in yet.",
+    "acesso_criar": "Create the access to get a temporary password to hand over.",
+    "acesso_pedir": "To let this person sign in, ask the director to create the access in Users and permissions.",
+    "acesso_depois": "Not now",
+    "acesso_entendi": "Got it"
   },
   "ausencias": {
     "titulo": "Absences, late arrivals and leave",

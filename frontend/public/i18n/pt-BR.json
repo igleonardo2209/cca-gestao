@@ -670,7 +670,13 @@
     "incluir_horario": "Adicionar horário",
     "remover_horario": "Remover horário {{numero}}",
     "salvar": "Salvar cadastro",
-    "salvo": "Cadastro {{codigo}} salvo."
+    "salvo": "Cadastro {{codigo}} salvo.",
+    "acesso_titulo": "Cadastro salvo",
+    "acesso_texto": "{{nome}} ({{codigo}}) já está na equipe, mas ainda não entra no sistema.",
+    "acesso_criar": "Crie o acesso para gerar a senha provisória e entregar à pessoa.",
+    "acesso_pedir": "Para a pessoa poder entrar, peça à direção para criar o acesso em Usuários e permissões.",
+    "acesso_depois": "Agora não",
+    "acesso_entendi": "Entendi"
   },
   "ausencias": {
     "titulo": "Faltas, atrasos e afastamentos",

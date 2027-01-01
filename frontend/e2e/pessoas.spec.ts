@@ -171,6 +171,8 @@ test('professor: cadastro com horários e registro de atraso', async ({ page }) 
   await expect(page.getByText('Precisa ser depois do início.')).toBeVisible();
   await horario.getByLabel('Fim').fill('12:00');
   await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await expect(page.getByRole('dialog')).toContainText('ainda não entra no sistema');
+  await page.getByRole('button', { name: 'Agora não' }).click();
   await expect(page.locator('main').getByText('PROF004').first()).toBeVisible();
   await expect(page.getByText('10:00–12:00')).toBeVisible();
 
@@ -186,6 +188,50 @@ test('professor: cadastro com horários e registro de atraso', async ({ page }) 
   await page.getByRole('button', { name: /^Remover: Atraso/ }).click();
   await confirmar(page, 'Remover');
   await expect(page.getByText('Registro de ausência removido')).toBeVisible();
+});
+
+test('depois de cadastrar alguém, o aviso leva a criar o acesso', async ({ page }) => {
+  await entrarComo(page, 'Direção');
+  await page.goto('/professores/novo');
+  await page.getByLabel('Nome completo').fill('Nina Exemplo');
+  await page.getByLabel('Espanhol').check();
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  const aviso = page.getByRole('dialog');
+  await expect(aviso).toContainText('Nina Exemplo (PROF004)');
+  await semProblemas(page);
+  await aviso.getByRole('link', { name: 'Criar acesso' }).click();
+  await expect(aviso).toHaveCount(0);
+
+  // A pessoa já vem escolhida, com o nome de usuário e o cargo sugeridos.
+  await expect(page.getByLabel('Pessoa').locator('option:checked')).toHaveText(/Nina Exemplo/);
+  await expect(page.getByLabel('Nome de usuário')).not.toHaveValue('');
+  await expect(page.getByLabel('Cargo').locator('option:checked')).toHaveText('Professor');
+  await page.getByRole('button', { name: 'Criar acesso' }).click();
+  await expect(page.getByRole('dialog').locator('code')).toBeVisible();
+  await page.getByRole('button', { name: 'Já anotei' }).click();
+
+  // Quem já não trabalha na escola não recebe acesso: sem aviso. Mudar um cadastro também não avisa.
+  await page.goto('/funcionarios/novo');
+  await page.getByLabel('Nome completo').fill('Caio Exemplo');
+  await page.getByLabel('Cargo').selectOption('Secretaria');
+  await page.getByLabel('Trabalha na escola atualmente').uncheck();
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  await expect(page.getByRole('heading', { name: 'Caio Exemplo' })).toBeVisible();
+  await expect(page.getByText(/Cadastro \w+ salvo\./)).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('quem não pode criar o acesso fica sabendo a quem pedir', async ({ page }) => {
+  await entrarComo(page, 'Secretaria');
+  await page.goto('/professores/novo');
+  await page.getByLabel('Nome completo').fill('Nina Exemplo');
+  await page.getByLabel('Espanhol').check();
+  await page.getByRole('button', { name: 'Salvar cadastro' }).click();
+  const aviso = page.getByRole('dialog');
+  await expect(aviso).toContainText('peça à direção');
+  await expect(aviso.getByRole('link')).toHaveCount(0);
+  await aviso.getByRole('button', { name: 'Entendi' }).click();
+  await expect(page.getByRole('heading', { name: 'Nina Exemplo' })).toBeVisible();
 });
 
 test('funcionário: troca de cargo fica no histórico e saída sem salvar avisa', async ({ page }) => {

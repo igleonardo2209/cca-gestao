@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -116,6 +116,8 @@ export class UsuarioForm {
   private readonly senha = inject(SenhaProvisoria);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  /** Quem acabou de ser cadastrado na equipe já vem escolhido. */
+  readonly pessoa = input<string>();
   protected readonly cargos = CARGOS_DE_ACESSO;
   protected readonly salvando = signal(false);
   protected readonly pessoas = resource({ loader: () => this.servico.semAcesso() });
@@ -129,6 +131,15 @@ export class UsuarioForm {
     const cargo = this.valores()?.cargo;
     return cargo && acessoTotal(cargo) ? cargo : null;
   });
+
+  constructor() {
+    effect(() => {
+      const id = Number(this.pessoa());
+      if (!this.pessoas.hasValue() || !this.pessoas.value().some((p) => p.id === id)) return;
+      this.form.controls.colaboradorId.setValue(id);
+      this.sugerir();
+    });
+  }
 
   /** Traz o que o cadastro já tem; tudo pode ser mudado. */
   protected sugerir(): void {

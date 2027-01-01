@@ -275,6 +275,9 @@ T['professor: horário e atraso'] = async (f) => {
   await f.escrever('Fim', '12:00');
   await f.ok('professor novo');
   await f.tocar('botao', 'Salvar cadastro');
+  await f.achar('titulo', 'Cadastro salvo');
+  await f.ok('aviso de acesso');
+  await f.tocar('botao', 'Agora não');
   await f.achar('titulo', 'Nina Exemplo');
   await f.tocar('botao', 'Registrar ausência');
   await f.escolher('Tipo', 'Atraso', D);
