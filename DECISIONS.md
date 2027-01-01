@@ -685,7 +685,7 @@ Detalha D35 e D36. As regras de quem publica, quem recebe e quem vê as confirma
 ### D103 — Fotos de pessoas e intercâmbio no site
 - O repositório é público: enviar uma foto já é publicá-la. Foto de pessoa só é enviada depois que a escola confirma a autorização de quem aparece; de criança, a do responsável, por escrito.
 - As fotos vão sem os dados do aparelho e do local, e sem nome na página.
-- O texto do CCA Abroad só diz o que a escola informou: a parceria com a Egali Intercâmbio, os intercâmbios já feitos (Londres e Santiago) e os próximos (Canadá em 2027, Malta em 2028; a escola corrigiu o segundo, que era Chile, em 01/01/2027). Passado um ano, atualizar `.destinos`, `.ja-fomos`, a etapa 1 e a pergunta frequente. Datas, duração, valores e exigências ficam para a conversa.
+- O texto do CCA Abroad só diz o que a escola informou: a parceria com a Egali Intercâmbio, os intercâmbios já feitos (Londres em 2024 e 2025, Santiago em 2026) e os próximos (Canadá em 2027, Malta em 2028; a escola corrigiu o segundo, que era Chile, em 01/01/2027). Passado um ano, atualizar `.destinos`, `.ja-fomos`, a etapa 1 e a pergunta frequente. Datas, duração, valores e exigências ficam para a conversa.
 - As fotos só têm o fundo recortado ou esmaecido; as pessoas não são alteradas. Foto nova precisa da largura e da altura certas na página: sem isso, o menu para no lugar errado no Safari.
 - A escola confirmou em 31/12/2026 a autorização de todas as pessoas das fotos atuais, inclusive a dos responsáveis pela criança.
 
