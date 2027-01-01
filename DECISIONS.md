@@ -1148,3 +1148,10 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Cabeçalho novo nos painéis de avisos, aniversariantes e eventos: ocupa a largura toda, com o logo maior, a águia bem suave ao fundo e o relógio em vermelho. O Champions ficou como estava.
 - Eventos e feriados: data com o corte inclinado da marca. Com número ímpar de eventos, o mais próximo ocupa a linha inteira, em letra maior.
 - Saiu o "Tela 1 de 2" de todos os painéis. As telas continuam se alternando.
+
+### D143 — Entrar com a conta Google (previsto para a Fase 9, ainda não feito)
+
+- A escola perguntou em 01/01/2027 e respondeu que a equipe usa Google. A Microsoft fica de fora por enquanto.
+- Proposta: só entra quem já tem acesso criado em Usuários e permissões, com o mesmo e-mail da conta Google, e esse e-mail precisa vir confirmado pelo Google. Cargo, permissões e desativação continuam no sistema. A entrada com senha permanece, e a conta da TV não muda.
+- Depende do servidor e do endereço oficial. A chave do Google fica fora do código.
+- A confirmar antes de fazer: se os e-mails são da escola ou pessoais, o custo e como fica a verificação em duas etapas do sistema para quem entra pelo Google.
