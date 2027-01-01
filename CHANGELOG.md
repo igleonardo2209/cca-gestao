@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Site: frase de abertura
+- "O próximo passo para o seu futuro começa aprendendo um novo idioma" no lugar de "Comece a falar inglês e espanhol na CCA", com a letra ajustada para a frase mais longa.
+
 ### Site: Portal do aluno
 No ar em ccaidiomas.com.br desde 31/12/2026 (`9e82bbd`).
 - "Painel do aluno" passou a se chamar "Portal do aluno" no menu e na parte dele.
