@@ -1157,3 +1157,10 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Os e-mails são da escola. Se forem do domínio próprio (Google Workspace), a entrada pode aceitar só esse domínio.
 - Cada pessoa da equipe tem o próprio e-mail.
 - A confirmar antes de fazer: o final dos e-mails (domínio próprio ou gmail.com), o custo e como fica a verificação em duas etapas do sistema para quem entra pelo Google.
+
+### D144 — O sistema oficial começa sem nenhum cadastro
+
+- Pedido da escola em 01/01/2027: nenhum aluno, nenhuma turma e nenhum professor; a escola cadastra tudo do zero. Para a versão oficial, substitui a parte da D72 que mantinha as turmas e os professores da escola.
+- O banco oficial já nasce assim. As migrações só gravam idiomas, livros, formas de avaliação, cargos com suas permissões, formas de pontuar do Champions e os ajustes dos painéis.
+- A única pessoa do começo é a do primeiro acesso, criada por comando no servidor, com senha provisória.
+- Conferir na Fase 10, antes de entregar: listas de alunos, turmas, professores e funcionários vazias, a não ser por esse primeiro acesso.
