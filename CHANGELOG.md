@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+### Site: intercâmbio de 2028
+- O destino de 2028 é Malta, não Chile: corrigido na parte do intercâmbio, no passo a passo e nas perguntas frequentes.
+
 ### Site: slogan
 - "Do you want to conquer the world? Come to CCA" em uma faixa própria depois de "Qual é o seu curso?", com a tradução, o globo com a águia e o avião. "Come to CCA" leva ao contato.
 
