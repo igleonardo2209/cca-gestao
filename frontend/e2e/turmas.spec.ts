@@ -269,9 +269,8 @@ test('grade filtra por professor e idioma e abre a turma', async ({ page }) => {
   await semProblemas(page);
   await page.getByRole('button', { name: 'Por dia' }).click();
   await page.getByRole('button', { name: /^Seg/ }).click();
-  const naSegunda = await aulas.count();
-  expect(naSegunda).toBeGreaterThan(0);
-  expect(naSegunda).toBeLessThan(12);
+  await expect.poll(() => aulas.count()).toBeGreaterThan(0);
+  expect(await aulas.count()).toBeLessThan(12);
   await semProblemas(page);
   await page.getByRole('button', { name: 'Semana', exact: true }).click();
   await page.getByLabel('Professor', { exact: true }).selectOption('Caio Mendonça');

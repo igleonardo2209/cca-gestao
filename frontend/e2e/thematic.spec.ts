@@ -73,9 +73,20 @@ test('secretaria define o dia para várias turmas e ele aparece no perfil e no c
   await expect(page.getByText('Thematic Class: Water')).toBeVisible();
 });
 
+test('em feriado, a Thematic Class não é marcada e a janela diz por quê', async ({ page }) => {
+  // A janela sugere a data de hoje, e 1º de janeiro é feriado.
+  await page.clock.setFixedTime(new Date('2027-01-01T14:10:00'));
+  await entrarComo(page, 'Direção');
+  await page.goto('/turmas/48');
+  await page.getByRole('button', { name: 'Marcar Thematic Class' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Salvar Thematic Class' }).click();
+  await expect(page.getByText(/é feriado ou recesso/)).toBeVisible();
+});
+
 test('nota nos quatro critérios soma sozinha e chega ao boletim em todas as unidades', async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date('2027-03-10T14:10:00'));
   await entrarComo(page, 'Direção');
   await page.goto('/turmas/48');
   await page.getByRole('button', { name: 'Marcar Thematic Class' }).click();
