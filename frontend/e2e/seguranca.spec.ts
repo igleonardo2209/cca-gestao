@@ -97,7 +97,7 @@ test('conta bloqueada vira alerta, e a direção trata', async ({ page }) => {
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled();
   }
-  await expect(page.getByText(/Conta bloqueada/)).toBeVisible();
+  await expect(page.getByText(/Conta bloqueada por 15 minutos/)).toBeVisible();
   await entrarComo(page, 'Direção');
   await page.goto('/seguranca');
   await expect(page.getByText('A conta de Daniel Nunes foi bloqueada após 5 erros')).toBeVisible();

@@ -1275,6 +1275,10 @@ T['coordenação que dá aula'] = async (f) => {
   await f.ir('/usuarios/1');
   await f.escolher('Cargo', 'Coordenador/Professor');
   await f.tocar('botao', 'Salvar dados de acesso');
+  await f.escrever('Confirme sua senha', 'demo-cca-2027');
+  await f.d.executeScript(
+    `document.querySelector('mat-dialog-container button[type=submit]').click()`,
+  );
   await f.achar('texto', /Cargo de acesso mudou para Coordenador\/Professor/);
   await f.trocar('Coordenador/Professor');
   await f.achar('titulo', 'Sua próxima aula');

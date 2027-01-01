@@ -13,7 +13,8 @@ export async function entrarComo(
   await expect(page.getByRole('heading', { name: SAUDACAO })).toBeVisible();
 }
 
-export async function semProblemas(page: Page) {
+/** O que o axe encontrou, e se algo começou a se mexer enquanto ele media. */
+async function medir(page: Page) {
   // Espera as animações para o axe não medir contraste no meio de uma transição.
   // Confere de novo no quadro seguinte: um aviso pode começar a surgir depois da primeira espera.
   await page.evaluate(async () => {
@@ -23,13 +24,25 @@ export async function semProblemas(page: Page) {
       await Promise.all(emCurso().map((a) => a.finished.catch(() => null)));
       await quadro();
     } while (emCurso().length);
+    const w = window as unknown as { mexeu: number };
+    w.mexeu = 0;
+    for (const e of ['transitionrun', 'animationstart'])
+      document.addEventListener(e, () => w.mexeu++, { capture: true, once: true });
   });
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
-    [],
-  );
+  return {
+    falhas: r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`),
+    mexeu: await page.evaluate(() => (window as unknown as { mexeu: number }).mexeu > 0),
+  };
+}
+
+export async function semProblemas(page: Page) {
+  let m = await medir(page);
+  // Um aviso que some no meio da medição fica sem contraste por um instante. Parado, não há desculpa.
+  for (let vez = 0; m.falhas.length && m.mexeu && vez < 3; vez++) m = await medir(page);
+  expect(m.falhas).toEqual([]);
   const sobra = await page.evaluate(() =>
     Math.max(
       ...[document.documentElement, ...document.querySelectorAll('main, main .cartao')].map(

@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { entrarComo, SAUDACAO, semProblemas } from './apoio';
+import { comSenha, entrarComo, SAUDACAO, semProblemas } from './apoio';
 
 const sair = async (page: Page) => {
   await page.evaluate(() => {
@@ -25,7 +25,7 @@ test('defeito inesperado: a pessoa é avisada, e só o administrador vê a solu�
   await page.getByLabel('Nome de usuário').fill('adm.cca');
   await page.getByLabel('Cargo').selectOption('Administrador');
   await page.getByRole('button', { name: 'Salvar dados de acesso' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Dar acesso total' }).click();
+  await comSenha(page, 'Dar acesso total');
   await expect(page.getByText('Cargo de acesso mudou para Administrador')).toBeVisible();
   // Algo quebra enquanto a direção usa a tela de alunos.
   await page.goto('/alunos');
