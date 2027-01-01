@@ -1154,4 +1154,5 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - A escola perguntou em 01/01/2027 e respondeu que a equipe usa Google. A Microsoft fica de fora por enquanto.
 - Proposta: só entra quem já tem acesso criado em Usuários e permissões, com o mesmo e-mail da conta Google, e esse e-mail precisa vir confirmado pelo Google. Cargo, permissões e desativação continuam no sistema. A entrada com senha permanece, e a conta da TV não muda.
 - Depende do servidor e do endereço oficial. A chave do Google fica fora do código.
-- A confirmar antes de fazer: se os e-mails são da escola ou pessoais, o custo e como fica a verificação em duas etapas do sistema para quem entra pelo Google.
+- Os e-mails são da escola. Se forem do domínio próprio (Google Workspace), a entrada pode aceitar só esse domínio.
+- A confirmar antes de fazer: se cada pessoa tem o seu e-mail e com qual final, o custo e como fica a verificação em duas etapas do sistema para quem entra pelo Google.
