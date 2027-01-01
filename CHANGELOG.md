@@ -2,6 +2,8 @@
 
 ## Não publicado
 
+## Publicado em 01/01/2027 (`c181147`)
+
 ### Auditoria de segurança (D148)
 - Conta bloqueada por 5 erros volta sozinha em 15 minutos. A direção ainda pode liberar antes.
 - Criar acesso, mudar cargo, gerar outra senha e desligar as duas etapas de alguém pedem a senha de quem está fazendo.

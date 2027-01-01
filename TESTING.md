@@ -415,3 +415,5 @@ Manual dos funcionários (D147), em 01/01/2027: os cinco PDFs gerados sem falha,
 Auditoria de segurança (D148), em 01/01/2027: 467 testes do servidor e 629 das regras das telas passaram. Cada correção foi retirada em uma cópia, e o teste dela falhou, como deve. A instalação foi refeita em máquina descartável: a conferência pelo lado de fora não teve falha, e a entrada por senha no ssh só foi desligada depois de alguém entrar com a chave.
 
 Bateria completa da auditoria, em 01/01/2027: 776 testes de tela passaram (1 pulado de propósito), 84 no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 630 das regras das telas e 467 do servidor. Os cinco manuais foram gerados sem falha. Antes dela, quatro testes reprovaram: três não conheciam a janela de senha ou o texto novo, e um media o contraste enquanto um aviso sumia. Dois testes do ensaio dependiam do dia em que rodavam. Todos corrigidos, e a bateria foi refeita.
+
+Publicada no link da equipe em 01/01/2027, na versão `c181147`, com as verificações do GitHub aprovadas.
