@@ -1,0 +1,51 @@
+# Roda a cada mudança enviada e toda segunda, porque uma biblioteca boa hoje pode ter falha amanhã.
+# O agendamento só vale no ramo principal do repositório (regra do GitHub).
+name: segurança
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 9 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  segredos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Nenhuma senha ou chave em todo o histórico
+        run: docker run --rm -v "$PWD:/r:ro" ghcr.io/gitleaks/gitleaks:v8.28.0 git /r --redact --no-banner
+  codigo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: pipx install semgrep==1.190.0
+      - run: bash seguranca/analisar.sh
+  telas:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --ignore-scripts
+      - run: npm run seguranca
+      - run: npx ng test --watch=false
+  servidor:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - name: Entrada, cargos, dados alheios, auditoria e anexos
+        run: mvn -q test -Dtest='br.com.cca.gestao.acesso.*Test,br.com.cca.gestao.arquivos.*Test,br.com.cca.gestao.compartilhado.**.*Test,PedidosMalformadosTest'
+      - name: Bibliotecas sem falha conhecida
+        run: python3 scripts/verificar-bibliotecas.py
