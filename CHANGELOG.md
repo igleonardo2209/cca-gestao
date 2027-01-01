@@ -1,6 +1,6 @@
 # Histórico de alterações
 
-## Não publicado
+## Publicado em 01/01/2027 (`a557906`)
 
 ### Painéis
 - Painel de avisos com visual novo, letra do maior tamanho que couber e etiqueta "Novo" nos recentes.
