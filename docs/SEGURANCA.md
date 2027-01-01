@@ -132,3 +132,20 @@ Feita no ambiente de testes, com dados fictícios. O roteiro foi o OWASP ASVS, n
 Achados críticos ou altos em aberto: **nenhum**.
 
 **O que esta revisão não cobre**, porque depende da hospedagem: HTTPS e HSTS, disco cifrado, cópia dos backups em outra conta, antivírus instalado, cabeçalhos mandados pelo servidor de verdade, imagem do sistema operacional e aviso fora do sistema. Ficam para a Fase 9, antes de qualquer dado real. Também não substitui um teste de invasão feito por outra pessoa.
+
+## Auditoria, 01/01/2027 (D148)
+
+Feita no ambiente de testes, com dados fictícios. Nove pontos: um alto, sete médios e um baixo. Sete corrigidos e dois resolvidos em parte.
+
+| Conferência | Resultado |
+| --- | --- |
+| Cada cargo em cada rota, sem entrar, e envios válidos sobre a turma de outro professor | Tudo que não é permitido foi recusado, sem nada gravado |
+| 108 envios das telas adulterados campo a campo: 19.110 tentativas | Nenhum erro interno, demora ou detalhe exposto |
+| OWASP ZAP, conta da direção e de professor, cerca de 154 mil pedidos | Nenhum alerta |
+| Segredos no histórico, 109 bibliotecas do servidor e as das telas | Nenhum segredo e nenhuma vulnerabilidade conhecida |
+| Análise do código (Semgrep) | 174 apontamentos revistos, nenhum explorável. Os descartados estão em `seguranca/analisar.sh`, com o motivo |
+| Instalação do zero em máquina descartável | Conferência por fora sem falha; ssh por senha desligado depois de entrar com a chave |
+
+**Em aberto, para decidir antes de dados reais:** disco do banco cifrado; separar a senha de manutenção do banco, que a cópia diária usa; histórico de versões na conta das cópias de fora; alertas do GitHub.
+
+**Limites:** o OWASP Dependency-Check não roda no ambiente de desenvolvimento (usada a base OSV), e queda por excesso de acessos não foi testada. Não substitui uma avaliação independente.
