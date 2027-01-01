@@ -155,6 +155,8 @@ test('configurações da escola valem para todos; TV, relatório e busca', async
 
   const tv = await entrar(browser, 'painel');
   await tv.goto('/paineis/tela?painel=champions');
+  // No começo do trimestre, a semana de hoje ainda conta no anterior.
+  await tv.getByLabel('Período do ranking').selectOption('Geral');
   await expect(tv.getByText('Lara').first()).toBeVisible();
 
   await page.goto('/relatorios/alunos');

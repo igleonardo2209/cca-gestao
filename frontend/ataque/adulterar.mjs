@@ -40,7 +40,8 @@ const VALORES = [
   [[[[]]]],
 ];
 // Encerram a sessão ou conferem a senha, e errar cinco vezes bloqueia a conta, como deve. Estas são
-// testadas no servidor (PedidosMalformadosTest).
+// testadas no servidor (PedidosMalformadosTest). O campo da senha de quem confirma fica de fora
+// pelo mesmo motivo (UsuariosTest).
 const FORA = /^\/api\/(sessao|conta\/(senha|dois-fatores))/;
 const VAZOU =
   /Exception|java\.|springframework|hibernate|postgres|SQLSTATE|SELECT .* FROM|root:x:/i;
@@ -101,7 +102,7 @@ for (const linha of readFileSync(process.argv[2], 'utf8').trim().split('\n')) {
 const fila = [];
 for (const e of envios.values()) {
   if (e.corpo !== null)
-    for (const c of lugares(e.corpo))
+    for (const c of lugares(e.corpo).filter((l) => l.at(-1) !== 'senha'))
       for (const v of VALORES)
         fila.push({ ...e, onde: c.join('.') || '(tudo)', v, corpo: trocar(e.corpo, c, v) });
   // Os números e as datas do endereço também.

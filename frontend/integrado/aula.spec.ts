@@ -24,7 +24,7 @@ test('sistema novo: sem ano letivo a turma não é criada, e a direção cadastr
   const janela = page.getByRole('dialog');
   const ano = hoje().slice(0, 4);
   await janela.getByLabel('Ano letivo').fill(ano);
-  await janela.getByLabel('Início das aulas').fill(`${ano}-01-02`);
+  await janela.getByLabel('Início das aulas').fill(`${ano}-01-01`);
   await janela.getByLabel('Fim das aulas').fill(`${ano}-12-31`);
   await janela.getByRole('button', { name: 'Salvar ano letivo' }).click();
   await expect(janela).toHaveCount(0);
