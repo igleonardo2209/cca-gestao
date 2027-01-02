@@ -4,6 +4,7 @@ import {
   mdiTrophyOutline,
   mdiForumOutline,
   mdiPalette,
+  mdiBookArrowRightOutline,
   mdiBookOpenVariant,
   mdiAccountGroup,
   mdiCalendarMonth,
@@ -161,10 +162,20 @@ const ASSUNTOS: Regra[] = [
         alvo: ['main a[href$="/materiais/novo"]'],
         permissao: 'materiais:editar',
       },
+    ],
+  },
+  {
+    id: 'livros',
+    icone: mdiBookArrowRightOutline,
+    alcance: ['matriculas:editar', 'TODOS'],
+    paradas: [
+      { rota: '/dashboard', alvo: ['main cca-cartao-proximo-livro .topo'] },
+      { rota: '/materiais', alvo: ['main a[href$="/materiais/solicitacao-de-livro"]'] },
+      { rota: '/materiais/solicitacao-de-livro', alvo: ['main .numeros'] },
       {
-        rota: '/materiais',
-        alvo: ['main a[href$="/materiais/solicitacao-de-livro"]'],
-        permissao: 'matriculas:editar',
+        rota: '/materiais/solicitacao-de-livro',
+        // Sem ninguém na lista, mostra onde ela aparece.
+        alvo: ['main cca-tabela tbody tr:first-child button', 'main .numeros'],
       },
     ],
   },

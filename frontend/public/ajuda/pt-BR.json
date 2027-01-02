@@ -536,7 +536,32 @@
   },
   "proximo_livro": {
     "pergunta": "Como solicitar o próximo livro de um aluno?",
-    "dica": "O aluno entra na lista quando a turma chega a 80% do livro. O livro já vem escolhido; informe valor, quem pagou, forma e data.",
-    "palavras": "comprar livro pagamento pedido material pix"
+    "dica": "O aluno entra na lista quando a turma chega a 80% do livro. O livro já vem escolhido; informe o valor, quem pagou, a forma e a data. Também dá para pedir pelo dashboard e pela ficha do aluno.",
+    "palavras": "comprar livro pagamento pedido material pix solicitação"
+  },
+  "trocar_livro_pedido": {
+    "pergunta": "O aluno fez nivelamento. Como pedir um livro diferente do da turma?",
+    "dica": "Na janela do pedido, toque em \"Próximo livro\" e escolha outro do mesmo idioma. A janela avisa quando ele foge da sequência da turma.",
+    "palavras": "trocar mudar outro livro nivelamento prova nível sequência"
+  },
+  "pagou_outra_pessoa": {
+    "pergunta": "Quem pagou o livro não é responsável cadastrado. O que fazer?",
+    "dica": "Em \"Quem pagou\", escolha a última opção e escreva o nome. Não precisa cadastrar a pessoa, como uma tia ou um avô.",
+    "palavras": "tia avó avô pagador outro nome responsável pagamento"
+  },
+  "corrigir_pedido_livro": {
+    "pergunta": "Errei o pedido de um livro. Como corrigir ou desfazer?",
+    "dica": "Dá para mudar valor, data, pagamento e quem pagou. O livro só pode ser trocado, e o pedido desfeito, enquanto o livro não chegar.",
+    "palavras": "cancelar apagar excluir errado editar valor compra livro"
+  },
+  "aluno_fora_da_lista_livro": {
+    "pergunta": "Por que um aluno não aparece para solicitar o próximo livro?",
+    "dica": "A turma precisa chegar a 80% do livro. Confira se o livro tem o total de páginas e se as páginas de cada aula foram registradas. Quem está no último livro do curso não entra.",
+    "palavras": "não aparece falta sumiu lista 80% porcentagem andamento livro"
+  },
+  "total_paginas": {
+    "pergunta": "Como informar o total de páginas de um livro?",
+    "dica": "Sem esse número, o sistema não calcula quanto do livro a turma já fez, e os alunos não entram na Solicitação de Livro.",
+    "palavras": "quantidade páginas cadastrar andamento porcentagem livro"
   }
 }

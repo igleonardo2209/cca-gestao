@@ -536,7 +536,32 @@
   },
   "proximo_livro": {
     "pergunta": "¿Cómo solicitar el próximo libro de un alumno?",
-    "dica": "El alumno entra en la lista cuando la clase llega al 80% del libro. El libro ya viene elegido; informa valor, quién pagó, forma y fecha.",
-    "palavras": "comprar libro pago pedido material pix"
+    "dica": "El alumno entra en la lista cuando la clase llega al 80% del libro. El libro ya viene elegido; informa el valor, quién pagó, la forma y la fecha. También se puede pedir desde el panel y la ficha del alumno.",
+    "palavras": "comprar libro pago pedido material pix solicitud"
+  },
+  "trocar_livro_pedido": {
+    "pergunta": "El alumno hizo nivelación. ¿Cómo pedir un libro diferente al de la clase?",
+    "dica": "En la ventana del pedido, toca \"Próximo libro\" y elige otro del mismo idioma. La ventana avisa cuando sale de la secuencia de la clase.",
+    "palavras": "cambiar otro libro nivelación prueba nivel secuencia"
+  },
+  "pagou_outra_pessoa": {
+    "pergunta": "Quien pagó el libro no es un responsable registrado. ¿Qué hacer?",
+    "dica": "En \"Quién pagó\", elige la última opción y escribe el nombre. No hace falta registrar a la persona, como una tía o un abuelo.",
+    "palavras": "tía abuela abuelo pagador otro nombre responsable pago"
+  },
+  "corrigir_pedido_livro": {
+    "pergunta": "Me equivoqué en el pedido de un libro. ¿Cómo corregirlo o deshacerlo?",
+    "dica": "Se pueden cambiar el valor, la fecha, el pago y quién pagó. El libro solo se puede cambiar, y el pedido deshacer, mientras el libro no llegue.",
+    "palavras": "cancelar borrar eliminar equivocado editar valor compra libro"
+  },
+  "aluno_fora_da_lista_livro": {
+    "pergunta": "¿Por qué un alumno no aparece para solicitar el próximo libro?",
+    "dica": "La clase tiene que llegar al 80% del libro. Revisa que el libro tenga el total de páginas y que se hayan registrado las páginas de cada clase. Quien está en el último libro del curso no entra.",
+    "palavras": "no aparece falta lista 80% porcentaje avance libro"
+  },
+  "total_paginas": {
+    "pergunta": "¿Cómo informar el total de páginas de un libro?",
+    "dica": "Sin ese número, el sistema no calcula cuánto del libro hizo la clase, y los alumnos no entran en la Solicitud de Libro.",
+    "palavras": "cantidad páginas registrar avance porcentaje libro"
   }
 }

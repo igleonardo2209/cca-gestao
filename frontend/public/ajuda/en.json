@@ -536,7 +536,32 @@
   },
   "proximo_livro": {
     "pergunta": "How do I request a student's next book?",
-    "dica": "Students join the list when the class reaches 80% of the book. The book is already chosen; enter amount, who paid, method and date.",
-    "palavras": "buy book payment order material pix"
+    "dica": "Students join the list when the class reaches 80% of the book. The book is already chosen; enter the amount, who paid, the method and the date. You can also do it from the dashboard and the student's page.",
+    "palavras": "buy book payment order material pix request"
+  },
+  "trocar_livro_pedido": {
+    "pergunta": "The student took a placement test. How do I request a different book?",
+    "dica": "In the request window, open \"Next book\" and choose another one in the same language. The window tells you when it is outside the class sequence.",
+    "palavras": "change other book placement test level sequence"
+  },
+  "pagou_outra_pessoa": {
+    "pergunta": "Whoever paid for the book is not a registered guardian. What now?",
+    "dica": "Under \"Paid by\", choose the last option and type the name. There is no need to register the person, such as an aunt or a grandparent.",
+    "palavras": "aunt grandmother grandfather payer other name guardian payment"
+  },
+  "corrigir_pedido_livro": {
+    "pergunta": "I made a mistake in a book request. How do I fix or undo it?",
+    "dica": "You can change the amount, date, method and who paid. The book can only be changed, and the request undone, until the book arrives.",
+    "palavras": "cancel delete wrong edit amount purchase book"
+  },
+  "aluno_fora_da_lista_livro": {
+    "pergunta": "Why is a student not listed to request the next book?",
+    "dica": "The class must reach 80% of the book. Check that the book has its page count and that the pages of each lesson were recorded. Students in the last book of the course are not listed.",
+    "palavras": "not showing missing list 80% percentage progress book"
+  },
+  "total_paginas": {
+    "pergunta": "How do I set a book's page count?",
+    "dica": "Without this number, the system cannot tell how much of the book the class has done, and students do not join Book Request.",
+    "palavras": "number pages register progress percentage book"
   }
 }

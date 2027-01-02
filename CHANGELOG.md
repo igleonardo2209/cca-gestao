@@ -9,6 +9,7 @@
 - Depois disso, o aluno passa para "Livro solicitado". Dá para corrigir ou desfazer.
 - O pedido aparece também na folha "Solicitação de livros" do gerador, sem o pagamento.
 - Livro em uso sem o total de páginas aparece em um aviso na lista, porque a turma dele nunca chegaria a 80%.
+- Tutorial guiado com o assunto "Solicitação de Livro" e seis dúvidas frequentes sobre o pedido, a troca do livro, quem pagou, a correção e o total de páginas.
 - No link da equipe, todo livro tem 150 páginas, número provisório só para testar, e três turmas de teste já passaram de 80%.
 
 ## Publicado em 01/01/2027 (`c181147`)
