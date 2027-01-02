@@ -1174,6 +1174,70 @@
         }
       }
     },
+    "/api/proximo-livro/{id}" : {
+      "put" : {
+        "tags" : [ "proximolivro" ],
+        "description" : "Permissão matriculas:editar",
+        "operationId" : "ProximoLivroController.corrigir",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.api.ProximoLivroController.Pagamento"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Painel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "proximolivro" ],
+        "description" : "Permissão matriculas:editar",
+        "operationId" : "ProximoLivroController.desfazer",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Painel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/professores/{id}" : {
       "get" : {
         "tags" : [ "equipe" ],
@@ -4473,6 +4537,52 @@
         }
       }
     },
+    "/api/proximo-livro" : {
+      "get" : {
+        "tags" : [ "proximolivro" ],
+        "description" : "Permissão matriculas:editar",
+        "operationId" : "ProximoLivroController.painel",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Painel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "proximolivro" ],
+        "description" : "Permissão matriculas:editar",
+        "operationId" : "ProximoLivroController.solicitar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.api.ProximoLivroController.Pedido"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Painel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/professores" : {
       "get" : {
         "tags" : [ "equipe" ],
@@ -6370,6 +6480,37 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/br.com.cca.gestao.relatorios.aplicacao.Relatorios.Opcoes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/proximo-livro/aluno/{id}" : {
+      "get" : {
+        "tags" : [ "proximolivro" ],
+        "description" : "Permissão matriculas:editar",
+        "operationId" : "ProximoLivroController.doAluno",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Linha"
+                  }
                 }
               }
             }
@@ -9841,6 +9982,143 @@
           }
         },
         "required" : [ "feito", "veio" ]
+      },
+      "br.com.cca.gestao.proximolivro.api.ProximoLivroController.Pagamento" : {
+        "type" : "object",
+        "properties" : {
+          "valor" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pagador" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "forma" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "data" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "data", "forma", "pagador", "valor" ]
+      },
+      "br.com.cca.gestao.gerador.aplicacao.ComprasDeLivros.Compra" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "alunoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "livroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "valor" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pagador" : {
+            "type" : "string"
+          },
+          "forma" : {
+            "type" : "string"
+          },
+          "data" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Linha" : {
+        "type" : "object",
+        "properties" : {
+          "alunoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aluno" : {
+            "type" : "string"
+          },
+          "codigo" : {
+            "type" : "string"
+          },
+          "turmaId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "turma" : {
+            "type" : "string"
+          },
+          "emoji" : {
+            "type" : "string"
+          },
+          "percentual" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "livroAtual" : {
+            "type" : "string"
+          },
+          "livroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "livro" : {
+            "type" : "string"
+          },
+          "opcoes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Opcao"
+            }
+          },
+          "compra" : {
+            "$ref" : "#/components/schemas/br.com.cca.gestao.gerador.aplicacao.ComprasDeLivros.Compra"
+          }
+        }
+      },
+      "br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Opcao" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nome" : {
+            "type" : "string"
+          }
+        }
+      },
+      "br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Painel" : {
+        "type" : "object",
+        "properties" : {
+          "minimo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pedidos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Linha"
+            }
+          },
+          "semTotal" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.aplicacao.ProximosLivros.Opcao"
+            }
+          }
+        }
       },
       "br.com.cca.gestao.equipe.api.EquipeController.Dados" : {
         "type" : "object",
@@ -13811,6 +14089,23 @@
           },
           "valor" : { }
         }
+      },
+      "br.com.cca.gestao.proximolivro.api.ProximoLivroController.Pedido" : {
+        "type" : "object",
+        "properties" : {
+          "alunoId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "livroId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pagamento" : {
+            "$ref" : "#/components/schemas/br.com.cca.gestao.proximolivro.api.ProximoLivroController.Pagamento"
+          }
+        },
+        "required" : [ "alunoId", "livroId", "pagamento" ]
       },
       "br.com.cca.gestao.equipe.api.EquipeController.Ausencia" : {
         "type" : "object",

@@ -2,6 +2,14 @@
 
 ## Não publicado
 
+### Solicitação de Livro (D149)
+- Quando a turma chega a 80% do livro, os alunos dela entram na lista "Solicitação de Livro", em Materiais didáticos. Só a secretaria, a direção e o administrador veem.
+- O botão "Solicitar livro" fica na lista, na ficha do aluno e no dashboard. O livro já vem escolhido pela sequência; a pessoa informa o valor pago, quem pagou, a forma de pagamento e a data.
+- Depois disso, o aluno passa para "Livro solicitado". Dá para corrigir ou desfazer.
+- O pedido aparece também na folha "Solicitação de livros" do gerador, sem o pagamento.
+- Livro em uso sem o total de páginas aparece em um aviso na lista, porque a turma dele nunca chegaria a 80%.
+- No link da equipe, todo livro tem 150 páginas, número provisório só para testar, e três turmas de teste já passaram de 80%.
+
 ## Publicado em 01/01/2027 (`c181147`)
 
 ### Auditoria de segurança (D148)

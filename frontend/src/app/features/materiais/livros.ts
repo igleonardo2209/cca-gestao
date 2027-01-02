@@ -27,6 +27,11 @@ const avaliacao = (l: Livro) => l.ativo ?? l.rascunho;
   template: `
     <ng-container *transloco="let t">
       <cca-cabecalho-pagina [titulo]="t('modulos.materiais')" [descricao]="t('livros.descricao')">
+        @if (podeSolicitar) {
+          <a mat-stroked-button routerLink="solicitacao-de-livro">{{
+            t('proximo_livro.titulo')
+          }}</a>
+        }
         @if (podeEditar) {
           <a mat-flat-button routerLink="novo">{{ t('livros.novo') }}</a>
         }
@@ -112,6 +117,7 @@ export class Livros {
   private readonly servico = inject(LivrosService);
   private readonly t = inject(TranslocoService);
   protected readonly podeEditar = inject(SessaoService).pode('materiais:editar');
+  protected readonly podeSolicitar = inject(SessaoService).pode('matriculas:editar');
   protected readonly rotuloAcao = this.podeEditar ? 'livros.editar' : 'livros.ver';
   protected readonly situacao = situacao;
   protected readonly livros = resource({ loader: () => this.servico.listar() });

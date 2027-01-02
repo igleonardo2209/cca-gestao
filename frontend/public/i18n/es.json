@@ -292,7 +292,10 @@
     "documento_sem_horas": "Faltan las horas del curso: el alumno no tiene contrato y la colección del libro no está en ningún modelo de contrato. La dirección puede indicarlas al emitir.",
     "confirme_senha": "Para cambiar el cargo, confirme su contraseña.",
     "so_administrador": "Solo otro administrador puede cambiar el acceso de un administrador.",
-    "desconto_acima": "El descuento supera el límite de R$ {{limite}} por mes. Por encima de él, solo la dirección emite el contrato."
+    "desconto_acima": "El descuento supera el límite de R$ {{limite}} por mes. Por encima de él, solo la dirección emite el contrato.",
+    "livro_ja_solicitado": "Este alumno ya tiene este libro solicitado.",
+    "livro_pago": "Este libro ya fue pagado. Para cambiarlo, abre Materiales didácticos, Solicitud de Libro, y deshaz la solicitud.",
+    "livro_chegou": "El libro ya llegó o fue entregado. Borra las fechas en el Generador antes de deshacer."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -1476,7 +1479,8 @@
     "notificacoes": "Notificaciones y alertas",
     "comunicados": "Comunicados recientes",
     "solicitacoes": "Solicitudes",
-    "falhas": "Fallas del sistema"
+    "falhas": "Fallas del sistema",
+    "proximo_livro": "Alumnos que necesitan el próximo libro"
   },
   "anexos": {
     "titulo": "Adjuntos",
@@ -2449,7 +2453,12 @@
     "c_titularId": "Titular",
     "c_nivelNome": "Nombre del nivel",
     "c_finalizada": "Finalizada por quien pidió",
-    "c_descontoMaximo": "Límite de descuento"
+    "c_descontoMaximo": "Límite de descuento",
+    "c_valor": "Valor pagado, en centavos",
+    "c_pagador": "Quién pagó",
+    "c_forma": "Forma de pago",
+    "c_pedidoEm": "Fecha del pedido",
+    "c_pagamento": "Pago del libro"
   },
   "privacidade": {
     "backups_descricao": "Diaria y semanal, guardadas por 90 días.",
@@ -2642,6 +2651,7 @@
     "materiais_2": "Abre un libro para ver las unidades, los exámenes y cuánto vale cada criterio de nota.",
     "materiais_3": "En el perfil del libro también subes el PDF del libro, el de cada examen y el de su clave de respuestas, para que el equipo los vea e imprima.",
     "materiais_4": "Este botón registra un libro nuevo, con unidades y criterios de nota.",
+    "materiais_5": "Aquí está quien necesita el próximo libro: la clase llegó al 80% del actual. Registra el pago por aquí.",
     "materiais": "Libros y exámenes",
     "thematic_1": "Define los días de Thematic Class. Puedes elegir varias fechas y los grupos de cada una. El día aparece en el perfil del grupo.",
     "thematic_2": "Las próximas están aquí, y las realizadas justo abajo. Abre una para poner el tema y las unidades.",
@@ -3537,5 +3547,51 @@
     "formados": "Graduados",
     "formandas": "Por graduarse",
     "formadas": "Graduadas"
+  },
+  "proximo_livro": {
+    "titulo": "Solicitud de Libro",
+    "descricao": "Cuando la clase llega al {{n}}% del libro, sus alumnos entran en esta lista.",
+    "solicitar": "Solicitar libro",
+    "confirmar": "Confirmar solicitud",
+    "corrigir": "Corregir",
+    "corrigir_titulo": "Corregir solicitud",
+    "salvar": "Guardar corrección",
+    "livro": "Próximo libro",
+    "livro_comprado": "Libro comprado",
+    "escolher": "Elegir el libro",
+    "escolha_ajuda": "La colección actual terminó. Elige en qué libro continúa el alumno.",
+    "valor": "Valor pagado (R$)",
+    "valor_curto": "Valor pagado",
+    "pagador": "Quién pagó",
+    "outra": "Otra persona",
+    "nome_pagador": "Nombre de quien pagó",
+    "forma": "Forma de pago",
+    "forma_curta": "Pago",
+    "data": "Fecha del pedido",
+    "f_PIX": "Pix",
+    "f_DINHEIRO": "Efectivo",
+    "f_CREDITO": "Tarjeta de crédito",
+    "f_DEBITO": "Tarjeta de débito",
+    "f_BOLETO": "Boleto bancario",
+    "f_TRANSFERENCIA": "Transferencia",
+    "FALTA": "Necesitan solicitar",
+    "SOLICITADO": "Libro solicitado",
+    "falta_um": "Necesita solicitar",
+    "feito": "Libro actual hecho",
+    "fez": "{{n}}% de {{livro}} hecho",
+    "pago_por": "pagado por {{nome}}",
+    "pedido_em": "pedido el {{data}}",
+    "quantos": "Alumnos que necesitan solicitar: {{n}}",
+    "ver_lista": "Ver lista",
+    "vazio_FALTA": "Nadie necesita solicitar ahora. La lista se llena cuando una clase llega al {{n}}% del libro.",
+    "vazio_SOLICITADO": "Ningún libro solicitado todavía.",
+    "sem_total": "Libros sin el total de páginas",
+    "sem_total_ajuda": "Sin ese número, el sistema no sabe cuánto hizo la clase, y los alumnos no entran en la lista. Abre el libro para informarlo.",
+    "solicitado": "Libro solicitado.",
+    "corrigido": "Solicitud corregida.",
+    "desfazer": "Deshacer solicitud",
+    "desfazer_titulo": "¿Deshacer la solicitud?",
+    "desfazer_texto": "El pago de {{livro}} se borra, y {{aluno}} vuelve a quienes necesitan solicitar.",
+    "desfeito": "Solicitud deshecha."
   }
 }

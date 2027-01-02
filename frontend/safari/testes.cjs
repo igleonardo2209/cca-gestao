@@ -1570,3 +1570,26 @@ T['formandos: filtro em alunos e em turmas'] = async (f) => {
   await f.escolher('Situação', 'Formadas');
   await f.achar('texto', 'Resultados: 0');
 };
+
+T['próximo livro: solicitar e ver como solicitado'] = async (f) => {
+  await f.entrar('Secretaria');
+  // A turma 1 passa de 80% do livro.
+  await f.d.executeScript(`
+    const b=JSON.parse(localStorage.CCA_API_SIMULADA),t=b.turmas.find(t=>t.id===1);
+    b.livros.find(l=>l.id===t.livroId).paginas=100;
+    b.aulas.filter(a=>a.turmaId===1&&a.ciclo===t.ciclo).forEach((a,n)=>a.paginas=n?null:{de:1,ate:90});
+    localStorage.CCA_API_SIMULADA=JSON.stringify(b)`);
+  await f.ir('/materiais/solicitacao-de-livro');
+  await f.ok('proximo livro');
+  await f.foto('proximo-livro');
+  await f.tocar('botao', /^Solicitar livro/);
+  await f.escrever('Valor pago (R$)', '189,90');
+  await f.escolher('Forma de pagamento', 'Pix');
+  await f.ok('pedido do livro');
+  await f.foto('proximo-livro-janela');
+  await f.tocar('botao', 'Confirmar solicitação');
+  await f.achar('texto', 'Livro solicitado.');
+  await f.tocar('botao', /^1\s*Livro solicitado/);
+  await f.achar('texto', 'R$ 189,90');
+  await f.ok('livro solicitado');
+};

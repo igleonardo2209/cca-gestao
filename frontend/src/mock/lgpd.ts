@@ -353,10 +353,18 @@ function exportar(b: Banco, tipo: TipoTitular, id: number): SecaoExportada[] {
   );
   incluir(
     'pedidos_livros',
-    ['livro', 'chegada', 'entrega'],
+    ['livro', 'chegada', 'entrega', 'valor', 'pagador', 'forma', 'pedidoEm'],
     b.pedidosLivros
       .filter((p) => p.alunoId === id)
-      .map((p) => [b.livros.find((l) => l.id === p.livroId)!.nome, p.chegada, p.entrega]),
+      .map((p) => [
+        b.livros.find((l) => l.id === p.livroId)!.nome,
+        p.chegada,
+        p.entrega,
+        p.pagamento ? p.pagamento.valor / 100 : '',
+        p.pagamento?.pagador ?? '',
+        p.pagamento?.forma ?? '',
+        p.pagamento?.data ?? '',
+      ]),
   );
   incluir(
     'champions',
@@ -495,6 +503,8 @@ function anonimizar(b: Banco, tipo: 'alunos' | 'responsaveis', id: number): void
       }
     limpar('alunos', id);
   }
+  for (const p of b.pedidosLivros)
+    if (p.pagamento && nomes.has(p.pagamento.pagador)) p.pagamento.pagador = ANONIMO;
   // O nome também fica na linha do tempo das turmas e da equipe.
   for (const m of [...b.turmas, ...b.equipe, ...b.alunos].flatMap((x) => x.movimentos))
     for (const [k, v] of Object.entries(m.dados)) if (nomes.has(v)) m.dados[k] = ANONIMO;

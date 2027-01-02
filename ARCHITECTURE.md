@@ -63,7 +63,7 @@ site/                     site de divulgação, independente do sistema (D82); n
 
 Módulos do backend: `acesso`, `equipe`, `alunos`, `catalogo` (idiomas, níveis e materiais), `turmas`, `frequencia`, `avaliacoes`, `anoletivo`,
 `planejamento`, `calendario`, `comunicados`, `notificacoes`, `documentos`, `relatorios`, `configuracao`, `arquivos`, `lgpd`, `auditoria`.
-Entraram na validação, e o servidor também precisa deles: `matriculas`, `reposicoes`, `clube`, `thematic`, `paineis`, `champions` e `gerador`.
+Entraram na validação, e o servidor também precisa deles: `matriculas`, `reposicoes`, `clube`, `thematic`, `paineis`, `champions`, `gerador` e `proximolivro`.
 
 Entrou nas fases 7 e 8: `monitoramento`, com as falhas do sistema para o Administrador (D129). As contas pesadas do dashboard ficam na memória do servidor e são descartadas a cada gravação (D130). Isso vale para um servidor só.
 

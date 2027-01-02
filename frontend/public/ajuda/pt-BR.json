@@ -533,5 +533,10 @@
     "pergunta": "Como volto para a página anterior?",
     "dica": "É a seta acima do título, em todas as páginas.",
     "palavras": "voltar retornar anterior seta sair da tela"
+  },
+  "proximo_livro": {
+    "pergunta": "Como solicitar o próximo livro de um aluno?",
+    "dica": "O aluno entra na lista quando a turma chega a 80% do livro. O livro já vem escolhido; informe valor, quem pagou, forma e data.",
+    "palavras": "comprar livro pagamento pedido material pix"
   }
 }

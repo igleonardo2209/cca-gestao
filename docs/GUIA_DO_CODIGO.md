@@ -102,6 +102,7 @@ Pasta em `src/app/features/` e onde ficam as regras em `src/mock/`.
 | Relatórios | `relatorios` | `relatorios.ts`. No servidor, `TipoDeRelatorio` diz o que cada um exige, `Consulta` aplica os filtros e as classes `Sobre…` montam as tabelas. As contas vêm dos outros módulos (`NotasNosRelatorios`, `AulasNosRelatorios`, `Riscos`) |
 | Declarações, certificado e histórico | `documentos` | `documentos.ts`. No servidor, `Redator` reúne o que cada documento atesta e `Documentos` numera e guarda |
 | Gerador de documentos | `gerador` (uma folha por arquivo em `folhas/`) | `gerador.ts`. No servidor, `gerador`: `Gerador` monta o painel e cuida de materiais e pedidos de livro |
+| Solicitação de Livro, em Materiais didáticos | `proximo-livro` (lista, janela do pedido, bloco da ficha e cartão do dashboard) | `proximo-livro.ts`. No servidor, `proximolivro` junta andamento, catálogo e pedidos; o pedido pago mora em `gerador` |
 | Critérios do Espacio Joven | `materiais` | `PROVAS_ESPACIO` e `espacio` em `dados.ts`; a troca dos valores antigos, em `criterios-espanhol.ts` |
 | Solicitações | `solicitacoes` (`modelos.ts` tem as regras, `campainha.ts` quando toca, `som.ts` o som, `cartao-solicitacoes.ts` o cartão) | `solicitacoes.ts`. No servidor, `solicitacoes`: `Solicitacao` diz quem vê e quem atende, e `Solicitacoes` confere o pedido e avisa |
 | Páginas do livro em PDF | `gerador/paginas-do-livro.ts`, `gerador/paginas.ts` (regras), `gerador/montar-pdf.ts` (o PDF que se imprime), `materiais/provas-do-livro.ts` (as provas e os gabaritos no perfil), `gerador/ver-pdf.ts` e `gerador/janela-pdf.ts` (ver na tela) e `materiais/pdf-do-livro.ts` (envio) | `livros.ts` e `pdf-dos-livros.ts`. No servidor, `catalogo/PdfsDosLivros` guarda e abre, e `arquivos/Pdfs` recebe em pedaços |
@@ -142,6 +143,7 @@ Dentro de cada módulo: `modelos.ts` tem os tipos, `*.service.ts` as chamadas, e
 | Critérios da Thematic Class e a soma no boletim | `features/thematic/modelos.ts`; `thematic.ts`, `levarAoBoletim` | D80 |
 | Maior desconto que a secretaria pode dar | `matriculas.ts`, `dentroDoLimite`; no servidor, `RedatorDeContratos` | D148 |
 | Quem mexe na conta de um administrador e o que pede a senha | `usuarios.ts`; no servidor, `acesso/aplicacao/Usuarios` | D148 |
+| Quem precisa do próximo livro e o que o pedido guarda | `proximo-livro.ts`; no servidor, `proximolivro/aplicacao/ProximosLivros` e `gerador/aplicacao/ComprasDeLivros` | D149 |
 | Livros e critérios que já vêm cadastrados | `dados.ts`, `livrosIniciais` | D61, D63, D69 |
 | As 46 turmas e seus professores | `turmas-escola.ts` | D71 |
 

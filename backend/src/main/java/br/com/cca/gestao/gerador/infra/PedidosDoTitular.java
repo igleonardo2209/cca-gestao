@@ -25,9 +25,9 @@ class PedidosDoTitular implements DadosPessoais {
     return List.of(
         secoes.ler(
             "pedidos_livros",
-            "livro chegada entrega",
+            "livro chegada entrega valor pagador forma pedidoEm",
             """
-            SELECT l.nome, p.chegada, p.entrega
+            SELECT l.nome, p.chegada, p.entrega, p.valor / 100.0, p.pagador, p.forma, p.pedido_em
             FROM pedido_livro p JOIN livro l ON l.id = p.livro_id
             WHERE p.aluno_id = :id ORDER BY p.id
             """,
@@ -36,7 +36,14 @@ class PedidosDoTitular implements DadosPessoais {
 
   @Override
   public void apagar(Anonimizacao a) {
-    if (a.alunoId() == null) return;
-    banco.sql("DELETE FROM pedido_livro WHERE aluno_id = ?").param(a.alunoId()).update();
+    if (a.alunoId() != null)
+      banco.sql("DELETE FROM pedido_livro WHERE aluno_id = ?").param(a.alunoId()).update();
+    // Quem pagou pode ser o responsável de um aluno que continua.
+    if (!a.nomes().isEmpty())
+      banco
+          .sql("UPDATE pedido_livro SET pagador = :anonimo WHERE pagador IN (:nomes)")
+          .param("anonimo", Anonimizacao.ANONIMO)
+          .param("nomes", a.nomes())
+          .update();
   }
 }

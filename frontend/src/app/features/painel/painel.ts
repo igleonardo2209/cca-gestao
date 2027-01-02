@@ -41,6 +41,7 @@ import { ProximaAula } from '../frequencia/proxima-aula';
 import { PendenciasDePlano } from '../planejamento/pendencias';
 import { SeloTurma } from '../planejamento/selo-turma';
 import { CartaoSolicitacoes } from '../solicitacoes/cartao-solicitacoes';
+import { CartaoProximoLivro } from '../proximo-livro/cartao-proximo-livro';
 import { CartaoGrafico } from './cartao-grafico';
 import { escolhidos } from './catalogo';
 import { ListaAniversariantes } from './lista-aniversariantes';
@@ -70,6 +71,7 @@ import { saudacao } from './saudacao';
     CabecalhoPagina,
     CartaoFalhas,
     CartaoGrafico,
+    CartaoProximoLivro,
     CartaoSolicitacoes,
     DataLocalPipe,
     Estado,

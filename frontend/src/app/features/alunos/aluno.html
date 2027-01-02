@@ -83,6 +83,10 @@
 
     <cca-lista-risco titulo="riscos.atencao" [alunoId]="a.id" />
 
+    @if (podeLivros && !a.anonimizado) {
+      <cca-livros-do-aluno [alunoId]="a.id" />
+    }
+
     @if (podeMatriculas) {
       <cca-contratos-aluno [alunoId]="a.id" [podeNovo]="a.situacao === 'ATIVO' && !a.anonimizado" />
     }

@@ -292,7 +292,10 @@
     "documento_sem_horas": "Course hours are missing: the student has no contract and the book collection is not in any contract template. The director can enter them when issuing.",
     "confirme_senha": "To change the role, confirm your password.",
     "so_administrador": "Only another administrator can change an administrator's access.",
-    "desconto_acima": "The discount is above the limit of R$ {{limite}} per month. Above it, only management can issue the contract."
+    "desconto_acima": "The discount is above the limit of R$ {{limite}} per month. Above it, only management can issue the contract.",
+    "livro_ja_solicitado": "This book was already requested for this student.",
+    "livro_pago": "This book is already paid. To change it, open Course materials, Book Request, and undo the request.",
+    "livro_chegou": "The book already arrived or was handed over. Clear the dates in the Generator before undoing."
   },
   "tabela": {
     "buscar": "Search",
@@ -1476,7 +1479,8 @@
     "notificacoes": "Notifications and alerts",
     "comunicados": "Recent announcements",
     "solicitacoes": "Requests",
-    "falhas": "System failures"
+    "falhas": "System failures",
+    "proximo_livro": "Students who need the next book"
   },
   "anexos": {
     "titulo": "Attachments",
@@ -2449,7 +2453,12 @@
     "c_titularId": "Lead teacher",
     "c_nivelNome": "Level name",
     "c_finalizada": "Closed by requester",
-    "c_descontoMaximo": "Discount limit"
+    "c_descontoMaximo": "Discount limit",
+    "c_valor": "Amount paid, in cents",
+    "c_pagador": "Paid by",
+    "c_forma": "Payment method",
+    "c_pedidoEm": "Request date",
+    "c_pagamento": "Book payment"
   },
   "privacidade": {
     "backups_descricao": "Daily and weekly, kept for 90 days.",
@@ -2642,6 +2651,7 @@
     "materiais_2": "Open a book to see its units, tests and how much each grading criterion is worth.",
     "materiais_3": "In the book profile you can also upload the PDF of the book, of each test and of its answer key, for the staff to view and print.",
     "materiais_4": "This button adds a new book, with units and grading criteria.",
+    "materiais_5": "Here are the students who need the next book: their class reached 80% of the current one. Record the payment here.",
     "materiais": "Books and tests",
     "thematic_1": "Set the Thematic Class days. You can pick several dates and the classes for each one. The day shows in the class profile.",
     "thematic_2": "Upcoming ones are here, and past ones just below. Open one to add the topic and the units.",
@@ -3537,5 +3547,51 @@
     "formados": "Graduated",
     "formandas": "Graduating",
     "formadas": "Graduated"
+  },
+  "proximo_livro": {
+    "titulo": "Book Request",
+    "descricao": "When a class reaches {{n}}% of its book, its students join this list.",
+    "solicitar": "Request book",
+    "confirmar": "Confirm request",
+    "corrigir": "Edit",
+    "corrigir_titulo": "Edit request",
+    "salvar": "Save changes",
+    "livro": "Next book",
+    "livro_comprado": "Book purchased",
+    "escolher": "Choose the book",
+    "escolha_ajuda": "The current series is over. Choose the book the student continues with.",
+    "valor": "Amount paid (R$)",
+    "valor_curto": "Amount paid",
+    "pagador": "Paid by",
+    "outra": "Someone else",
+    "nome_pagador": "Name of who paid",
+    "forma": "Payment method",
+    "forma_curta": "Payment",
+    "data": "Request date",
+    "f_PIX": "Pix",
+    "f_DINHEIRO": "Cash",
+    "f_CREDITO": "Credit card",
+    "f_DEBITO": "Debit card",
+    "f_BOLETO": "Bank slip",
+    "f_TRANSFERENCIA": "Bank transfer",
+    "FALTA": "Need to request",
+    "SOLICITADO": "Book requested",
+    "falta_um": "Needs to request",
+    "feito": "Current book done",
+    "fez": "{{n}}% of {{livro}} done",
+    "pago_por": "paid by {{nome}}",
+    "pedido_em": "requested on {{data}}",
+    "quantos": "Students who need to request: {{n}}",
+    "ver_lista": "View list",
+    "vazio_FALTA": "No one needs to request right now. The list fills when a class reaches {{n}}% of its book.",
+    "vazio_SOLICITADO": "No books requested yet.",
+    "sem_total": "Books without a page count",
+    "sem_total_ajuda": "Without this number, the system cannot tell how much the class has done, and students do not join the list. Open the book to add it.",
+    "solicitado": "Book requested.",
+    "corrigido": "Request updated.",
+    "desfazer": "Undo request",
+    "desfazer_titulo": "Undo the request?",
+    "desfazer_texto": "The payment for {{livro}} is deleted, and {{aluno}} goes back to those who need to request.",
+    "desfeito": "Request undone."
   }
 }

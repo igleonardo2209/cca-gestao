@@ -80,6 +80,11 @@ public class Andamentos {
       Previsao previsao,
       boolean podeMudarMeta) {}
 
+  /**
+   * @param percentual {@code null} sem o total de páginas do livro
+   */
+  public record NoLivro(TurmaEmAula turma, Double percentual) {}
+
   private final TurmasEmAula turmas;
   private final Turmas cadastro;
   private final AulasDadas aulas;
@@ -104,6 +109,20 @@ public class Andamentos {
         .filter(TurmaEmAula::ativa)
         .map(t -> resumo(t, noLivro(t, porTurma.getOrDefault(t.id(), List.of())), nomes))
         .sorted(Comparator.comparing(Resumo::nome, Collator.getInstance(Locale.of("pt", "BR"))))
+        .toList();
+  }
+
+  /** Todas as ativas, para quem já conferiu a permissão. */
+  @Transactional(readOnly = true)
+  public List<NoLivro> ativas() {
+    Map<Long, List<ComPaginas>> porTurma =
+        aulas.comPaginas(null).stream().collect(Collectors.groupingBy(ComPaginas::turmaId));
+    return turmas.todas().stream()
+        .filter(TurmaEmAula::ativa)
+        .map(t -> {
+          List<ComPaginas> suas = noLivro(t, porTurma.getOrDefault(t.id(), List.of()));
+          return new NoLivro(t, resumo(t, suas, Map.of()).percentual());
+        })
         .toList();
   }
 

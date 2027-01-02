@@ -157,6 +157,10 @@ describe('solicitações', () => {
     migrar(b);
     expect(b).toMatchObject({ versao: VERSAO_BANCO, solicitacoes: [] });
     for (const r of Object.values(b.cargos)) expect(r.permissoes).toContain('solicitacoes:ver');
-    expect(b.usuarios[0].painel.itens.map((i) => i.id)).toEqual(['solicitacoes', 'ativos']);
+    expect(b.usuarios[0].painel.itens.map((i) => i.id)).toEqual([
+      'proximo_livro',
+      'solicitacoes',
+      'ativos',
+    ]);
   });
 });

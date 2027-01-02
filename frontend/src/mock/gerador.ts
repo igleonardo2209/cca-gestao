@@ -8,6 +8,7 @@ import {
   PainelGerador,
 } from '../app/features/gerador/modelos';
 import { dataValida } from '../app/shared/formatos';
+import type { Pagamento } from '../app/features/proximo-livro/modelos';
 import { proximoId } from './acessos';
 import type { Banco, UsuarioSimulado } from './dados';
 import { permissoesDe } from './dados';
@@ -22,7 +23,8 @@ interface Autoria {
   em: string;
 }
 export type MaterialGravado = DadosMaterial & Autoria;
-export type PedidoLivroGravado = DadosPedidoLivro & Autoria;
+/** O pagamento entra pela lista de próximo livro; a folha do gerador não mostra. */
+export type PedidoLivroGravado = DadosPedidoLivro & Autoria & { pagamento: Pagamento | null };
 
 const MAX_PROFESSOR = 40;
 /** Assunto interno da equipe não vai para o calendário que a escola entrega. */
@@ -127,6 +129,13 @@ function conferirPedido(b: Banco, d: DadosPedidoLivro, u: UsuarioSimulado): Dado
   return { alunoId, livroId, chegada, entrega };
 }
 
+/** Livro pago não sai da folha, não passa para outro aluno nem vira outro livro. */
+function conferirPago(p: PedidoLivroGravado, novos: object | null): void {
+  const n = novos as DadosPedidoLivro | null;
+  if (p.pagamento && (n?.alunoId !== p.alunoId || n.livroId !== p.livroId))
+    throw new Falha(409, 'livro_pago');
+}
+
 /** Devolve `undefined` quando a chamada não é deste módulo. */
 export function rotasGerador(
   b: Banco,
@@ -152,6 +161,7 @@ export function rotasGerador(
   if (metodo === 'POST' && !r[2]) {
     lista.push({
       ...dados(),
+      ...(parte === 'pedidosLivros' && { pagamento: null }),
       id: proximoId(lista),
       autorId: u.colaboradorId,
       por: u.nome,
@@ -164,11 +174,10 @@ export function rotasGerador(
   );
   if (!alcancado) throw new Falha(404, 'nao_encontrado');
   if (!alcancado.podeMudar) throw new Falha(403, 'sem_permissao');
-  if (metodo === 'PUT')
-    Object.assign(
-      lista.find((x) => x.id === alcancado.id)!,
-      dados(),
-    );
+  const gravado = lista.find((x) => x.id === alcancado.id)!;
+  const novos = metodo === 'PUT' ? dados() : null;
+  if (parte === 'pedidosLivros') conferirPago(gravado as PedidoLivroGravado, novos);
+  if (novos) Object.assign(gravado, novos);
   else if (metodo === 'DELETE')
     lista.splice(
       lista.findIndex((x) => x.id === alcancado.id),

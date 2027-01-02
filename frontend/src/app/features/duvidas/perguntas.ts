@@ -408,6 +408,18 @@ export const PERGUNTAS: Pergunta[] = [
     caminho: ['modulos.matriculas', '#contrato', 'matriculas.cancelar'],
   },
   {
+    id: 'proximo_livro',
+    grupo: 'materiais',
+    rota: '/materiais/solicitacao-de-livro',
+    permissao: 'matriculas:editar',
+    caminho: [
+      'modulos.materiais',
+      'proximo_livro.titulo',
+      'proximo_livro.solicitar',
+      'proximo_livro.confirmar',
+    ],
+  },
+  {
     id: 'rematricula',
     grupo: 'matriculas',
     rota: '/matriculas',

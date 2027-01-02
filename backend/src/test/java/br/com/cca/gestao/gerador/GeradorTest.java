@@ -214,6 +214,11 @@ class GeradorTest extends ComTurma {
     Cliente d = como(Cargo.DIRECAO);
     d.pedir("POST", ROTA + "/livros", pedido(ana, 2, "2027-02-10", ""));
     d.pedir("POST", ROTA + "/livros", pedido(beto, 2, "", ""));
+    // Quem pagou o livro do Beto foi a Ana.
+    dono.sql(
+            "UPDATE pedido_livro SET valor = 18990, pagador = 'Ana Fictícia', forma = 'PIX',"
+                + " pedido_em = current_date")
+        .update();
     Resposta e = d.pedir("POST", "/api/lgpd/exportacao", Map.of("tipo", "alunos", "id", ana));
     JsonNode s =
         e.corpo()
@@ -222,7 +227,7 @@ class GeradorTest extends ComTurma {
             .findFirst()
             .orElseThrow();
     assertThat(s.path("linhas")).hasSize(1);
-    assertThat(s.path("linhas").path(0).toString()).contains("2027-02-10");
+    assertThat(s.path("linhas").path(0).toString()).contains("2027-02-10", "189.9", "PIX");
 
     dono.sql("UPDATE vinculo SET fim = current_date, saida = 'RETIRADA' WHERE aluno_id = " + ana)
         .update();
@@ -234,6 +239,7 @@ class GeradorTest extends ComTurma {
             Map.of("tipo", "alunos", "id", ana, "senha", SENHA, "palavra", "ANONIMIZAR"));
     assertThat(r.status()).as("" + r.corpo()).isEqualTo(200);
     assertThat(contar("pedido_livro")).isEqualTo(1);
+    assertThat(contar("pedido_livro WHERE pagador LIKE 'Ana%'")).isZero();
     assertThat(d.pedir("POST", ROTA + "/livros", pedido(ana, 2, "", "")).codigo())
         .isEqualTo("dados_invalidos");
   }

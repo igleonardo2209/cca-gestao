@@ -533,5 +533,10 @@
     "pergunta": "¿Cómo vuelvo a la página anterior?",
     "dica": "Es la flecha encima del título, en todas las páginas.",
     "palavras": "volver regresar anterior flecha salir de la pantalla"
+  },
+  "proximo_livro": {
+    "pergunta": "¿Cómo solicitar el próximo libro de un alumno?",
+    "dica": "El alumno entra en la lista cuando la clase llega al 80% del libro. El libro ya viene elegido; informa valor, quién pagó, forma y fecha.",
+    "palavras": "comprar libro pago pedido material pix"
   }
 }

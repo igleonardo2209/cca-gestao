@@ -533,5 +533,10 @@
     "pergunta": "How do I go back to the previous page?",
     "dica": "It is the arrow above the title, on every page.",
     "palavras": "back return previous arrow leave screen"
+  },
+  "proximo_livro": {
+    "pergunta": "How do I request a student's next book?",
+    "dica": "Students join the list when the class reaches 80% of the book. The book is already chosen; enter amount, who paid, method and date.",
+    "palavras": "buy book payment order material pix"
   }
 }

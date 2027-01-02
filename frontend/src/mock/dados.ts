@@ -60,7 +60,7 @@ import { pessoasIniciais } from './pessoas-iniciais';
 import type { TurmaGravada } from './turmas';
 import { PAISES, turmasIniciais } from './turmas-iniciais';
 import { soDaEscola } from './sem-exemplos';
-import { comTurmasDeTeste, thematicsDeTeste } from './turmas-de-teste';
+import { comTurmasDeTeste, paginasDeTeste, thematicsDeTeste } from './turmas-de-teste';
 import {
   Avaliacao,
   Criterio,
@@ -185,7 +185,7 @@ export interface Banco {
   rematriculas: PeriodoRematricula[];
 }
 
-export const VERSAO_BANCO = 42;
+export const VERSAO_BANCO = 43;
 const SENHA = 'demo-cca-2027';
 export const usuario = (
   colaboradorId: number,
@@ -377,8 +377,19 @@ export function migrar(b: Banco): Banco | null {
   if (b.versao < 41)
     b.resolucoes ??= b.falhas.flatMap((f) => (f.resolvida ? [f.resolvida.em] : []));
   if (b.versao < 42) comNivelInfantil(b);
+  if (b.versao < 43) comProximoLivro(b);
   b.versao = VERSAO_BANCO;
   return b;
+}
+function comProximoLivro(b: Banco): void {
+  for (const p of b.pedidosLivros) p.pagamento ??= null;
+  for (const u of b.usuarios)
+    if (
+      u.painel &&
+      permissoesDe(b, u)['matriculas:editar'] &&
+      !u.painel.itens.some((i) => i.id === 'proximo_livro')
+    )
+      u.painel.itens.unshift({ id: 'proximo_livro', tamanho: 'G' });
 }
 /** Só preenche o que estava em branco: nível já escolhido pela pessoa fica como está. */
 function comNivelInfantil(b: Banco): void {
@@ -717,7 +728,8 @@ export const bancoDeExemplos = (): Banco => {
 /** Só as turmas e os professores da escola, sem nada inventado. */
 export const bancoDaEscola = (): Banco => soDaEscola(bancoDeExemplos(), bancoDeExemplos());
 /** O que o link de teste abre: o da escola e uma turma de teste por livro. */
-export const bancoInicial = (): Banco => thematicsDeTeste(comTurmasDeTeste(bancoDaEscola()));
+export const bancoInicial = (): Banco =>
+  paginasDeTeste(thematicsDeTeste(comTurmasDeTeste(bancoDaEscola())));
 
 const ANOTACOES = ['anotacoes:ver', 'anotacoes:escrever'];
 const CONSULTA_ACADEMICA = ['alunos', 'turmas', 'horarios', 'frequencia', 'avaliacoes'];

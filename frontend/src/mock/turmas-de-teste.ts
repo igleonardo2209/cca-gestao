@@ -1,5 +1,5 @@
 import type { Livro } from '../app/features/materiais/modelos';
-import { criteriosNaProva } from '../app/features/materiais/modelos';
+import { criteriosNaProva, LIVRO_A_DEFINIR } from '../app/features/materiais/modelos';
 import type { EntregaEnviada } from '../app/features/frequencia/tarefas';
 import { ehThematic, nomeNaNota } from '../app/features/thematic/modelos';
 import type { Horario } from '../app/shared/modelos-pessoa';
@@ -386,4 +386,28 @@ function emQuatro(total: number): number[] {
   const centavos = Math.round(total * 100);
   const base = Math.floor(centavos / 4);
   return [0, 1, 2, 3].map((i) => (base + (i < centavos % 4 ? 1 : 0)) / 100);
+}
+
+/** Número provisório, pedido pela escola só para testar. O real ela ainda vai informar. */
+const PAGINAS_DE_TESTE = 150;
+/** De 16 a 18 aulas até hoje: com 8 páginas, sempre mais de 80% do livro. */
+const POR_AULA = 8;
+
+/**
+ * Dá um total de páginas aos livros que não têm, e leva as turmas de teste com todas as notas até
+ * perto do fim. Aula que a equipe já mudou fica como está.
+ */
+export function paginasDeTeste(b: Banco): Banco {
+  for (const l of b.livros) if (l.nome !== LIVRO_A_DEFINIR) l.paginas ??= PAGINAS_DE_TESTE;
+  for (const nome of COMPLETAS) {
+    const t = b.turmas.find((x) => x.nome === `Teste ${nome}` && x.emoji === EMOJI);
+    const aulas = b.aulas.filter((a) => a.turmaId === t?.id && a.ciclo === 1);
+    aulas
+      .sort((x, y) => x.data.localeCompare(y.data))
+      .forEach((a, n) => {
+        if (a.paginas?.de === n * 3 + 1)
+          a.paginas = { de: n * POR_AULA + 1, ate: (n + 1) * POR_AULA };
+      });
+  }
+  return b;
 }

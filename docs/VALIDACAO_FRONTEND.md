@@ -120,4 +120,5 @@ Ao terminar: ajustes pedidos, contrato da API (OpenAPI) e aprovação da escola.
 | Turmas em cartões também em Avaliações e notas e em Frequência | O mesmo cartão, com a média da turma ou a frequência no rodapé | D55 |
 | No cartão da turma, mostrar onde ela está no livro, não a quantidade de alunos | Barra com as páginas feitas do livro | D53 |
 | Auditoria de segurança, com três mudanças de uso | Bloqueio de 15 minutos, confirmação com a própria senha e limite de desconto | D148 |
+| Lista de quem precisa do próximo livro a partir de 80%, com o pagamento | "Solicitação de Livro", em Materiais didáticos, na ficha do aluno e no dashboard; só secretaria, direção e administrador | D149 |
 | Manual para os funcionários | Um PDF por cargo, com telas numeradas e o caminho de cada tarefa | D147 |

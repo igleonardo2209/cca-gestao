@@ -2,8 +2,12 @@ package br.com.cca.gestao.gerador.dominio;
 
 import br.com.cca.gestao.compartilhado.auditoria.Auditavel;
 import br.com.cca.gestao.compartilhado.auditoria.ForaDaAuditoria;
+import br.com.cca.gestao.compartilhado.auditoria.Sigiloso;
 import br.com.cca.gestao.compartilhado.erro.Falha;
+import br.com.cca.gestao.compartilhado.valor.Datas;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -11,6 +15,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Arrays;
 
 /** O livro encomendado para um aluno, da chegada à entrega. */
 @Entity
@@ -25,6 +30,41 @@ public class PedidoDeLivro implements Auditavel {
     }
   }
 
+  public enum Forma {
+    PIX,
+    DINHEIRO,
+    CREDITO,
+    DEBITO,
+    BOLETO,
+    TRANSFERENCIA;
+
+    public static boolean existe(String nome) {
+      return Arrays.stream(values()).anyMatch(f -> f.name().equals(nome));
+    }
+  }
+
+  /**
+   * @param valor em centavos; zero é livro dado pela escola
+   * @param data em que o livro foi pedido
+   */
+  public record Pagamento(int valor, String pagador, Forma forma, LocalDate data) {
+    /** Dez mil reais: acima disso é erro de digitação. */
+    private static final int MAIOR = 1_000_000;
+
+    private static final int MAIOR_NOME = 120;
+
+    public Pagamento {
+      Falha.exigir(valor >= 0 && valor <= MAIOR);
+      Falha.exigir(!pagador.isEmpty() && pagador.length() <= MAIOR_NOME);
+      Falha.exigir(!data.isAfter(Datas.hoje()));
+    }
+
+    @Override
+    public String toString() {
+      return "Pagamento[…]";
+    }
+  }
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -33,6 +73,16 @@ public class PedidoDeLivro implements Auditavel {
   private long livroId;
   private LocalDate chegada;
   private LocalDate entrega;
+
+  // Os quatro andam juntos; vazios no pedido que só está na folha do gerador.
+  private Integer valor;
+
+  @Sigiloso private String pagador;
+
+  @Enumerated(EnumType.STRING)
+  private Forma forma;
+
+  private LocalDate pedidoEm;
 
   @ForaDaAuditoria("a auditoria já diz quem")
   private long autorId;
@@ -56,11 +106,26 @@ public class PedidoDeLivro implements Auditavel {
     this.em = em;
   }
 
+  /** Livro pago não passa para outro aluno nem vira outro livro. */
   public final void mudar(Dados d) {
+    if (pedidoEm != null && (d.alunoId != alunoId || d.livroId != livroId))
+      throw new Falha(409, "livro_pago");
     alunoId = d.alunoId;
     livroId = d.livroId;
     chegada = d.chegada;
     entrega = d.entrega;
+  }
+
+  public void pagar(Pagamento p) {
+    valor = p.valor;
+    pagador = p.pagador;
+    forma = p.forma;
+    pedidoEm = p.data;
+  }
+
+  /** {@code null} enquanto não foi pago. */
+  public Pagamento pagamento() {
+    return pedidoEm == null ? null : new Pagamento(valor, pagador, forma, pedidoEm);
   }
 
   public Long id() {

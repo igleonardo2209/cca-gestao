@@ -91,6 +91,13 @@ export const routes: Routes = [
       },
       { path: 'conta', loadComponent: () => import('./features/conta/conta').then((m) => m.Conta) },
       {
+        // Antes de `materiais`, que pede outra permissão.
+        path: 'materiais/solicitacao-de-livro',
+        canActivate: [exigePermissao('matriculas:editar')],
+        loadComponent: () =>
+          import('./features/proximo-livro/proximo-livro').then((m) => m.ProximoLivro),
+      },
+      {
         path: 'materiais',
         canActivate: [exigePermissao('materiais:ver')],
         children: [

@@ -161,6 +161,11 @@ const ASSUNTOS: Regra[] = [
         alvo: ['main a[href$="/materiais/novo"]'],
         permissao: 'materiais:editar',
       },
+      {
+        rota: '/materiais',
+        alvo: ['main a[href$="/materiais/solicitacao-de-livro"]'],
+        permissao: 'matriculas:editar',
+      },
     ],
   },
   {

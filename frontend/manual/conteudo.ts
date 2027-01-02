@@ -187,6 +187,22 @@ const INICIO_GERAL: Tela = {
   ],
 };
 
+/** A turma 1 passa de 80% do livro. */
+async function turmaNoFimDoLivro(page: Page) {
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage['CCA_API_SIMULADA']);
+    const t = b.turmas.find((x: { id: number }) => x.id === 1);
+    b.livros.find((l: { id: number }) => l.id === t.livroId).paginas = 100;
+    b.aulas
+      .filter((a: { turmaId: number; ciclo: number }) => a.turmaId === 1 && a.ciclo === t.ciclo)
+      .forEach((a: { paginas: unknown }, n: number) => {
+        a.paginas = n ? null : { de: 1, ate: 90 };
+      });
+    localStorage['CCA_API_SIMULADA'] = JSON.stringify(b);
+  });
+  await page.goto('/materiais/solicitacao-de-livro');
+}
+
 async function pedidoDeExemplo(page: Page) {
   await page.evaluate(() => localStorage.clear());
   await page.evaluate(() => {
@@ -352,6 +368,17 @@ export const MANUAIS: Manual[] = [
             tipo: 'link',
             texto: 'Contrato do próximo ano, com os dados já preenchidos.',
           },
+        ],
+      },
+      {
+        titulo: 'Solicitar o próximo livro',
+        texto: 'Quando a turma chega a 80% do livro, os alunos dela aparecem aqui.',
+        rota: '',
+        antes: turmaNoFimDoLivro,
+        marcas: [
+          { alvo: /Precisam solicitar/, texto: 'Quem ainda não comprou o próximo livro.' },
+          { alvo: /Livro solicitado/, texto: 'Quem já comprou, com valor, pagamento e data.' },
+          { alvo: /^Solicitar livro/, texto: 'Registra o pagamento. O livro já vem escolhido.' },
         ],
       },
       {

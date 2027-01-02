@@ -1198,3 +1198,16 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - **Uma rede IPv6 conta como uma só.** Cada casa recebe bilhões de endereços, e trocar de um para outro driblaria o limite.
 - **ssh:** o instalador só desliga a senha depois que alguém entrou com chave. Assim ninguém se tranca para fora.
 - **Verificações automáticas** (`.github/workflows/seguranca.yml`): segredos em todo o histórico, análise do código, bibliotecas e testes de segurança. As regras deixadas de fora estão em `seguranca/analisar.sh`, com o motivo de cada uma.
+
+### D149 — Solicitação de Livro: lista a partir de 80% e pagamento do pedido
+
+- Pedido da escola em 02/01/2027. Entram os alunos ativos das turmas em andamento com 80% ou mais do livro feito. A conta é a mesma do andamento (D34): páginas registradas nas aulas, sobre o total do livro.
+- **Fica em Materiais didáticos**, com o nome "Solicitação de Livro", a pedido da escola (antes era "Próximo livro", em Alunos). No código, o módulo é `proximo-livro`.
+- **O livro vem da sequência** do catálogo. Quem termina o curso não entra. Na coleção infantil sem livro seguinte (D113), a pessoa escolhe entre os livros do mesmo idioma.
+- **Ninguém some da lista:** se a turma já trocou de livro, quem veio com ela e não comprou continua aparecendo, agora com o livro atual. Quem entrou depois da troca não aparece.
+- **Um pedido só.** O pagamento completa o registro que a folha do gerador já usava. Pedido pago não pode ser apagado nem trocado de aluno ou livro pelo gerador; quem muda é a lista. Livro que já chegou não volta a "precisa solicitar".
+- **Quem vê:** quem edita matrículas (secretaria, direção e administrador). O professor usa o gerador, e o pagamento não vai na resposta dele.
+- **Valor zero** é aceito: livro dado pela escola. Não é um módulo financeiro: não há cobrança, parcela nem relatório.
+- **Dados pessoais:** quem pagou não fica escrito na auditoria, sai na declaração da LGPD e vira anônimo junto com a pessoa.
+- **Banco:** quatro campos novos no pedido (V23), vazios nos que já existem.
+- **150 páginas em todos os livros** é número provisório da escola, só no link da equipe. O sistema oficial começa sem total, e a escola informa o de cada livro.

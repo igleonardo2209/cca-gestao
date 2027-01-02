@@ -17,6 +17,7 @@ import {
 import { rotasDocumentos } from './documentos';
 import { rotasAnoLetivo } from './ano-letivo';
 import { rotasAlunos } from './alunos';
+import { rotasProximoLivro } from './proximo-livro';
 import { rotasAndamento } from './andamento';
 import { abrirArquivo, enviarArquivo, lerArquivo } from './arquivos';
 import { avisar, comPermissao, liberado } from './avisar';
@@ -58,7 +59,7 @@ import { rotasGerador } from './gerador';
 import { contaAdministrador, contaCoordenadorProfessor, soDaEscola } from './sem-exemplos';
 import { rotasSolicitacoes } from './solicitacoes';
 import { rotasThematic } from './thematic';
-import { comTurmasDeTeste, thematicsDeTeste } from './turmas-de-teste';
+import { comTurmasDeTeste, paginasDeTeste, thematicsDeTeste } from './turmas-de-teste';
 import { rotasTv } from './tv';
 import { rotasRelatorios } from './relatorios';
 import { rotasTurmas } from './turmas';
@@ -93,6 +94,7 @@ export function lerBanco(): Banco {
     // A troca pelos dados da escola foi na versão 30 e só acontece uma vez.
     const comFicticios = b && b.versao < 30;
     const semTeste = b && b.versao < 33;
+    const semPaginas = b && b.versao < 43;
     const migrado = b && migrar(b);
     if (!migrado) return novoBanco();
     if (inicio() === '1') return migrado;
@@ -101,7 +103,8 @@ export function lerBanco(): Banco {
     contaAdministrador(daEscola);
     // As turmas de teste chegaram na versão 33. Quem apagar as suas não as recebe de novo.
     if (inicio() === 'escola') return daEscola;
-    return thematicsDeTeste(semTeste ? comTurmasDeTeste(daEscola) : daEscola);
+    const pronto = thematicsDeTeste(semTeste ? comTurmasDeTeste(daEscola) : daEscola);
+    return semPaginas ? paginasDeTeste(pronto) : pronto;
   } catch {
     // Conteúdo ilegível: recomeça do início.
   }
@@ -239,6 +242,7 @@ function atenderPessoa(
     rotasFotos(b, metodo, url, corpo, exigir, u) ??
     rotasRelatorios(b, metodo, url, corpo, exigir, u) ??
     rotasDocumentos(b, metodo, url, corpo, exigir, u) ??
+    rotasProximoLivro(b, metodo, url, corpo, exigir, u) ??
     rotasMatriculas(b, metodo, url, corpo, exigir, u) ??
     rotasConfiguracoes(b, metodo, url, corpo, exigir, u) ??
     rotasTurmas(b, metodo, url, corpo, exigir, u);

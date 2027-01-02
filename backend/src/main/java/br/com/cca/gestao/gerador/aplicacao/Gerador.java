@@ -242,7 +242,9 @@ public class Gerador {
 
   public Painel apagarPedido(long id, UsuarioAtual quem) {
     fila.entrar();
-    pedidos.delete(achar(id, quem));
+    PedidoDeLivro p = achar(id, quem);
+    if (p.pagamento() != null) throw new Falha(409, "livro_pago");
+    pedidos.delete(p);
     pedidos.flush();
     return montar(quem);
   }
