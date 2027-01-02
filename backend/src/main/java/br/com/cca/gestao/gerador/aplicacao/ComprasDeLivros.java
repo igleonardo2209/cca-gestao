@@ -81,9 +81,17 @@ public class ComprasDeLivros {
     pedidos.saveAndFlush(p);
   }
 
-  public void corrigir(long id, Enviado e) {
+  /** Livro que já chegou não vira outro. */
+  public void corrigir(long id, long livroId, Enviado e) {
     fila.entrar();
-    achar(id).pagar(e.valido());
+    PedidoDeLivro p = achar(id);
+    if (p.dados().livroId() != livroId) {
+      conferirChegada(p);
+      if (pedidos.existsByAlunoIdAndLivroIdAndPedidoEmIsNotNull(p.dados().alunoId(), livroId))
+        throw new Falha(409, "livro_ja_solicitado");
+      p.trocarLivro(livroId);
+    }
+    p.pagar(e.valido());
     pedidos.flush();
   }
 
@@ -91,10 +99,14 @@ public class ComprasDeLivros {
   public void desfazer(long id) {
     fila.entrar();
     PedidoDeLivro p = achar(id);
-    if (p.dados().chegada() != null || p.dados().entrega() != null)
-      throw new Falha(409, "livro_chegou");
+    conferirChegada(p);
     pedidos.delete(p);
     pedidos.flush();
+  }
+
+  private static void conferirChegada(PedidoDeLivro p) {
+    if (p.dados().chegada() != null || p.dados().entrega() != null)
+      throw new Falha(409, "livro_chegou");
   }
 
   private PedidoDeLivro achar(long id) {

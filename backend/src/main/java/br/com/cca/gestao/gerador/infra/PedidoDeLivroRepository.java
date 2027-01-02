@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PedidoDeLivroRepository extends JpaRepository<PedidoDeLivro, Long> {
   List<PedidoDeLivro> findAllByOrderById();
 
+  boolean existsByAlunoIdAndLivroIdAndPedidoEmIsNotNull(long alunoId, long livroId);
+
   List<PedidoDeLivro> findByPedidoEmIsNotNullOrderByPedidoEmDescIdDesc();
 
   Optional<PedidoDeLivro> findFirstByAlunoIdAndLivroIdAndPedidoEmIsNullOrderByIdDesc(

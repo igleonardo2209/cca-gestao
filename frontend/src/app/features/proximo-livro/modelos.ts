@@ -23,6 +23,10 @@ export interface Opcao {
   id: number;
   nome: string;
 }
+/** Um livro que se pode pedir. */
+export interface Escolha extends Opcao {
+  idioma: string;
+}
 export interface PedidoDeLivro {
   alunoId: number;
   aluno: string;
@@ -32,12 +36,12 @@ export interface PedidoDeLivro {
   turma: string;
   emoji: string;
   percentual: number | null;
+  /** Do livro: quem pede pode trocar por outro do mesmo idioma. */
+  idioma: string;
   livroAtual: string;
-  /** O livro a comprar, pela sequência. `null` quando a coleção acabou e a escola escolhe. */
+  /** O da sequência ou, com a compra, o comprado. `null` quando a coleção acabou. */
   livroId: number | null;
   livro: string;
-  /** Só quando é preciso escolher. */
-  opcoes: Opcao[];
   /** `null` enquanto falta pedir. */
   compra: Compra | null;
 }

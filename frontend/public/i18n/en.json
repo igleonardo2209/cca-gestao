@@ -295,7 +295,7 @@
     "desconto_acima": "The discount is above the limit of R$ {{limite}} per month. Above it, only management can issue the contract.",
     "livro_ja_solicitado": "This book was already requested for this student.",
     "livro_pago": "This book is already paid. To change it, open Course materials, Book Request, and undo the request.",
-    "livro_chegou": "The book already arrived or was handed over. Clear the dates in the Generator before undoing."
+    "livro_chegou": "The book already arrived or was handed over. Clear the dates in the Generator before changing or undoing."
   },
   "tabela": {
     "buscar": "Search",
@@ -3563,7 +3563,7 @@
     "valor": "Amount paid (R$)",
     "valor_curto": "Amount paid",
     "pagador": "Paid by",
-    "outra": "Someone else",
+    "outra": "Another name (type it)",
     "nome_pagador": "Name of who paid",
     "forma": "Payment method",
     "forma_curta": "Payment",
@@ -3598,6 +3598,10 @@
     "solicitar_curto": "Request",
     "falta_atual": "Current book, not requested yet",
     "mais_alunos": "Show more students ({{n}})",
-    "mais_turmas": "Show more classes ({{n}})"
+    "mais_turmas": "Show more classes ({{n}})",
+    "troca_ajuda": "From the class sequence. Change it if the student took a placement test and moves to another book.",
+    "troca_feita": "Different from the class sequence, which is {{livro}}.",
+    "troca_comprado": "You can change it until the book arrives.",
+    "outra_ajuda": "Did someone else pay, such as an aunt? Choose \"Another name (type it)\"."
   }
 }

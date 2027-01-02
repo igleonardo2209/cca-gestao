@@ -70,6 +70,10 @@ class ProximoLivroTest extends ComTurma {
         "POST", ROTA, Map.of("alunoId", aluno, "livroId", livro, "pagamento", pagamento));
   }
 
+  private static Map<String, Object> correcao(long livro, Map<String, Object> pagamento) {
+    return Map.of("livroId", livro, "pagamento", pagamento);
+  }
+
   private static JsonNode certo(Resposta r) {
     assertThat(r.status()).as("" + r.corpo()).isEqualTo(200);
     return r.corpo();
@@ -100,7 +104,9 @@ class ProximoLivroTest extends ComTurma {
     assertThat(p.path("minimo").asInt()).isEqualTo(80);
     assertThat(p.path("semTotal")).isEmpty();
     // Quem saiu da turma ou está inativo não precisa do livro.
-    dono.sql("UPDATE vinculo SET fim = ?, saida = 'RETIRADA' WHERE aluno_id = ?").params(HOJE, bia).update();
+    dono.sql("UPDATE vinculo SET fim = ?, saida = 'RETIRADA' WHERE aluno_id = ?")
+        .params(HOJE, bia)
+        .update();
     assertThat(resumo(certo(s.get(ROTA)))).containsExactly("Ana Interchange 3");
     dono.sql("UPDATE aluno SET situacao = 'INATIVO' WHERE id = ?").param(ana).update();
     assertThat(certo(s.get(ROTA)).path("pedidos")).isEmpty();
@@ -120,13 +126,13 @@ class ProximoLivroTest extends ComTurma {
     assertThat(pedir(s, ana, 4, PAGO).codigo()).isEqualTo("livro_ja_solicitado");
 
     String um = ROTA + "/" + c.path("id").asLong();
-    p = certo(s.pedir("PUT", um, pagamento(0, "Escola", "DINHEIRO")));
+    p = certo(s.pedir("PUT", um, correcao(4, pagamento(0, "Escola", "DINHEIRO"))));
     assertThat(p.path("pedidos").path(1).path("compra").path("valor").asInt()).isZero();
     assertThat(resumo(certo(s.pedir("DELETE", um, null))))
         .hasSize(2)
         .noneMatch(x -> x.contains("pago"));
     assertThat(s.pedir("DELETE", um, null).status()).isEqualTo(404);
-    assertThat(s.pedir("PUT", um, PAGO).status()).isEqualTo(404);
+    assertThat(s.pedir("PUT", um, correcao(4, PAGO)).status()).isEqualTo(404);
     assertThat(contar("auditoria WHERE registro_tipo = 'pedidoLivro' AND pessoa_id = " + ana))
         .isEqualTo(3);
     // Quem pagou não fica escrito na auditoria.
@@ -136,7 +142,7 @@ class ProximoLivroTest extends ComTurma {
   @Test
   void recusaLivroErradoEPagamentoIncompleto() {
     fez(90);
-    for (long livro : List.of(1L, 3L, 21L, 999L))
+    for (long livro : List.of(3L, 9L, 21L, 999L))
       assertThat(pedir(s, ana, livro, PAGO).codigo()).as("" + livro).isEqualTo("dados_invalidos");
     assertThat(pedir(s, 999, 4, PAGO).codigo()).isEqualTo("dados_invalidos");
     Map<String, Object> futuro = new HashMap<>(PAGO);
@@ -166,7 +172,7 @@ class ProximoLivroTest extends ComTurma {
       assertThat(x.get(ROTA).status()).isEqualTo(403);
       assertThat(x.get(ROTA + "/aluno/" + ana).status()).isEqualTo(403);
       assertThat(pedir(x, ana, 4, PAGO).status()).isEqualTo(403);
-      assertThat(x.pedir("PUT", ROTA + "/1", PAGO).status()).isEqualTo(403);
+      assertThat(x.pedir("PUT", ROTA + "/1", correcao(4, PAGO)).status()).isEqualTo(403);
       assertThat(x.pedir("DELETE", ROTA + "/1", null).status()).isEqualTo(403);
     }
     assertThat(resumo(certo(como(Cargo.DIRECAO).get(ROTA)))).hasSize(2);
@@ -233,11 +239,31 @@ class ProximoLivroTest extends ComTurma {
     dono.sql("UPDATE livro SET paginas = 100 WHERE id = ?").param(infantil).update();
     JsonNode linha = certo(s.get(ROTA)).path("pedidos").path(0);
     assertThat(linha.path("livroId").isNull()).isTrue();
-    List<Long> opcoes = linha.path("opcoes").valueStream().map(o -> o.path("id").asLong()).toList();
-    assertThat(opcoes).contains(1L).doesNotContain(infantil, 21L);
     assertThat(pedir(s, ana, infantil, PAGO).codigo()).isEqualTo("dados_invalidos");
     assertThat(resumo(certo(pedir(s, ana, 1, PAGO))))
         .containsExactly("Bia ", "Ana Interchange Intro pago");
+  }
+
+  @Test
+  void quemFezNivelamentoPodeLevarOutroLivroDoMesmoIdioma() {
+    fez(90);
+    JsonNode opcoes = certo(s.get(ROTA + "/livros"));
+    assertThat(opcoes.valueStream().map(o -> o.path("nome").asString()).toList())
+        .contains("Interchange Intro", "Passages 1", "Espacio Joven A1")
+        .doesNotContain("Livro a definir");
+    assertThat(como(Cargo.PROFESSOR).get(ROTA + "/livros").status()).isEqualTo(403);
+
+    JsonNode p = certo(pedir(s, ana, 5, PAGO));
+    assertThat(resumo(p)).containsExactly("Bia Interchange 3", "Ana Passages 1 pago");
+    String um = ROTA + "/" + p.path("pedidos").path(1).path("compra").path("id").asLong();
+    p = certo(s.pedir("PUT", um, correcao(6, PAGO)));
+    assertThat(resumo(p)).containsExactly("Bia Interchange 3", "Ana Passages 2 pago");
+    // Nem o de outro idioma nem o que a turma já usa.
+    for (long livro : List.of(3L, 9L, 21L))
+      assertThat(s.pedir("PUT", um, correcao(livro, PAGO)).codigo()).isEqualTo("dados_invalidos");
+    dono.sql("UPDATE pedido_livro SET chegada = current_date").update();
+    assertThat(s.pedir("PUT", um, correcao(4, PAGO)).codigo()).isEqualTo("livro_chegou");
+    assertThat(s.pedir("PUT", um, correcao(6, PAGO)).status()).isEqualTo(200);
   }
 
   @Test

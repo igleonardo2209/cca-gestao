@@ -23,6 +23,7 @@ import {
   FORMAS,
   MAX_PAGADOR,
   MAX_VALOR,
+  Opcao,
   PainelProximoLivro,
   PedidoDeLivro,
 } from './modelos';
@@ -59,23 +60,19 @@ const OUTRA = '#outra';
               <dd>{{ d.emoji }} {{ d.turma }} · {{ d.livroAtual }}</dd>
             </div>
           }
-          @if (d.livroId) {
-            <div class="livro">
-              <dt>{{ t('proximo_livro.livro') }}</dt>
-              <dd>{{ d.livro }}</dd>
-            </div>
-          }
         </dl>
-        @if (!d.livroId) {
-          <mat-form-field appearance="outline">
+        @if (!escolhas.isLoading()) {
+          <mat-form-field appearance="outline" class="livro">
             <mat-label>{{ t('proximo_livro.livro') }}</mat-label>
             <select matNativeControl formControlName="livroId">
-              <option [ngValue]="null"></option>
-              @for (o of d.opcoes; track o.id) {
+              @if (!d.livroId) {
+                <option [ngValue]="null"></option>
+              }
+              @for (o of livros(); track o.id) {
                 <option [ngValue]="o.id">{{ o.nome }}</option>
               }
             </select>
-            <mat-hint>{{ t('proximo_livro.escolha_ajuda') }}</mat-hint>
+            <mat-hint>{{ t('proximo_livro.' + ajuda(), { livro: d.livro }) }}</mat-hint>
             <mat-error>{{ t('campos.required') }}</mat-error>
           </mat-form-field>
         }
@@ -97,6 +94,9 @@ const OUTRA = '#outra';
               }
               <option [ngValue]="outra">{{ t('proximo_livro.outra') }}</option>
             </select>
+            @if (quem() !== outra) {
+              <mat-hint>{{ t('proximo_livro.outra_ajuda') }}</mat-hint>
+            }
           </mat-form-field>
           @if (quem() === outra) {
             <cca-campo
@@ -130,7 +130,10 @@ const OUTRA = '#outra';
           </button>
         }
         <button mat-stroked-button type="button" mat-dialog-close>{{ t('acoes.cancelar') }}</button>
-        <button mat-flat-button [disabled]="ocupado() || pessoas.isLoading()">
+        <button
+          mat-flat-button
+          [disabled]="ocupado() || pessoas.isLoading() || escolhas.isLoading()"
+        >
           {{ t(d.compra ? 'proximo_livro.salvar' : 'proximo_livro.confirmar') }}
         </button>
       </mat-dialog-actions>
@@ -154,8 +157,7 @@ const OUTRA = '#outra';
       margin: 0;
       overflow-wrap: anywhere;
     }
-    .livro dd {
-      font-size: 1.25rem;
+    .livro select {
       font-weight: 700;
     }
     .dupla {
@@ -213,6 +215,28 @@ export class JanelaPedido {
   });
   protected readonly quem = toSignal(this.form.controls.quem.valueChanges, { initialValue: OUTRA });
 
+  /** Do mesmo idioma, sem o que a turma já usa. Se a lista não vier, fica só o da sequência. */
+  protected readonly escolhas = resource({
+    loader: () => this.servico.livros().catch(() => []),
+  });
+  protected readonly livros = computed((): Opcao[] => {
+    const { livroId, livro, idioma, livroAtual } = this.d;
+    const l: Opcao[] = this.escolhas.hasValue()
+      ? this.escolhas
+          .value()
+          .filter((x) => x.idioma === idioma && (x.nome !== livroAtual || x.id === livroId))
+      : [];
+    return livroId && !l.some((x) => x.id === livroId) ? [{ id: livroId, nome: livro }, ...l] : l;
+  });
+  private readonly livroId = toSignal(this.form.controls.livroId.valueChanges, {
+    initialValue: this.d.livroId,
+  });
+  protected readonly ajuda = computed(() => {
+    if (this.d.compra) return 'troca_comprado';
+    if (!this.d.livroId) return 'escolha_ajuda';
+    return this.livroId() === this.d.livroId ? 'troca_ajuda' : 'troca_feita';
+  });
+
   /** O aluno e os responsáveis dele. Se a ficha não abrir, a pessoa escreve o nome. */
   protected readonly pessoas = resource({
     loader: async () => {
@@ -251,7 +275,7 @@ export class JanelaPedido {
     await this.gravar(
       () =>
         this.d.compra
-          ? this.servico.corrigir(this.d.compra.id, pagamento)
+          ? this.servico.corrigir(this.d.compra.id, v.livroId!, pagamento)
           : this.servico.solicitar(this.d.alunoId, v.livroId!, pagamento),
       this.d.compra ? 'proximo_livro.corrigido' : 'proximo_livro.solicitado',
     );

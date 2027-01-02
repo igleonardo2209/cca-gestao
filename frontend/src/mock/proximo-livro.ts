@@ -1,10 +1,10 @@
 import {
   Compra,
+  Escolha,
   FORMAS,
   MAX_PAGADOR,
   MAX_VALOR,
   MINIMO_DO_LIVRO,
-  Opcao,
   Pagamento,
   PainelProximoLivro,
   PedidoDeLivro,
@@ -29,11 +29,14 @@ function percentual(b: Banco, t: TurmaGravada): number | null {
 const compraDe = (p: PedidoLivroGravado): Compra[] =>
   p.pagamento ? [{ id: p.id, alunoId: p.alunoId, livroId: p.livroId, ...p.pagamento }] : [];
 
-const opcoes = (b: Banco, atual: Livro): Opcao[] =>
+const escolhas = (b: Banco): Escolha[] =>
   b.livros
-    .filter((l) => l.disponivel && !aDefinir(l) && l.idioma === atual.idioma && l.id !== atual.id)
+    .filter((l) => l.disponivel && !aDefinir(l))
     .sort((x, y) => x.id - y.id)
-    .map(({ id, nome }) => ({ id, nome }));
+    .map(({ id, nome, idioma }) => ({ id, nome, idioma }));
+/** Quem fez nivelamento pode ir para um livro fora da sequência da turma. */
+const serve = (b: Banco, p: PedidoDeLivro, livroId: number) =>
+  escolhas(b).some((l) => l.id === livroId && l.idioma === p.idioma && l.nome !== p.livroAtual);
 
 function painel(b: Banco): PainelProximoLivro {
   const turmas = b.turmas
@@ -55,10 +58,10 @@ function painel(b: Banco): PainelProximoLivro {
     turma: n?.t.nome ?? '',
     emoji: n?.t.emoji ?? '',
     percentual: n?.feito ?? null,
+    idioma: livro?.idioma ?? n!.t.idioma,
     livroAtual: n ? livroDe(b, n.t.livroId).nome : '',
     livroId: livro?.id ?? null,
     livro: livro?.nome ?? '',
-    opcoes: livro ? [] : opcoes(b, livroDe(b, n!.t.livroId)),
     compra,
   });
 
@@ -77,15 +80,16 @@ function painel(b: Banco): PainelProximoLivro {
         r.push(linha(a, n, atual, null));
       if (feito === null || feito < MINIMO_DO_LIVRO || ultimoDoCurso(atual)) return r;
       const proximo = b.livros.find((l) => l.id === atual.proximoId);
-      // A coleção acabou: vale o livro que foi escolhido durante este.
+      // Outro livro, pedido enquanto estava neste: nivelamento, ou a coleção acabou.
       const escolheu = () =>
         dele.some(
           (c) =>
             c.livroId !== atual.id &&
             livroDe(b, c.livroId).idioma === t.idioma &&
-            c.data >= t.cicloInicio,
+            c.data >= t.cicloInicio &&
+            c.data >= v.inicio,
         );
-      if (proximo ? !tem(proximo.id) : !escolheu()) r.push(linha(a, n, proximo, null));
+      if (!(proximo && tem(proximo.id)) && !escolheu()) r.push(linha(a, n, proximo, null));
       return r;
     }),
   );
@@ -129,12 +133,8 @@ function solicitar(
 ): void {
   const { alunoId, livroId } = e;
   const dele = painel(b).pedidos.filter((p) => p.alunoId === alunoId);
-  const falta = dele.some(
-    (p) =>
-      !p.compra &&
-      (p.livroId === null ? p.opcoes.some((o) => o.id === livroId) : p.livroId === livroId),
-  );
-  if (!falta && dele.some((p) => p.compra && p.livroId === livroId))
+  const falta = dele.some((p) => !p.compra && (p.livroId === livroId || serve(b, p, livroId)));
+  if (dele.some((p) => p.compra && p.livroId === livroId))
     throw new Falha(409, 'livro_ja_solicitado');
   exigirValido(falta);
   const pagamento = lerPagamento(e.pagamento);
@@ -157,6 +157,29 @@ function solicitar(
     });
 }
 
+function conferirChegada(p: PedidoLivroGravado): void {
+  if (p.chegada || p.entrega) throw new Falha(409, 'livro_chegou');
+}
+function corrigir(
+  b: Banco,
+  p: PedidoLivroGravado,
+  e: { livroId: number; pagamento: Pagamento },
+): void {
+  const linha = painel(b).pedidos.find((x) => x.compra?.id === p.id);
+  if (!linha) throw new Falha(404, 'nao_encontrado');
+  const { livroId } = e;
+  exigirValido(livroId === p.livroId || serve(b, linha, livroId));
+  if (livroId !== p.livroId) {
+    conferirChegada(p);
+    if (
+      b.pedidosLivros.some((x) => x.alunoId === p.alunoId && x.livroId === livroId && x.pagamento)
+    )
+      throw new Falha(409, 'livro_ja_solicitado');
+  }
+  p.pagamento = lerPagamento(e.pagamento);
+  p.livroId = livroId;
+}
+
 /** Devolve `undefined` quando a chamada não é deste módulo. */
 export function rotasProximoLivro(
   b: Banco,
@@ -166,6 +189,10 @@ export function rotasProximoLivro(
   exigir: (p: string) => void,
   u: UsuarioSimulado,
 ): unknown {
+  if (metodo === 'GET' && url === '/api/proximo-livro/livros') {
+    exigir('matriculas:editar');
+    return escolhas(b);
+  }
   const r = /^\/api\/proximo-livro(?:\/(aluno\/)?(\d+))?$/.exec(url);
   if (!r) return undefined;
   exigir('matriculas:editar');
@@ -179,9 +206,9 @@ export function rotasProximoLivro(
   if (r[1] || !['PUT', 'DELETE'].includes(metodo)) return undefined;
   const p = b.pedidosLivros.find((x) => x.id === id && x.pagamento);
   if (!p) throw new Falha(404, 'nao_encontrado');
-  if (metodo === 'PUT') p.pagamento = lerPagamento(corpo as Pagamento);
+  if (metodo === 'PUT') corrigir(b, p, corpo as Parameters<typeof corrigir>[2]);
   else {
-    if (p.chegada || p.entrega) throw new Falha(409, 'livro_chegou');
+    conferirChegada(p);
     b.pedidosLivros.splice(b.pedidosLivros.indexOf(p), 1);
   }
   return painel(b);

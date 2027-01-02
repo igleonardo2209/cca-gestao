@@ -123,6 +123,10 @@ public class PedidoDeLivro implements Auditavel {
     pedidoEm = p.data;
   }
 
+  public void trocarLivro(long livro) {
+    livroId = livro;
+  }
+
   /** {@code null} enquanto não foi pago. */
   public Pagamento pagamento() {
     return pedidoEm == null ? null : new Pagamento(valor, pagador, forma, pedidoEm);

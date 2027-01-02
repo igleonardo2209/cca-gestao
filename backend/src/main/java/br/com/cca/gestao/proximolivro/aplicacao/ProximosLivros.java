@@ -34,11 +34,13 @@ public class ProximosLivros {
 
   public record Opcao(long id, String nome) {}
 
+  public record Escolha(long id, String nome, String idioma) {}
+
   /**
    * @param turmaId {@code null}, como a turma, quando quem comprou já saiu dela
    * @param percentual {@code null} sem turma ou sem o total de páginas do livro
-   * @param livroId o que se compra; {@code null} quando a coleção acabou e a escola escolhe
-   * @param opcoes só quando é preciso escolher
+   * @param idioma do livro: quem pede pode trocar por outro do mesmo idioma
+   * @param livroId o da sequência ou, com a compra, o comprado; {@code null} se a coleção acabou
    * @param compra {@code null} enquanto falta pedir
    */
   public record Linha(
@@ -49,10 +51,10 @@ public class ProximosLivros {
       String turma,
       String emoji,
       Double percentual,
+      String idioma,
       String livroAtual,
       Long livroId,
       String livro,
-      List<Opcao> opcoes,
       Compra compra) {
     @Override
     public String toString() {
@@ -101,19 +103,40 @@ public class ProximosLivros {
     boolean falta =
         dele.stream()
             .filter(l -> l.compra == null)
-            .anyMatch(l ->
-                l.livroId == null
-                    ? l.opcoes.stream().anyMatch(o -> o.id == livroId)
-                    : l.livroId == livroId);
-    if (!falta && dele.stream().anyMatch(l -> l.compra != null && l.livroId == livroId))
+            .anyMatch(l -> Long.valueOf(livroId).equals(l.livroId) || serve(l, livroId));
+    if (dele.stream().anyMatch(l -> l.compra != null && l.livroId == livroId))
       throw new Falha(409, "livro_ja_solicitado");
     Falha.exigir(falta);
     compras.registrar(alunoId, livroId, e, quem);
     return montar(quem);
   }
 
-  public Painel corrigir(long id, Enviado e, UsuarioAtual quem) {
-    compras.corrigir(id, e);
+  /** Quem fez nivelamento pode ir para um livro fora da sequência da turma. */
+  private boolean serve(Linha l, long livroId) {
+    return escolhas().stream()
+        .anyMatch(
+            x -> x.id == livroId && x.idioma.equals(l.idioma) && !x.nome.equals(l.livroAtual));
+  }
+
+  /** Os livros que se podem pedir. */
+  @Transactional(readOnly = true)
+  public List<Escolha> escolhas() {
+    return catalogo.livros().values().stream()
+        .filter(l -> l.disponivel() && !l.aDefinir())
+        .sorted(Comparator.comparing(LivroResumo::id))
+        .map(l -> new Escolha(l.id(), l.nome(), l.idioma()))
+        .toList();
+  }
+
+  public Painel corrigir(long id, long livroId, Enviado e, UsuarioAtual quem) {
+    fila.entrar();
+    Linha l =
+        montar(quem).pedidos.stream()
+            .filter(x -> x.compra != null && x.compra.id() == id)
+            .findFirst()
+            .orElseThrow(Falha::naoEncontrado);
+    Falha.exigir(l.livroId == livroId || serve(l, livroId));
+    compras.corrigir(id, livroId, e);
     return montar(quem);
   }
 
@@ -144,12 +167,12 @@ public class ProximosLivros {
         List<Compra> dele = porAluno.getOrDefault(a.id(), List.of());
         LivroResumo atual = livros.get(n.turma().livro().livroId());
         if (comecouSem(n.turma(), p) && !tem(dele, atual.id()))
-          faltam.add(linha(a, n, atual, atual, livros, null));
+          faltam.add(linha(a, n, atual, atual, null));
         if (!noFim(n) || atual.ultimoDoCurso()) continue;
         LivroResumo proximo = atual.proximoId() == null ? null : livros.get(atual.proximoId());
         boolean pediu =
-            proximo == null ? escolheu(dele, n.turma(), livros) : tem(dele, proximo.id());
-        if (!pediu) faltam.add(linha(a, n, atual, proximo, livros, null));
+            proximo != null && tem(dele, proximo.id()) || escolheu(dele, n.turma(), p, livros);
+        if (!pediu) faltam.add(linha(a, n, atual, proximo, null));
       }
     Collator alfabetica = Collator.getInstance(Locale.of("pt", "BR"));
     faltam.sort(
@@ -165,7 +188,7 @@ public class ProximosLivros {
               .findFirst()
               .orElse(null);
       LivroResumo atual = n == null ? null : livros.get(n.turma().livro().livroId());
-      faltam.add(linha(a, n, atual, livro, livros, c));
+      faltam.add(linha(a, n, atual, livro, c));
     }
     return new Painel(MINIMO, List.copyOf(faltam), semTotal(turmas, livros));
   }
@@ -186,22 +209,19 @@ public class ProximosLivros {
     return dele.stream().anyMatch(c -> c.livroId() == livroId);
   }
 
-  /** A coleção acabou: vale o livro que foi escolhido durante este. */
-  private static boolean escolheu(List<Compra> dele, TurmaEmAula t, Map<Long, LivroResumo> livros) {
+  /** Outro livro, pedido enquanto estava neste: nivelamento, ou a coleção acabou. */
+  private static boolean escolheu(
+      List<Compra> dele, TurmaEmAula t, Passagem p, Map<Long, LivroResumo> livros) {
     return dele.stream()
         .anyMatch(c ->
             c.livroId() != t.livro().livroId()
                 && livros.get(c.livroId()).idiomaId() == t.idiomaId()
-                && !c.data().isBefore(t.livro().inicio()));
+                && !c.data().isBefore(t.livro().inicio())
+                && !c.data().isBefore(p.inicio()));
   }
 
   private static Linha linha(
-      Visto a,
-      NoLivro n,
-      LivroResumo atual,
-      LivroResumo livro,
-      Map<Long, LivroResumo> livros,
-      Compra compra) {
+      Visto a, NoLivro n, LivroResumo atual, LivroResumo livro, Compra compra) {
     return new Linha(
         a.id(),
         a.nome(),
@@ -210,23 +230,11 @@ public class ProximosLivros {
         n == null ? "" : n.turma().nome(),
         n == null ? "" : n.turma().emoji(),
         n == null ? null : n.percentual(),
+        (livro == null ? atual : livro).idioma(),
         atual == null ? "" : atual.nome(),
         livro == null ? null : livro.id(),
         livro == null ? "" : livro.nome(),
-        livro == null ? opcoes(atual, livros) : List.of(),
         compra);
-  }
-
-  private static List<Opcao> opcoes(LivroResumo atual, Map<Long, LivroResumo> livros) {
-    return livros.values().stream()
-        .filter(l ->
-            l.disponivel()
-                && !l.aDefinir()
-                && l.idiomaId() == atual.idiomaId()
-                && l.id() != atual.id())
-        .sorted(Comparator.comparing(LivroResumo::id))
-        .map(l -> new Opcao(l.id(), l.nome()))
-        .toList();
   }
 
   private static List<Opcao> semTotal(List<NoLivro> turmas, Map<Long, LivroResumo> livros) {

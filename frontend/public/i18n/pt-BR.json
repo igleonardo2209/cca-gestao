@@ -295,7 +295,7 @@
     "desconto_acima": "O desconto passa do limite de R$ {{limite}} por mês. Acima dele, só a direção emite o contrato.",
     "livro_ja_solicitado": "Este aluno já tem este livro solicitado.",
     "livro_pago": "Este livro já foi pago. Para mudar, abra Materiais didáticos, Solicitação de Livro, e desfaça a solicitação.",
-    "livro_chegou": "O livro já chegou ou foi entregue. Apague as datas no Gerador antes de desfazer."
+    "livro_chegou": "O livro já chegou ou foi entregue. Apague as datas no Gerador antes de trocar ou desfazer."
   },
   "tabela": {
     "buscar": "Buscar",
@@ -3563,7 +3563,7 @@
     "valor": "Valor pago (R$)",
     "valor_curto": "Valor pago",
     "pagador": "Quem pagou",
-    "outra": "Outra pessoa",
+    "outra": "Outro nome (escrever)",
     "nome_pagador": "Nome de quem pagou",
     "forma": "Forma de pagamento",
     "forma_curta": "Pagamento",
@@ -3598,6 +3598,10 @@
     "solicitar_curto": "Solicitar",
     "falta_atual": "Livro atual, ainda sem pedido",
     "mais_alunos": "Ver mais alunos ({{n}})",
-    "mais_turmas": "Ver mais turmas ({{n}})"
+    "mais_turmas": "Ver mais turmas ({{n}})",
+    "troca_ajuda": "Vem da sequência da turma. Troque se o aluno fez nivelamento e vai para outro livro.",
+    "troca_feita": "Diferente da sequência da turma, que é {{livro}}.",
+    "troca_comprado": "Pode trocar enquanto o livro não chegar.",
+    "outra_ajuda": "Outra pessoa pagou, como uma tia? Escolha \"Outro nome (escrever)\"."
   }
 }

@@ -75,7 +75,10 @@ it('pagar passa para solicitado; corrigir e desfazer', () => {
   expect(falha(() => pedir(ids[0], proximo))).toBe('livro_ja_solicitado');
   expect(chamar<PedidoDeLivro[]>('GET', `proximo-livro/aluno/${ids[0]}`)).toHaveLength(1);
   const um = `proximo-livro/${compra.id}`;
-  chamar('PUT', um, { ...PAGO(), valor: 0, forma: 'DINHEIRO' });
+  chamar('PUT', um, {
+    livroId: proximo,
+    pagamento: { ...PAGO(), valor: 0, forma: 'DINHEIRO' },
+  });
   expect(b.pedidosLivros.at(-1)!.pagamento).toMatchObject({ valor: 0, forma: 'DINHEIRO' });
   const campos = b.auditoria.at(-1)!.campos;
   expect(campos).toEqual([{ campo: 'pagamento', de: null, para: null, oculto: true }]);
@@ -86,7 +89,8 @@ it('pagar passa para solicitado; corrigir e desfazer', () => {
 it('recusa livro errado e pagamento incompleto', () => {
   fez(90);
   const proximo = b.livros.find((l) => l.nome === 'Interchange 3')!.id;
-  for (const livro of [1, t.livroId, 999])
+  const espanhol = b.livros.find((l) => l.idioma === 'Espanhol')!.id;
+  for (const livro of [espanhol, t.livroId, 999])
     expect(falha(() => pedir(ids[0], livro))).toBe('dados_invalidos');
   for (const errado of [
     { valor: -1 },
@@ -147,9 +151,26 @@ it('o último livro do curso não pede outro; o de criança deixa escolher', () 
   b.livros.find((l) => l.id === infantil)!.proximoId = null;
   const linha = chamar('GET').pedidos.find((p) => p.alunoId === ids[0])!;
   expect(linha).toMatchObject({ livroId: null, livro: '' });
-  expect(linha.opcoes.map((o) => o.nome)).toContain('Interchange Intro');
-  expect(linha.opcoes.some((o) => o.id === infantil)).toBe(false);
-  expect(faltam(pedir(ids[0], linha.opcoes[0].id))).not.toContain(ids[0]);
+  expect(falha(() => pedir(ids[0], infantil))).toBe('dados_invalidos');
+  expect(faltam(pedir(ids[0], 1))).not.toContain(ids[0]);
+});
+
+it('quem fez nivelamento pode levar outro livro do mesmo idioma', () => {
+  fez(90);
+  const id = (nome: string) => b.livros.find((l) => l.nome === nome)!.id;
+  const nomes = chamar<{ nome: string }[]>('GET', 'proximo-livro/livros').map((l) => l.nome);
+  expect(nomes).toEqual(expect.arrayContaining(['Interchange Intro', 'Espacio Joven A1']));
+  expect(nomes).not.toContain('Livro a definir');
+  const p = pedir(ids[0], id('Passages 1'));
+  expect(faltam(p)).not.toContain(ids[0]);
+  const um = `proximo-livro/${p.pedidos.find((x) => x.compra)!.compra!.id}`;
+  const trocar = (nome: string) => chamar('PUT', um, { livroId: id(nome), pagamento: PAGO() });
+  expect(trocar('Passages 2').pedidos.find((x) => x.compra)!.livro).toBe('Passages 2');
+  for (const nome of ['Interchange 2', 'Espacio Joven A1'])
+    expect(falha(() => trocar(nome))).toBe('dados_invalidos');
+  b.pedidosLivros.at(-1)!.chegada = hojeIso();
+  expect(falha(() => trocar('Interchange 3'))).toBe('livro_chegou');
+  expect(falha(() => trocar('Passages 2'))).toBe('aceitou');
 });
 
 it('avisa dos livros em uso sem o total de páginas', () => {

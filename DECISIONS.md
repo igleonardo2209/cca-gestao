@@ -1204,6 +1204,7 @@ Pedido da escola em 31/12/2026, só para Guess What, Global Changer e Pippa and 
 - Pedido da escola em 02/01/2027. Entram os alunos ativos das turmas em andamento com 80% ou mais do livro feito. A conta é a mesma do andamento (D34): páginas registradas nas aulas, sobre o total do livro.
 - **Fica em Materiais didáticos**, com o nome "Solicitação de Livro", a pedido da escola (antes era "Próximo livro", em Alunos). No código, o módulo é `proximo-livro`.
 - **O livro vem da sequência** do catálogo. Quem termina o curso não entra. Na coleção infantil sem livro seguinte (D113), a pessoa escolhe entre os livros do mesmo idioma.
+- **Dá para trocar o livro**, no pedido ou na correção, por outro do mesmo idioma: quem fez nivelamento pode ir para um livro fora da sequência. Quem pediu outro livro não volta à lista enquanto a turma estiver no atual. Livro que já chegou não é trocado.
 - **Ninguém some da lista:** se a turma já trocou de livro, quem veio com ela e não comprou continua aparecendo, agora com o livro atual. Quem entrou depois da troca não aparece.
 - **Um pedido só.** O pagamento completa o registro que a folha do gerador já usava. Pedido pago não pode ser apagado nem trocado de aluno ou livro pelo gerador; quem muda é a lista. Livro que já chegou não volta a "precisa solicitar".
 - **Quem vê:** quem edita matrículas (secretaria, direção e administrador). O professor usa o gerador, e o pagamento não vai na resposta dele.

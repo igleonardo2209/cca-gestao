@@ -22,13 +22,18 @@ test('secretaria solicita o próximo livro, corrige e desfaz', async ({ page }) 
   await page.getByLabel('Buscar', { exact: true }).fill('Davi Teste Cardoso');
   await page.getByRole('button', { name: 'Solicitar livro: Davi Teste Cardoso' }).click();
   const janela = page.getByRole('dialog');
-  await expect(janela.getByText('Espacio Joven A2.1')).toBeVisible();
+  const livro = janela.getByLabel('Próximo livro');
+  await expect(livro.locator('option:checked')).toHaveText('Espacio Joven A2.1');
+  await expect(livro.locator('option')).toHaveCount(4);
+  // Depois de um nivelamento: outro livro, fora da sequência.
+  await livro.selectOption('Espacio Joven B1.1');
+  await expect(janela.getByText(/Diferente da sequência da turma/)).toBeVisible();
   await expect(janela.getByLabel('Data do pedido')).toHaveValue('2027-03-10');
   await janela.getByRole('button', { name: 'Confirmar solicitação' }).click();
   await expect(janela.getByText('Informe um valor em reais, como 169,00.')).toBeVisible();
   await janela.getByLabel('Valor pago').fill('189,90');
   await janela.getByLabel('Data do pedido').fill('2027-03-11');
-  await janela.getByLabel('Quem pagou').selectOption('Outra pessoa');
+  await janela.getByLabel('Quem pagou').selectOption('Outro nome (escrever)');
   await janela.getByLabel('Nome de quem pagou').fill('Tia de Teste');
   await janela.getByLabel('Forma de pagamento').selectOption('Cartão de crédito');
   await expect(janela.getByText('Informe uma data válida, até hoje.')).toBeVisible();
@@ -39,7 +44,7 @@ test('secretaria solicita o próximo livro, corrige e desfaz', async ({ page }) 
 
   await filtros.nth(1).click();
   const lista = page.locator('cca-tabela');
-  for (const texto of ['Espacio Joven A2.1', 'R$ 189,90', 'Tia de Teste', '09/03/2027'])
+  for (const texto of ['Espacio Joven B1.1', 'R$ 189,90', 'Tia de Teste', '09/03/2027'])
     await expect(lista.getByText(texto).first()).toBeVisible();
   await semProblemas(page);
 
@@ -50,9 +55,11 @@ test('secretaria solicita o próximo livro, corrige e desfaz', async ({ page }) 
   await semProblemas(page);
   await ficha.getByRole('button', { name: /^Corrigir/ }).click();
   await expect(janela.getByLabel('Nome de quem pagou')).toHaveValue('Tia de Teste');
+  await livro.selectOption('Espacio Joven A2.2');
   await janela.getByLabel('Valor pago').fill('150');
   await janela.getByRole('button', { name: 'Salvar correção' }).click();
   await expect(ficha.getByText(/R\$ 150,00/)).toBeVisible();
+  await expect(ficha.getByText('Espacio Joven A2.2')).toBeVisible();
   await ficha.getByRole('button', { name: /^Corrigir/ }).click();
   await janela.getByRole('button', { name: 'Desfazer solicitação' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Desfazer solicitação' }).click();

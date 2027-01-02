@@ -40,6 +40,8 @@ class ProximoLivroController {
   record Pedido(
       @NotNull Long alunoId, @NotNull Long livroId, @NotNull @Valid Pagamento pagamento) {}
 
+  record Correcao(@NotNull Long livroId, @NotNull @Valid Pagamento pagamento) {}
+
   private final ProximosLivros livros;
 
   ProximoLivroController(ProximosLivros livros) {
@@ -50,6 +52,12 @@ class ProximoLivroController {
   @GetMapping
   ProximosLivros.Painel painel(@AuthenticationPrincipal UsuarioAtual quem) {
     return livros.painel(quem);
+  }
+
+  @Exige(EDITAR)
+  @GetMapping("/livros")
+  List<ProximosLivros.Escolha> escolhas() {
+    return livros.escolhas();
   }
 
   @Exige(EDITAR)
@@ -71,8 +79,8 @@ class ProximoLivroController {
   ProximosLivros.Painel corrigir(
       @AuthenticationPrincipal UsuarioAtual quem,
       @PathVariable long id,
-      @Valid @RequestBody Pagamento p) {
-    return livros.corrigir(id, p.enviado(), quem);
+      @Valid @RequestBody Correcao c) {
+    return livros.corrigir(id, c.livroId, c.pagamento.enviado(), quem);
   }
 
   @Exige(EDITAR)
