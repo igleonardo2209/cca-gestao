@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PainelProximoLivro, PedidoDeLivro } from '../app/features/proximo-livro/modelos';
 import { hojeIso, somarDias } from '../app/shared/formatos';
 import { responder } from './api-simulada';
@@ -41,13 +41,15 @@ const faltam = (p = chamar('GET')) =>
   p.pedidos.filter((x) => !x.compra && x.turmaId === t.id).map((x) => x.alunoId);
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date('2027-03-10T14:10:00') });
+  vi.useFakeTimers({ now: new Date('2027-03-10T14:10:00'), toFake: ['Date'] });
   b = bancoDeExemplos();
   t = b.turmas.find((x) => x.id === 1)!;
   noLivro('Interchange 2');
   ids = t.vinculos.filter((v) => !v.fim).map((v) => v.alunoId);
   entrar('secretaria');
 });
+// Sem isto, o arquivo que roda em seguida fica com o relógio parado.
+afterEach(() => vi.useRealTimers());
 
 it('a turma entra com 80%, e cada aluno já vem com o livro seguinte', () => {
   fez(79);

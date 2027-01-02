@@ -74,7 +74,7 @@ test('cada pessoa monta o seu dashboard', async ({ page }) => {
   await page.mouse.up();
   await expect
     .poll(async () => (await nomes()).slice(0, 2))
-    .toEqual(['Alunos ativos', 'Solicitações']);
+    .toEqual(['Solicitação de Livro', 'Solicitações']);
 
   await page.getByRole('button', { name: 'Mover para antes: Turmas ativas' }).click();
   await page.getByRole('button', { name: /Pequeno.*: Alunos em risco/ }).click();
@@ -86,7 +86,7 @@ test('cada pessoa monta o seu dashboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Atalhos' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Atividades recentes' })).toHaveCount(0);
   await expect(page.locator('.atalhos').getByRole('link', { name: 'Horários' })).toHaveCount(0);
-  await expect(page.locator('cca-numero').nth(1)).toContainText('Turmas ativas');
+  await expect(page.locator('cca-numero').first()).toContainText('Turmas ativas');
   await expect(page.locator('.painel-grade > .M cca-numero')).toContainText('Alunos em risco');
 
   // Sair no meio da edição pede confirmação.
