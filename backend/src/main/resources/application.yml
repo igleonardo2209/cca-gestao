@@ -1,0 +1,83 @@
+# Nenhum segredo aqui: tudo que é senha ou chave vem do ambiente.
+spring:
+  application.name: cca-gestao
+  # A cópia de segurança pode demorar: não segura as outras rotinas.
+  task.scheduling.pool.size: 2
+  datasource:
+    # logServerErrorDetail=false: o detalhe do erro do banco cita o valor recusado (CPF, e-mail).
+    url: ${CCA_BANCO_URL}?logServerErrorDetail=false
+    username: ${CCA_BANCO_USUARIO}
+    password: ${CCA_BANCO_SENHA}
+    hikari.maximum-pool-size: 10
+    # Sem isto, depois de alguns usos o banco passa a repetir um plano genérico, que serve para
+    # poucos registros: a lista de 1.000 alunos ia de 0,2 para 1,8 segundo (D130).
+    hikari.connection-init-sql: SET plan_cache_mode = force_custom_plan
+  flyway:
+    # Só este usuário muda a estrutura. O da aplicação não altera nem apaga a auditoria.
+    user: ${CCA_MIGRACAO_USUARIO}
+    password: ${CCA_MIGRACAO_SENHA}
+    placeholders.aplicacao: ${CCA_BANCO_USUARIO}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-null-for-primitives: true
+      accept-float-as-int: false # 10,5 em um número inteiro é recusado, e não vira 10
+    factory.constraints.read:
+      max-document-length: 2000000 # mil alunos importados de uma vez
+      max-nesting-depth: 20
+  # O sistema não usa formulário comum. Ligado, este leitor guardava na memória o corpo de quem nem entrou.
+  mvc.formcontent.filter.enabled: false
+  servlet.multipart:
+    # A planilha de alunos tem um limite próprio, menor.
+    max-file-size: 10MB
+    max-request-size: 11MB
+    # Fica na memória: em disco, a cópia temporária estaria sem cifra.
+    file-size-threshold: 11MB
+    # Só lê o formulário quando a rota pede: o PDF de um livro é lido em pedaços, direto da rede.
+    resolve-lazily: true
+  web.resources.add-mappings: false
+  web.error.include-message: never
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  # "native" só quando houver um proxy próprio na frente; senão qualquer um inventaria o endereço de rede.
+  forward-headers-strategy: ${CCA_PROXY:none}
+  tomcat.max-swallow-size: 12MB
+  # As listas vão inteiras para a tela, compactadas (D125).
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 2KB
+management:
+  # O sistema tem mais rotas do que o limite de fábrica.
+  metrics.web.server.max-uri-tags: 1000
+  endpoints.web.exposure.include: health
+  endpoint.health:
+    show-details: never
+    probes.enabled: false
+cca:
+  # 32 bytes em base64. Cifra o segredo das duas etapas e protege os códigos de reserva.
+  chave: ${CCA_CHAVE}
+  # Pasta dos anexos e das fotos, cifrados com a mesma chave. Entra no backup junto com o banco.
+  arquivos: ${CCA_ARQUIVOS}
+  # Pasta das cópias de segurança. Fora do servidor vai outra cópia (Fase 9).
+  backups: ${CCA_BACKUPS}
+  # Onde estão pg_dump e pg_restore, se não estiverem no caminho do sistema.
+  postgres-programas: ${CCA_POSTGRES_PROGRAMAS:}
+  # ClamAV, em maquina:porta. "desligado" só para desenvolver.
+  antivirus: ${CCA_ANTIVIRUS}
+  # Só o desenvolvimento em http://localhost desliga.
+  cookie-seguro: ${CCA_COOKIE_SEGURO:true}
+  # Pedidos por minuto. O endereço de rede é um só para a escola inteira: 50 pessoas entrando juntas e
+  # abrindo listas com fotos passam de 1.500 (D130). Quem segura o excesso de uma pessoa é o segundo.
+  limite-rede: 9000
+  limite-pessoa: 600
+logging.level:
+  # As mensagens do banco repetem valores recusados. O erro é registrado sem elas.
+  org.hibernate.orm.jdbc: "off"
+  org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"
+  org.springframework.web.servlet.PageNotFound: error

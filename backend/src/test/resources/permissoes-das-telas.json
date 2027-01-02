@@ -1,0 +1,446 @@
+{
+ "padrao": {
+  "COORDENACAO": {
+   "alcance": "TODOS",
+   "permissoes": [
+    "solicitacoes:ver",
+    "alunos:ver",
+    "anotacoes:ver",
+    "anotacoes:escrever",
+    "professores:ver",
+    "ausencias:registrar",
+    "turmas:ver",
+    "meta:editar",
+    "horarios:ver",
+    "frequencia:ver",
+    "reposicoes:marcar",
+    "chamada:aprovar",
+    "avaliacoes:ver",
+    "notas:lancar",
+    "boletim:observar",
+    "notas:reabrir",
+    "fechamento:revisar",
+    "planejamento:ver",
+    "planejamento:comentar",
+    "materiais:ver",
+    "materiais:editar",
+    "calendario:ver",
+    "calendario:editar",
+    "comunicados:ver",
+    "champions:ver",
+    "champions:lancar",
+    "thematic:ver",
+    "thematic:marcar",
+    "clube:ver",
+    "clube:marcar",
+    "tv:ver",
+    "mural:ver",
+    "gerador:ver",
+    "gerador:editar",
+    "relatorios:ver"
+   ]
+  },
+  "COORDENACAO_PROFESSOR": {
+   "alcance": "TODOS",
+   "permissoes": [
+    "solicitacoes:ver",
+    "alunos:ver",
+    "anotacoes:ver",
+    "anotacoes:escrever",
+    "professores:ver",
+    "ausencias:registrar",
+    "turmas:ver",
+    "meta:editar",
+    "horarios:ver",
+    "frequencia:ver",
+    "chamada:registrar",
+    "faltas:justificar",
+    "reposicoes:marcar",
+    "chamada:aprovar",
+    "avaliacoes:ver",
+    "notas:lancar",
+    "boletim:observar",
+    "notas:reabrir",
+    "fechamento:revisar",
+    "planejamento:ver",
+    "planejamento:editar",
+    "planejamento:comentar",
+    "materiais:ver",
+    "materiais:editar",
+    "calendario:ver",
+    "calendario:editar",
+    "comunicados:ver",
+    "champions:ver",
+    "champions:lancar",
+    "thematic:ver",
+    "thematic:marcar",
+    "clube:ver",
+    "clube:marcar",
+    "tv:ver",
+    "mural:ver",
+    "gerador:ver",
+    "gerador:editar",
+    "relatorios:ver"
+   ]
+  },
+  "SECRETARIA": {
+   "alcance": "TODOS",
+   "permissoes": [
+    "solicitacoes:ver",
+    "alunos:ver",
+    "alunos:editar",
+    "anotacoes:ver",
+    "matriculas:ver",
+    "matriculas:editar",
+    "professores:ver",
+    "professores:editar",
+    "ausencias:registrar",
+    "funcionarios:ver",
+    "funcionarios:editar",
+    "turmas:ver",
+    "turmas:editar",
+    "horarios:ver",
+    "frequencia:ver",
+    "faltas:justificar",
+    "reposicoes:marcar",
+    "avaliacoes:ver",
+    "materiais:ver",
+    "materiais:editar",
+    "materiais:pdf",
+    "calendario:ver",
+    "calendario:editar",
+    "comunicados:ver",
+    "comunicados:editar",
+    "champions:ver",
+    "champions:lancar",
+    "champions:editar",
+    "thematic:ver",
+    "thematic:marcar",
+    "clube:ver",
+    "clube:marcar",
+    "tv:ver",
+    "tv:editar",
+    "mural:ver",
+    "documentos:ver",
+    "gerador:ver",
+    "gerador:editar",
+    "relatorios:ver"
+   ]
+  },
+  "PROFESSOR": {
+   "alcance": "PROPRIAS_TURMAS",
+   "permissoes": [
+    "solicitacoes:ver",
+    "alunos:ver",
+    "anotacoes:ver",
+    "anotacoes:escrever",
+    "turmas:ver",
+    "meta:editar",
+    "horarios:ver",
+    "frequencia:ver",
+    "chamada:registrar",
+    "faltas:justificar",
+    "reposicoes:marcar",
+    "avaliacoes:ver",
+    "notas:lancar",
+    "boletim:observar",
+    "planejamento:ver",
+    "planejamento:editar",
+    "materiais:ver",
+    "calendario:ver",
+    "comunicados:ver",
+    "champions:ver",
+    "champions:lancar",
+    "thematic:ver",
+    "thematic:marcar",
+    "clube:ver",
+    "clube:marcar",
+    "tv:ver",
+    "mural:ver",
+    "gerador:ver",
+    "gerador:editar"
+   ]
+  }
+ },
+ "catalogo": [
+  {
+   "codigo": "solicitacoes:ver"
+  },
+  {
+   "codigo": "alunos:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "alunos:ver",
+   "codigo": "alunos:editar",
+   "todasTurmas": true
+  },
+  {
+   "requer": "alunos:ver",
+   "codigo": "anotacoes:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "anotacoes:ver",
+   "codigo": "anotacoes:escrever",
+   "porTurma": true
+  },
+  {
+   "codigo": "matriculas:ver",
+   "todasTurmas": true,
+   "somente": [
+    "COORDENACAO",
+    "COORDENACAO_PROFESSOR",
+    "SECRETARIA"
+   ]
+  },
+  {
+   "requer": "matriculas:ver",
+   "codigo": "matriculas:editar",
+   "todasTurmas": true,
+   "somente": [
+    "SECRETARIA"
+   ]
+  },
+  {
+   "requer": "matriculas:ver",
+   "codigo": "matriculas:periodo",
+   "todasTurmas": true,
+   "somente": []
+  },
+  {
+   "codigo": "professores:ver"
+  },
+  {
+   "requer": "professores:ver",
+   "codigo": "professores:editar"
+  },
+  {
+   "requer": "professores:ver",
+   "codigo": "ausencias:registrar"
+  },
+  {
+   "codigo": "funcionarios:ver"
+  },
+  {
+   "requer": "funcionarios:ver",
+   "codigo": "funcionarios:editar"
+  },
+  {
+   "codigo": "turmas:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "turmas:ver",
+   "codigo": "turmas:editar",
+   "todasTurmas": true
+  },
+  {
+   "requer": "turmas:ver",
+   "codigo": "meta:editar",
+   "porTurma": true
+  },
+  {
+   "requer": "turmas:ver",
+   "codigo": "excecoes:autorizar",
+   "todasTurmas": true,
+   "somente": []
+  },
+  {
+   "codigo": "horarios:ver",
+   "porTurma": true
+  },
+  {
+   "codigo": "frequencia:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "frequencia:ver",
+   "codigo": "chamada:registrar",
+   "porTurma": true
+  },
+  {
+   "requer": "frequencia:ver",
+   "codigo": "faltas:justificar",
+   "porTurma": true
+  },
+  {
+   "requer": "frequencia:ver",
+   "codigo": "reposicoes:marcar",
+   "porTurma": true
+  },
+  {
+   "requer": "frequencia:ver",
+   "codigo": "chamada:aprovar",
+   "todasTurmas": true,
+   "somente": [
+    "COORDENACAO",
+    "COORDENACAO_PROFESSOR"
+   ]
+  },
+  {
+   "codigo": "avaliacoes:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "avaliacoes:ver",
+   "codigo": "notas:lancar",
+   "porTurma": true
+  },
+  {
+   "requer": "avaliacoes:ver",
+   "codigo": "boletim:observar",
+   "porTurma": true
+  },
+  {
+   "requer": "avaliacoes:ver",
+   "codigo": "notas:reabrir",
+   "todasTurmas": true,
+   "somente": [
+    "COORDENACAO",
+    "COORDENACAO_PROFESSOR"
+   ]
+  },
+  {
+   "requer": "avaliacoes:ver",
+   "codigo": "ano:editar",
+   "todasTurmas": true
+  },
+  {
+   "requer": "avaliacoes:ver",
+   "codigo": "fechamento:revisar",
+   "todasTurmas": true,
+   "somente": [
+    "COORDENACAO",
+    "COORDENACAO_PROFESSOR"
+   ]
+  },
+  {
+   "requer": "avaliacoes:ver",
+   "codigo": "fechamento:confirmar",
+   "todasTurmas": true,
+   "somente": []
+  },
+  {
+   "codigo": "planejamento:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "planejamento:ver",
+   "codigo": "planejamento:editar",
+   "porTurma": true
+  },
+  {
+   "requer": "planejamento:ver",
+   "codigo": "planejamento:comentar",
+   "todasTurmas": true
+  },
+  {
+   "codigo": "materiais:ver"
+  },
+  {
+   "requer": "materiais:ver",
+   "codigo": "materiais:editar"
+  },
+  {
+   "requer": "materiais:ver",
+   "codigo": "materiais:pdf",
+   "somente": [
+    "SECRETARIA"
+   ]
+  },
+  {
+   "codigo": "calendario:ver"
+  },
+  {
+   "requer": "calendario:ver",
+   "codigo": "calendario:editar"
+  },
+  {
+   "codigo": "comunicados:ver"
+  },
+  {
+   "requer": "comunicados:ver",
+   "codigo": "comunicados:editar"
+  },
+  {
+   "requer": "comunicados:ver",
+   "codigo": "comunicados:leituras"
+  },
+  {
+   "codigo": "champions:ver"
+  },
+  {
+   "requer": "champions:ver",
+   "codigo": "champions:lancar",
+   "porTurma": true
+  },
+  {
+   "requer": "champions:ver",
+   "codigo": "champions:editar"
+  },
+  {
+   "codigo": "thematic:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "thematic:ver",
+   "codigo": "thematic:marcar",
+   "porTurma": true
+  },
+  {
+   "codigo": "clube:ver",
+   "porTurma": true
+  },
+  {
+   "requer": "clube:ver",
+   "codigo": "clube:marcar",
+   "porTurma": true
+  },
+  {
+   "codigo": "tv:ver"
+  },
+  {
+   "requer": "tv:ver",
+   "codigo": "tv:editar"
+  },
+  {
+   "codigo": "mural:ver"
+  },
+  {
+   "codigo": "documentos:ver",
+   "todasTurmas": true
+  },
+  {
+   "requer": "documentos:ver",
+   "codigo": "documentos:corrigir",
+   "todasTurmas": true,
+   "somente": [
+    "SECRETARIA"
+   ]
+  },
+  {
+   "codigo": "gerador:ver"
+  },
+  {
+   "requer": "gerador:ver",
+   "codigo": "gerador:editar"
+  },
+  {
+   "codigo": "relatorios:ver",
+   "todasTurmas": true
+  },
+  {
+   "codigo": "usuarios:ver",
+   "somente": []
+  },
+  {
+   "codigo": "configuracoes:ver",
+   "somente": []
+  },
+  {
+   "codigo": "seguranca:ver",
+   "somente": []
+  }
+ ]
+}

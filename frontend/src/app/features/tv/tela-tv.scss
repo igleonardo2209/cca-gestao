@@ -1,0 +1,326 @@
+@use 'tv' as *;
+
+:host {
+  --u: min(1vw, 1.7778vh);
+  --marinho: #0f1f7a;
+  --vermelho: #e8101a;
+  --vermelho-texto: #cf0c15;
+  --ouro: #ffc81a;
+  --tinta: #141a45;
+  --suave: #5b6187;
+  --fundo: #eef0fa;
+  --texto: 'Bandeiras', 'Inter Variable', sans-serif;
+  --cabeca: 'Bandeiras', Barlow, 'Inter Variable', sans-serif;
+  --listras: linear-gradient(
+    115deg,
+    var(--vermelho) 0 34%,
+    transparent 34% 40%,
+    #fff 40% 46%,
+    transparent 46% 52%,
+    var(--vermelho) 52% 57%,
+    transparent 57%
+  );
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  color-scheme: light;
+  color: #fff;
+  background:
+    radial-gradient(60% 55% at 30% 45%, #1d33a8, transparent),
+    linear-gradient(160deg, #0d1a68, #060c38 70%);
+  font-family: var(--texto);
+  font-size: u(1);
+  line-height: normal;
+  @include em-pe {
+    --u: max(10px, 1.7vw);
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    padding-bottom: 72px;
+  }
+}
+:host(.pausado) {
+  --letreiro: paused;
+}
+:host(.parado) {
+  cursor: none;
+}
+main {
+  height: 100%;
+}
+.tela {
+  display: grid;
+  grid-template-rows: u(10.5) minmax(0, 1fr) u(0.5);
+  gap: u(1.4);
+  height: 100%;
+  padding: u(1.2) u(1.6) u(1);
+  @include em-pe {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 12px;
+  }
+}
+header {
+  position: relative;
+  display: grid;
+  grid-template-columns: u(24) minmax(0, 1fr) u(24);
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border: u(0.1) solid rgb(255 213 70 / 45%);
+  border-radius: u(1.4);
+  background:
+    radial-gradient(45% 130% at 50% 50%, rgb(90 120 255 / 45%), transparent),
+    linear-gradient(rgb(255 255 255 / 8%), rgb(255 255 255 / 2%));
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: u(26);
+    background: linear-gradient(
+      115deg,
+      #fff 0 68%,
+      var(--vermelho) 68% 75%,
+      transparent 75% 78%,
+      var(--vermelho) 78% 81%,
+      transparent 81%
+    );
+  }
+  img {
+    justify-self: start;
+    max-width: u(15);
+    height: u(8);
+    margin-left: u(1.4);
+    object-fit: contain;
+  }
+  @include em-pe {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+    padding: 0 0 14px;
+    &::before {
+      width: 100%;
+      height: 92px;
+      background: #fff;
+    }
+    img {
+      justify-self: center;
+      height: 72px;
+      max-width: 80%;
+      margin: 10px 0 8px;
+    }
+  }
+}
+.titulo {
+  text-align: center;
+  h1 {
+    margin: 0;
+    color: var(--ouro);
+    text-shadow: 0 u(0.3) 0 #8f0a10;
+    letter-spacing: u(0.1);
+    @include titulo(3.7);
+    @include em-pe {
+      font-size: u(3);
+    }
+  }
+}
+.relogio {
+  padding-right: u(1.8);
+  text-align: right;
+  strong {
+    display: block;
+    font: italic 900 u(4.4) / 1 var(--cabeca);
+  }
+  span {
+    color: #c3caf5;
+    font-size: u(1.3);
+    font-weight: 600;
+  }
+  @include em-pe {
+    padding: 0;
+    text-align: center;
+  }
+}
+// Na TV, o cabeçalho ocupa a largura toda, com o corte inclinado da marca.
+.faixa {
+  @include deitada {
+    grid-template-rows: u(12.4) minmax(0, 1fr) u(0.5);
+    padding-top: 0;
+    header {
+      grid-template-columns: u(33.2) minmax(0, 1fr) u(33);
+      margin: 0 u(-1.6);
+      border: 0;
+      border-radius: 0;
+      // A águia fica por baixo de um véu azul, para não competir com o título.
+      background:
+        linear-gradient(rgb(24 42 148 / 60%), rgb(24 42 148 / 60%)),
+        url('/marca/aguia-boletim.webp') 62% 35% / u(30) auto no-repeat,
+        linear-gradient(90deg, #0b1863, #1b2f9f 55%, #0b1863);
+      background-blend-mode: normal, soft-light, normal;
+      box-shadow: 0 u(0.6) u(2) rgb(0 0 0 / 35%);
+      &::before {
+        width: u(36);
+        background: linear-gradient(#fff, #fff), var(--vermelho);
+        clip-path: polygon(0 0, u(31.7) 0, u(28.9) 100%, 0 100%);
+      }
+      // O risco ao lado do logo e o bloco do relógio.
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: linear-gradient(90deg, var(--vermelho) 50%, #b5060f);
+        clip-path: polygon(
+          u(32.7) 0,
+          u(34.3) 0,
+          u(31.5) 100%,
+          calc(100% - #{u(31)}) 100%,
+          calc(100% - #{u(28.2)}) 0,
+          100% 0,
+          100% 100%,
+          u(29.9) 100%
+        );
+      }
+      img {
+        max-width: u(24);
+        height: u(10);
+        margin-left: u(3);
+      }
+    }
+    .titulo {
+      padding-left: u(1.6);
+      text-align: left;
+      h1 {
+        color: #fff;
+        text-shadow: none;
+        @include titulo(6.6);
+      }
+    }
+    // Título comprido: duas linhas.
+    &:is(.aniversariantes, .eventos) .titulo h1 {
+      font-size: u(3.5);
+    }
+    .relogio {
+      padding-right: u(2.6);
+      strong {
+        font-size: u(5.8);
+      }
+      span {
+        color: #fff;
+        font-size: u(1.5);
+      }
+    }
+  }
+}
+.tempo {
+  overflow: hidden;
+  border-radius: u(1);
+  background: rgb(255 255 255 / 15%);
+  i {
+    display: block;
+    height: 100%;
+    background: var(--vermelho);
+    transform-origin: left;
+    animation: enche linear both;
+    animation-play-state: var(--letreiro, running);
+  }
+  &:empty {
+    background: none;
+  }
+  @include em-pe {
+    height: 4px;
+  }
+  @include sem-movimento {
+    background: none;
+    i {
+      display: none;
+    }
+  }
+}
+@keyframes enche {
+  from {
+    transform: scaleX(0);
+  }
+}
+.sozinha {
+  grid-template-rows: none;
+  align-content: center;
+  justify-items: center;
+  gap: u(2);
+  min-height: 100vh;
+  img {
+    height: u(22);
+    padding: u(2);
+    border-radius: u(2);
+    background: #fff;
+  }
+  strong {
+    font: italic 900 u(9) / 1 var(--cabeca);
+  }
+  span {
+    font-size: u(2.2);
+    font-weight: 600;
+  }
+  @include em-pe {
+    align-items: center;
+    justify-content: center;
+  }
+}
+.rede {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+}
+.botoes {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 30px;
+  background: rgb(6 12 56 / 92%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+  transition: opacity 0.6s;
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: transparent;
+    color: #fff;
+    font: 700 14px var(--texto);
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover {
+      background: rgb(255 255 255 / 18%);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--ouro);
+    }
+  }
+  .sair {
+    padding: 0 16px 0 10px;
+  }
+}
+:host(.parado) .botoes:not(:focus-within) {
+  opacity: 0;
+}

@@ -1,0 +1,207 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('modulos.calendario')"
+    [descricao]="t(podeEditar ? 'calendario.descricao' : 'calendario.descricao_professor')"
+  >
+    @if (podeEditar) {
+      <a mat-flat-button routerLink="novo" [queryParams]="{ data: dia() }">{{
+        t('calendario.novo')
+      }}</a>
+    }
+  </cca-cabecalho-pagina>
+
+  <div class="barra">
+    <div class="periodo">
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="t('calendario.antes_' + vista())"
+        (click)="mudar(-1)"
+      >
+        <cca-icone [desenho]="icones.antes" />
+      </button>
+      <h2 aria-live="polite">{{ titulo() }}</h2>
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="t('calendario.depois_' + vista())"
+        (click)="mudar(1)"
+      >
+        <cca-icone [desenho]="icones.depois" />
+      </button>
+      <button mat-stroked-button type="button" (click)="filtrar({ data: null })">
+        {{ t('frequencia.hoje') }}
+      </button>
+    </div>
+    <div class="visoes" role="group" [attr.aria-label]="t('calendario.visao')">
+      @for (v of visoes; track v) {
+        <button
+          type="button"
+          [attr.aria-pressed]="v === vista()"
+          (click)="filtrar({ visao: v === 'mes' ? null : v })"
+        >
+          {{ t('calendario.visao_' + v) }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="filtros">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ t('livros.idioma') }}</mat-label>
+      <select matNativeControl #i (change)="filtrar({ idioma: i.value || null })">
+        <option value="">{{ t('alunos.todos') }}</option>
+        @for (x of idiomas(); track x) {
+          <option [value]="x" [selected]="x === idioma()">{{ x }}</option>
+        }
+      </select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ t('turmas.turma') }}</mat-label>
+      <select matNativeControl #u (change)="filtrar({ turma: u.value || null })">
+        <option value="">{{ t('alunos.todas') }}</option>
+        @for (x of listaTurmas(); track x.id) {
+          <option [value]="x.id" [selected]="x.id === +(turma() ?? 0)">{{ x.nome }}</option>
+        }
+      </select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ t('calendario.tipo') }}</mat-label>
+      <select matNativeControl #p (change)="filtrar({ tipo: p.value || null })">
+        <option value="">{{ t('alunos.todos') }}</option>
+        @for (x of tipos; track x) {
+          <option [value]="x" [selected]="x === tipo()">{{ t('calendario.' + x) }}</option>
+        }
+      </select>
+    </mat-form-field>
+  </div>
+
+  @if (pagina.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else if (!carregado()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <p class="legenda suave">
+      <span><i class="amostra"></i>{{ t('calendario.geral') }}</span>
+      <span><i class="amostra turma"></i>{{ t('calendario.de_turma') }}</span>
+      <span><i class="amostra suspende"></i>{{ t('calendario.sem_aula') }}</span>
+    </p>
+    @switch (vista()) {
+      @case ('mes') {
+        <div class="cartao mes">
+          <table>
+            <caption class="so-leitor">
+              {{
+                titulo()
+              }}
+            </caption>
+            <thead>
+              <tr>
+                @for (d of diasDaSemana(); track $index) {
+                  <th scope="col" [attr.abbr]="d.longo">{{ d.curto }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of semanas(); track s[0].data) {
+                <tr>
+                  @for (d of s; track d.data) {
+                    <td [class.fora]="!d.noMes" [class.hoje]="d.data === hoje">
+                      <a
+                        class="numero-dia"
+                        routerLink="."
+                        [queryParams]="{ visao: 'dia', data: d.data }"
+                        queryParamsHandling="merge"
+                        [attr.aria-label]="
+                          numero(d.data) +
+                          ', ' +
+                          porExtenso(d.data) +
+                          ', ' +
+                          t('calendario.eventos_n', { n: d.eventos.length })
+                        "
+                        ><span class="algarismo">{{ numero(d.data) }}</span>
+                        <span class="pontos" aria-hidden="true">
+                          @for (e of d.eventos.slice(0, cabem); track $index) {
+                            <i [class.turma]="!e.geral" [class.suspende]="semAula(e.tipo)"></i>
+                          }
+                        </span>
+                      </a>
+                      <div class="fitas">
+                        @for (e of d.eventos.slice(0, cabem); track $index) {
+                          @if (e.id) {
+                            <a
+                              class="fita"
+                              [class.turma]="!e.geral"
+                              [class.suspende]="semAula(e.tipo)"
+                              [routerLink]="['evento', e.id]"
+                              queryParamsHandling="preserve"
+                              >{{ e.horaInicio }} {{ e.titulo }}</a
+                            >
+                          } @else {
+                            <span class="fita" [class.turma]="!e.geral"
+                              >{{ t('calendario.' + e.tipo)
+                              }}{{ !e.geral && e.titulo ? ': ' + e.titulo : '' }}</span
+                            >
+                          }
+                        }
+                        @if (d.eventos.length > cabem) {
+                          <a
+                            class="mais"
+                            routerLink="."
+                            [queryParams]="{ visao: 'dia', data: d.data }"
+                            queryParamsHandling="merge"
+                            >{{ t('calendario.mais_n', { n: d.eventos.length - cabem })
+                            }}<span class="so-leitor">, {{ porExtenso(d.data) }}</span></a
+                          >
+                        }
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('semana') {
+        <div class="semana">
+          @for (d of dias(); track d.data) {
+            <section class="cartao" [attr.aria-label]="porExtenso(d.data)">
+              <cca-dia [data]="d.data" />
+              <div class="eventos">
+                @for (e of d.eventos; track $index) {
+                  <cca-bloco-evento [evento]="e" />
+                } @empty {
+                  <p class="suave">{{ t('calendario.nada') }}</p>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      }
+    }
+    @if (vista() !== 'semana') {
+      <div class="lista" [class.so-celular]="vista() === 'mes'">
+        @for (d of comEventos(); track d.data) {
+          <section class="cartao" [attr.aria-label]="porExtenso(d.data)">
+            <cca-dia [data]="d.data" />
+            <div class="eventos">
+              @for (e of d.eventos; track $index) {
+                <cca-bloco-evento [evento]="e" />
+              }
+            </div>
+          </section>
+        } @empty {
+          <cca-estado
+            tipo="vazio"
+            [mensagem]="t(filtrado() ? 'calendario.vazio_filtro' : 'calendario.vazio')"
+          />
+        }
+      </div>
+    }
+  }
+</ng-container>

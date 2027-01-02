@@ -1,0 +1,567 @@
+{
+  "chamada": {
+    "pergunta": "Como fazer a chamada?",
+    "dica": "Marque todos e mude só quem faltou. A aula de hoje também aparece no início do dashboard.",
+    "palavras": "presença falta lista marcar aluno frequência"
+  },
+  "registrar_aula": {
+    "pergunta": "Como registrar uma aula e o que foi ensinado?",
+    "dica": "Anote o conteúdo, as atividades e as páginas feitas. Pode completar depois, abrindo a mesma aula.",
+    "palavras": "conteúdo páginas diário lançar matéria"
+  },
+  "tarefa": {
+    "pergunta": "Como passar tarefa de casa?",
+    "dica": "Escolha a unidade e as páginas.",
+    "palavras": "homework lição dever workbook"
+  },
+  "conferir_tarefa": {
+    "pergunta": "Como conferir a tarefa de casa?",
+    "dica": "Abra a aula seguinte à da tarefa. Nos livros que dão nota pela tarefa, o sistema calcula sozinho.",
+    "palavras": "corrigir homework fez não fez lição"
+  },
+  "corrigir_chamada": {
+    "pergunta": "Marquei a chamada errada. Como corrigir?",
+    "dica": "A mudança vale depois que a coordenação aprovar.",
+    "palavras": "mudar presença erro alterar falta"
+  },
+  "corrigir_direto": {
+    "pergunta": "A chamada foi marcada errada. Como corrigir?",
+    "dica": "A mudança vale na hora e fica registrada no histórico.",
+    "palavras": "mudar presença erro alterar falta"
+  },
+  "aprovar_correcao": {
+    "pergunta": "Como aprovar a correção de uma chamada?",
+    "dica": "Confira o que muda antes. Também dá para recusar, e o professor é avisado.",
+    "palavras": "pedido professor recusar"
+  },
+  "justificar": {
+    "pergunta": "Como justificar uma falta?",
+    "dica": "Abra a aula em que o aluno faltou. Falta justificada não conta no percentual e pode ter reposição.",
+    "palavras": "atestado abonar ausência"
+  },
+  "reposicao": {
+    "pergunta": "Como marcar uma reposição de aula?",
+    "dica": "A falta precisa estar justificada antes. Depois de feita, ela passa a contar como presença.",
+    "palavras": "repor aula perdida falta remarcar"
+  },
+  "data_errada": {
+    "pergunta": "A aula foi registrada na data errada. O que fazer?",
+    "dica": "A chamada e o conteúdo daquele dia são apagados. Depois registre na data certa.",
+    "palavras": "apagar excluir dia errado"
+  },
+  "pedir_exclusao": {
+    "pergunta": "Registrei a aula na data errada. O que fazer?",
+    "dica": "Peça à coordenação para excluir o registro, com a turma e a data. Depois registre no dia certo.",
+    "palavras": "apagar excluir chamada dia errado"
+  },
+  "faltando_muito": {
+    "pergunta": "Como ver quem está faltando muito?",
+    "dica": "Falta justificada não entra na conta.",
+    "palavras": "frequência baixa alerta percentual faltas"
+  },
+  "planejar": {
+    "pergunta": "Como planejar uma aula?",
+    "dica": "Preencha também objetivos, atividades e material.",
+    "palavras": "plano objetivos preparar"
+  },
+  "pedir_ajuste": {
+    "pergunta": "Como pedir ajuste em um planejamento?",
+    "dica": "O professor é avisado, e a aula mostra quando foi ajustada.",
+    "palavras": "comentar plano coordenação professor"
+  },
+  "lancar_notas": {
+    "pergunta": "Como lançar notas?",
+    "dica": "Digite a nota de cada critério: o total é somado sozinho. Nota que falta não vale zero.",
+    "palavras": "prova digitar boletim avaliação"
+  },
+  "gabarito": {
+    "pergunta": "Onde vejo o gabarito da prova?",
+    "dica": "Ele abre por cima da tela, sem perder as notas que você digitou. Se ainda não foi enviado, peça à secretaria.",
+    "palavras": "respostas corrigir pdf"
+  },
+  "corrigir_nota": {
+    "pergunta": "Lancei uma nota errada. Como corrigir?",
+    "dica": "Digite a nota certa por cima e salve. Se as notas já foram finalizadas, a coordenação precisa reabrir.",
+    "palavras": "mudar alterar erro"
+  },
+  "recuperacao": {
+    "pergunta": "Como lançar a recuperação?",
+    "dica": "O botão aparece para quem ficou abaixo do mínimo. Vale a maior nota, e pode repetir até passar.",
+    "palavras": "reprova prova de novo média segunda chance"
+  },
+  "ver_notas_aluno": {
+    "pergunta": "Como ver as notas de um aluno?",
+    "dica": "O boletim mostra todas as provas, a média, a frequência e as observações.",
+    "palavras": "nota média desempenho"
+  },
+  "imprimir_boletim": {
+    "pergunta": "Como imprimir o boletim?",
+    "dica": "Também dá para abrir pela turma, em Avaliações e notas, tocando no nome do aluno.",
+    "palavras": "report card pdf"
+  },
+  "obs_boletim": {
+    "pergunta": "Como escrever uma observação no boletim?",
+    "dica": "Ela sai no boletim impresso.",
+    "palavras": "comentário recado pais"
+  },
+  "dividir_criterio": {
+    "pergunta": "Como dividir um critério em mais de uma avaliação?",
+    "dica": "Escolha o critério, a nota máxima e o peso de cada uma.",
+    "palavras": "trabalho separado teste extra peso"
+  },
+  "finalizar_notas": {
+    "pergunta": "Terminei o livro. Como finalizar as notas da turma?",
+    "dica": "Todas as notas precisam estar lançadas. Depois a coordenação revisa e a direção confirma.",
+    "palavras": "fechar fim livro encerrar"
+  },
+  "revisar_notas": {
+    "pergunta": "Como revisar as notas que o professor finalizou?",
+    "dica": "Depois da revisão, a direção confirma o resultado.",
+    "palavras": "fechamento coordenação conferir"
+  },
+  "passar_livro": {
+    "pergunta": "Como passar a turma para o próximo livro?",
+    "dica": "Quem foi aprovado segue com a turma. Reprovado sai e fica no mesmo livro, para entrar em outra.",
+    "palavras": "avançar aprovar reprovar curso mudar livro"
+  },
+  "reabrir": {
+    "pergunta": "Como reabrir notas já finalizadas?",
+    "dica": "Escreva o motivo. O fechamento recomeça depois.",
+    "palavras": "destravar mudar corrigir"
+  },
+  "procurar_aluno": {
+    "pergunta": "Como achar um aluno e ver a ficha dele?",
+    "dica": "Na busca do topo, de qualquer tela, digite o começo do nome. A ficha mostra livro, turma, notas e frequência.",
+    "palavras": "procurar buscar dados telefone"
+  },
+  "novo_aluno": {
+    "pergunta": "Como cadastrar um aluno?",
+    "dica": "Menor de idade precisa de um responsável. Depois, defina o idioma na ficha e coloque em uma turma.",
+    "palavras": "matricular novo cadastro inserir"
+  },
+  "importar": {
+    "pergunta": "Como cadastrar vários alunos de uma vez?",
+    "dica": "Preencha a planilha modelo e envie. Nada é gravado antes de você conferir e confirmar.",
+    "palavras": "excel importar lista"
+  },
+  "editar_aluno": {
+    "pergunta": "Como mudar o telefone, endereço ou outro dado do aluno?",
+    "dica": "Os responsáveis também são alterados ali.",
+    "palavras": "editar atualizar cadastro e-mail cpf"
+  },
+  "definir_idioma": {
+    "pergunta": "Como definir o idioma e o livro do aluno?",
+    "dica": "Registre ali também o teste de nivelamento, se ele fez.",
+    "palavras": "nivelamento nível espanhol inglês"
+  },
+  "observacao_aluno": {
+    "pergunta": "Como escrever uma observação sobre um aluno?",
+    "dica": "Ela fica na ficha, para a equipe acompanhar.",
+    "palavras": "anotação comportamento registro"
+  },
+  "responsaveis": {
+    "pergunta": "Como ver ou mudar os dados de um responsável?",
+    "dica": "Toque no nome para mudar. A mudança vale para todos os alunos dele.",
+    "palavras": "pai mãe telefone contato"
+  },
+  "formandos": {
+    "pergunta": "Como ver os alunos que estão se formando ou já se formaram?",
+    "dica": "Em Situação, escolha Formandos, quem está no último livro do curso, ou Formados, quem já concluiu. O mesmo filtro existe em Turmas.",
+    "palavras": "formando formandos formado formados formatura terminar concluir último livro"
+  },
+  "aluno_saiu": {
+    "pergunta": "O aluno saiu da escola. O que fazer?",
+    "dica": "O histórico fica guardado. Se ele voltar, a ficha mostra o botão para reativar.",
+    "palavras": "desistência inativar cancelar voltar reativar"
+  },
+  "em_risco": {
+    "pergunta": "Como ver alunos com nota baixa ou muitas faltas?",
+    "dica": "Filtre pelo motivo e toque no aluno para abrir a ficha.",
+    "palavras": "risco alerta desempenho dificuldade"
+  },
+  "imagem": {
+    "pergunta": "Como registrar a autorização de uso de imagem?",
+    "dica": "Informe quem autoriza e a data da assinatura.",
+    "palavras": "foto permissão lgpd menor"
+  },
+  "foto_aluno": {
+    "pergunta": "Como colocar a foto de um aluno?",
+    "dica": "Precisa da autorização de uso de imagem registrada.",
+    "palavras": "imagem perfil retrato"
+  },
+  "aniversarios": {
+    "pergunta": "Como ver os aniversariantes do mês?",
+    "dica": "Dá para filtrar por turma e imprimir a lista.",
+    "palavras": "aniversário parabéns data"
+  },
+  "contrato": {
+    "pergunta": "Como fazer um contrato de matrícula?",
+    "dica": "Os dados do cadastro já vêm preenchidos. Digite mensalidade, desconto e valor do livro.",
+    "palavras": "matricular rematrícula valor"
+  },
+  "assinatura": {
+    "pergunta": "O contrato foi assinado. Como registrar?",
+    "dica": "Informe a data e anexe a foto ou o PDF da cópia assinada.",
+    "palavras": "assinatura cópia anexar digitalizar"
+  },
+  "contrato_errado": {
+    "pergunta": "Emiti um contrato com erro. O que fazer?",
+    "dica": "Contrato emitido não muda: cancele, com o motivo, e faça um novo. O cancelamento não tem volta.",
+    "palavras": "corrigir valor errado"
+  },
+  "rematricula": {
+    "pergunta": "Como abrir o período de rematrícula?",
+    "dica": "Informe o ano, o início e o fim. A tela mostra quem falta renovar.",
+    "palavras": "renovar próximo ano datas"
+  },
+  "nova_turma": {
+    "pergunta": "Como criar uma turma?",
+    "dica": "O nome vem com sugestões de países ainda não usados. Nome e emoji não podem repetir os de outra turma ativa.",
+    "palavras": "abrir montar nova classe"
+  },
+  "incluir_aluno": {
+    "pergunta": "Como colocar um aluno em uma turma?",
+    "dica": "Só aparecem alunos ativos, no mesmo livro e sem turma. Se ele não aparece, confira o idioma e o livro na ficha.",
+    "palavras": "adicionar inserir vaga"
+  },
+  "transferir": {
+    "pergunta": "Como trocar um aluno de turma?",
+    "dica": "O botão fica ao lado do nome do aluno. Só aparecem turmas do mesmo livro.",
+    "palavras": "mudar transferência horário"
+  },
+  "retirar": {
+    "pergunta": "Como tirar um aluno da turma?",
+    "dica": "O aluno continua no livro e pode entrar em outra turma. O histórico fica guardado.",
+    "palavras": "remover sair excluir"
+  },
+  "entrou_depois": {
+    "pergunta": "O aluno entrou com o livro começado. E as provas anteriores?",
+    "dica": "As unidades de antes ficam opcionais: não aparecem como faltando nem entram na média.",
+    "palavras": "meio atrasado notas antigas"
+  },
+  "mudar_professor": {
+    "pergunta": "Como trocar o professor ou o horário da turma?",
+    "dica": "O sistema avisa se o professor já tem aula naquela hora. Quem é afetado recebe um aviso.",
+    "palavras": "mudar titular dia"
+  },
+  "substituicao": {
+    "pergunta": "O professor vai faltar. Como colocar um substituto?",
+    "dica": "Escolha o substituto e o período. Nesses dias ele faz a chamada e lança as notas da turma.",
+    "palavras": "substituir cobrir ausência"
+  },
+  "encerrar": {
+    "pergunta": "Como encerrar uma turma?",
+    "dica": "Antes, retire ou transfira os alunos. No fim do curso a turma encerra sozinha.",
+    "palavras": "fechar cancelar acabar"
+  },
+  "horarios": {
+    "pergunta": "Como ver os horários das aulas?",
+    "dica": "Escolha ver a semana, por dia ou por professor, e filtre por turma ou idioma.",
+    "palavras": "grade agenda dia hora"
+  },
+  "andamento": {
+    "pergunta": "Como saber em que página a turma está?",
+    "dica": "As páginas vêm do registro de cada aula.",
+    "palavras": "progresso atraso meta livro"
+  },
+  "pdf_livro": {
+    "pergunta": "Como enviar o PDF de um livro?",
+    "dica": "Só a secretaria e a direção enviam, trocam e removem PDFs.",
+    "palavras": "anexar subir arquivo upload"
+  },
+  "pdf_prova": {
+    "pergunta": "Como enviar o PDF de uma prova ou de um gabarito?",
+    "dica": "Cada grupo de unidades tem um lugar para a prova e outro para o gabarito.",
+    "palavras": "anexar subir respostas upload"
+  },
+  "imprimir_prova": {
+    "pergunta": "Como imprimir uma prova?",
+    "dica": "Escolha o livro, as unidades e se é prova ou gabarito.",
+    "palavras": "impressão gabarito cópia"
+  },
+  "imprimir_paginas": {
+    "pergunta": "Como imprimir só algumas páginas do livro?",
+    "dica": "Marque pares, ímpares, de uma até outra, ou digite os números.",
+    "palavras": "impressão folha pdf"
+  },
+  "criterios": {
+    "pergunta": "Como mudar a pontuação de um critério de nota?",
+    "dica": "Cada prova precisa somar 100. Vale para as turmas que começarem o livro depois; a que já começou mantém a regra antiga.",
+    "palavras": "valor pontos boletim avaliação média"
+  },
+  "novo_livro": {
+    "pergunta": "Como cadastrar um livro novo?",
+    "dica": "Informe o próximo livro da sequência, as unidades e os critérios de nota.",
+    "palavras": "adicionar material coleção"
+  },
+  "declaracao": {
+    "pergunta": "Como emitir declaração, certificado ou histórico?",
+    "dica": "Escolha o tipo e confira antes de emitir. Depois é só imprimir ou salvar em PDF.",
+    "palavras": "matrícula frequência conclusão diploma"
+  },
+  "corrigir_certificado": {
+    "pergunta": "Como corrigir o nome, o nível ou as horas de um certificado?",
+    "dica": "Os campos já vêm preenchidos: mude só o que precisar antes de emitir. Só a direção vê os campos, ou a secretaria, se a direção permitir.",
+    "palavras": "alterar editar data livro carga horária diploma errado"
+  },
+  "lista_presenca": {
+    "pergunta": "Como imprimir lista de presença, diário ou tabela de notas?",
+    "dica": "Escolha o documento e a turma: o resto se preenche.",
+    "palavras": "folha chamada papel general sheet"
+  },
+  "relatorio": {
+    "pergunta": "Como tirar um relatório?",
+    "dica": "Use os filtros antes de baixar. Também dá para imprimir ou salvar em PDF.",
+    "palavras": "excel planilha frequência médias dados"
+  },
+  "pedido_livro": {
+    "pergunta": "Como anotar o pedido de livro de um aluno?",
+    "dica": "Informe quando chegou e quando foi entregue. A lista é a mesma para toda a equipe.",
+    "palavras": "encomenda entrega chegada material"
+  },
+  "thematic_dias": {
+    "pergunta": "Como marcar os dias de Thematic Class?",
+    "dica": "Pode escolher várias datas e as turmas de cada uma.",
+    "palavras": "tema apresentação data"
+  },
+  "thematic_notas": {
+    "pergunta": "Como lançar as notas da Thematic Class?",
+    "dica": "Antes, edite e escolha as unidades em que a nota vale. Ela vai sozinha para o boletim e dá pontos no CCA Champions.",
+    "palavras": "fala criatividade capricho"
+  },
+  "clube_encontro": {
+    "pergunta": "Como marcar uma Conversation Club?",
+    "dica": "Informe dia, horário, idioma e professor. O tema é opcional.",
+    "palavras": "encontro conversação criar"
+  },
+  "clube_presenca": {
+    "pergunta": "Como dar presença na Conversation Club?",
+    "dica": "Digite o começo do nome e toque no aluno. Marque também quem venceu a dinâmica: os pontos vão sozinhos.",
+    "palavras": "chamada pontos vencedor"
+  },
+  "champions_pontos": {
+    "pergunta": "Como lançar pontos no CCA Champions?",
+    "dica": "Confira o dia e toque em quem pontuou. Conversation Club e Thematic Class pontuam sozinhas.",
+    "palavras": "pontuação ranking turma"
+  },
+  "champions_historico": {
+    "pergunta": "De onde vieram os pontos de uma turma?",
+    "dica": "O histórico mostra o dia, o motivo e quem lançou cada ponto.",
+    "palavras": "pontuação origem ranking classificação"
+  },
+  "champions_formas": {
+    "pergunta": "Como mudar quanto vale cada ponto no CCA Champions?",
+    "dica": "Para uma forma que já existe, toque em Editar ao lado dela.",
+    "palavras": "valor regra pontuar criar"
+  },
+  "tv": {
+    "pergunta": "Como colocar um aviso na TV da recepção?",
+    "dica": "Escolha até quando ele aparece. Qualquer visitante vê, então não escreva dados de alunos.",
+    "palavras": "painel televisão recado"
+  },
+  "evento": {
+    "pergunta": "Como marcar um evento, feriado ou recesso?",
+    "dica": "Feriado e recesso suspendem as aulas do dia. Pode valer para a escola toda ou para algumas turmas.",
+    "palavras": "calendário data reunião festa"
+  },
+  "comunicado": {
+    "pergunta": "Como enviar um comunicado para a equipe?",
+    "dica": "Pode anexar arquivos, agendar a data e pedir a confirmação de leitura.",
+    "palavras": "aviso recado mensagem"
+  },
+  "ler_comunicado": {
+    "pergunta": "Como confirmar que li um comunicado?",
+    "dica": "O botão só aparece quando a confirmação foi pedida.",
+    "palavras": "ler aviso leitura"
+  },
+  "quem_leu": {
+    "pergunta": "Como saber quem já leu um comunicado?",
+    "dica": "A lista mostra quem confirmou e quem falta.",
+    "palavras": "visualizou leitura"
+  },
+  "solicitar": {
+    "pergunta": "Como pedir a impressão de uma prova, um material ou ajuda?",
+    "dica": "Escolha para quem vai o pedido. Quem recebe é avisado com som, e você acompanha até ficar pronto.",
+    "palavras": "solicitação help desk imprimir secretaria"
+  },
+  "finalizar": {
+    "pergunta": "Meu pedido foi realizado. Como finalizar?",
+    "dica": "O botão Finalizar também aparece na lista e no dashboard. Ele mostra a quem atendeu que você viu.",
+    "palavras": "solicitação encerrar chamado visto concluir pronto"
+  },
+  "atender": {
+    "pergunta": "Como atender uma solicitação?",
+    "dica": "Quem pediu é avisado em cada etapa. Se não der para atender, recuse e escreva o motivo.",
+    "palavras": "pedido responder imprimir"
+  },
+  "som": {
+    "pergunta": "Como ligar ou desligar o som das solicitações?",
+    "dica": "O som volta ligado sempre que você entra no sistema.",
+    "palavras": "barulho campainha aviso"
+  },
+  "novo_professor": {
+    "pergunta": "Como cadastrar um professor?",
+    "dica": "Informe idiomas e disponibilidade. Para ele entrar no sistema, crie depois o acesso.",
+    "palavras": "contratar novo teacher"
+  },
+  "ausencia_professor": {
+    "pergunta": "Como registrar falta, atraso ou férias de um professor?",
+    "dica": "Depois, registre a substituição na turma, para alguém dar a aula.",
+    "palavras": "ausência afastamento"
+  },
+  "novo_funcionario": {
+    "pergunta": "Como cadastrar um funcionário?",
+    "dica": "O cadastro não cria o acesso ao sistema: isso fica em Usuários e permissões.",
+    "palavras": "contratar equipe secretaria"
+  },
+  "novo_acesso": {
+    "pergunta": "Como criar o acesso de uma pessoa ao sistema?",
+    "dica": "A pessoa precisa estar cadastrada na equipe. Entregue a senha provisória em particular.",
+    "palavras": "login usuário senha conta"
+  },
+  "nome_de_usuario": {
+    "pergunta": "Como entrar com nome de usuário em vez do e-mail?",
+    "dica": "A direção preenche o nome de usuário no acesso da pessoa. Na tela de entrada, vale o nome de usuário ou o e-mail, com a mesma senha.",
+    "palavras": "username login entrar conta"
+  },
+  "senha_esquecida": {
+    "pergunta": "Alguém esqueceu a senha. O que fazer?",
+    "dica": "A senha nova aparece uma vez só, e a pessoa troca na primeira entrada.",
+    "palavras": "redefinir recuperar login"
+  },
+  "desbloquear": {
+    "pergunta": "Uma conta foi bloqueada. Como desbloquear?",
+    "dica": "Acontece após 5 erros seguidos. A conta volta sozinha em 15 minutos; para liberar antes, confirme com a pessoa que foi ela.",
+    "palavras": "bloqueio não entra tentativas"
+  },
+  "desativar": {
+    "pergunta": "Alguém saiu da equipe. Como tirar o acesso?",
+    "dica": "O que a pessoa registrou continua guardado.",
+    "palavras": "demitir remover usuário bloquear"
+  },
+  "permissoes": {
+    "pergunta": "Como mudar o que cada cargo pode ver e fazer?",
+    "dica": "Vale para todas as pessoas daquele cargo.",
+    "palavras": "permissão liberar acesso cargo"
+  },
+  "acesso_tv": {
+    "pergunta": "Como ligar os painéis em uma TV?",
+    "dica": "Abra o sistema no navegador da TV e entre com esse acesso. Ele não mostra mais nada além dos painéis.",
+    "palavras": "televisão recepção tela"
+  },
+  "dados_escola": {
+    "pergunta": "Como mudar o endereço, o telefone ou a logo da escola?",
+    "dica": "Eles aparecem nos boletins, contratos e documentos.",
+    "palavras": "cnpj nome instituição"
+  },
+  "regras": {
+    "pergunta": "Como mudar a frequência mínima e quando os alertas aparecem?",
+    "dica": "Cada número mostra os limites que aceita.",
+    "palavras": "percentual regra aviso média vagas"
+  },
+  "modelo_contrato": {
+    "pergunta": "Como mudar o texto do contrato?",
+    "dica": "Vale para os próximos contratos. Os já emitidos não mudam.",
+    "palavras": "cláusula modelo matrícula"
+  },
+  "ano_letivo": {
+    "pergunta": "Como abrir um novo ano letivo?",
+    "dica": "Informe o início e o fim das aulas. As turmas continuam as mesmas.",
+    "palavras": "próximo ano datas calendário"
+  },
+  "quem_mudou": {
+    "pergunta": "Como saber quem mudou uma informação?",
+    "dica": "Filtre por pessoa, módulo e período. Mostra o antes e o depois.",
+    "palavras": "histórico alterou apagou registro"
+  },
+  "lgpd": {
+    "pergunta": "Alguém pediu para ver ou apagar os próprios dados. O que fazer?",
+    "dica": "Abra o pedido registrado para baixar os dados, anonimizar ou responder. A tela mostra o prazo.",
+    "palavras": "lgpd privacidade excluir cópia"
+  },
+  "backup": {
+    "pergunta": "Como fazer uma cópia de segurança?",
+    "dica": "O sistema já faz uma por dia. Use o botão antes de uma mudança grande.",
+    "palavras": "backup restaurar salvar dados"
+  },
+  "falha_no_sistema": {
+    "pergunta": "O sistema deu erro: onde vejo a solução?",
+    "dica": "Só o administrador vê. Cada falha mostra o que aconteceu e o passo a passo para resolver.",
+    "palavras": "erro falha defeito quebrou travou não funciona bug solução administrador"
+  },
+  "trocar_senha": {
+    "pergunta": "Como trocar a minha senha?",
+    "dica": "Se esqueceu a atual, peça à direção para gerar outra.",
+    "palavras": "mudar alterar login esqueci"
+  },
+  "minha_foto": {
+    "pergunta": "Como colocar a minha foto?",
+    "dica": "Ela aparece no topo e no mural.",
+    "palavras": "imagem perfil trocar"
+  },
+  "duas_etapas": {
+    "pergunta": "Como proteger mais a minha conta?",
+    "dica": "Além da senha, o sistema pede um código do seu celular. Guarde os códigos de reserva.",
+    "palavras": "verificação duas etapas segurança celular"
+  },
+  "aparencia": {
+    "pergunta": "Como mudar o idioma, o tema escuro ou o tamanho da letra?",
+    "dica": "O tema e o idioma também mudam nos botões do topo da tela.",
+    "palavras": "fonte claro língua aparência"
+  },
+  "notificacoes": {
+    "pergunta": "Como escolher quais avisos recebo?",
+    "dica": "Comunicados da escola sempre avisam.",
+    "palavras": "notificação sino alerta desligar"
+  },
+  "personalizar": {
+    "pergunta": "Como escolher o que aparece no meu dashboard?",
+    "dica": "Você pode adicionar, remover, mudar a ordem e o tamanho dos quadros.",
+    "palavras": "início painel cartão atalho"
+  },
+  "mural": {
+    "pergunta": "Como ver ou imprimir as fotos da equipe e dos alunos?",
+    "dica": "Filtre por grupo ou turma. Dá para ver também quem ainda está sem foto.",
+    "palavras": "mural rosto quem é"
+  },
+  "cronometro": {
+    "pergunta": "Como usar o cronômetro no intervalo ou em uma atividade?",
+    "dica": "Escolha o tempo e inicie: ele ocupa a tela inteira e toca um alarme no fim. Dá para pausar ou dar mais 1 minuto.",
+    "palavras": "timer tempo alarme relógio contagem regressiva recreio pausa"
+  },
+  "voltar": {
+    "pergunta": "Como volto para a página anterior?",
+    "dica": "É a seta acima do título, em todas as páginas.",
+    "palavras": "voltar retornar anterior seta sair da tela"
+  },
+  "proximo_livro": {
+    "pergunta": "Como solicitar o próximo livro de um aluno?",
+    "dica": "O aluno entra na lista quando a turma chega a 80% do livro. O livro já vem escolhido; informe o valor, quem pagou, a forma e a data. Também dá para pedir pelo dashboard e pela ficha do aluno.",
+    "palavras": "comprar livro pagamento pedido material pix solicitação"
+  },
+  "trocar_livro_pedido": {
+    "pergunta": "O aluno fez nivelamento. Como pedir um livro diferente do da turma?",
+    "dica": "Na janela do pedido, toque em \"Próximo livro\" e escolha outro do mesmo idioma. A janela avisa quando ele foge da sequência da turma.",
+    "palavras": "trocar mudar outro livro nivelamento prova nível sequência"
+  },
+  "pagou_outra_pessoa": {
+    "pergunta": "Quem pagou o livro não é responsável cadastrado. O que fazer?",
+    "dica": "Em \"Quem pagou\", escolha a última opção e escreva o nome. Não precisa cadastrar a pessoa, como uma tia ou um avô.",
+    "palavras": "tia avó avô pagador outro nome responsável pagamento"
+  },
+  "corrigir_pedido_livro": {
+    "pergunta": "Errei o pedido de um livro. Como corrigir ou desfazer?",
+    "dica": "Dá para mudar valor, data, pagamento e quem pagou. O livro só pode ser trocado, e o pedido desfeito, enquanto o livro não chegar.",
+    "palavras": "cancelar apagar excluir errado editar valor compra livro"
+  },
+  "aluno_fora_da_lista_livro": {
+    "pergunta": "Por que um aluno não aparece para solicitar o próximo livro?",
+    "dica": "A turma precisa chegar a 80% do livro. Confira se o livro tem o total de páginas e se as páginas de cada aula foram registradas. Quem está no último livro do curso não entra.",
+    "palavras": "não aparece falta sumiu lista 80% porcentagem andamento livro"
+  },
+  "total_paginas": {
+    "pergunta": "Como informar o total de páginas de um livro?",
+    "dica": "Sem esse número, o sistema não calcula quanto do livro a turma já fez, e os alunos não entram na Solicitação de Livro.",
+    "palavras": "quantidade páginas cadastrar andamento porcentagem livro"
+  }
+}

@@ -1,0 +1,113 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina [titulo]="t('modulos.matriculas')" [descricao]="t('matriculas.descricao')">
+    @if (podeEditar) {
+      <a mat-flat-button routerLink="novo">{{ t('matriculas.novo') }}</a>
+    }
+  </cca-cabecalho-pagina>
+  @if (painel.hasValue()) {
+    @let d = painel.value();
+    <section class="cartao pilha" aria-labelledby="titulo-renovar">
+      <div class="topo">
+        <div>
+          <h2 id="titulo-renovar">
+            {{
+              d.periodo
+                ? t('matriculas.rematricula_ano', { ano: d.periodo.ano })
+                : t('matriculas.rematricula')
+            }}
+          </h2>
+          @if (d.periodo; as p) {
+            <p class="situacao">
+              <cca-etiqueta [tom]="p.aberto ? 'sucesso' : 'neutro'">{{
+                t(p.aberto ? 'matriculas.aberta' : 'matriculas.fechada')
+              }}</cca-etiqueta>
+              {{ t('matriculas.de_ate', { de: (p.inicio | dataLocal), ate: (p.fim | dataLocal) }) }}
+            </p>
+          } @else {
+            <p class="suave">{{ t('matriculas.sem_periodo') }}</p>
+          }
+        </div>
+        @if (podePeriodo) {
+          <button mat-stroked-button type="button" (click)="abrirPeriodo()">
+            {{ t(d.periodo ? 'matriculas.mudar_periodo' : 'matriculas.abrir_periodo') }}
+          </button>
+        }
+      </div>
+      @if (d.periodo; as p) {
+        <div class="numeros" role="group" [attr.aria-label]="t('alunos.situacao')">
+          @for (f of filtros; track f) {
+            <button type="button" [attr.aria-pressed]="filtro() === f" (click)="filtro.set(f)">
+              <strong>{{ quantos()[f] }}</strong>
+              <span>{{ t('matriculas.r_' + f) }}</span>
+            </button>
+          }
+        </div>
+        @if (renovar().length) {
+          <cca-tabela
+            [colunas]="colunasRenovar"
+            [linhas]="renovar()"
+            [titulo]="t('matriculas.r_' + filtro())"
+          >
+            <ng-template ccaCelula="acao" let-x>
+              @if (x.contratoId) {
+                <a
+                  mat-stroked-button
+                  [routerLink]="[x.contratoId]"
+                  [attr.aria-label]="t('matriculas.abrir') + ': ' + x.aluno + ', ' + x.idioma"
+                  >{{ t('matriculas.abrir') }}</a
+                >
+              } @else if (podeEditar && p.aberto) {
+                <a
+                  mat-stroked-button
+                  routerLink="novo"
+                  [queryParams]="{ aluno: x.alunoId, ano: p.ano, idioma: x.idioma }"
+                  [attr.aria-label]="t('matriculas.renovar') + ': ' + x.aluno + ', ' + x.idioma"
+                  >{{ t('matriculas.renovar') }}</a
+                >
+              }
+            </ng-template>
+          </cca-tabela>
+        } @else {
+          <p>{{ t('matriculas.r_nenhum') }}</p>
+        }
+      }
+    </section>
+
+    <section class="cartao pilha" aria-labelledby="titulo-contratos">
+      <h2 id="titulo-contratos">{{ t('matriculas.contratos') }}</h2>
+      @if (d.contratos.length) {
+        <cca-tabela [colunas]="colunas" [linhas]="d.contratos" [titulo]="t('matriculas.contratos')">
+          <ng-template ccaCelula="data" let-x>{{ x.data | dataLocal }}</ng-template>
+          <ng-template ccaCelula="situacao" let-x>
+            <span class="situacao">
+              <cca-etiqueta [tom]="$any(tom)[x.situacao]">{{
+                t('matriculas.' + x.situacao)
+              }}</cca-etiqueta>
+              @if (x.situacao === 'ASSINADO' && !x.comCopia) {
+                <span class="suave">{{ t('matriculas.sem_copia') }}</span>
+              }
+            </span>
+          </ng-template>
+          <ng-template ccaCelula="acao" let-x>
+            <a
+              mat-stroked-button
+              [routerLink]="[x.id]"
+              [attr.aria-label]="t('matriculas.abrir') + ': ' + x.numero"
+              >{{ t('matriculas.abrir') }}</a
+            >
+          </ng-template>
+        </cca-tabela>
+      } @else {
+        <p>{{ t('matriculas.nenhum') }}</p>
+      }
+    </section>
+  } @else if (painel.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="painel.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

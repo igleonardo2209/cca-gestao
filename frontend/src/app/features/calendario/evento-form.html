@@ -1,0 +1,137 @@
+<ng-container *transloco="let t">
+  @if (dados(); as d) {
+    <cca-cabecalho-pagina
+      [titulo]="d.evento ? t('alunos.editar', { nome: d.evento.titulo }) : t('calendario.novo')"
+    />
+    <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <section class="cartao pilha">
+        <h2>{{ t('calendario.dados') }}</h2>
+        <div class="grade">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('calendario.tipo') }}</mat-label>
+            <select matNativeControl formControlName="tipo" (change)="ajustar()">
+              <option value=""></option>
+              @for (x of tipos; track x) {
+                <option [value]="x">{{ t('calendario.' + x) }}</option>
+              }
+            </select>
+            @if (suspende()) {
+              <mat-hint>{{ t('calendario.suspende_ajuda') }}</mat-hint>
+            }
+            @if (thematic()) {
+              <mat-hint>{{ t('thematic.no_calendario') }}</mat-hint>
+            }
+            <mat-error>{{ t('campos.required') }}</mat-error>
+          </mat-form-field>
+          <cca-campo rotulo="calendario.titulo" [controle]="form.controls.titulo" />
+        </div>
+        <cca-campo
+          rotulo="calendario.detalhes"
+          [linhas]="3"
+          [maximo]="2000"
+          [controle]="form.controls.descricao"
+        />
+      </section>
+
+      <section class="cartao pilha">
+        <h2>{{ t('calendario.quando') }}</h2>
+        <div class="grade">
+          <cca-campo
+            rotulo="calendario.inicio"
+            tipo="date"
+            [controle]="form.controls.inicio"
+            (change)="mudarInicio()"
+          />
+          <cca-campo
+            rotulo="calendario.fim"
+            tipo="date"
+            [controle]="form.controls.fim"
+            (change)="conferirOrdem()"
+          />
+        </div>
+        @if (!suspende()) {
+          <label class="opcao"
+            ><input type="checkbox" formControlName="inteiro" (change)="ajustar()" />{{
+              t('calendario.dia_inteiro')
+            }}</label
+          >
+        }
+        @if (!inteiro()) {
+          <div class="grade">
+            <cca-campo
+              rotulo="calendario.hora_inicio"
+              tipo="time"
+              [controle]="form.controls.horaInicio"
+              (change)="conferirOrdem()"
+            />
+            <cca-campo
+              rotulo="calendario.hora_fim"
+              tipo="time"
+              [controle]="form.controls.horaFim"
+            />
+          </div>
+        }
+      </section>
+
+      <section class="cartao pilha">
+        <fieldset>
+          <legend>{{ t('calendario.para_quem') }}</legend>
+          <label class="opcao"
+            ><input type="radio" formControlName="geral" [value]="true" />{{
+              t('calendario.geral')
+            }}</label
+          >
+          <label class="opcao"
+            ><input type="radio" formControlName="geral" [value]="false" />{{
+              t('calendario.so_turmas')
+            }}</label
+          >
+        </fieldset>
+        @if (!geral()) {
+          <fieldset>
+            <legend>{{ t('modulos.turmas') }}</legend>
+            <div class="grade">
+              @for (x of d.turmas; track x.id) {
+                <label class="opcao"
+                  ><input
+                    type="checkbox"
+                    [checked]="turmaIds().includes(x.id)"
+                    (change)="marcar(x.id)"
+                  /><span
+                    ><span aria-hidden="true">{{ x.emoji }}</span> {{ x.nome }}</span
+                  ></label
+                >
+              }
+            </div>
+            @if (tentou() && !turmaIds().length) {
+              <p class="erro" role="alert">{{ t('calendario.escolha_turma') }}</p>
+            }
+          </fieldset>
+        }
+      </section>
+
+      <section class="cartao pilha">
+        <h2>{{ t('anexos.titulo') }}</h2>
+        <cca-anexos [editavel]="true" [anexos]="anexos()" (anexosChange)="mudarAnexos($event)" />
+      </section>
+
+      <div class="acoes">
+        <button mat-flat-button [disabled]="salvando()">{{ t('calendario.salvar') }}</button>
+        <a
+          mat-stroked-button
+          [routerLink]="d.evento ? ['/calendario/evento', d.evento.id] : '/calendario'"
+          queryParamsHandling="preserve"
+          >{{ t('acoes.cancelar') }}</a
+        >
+      </div>
+    </form>
+  } @else if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

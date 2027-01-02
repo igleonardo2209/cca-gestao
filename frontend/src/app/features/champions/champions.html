@@ -1,0 +1,122 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('modulos.champions')"
+    [descricao]="t('champions.pontos_descricao')"
+  >
+    @if (podeLancar) {
+      <a mat-flat-button routerLink="/champions/lancar">{{ t('champions.lancar') }}</a>
+    }
+    @if (podeVerPainel) {
+      <a mat-stroked-button routerLink="/paineis/tela" [queryParams]="{ painel: 'champions' }">{{
+        t('champions.ver_painel')
+      }}</a>
+    }
+  </cca-cabecalho-pagina>
+  @if (pagina.hasValue()) {
+    @let formas = pagina.value().criterios;
+    <section class="cartao pilha como" aria-labelledby="titulo-como">
+      <div class="linha">
+        <h2 id="titulo-como">{{ t('champions.como') }}</h2>
+        @if (podeEditar) {
+          <button mat-stroked-button type="button" (click)="editarCriterio(null)">
+            {{ t('champions.novo_criterio') }}
+          </button>
+        }
+      </div>
+      @if (formas.length) {
+        <ul>
+          @for (c of formas; track c.id) {
+            <li>
+              <cca-selo-ponto [tipo]="c.origem ?? null" />
+              <div>
+                <p>{{ c.nome }}</p>
+                <span class="suave">{{ t('champions.por_aluno', { n: c.pontos }) }}</span>
+              </div>
+              @if (podeEditar) {
+                <div class="acoes">
+                  <button mat-stroked-button type="button" (click)="editarCriterio(c)">
+                    {{ t('tv.editar') }}
+                  </button>
+                  @if (!c.origem) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="ocupado()"
+                      (click)="apagarCriterio(c)"
+                    >
+                      {{ t('champions.remover') }}
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_criterios')" />
+      }
+    </section>
+  }
+  <section class="pilha" aria-labelledby="titulo-geral">
+    <div class="linha">
+      <h2 id="titulo-geral">{{ t('champions.geral') }}</h2>
+      <a mat-stroked-button routerLink="/champions/historico">{{ t('champions.filtrar') }}</a>
+    </div>
+    @if (historico.hasValue()) {
+      @let itens = historico.value().itens;
+      @if (itens.length) {
+        <cca-lista-pontos [itens]="itens.slice(0, aVista())" />
+        @if (itens.length > aVista()) {
+          <button class="mais" mat-stroked-button type="button" (click)="aVista.set(aVista() + 20)">
+            {{ t('champions.ver_mais_pontos') }}
+          </button>
+        }
+      } @else {
+        <cca-estado tipo="vazio" [mensagem]="t('champions.sem_pontos')" />
+      }
+    } @else if (historico.isLoading()) {
+      <cca-estado tipo="carregando" />
+    } @else {
+      <cca-estado tipo="erro"
+        ><button mat-stroked-button type="button" (click)="historico.reload()">
+          {{ t('acoes.tentar_de_novo') }}
+        </button></cca-estado
+      >
+    }
+  </section>
+  @if (pagina.hasValue()) {
+    @let x = pagina.value();
+    <section class="cartao pilha">
+      <h2>{{ t('champions.trimestre_atual') }}</h2>
+      <ul>
+        @for (c of x.placar.turmas; track c.id) {
+          <li>
+            <div class="turma">
+              <span class="posicao">{{ c.pontos ? c.posicao + 'º' : '–' }}</span>
+              <span aria-hidden="true">{{ c.emoji }}</span>
+              <span
+                >{{ c.nome }} <small class="suave">{{ c.professor }}</small></span
+              >
+            </div>
+            <strong>{{ t('champions.n_pontos', { n: c.pontos }) }}</strong>
+            <a
+              mat-stroked-button
+              routerLink="/champions/historico"
+              [queryParams]="{ turma: c.id, periodo: trimestreDeHoje }"
+              [attr.aria-label]="t('champions.historico_ver') + ': ' + c.nome"
+              >{{ t('champions.historico_ver') }}</a
+            >
+          </li>
+        }
+      </ul>
+    </section>
+  } @else if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

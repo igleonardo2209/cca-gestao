@@ -1,0 +1,188 @@
+<ng-container *transloco="let t">
+  @if (dados(); as d) {
+    @if (!noPerfil() || d.faltas.length || d.marcadas.length || d.passadas.length) {
+      <section class="cartao pilha" aria-labelledby="titulo-marcadas">
+        <h2 id="titulo-marcadas">
+          {{ t(noPerfil() ? 'reposicoes.titulo' : 'reposicoes.marcadas') }}
+        </h2>
+        <ul class="itens">
+          @for (r of d.marcadas; track r.id) {
+            <ng-container [ngTemplateOutlet]="linha" [ngTemplateOutletContext]="{ $implicit: r }" />
+          } @empty {
+            <li class="suave">{{ t('reposicoes.nenhuma_marcada') }}</li>
+          }
+        </ul>
+        @if (noPerfil() && d.faltas.length) {
+          <h3>{{ t('reposicoes.a_repor') }}</h3>
+          <ng-container [ngTemplateOutlet]="faltas" />
+        }
+        @if (noPerfil() && d.passadas.length) {
+          <h3>{{ t('reposicoes.passadas') }}</h3>
+          <ng-container [ngTemplateOutlet]="passadas" />
+        }
+      </section>
+      @if (!noPerfil()) {
+        <section class="cartao pilha" aria-labelledby="titulo-faltas">
+          <div>
+            <h2 id="titulo-faltas">{{ t('reposicoes.a_repor') }} ({{ filtradas().length }})</h2>
+            <p class="suave">{{ t('reposicoes.a_repor_ajuda') }}</p>
+          </div>
+          @if (!alunoId() && d.faltas.length) {
+            <div class="filtros">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('reposicoes.buscar') }}</mat-label>
+                <input matInput type="search" #b [value]="busca()" (input)="busca.set(b.value)" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ t('turmas.turma') }}</mat-label>
+                <select matNativeControl #f (change)="turma.set(f.value)">
+                  <option value="">{{ t('alunos.todas') }}</option>
+                  @for (x of turmas(); track x) {
+                    <option [value]="x" [selected]="x === turma()">{{ x }}</option>
+                  }
+                </select>
+              </mat-form-field>
+            </div>
+          }
+          <ng-container [ngTemplateOutlet]="faltas" />
+        </section>
+        @if (d.passadas.length) {
+          <section class="cartao pilha" aria-labelledby="titulo-passadas">
+            <h2 id="titulo-passadas">{{ t('reposicoes.passadas') }}</h2>
+            <ng-container [ngTemplateOutlet]="passadas" />
+          </section>
+        }
+      }
+
+      <ng-template #faltas>
+        <ul class="itens">
+          @for (f of filtradas().slice(0, limiteFaltas()); track chave(f)) {
+            <li>
+              <span class="pessoa">
+                <cca-avatar [nome]="f.aluno" dono="alunos" [id]="f.alunoId" [foto]="f.foto" />
+                <span>
+                  <strong>{{ f.aluno }}</strong>
+                  <span class="suave"
+                    >{{ t('reposicoes.falta_de', { data: f.dataFalta | dataLocal }) }} ·
+                    {{ f.turma }}</span
+                  >
+                  @if (f.perdeu) {
+                    <span class="suave">{{ t('reposicoes.perdeu', { conteudo: f.perdeu }) }}</span>
+                  }
+                </span>
+              </span>
+              <span class="acoes">
+                @if (d.podeMarcar) {
+                  <button
+                    mat-stroked-button
+                    (click)="marcar(f)"
+                    [attr.aria-label]="
+                      nomeDaAcao(t('reposicoes.marcar'), f.aluno, f.dataFalta | dataLocal)
+                    "
+                  >
+                    {{ t('reposicoes.marcar') }}
+                  </button>
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="suave">
+              {{ t(d.faltas.length ? 'reposicoes.nenhuma_filtro' : 'reposicoes.nenhuma_falta') }}
+            </li>
+          }
+        </ul>
+        @if (filtradas().length > limiteFaltas()) {
+          <div>
+            <button mat-stroked-button (click)="limiteFaltas.set(limiteFaltas() + pagina)">
+              {{ t('reposicoes.mais') }}
+            </button>
+          </div>
+        }
+      </ng-template>
+
+      <ng-template #passadas>
+        <ul class="itens">
+          @for (r of d.passadas.slice(0, limitePassadas()); track r.id) {
+            <ng-container [ngTemplateOutlet]="linha" [ngTemplateOutletContext]="{ $implicit: r }" />
+          }
+        </ul>
+        @if (d.passadas.length > limitePassadas()) {
+          <div>
+            <button mat-stroked-button (click)="limitePassadas.set(limitePassadas() + pagina)">
+              {{ t('reposicoes.mais') }}
+            </button>
+          </div>
+        }
+      </ng-template>
+    }
+  } @else if (lista.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="lista.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+
+  <ng-template #linha let-r>
+    <li>
+      <span class="pessoa">
+        <cca-avatar [nome]="r.aluno" dono="alunos" [id]="r.alunoId" [foto]="r.foto" />
+        <span>
+          <strong>{{ r.aluno }}</strong>
+          <span class="quando"
+            >{{ r.data | dataAula }}, {{ r.inicio }}–{{ r.fim }},
+            {{ t('reposicoes.com', { nome: r.professor }) }}</span
+          >
+          <span class="suave"
+            >{{ t('reposicoes.falta_de', { data: r.dataFalta | dataLocal }) }} · {{ r.turma }}</span
+          >
+          @if (r.feito) {
+            <span class="suave">{{ t('reposicoes.feito', { conteudo: r.feito }) }}</span>
+          } @else if (r.perdeu) {
+            <span class="suave">{{ t('reposicoes.perdeu', { conteudo: r.perdeu }) }}</span>
+          }
+        </span>
+      </span>
+      <span class="acoes">
+        @if (r.situacao === 'MARCADA' && r.data < hoje) {
+          <cca-etiqueta tom="aviso">{{ t('reposicoes.esperando') }}</cca-etiqueta>
+        } @else {
+          <cca-etiqueta [tom]="tom(r)">{{ t('reposicoes.' + r.situacao) }}</cca-etiqueta>
+        }
+        @if (r.podeConfirmar) {
+          @let acao = t(r.situacao === 'MARCADA' ? 'reposicoes.confirmar' : 'reposicoes.corrigir');
+          <button
+            mat-stroked-button
+            [disabled]="ocupado()"
+            (click)="confirmar(r)"
+            [attr.aria-label]="nomeDaAcao(acao, r.aluno, r.dataFalta | dataLocal)"
+          >
+            {{ acao }}
+          </button>
+        }
+        @if (r.podeMudar) {
+          <button
+            mat-stroked-button
+            [disabled]="ocupado()"
+            (click)="remarcar(r)"
+            [attr.aria-label]="
+              nomeDaAcao(t('reposicoes.remarcar'), r.aluno, r.dataFalta | dataLocal)
+            "
+          >
+            {{ t('reposicoes.remarcar') }}
+          </button>
+          <button
+            mat-button
+            [disabled]="ocupado()"
+            (click)="cancelar(r)"
+            [attr.aria-label]="nomeDaAcao(t('acoes.cancelar'), r.aluno, r.dataFalta | dataLocal)"
+          >
+            {{ t('acoes.cancelar') }}
+          </button>
+        }
+      </span>
+    </li>
+  </ng-template>
+</ng-container>

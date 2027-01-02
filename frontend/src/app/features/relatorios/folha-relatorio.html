@@ -1,0 +1,82 @@
+<ng-container *transloco="let t">
+  @let r = relatorio();
+  @for (p of paginas(); track $index) {
+    <article class="folha" [class.compacto]="p.primeira" [class.seguinte]="!p.primeira">
+      <cca-canto class="canto cima" />
+      <cca-canto class="canto baixo" />
+      <div class="miolo">
+        <div class="bloco">
+          <img
+            class="logo"
+            [src]="r.escola.logo ?? 'marca/logo-papel.webp'"
+            [alt]="r.escola.nome"
+          />
+          @if (p.primeira) {
+            <h2>
+              <span class="titulo">{{ partes()[0] }}</span>&ngsp;
+              @if (partes()[1]) {
+                <span class="sub">{{ partes()[1] }}</span>
+              }
+            </h2>
+            <p class="faixa">
+              <span>{{ faixa() }}</span>
+            </p>
+            <p class="dados">
+              @for (x of dados(); track x[0]) {
+                <span
+                  ><strong>{{ x[0] }}:</strong> {{ x[1] }}</span
+                >
+              }
+              @for (x of r.resumo; track x.id) {
+                <span
+                  ><strong>{{ t('relatorios.c_' + x.id) }}:</strong>
+                  {{ celulas.texto(x.valor, x.tipo) }}</span
+                >
+              }
+            </p>
+          } @else {
+            <p class="faixa">
+              <span>{{ titulo() }}</span>
+            </p>
+          }
+        </div>
+        <div class="corpo">
+          <table>
+            @if (divisao(); as d) {
+              <colgroup>
+                @for (l of d.larguras; track $index) {
+                  <col [style.width.%]="l" />
+                }
+              </colgroup>
+            }
+            <thead>
+              <tr>
+                @for (c of r.colunas; track c.id) {
+                  <th scope="col" [class.numero]="numerica(c)">{{ t('relatorios.c_' + c.id) }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of p.linhas; track l) {
+                <tr>
+                  @for (c of r.colunas; track c.id) {
+                    <td [class.numero]="numerica(c)">{{ celulas.texto(l[c.id], c.tipo) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="escola">
+          @if (demonstracao) {
+            <strong class="demo">{{ t('relatorios.demonstracao') }}</strong>
+          }
+          {{ escola() }}
+          <span class="pagina">{{
+            t('relatorios.pagina', { n: $index + 1, total: paginas().length })
+          }}</span>
+        </p>
+      </div>
+    </article>
+  }
+</ng-container>

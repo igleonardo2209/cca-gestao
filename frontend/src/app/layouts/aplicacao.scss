@@ -1,0 +1,219 @@
+:host {
+  display: flex;
+  height: 100dvh;
+}
+aside {
+  width: 268px;
+  flex: none;
+  transition: width 0.18s ease;
+  overflow: hidden;
+}
+aside.recolhido {
+  width: 76px;
+}
+.area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 72px;
+  flex: none;
+  padding: 0 24px 0 16px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linha);
+}
+.espaco {
+  flex: 1;
+}
+.demo {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--aviso);
+  margin-left: 12px;
+  white-space: nowrap;
+}
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sem-foto {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0b2687;
+  color: #fff;
+}
+.abre {
+  color: var(--texto);
+}
+.quem {
+  display: grid;
+  white-space: nowrap;
+  text-align: left;
+  line-height: 1.25;
+}
+.quem small {
+  color: var(--suave);
+  font-weight: 400;
+}
+.quem strong {
+  color: var(--texto);
+}
+.usuario {
+  flex: none;
+  height: 52px;
+  margin-left: 12px;
+  position: relative;
+}
+/* A linha que separa os botões da conta. */
+.usuario::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px -6px;
+  width: 1px;
+  background: var(--linha);
+}
+main {
+  flex: 1;
+  position: relative;
+  overflow-x: clip;
+  overflow-y: auto;
+  padding: 20px 28px 48px;
+  outline: none;
+}
+main > :not(.londres) {
+  position: relative;
+}
+/* O botão Voltar fica acima do título. Aqui, só na página que não tem um. */
+main:has(cca-cabecalho-pagina, mat-spinner) > cca-voltar {
+  display: none;
+}
+main > cca-voltar:not(:empty) {
+  margin-bottom: 12px;
+  /* Espera um pouco: na troca de tela, o título some e volta em um instante. */
+  animation: surgir 1ms 0.3s backwards;
+}
+@keyframes surgir {
+  from {
+    visibility: hidden;
+  }
+}
+/* Ilustração do topo. Some aos poucos para a esquerda, onde fica o título. */
+.londres {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: min(688px, 58%);
+  height: 153px;
+  background: url('../../../public/marca/londres.webp') right top / cover no-repeat;
+  mask-image: linear-gradient(to right, #0000, #000 32%);
+  pointer-events: none;
+}
+:host-context(html.escuro) .londres {
+  opacity: 0.32;
+}
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #0008;
+}
+.gaveta {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 100;
+  width: min(300px, 86vw);
+  animation: entrar 0.18s ease;
+}
+@keyframes entrar {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.pular {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primaria);
+  color: var(--sobre-primaria);
+  font: inherit;
+}
+.pular:not(:focus) {
+  transform: translateY(-200%);
+}
+@media (max-width: 767px) {
+  .londres {
+    width: 72%;
+    height: 96px;
+    opacity: 0.28;
+  }
+  :host-context(html.escuro) .londres {
+    opacity: 0.2;
+  }
+  .abre {
+    display: none;
+  }
+  .usuario {
+    min-width: 0;
+    margin-left: 4px;
+    padding: 0 6px;
+  }
+  header {
+    gap: 0;
+    padding: 0 6px;
+  }
+  .demo {
+    margin-left: 4px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  main {
+    /* Folga embaixo para o aviso de "salvo" não cobrir o último botão. */
+    padding: 20px 16px 96px;
+  }
+  .quem {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Tela muito estreita: o idioma continua em Minha conta. */
+@media (max-width: 379px) {
+  .idioma {
+    display: none;
+  }
+}
+
+/* No papel, só o conteúdo: a altura fixa cortaria a impressão na primeira tela. */
+@media print {
+  :host,
+  .area {
+    display: block;
+    height: auto;
+  }
+  main {
+    overflow: visible;
+    padding: 0;
+  }
+  aside,
+  header,
+  .londres,
+  .pular {
+    display: none;
+  }
+}

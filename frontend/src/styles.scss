@@ -1,0 +1,773 @@
+@use '@angular/material' as mat;
+@import '@fontsource-variable/public-sans/index.css';
+/* Só no boletim, como no modelo da escola. */
+@import '@fontsource-variable/noto-sans/standard.css';
+@import '@fontsource-variable/noto-serif/index.css';
+/* Só na TV da recepção, como no site do CCA Champions. */
+@import '@fontsource/barlow/latin-900-italic.css';
+@import '@fontsource/bungee/latin-400.css';
+@import '@fontsource/lobster/latin-400.css';
+
+/* Só o certificado usa: baixa quando ele aparece. */
+@font-face {
+  font-family: 'Montserrat Variable';
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'Montserrat Variable';
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* O Windows não desenha emoji de bandeira. Só baixa quando há uma bandeira na tela. */
+@font-face {
+  font-family: 'Bandeiras';
+  src: url('../public/fontes/bandeiras.woff2') format('woff2');
+  /* Países, e as sequências da Inglaterra, da Escócia e do País de Gales. */
+  unicode-range:
+    U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074,
+    U+E0077, U+E007F;
+  font-display: swap;
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Bandeiras, Public Sans Variable',
+      density: 0,
+    )
+  );
+}
+html.escuro {
+  color-scheme: dark;
+}
+
+/* Tokens documentados em docs/DESIGN_SYSTEM.md */
+html {
+  --fundo: light-dark(#f6f7fc, #0a1024);
+  --superficie: light-dark(#ffffff, #121b36);
+  --realce: light-dark(#e9f0fd, #1c2a50);
+  --linha: light-dark(#d8dfee, #2a3759);
+  --texto: light-dark(#0a1030, #e6ecfa);
+  --suave: light-dark(#4a556f, #a6b3cf);
+  --primaria: light-dark(#0b2687, #8fb0ff);
+  --sobre-primaria: light-dark(#ffffff, #0b1226);
+  --marca: light-dark(#cb0a20, #ff8a90);
+  --sucesso: light-dark(#17694a, #6fd3a6);
+  --aviso: light-dark(#8a5200, #f2be62);
+  --erro: light-dark(#b5121b, #ff8a90);
+  /* Dados dos gráficos: azul e vermelho da marca, conferidos para daltonismo nos dois temas. */
+  --grafico: light-dark(#0b2f8f, #5b8cf5);
+  --grafico-2: light-dark(#d0121f, #e5484d);
+  --contorno: light-dark(#75829f, #7383a8);
+  --menu: #051740;
+  --menu-texto: #f1f4ff;
+  --menu-ativo: #cb0a20;
+
+  /* Quatro tons para cartões e avisos: fundo, selo do ícone e traço. */
+  --vermelho-fundo: light-dark(#fdeff1, #2c1626);
+  --vermelho-selo: light-dark(#fadde1, #4a1f30);
+  --vermelho: light-dark(#cb0a20, #ff8a90);
+  --azul-fundo: light-dark(#ebf2fe, #14254c);
+  --azul-selo: light-dark(#d7e5fc, #1f3a74);
+  --azul: light-dark(#0b3aa8, #8fb0ff);
+  --roxo-fundo: light-dark(#f3f1fd, #211e47);
+  --roxo-selo: light-dark(#e6e2fb, #352e6c);
+  --roxo: light-dark(#4a2ba8, #b9a6ff);
+  --laranja-fundo: light-dark(#fdf2e6, #32240f);
+  --laranja-selo: light-dark(#fce6c9, #503815);
+  --laranja: light-dark(#c24a00, #f2a950);
+  --sombra: 0 1px 3px light-dark(#0a10300f, #0000);
+
+  --mat-sys-primary: var(--primaria);
+  --mat-sys-on-primary: var(--sobre-primaria);
+  --mat-sys-surface: var(--superficie);
+  --mat-sys-surface-container: var(--superficie);
+  --mat-sys-surface-container-high: var(--superficie);
+  --mat-sys-on-surface: var(--texto);
+  --mat-sys-on-surface-variant: var(--suave);
+  --mat-sys-outline: var(--contorno);
+  --mat-sys-outline-variant: var(--linha);
+  --mat-sys-error: var(--erro);
+  --mat-sys-secondary-container: var(--realce);
+  --mat-sys-on-secondary-container: var(--texto);
+  --mat-sys-corner-extra-small: 8px;
+  --mat-sys-corner-full: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+html {
+  /* Sem isto, o iPhone aumenta o texto ao girar a tela. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* O Safari centraliza datas e horas, e o campo de arquivo não encolhe sozinho. */
+input::-webkit-date-and-time-value {
+  text-align: start;
+  min-height: 1.5em;
+}
+input:is([type='date'], [type='time'], [type='file']) {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Vazio, o Safari mostra a data de hoje, como se já estivesse preenchido. */
+input.data-vazia:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+/* Ajuda ou erro de duas linhas empurra o próximo campo, em vez de ficar por cima dele. */
+.mat-mdc-form-field-subscript-wrapper.mat-mdc-form-field-bottom-align {
+  display: grid;
+
+  &::before,
+  > .mat-mdc-form-field-hint-wrapper,
+  > .mat-mdc-form-field-error-wrapper {
+    grid-area: 1 / 1;
+    position: static;
+  }
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font:
+    400 1rem/1.5 'Bandeiras',
+    'Public Sans Variable',
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+a {
+  color: var(--primaria);
+}
+:focus-visible {
+  outline: 3px solid var(--primaria);
+  outline-offset: 2px;
+}
+.erro {
+  color: var(--erro);
+}
+.suave {
+  color: var(--suave);
+}
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--sombra);
+}
+.pilha {
+  display: grid;
+  gap: 20px;
+}
+.pilha > * {
+  min-width: 0;
+}
+/* O Material usa bloco aqui, o que tiraria o espaço entre os campos da janela. */
+.mat-mdc-dialog-content.pilha {
+  display: grid;
+  gap: 16px;
+  /* O Material zera este espaço depois do título, e cortaria o rótulo do primeiro campo. */
+  padding-top: 8px !important;
+}
+.mat-mdc-dialog-content.pilha mat-form-field {
+  width: 100%;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px 16px;
+}
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.opcao input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--primaria);
+}
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 260px));
+  gap: 12px;
+}
+h3 {
+  font-size: 1rem;
+}
+/* Lista de registros curtos: texto à esquerda, ações à direita. */
+.itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.itens li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--linha);
+}
+.itens li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.itens li > :first-child > .suave {
+  display: block;
+}
+.itens .acoes {
+  align-items: center;
+}
+@media (max-width: 767px) {
+  .itens .acoes {
+    gap: 8px;
+  }
+  .itens .acoes .mat-mdc-outlined-button {
+    padding: 0 10px;
+  }
+}
+td .mat-mdc-outlined-button {
+  white-space: nowrap;
+}
+/* Avatar ao lado do nome. */
+.pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pessoa .suave {
+  display: block;
+}
+/* Lista em que a linha inteira é um link. */
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linhas li + li {
+  border-top: 1px solid var(--linha);
+}
+.linhas a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.linhas a:hover {
+  background: var(--realce);
+}
+.linhas .texto {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.linhas .texto > .suave {
+  display: block;
+}
+.linhas cca-icone {
+  color: var(--suave);
+}
+/* A mesma lista, com um bloco separado por registro. */
+.quadros {
+  display: grid;
+  gap: 8px;
+}
+.quadros li + li {
+  border-top: 0;
+}
+.quadros a {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.quadros a:hover {
+  border-color: var(--primaria);
+}
+/* Nome ou documento que abre outra página: botão com seta, no lugar do texto azul. */
+.ir {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  margin: 2px 0;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--realce);
+  color: var(--texto);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+.ir::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px;
+  border: solid var(--primaria);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.ir:hover {
+  border-color: var(--primaria);
+}
+@media (pointer: coarse) {
+  .ir {
+    min-height: 44px;
+  }
+}
+/* Cartões do dashboard: pequeno, médio (metade) e grande (linha inteira). */
+.painel-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.painel-grade > * {
+  min-width: 0;
+}
+.painel-grade > .M,
+.painel-grade > .G {
+  grid-column: span 2;
+}
+.painel-grade > div > * > .cartao:only-child {
+  height: 100%;
+  box-sizing: border-box;
+  align-content: start;
+}
+.painel-grade > div > .cartao {
+  height: 100%;
+  box-sizing: border-box;
+  align-content: start;
+}
+@media (min-width: 1200px) {
+  .painel-grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .painel-grade > .G {
+    grid-column: span 4;
+  }
+}
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.dados dt {
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+.dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mdc-button,
+.mat-mdc-icon-button {
+  min-height: 44px;
+}
+/* Botão de contorno: fundo da superfície, para continuar legível sobre a ilustração do topo. */
+.mat-mdc-outlined-button:not(:disabled) {
+  --mat-button-outlined-outline-color: var(--contorno);
+  background: var(--superficie);
+}
+.mat-mdc-outlined-button:not(:disabled):hover {
+  border-color: var(--primaria);
+}
+.mdc-button {
+  font-weight: 600 !important;
+}
+/* Título do cartão com o botão ao lado e, abaixo, a linha que separa da lista. */
+.painel-grade .cartao > .topo {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: 44px;
+}
+.painel-grade .cartao.pilha {
+  gap: 14px;
+}
+.painel-grade h2 {
+  font-size: 1.1875rem;
+}
+.painel-grade .mat-mdc-outlined-button {
+  flex: none;
+}
+@media (max-width: 479px) {
+  .painel-grade .cartao > .topo {
+    flex-wrap: wrap;
+  }
+}
+/* Botões que trocam a forma de ver a mesma lista. */
+.visoes {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--superficie);
+
+  button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--realce);
+  }
+  button[aria-pressed='true'] {
+    background: var(--primaria);
+    color: var(--sobre-primaria);
+  }
+}
+/* Lista que pode ser vista em cartões: o que há acima dela e a grade. */
+.barra-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Cor de cada idioma, com a segunda classe dada por `tomDoIdioma`. */
+.tom-idioma {
+  --tom: var(--roxo);
+  --tom-fundo: var(--roxo-fundo);
+  --tom-selo: var(--roxo-selo);
+}
+.tom-idioma.azul {
+  --tom: var(--azul);
+  --tom-fundo: var(--azul-fundo);
+  --tom-selo: var(--azul-selo);
+}
+.tom-idioma.vermelho {
+  --tom: var(--vermelho);
+  --tom-fundo: var(--vermelho-fundo);
+  --tom-selo: var(--vermelho-selo);
+}
+.pilula {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--tom-fundo);
+  color: var(--tom);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Informações de um cartão, cada uma com seu ícone. */
+.linhas-icone {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+.linhas-icone li {
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.linhas-icone li > cca-icone {
+  flex: none;
+  margin-top: 1px;
+  color: var(--suave);
+}
+/* Foto e situação de um lado, dados do outro. */
+.perfil {
+  display: grid;
+  gap: 24px;
+}
+.perfil .quem {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
+}
+.perfil .dados {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-content: start;
+}
+@media (min-width: 900px) {
+  .perfil {
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+  }
+  .perfil .quem {
+    padding-right: 24px;
+    border-right: 1px solid var(--linha);
+  }
+}
+/* Ícone em um quadrado de cor suave. */
+.selo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--azul-selo);
+  color: var(--azul);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Aqui o tamanho é medido logo depois de mudar: nem uma transição tão curta pode existir. */
+  .letra-que-cabe * {
+    transition-property: none !important;
+  }
+}
+
+/* Impressão: só o conteúdo, claro e sem a moldura do sistema, que tem altura fixa e rolagem própria. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  html.escuro {
+    color-scheme: light;
+  }
+  html,
+  body {
+    height: auto;
+    background: #fff;
+  }
+  .cdk-overlay-container,
+  .nao-imprime {
+    display: none !important;
+  }
+}
+
+/* Toda página é uma pilha de blocos com o mesmo espaço entre eles. */
+main > router-outlet + * {
+  display: grid;
+  gap: 20px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+main > router-outlet + * > * {
+  min-width: 0;
+}
+
+/* Grupo de campos com título, sem a moldura do navegador. */
+fieldset.limpo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+  .grade {
+    margin-top: 12px;
+  }
+}
+
+/* Painel do sino: cada aviso ocupa mais de uma linha. */
+.mat-mdc-menu-panel.menu-avisos {
+  width: min(400px, calc(100vw - 24px));
+  max-width: none;
+
+  .mat-mdc-menu-item {
+    min-height: 48px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--linha);
+  }
+  .nova {
+    background: var(--azul-fundo);
+    box-shadow: inset 4px 0 0 var(--azul);
+  }
+  .nova:hover,
+  .nova.cdk-program-focused,
+  .nova.cdk-keyboard-focused {
+    background: var(--azul-selo);
+  }
+  .nova .mat-mdc-menu-item-text {
+    font-weight: 700;
+  }
+  .nova small {
+    font-weight: 500;
+  }
+  .texto {
+    flex: 1;
+    min-width: 0;
+  }
+  .ponto {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--azul);
+  }
+  .quantas {
+    color: var(--azul);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .titulo-avisos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--linha);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .aviso {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    color: var(--suave);
+    font-size: 0.8125rem;
+  }
+  .fim {
+    border-bottom: 0;
+    color: var(--primaria);
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+/* Opções grandes, uma por linha, com explicação em cada uma. */
+.escolhas {
+  display: grid;
+  gap: 10px;
+}
+.escolha {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--contorno);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.escolha:has(:checked) {
+  border-color: var(--primaria);
+  box-shadow: inset 0 0 0 1px var(--primaria);
+}
+.escolha input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--primaria);
+}
+.escolha .suave {
+  display: block;
+}
+
+/* Com um cartão aberto no "Ver mais", o cartão ao lado não estica junto. */
+.painel-grade:has(cca-ver-mais [aria-expanded='true']) {
+  align-items: start;
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=Cópias do CCA Gestão (%i) para fora do servidor
+ConditionPathExists=/etc/cca/copia.conf
+ConditionPathExists=/etc/cca/copia-%i.env
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cca/copia-%i.env
+ExecStart=/usr/local/sbin/cca-copia %i
+# Precisa ler a pasta fechada das cópias, e mais nada.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+Environment=HOME=/tmp
+TimeoutStartSec=2h

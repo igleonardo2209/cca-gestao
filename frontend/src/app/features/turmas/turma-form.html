@@ -1,0 +1,128 @@
+<ng-container *transloco="let t">
+  @if (pagina.isLoading()) {
+    <cca-estado tipo="carregando" />
+  } @else if (dados(); as d) {
+    <cca-cabecalho-pagina
+      [titulo]="d.turma ? t('alunos.editar', { nome: d.turma.nome }) : t('turmas.nova')"
+      [descricao]="d.turma?.codigo ?? ''"
+    />
+    <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <section class="cartao pilha">
+        <h2>{{ t('turmas.dados') }}</h2>
+        <div class="grade">
+          @if (d.turma) {
+            <cca-campo rotulo="turmas.nome" [maximo]="60" [controle]="form.controls.nome" />
+          } @else {
+            <cca-campo-nome
+              [controle]="form.controls.nome"
+              [paises]="d.paises"
+              (escolhido)="porBandeira($event)"
+            />
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('livros.idioma') }}</mat-label>
+            <select matNativeControl formControlName="idioma" (change)="trocarIdioma()">
+              <option value=""></option>
+              @for (i of idiomas(); track i) {
+                <option [value]="i">{{ i }}</option>
+              }
+            </select>
+            <mat-error>{{ t('livros.idioma_vazio') }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('livros.nome') }}</mat-label>
+            <select matNativeControl formControlName="livroId">
+              <option [ngValue]="null"></option>
+              @for (l of livros(); track l.id) {
+                <option [ngValue]="l.id">
+                  {{ l.nome }}{{ l.nivel ? ' (' + l.nivel + ')' : '' }}
+                </option>
+              }
+            </select>
+            @if (presa()) {
+              <mat-hint>{{ t('turmas.livro_preso') }}</mat-hint>
+            }
+            <mat-error>{{ t('campos.required') }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('turmas.titular') }}</mat-label>
+            <select matNativeControl formControlName="professorId">
+              <option [ngValue]="null"></option>
+              @for (p of professores(); track p.id) {
+                <option [ngValue]="p.id">{{ p.nome }}</option>
+              }
+            </select>
+            <mat-error>{{ t('campos.required') }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('turmas.ano_inicio') }}</mat-label>
+            <select matNativeControl formControlName="ano">
+              @for (a of anos(); track a) {
+                <option [ngValue]="a">{{ a }}</option>
+              }
+            </select>
+            <mat-hint>{{ t('turmas.ano_ajuda') }}</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('turmas.capacidade') }}</mat-label>
+            <input
+              matInput
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="100"
+              formControlName="capacidade"
+            />
+            <mat-error>{{ t('turmas.capacidade_faixa') }}</mat-error>
+          </mat-form-field>
+        </div>
+        @if (!anos().length) {
+          <p class="erro" role="alert">
+            {{ t('turmas.sem_ano') }}
+            @if (sessao.pode('ano:editar')) {
+              <a routerLink="/avaliacoes/ano-letivo">{{ t('turmas.cadastrar_ano') }}</a>
+            }
+          </p>
+        }
+        <cca-campo-emoji [controle]="form.controls.emoji" />
+        @if (semAvaliacao()) {
+          <p role="status">{{ t('turmas.sem_avaliacao') }}</p>
+        }
+      </section>
+
+      <section class="cartao pilha">
+        <div>
+          <h2>{{ t('turmas.horarios_aula') }}</h2>
+          @if (professor(); as p) {
+            <p class="suave">
+              @if (p.disponibilidade.length) {
+                {{ t('turmas.disponivel', { nome: p.nome }) }} {{ p.disponibilidade | horarios }}
+              } @else {
+                {{ t('turmas.sem_disponibilidade', { nome: p.nome }) }}
+              }
+            </p>
+          }
+        </div>
+        <cca-lista-horarios [lista]="form.controls.horarios" />
+        @if (form.controls.horarios.touched && !form.controls.horarios.length) {
+          <p class="erro" role="alert">{{ t('turmas.horarios_vazio') }}</p>
+        }
+      </section>
+
+      <div class="acoes">
+        <button mat-flat-button [disabled]="salvando() || !anos().length">
+          {{ t('turmas.salvar') }}
+        </button>
+        <a mat-stroked-button [routerLink]="d.turma ? ['/turmas', d.turma.id] : '/turmas'">{{
+          t('acoes.cancelar')
+        }}</a>
+      </div>
+    </form>
+  } @else {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button (click)="pagina.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  }
+</ng-container>

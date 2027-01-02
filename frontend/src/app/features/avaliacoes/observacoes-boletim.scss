@@ -1,0 +1,42 @@
+/* Vai dentro da folha, que é sempre clara. */
+section {
+  padding: 0 0.75em;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1em;
+  }
+  li {
+    flex-wrap: nowrap;
+  }
+  li > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  button {
+    flex: none;
+  }
+}
+.autor {
+  color: #4a5270;
+}
+@media (max-width: 767px) {
+  li {
+    flex-wrap: wrap;
+  }
+  li > span {
+    flex-basis: 100%;
+  }
+}
+
+/* No papel, bem juntas: algumas observações ainda cabem na mesma página. */
+@media print {
+  li {
+    min-height: 0;
+    padding: 0.15em 0;
+    border: 0;
+    line-height: 1.2;
+    break-inside: avoid;
+  }
+}

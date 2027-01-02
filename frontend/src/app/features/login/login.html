@@ -1,0 +1,151 @@
+<ng-container *transloco="let t">
+  <div class="marca">
+    <div class="logo">
+      <img src="marca/logo.webp" alt="CCA English School" width="936" height="340" />
+      <p>{{ t('login.assinatura') }}</p>
+    </div>
+    <svg viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 150 C 230 300 520 240 800 20 V 90 C 540 270 240 320 0 185 Z" fill="#e3101e" />
+      <path d="M0 185 C 240 320 540 270 800 90 V 145 C 540 300 240 335 0 208 Z" fill="#fff" />
+      <path class="chao" d="M0 206 C 240 333 540 298 800 143 V 262 H 0 Z" />
+    </svg>
+  </div>
+
+  <main>
+    @if (etapa() === 'senha') {
+      <form class="quadro" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        <div>
+          <h1>{{ t('login.titulo') }}</h1>
+          <p class="suave">{{ t('login.subtitulo') }}</p>
+        </div>
+        @if (erro()) {
+          <p class="erro" role="alert">{{ t('erros.' + erro()) }}</p>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('login.identificacao') }}</mat-label>
+          <cca-icone matPrefix [desenho]="icones.pessoa" />
+          <input
+            matInput
+            id="email"
+            type="text"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
+            formControlName="email"
+            autocomplete="username"
+          />
+          <mat-error>{{ t('login.identificacao_invalida') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('login.senha') }}</mat-label>
+          <cca-icone matPrefix [desenho]="icones.senha" />
+          <input
+            matInput
+            id="senha"
+            [type]="mostrarSenha() ? 'text' : 'password'"
+            formControlName="senha"
+            autocomplete="current-password"
+          />
+          <button
+            matSuffix
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="t(mostrarSenha() ? 'login.ocultar' : 'login.mostrar')"
+            (click)="mostrarSenha.set(!mostrarSenha())"
+          >
+            <cca-icone [desenho]="mostrarSenha() ? icones.ocultar : icones.mostrar" />
+          </button>
+          <mat-error>{{ t('login.senha_vazia') }}</mat-error>
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          {{ t(enviando() ? 'login.entrando' : 'login.entrar') }}
+        </button>
+        <p class="suave ajuda">{{ t('login.ajuda') }}</p>
+      </form>
+    } @else {
+      <form class="quadro" (submit)="$event.preventDefault(); confirmarCodigo()" novalidate>
+        <div>
+          <h1>{{ t('login.codigo_titulo') }}</h1>
+          <p class="suave">{{ t('login.codigo_texto') }}</p>
+        </div>
+        @if (erro()) {
+          <p class="erro" role="alert">{{ t('erros.' + erro()) }}</p>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('login.codigo') }}</mat-label>
+          <cca-icone matPrefix [desenho]="icones.codigo" />
+          <input
+            matInput
+            id="codigo"
+            autocomplete="one-time-code"
+            autocapitalize="none"
+            maxlength="12"
+            [formControl]="codigo"
+          />
+          <mat-error>{{ t('login.codigo_vazio') }}</mat-error>
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          {{ t(enviando() ? 'login.entrando' : 'login.entrar') }}
+        </button>
+        <button mat-stroked-button type="button" (click)="voltarSenha()">
+          {{ t('login.codigo_voltar') }}
+        </button>
+        <p class="suave ajuda">{{ t('login.codigo_ajuda') }}</p>
+      </form>
+    }
+
+    <div class="aparencia">
+      <div class="idiomas" role="group" [attr.aria-label]="t('preferencias.idioma')">
+        @for (i of idiomas; track i.codigo) {
+          <button
+            type="button"
+            [attr.lang]="i.codigo"
+            [attr.aria-label]="i.nome"
+            [title]="i.nome"
+            [attr.aria-pressed]="preferencias().idioma === i.codigo"
+            (click)="sessao.preferir({ idioma: i.codigo })"
+          >
+            <img
+              [src]="'marca/bandeira-' + bandeiras[i.codigo] + '.svg'"
+              alt=""
+              width="64"
+              height="64"
+            />
+          </button>
+        }
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        class="tema"
+        [attr.aria-label]="
+          t(
+            preferencias().tema === 'claro' ? 'preferencias.usar_escuro' : 'preferencias.usar_claro'
+          )
+        "
+        (click)="sessao.preferir({ tema: preferencias().tema === 'claro' ? 'escuro' : 'claro' })"
+      >
+        <cca-icone [desenho]="preferencias().tema === 'claro' ? icones.lua : icones.sol" />
+      </button>
+    </div>
+
+    @if (contas().length && etapa() === 'senha') {
+      <section class="demo" aria-labelledby="demo-titulo">
+        <h2 id="demo-titulo">{{ t('demo.titulo') }}</h2>
+        <p class="suave">{{ t('demo.texto') }}</p>
+        <div class="cargos">
+          @for (c of contas(); track c.email) {
+            <button type="button" [disabled]="enviando()" (click)="entrarComo(c)">
+              <cca-icone [desenho]="icones[c.cargo]" />
+              <!-- Nome comprido quebra só depois da barra. -->
+              <span [innerHTML]="t('cargos.' + c.cargo).replace('/', '/<wbr>')"></span>
+            </button>
+          }
+        </div>
+        <button mat-button type="button" class="recomecar" (click)="restaurar()">
+          {{ t('demo.restaurar') }}
+        </button>
+      </section>
+    }
+  </main>
+</ng-container>

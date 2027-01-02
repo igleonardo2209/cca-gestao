@@ -1,0 +1,44 @@
+.filtros-graficos {
+  display: grid;
+  gap: 12px;
+}
+.filtros-graficos .filtros {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.eventos {
+  display: grid;
+  gap: 8px;
+}
+.limpar {
+  justify-self: start;
+  align-self: center;
+}
+.texto > span {
+  display: block;
+}
+.atalhos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: var(--realce);
+    color: var(--texto);
+    text-decoration: none;
+  }
+  a:hover {
+    box-shadow: inset 0 0 0 2px var(--primaria);
+  }
+  cca-icone {
+    color: var(--primaria);
+  }
+}

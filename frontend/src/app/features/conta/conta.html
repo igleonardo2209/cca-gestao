@@ -1,0 +1,68 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('conta.titulo')"
+    [descricao]="sessao.atual()?.nome + ' · ' + (sessao.atual()?.email || sessao.atual()?.usuario)"
+  />
+
+  @if (sessao.atual(); as s) {
+    <section class="cartao pilha">
+      <h2>{{ t('fotos.titulo') }}</h2>
+      <cca-foto-perfil
+        [nome]="s.nome"
+        dono="equipe"
+        [id]="s.colaboradorId"
+        [foto]="s.foto"
+        [editavel]="true"
+      />
+      <p class="suave">{{ t('fotos.onde') }}</p>
+    </section>
+  }
+
+  <section class="cartao pilha">
+    <h2>{{ t('preferencias.titulo') }}</h2>
+    <fieldset>
+      <legend>{{ t('preferencias.idioma') }}</legend>
+      @for (i of idiomas; track i.codigo) {
+        <label [attr.lang]="i.codigo"
+          ><input
+            type="radio"
+            name="idioma"
+            [checked]="preferencias().idioma === i.codigo"
+            (change)="preferir({ idioma: i.codigo })"
+          />{{ i.nome }}</label
+        >
+      }
+    </fieldset>
+    <fieldset>
+      <legend>{{ t('preferencias.tema') }}</legend>
+      @for (x of temas; track x) {
+        <label
+          ><input
+            type="radio"
+            name="tema"
+            [checked]="preferencias().tema === x"
+            (change)="preferir({ tema: x })"
+          />{{ t('preferencias.' + x) }}</label
+        >
+      }
+    </fieldset>
+    <fieldset>
+      <legend>{{ t('preferencias.tamanho') }}</legend>
+      @for (x of tamanhos; track x) {
+        <label
+          ><input
+            type="radio"
+            name="tamanho"
+            [checked]="preferencias().tamanhoTexto === x"
+            (change)="preferir({ tamanhoTexto: x })"
+          />{{ x }}%</label
+        >
+      }
+    </fieldset>
+  </section>
+
+  <section class="cartao">
+    <cca-form-senha />
+  </section>
+  <cca-seguranca-conta />
+</ng-container>

@@ -1,0 +1,416 @@
+@use 'tv' as *;
+
+:host {
+  display: grid;
+  grid-template-rows: u(10.5) minmax(0, 1fr) u(5.4);
+  gap: u(1.2);
+  height: 100%;
+  padding: u(1.2) u(1.6) 0;
+  @include em-pe {
+    display: block;
+    height: auto;
+    padding: 12px 12px 0;
+  }
+}
+header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: u(2);
+  overflow: hidden;
+  isolation: isolate;
+  border: u(0.1) solid rgb(255 213 70 / 45%);
+  border-radius: u(1.4);
+  background:
+    radial-gradient(45% 130% at 50% 50%, rgb(90 120 255 / 45%), transparent),
+    linear-gradient(rgb(255 255 255 / 8%), rgb(255 255 255 / 2%));
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: u(15);
+    background: var(--listras);
+  }
+  &::after {
+    left: auto;
+    right: 0;
+    transform: scaleX(-1);
+  }
+  @include em-pe {
+    flex-direction: column;
+    gap: u(0.6);
+    padding: 12px;
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+h1 {
+  margin: 0;
+  line-height: 0;
+  img {
+    width: auto;
+    height: u(10);
+    filter: drop-shadow(0 u(0.5) u(1) rgb(0 0 0 / 45%));
+  }
+}
+.meio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-left: u(2);
+  border-left: u(0.2) solid;
+  border-image: linear-gradient(transparent, #ffd326, transparent) 1;
+  @include em-pe {
+    padding: 0;
+    border: 0;
+  }
+}
+.lema {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+.estrelas {
+  display: flex;
+  align-items: flex-end;
+  gap: u(0.5);
+  margin-bottom: u(-0.1);
+  color: #ffd326;
+  line-height: 1;
+  i {
+    font-size: u(1.1);
+    font-style: normal;
+  }
+  i:nth-child(2) {
+    font-size: u(1.6);
+  }
+}
+.l1 {
+  padding: u(0.05) u(2.6) u(0.25);
+  background: var(--vermelho);
+  clip-path: polygon(0 0, 100% 0, calc(100% - #{u(0.9)}) 50%, 100% 100%, 0 100%, #{u(0.9)} 50%);
+  font:
+    400 u(1.8) / 1.2 Lobster,
+    cursive;
+}
+.l2 {
+  background: linear-gradient(#fff6c2 15%, #ffd326 55%, #e39a00 90%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 u(0.22) 0 #8f0a10) drop-shadow(0 u(0.5) u(0.8) rgb(0 0 0 / 45%));
+  font:
+    400 u(3.9) / 1.1 Bungee,
+    sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  @include em-pe {
+    font-size: u(2.6);
+  }
+}
+.quando {
+  margin: u(0.2) 0 0;
+  padding: u(0.1) u(0.9);
+  border: u(0.1) solid rgb(255 255 255 / 22%);
+  border-radius: u(3);
+  background: rgb(255 255 255 / 10%);
+  color: #c3caf5;
+  font-size: u(0.9);
+  font-weight: 600;
+}
+.controles {
+  position: absolute;
+  inset: 0 u(0.8) 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: u(0.35);
+  width: u(11);
+  transition: opacity 0.6s;
+  &.parado:not(:focus-within) {
+    opacity: 0;
+  }
+  > * {
+    padding: u(0.35) u(0.7);
+    border: u(0.1) solid rgb(255 255 255 / 35%);
+    border-radius: u(3);
+    background: rgb(6 12 56 / 80%);
+    color: #fff;
+    font: 700 u(0.85) / 1.2 var(--texto);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  select {
+    border-color: transparent;
+    background: #fff;
+    color: var(--marinho);
+    text-align: left;
+  }
+  .lancar {
+    border-color: var(--vermelho);
+    background: var(--vermelho);
+  }
+  @include em-pe {
+    position: static;
+    flex-flow: row wrap;
+    width: auto;
+    > * {
+      min-height: 28px;
+      font-size: 12px;
+    }
+  }
+}
+.miolo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: u(1.4);
+  min-height: 0;
+  @include em-pe {
+    display: block;
+    margin: 20px 0;
+  }
+}
+.esquerda {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) u(5);
+  gap: u(1);
+  min-height: 0;
+  @include em-pe {
+    grid-template-rows: auto 76px;
+    margin-bottom: 16px;
+  }
+}
+.pontuou {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: u(1.2);
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 u(1) u(2.5) rgb(0 0 0 / 35%);
+  h2 {
+    flex: none;
+    display: flex;
+    align-items: center;
+    width: u(9);
+    margin: 0;
+    padding: 0 u(1);
+    background: var(--vermelho);
+    color: #fff;
+    @include titulo(1.5, 1.05);
+  }
+  small {
+    display: block;
+    color: var(--suave);
+    font-size: u(0.8);
+    font-weight: 600;
+  }
+}
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: u(0.6);
+  padding: 0 u(1.4);
+  border-right: u(0.12) solid #d8dcf0;
+  white-space: nowrap;
+  b {
+    padding: u(0.2) u(0.7);
+    border-radius: u(2);
+    background: var(--fundo);
+    color: var(--vermelho-texto);
+    font-size: u(1);
+  }
+}
+.bola {
+  font-size: u(2.3);
+}
+.quem {
+  color: var(--marinho);
+  font: italic 900 u(1.5) / 1.1 var(--cabeca);
+}
+.vazio {
+  align-self: center;
+  margin: 0;
+  padding: 0 u(1.2);
+  color: var(--suave);
+  font-size: u(1.1);
+}
+.avisos {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: u(1.2);
+  border-top: u(0.8) solid var(--vermelho);
+  border-radius: u(1.4);
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 u(1) u(2.5) rgb(0 0 0 / 35%);
+  > h2 {
+    margin: 0 0 u(0.8);
+    color: var(--marinho);
+    text-align: center;
+    @include titulo(2.4);
+  }
+  @include em-pe {
+    min-height: 360px;
+  }
+}
+.lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.aviso {
+  margin-bottom: u(0.7);
+  padding: u(0.8) u(1);
+  border-left: u(0.5) solid var(--vermelho);
+  border-radius: u(0.8);
+  background: var(--fundo);
+  font-size: u(1.55);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  small {
+    display: block;
+    margin-top: u(0.3);
+    color: var(--suave);
+    font-size: u(0.9);
+    font-weight: 600;
+  }
+}
+.nenhum {
+  margin-top: u(2);
+  color: var(--suave);
+  font-size: u(1.4);
+  text-align: center;
+}
+.como {
+  margin-top: u(0.6);
+  overflow: hidden;
+  border: u(0.15) solid var(--fundo);
+  border-radius: u(1);
+  h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: u(0.45) u(1);
+    background: var(--vermelho);
+    color: #fff;
+    @include titulo(1.2, normal);
+  }
+  small {
+    font: 600 u(0.8) var(--texto);
+    text-transform: none;
+  }
+}
+.regras {
+  max-height: u(8);
+  padding: u(0.2) u(1);
+  overflow-y: auto;
+}
+.regra {
+  display: flex;
+  justify-content: space-between;
+  gap: u(0.8);
+  padding: u(0.45) 0;
+  border-bottom: u(0.1) solid var(--fundo);
+  font-size: u(1.15);
+  font-weight: 700;
+  &:last-child {
+    border-bottom: 0;
+  }
+  b {
+    align-self: center;
+    padding: u(0.1) u(0.7);
+    border-radius: u(2);
+    background: var(--marinho);
+    color: #fff;
+    font-size: u(0.95);
+    white-space: nowrap;
+  }
+}
+.desfile {
+  display: flex;
+  align-items: center;
+  margin: 0 u(-1.6);
+  overflow: hidden;
+  border-top: u(0.4) solid var(--vermelho);
+  h2 {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    width: u(15);
+    margin: 0;
+    padding: 0 u(2.4) 0 u(1.6);
+    background: var(--vermelho);
+    clip-path: polygon(0 0, 100% 0, calc(100% - #{u(1.4)}) 100%, 0 100%);
+    @include titulo(1.25, 1.05);
+  }
+  @include em-pe {
+    height: 80px;
+    margin: 0 -12px;
+    h2 {
+      display: none;
+    }
+  }
+}
+.turma {
+  display: flex;
+  align-items: center;
+  gap: u(0.6);
+  padding: 0 u(1.4);
+  border-right: u(0.15) solid rgb(255 255 255 / 22%);
+  white-space: nowrap;
+  .emoji {
+    font-size: u(2.2);
+  }
+  .nome {
+    @include titulo(1.35, normal);
+  }
+  small {
+    display: block;
+    font-size: u(0.8);
+    font-weight: 600;
+  }
+}
+.posicao {
+  min-width: u(2.6);
+  text-align: center;
+  @include titulo(1.8, normal);
+}
+.t1 .posicao {
+  color: #ffd93d;
+}
+.t2 .posicao {
+  color: #cfd5ea;
+}
+.t3 .posicao {
+  color: #f0a96c;
+}
+.pontos {
+  padding: u(0.2) u(0.7);
+  border-radius: u(2);
+  background: rgb(255 255 255 / 14%);
+  font: italic 900 u(1.1) var(--cabeca);
+}
+/* Abaixo de 16 px, o iPhone dá zoom sozinho ao tocar. */
+@include em-pe {
+  .controles select {
+    font-size: 16px;
+  }
+}

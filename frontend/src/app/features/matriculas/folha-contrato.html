@@ -1,0 +1,187 @@
+@let c = contrato();
+@let p = c.pessoa;
+<article class="folha" lang="pt-BR">
+  <header>
+    <img [src]="c.logo ?? 'marca/logo-papel.webp'" [alt]="c.empresa.nome" width="150" height="75" />
+    <div class="titulo">
+      <h2>CONTRATO PARTICULAR<br />DE PRESTAÇÃO DE SERVIÇOS</h2>
+      <p>PRESTADORA DE SERVIÇOS</p>
+    </div>
+    <p class="numero">{{ c.numero ? 'Nº ' + c.numero : 'Prévia, sem número' }}</p>
+  </header>
+  @if (demonstracao) {
+    <p class="alerta">Demonstração com dados fictícios. Sem validade.</p>
+  }
+  @if (c.situacao === 'CANCELADO') {
+    <p class="alerta cancelado">CONTRATO CANCELADO</p>
+  }
+
+  <dl class="quadro dois">
+    <div>
+      <dt>Empresa:</dt>
+      <dd>{{ c.empresa.nome }}</dd>
+    </div>
+    <div>
+      <dt>CNPJ:</dt>
+      <dd>{{ mascarar('cnpj', c.empresa.cnpj) }}</dd>
+    </div>
+    <div>
+      <dt>Endereço:</dt>
+      <dd>
+        {{ c.empresa.endereco }}{{ c.empresa.cidade ? ' – ' + c.empresa.cidade.toUpperCase() : '' }}
+      </dd>
+    </div>
+    <div>
+      <dt>Bairro:</dt>
+      <dd>{{ c.empresa.bairro }}</dd>
+    </div>
+  </dl>
+  <dl class="quadro dois">
+    <div>
+      <dt>Origem da Matrícula</dt>
+      <dd>{{ curso() }}</dd>
+    </div>
+    <div>
+      <dt>Campanha</dt>
+      <dd>{{ c.campanha }}</dd>
+    </div>
+  </dl>
+  <dl class="quadro dois">
+    <div>
+      <dt>01 – Pacote de Cursos</dt>
+      <dd>( Curso de Idiomas )</dd>
+    </div>
+    <div>
+      <dt>Código do Aluno:</dt>
+      <dd>{{ p.codigo }}</dd>
+    </div>
+  </dl>
+
+  <h3 class="parte">IDENTIFICAÇÃO DO ALUNO / EMPRESA</h3>
+  <dl class="quadro pessoa">
+    <div class="c10">
+      <dt>Nome do Aluno / Empresa</dt>
+      <dd>{{ p.nome }}</dd>
+    </div>
+    <div class="c2">
+      <dt>Sexo</dt>
+      <dd>{{ p.genero === 'O' ? 'Outro' : p.genero }}</dd>
+    </div>
+    <div class="c3">
+      <dt>Data de Nascimento</dt>
+      <dd>{{ dataCurta(p.nascimento) }}</dd>
+    </div>
+    <div class="c2">
+      <dt>Estado Civil</dt>
+      <dd>{{ civil[p.estadoCivil] }}</dd>
+    </div>
+    <div class="c3">
+      <dt>Profissão do Aluno</dt>
+      <dd>{{ p.profissao }}</dd>
+    </div>
+    <div class="c4">
+      <dt>Telefone Residencial</dt>
+      <dd>{{ mascarar('telefone', p.residencial) }}</dd>
+    </div>
+    <div class="c8">
+      <dt>Endereço</dt>
+      <dd>{{ p.endereco }}</dd>
+    </div>
+    <div class="c4">
+      <dt>Telefone Celular</dt>
+      <dd>{{ mascarar('telefone', p.celular) }}</dd>
+    </div>
+    <div class="c3">
+      <dt>Bairro</dt>
+      <dd>{{ p.bairro }}</dd>
+    </div>
+    <div class="c2">
+      <dt>CEP</dt>
+      <dd>{{ mascarar('cep', p.cep) }}</dd>
+    </div>
+    <div class="c3">
+      <dt>Cidade</dt>
+      <dd>{{ p.cidade }}</dd>
+    </div>
+    <div class="c4">
+      <dt>Telefone de Referência (1)</dt>
+      <dd>{{ mascarar('telefone', p.referencia1) }}</dd>
+    </div>
+    <div class="c3">
+      <dt>RG / Inscr. Est.</dt>
+      <dd>{{ p.rg }}</dd>
+    </div>
+    <div class="c2">
+      <dt>Órgão Exp.</dt>
+      <dd>{{ p.orgao }}</dd>
+    </div>
+    <div class="c3">
+      <dt>CPF / CNPJ</dt>
+      <dd>{{ mascarar('cpf', p.cpf) }}</dd>
+    </div>
+    <div class="c4">
+      <dt>Telefone de Referência (2)</dt>
+      <dd>{{ mascarar('telefone', p.referencia2) }}</dd>
+    </div>
+    <div class="c6">
+      <dt>Nome da Mãe / Pai ou Responsável:</dt>
+      <dd>{{ p.responsavel }}</dd>
+    </div>
+    <div class="c3">
+      <dt>CPF:</dt>
+      <dd>{{ mascarar('cpf', p.responsavelCpf) }}</dd>
+    </div>
+    <div class="c3">
+      <dt>RG:</dt>
+      <dd>{{ p.responsavelRg }}</dd>
+    </div>
+  </dl>
+
+  <h3 class="parte">
+    02 – RELAÇÃO DE CURSOS ESCOLHIDOS “C” É CARGA HORÁRIA E “M” É MATERIAL DIDÁTICO.
+  </h3>
+  <table class="quadro">
+    <thead>
+      <tr>
+        <th scope="col">Cursos</th>
+        <th scope="col">C</th>
+        <th scope="col">M</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>{{ curso() }} – {{ c.livro.toUpperCase() }}</strong>
+        </td>
+        <td>{{ c.condicoes.cargaHoraria }}</td>
+        <td>{{ c.condicoes.materialIncluso ? 'SIM' : 'NÃO' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <cca-texto-contrato class="quadro valores" [texto]="c.quadro" />
+
+  <h2 class="contrato">{{ c.empresa.razaoSocial }} - CONTRATO</h2>
+  <cca-texto-contrato [texto]="c.texto" />
+
+  <footer>
+    <p class="fecho">{{ fecho() }}</p>
+    <div class="assinaturas">
+      <div>
+        <strong>{{ c.empresa.razaoSocial }}</strong>
+        <span>Nome escola</span>
+      </div>
+      <div>
+        <strong>{{ p.responsavel || p.nome }}</strong>
+        <span>Aluno ou Responsável</span>
+      </div>
+    </div>
+    <!-- O nome da escola já foi dito no alto: aqui o logo é só enfeite. -->
+    <img
+      class="logo-final"
+      [src]="c.logo ?? 'marca/logo-papel.webp'"
+      alt=""
+      width="150"
+      height="75"
+    />
+  </footer>
+</article>

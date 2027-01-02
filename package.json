@@ -1,0 +1,8 @@
+{
+  "name": "cca-gestao",
+  "private": true,
+  "description": "Só para o Cloudflare publicar a demonstração a partir da raiz. O projeto fica em frontend/.",
+  "scripts": {
+    "build:demonstracao": "npm ci --prefix frontend && npm run build:demonstracao --prefix frontend"
+  }
+}

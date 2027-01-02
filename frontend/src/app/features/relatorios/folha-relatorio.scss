@@ -1,0 +1,120 @@
+/* O que muda em relação aos outros documentos: várias folhas e uma tabela no lugar do texto. */
+:host(.deitada) {
+  --piso: 0;
+  --letra: 1cqw;
+  --recuo: 3cqw;
+  --canto: 15cqw;
+}
+/* Fora da vista, na largura exata da A4 deitada. `display: none` não teria medidas. */
+:host(.medindo) {
+  position: fixed;
+  top: 0;
+  left: -400vw;
+  width: 297mm;
+  max-width: none;
+  visibility: hidden;
+}
+.folha {
+  height: calc(100cqw * 208 / 297);
+  margin-bottom: 16px;
+}
+.baixo,
+.seguinte .cima {
+  --canto: 11cqw;
+}
+.miolo {
+  justify-content: flex-start;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding-inline: 4cqw;
+  padding-bottom: 2.6cqw;
+}
+.seguinte {
+  --logo: 9cqw;
+}
+.seguinte .miolo {
+  gap: 0.6em;
+}
+.seguinte .bloco {
+  gap: 0.5em;
+}
+.bloco {
+  flex: none;
+}
+.compacto .miolo {
+  padding-top: 2.7cqw;
+}
+.compacto .logo {
+  margin-bottom: 0.5em;
+}
+.dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 2em;
+  justify-content: center;
+}
+.corpo {
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.6em;
+}
+:host(.medindo) .corpo {
+  position: relative;
+}
+:host(.medindo) table {
+  position: absolute;
+  table-layout: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  line-height: 1.35;
+}
+th,
+td {
+  padding: 0.35em 0.5em;
+  border-bottom: 1px solid var(--traco);
+  text-align: left;
+  vertical-align: top;
+  /* Só quebra dentro da palavra se ela não couber sozinha: a coluna já nasce com a largura da maior. */
+  overflow-wrap: break-word;
+}
+/* Mede com folga: na tela a folha é menor, e um texto na largura exata da coluna quebraria. */
+:host(.medindo) :is(th, td) {
+  padding-inline: 0.75em;
+}
+thead th {
+  color: #fff;
+  background: var(--azul);
+}
+.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.escola {
+  flex: none;
+  padding: 0 11cqw;
+  --letra-escola: 0.85cqw;
+}
+.pagina {
+  display: block;
+  font-weight: 600;
+}
+
+@media print {
+  .folha {
+    margin: 0;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .folha:last-of-type {
+    break-after: auto;
+  }
+}
+/* Altura fixa: a medida das linhas não pode depender de a imagem já ter carregado. */
+.logo {
+  height: calc(var(--logo) * 0.37);
+  object-fit: contain;
+}

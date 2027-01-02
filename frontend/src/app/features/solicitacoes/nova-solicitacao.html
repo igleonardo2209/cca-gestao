@@ -1,0 +1,193 @@
+<ng-container *transloco="let t">
+  <cca-cabecalho-pagina
+    [titulo]="t('solicitacoes.nova')"
+    [descricao]="t('solicitacoes.nova_descricao')"
+  >
+    <a mat-stroked-button routerLink="/solicitacoes">{{ t('solicitacoes.ver_todas') }}</a>
+  </cca-cabecalho-pagina>
+  @if (opcoes.hasValue()) {
+    @let o = opcoes.value()!;
+    @let d = dados();
+    <form class="cartao pilha" (ngSubmit)="enviar()" novalidate>
+      <fieldset>
+        <legend>{{ t('solicitacoes.o_que') }}</legend>
+        <div class="tipos">
+          @for (x of tipos; track x) {
+            <label class="tipo">
+              <input
+                type="radio"
+                name="tipo"
+                class="so-leitor"
+                [checked]="d.tipo === x"
+                (change)="mudar({ tipo: x })"
+              />
+              <cca-icone [desenho]="icones[x]" />
+              <span>{{ t('solicitacoes.tipo_' + x) }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (impressao()) {
+        <div class="grade">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.livro') }}</mat-label>
+            <select
+              matNativeControl
+              required
+              (change)="mudar({ livroId: +$any($event.target).value || null, prova: null })"
+            >
+              <option value=""></option>
+              @for (x of livros(); track x.id) {
+                <option [value]="x.id" [selected]="x.id === d.livroId">{{ x.nome }}</option>
+              }
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('solicitacoes.copias') }}</mat-label>
+            <input
+              matInput
+              required
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [max]="maxCopias"
+              [value]="d.copias ?? ''"
+              (input)="mudar({ copias: $any($event.target).valueAsNumber || null })"
+            />
+          </mat-form-field>
+        </div>
+        @if (mostra('livroId')) {
+          <p class="erro" role="alert">{{ t('solicitacoes.falta_livro') }}</p>
+        }
+        @if (mostra('copias')) {
+          <p class="erro" role="alert">{{ t('solicitacoes.falta_copias', { n: maxCopias }) }}</p>
+        }
+        @if (d.tipo === 'PROVA' && livro(); as l) {
+          <fieldset>
+            <legend>{{ t('gerador.prova_das_unidades') }}</legend>
+            <div class="provas">
+              @for (p of l.provas; track p) {
+                <label class="tipo">
+                  <input
+                    type="radio"
+                    name="prova"
+                    class="so-leitor"
+                    [checked]="d.prova === p"
+                    (change)="mudar({ prova: p })"
+                  />
+                  <span>{{ p }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+          @if (mostra('prova')) {
+            <p class="erro" role="alert">{{ t('gerador.escolha_prova') }}</p>
+          }
+        }
+        @if (d.tipo === 'PAGINAS') {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ t('gerador.paginas') }}</mat-label>
+            <input
+              matInput
+              required
+              autocomplete="off"
+              placeholder="1, 3, 5-8"
+              [value]="d.paginas"
+              (input)="mudar({ paginas: $any($event.target).value })"
+            />
+            <mat-hint>{{ t('gerador.digite_ajuda') }}</mat-hint>
+          </mat-form-field>
+          @if (mostra('paginas')) {
+            <p class="erro" role="alert">{{ t('solicitacoes.falta_paginas') }}</p>
+          }
+        }
+        @if (semPdf()) {
+          <p class="suave">{{ t('solicitacoes.sem_pdf') }}</p>
+        }
+      } @else {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('solicitacoes.assunto') }}</mat-label>
+          <input
+            matInput
+            required
+            autocomplete="off"
+            [attr.maxlength]="maxAssunto"
+            [value]="d.assunto"
+            (input)="mudar({ assunto: $any($event.target).value })"
+          />
+        </mat-form-field>
+        @if (mostra('assunto')) {
+          <p class="erro" role="alert">{{ t('solicitacoes.falta_assunto') }}</p>
+        }
+      }
+
+      <div class="grade">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('solicitacoes.para') }}</mat-label>
+          <select matNativeControl (change)="mudar({ setor: $any($event.target).value })">
+            @for (x of setores; track x) {
+              <option [value]="x" [selected]="x === d.setor">{{ t('cargos.' + x) }}</option>
+            }
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('solicitacoes.turma') }}</mat-label>
+          <select
+            matNativeControl
+            (change)="mudar({ turmaId: +$any($event.target).value || null })"
+          >
+            <option value="">{{ t('solicitacoes.sem_turma') }}</option>
+            @for (x of o.turmas; track x.id) {
+              <option [value]="x.id" [selected]="x.id === d.turmaId">{{ x.nome }}</option>
+            }
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('solicitacoes.prazo') }}</mat-label>
+          <input
+            matInput
+            type="date"
+            [min]="hoje"
+            [value]="d.prazo ?? ''"
+            (input)="mudar({ prazo: $any($event.target).value || null })"
+          />
+        </mat-form-field>
+      </div>
+      @if (mostra('prazo')) {
+        <p class="erro" role="alert">{{ t('solicitacoes.prazo_passado') }}</p>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('solicitacoes.detalhe') }}</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          [attr.maxlength]="maxTexto"
+          [value]="d.detalhe"
+          (input)="mudar({ detalhe: $any($event.target).value })"
+        ></textarea>
+      </mat-form-field>
+      <label class="opcao">
+        <input
+          type="checkbox"
+          [checked]="d.urgente"
+          (change)="mudar({ urgente: $any($event.target).checked })"
+        />
+        {{ t('solicitacoes.e_urgente') }}
+      </label>
+      <div class="acoes">
+        <button mat-flat-button type="submit" [disabled]="ocupado()">
+          {{ t('solicitacoes.enviar') }}
+        </button>
+      </div>
+    </form>
+  } @else if (opcoes.error()) {
+    <cca-estado tipo="erro"
+      ><button mat-stroked-button type="button" (click)="opcoes.reload()">
+        {{ t('acoes.tentar_de_novo') }}
+      </button></cca-estado
+    >
+  } @else {
+    <cca-estado tipo="carregando" />
+  }
+</ng-container>
