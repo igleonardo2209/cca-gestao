@@ -420,4 +420,4 @@ Publicada no link da equipe em 01/01/2027, na versão `c181147`, com as verifica
 
 Bateria completa da Solicitação de Livro (D149), em 02/01/2027: 85 testes no motor do iPhone, 41 no ensaio com o servidor e 4 no ensaio do iPhone, 642 das regras das telas e 476 do servidor passaram, e os cinco manuais foram gerados. Nas telas, 782 passaram (1 pulado de propósito) e 1 teste reprovou nos três aparelhos: esperava a ordem antiga do dashboard. Foi atualizado e os 27 testes do dashboard passaram. Três testes da tabela pararam por tempo: o teste do próximo livro congelava o relógio sem devolver. A causa foi reproduzida, corrigida, e as regras das telas passaram três vezes seguidas. As duas correções são só nos testes; o sistema publicado é o mesmo da bateria.
 
-A primeira publicação dela, em 02/01/2027 (`d64359e`), falhou na Cloudflare. Os mesmos passos, em uma cópia limpa, passaram; a causa não foi vista, porque o registro fica só na conta da Cloudflare. Foi enviada de novo.
+Publicada no link da equipe em 02/01/2027, na versão `d64359e` (reenviada em `8e3a0e2`, só com documentação), com as verificações do GitHub aprovadas e a publicação da Cloudflare concluída.

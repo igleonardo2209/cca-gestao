@@ -2,6 +2,10 @@
 
 ## Não publicado
 
+Nada por enquanto.
+
+## Publicado em 02/01/2027 (`d64359e`)
+
 ### Solicitação de Livro (D149)
 - Quando a turma chega a 80% do livro, os alunos dela entram na lista "Solicitação de Livro", em Materiais didáticos. Só a secretaria, a direção e o administrador veem.
 - O botão "Solicitar livro" fica na lista, na ficha do aluno e no dashboard. O livro já vem escolhido pela sequência e pode ser trocado, para quem fez nivelamento; a pessoa informa o valor pago, quem pagou (responsável, aluno ou qualquer outro nome), a forma de pagamento e a data.

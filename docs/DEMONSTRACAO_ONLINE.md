@@ -17,6 +17,8 @@ No Cloudflare Pages também funciona: mesmos valores, sem o Deploy command, com 
 
 **Atualizar:** levar a versão aprovada para a branch `demonstracao`. O Cloudflare publica sozinho.
 
+**Conferir se publicou:** a Cloudflare também monta uma cópia do ramo de trabalho, que falha e não afeta o link. Ela costuma terminar antes. Vale a montagem seguinte de `cca-demonstracao`, a da branch `demonstracao`. Para a cópia não aparecer, desligue "Builds for non-production branches".
+
 **Conferir antes, no computador:**
 
 ```bash
