@@ -1480,7 +1480,7 @@
     "comunicados": "Recent announcements",
     "solicitacoes": "Requests",
     "falhas": "System failures",
-    "proximo_livro": "Students who need the next book"
+    "proximo_livro": "Book Request"
   },
   "anexos": {
     "titulo": "Attachments",
@@ -3581,7 +3581,7 @@
     "fez": "{{n}}% of {{livro}} done",
     "pago_por": "paid by {{nome}}",
     "pedido_em": "requested on {{data}}",
-    "quantos": "Students who need to request: {{n}}",
+    "quantos": "Need to request: {{n}}",
     "ver_lista": "View list",
     "vazio_FALTA": "No one needs to request right now. The list fills when a class reaches {{n}}% of its book.",
     "vazio_SOLICITADO": "No books requested yet.",
@@ -3592,6 +3592,12 @@
     "desfazer": "Undo request",
     "desfazer_titulo": "Undo the request?",
     "desfazer_texto": "The payment for {{livro}} is deleted, and {{aluno}} goes back to those who need to request.",
-    "desfeito": "Request undone."
+    "desfeito": "Request undone.",
+    "resumo": "Classes close to finishing their book, and who still needs the next one.",
+    "quantos_feitos": "Books requested: {{n}}",
+    "solicitar_curto": "Request",
+    "falta_atual": "Current book, not requested yet",
+    "mais_alunos": "Show more students ({{n}})",
+    "mais_turmas": "Show more classes ({{n}})"
   }
 }

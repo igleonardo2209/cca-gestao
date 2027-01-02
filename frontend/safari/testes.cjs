@@ -1579,6 +1579,9 @@ T['próximo livro: solicitar e ver como solicitado'] = async (f) => {
     b.livros.find(l=>l.id===t.livroId).paginas=100;
     b.aulas.filter(a=>a.turmaId===1&&a.ciclo===t.ciclo).forEach((a,n)=>a.paginas=n?null:{de:1,ate:90});
     localStorage.CCA_API_SIMULADA=JSON.stringify(b)`);
+  await f.ir('/');
+  await f.achar('texto', 'Precisam solicitar: 4');
+  await f.ok('cartao do livro');
   await f.ir('/materiais/solicitacao-de-livro');
   await f.ok('proximo livro');
   await f.foto('proximo-livro');

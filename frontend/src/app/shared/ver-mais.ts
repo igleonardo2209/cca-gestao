@@ -32,7 +32,7 @@ export class Recorte<T> {
         (click)="alternar()"
       >
         <span class="rotulo"
-          >{{ de().aberto() ? t('grafico.ver_menos') : t('grafico.ver_mais', { n })
+          >{{ de().aberto() ? t('grafico.ver_menos') : t(rotulo(), { n })
           }}<span class="so-leitor">: {{ titulo() }}</span
           ><cca-icone [desenho]="de().aberto() ? setas.fechar : setas.abrir"
         /></span>
@@ -57,6 +57,8 @@ export class VerMais {
   readonly de = input.required<Pick<Recorte<unknown>, 'aberto' | 'sobra'>>();
   /** De que cartão é, para quem usa leitor de tela. */
   readonly titulo = input.required<string>();
+  /** O que abre, quando há mais de um botão por perto. */
+  readonly rotulo = input('grafico.ver_mais');
   /** O que abre e fecha. */
   readonly alvo = input.required<HTMLElement>();
   protected readonly setas = { abrir: mdiChevronDown, fechar: mdiChevronUp };

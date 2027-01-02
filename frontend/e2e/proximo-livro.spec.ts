@@ -11,7 +11,7 @@ test('secretaria solicita o próximo livro, corrige e desfaz', async ({ page }) 
   test.slow();
   await entrarComo(page, 'Secretaria');
   const cartao = page.locator('cca-cartao-proximo-livro');
-  await expect(cartao.getByText('Alunos que precisam solicitar: 15')).toBeVisible();
+  await expect(cartao.getByText('Precisam solicitar: 15')).toBeVisible();
   await semProblemas(page);
   await page.goto('/materiais');
   await page.getByRole('link', { name: 'Solicitação de Livro' }).click();
@@ -71,7 +71,13 @@ test('no dashboard, o pedido sai da lista na hora', async ({ page }) => {
   await janela.getByLabel('Valor pago').fill('0');
   await janela.getByLabel('Forma de pagamento').selectOption('Dinheiro');
   await janela.getByRole('button', { name: 'Confirmar solicitação' }).click();
-  await expect(cartao.getByText('Alunos que precisam solicitar: 14')).toBeVisible();
+  await expect(cartao.getByText('Precisam solicitar: 14')).toBeVisible();
+  await expect(cartao.getByText('Livros solicitados: 1')).toBeVisible();
+  const turma = cartao.locator('cca-turma-no-fim').first();
+  await expect(turma.locator('li')).toHaveCount(3);
+  await turma.getByRole('button', { name: /^Ver mais/ }).click();
+  await expect(turma.locator('li')).toHaveCount(4);
+  await semProblemas(page);
 });
 
 test('coordenação e professor não veem a lista nem o pagamento', async ({ page }) => {

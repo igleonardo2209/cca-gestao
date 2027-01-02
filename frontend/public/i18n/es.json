@@ -1480,7 +1480,7 @@
     "comunicados": "Comunicados recientes",
     "solicitacoes": "Solicitudes",
     "falhas": "Fallas del sistema",
-    "proximo_livro": "Alumnos que necesitan el próximo libro"
+    "proximo_livro": "Solicitud de Libro"
   },
   "anexos": {
     "titulo": "Adjuntos",
@@ -3581,7 +3581,7 @@
     "fez": "{{n}}% de {{livro}} hecho",
     "pago_por": "pagado por {{nome}}",
     "pedido_em": "pedido el {{data}}",
-    "quantos": "Alumnos que necesitan solicitar: {{n}}",
+    "quantos": "Necesitan solicitar: {{n}}",
     "ver_lista": "Ver lista",
     "vazio_FALTA": "Nadie necesita solicitar ahora. La lista se llena cuando una clase llega al {{n}}% del libro.",
     "vazio_SOLICITADO": "Ningún libro solicitado todavía.",
@@ -3592,6 +3592,12 @@
     "desfazer": "Deshacer solicitud",
     "desfazer_titulo": "¿Deshacer la solicitud?",
     "desfazer_texto": "El pago de {{livro}} se borra, y {{aluno}} vuelve a quienes necesitan solicitar.",
-    "desfeito": "Solicitud deshecha."
+    "desfeito": "Solicitud deshecha.",
+    "resumo": "Clases cerca del final del libro y quién todavía necesita el próximo.",
+    "quantos_feitos": "Libros solicitados: {{n}}",
+    "solicitar_curto": "Solicitar",
+    "falta_atual": "Libro actual, aún sin pedido",
+    "mais_alunos": "Ver más alumnos ({{n}})",
+    "mais_turmas": "Ver más clases ({{n}})"
   }
 }
